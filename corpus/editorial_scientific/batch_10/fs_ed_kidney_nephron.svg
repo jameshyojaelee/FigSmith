@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bean-shaped renal cortex silhouette (left side) -->
+    <path d="M 45 20 C 29 20, 17 34, 16 57 C 15 80, 26 98, 42 99 C 51 99, 56 93, 56 84 C 56 77, 50 73, 50 64 C 50 55, 56 51, 56 42 C 56 29, 52 20, 45 20 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" data-stroke-role="contour"/>
+    <!-- Five medullary renal pyramids pointing radially toward hilum -->
+    <path d="M 37 29 L 46 32 L 42 43 Z" fill="#A14D3A" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <path d="M 25 42 L 31 35 L 38 48 Z" fill="#A14D3A" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <path d="M 21 57 L 22 49 L 35 58 Z" fill="#A14D3A" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <path d="M 24 75 L 21 66 L 36 67 Z" fill="#A14D3A" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <path d="M 36 89 L 29 83 L 40 75 Z" fill="#A14D3A" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <!-- Branching renal pelvis, calyces & descending ureter -->
+    <path d="M 42 44 L 45 53 L 37 56 L 43 61 L 36 66 L 44 69 L 40 76 L 46 73 C 50 73, 53 78, 54 88 L 56 108 L 61 108 L 59 85 C 58 73, 54 68, 51 63 C 53 58, 52 51, 47 44 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.25" data-stroke-role="contour"/>
+    <!-- Cortical callout leader ticks to nephron inset -->
+    <line x1="56" y1="30" x2="67" y2="27" fill="none" stroke="#783526" stroke-width="0.95" stroke-dasharray="2.2 2.2" data-stroke-role="detail"/>
+    <line x1="57" y1="41" x2="67" y2="41" fill="none" stroke="#783526" stroke-width="0.95" stroke-dasharray="2.2 2.2" data-stroke-role="detail"/>
+    <!-- Filled tubular nephron (PCT coil -> U-shaped Loop of Henle -> DCT) for crisp contrast on light & dark -->
+    <path d="M 81 36 C 85 36, 87 38, 86 41 C 85 43, 81 44, 82 47 C 83 49, 86 50, 86 54 L 86 96 C 86 101, 93 101, 93 96 L 93 52 C 93 47, 96 45, 96 41 C 96 38, 99 36, 104 36 L 104 32 C 97 32, 93 35, 93 40 C 93 43, 89 45, 89 51 L 89 95 C 89 97, 90 97, 90 95 L 90 54 C 90 48, 86 47, 86 45 C 86 44, 90 42, 90 39 C 90 35, 86 32, 81 32 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.1" data-stroke-role="detail"/>
+    <!-- Glomerulus & Bowman's capsule -->
+    <path d="M 83 25 C 79 21, 72 23, 70 28 C 68 34, 72 40, 78 40 C 81 40, 83 38, 84 36" fill="#EFE8DF" stroke="#783526" stroke-width="1.3" data-stroke-role="contour"/>
+    <circle cx="77.5" cy="31.5" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Collecting duct with lateral tributary stubs -->
+    <path d="M 104 22 L 109 22 L 109 47 L 112 44 L 112 49 L 109 52 L 109 73 L 112 70 L 112 75 L 109 78 L 109 108 L 104 108 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.25" data-stroke-role="contour"/>
+  </g>
+</svg>

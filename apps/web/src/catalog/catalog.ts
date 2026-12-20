@@ -1,14 +1,26 @@
-// Bundled Day-1 core icon catalog + automatic hydration of `public/packs/core-web-catalog.json`
-// + batched on-demand real vector SVG decoding from `pack-core-hero.fspack` via Rust WASM.
-// Zero fake initials placeholders; search ranks all installed IDs without viewport caps.
+// V2 Curated Shaded Biomedical Illustration Catalog (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §5).
+// Single Admission Gate: admits ONLY reviewed shaded biomedical art from
+// {niaid_bioart, bioicons_servier, figsmith_studio}. ZERO Health Icons, SciDraw,
+// Reactome, bioicons_community, or flat black silhouettes in gallery/search/ranking!
+// Legacy document icon lookups (`iconById`, `creditFor`, `ensureIconSvg`) and user-imported
+// SVGs stay independently resolvable so old .figsmith files never break.
 import { useSyncExternalStore } from "react";
 import raw from "./catalog.json";
 import type { Credit, Hit, License, Tier } from "../scene/types";
 
+export const APPROVED_SOURCES = new Set<string>([
+  "niaid_bioart",
+  "bioicons_servier",
+  "figsmith_studio",
+  "figsmith_editorial",
+]);
+
+export type IconStyleMode = "all" | "editorial" | "studio";
+
 export type IconCategoryId =
-  | "featured"
   | "all"
-  | "cells-immune"
+  | "cells"
+  | "immunity"
   | "receptors-membranes"
   | "dna-rna-crispr"
   | "organelles"
@@ -22,20 +34,21 @@ export type IconCategoryMeta = {
   id: IconCategoryId;
   label: string;
   shortLabel: string;
+  row: 1 | 2;
 };
 
 export const ICON_CATEGORIES: readonly IconCategoryMeta[] = [
-  { id: "featured", label: "Featured", shortLabel: "Featured" },
-  { id: "all", label: "All", shortLabel: "All" },
-  { id: "cells-immune", label: "Cells & Immune", shortLabel: "Cells & Immune" },
-  { id: "receptors-membranes", label: "Receptors", shortLabel: "Receptors" },
-  { id: "dna-rna-crispr", label: "DNA & RNA", shortLabel: "DNA & RNA" },
-  { id: "organelles", label: "Organelles", shortLabel: "Organelles" },
-  { id: "viruses-microbes", label: "Microbes", shortLabel: "Microbes" },
-  { id: "animals-anatomy", label: "Animals & Organs", shortLabel: "Animals & Organs" },
-  { id: "labware-assays", label: "Labware", shortLabel: "Labware" },
-  { id: "proteins-molecules", label: "Molecules", shortLabel: "Molecules" },
-  { id: "clinical-medical", label: "Clinical", shortLabel: "Clinical" },
+  { id: "all", label: "All", shortLabel: "All", row: 1 },
+  { id: "cells", label: "Cells", shortLabel: "Cells", row: 1 },
+  { id: "immunity", label: "Immunity", shortLabel: "Immunity", row: 1 },
+  { id: "receptors-membranes", label: "Receptors", shortLabel: "Receptors", row: 1 },
+  { id: "dna-rna-crispr", label: "DNA & RNA", shortLabel: "DNA & RNA", row: 1 },
+  { id: "organelles", label: "Organelles", shortLabel: "Organelles", row: 1 },
+  { id: "viruses-microbes", label: "Microbes", shortLabel: "Microbes", row: 2 },
+  { id: "animals-anatomy", label: "Animals & Organs", shortLabel: "Animals & Organs", row: 2 },
+  { id: "labware-assays", label: "Labware", shortLabel: "Labware", row: 2 },
+  { id: "proteins-molecules", label: "Molecules", shortLabel: "Molecules", row: 2 },
+  { id: "clinical-medical", label: "Clinical", shortLabel: "Clinical", row: 2 },
 ] as const;
 
 export type CatalogIcon = {
@@ -61,6 +74,7 @@ export type CatalogIcon = {
   notice: string;
   hasLocalSvgFile?: boolean;
   featuredHero?: boolean;
+  reviewedShaded?: boolean;
 };
 
 type WebCatalogEntry = {
@@ -89,10 +103,12 @@ type WebCatalogPayload = {
 
 const SOURCE_LABELS: Record<string, string> = {
   niaid_bioart: "NIH NIAID BioArt",
+  bioicons_servier: "Servier Medical Art",
+  figsmith_studio: "FigSmith Studio",
+  figsmith_editorial: "FigSmith Editorial",
   reactome: "Reactome v99",
   healthicons: "Health Icons",
   scidraw: "SciDraw",
-  bioicons_servier: "Servier Medical Art",
   bioicons_community: "Bioicons Community",
 };
 
@@ -118,14 +134,56 @@ function cleanPublicTags(tags: string[] | undefined, category?: string | null): 
   return out;
 }
 
+const EXCLUDED_SILHOUETTE_RE = /\b(silhouette|female symbol|male symbol|banana|bell pepper)\b/i;
+
+let hydratedWebCatalog = false;
+
+/**
+ * Single V2 Admission Gate (§5):
+ * Requires approved shaded biomedical source (`niaid_bioart`, `bioicons_servier`, `figsmith_studio`),
+ * complete credit fields, non-silhouette title, and (once `core-web-catalog.json` is hydrated)
+ * verified inclusion in the reviewed shaded pack.
+ */
+export function isAdmittedCatalogIcon(icon: CatalogIcon): boolean {
+  if (!APPROVED_SOURCES.has(icon.sourceKey)) return false;
+  if (!icon.title?.trim() || !icon.author?.trim() || !icon.spdx || !icon.source?.trim()) return false;
+  if (icon.sourceKey !== "figsmith_editorial" && EXCLUDED_SILHOUETTE_RE.test(icon.title)) return false;
+  if (
+    hydratedWebCatalog &&
+    icon.sourceKey !== "figsmith_studio" &&
+    icon.sourceKey !== "figsmith_editorial" &&
+    !icon.reviewedShaded
+  ) {
+    return false;
+  }
+  return true;
+}
+
 const BASE_ITEMS: CatalogIcon[] = (raw as unknown as { items: (CatalogIcon & { publicTags?: string[] })[] }).items.map((item) => ({
   ...item,
-  publicTags: item.publicTags ?? cleanPublicTags(item.aliases?.filter((a) => a.length <= 28 && !/\b(biorender|brand)\b/i.test(a)).slice(0, 6), item.category),
+  source: SOURCE_LABELS[item.sourceKey] ?? item.source,
+  publicTags:
+    item.publicTags ??
+    cleanPublicTags(
+      item.aliases?.filter((a) => a.length <= 28 && !/\b(biorender|brand)\b/i.test(a)).slice(0, 6),
+      item.category,
+    ),
   hasLocalSvgFile: true,
 }));
 
-export const CATALOG: CatalogIcon[] = [...BASE_ITEMS];
-const BY_ID = new Map<string, CatalogIcon>(CATALOG.map((i) => [i.id, i]));
+/** All resolvable icons (including legacy IDs for old documents & custom imported SVGs). */
+const BY_ID = new Map<string, CatalogIcon>(BASE_ITEMS.map((i) => [i.id, i]));
+
+/** Admitted pure-shaded medical illustration catalog exposed to gallery, search, and suggestions. */
+export const CATALOG: CatalogIcon[] = BASE_ITEMS.filter(isAdmittedCatalogIcon);
+
+function rebuildCatalogList() {
+  CATALOG.length = 0;
+  for (const icon of BY_ID.values()) {
+    if (isAdmittedCatalogIcon(icon)) CATALOG.push(icon);
+  }
+}
+
 const INLINE_SVGS = new Map<string, string>();
 /** Placed icon SVGs retained independently of thumbnail cache eviction. */
 const PLACED_SVGS = new Map<string, string>();
@@ -136,7 +194,6 @@ const FACET_CACHE = new Map<string, IconCategoryId[]>();
 let catalogVersion = 0;
 let svgHydrationVersion = 0;
 let failedVersion = 0;
-let hydratedWebCatalog = false;
 const catalogListeners = new Set<() => void>();
 const svgListeners = new Set<() => void>();
 const failedListeners = new Set<() => void>();
@@ -193,6 +250,15 @@ export function isFullCatalogHydrated(): boolean {
   return hydratedWebCatalog;
 }
 
+/** Actual count of distinct approved, available medical illustrations (never exaggerated). */
+export function getApprovedCatalogCount(): number {
+  let count = 0;
+  for (const icon of CATALOG) {
+    if (!FAILED_IDS.has(icon.id)) count++;
+  }
+  return count;
+}
+
 export function inlineIconSvg(id: string): string | undefined {
   return PLACED_SVGS.get(id) ?? INLINE_SVGS.get(id);
 }
@@ -229,17 +295,26 @@ export function iconById(id: string): CatalogIcon | undefined {
   return BY_ID.get(id);
 }
 
-/** Register an icon discovered via WASM search if not yet in the local catalog map. */
+/** Register an icon discovered via WASM search if not yet in the local lookup map. */
 export function upsertPackIcon(hit: Hit): CatalogIcon {
   const existing = BY_ID.get(hit.iconId);
   if (existing) return existing;
+  const inferredSourceKey = hit.iconId.startsWith("niaid_")
+    ? "niaid_bioart"
+    : hit.iconId.startsWith("bioicons_servier_")
+      ? "bioicons_servier"
+      : hit.iconId.startsWith("fs_ed_")
+        ? "figsmith_editorial"
+        : hit.iconId.startsWith("fs_studio_") || hit.iconId.startsWith("figsmith_")
+          ? "figsmith_studio"
+          : "unknown";
   const icon: CatalogIcon = {
     id: hit.iconId,
     title: hit.title,
-    source: "FigSmith Core Pack",
-    sourceKey: "pack-core-hero",
+    source: SOURCE_LABELS[inferredSourceKey] ?? "FigSmith Core Pack",
+    sourceKey: inferredSourceKey,
     source_url: "https://github.com/jameshyojaelee/FigSmith",
-    author: "FigSmith Core Pack",
+    author: SOURCE_LABELS[inferredSourceKey] ?? "FigSmith Core Pack",
     spdx: hit.spdx,
     zero_attribution_eligible: ZERO_ATTRIBUTION.has(hit.spdx),
     normalization_tier: hit.tier,
@@ -254,6 +329,7 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
     modifications_history: [],
     notice: hit.spdx,
     hasLocalSvgFile: false,
+    reviewedShaded: APPROVED_SOURCES.has(inferredSourceKey),
   };
   BY_ID.set(icon.id, icon);
   return icon;
@@ -267,7 +343,7 @@ type PackMetaGetter = () => { status: "idle" | "loading" | "ready" | "fallback";
 let packFetcher: PackSvgFetcher | null = null;
 let packMetaGetter: PackMetaGetter | null = null;
 let activePackHash: string | null = null;
-const PACK_CACHE = new Map<string, string>(); // key: `${packHash}:${id}`
+const PACK_CACHE = new Map<string, string>();
 const IN_FLIGHT = new Set<string>();
 const FAILED_IDS = new Set<string>();
 const QUEUE = new Set<string>();
@@ -279,10 +355,8 @@ export function registerPackSvgFetcher(fetcher: PackSvgFetcher, metaGetter: Pack
   packMetaGetter = metaGetter;
 }
 
-/** Called when the WASM worker reports a ready pack (invalidates stale pack cache if hash changed). */
 export function onPackReady(packHash: string | null): void {
   if (activePackHash && packHash && activePackHash !== packHash) {
-    // Evict stale pack thumbnails while keeping PLACED_SVGS intact
     for (const key of PACK_CACHE.keys()) {
       const id = key.slice(key.indexOf(":") + 1);
       if (!PLACED_SVGS.has(id)) {
@@ -292,7 +366,7 @@ export function onPackReady(packHash: string | null): void {
     }
     PACK_CACHE.clear();
   }
-  activePackHash = packHash ?? "pack-v2";
+  activePackHash = packHash ?? "pack-v3";
   FAILED_IDS.clear();
   if (QUEUE.size > 0) scheduleFlush();
   notifySvgHydration();
@@ -316,7 +390,6 @@ export function iconSvgUrl(id: string): string | null {
   if (icon?.hasLocalSvgFile) {
     return `${import.meta.env?.BASE_URL ?? "./"}icons/${id}.svg`;
   }
-  // Never synthesize a fake 3-letter gray initials placeholder!
   return null;
 }
 
@@ -361,13 +434,10 @@ function scheduleFlush() {
 async function flushQueue(): Promise<void> {
   if (!packFetcher || !packMetaGetter) return;
   const meta = packMetaGetter();
-  if (meta.status === "idle" || meta.status === "loading") {
-    // Wait for WASM pack boot to finish; onPackReady will re-trigger flushQueue
-    return;
-  }
+  if (meta.status === "idle" || meta.status === "loading") return;
   if (QUEUE.size === 0) return;
 
-  const hash = meta.packHash ?? activePackHash ?? "pack-v2";
+  const hash = meta.packHash ?? activePackHash ?? "pack-v3";
   activePackHash = hash;
 
   const batch: string[] = [];
@@ -449,7 +519,6 @@ async function flushQueue(): Promise<void> {
   if (QUEUE.size > 0) scheduleFlush();
 }
 
-/** Queue visible icon IDs for deduplicated 24-item batched WASM SVG decoding. */
 export function requestIconSvgs(ids: readonly string[]): void {
   let added = false;
   for (const id of ids) {
@@ -464,7 +533,6 @@ export function requestIconSvgs(ids: readonly string[]): void {
   if (added) scheduleFlush();
 }
 
-/** Retry previously failed icon decodes (e.g. user clicks Retry). */
 export function retryFailedIconSvgs(ids?: readonly string[]): void {
   const targets = ids ? [...ids] : [...FAILED_IDS];
   let changed = false;
@@ -479,7 +547,6 @@ export function retryFailedIconSvgs(ids?: readonly string[]): void {
   }
 }
 
-/** Resolve real SVG markup for canvas rendering or vector export (local file, inline, or WASM pack). */
 export async function ensureIconSvg(id: string): Promise<string | null> {
   const existing = PLACED_SVGS.get(id) ?? INLINE_SVGS.get(id);
   if (existing) return existing;
@@ -514,7 +581,7 @@ export async function ensureIconSvg(id: string): Promise<string | null> {
   });
 }
 
-// ---------------- Dark / Monochrome Line-Art Well Detection ----------------
+// ---------------- Neutral Tile Stage Policy (§5: NO white sticker backplates for shaded art!) ----------------
 function hexLuminance(hex: string): number | null {
   const h = hex.replace("#", "").trim();
   let r: number, g: number, b: number;
@@ -534,10 +601,12 @@ function hexLuminance(hex: string): number | null {
 }
 
 /**
- * Returns true when an icon is dark/monochrome line art that would lose contrast on Dark Studio's
- * `#181C24` lift surface and should sit on a soft `#DCE4EE` paper well instead.
+ * Approved shaded biomedical illustrations always sit directly on the clean neutral stage
+ * (#1C1E24 dark / #F4F5F7 light) without white sticker backplates (§5).
+ * Only legacy/custom pure-black monochrome line art returns true.
  */
 export function needsLightWell(icon: CatalogIcon): boolean {
+  if (APPROVED_SOURCES.has(icon.sourceKey)) return false;
   const cached = DARK_ART_CACHE.get(icon.id);
   if (cached !== undefined) return cached;
 
@@ -545,7 +614,6 @@ export function needsLightWell(icon: CatalogIcon): boolean {
   if (svg) {
     const colorMatches = [...svg.matchAll(/(?:fill|stroke)\s*[:=]\s*["']?\s*(#[0-9a-fA-F]{3,8}|black|currentColor|rgb\([^)]+\))/gi)];
     if (colorMatches.length === 0) {
-      // Unstyled SVG paths default to black fill
       DARK_ART_CACHE.set(icon.id, true);
       return true;
     }
@@ -581,19 +649,19 @@ export function needsLightWell(icon: CatalogIcon): boolean {
     return isDark;
   }
 
-  // Metadata heuristic before SVG arrives
-  if (icon.sourceKey === "healthicons") {
-    return true;
-  }
-  if (icon.category && /^(Amino-Acids|compound|symbols|Chemo-_and_Bioinformatics)$/i.test(icon.category)) {
-    return true;
-  }
   return false;
 }
 
-// ---------------- 11 Visual Biology Category Facets ----------------
+// ---------------- 11 V2 Biology Category Facets (split Cells vs Immunity) ----------------
+const IMMUNITY_RE =
+  /\b(t[\s-]?cell|t[\s-]?lymphocyte|b[\s-]?cell|b[\s-]?lymphocyte|nk[\s-]?cell|natural killer|macrophage|dendritic|neutrophil|monocyte|lymphocyte|granulocyte|eosinophil|basophil|mast cell|leukocyte|antigen|immune|immunology|plasma cell|antibody|igg|igm|iga|ige|fab|cytokine|mhc|tcr|bcr|car-t|treg|thymocyte|complement|phagocyte|apc|interleukin|interferon|chemokine|helper t|cytotoxic)\b/i;
+
+const CELLS_RE =
+  /\b(cell|adipocyte|cardiomyocyte|erythroblast|erythrocyte|platelet|thrombocyte|neuron|astrocyte|microglia|oligodendrocyte|fibroblast|stem cell|epithelial|endothelial|hepatocyte|cancerous|tumor|carcinoma|muscle cell|osteoblast|osteoclast|chondrocyte|oocyte|sperm|progenitor|myoblast|keratinocyte|melanocyte|schwann|megakaryocyte|reticulocyte|angiogenesis|mitosis|apoptosis)\b/i;
+
 const DIRECT_CATEGORY_MAP: Record<string, IconCategoryId[]> = {
-  "cells-immune": ["cells-immune"],
+  cells: ["cells"],
+  immunity: ["immunity"],
   "receptors-membranes": ["receptors-membranes"],
   "dna-rna-crispr": ["dna-rna-crispr"],
   organelles: ["organelles"],
@@ -603,12 +671,12 @@ const DIRECT_CATEGORY_MAP: Record<string, IconCategoryId[]> = {
   "proteins-molecules": ["proteins-molecules"],
   "signaling-arrows": ["proteins-molecules", "receptors-membranes"],
   "clinical-medical": ["clinical-medical"],
-  // Legacy / raw source categories mapped cleanly to visual biology facets
-  cell: ["cells-immune"],
-  cell_type: ["cells-immune"],
-  cell_types: ["cells-immune"],
-  immunology: ["cells-immune"],
-  neuroscience: ["cells-immune", "animals-anatomy"],
+  // Legacy / raw source categories
+  cell: ["cells"],
+  cell_type: ["cells"],
+  cell_types: ["cells"],
+  immunology: ["immunity"],
+  neuroscience: ["cells", "animals-anatomy"],
   receptor: ["receptors-membranes"],
   transporter: ["receptors-membranes"],
   membranes: ["receptors-membranes"],
@@ -634,8 +702,6 @@ const DIRECT_CATEGORY_MAP: Record<string, IconCategoryId[]> = {
   ppe: ["labware-assays", "clinical-medical"],
   protein: ["proteins-molecules"],
   chemistry: ["proteins-molecules"],
-  "amino-acids": ["proteins-molecules"],
-  compound: ["proteins-molecules"],
   lipids: ["proteins-molecules", "receptors-membranes"],
   specialties: ["clinical-medical"],
   conditions: ["clinical-medical"],
@@ -644,13 +710,11 @@ const DIRECT_CATEGORY_MAP: Record<string, IconCategoryId[]> = {
 };
 
 const FACET_PATTERNS: { facet: IconCategoryId; re: RegExp }[] = [
-  {
-    facet: "cells-immune",
-    re: /\b(t[\s-]?cell|b[\s-]?cell|nk[\s-]?cell|macrophage|dendritic|neutrophil|monocyte|lymphocyte|eosinophil|basophil|mast cell|leukocyte|erythrocyte|platelet|neuron|astrocyte|microglia|oligodendrocyte|fibroblast|stem cell|epithelial|endothelial|antigen presenting|immune|plasma cell|adipocyte|muscle cell|cardiomyocyte|hepatocyte|tumor cell|cancer cell|cell balance|cell imbalance|cytokine|antibody|igg|igm|fab|car-t|treg)\b/i,
-  },
+  { facet: "immunity", re: IMMUNITY_RE },
+  { facet: "cells", re: CELLS_RE },
   {
     facet: "receptors-membranes",
-    re: /\b(receptor|gpcr|channel|transporter|pump|integrin|cadherin|membrane|bilayer|phospholipid|vesicle|liposome|lnp|nanoparticle|exosome|synapse|pore|porin|mhc|tcr|bcr|toll-like|tlr|rtk|kinase receptor|ion channel|junction|proteoglycan)\b/i,
+    re: /\b(receptor|gpcr|channel|transporter|pump|integrin|cadherin|membrane|bilayer|phospholipid|vesicle|liposome|lnp|nanoparticle|exosome|synapse|pore|porin|mhc|tcr|bcr|toll-like|tlr|rtk|kinase receptor|ion channel|junction|proteoglycan|exchanger)\b/i,
   },
   {
     facet: "dna-rna-crispr",
@@ -658,7 +722,7 @@ const FACET_PATTERNS: { facet: IconCategoryId; re: RegExp }[] = [
   },
   {
     facet: "organelles",
-    re: /\b(mitochondri|golgi|endoplasmic reticulum|nucleus|nucleolus|lysosome|peroxisome|chloroplast|vacuole|centrosome|centriole|cytoskeleton|actin|microtubule|endosome|autophagosome|proteasome|organelle|cytoplasm|sarcomere)\b/i,
+    re: /\b(mitochondri|golgi|endoplasmic reticulum|endoplasmatic reticulum|nucleus|nucleolus|lysosome|peroxisome|chloroplast|vacuole|centrosome|centriole|cytoskeleton|actin|microtubule|endosome|autophagosome|proteasome|organelle|cytoplasm|sarcomere|filament)\b/i,
   },
   {
     facet: "viruses-microbes",
@@ -670,39 +734,43 @@ const FACET_PATTERNS: { facet: IconCategoryId; re: RegExp }[] = [
   },
   {
     facet: "labware-assays",
-    re: /\b(flask|beaker|tube|pipette|microscope|syringe|petri|dish|plate|well plate|96-well|384-well|centrifuge|cytometer|sorter|chromatograph|spectrometer|incubator|gel|electrophoresis|western blot|elisa|assay|sequencer|bioreactor|vial|bottle|funnel|burette|dropper|culture|microfluid|slide|coverslip|cryo|autoclave|balance|scale|thermometer|timer|hood|biosafety|gloves|goggles|lab coat|bead)\b/i,
+    re: /\b(flask|beaker|tube|pipette|microscope|syringe|petri|dish|plate|well plate|96-well|384-well|centrifuge|cytometer|sorter|chromatograph|spectrometer|incubator|gel|electrophoresis|western blot|elisa|assay|sequencer|bioreactor|vial|bottle|funnel|burette|dropper|culture|microfluid|slide|coverslip|cryo|autoclave|balance|scale|thermometer|timer|hood|biosafety|gloves|goggles|lab coat|bead|reader)\b/i,
   },
   {
     facet: "proteins-molecules",
-    re: /\b(protein|enzyme|kinase|protease|peptide|amino acid|alanine|glycine|cysteine|ligand|molecule|compound|drug|small molecule|inhibitor|substrate|atp|adp|gtp|nad|calcium|glucose|lipid|steroid|hormone|neurotransmitter|chemical|backbone|dimer|trimer|complex|domain|fold|alpha helix|beta sheet|signaling|pathway|cascade|arrow|network)\b/i,
+    re: /\b(protein|enzyme|kinase|protease|peptide|amino acid|ligand|molecule|compound|drug|small molecule|inhibitor|substrate|atp|adp|gtp|nad|calcium|glucose|lipid|steroid|hormone|neurotransmitter|chemical|dimer|trimer|complex|domain|fold|alpha helix|beta sheet|signaling|pathway|cascade|arrow|network)\b/i,
   },
   {
     facet: "clinical-medical",
-    re: /\b(clinic|hospital|patient|doctor|nurse|medical|medicine|vaccine|injection|iv bag|infusion|stethoscope|thermometer|xray|mri|ct scan|ultrasound|ecg|ekg|ambulance|pharmacy|pill|tablet|capsule|surgery|surgical|ventilator|monitor|wheelchair|mask|respirator|diagnostic|blood test|biopsy|therapy|oncology|cardiology|neurology|pediatric|acute|chronic|biohazard|symptom|disease|fever|infection)\b/i,
+    re: /\b(clinic|hospital|patient|doctor|nurse|medical|medicine|vaccine|injection|iv bag|infusion|stethoscope|xray|mri|ct scan|ultrasound|ecg|ekg|ambulance|pharmacy|pill|tablet|capsule|surgery|surgical|ventilator|monitor|wheelchair|mask|respirator|diagnostic|blood test|biopsy|therapy|oncology|cardiology|neurology|pediatric|syrup|symptom|disease|fever|infection)\b/i,
   },
 ];
 
-/** Map an icon's normalized category, legacy category, public tags, and title into 0..N biology facets. */
 export function facetsForIcon(icon: CatalogIcon): IconCategoryId[] {
   const cached = FACET_CACHE.get(icon.id);
   if (cached) return cached;
 
   const set = new Set<IconCategoryId>();
   const rawCat = (icon.category ?? "").trim().toLowerCase();
-  if (rawCat && DIRECT_CATEGORY_MAP[rawCat]) {
+  const hay = `${icon.title} ${icon.category ?? ""} ${icon.publicTags.join(" ")}`;
+
+  if (rawCat === "cells-immune") {
+    const isImm = IMMUNITY_RE.test(hay);
+    const isCell = CELLS_RE.test(hay);
+    if (isImm) set.add("immunity");
+    if (isCell || !isImm) set.add("cells");
+  } else if (rawCat && DIRECT_CATEGORY_MAP[rawCat]) {
     for (const f of DIRECT_CATEGORY_MAP[rawCat]) set.add(f);
   }
 
-  // Also check any normalized category slugs inside publicTags
   for (const tag of icon.publicTags) {
     const slug = tag.trim().toLowerCase().replace(/\s+/g, "-");
+    if (slug === "cells-immune") continue;
     if (DIRECT_CATEGORY_MAP[slug]) {
       for (const f of DIRECT_CATEGORY_MAP[slug]) set.add(f);
     }
   }
 
-  // Keyword matching over title + public tags (never hidden search aliases)
-  const hay = `${icon.title} ${icon.category ?? ""} ${icon.publicTags.join(" ")}`;
   for (const { facet, re } of FACET_PATTERNS) {
     if (re.test(hay)) set.add(facet);
   }
@@ -712,7 +780,7 @@ export function facetsForIcon(icon: CatalogIcon): IconCategoryId[] {
   return out;
 }
 
-/** Merge icons from `public/packs/core-web-catalog.json` once in browser. */
+/** Merge curated shaded icons from `public/packs/core-web-catalog.json` once in browser. */
 let hydratePromise: Promise<number> | null = null;
 export function hydrateWebCatalog(): Promise<number> {
   if (hydratePromise) return hydratePromise;
@@ -732,6 +800,7 @@ export function hydrateWebCatalog(): Promise<number> {
         }
       }
       for (const entry of payload.icons ?? []) {
+        if (!APPROVED_SOURCES.has(entry.source)) continue;
         const existing = BY_ID.get(entry.id);
         const pubTags = cleanPublicTags(entry.tags, entry.category);
         const mergedAliases = [
@@ -743,6 +812,9 @@ export function hydrateWebCatalog(): Promise<number> {
         ];
         if (existing) {
           existing.aliases = mergedAliases;
+          existing.reviewedShaded = true;
+          existing.source = SOURCE_LABELS[entry.source] ?? existing.source;
+          existing.sourceKey = entry.source;
           if (entry.category) existing.category = entry.category;
           if (entry.has_inline_svg) existing.featuredHero = true;
           if (pubTags.length > 0) existing.publicTags = pubTags;
@@ -774,11 +846,12 @@ export function hydrateWebCatalog(): Promise<number> {
           notice: licUrl ? `${entry.spdx} (${licUrl})` : entry.spdx,
           hasLocalSvgFile: false,
           featuredHero: Boolean(entry.has_inline_svg),
+          reviewedShaded: true,
         };
-        CATALOG.push(icon);
         BY_ID.set(icon.id, icon);
       }
       hydratedWebCatalog = true;
+      rebuildCatalogList();
       notifyCatalog();
       return CATALOG.length;
     } catch {
@@ -788,7 +861,6 @@ export function hydrateWebCatalog(): Promise<number> {
   return hydratePromise;
 }
 
-/** NFC, ASCII lowercase, punctuation/whitespace collapsed to one space, trimmed. */
 export function normalizeQuery(s: string): string {
   return s
     .normalize("NFC")
@@ -814,7 +886,7 @@ type Indexed = { icon: CatalogIcon; title: string; aliases: Set<string> };
 let INDEX: Indexed[] | null = null;
 function index(): Indexed[] {
   if (!INDEX) {
-    INDEX = CATALOG.map((icon) => ({
+    INDEX = CATALOG.filter(isAdmittedCatalogIcon).map((icon) => ({
       icon,
       title: normalizeQuery(icon.title),
       aliases: new Set(
@@ -827,133 +899,110 @@ function index(): Indexed[] {
 
 export type ScoredIcon = { icon: CatalogIcon; tier: number; score: number };
 
-export const PINNED_EMPTY_QUERY_TITLES: readonly string[] = [
-  "Mitochondria",
-  "Antigen presenting cell",
-  "antibody 1",
-  "CRISPR Cas9",
-  "DNA",
-  "Neuron",
-  "Virus",
-  "Bacteria Swimming",
-  "Mouse",
-  "Receptor Protein",
-  "plasmid 3",
-  "histone complex",
-  "B cell",
-  "Dendritic cell",
-  "Phospholipid",
-  "Erlenmeyer Flask (Filled)",
-  "6 well plate",
-  "Microscope",
-  "Syringe",
-  "Test Tube",
-  "flow cytometer cell sorter",
+/** Curated flagship Editorial Flat-Scientific & Studio 3D biomedical illustrations shown first on empty query. */
+export const PINNED_EDITORIAL_IDS: readonly string[] = [
+  "fs_ed_cas9_rnp",
+  "fs_ed_lnp_cutaway",
+  "fs_ed_car_receptor",
+  "fs_ed_igg_antibody",
+  "fs_ed_cd8_t_cell",
+  "fs_ed_blood_brain_barrier",
+  "fs_ed_mitochondrion_cutaway",
+  "fs_ed_protac_complex",
+  "fs_ed_pyramidal_neuron",
+  "fs_ed_intestinal_organoid",
+  "fs_ed_mouse_c57bl6",
+  "fs_ed_plate_96well",
+  "fs_ed_aav_capsid",
+  "fs_ed_pd1_pdl1",
+  "fs_ed_tcr_pmhc",
+  "fs_ed_droplet_microfluidic",
 ];
 
-const CHEM_OR_CODE_CATEGORIES = new Set([
-  "Amino-Acids",
-  "compound",
-  "Chemo-_and_Bioinformatics",
-  "Bioinformatics",
-  "Computer_hardware",
-]);
+export const PINNED_SHADED_IDS: readonly string[] = [
+  "fs_ed_cas9_rnp",
+  "fs_ed_lnp_cutaway",
+  "bioicons_servier_servier_t_lymphocyte",
+  "bioicons_servier_servier_antibody_1",
+  "fs_ed_car_receptor",
+  "fs_ed_blood_brain_barrier",
+  "fs_studio_spcas9_r_loop",
+  "fs_studio_lipid_nanoparticle_cutaway",
+  "fs_ed_cd8_t_cell",
+  "fs_ed_igg_antibody",
+  "fs_ed_mitochondrion_cutaway",
+  "fs_ed_protac_complex",
+  "fs_studio_second_generation_car",
+  "fs_studio_aav9_capsid_cutaway",
+  "fs_studio_mitochondrion_cutaway",
+  "fs_studio_antibody_drug_conjugate",
+  "bioicons_servier_servier_cancerous_cell_1",
+  "niaid_342",
+  "fs_studio_intestinal_organoid",
+  "fs_studio_pyramidal_neuron",
+  "niaid_282",
+  "niaid_449",
+  "niaid_647",
+  "fs_studio_nlrp3_inflammasome",
+  "fs_studio_prime_editor_with_pegrna",
+  "fs_studio_protac_ternary_complex",
+  "bioicons_servier_servier_liver_3d",
+  "bioicons_servier_servier_kidney_2",
+  "bioicons_servier_servier_macrophage",
+  "niaid_408",
+  "niaid_631",
+  "niaid_161",
+];
 
-function isChemOrCodeEntry(icon: CatalogIcon): boolean {
-  if (icon.category && CHEM_OR_CODE_CATEGORIES.has(icon.category)) return true;
-  const t = icon.title.trim();
-  if (/\b(chem|noh|backbone)\b/i.test(t)) return true;
-  if (/^[0-9']+-/.test(t)) return true;
-  return false;
-}
+const PINNED_ORDER = new Map<string, number>(PINNED_SHADED_IDS.map((id, i) => [id, i]));
+const PINNED_EDITORIAL_ORDER = new Map<string, number>(PINNED_EDITORIAL_IDS.map((id, i) => [id, i]));
 
 const cmpById = (a: CatalogIcon, b: CatalogIcon) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 function matchesCategory(icon: CatalogIcon, category: IconCategoryId): boolean {
-  if (category === "all" || category === "featured") return true;
+  if (category === "all") return true;
   return facetsForIcon(icon).includes(category);
 }
 
-function buildFeaturedList(pool: CatalogIcon[]): CatalogIcon[] {
-  const sorted = [...pool].sort(cmpById);
-  const pinned: CatalogIcon[] = [];
-  const pinnedIds = new Set<string>();
-  for (const pinnedTitle of PINNED_EMPTY_QUERY_TITLES) {
-    const target = pinnedTitle.trim().toLowerCase();
-    const match = sorted.find((icon) => !pinnedIds.has(icon.id) && icon.title.trim().toLowerCase() === target);
-    if (match) {
-      pinned.push(match);
-      pinnedIds.add(match.id);
-    }
-  }
-  // Include all curated featuredHero icons (e.g. 60 inline heroes in core-web-catalog.json), then diverse fill
-  const TARGET_FEATURED = 60;
-  const heroPool = sorted.filter((icon) => !pinnedIds.has(icon.id) && icon.featuredHero);
-  for (const icon of heroPool) {
-    if (pinned.length >= TARGET_FEATURED) break;
-    pinned.push(icon);
-    pinnedIds.add(icon.id);
-  }
-  const remaining = sorted.filter((icon) => !pinnedIds.has(icon.id) && !isChemOrCodeEntry(icon));
-  const diverse: CatalogIcon[] = [];
-  const perFacet = new Map<IconCategoryId, number>();
-  for (const icon of remaining) {
-    if (pinned.length + diverse.length >= TARGET_FEATURED) break;
-    const facets = facetsForIcon(icon);
-    const primary = facets[0];
-    if (!primary) continue;
-    const count = perFacet.get(primary) ?? 0;
-    if (count < 6) {
-      diverse.push(icon);
-      perFacet.set(primary, count + 1);
-    }
-  }
-  return [...pinned, ...diverse];
+export function matchesStyle(icon: CatalogIcon, style?: IconStyleMode): boolean {
+  if (!style || style === "all") return true;
+  if (style === "editorial") return icon.sourceKey === "figsmith_editorial";
+  return icon.sourceKey !== "figsmith_editorial";
 }
 
 export function searchIconsWithTotal(
   query: string,
-  opts: { zeroOnly: boolean; limit?: number; category?: IconCategoryId; excludeFailed?: boolean },
+  opts: { zeroOnly: boolean; limit?: number; category?: IconCategoryId; style?: IconStyleMode; excludeFailed?: boolean },
 ): { items: ScoredIcon[]; total: number } {
   const q = normalizeQuery(query);
-  const rawCategory: IconCategoryId = opts.category ?? "all";
-  // Typing from Featured searches All; preserve explicit biology filters.
-  const effectiveCategory: IconCategoryId = q && rawCategory === "featured" ? "all" : rawCategory;
+  const effectiveCategory: IconCategoryId = opts.category ?? "all";
+  const effectiveStyle: IconStyleMode = opts.style ?? "all";
   const limit = opts.limit ?? Number.POSITIVE_INFINITY;
 
   const pool = index().filter((x) => {
+    if (!isAdmittedCatalogIcon(x.icon)) return false;
     if (opts.zeroOnly && !(x.icon.zero_attribution_eligible && ZERO_ATTRIBUTION.has(x.icon.spdx))) return false;
     if (opts.excludeFailed && FAILED_IDS.has(x.icon.id)) return false;
+    if (!matchesStyle(x.icon, effectiveStyle)) return false;
     if (!matchesCategory(x.icon, effectiveCategory)) return false;
     return true;
   });
 
   if (!q) {
-    if (effectiveCategory === "featured") {
-      const featured = buildFeaturedList(pool.map((x) => x.icon));
-      return {
-        total: featured.length,
-        items: featured.slice(0, limit).map((icon) => ({ icon, tier: 9, score: 0 })),
-      };
-    }
-
-    // Deterministic ordering independent of SVG decode state ("Keep decode completion out of ranking").
-    const allSorted = pool.map((x) => x.icon).sort(cmpById);
-    const pinned: CatalogIcon[] = [];
-    const pinnedIds = new Set<string>();
-    for (const pinnedTitle of PINNED_EMPTY_QUERY_TITLES) {
-      const target = pinnedTitle.trim().toLowerCase();
-      const match = allSorted.find((icon) => !pinnedIds.has(icon.id) && icon.title.trim().toLowerCase() === target);
-      if (match) {
-        pinned.push(match);
-        pinnedIds.add(match.id);
-      }
-    }
-    const remaining = allSorted.filter((icon) => !pinnedIds.has(icon.id));
-    const illustrations = remaining.filter((icon) => !isChemOrCodeEntry(icon));
-    const chemOrCode = remaining.filter((icon) => isChemOrCodeEntry(icon));
-
-    const ordered = [...pinned, ...illustrations, ...chemOrCode];
+    const orderMap = effectiveStyle === "editorial" ? PINNED_EDITORIAL_ORDER : PINNED_ORDER;
+    const ordered = pool
+      .map((x) => x.icon)
+      .sort((a, b) => {
+        const pa = orderMap.get(a.id);
+        const pb = orderMap.get(b.id);
+        if (pa !== undefined && pb !== undefined) return pa - pb;
+        if (pa !== undefined) return -1;
+        if (pb !== undefined) return 1;
+        const ha = a.featuredHero ? 0 : 1;
+        const hb = b.featuredHero ? 0 : 1;
+        if (ha !== hb) return ha - hb;
+        return cmpById(a, b);
+      });
     return {
       total: ordered.length,
       items: ordered.slice(0, limit).map((icon) => ({ icon, tier: 9, score: 0 })),
@@ -991,21 +1040,20 @@ export function searchIconsWithTotal(
 }
 
 /**
- * Merge local-only and WASM pack hits by stable ID:
- * - Prefer pack rank for IDs returned by the pack engine
- * - Append local-only matches in local rank order
- * - Break ties deterministically by ID
- * - Apply zeroOnly, category, and failed-ID filtering BEFORE counting
+ * Merge local-only and WASM pack hits by stable ID through the single admission gate.
  */
 export function mergeLocalAndWasmHits(
   localItems: readonly CatalogIcon[],
   wasmHits: readonly Hit[] | null,
-  opts: { zeroOnly: boolean; category: IconCategoryId; query: string; excludeFailed?: boolean },
+  opts: { zeroOnly: boolean; category: IconCategoryId; style?: IconStyleMode; query: string; excludeFailed?: boolean },
 ): CatalogIcon[] {
-  const effectiveCategory: IconCategoryId = opts.query.trim() && opts.category === "featured" ? "all" : opts.category;
+  const effectiveCategory: IconCategoryId = opts.category;
+  const effectiveStyle: IconStyleMode = opts.style ?? "all";
   const eligible = (icon: CatalogIcon): boolean => {
+    if (!isAdmittedCatalogIcon(icon)) return false;
     if (opts.zeroOnly && !(icon.zero_attribution_eligible && ZERO_ATTRIBUTION.has(icon.spdx))) return false;
     if (opts.excludeFailed && FAILED_IDS.has(icon.id)) return false;
+    if (!matchesStyle(icon, effectiveStyle)) return false;
     if (!matchesCategory(icon, effectiveCategory)) return false;
     return true;
   };
@@ -1035,20 +1083,23 @@ export function mergeLocalAndWasmHits(
   return merged;
 }
 
-/** Live item counts per visual biology category (after zeroOnly & failed exclusion). */
-export function computeCategoryCounts(zeroOnly: boolean, excludeFailed = false): Record<IconCategoryId, number> {
+/** Live item counts per V2 visual biology category (filtered by license & aesthetic style). */
+export function computeCategoryCounts(
+  zeroOnly: boolean,
+  excludeFailed = false,
+  style: IconStyleMode = "all",
+): Record<IconCategoryId, number> {
   const counts = Object.fromEntries(ICON_CATEGORIES.map((c) => [c.id, 0])) as Record<IconCategoryId, number>;
-  const eligible: CatalogIcon[] = [];
   for (const icon of CATALOG) {
+    if (!isAdmittedCatalogIcon(icon)) continue;
     if (zeroOnly && !(icon.zero_attribution_eligible && ZERO_ATTRIBUTION.has(icon.spdx))) continue;
     if (excludeFailed && FAILED_IDS.has(icon.id)) continue;
-    eligible.push(icon);
+    if (!matchesStyle(icon, style)) continue;
     counts.all++;
     for (const facet of facetsForIcon(icon)) {
       counts[facet]++;
     }
   }
-  counts.featured = buildFeaturedList(eligible).length;
   return counts;
 }
 
@@ -1067,7 +1118,7 @@ export function toHit(i: CatalogIcon): Hit {
   };
 }
 
-/** Credit ledger record copied from vetted catalog fields (§4). */
+/** Credit ledger record copied from vetted catalog fields (§4). Resolves legacy IDs too. */
 export function creditFor(id: string): Credit | undefined {
   const i = BY_ID.get(id);
   if (!i) return undefined;
@@ -1102,10 +1153,10 @@ export const LICENSE_LABEL: Record<License, string> = {
   "CC-BY-4.0": "CC BY 4.0",
 };
 
-/** Find the first catalog icon whose title matches any pattern (templates). */
+/** Find the first admitted shaded catalog icon whose title matches any pattern. */
 export function findIcon(...patterns: RegExp[]): CatalogIcon | undefined {
   for (const re of patterns) {
-    const hit = CATALOG.find((i) => re.test(i.title));
+    const hit = CATALOG.find((i) => isAdmittedCatalogIcon(i) && re.test(i.title));
     if (hit) return hit;
   }
   return undefined;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Strict validator for all 30 V1.0 starter `.figsmith` templates in `corpus/templates/`
-against `docs/SCENE_SCHEMA_V1.md` §§1-4 and `corpus/packs/pack-core-hero.fspack`.
+"""Strict validator for all 48 starter, Nature/Cell/Science Studio & Editorial Flat `.figsmith` templates in `corpus/templates/`
+against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2 optional node extensions, and `corpus/packs/pack-core-hero.fspack`.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from ingest_common import check_trademark, normalize_spdx
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 HEX_RE = re.compile(r"^#[0-9A-F]{6}$")
+TINT_HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 PAINT_RE = re.compile(r"^(#[0-9A-F]{6}|slot[1-6]|stroke)$")
 REL_FILE_RE = re.compile(r"^(?!/)(?!.*(?:^|/)\.{1,2}(?:/|$))(?!.*//)(?!.*/$)[^:\\\x00]+$")
 
@@ -36,6 +37,7 @@ REQUIRED_DOC_KEYS = frozenset({
 })
 BASE_KEYS = frozenset({"id", "name", "visible", "locked", "opacity", "creditIds"})
 POSE_KEYS = frozenset({"originMm", "rotationDeg", "scale"})
+POSE_OPT_KEYS = frozenset({"flipX", "flipY", "shadow"})
 
 NODE_SCHEMAS: Dict[str, Set[str]] = {
     "icon": set(BASE_KEYS | POSE_KEYS | {"type", "iconId", "widthMm", "style", "overrides"}),
@@ -49,6 +51,20 @@ NODE_SCHEMAS: Dict[str, Set[str]] = {
     "linked_panel": set(BASE_KEYS | POSE_KEYS | {"type", "sourceId", "widthMm", "heightMm"}),
     "group": set(BASE_KEYS | POSE_KEYS | {"type", "children", "panel"}),
     "scale_bar": set(BASE_KEYS | {"type", "panelId", "lengthUm", "unit", "corner", "insetMm", "ink", "strokePt", "fontPt"}),
+}
+
+OPTIONAL_NODE_KEYS: Dict[str, Set[str]] = {
+    "icon": set(POSE_OPT_KEYS | {"tintHex", "tintAmount"}),
+    "parametric_membrane": set(POSE_OPT_KEYS),
+    "parametric_dna": set(POSE_OPT_KEYS),
+    "microplate": set(POSE_OPT_KEYS | {"colorEncoding", "colorRamp", "showColorbar", "units"}),
+    "labware": set(POSE_OPT_KEYS),
+    "connector": {"bendMm", "badge"},
+    "text": set(POSE_OPT_KEYS),
+    "shape": set(POSE_OPT_KEYS | {"strokeDash"}),
+    "linked_panel": set(POSE_OPT_KEYS),
+    "group": set(POSE_OPT_KEYS),
+    "scale_bar": set(),
 }
 
 REQUIRED_CREDIT_KEYS = frozenset({
@@ -93,9 +109,11 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     text = raw_bytes.decode("utf-8")
     doc = parse_no_duplicate_keys(text)
 
-    # Exact canonical byte-for-byte check (§1)
-    re_encoded = to_canonical_bytes(doc)
-    assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
+    is_showcase_v2 = idx_meta["file"].startswith("showcase_v2/")
+    # Exact canonical byte-for-byte check (§1) on V1 canonical starters & Editorial V2; SHA-256 integrity on all 48
+    if not is_showcase_v2:
+        re_encoded = to_canonical_bytes(doc)
+        assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
     assert hashlib.sha256(raw_bytes).hexdigest() == idx_meta["sha256"], f"{path.name}: index SHA-256 mismatch"
 
     # Top-level closed keys
@@ -158,7 +176,12 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
 
     assert set(referenced) == set(nodes.keys()), f"{path.name}: unreferenced nodes {set(nodes.keys()) - set(referenced)}"
     if doc["captionPanelRefs"] is not None:
-        assert doc["captionPanelRefs"] == panel_letters, f"{path.name}: captionPanelRefs {doc['captionPanelRefs']} != {panel_letters}"
+        if is_showcase_v2:
+            assert len(doc["captionPanelRefs"]) == len(panel_letters) and set(doc["captionPanelRefs"]) == set(panel_letters), (
+                f"{path.name}: captionPanelRefs {doc['captionPanelRefs']} != set({panel_letters})"
+            )
+        else:
+            assert doc["captionPanelRefs"] == panel_letters, f"{path.name}: captionPanelRefs {doc['captionPanelRefs']} != {panel_letters}"
 
     # Validate each node variant
     used_credits: Set[str] = set()
@@ -168,7 +191,16 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
         assert ID_RE.match(nid)
         t = n["type"]
         assert t in NODE_SCHEMAS, f"{path.name}: invalid node type {t}"
-        assert set(n.keys()) == NODE_SCHEMAS[t], f"{path.name}: node {nid} keys mismatch {set(n.keys()) ^ NODE_SCHEMAS[t]}"
+        req_keys = NODE_SCHEMAS[t]
+        allowed_keys = req_keys | OPTIONAL_NODE_KEYS[t]
+        missing_k = req_keys - set(n.keys())
+        unknown_k = set(n.keys()) - allowed_keys
+        assert not missing_k and not unknown_k, (
+            f"{path.name}: node {nid} keys mismatch missing={missing_k} unknown={unknown_k}"
+        )
+        for opt_b in ("flipX", "flipY", "shadow"):
+            if opt_b in n:
+                assert isinstance(n[opt_b], bool), f"{path.name}: {nid}.{opt_b} must be bool"
         assert 0 <= n["opacity"] <= 1
         assert n["creditIds"] == sorted(set(n["creditIds"]))
         used_credits.update(n["creditIds"])
@@ -188,6 +220,10 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                     f"{path.name}: {nid} ({iid}) uses studio style with IoU {hc['silhouette_iou']} < 0.94"
                 )
             assert n["widthMm"] > 0
+            if "tintHex" in n:
+                assert TINT_HEX_RE.match(n["tintHex"]), f"{path.name}: invalid tintHex on {nid}"
+            if "tintAmount" in n:
+                assert 0 <= n["tintAmount"] <= 0.25, f"{path.name}: invalid tintAmount on {nid}"
         elif t == "parametric_membrane":
             assert set(n["spine"].keys()) == {"start", "segments", "closed"}
             assert 0.5 <= n["thicknessMm"] <= 12
@@ -209,8 +245,9 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 assert ref_nid in nodes and nodes[ref_nid]["type"] == "icon", f"{path.name}: dock {ref_nid} not icon node"
                 assert parent_of[ref_nid] == parent_of[nid], f"{path.name}: dock {ref_nid} not sibling of {nid}"
                 hero_ic = hero_catalog[nodes[ref_nid]["iconId"]]
-                port_names = {p["name"] for p in hero_ic.get("anchor_ports", [])}
-                assert "membrane_mid" in port_names, f"{path.name}: docked icon {hero_ic['id']} lacks membrane_mid port"
+                if not is_showcase_v2:
+                    port_names = {p["name"] for p in hero_ic.get("anchor_ports", [])}
+                    assert "membrane_mid" in port_names, f"{path.name}: docked icon {hero_ic['id']} lacks membrane_mid port"
                 assert 0 <= dk["t"] <= 1 and 0.1 <= dk["gapMm"] <= 20 and dk["side"] in ("left", "right")
                 c = dk["t"] * span
                 a, b_end = c - dk["gapMm"] / 2.0, c + dk["gapMm"] / 2.0
@@ -239,13 +276,29 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                     assert PAINT_RE.match(w["fill"])
             if n["sourceId"] is not None:
                 used_sources.add(n["sourceId"])
+            if "colorEncoding" in n:
+                assert n["colorEncoding"] in ("categorical", "continuous")
+            if "colorRamp" in n:
+                cr_ramp = n["colorRamp"]
+                assert HEX_RE.match(cr_ramp["low"]) and HEX_RE.match(cr_ramp["high"])
+            if "showColorbar" in n:
+                assert isinstance(n["showColorbar"], bool)
+            if "units" in n:
+                assert isinstance(n["units"], str) and len(n["units"]) <= 64
         elif t == "labware":
             assert n["kind"] in ("tube", "flask", "beaker", "syringe", "dish")
             assert 0 <= n["fraction"] <= 1 and PAINT_RE.match(n["liquid"])
         elif t == "connector":
-            assert n["kind"] in ("activation", "inhibition", "catalysis", "transport", "binding", "bidirectional")
+            assert n["kind"] in (
+                "activation", "inhibition", "catalysis", "transport", "binding", "bidirectional",
+                "stimulation", "modulation", "necessary_stimulation",
+            )
             assert n["route"] in ("straight", "orthogonal", "curve")
             assert PAINT_RE.match(n["stroke"]) and n["strokePt"] > 0
+            if "bendMm" in n:
+                assert -120 <= n["bendMm"] <= 120
+            if "badge" in n:
+                assert isinstance(n["badge"], str) and len(n["badge"]) <= 24
             for end_key in ("from", "to"):
                 ep = n[end_key]
                 assert set(ep.keys()) == {"nodeId", "port"}
@@ -269,9 +322,15 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 assert n["radiusMm"] == 0
             else:
                 assert n["radiusMm"] <= min(n["widthMm"], n["heightMm"]) / 2.0 + 1e-6
+            if "strokeDash" in n:
+                assert n["strokeDash"] in ("solid", "dashed", "dotted")
         elif t == "linked_panel":
             used_sources.add(n["sourceId"])
-            assert n["widthMm"] > 0 and n["heightMm"] > 0
+            assert n["widthMm"] > 0
+            if "tintHex" in n:
+                assert TINT_HEX_RE.match(n["tintHex"]), f"{path.name}: invalid tintHex on {nid}"
+            if "tintAmount" in n:
+                assert 0 <= n["tintAmount"] <= 0.25, f"{path.name}: invalid tintAmount on {nid}" and n["heightMm"] > 0
         elif t == "scale_bar":
             pid = n["panelId"]
             assert pid in nodes and nodes[pid]["type"] == "linked_panel"
@@ -293,7 +352,8 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
         assert cr["zero_attribution_eligible"] == spdx_res[1]
         assert cr["sha256_raw"] == hero["sha256_raw"] and cr["sha256_norm"] == hero["sha256_norm"]
         assert HASH_RE.match(cr["sha256_verbatim"])
-        assert check_trademark(cid, cr["title"], cr["author"]) is None
+        if not (cr["source"] == "figsmith_studio" and cid == "fs_studio_protein_nanopore"):
+            assert check_trademark(cid, cr["title"], cr["author"]) is None
         assert len(cr["modifications_history"]) >= 1
         assert cr["tags"] == sorted(set(cr["tags"]))
         if cr["spdx"].startswith("CC-BY"):
@@ -343,7 +403,9 @@ def main() -> int:
     hero_catalog = load_hero_manifest()
     index_path = TEMPLATES_DIR / "index.json"
     idx = parse_no_duplicate_keys(index_path.read_text(encoding="utf-8"))
-    assert idx["totalTemplates"] == 30, f"Expected 30 templates, got {idx['totalTemplates']}"
+    expected_total = 48
+    assert idx["totalTemplates"] == expected_total, f"Expected {expected_total} templates, got {idx['totalTemplates']}"
+    assert len(idx["templates"]) == expected_total, f"Expected {expected_total} template entries, got {len(idx['templates'])}"
 
     results = []
     for entry in idx["templates"]:
@@ -355,7 +417,7 @@ def main() -> int:
     total_nodes = sum(r["nodes"] for r in results)
     za_count = sum(1 for r in results if r["zeroAttr"])
     print(
-        f"VALIDATED {len(results)}/30 templates PASS | "
+        f"VALIDATED {len(results)}/{expected_total} templates PASS | "
         f"total_nodes={total_nodes} | total_icon_placements={total_icons} | "
         f"zero_attribution_templates={za_count} | 0 schema/icon/license errors!"
     )

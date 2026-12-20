@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_aav9_capsid_cutaway__facet_lit" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="52%" stop-color="#A799EB"/>
+      <stop offset="100%" stop-color="#7B6AD1"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_aav9_capsid_cutaway__facet_mid" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#B6AAEF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#5B4EAE"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_aav9_capsid_cutaway__facet_dark" x1="20%" y1="20%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#7464C6"/>
+      <stop offset="50%" stop-color="#5648A6"/>
+      <stop offset="100%" stop-color="#3A2F78"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_aav9_capsid_cutaway__cavity" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#3E327C"/>
+      <stop offset="55%" stop-color="#271E57"/>
+      <stop offset="100%" stop-color="#171138"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_aav9_capsid_cutaway__knob" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#EDE8FF"/>
+      <stop offset="50%" stop-color="#9A8CE2"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_aav9_capsid_cutaway__dna" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Knobby 3-fold vertex protrusions peeking behind the icosahedral rim -->
+  <g stroke="#243242" stroke-width="1.5" fill="url(#fs_studio_aav9_capsid_cutaway__knob)">
+    <circle cx="64" cy="17" r="4.5"/>
+    <circle cx="105" cy="40" r="4.5"/>
+    <circle cx="105" cy="88" r="4.5"/>
+    <circle cx="64" cy="111" r="4.5"/>
+    <circle cx="23" cy="88" r="4.5"/>
+    <circle cx="23" cy="40" r="4.5"/>
+  </g>
+
+  <!-- Icosahedral facets (outer ring of 6 vertices: top(64,18), tr(104,41), br(104,87), bot(64,110), bl(24,87), tl(24,41)) -->
+  <!-- Inner vertices: top-center(64,43), right-mid(85,78), left-mid(43,78) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top-left facet (brightest lit) -->
+    <polygon points="64,18 24,41 64,43" fill="url(#fs_studio_aav9_capsid_cutaway__facet_lit)"/>
+    <!-- Top-right facet (lit-mid) -->
+    <polygon points="64,18 104,41 64,43" fill="url(#fs_studio_aav9_capsid_cutaway__facet_mid)"/>
+    <!-- Upper-left side facet (lit) -->
+    <polygon points="24,41 24,87 43,78" fill="url(#fs_studio_aav9_capsid_cutaway__facet_lit)"/>
+    <!-- Inner-left diagonal facet (mid-lit) -->
+    <polygon points="24,41 64,43 43,78" fill="url(#fs_studio_aav9_capsid_cutaway__facet_mid)"/>
+    <!-- Inner-right diagonal facet (mid-dark) -->
+    <polygon points="104,41 64,43 85,78" fill="url(#fs_studio_aav9_capsid_cutaway__facet_dark)"/>
+    <!-- Right side facet (dark shaded) -->
+    <polygon points="104,41 104,87 85,78" fill="url(#fs_studio_aav9_capsid_cutaway__facet_dark)"/>
+    <!-- Bottom-left facet (mid) -->
+    <polygon points="24,87 64,110 43,78" fill="url(#fs_studio_aav9_capsid_cutaway__facet_mid)"/>
+    <!-- Bottom-center facet (shaded) -->
+    <polygon points="43,78 85,78 64,110" fill="url(#fs_studio_aav9_capsid_cutaway__facet_dark)"/>
+    <!-- Bottom-right facet (darkest shaded) -->
+    <polygon points="104,87 64,110 85,78" fill="url(#fs_studio_aav9_capsid_cutaway__facet_dark)"/>
+  </g>
+
+  <!-- Crisp outer icosahedron contour -->
+  <polygon points="64,18 104,41 104,87 64,110 24,87 24,41"
+           fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right overall shading glaze across shaded facets -->
+  <polygon points="104,41 104,87 64,110 85,78" fill="#2A2060" fill-opacity="0.26"/>
+
+  <!-- Upper-left specular glints on lit facets -->
+  <path d="M 62 21 L 28 41 L 56 41 Z" fill="#FFFFFF" fill-opacity="0.32"/>
+  <path d="M 27 44 L 27 80 L 40 74 Z" fill="#E0D9FF" fill-opacity="0.28"/>
+
+  <!-- Characteristic AAV9 surface VP3 knobs on intact facets -->
+  <g stroke="#243242" stroke-width="1.1" fill="url(#fs_studio_aav9_capsid_cutaway__knob)">
+    <circle cx="51" cy="34" r="3.4"/>
+    <circle cx="77" cy="34" r="3.4"/>
+    <circle cx="34" cy="66" r="3.4"/>
+    <circle cx="94" cy="66" r="3.4"/>
+    <circle cx="64" cy="94" r="3.4"/>
+    <circle cx="44" cy="91" r="3.0"/>
+    <circle cx="84" cy="91" r="3.0"/>
+  </g>
+
+  <!-- Open cutaway central triangular facet with thick beveled dark inner rim -->
+  <!-- Outer bevel rim -->
+  <polygon points="64,40 90,82 38,82"
+           fill="#32276E" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lit left bevel wall of the cut capsid shell -->
+  <polygon points="64,40 64,46 43,79 38,82" fill="#A799EB" fill-opacity="0.85"/>
+  <!-- Shaded right bevel wall -->
+  <polygon points="64,40 90,82 85,79 64,46" fill="#493E91"/>
+  <!-- Bottom bevel shelf -->
+  <polygon points="38,82 43,79 85,79 90,82" fill="#251C54"/>
+
+  <!-- Deep dark hollow interior cavity -->
+  <polygon points="64,46 85,79 43,79"
+           fill="url(#fs_studio_aav9_capsid_cutaway__cavity)"
+           stroke="#1B1540" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Single-stranded DNA (ssDNA) coil with ITR loops inside the cavity -->
+  <!-- Recessed back shadow of ssDNA -->
+  <path d="M 55 75 C 51 69 57 62 64 64 C 71 66 75 58 68 54 C 61 50 56 56 61 60 C 66 64 76 68 74 74 C 72 78 63 77 60 73"
+        fill="none" stroke="#0F0B29" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+
+  <!-- Main ssDNA coil dark contour -->
+  <path d="M 54 74 C 50 68 56 61 63 63 C 70 65 74 57 67 53 C 60 49 55 55 60 59 C 65 63 75 67 73 73 C 71 77 62 76 59 72"
+        fill="none" stroke="#243242" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Main ssDNA coil cyan-teal gradient -->
+  <path d="M 54 74 C 50 68 56 61 63 63 C 70 65 74 57 67 53 C 60 49 55 55 60 59 C 65 63 75 67 73 73 C 71 77 62 76 59 72"
+        fill="none" stroke="url(#fs_studio_aav9_capsid_cutaway__dna)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Specular highlight on ssDNA turns -->
+  <path d="M 53 71 C 52 66 56 62 61 63 M 62 52 C 66 51 70 54 70 57 M 65 64 C 69 66 73 69 72 72"
+        fill="none" stroke="#BCF4E8" stroke-width="1.0" stroke-linecap="round" stroke-opacity="0.9"/>
+
+  <!-- Small bright ITR terminal hairpin caps -->
+  <circle cx="54" cy="74" r="2.2" fill="#BCF4E8" stroke="#243242" stroke-width="1.0"/>
+  <circle cx="59" cy="72" r="2.2" fill="#41C8BF" stroke="#243242" stroke-width="1.0"/>
+</svg>

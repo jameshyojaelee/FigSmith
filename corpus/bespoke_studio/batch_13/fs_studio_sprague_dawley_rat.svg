@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_sprague_dawley_rat__fur_body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#F1FCFF"/>
+      <stop offset="100%" stop-color="#B5DDEF"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_sprague_dawley_rat__fur_haunch" cx="28%" cy="24%" r="76%" fx="28%" fy="24%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#D4ECF8"/>
+      <stop offset="100%" stop-color="#87B6D0"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_sprague_dawley_rat__tail" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#E78D96"/>
+      <stop offset="100%" stop-color="#A8526B"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_sprague_dawley_rat__ear" cx="30%" cy="25%" r="76%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0F1"/>
+      <stop offset="50%" stop-color="#F2A4AC"/>
+      <stop offset="100%" stop-color="#B95D75"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_sprague_dawley_rat__paw" cx="30%" cy="25%" r="76%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE1E3"/>
+      <stop offset="52%" stop-color="#EB949E"/>
+      <stop offset="100%" stop-color="#B25670"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_sprague_dawley_rat__ruby_eye" cx="30%" cy="25%" r="76%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FF9CA6"/>
+      <stop offset="46%" stop-color="#D63D5C"/>
+      <stop offset="100%" stop-color="#7B1C38"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Thick stout tapered tail root curving smoothly underneath -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 90 61 C 104 64, 115 72, 116 83 C 117 94, 105 103, 82 104 C 66 104.8, 52 102, 42 98.5 C 40.5 97.8, 41.2 95.6, 43.2 96.2 C 53 98.8, 66 100.2, 81 99.6 C 99 98.8, 108.5 92.5, 108 84 C 107.5 76.5, 99 72.5, 86 71.5 Z" fill="url(#fs_studio_sprague_dawley_rat__tail)"/>
+  </g>
+  <path d="M 93 64 C 104 67, 112 74, 113 83 C 113.5 91.5, 104 99, 84 101" fill="none" stroke="#FFF3F4" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+  <g fill="none" stroke="#A64161" stroke-width="1.1" stroke-linecap="round" opacity="0.38">
+    <path d="M 99 67 L 96.5 72"/>
+    <path d="M 106 71 L 102.5 75.5"/>
+    <path d="M 112 77.5 L 107.5 80.5"/>
+    <path d="M 113.5 86.5 L 108.5 87"/>
+    <path d="M 107 95.5 L 103.5 93"/>
+  </g>
+
+  <!-- Far small ear -->
+  <path d="M 33 48 C 31.5 41.5, 36 37.5, 40.5 39.2 C 43.8 40.5, 43.8 45, 41 48.5 Z" fill="url(#fs_studio_sprague_dawley_rat__ear)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Far forepaw and hind foot -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 33 75 C 29 77.5, 24 79, 22.5 81 C 22 82.5, 25.5 83.2, 30.5 82.2 L 39 79 Z" fill="url(#fs_studio_sprague_dawley_rat__paw)"/>
+    <path d="M 67 80 C 60 82.5, 51 83.8, 49 86 C 48.5 87.8, 53.5 88.5, 61 87.5 L 76 84 Z" fill="url(#fs_studio_sprague_dawley_rat__paw)"/>
+  </g>
+
+  <!-- Elongated, heavier-bodied white rat with blunt muzzle and low-slung heavy belly -->
+  <g>
+    <path d="M 11.5 62 C 13 55, 20 50, 32 48.5 C 45 43, 64 40, 80 44 C 92 47, 97.5 57, 96 69 C 94.5 78.5, 85 84, 70 85 C 54 86, 40 83, 30 77.5 C 22 73.2, 15 71.5, 12 67.5 C 10.8 66, 10.8 63.8, 11.5 62 Z" fill="url(#fs_studio_sprague_dawley_rat__fur_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lit elongated spine highlight -->
+    <path d="M 39 48 C 52 42.8, 69 42, 83 46.8 C 71 45.2, 54 46, 41 51 Z" fill="#FFFFFF" opacity="0.86"/>
+    <path d="M 44 44.5 C 58 41.5, 72 42, 83 45.8" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity="0.88"/>
+
+    <!-- Deep shaded heavy belly crescent -->
+    <path d="M 22 71 C 34 78.2, 52 82.8, 71 82.6 C 85 82.4, 93 76, 94.5 65 C 95.5 76, 86 84.5, 70 84.8 C 52 85.4, 35 81, 22 71 Z" fill="#5686AA" opacity="0.36"/>
+    <path d="M 36 76.5 C 49 80.5, 62 82, 74 81" fill="none" stroke="#5686AA" stroke-width="2" stroke-linecap="round" opacity="0.24"/>
+  </g>
+
+  <!-- Muscular near haunch -->
+  <g>
+    <path d="M 69 57 C 78 54, 90 58, 93 68 C 95 75.5, 89 83, 77 84.2 C 68 85, 63 80.5, 64.5 72.5 C 65.5 66, 67 60.5, 69 57 Z" fill="url(#fs_studio_sprague_dawley_rat__fur_haunch)"/>
+    <path d="M 68 79.5 C 78 83, 89 79, 91.5 69 C 92.5 77, 86 83.8, 75 84.2 C 71 84.2, 68 82.2, 68 79.5 Z" fill="#5686AA" opacity="0.32"/>
+    <path d="M 69 58 C 65.5 64, 63.5 71, 64.8 77.5 C 66 82, 71.5 84.2, 79 83.8" fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Large elongated hind foot and sturdy forepaw -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 75 82 C 66 84.5, 54 86.2, 50.5 88.8 C 49.8 90.8, 55 92, 63.5 91 C 72 90, 82 87.5, 86.5 84 Z" fill="url(#fs_studio_sprague_dawley_rat__paw)"/>
+    <path d="M 54.5 88.8 L 60.5 88.2" stroke="#A64161" stroke-width="1.2" opacity="0.65"/>
+    <path d="M 56.5 90.6 L 62.5 89.8" stroke="#A64161" stroke-width="1.2" opacity="0.65"/>
+    <path d="M 41 77 C 36.5 80, 31.5 81.8, 30 84.2 C 29.5 86, 33.5 86.8, 38.5 85.8 C 43 84.8, 47 81.8, 48 78.8 Z" fill="url(#fs_studio_sprague_dawley_rat__paw)"/>
+  </g>
+
+  <!-- Small rounded rat ear -->
+  <g>
+    <path d="M 36.5 50 C 34.8 43.8, 38.5 38.5, 44 39.8 C 48.8 41, 49.5 46.8, 46 51.5 C 43.2 54.5, 38.2 53.5, 36.5 50 Z" fill="url(#fs_studio_sprague_dawley_rat__ear)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 38.8 49.2 C 37.8 45, 40.2 41.5, 43.8 42.2 C 46.5 42.8, 47 46.8, 44.8 49.8 C 43 51.8, 39.8 51.2, 38.8 49.2 Z" fill="#E37B87" opacity="0.72"/>
+    <path d="M 39.2 48 C 38.8 45, 40.8 42.8, 43.4 43" fill="none" stroke="#FFF4F5" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Blunt pink nose, small ruby eye, whiskers -->
+  <ellipse cx="12.6" cy="64.5" rx="3.2" ry="3.0" transform="rotate(-10 12.6 64.5)" fill="#E98692" stroke="#243242" stroke-width="1.3"/>
+  <circle cx="11.9" cy="63.4" r="0.95" fill="#FFFFFF" opacity="0.82"/>
+
+  <circle cx="26.5" cy="56.8" r="3.0" fill="url(#fs_studio_sprague_dawley_rat__ruby_eye)" stroke="#243242" stroke-width="1.2"/>
+  <circle cx="25.6" cy="55.8" r="1.05" fill="#FFFFFF"/>
+  <circle cx="27.5" cy="57.7" r="0.48" fill="#FFDADB" opacity="0.85"/>
+
+  <g fill="none" stroke="#5686AA" stroke-width="1.2" stroke-linecap="round" opacity="0.75">
+    <path d="M 17.5 65.5 C 13.5 63.8, 11.5 63.2, 10.2 63.5"/>
+    <path d="M 18.5 68.2 C 14.5 68.2, 12 69, 10.5 70.5"/>
+    <path d="M 20.5 70.5 C 16.5 72.5, 13.5 74.5, 11.5 76.8"/>
+  </g>
+</svg>

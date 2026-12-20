@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Curled tapered tail -->
+    <path d="M 86 73 C 98 73, 109 68, 111 58 C 112 51, 108 45, 102 45 C 99 45, 98 47, 100 48 C 105 49, 107 53, 106 58 C 105 64, 96 68, 86 68 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.25" data-stroke-role="contour"/>
+    <!-- Tucked hind paw -->
+    <path d="M 65 81 C 62 81, 60 83, 60 85 C 60 87, 63 87, 68 87 L 77 87 C 80 87, 82 85, 81 82 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.25" data-stroke-role="contour"/>
+    <!-- Tucked forepaw -->
+    <path d="M 38 80 C 35 81, 34 83, 35 85 C 36 87, 39 87, 44 87 L 48 86 C 49 84, 48 81, 45 80 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.25" data-stroke-role="contour"/>
+    <!-- Main body and head silhouette (C57BL/6 dark graphite coat) -->
+    <path d="M 18 72 C 21 67, 27 61, 35 58 C 40 56, 45 53, 52 49 C 61 44, 73 44, 81 51 C 88 57, 91 66, 88 75 C 86 80, 81 83, 73 83 C 62 83, 50 82, 39 80 C 31 79, 24 77, 18 74 C 17 73.5, 17 72.5, 18 72 Z" fill="#64748B" stroke="#334155" stroke-width="1.45" data-stroke-role="contour"/>
+    <!-- Ventral flank anatomical plane -->
+    <path d="M 24 75 C 33 76, 44 77, 56 78 C 67 79, 77 78, 84 74 C 81 80, 74 82, 64 82 C 51 82, 38 80, 24 75 Z" fill="#94A3B8" stroke="none"/>
+    <!-- Hind haunch anatomical contour -->
+    <path d="M 67 60 C 74 60, 80 65, 80 73 C 80 78, 76 82, 70 82" fill="none" stroke="#334155" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Shoulder contour line -->
+    <path d="M 46 66 C 48 70, 48 75, 45 79" fill="none" stroke="#334155" stroke-width="0.95" data-stroke-role="detail"/>
+    <!-- Round murine ear (pinna) -->
+    <ellipse cx="44" cy="52" rx="7.5" ry="9" fill="#94A3B8" stroke="#334155" stroke-width="1.35" data-stroke-role="contour"/>
+    <!-- Inner ear hollow -->
+    <ellipse cx="44.5" cy="52.8" rx="4.2" ry="5.5" fill="#E2E8F0" stroke="#334155" stroke-width="0.95" data-stroke-role="detail"/>
+    <!-- Eye (restrained anatomical dot, zero specular) -->
+    <circle cx="31.5" cy="65.5" r="2.1" fill="#334155" stroke="none"/>
+    <!-- Rhinarium (snout tip) -->
+    <circle cx="18.2" cy="72.8" r="1.6" fill="#334155" stroke="none"/>
+    <!-- Whiskers -->
+    <line x1="21" y1="75" x2="15.5" y2="76.5" fill="none" stroke="#334155" stroke-width="0.95" data-stroke-role="detail"/>
+    <line x1="22" y1="76.5" x2="17" y2="79.5" fill="none" stroke="#334155" stroke-width="0.95" data-stroke-role="detail"/>
+  </g>
+</svg>

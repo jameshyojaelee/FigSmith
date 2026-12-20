@@ -1,4 +1,4 @@
-// Crisp 14 px biology specimen glyphs for the 11 visual icon categories (§4).
+// Crisp biology specimen glyphs for the 11 V2 icon categories (§5).
 import {
   Atom,
   Bug,
@@ -9,20 +9,20 @@ import {
   HeartPulse,
   PawPrint,
   Radio,
-  Sparkles,
+  Shield,
   Stethoscope,
 } from "lucide-react";
 import type { IconCategoryId } from "../catalog/catalog";
 
 export function CategoryGlyph({ id, size = 13 }: { id: IconCategoryId; size?: number }) {
-  const props = { size, strokeWidth: 1.75, "aria-hidden": true as const };
+  const props = { size, strokeWidth: 1.8, "aria-hidden": true as const };
   switch (id) {
-    case "featured":
-      return <Sparkles {...props} />;
     case "all":
       return <Grid2x2 {...props} />;
-    case "cells-immune":
+    case "cells":
       return <CircleDot {...props} />;
+    case "immunity":
+      return <Shield {...props} />;
     case "receptors-membranes":
       return <Radio {...props} />;
     case "dna-rna-crispr":

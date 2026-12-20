@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_coronavirus_envelope__env_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_coronavirus_envelope__rim_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE8E9"/>
+      <stop offset="50%" stop-color="#D96B78"/>
+      <stop offset="100%" stop-color="#7D2B48"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_coronavirus_envelope__spike_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_coronavirus_envelope__spike_dark" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F29BA2"/>
+      <stop offset="50%" stop-color="#C8556B"/>
+      <stop offset="100%" stop-color="#7D2B48"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_coronavirus_envelope__cavity_grad" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#4A3E86"/>
+      <stop offset="55%" stop-color="#312761"/>
+      <stop offset="100%" stop-color="#1E1740"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_coronavirus_envelope__np_bead" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_coronavirus_envelope__m_prot" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Perimeter Club-Shaped Spike Trimers (10 radially arranged, within [12..116]) -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top (0 deg) -->
+    <g transform="translate(64,64) rotate(0)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.5,-48.2 C-2,-49.6 1.5,-49.6 3.2,-48.2 C1,-46.8 -2.2,-46.8 -4.5,-48.2 Z" fill="#FFFFFF" fill-opacity="0.48" stroke="none"/>
+      <path d="M4.5,-40 C7.2,-41.5 7.8,-45.5 5.2,-48.2 C6.2,-44.5 4.2,-41.8 1.5,-40.5 L1.8,-32 L2.8,-31 Z" fill="#7D2B48" fill-opacity="0.28" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+    <!-- 36 deg -->
+    <g transform="translate(64,64) rotate(36)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.5,-48.2 C-2,-49.6 1.5,-49.6 3.2,-48.2 C1,-46.8 -2.2,-46.8 -4.5,-48.2 Z" fill="#FFFFFF" fill-opacity="0.42" stroke="none"/>
+      <path d="M4.5,-40 C7.2,-41.5 7.8,-45.5 5.2,-48.2 C6.2,-44.5 4.2,-41.8 1.5,-40.5 L1.8,-32 L2.8,-31 Z" fill="#7D2B48" fill-opacity="0.30" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+    <!-- 72 deg -->
+    <g transform="translate(64,64) rotate(72)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.2,-48.2 C-1.8,-49.5 1.2,-49.5 2.8,-48.2 C0.8,-46.9 -2.2,-46.9 -4.2,-48.2 Z" fill="#FFFFFF" fill-opacity="0.35" stroke="none"/>
+      <path d="M4.5,-40 C7.2,-41.5 7.8,-45.5 5.2,-48.2 C6.2,-44.5 4.2,-41.8 1.5,-40.5 L1.8,-32 L2.8,-31 Z" fill="#7D2B48" fill-opacity="0.32" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+    <!-- 108 deg -->
+    <g transform="translate(64,64) rotate(108)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_dark)"/>
+      <path d="M4.5,-40 C7.2,-41.5 7.8,-45.5 5.2,-48.2 C6.2,-44.5 4.2,-41.8 1.5,-40.5 L1.8,-32 L2.8,-31 Z" fill="#7D2B48" fill-opacity="0.34" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#6B223C" stroke-width="1.1"/>
+    </g>
+    <!-- 144 deg -->
+    <g transform="translate(64,64) rotate(144)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_dark)"/>
+      <path d="M4.5,-40 C7.2,-41.5 7.8,-45.5 5.2,-48.2 C6.2,-44.5 4.2,-41.8 1.5,-40.5 L1.8,-32 L2.8,-31 Z" fill="#7D2B48" fill-opacity="0.35" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#6B223C" stroke-width="1.1"/>
+    </g>
+    <!-- 180 deg -->
+    <g transform="translate(64,64) rotate(180)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_dark)"/>
+      <path d="M4.5,-40 C7.2,-41.5 7.8,-45.5 5.2,-48.2 C6.2,-44.5 4.2,-41.8 1.5,-40.5 L1.8,-32 L2.8,-31 Z" fill="#7D2B48" fill-opacity="0.34" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#6B223C" stroke-width="1.1"/>
+    </g>
+    <!-- 216 deg -->
+    <g transform="translate(64,64) rotate(216)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.2,-48.2 C-1.8,-49.5 1.2,-49.5 2.8,-48.2 C0.8,-46.9 -2.2,-46.9 -4.2,-48.2 Z" fill="#FFFFFF" fill-opacity="0.35" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+    <!-- 252 deg -->
+    <g transform="translate(64,64) rotate(252)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.5,-48.2 C-2,-49.6 1.5,-49.6 3.2,-48.2 C1,-46.8 -2.2,-46.8 -4.5,-48.2 Z" fill="#FFFFFF" fill-opacity="0.45" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+    <!-- 288 deg -->
+    <g transform="translate(64,64) rotate(288)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.5,-48.2 C-2,-49.6 1.5,-49.6 3.2,-48.2 C1,-46.8 -2.2,-46.8 -4.5,-48.2 Z" fill="#FFFFFF" fill-opacity="0.50" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+    <!-- 324 deg -->
+    <g transform="translate(64,64) rotate(324)">
+      <path d="M-2.8,-31 L-4.5,-40 C-8.5,-42 -9,-48 -4.5,-50 C-2,-51.8 2,-51.8 4.5,-50 C9,-48 8.5,-42 4.5,-40 L2.8,-31 Z" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+      <path d="M-4.5,-48.2 C-2,-49.6 1.5,-49.6 3.2,-48.2 C1,-46.8 -2.2,-46.8 -4.5,-48.2 Z" fill="#FFFFFF" fill-opacity="0.52" stroke="none"/>
+      <path d="M-2.2,-44.5 C-1.5,-42.5 1.5,-42.5 2.2,-44.5" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    </g>
+  </g>
+
+  <!-- Small M/E Envelope Proteins tucked between spikes -->
+  <g stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="url(#fs_studio_coronavirus_envelope__m_prot)">
+    <circle cx="74.5" cy="31.5" r="2.7"/>
+    <circle cx="94.5" cy="46.5" r="2.7"/>
+    <circle cx="94.5" cy="81.5" r="2.7"/>
+    <circle cx="74.5" cy="96.5" r="2.7"/>
+    <circle cx="43.5" cy="92.0" r="2.7"/>
+    <circle cx="31.2" cy="64.0" r="2.7"/>
+    <circle cx="43.5" cy="36.0" r="2.7"/>
+  </g>
+
+  <!-- Main Spherical Lipid Envelope -->
+  <circle cx="64" cy="64" r="33" fill="url(#fs_studio_coronavirus_envelope__env_grad)" stroke="#243242" stroke-width="1.8"/>
+  <!-- Lower-Right Shadow Crescent Glaze -->
+  <path d="M87.5,41.5 C95.5,51.5 96.5,67 89.5,79.5 C81.5,93.5 63.5,98.5 48.5,92.5 C64.5,93.5 79,85 85.5,71.5 C90.2,61.8 90.5,50.5 87.5,41.5 Z" fill="#7D2B48" fill-opacity="0.34"/>
+  <!-- Upper-Left Specular Rim Glint -->
+  <path d="M38.5,54 C41,42 51,34.5 63.5,34.5 C53.5,37.2 44.5,44.2 38.5,54 Z" fill="#FFFFFF" fill-opacity="0.45"/>
+
+  <!-- Front-Facing Foreshortened Spike Trimers (Upper-Left & Lower-Left) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Upper-left front spike -->
+    <ellipse cx="46.5" cy="48.5" rx="6.2" ry="5.2" transform="rotate(-28 46.5 48.5)" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+    <path d="M43.8,47.2 C45.2,45.5 47.8,45.5 49.2,47.2" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.55"/>
+    <path d="M45.5,48.8 L46.5,50.5 L48.2,49.2" fill="none" stroke="#7D2B48" stroke-width="1.1"/>
+    <!-- Lower-left front spike -->
+    <ellipse cx="45.5" cy="77.5" rx="5.6" ry="4.8" transform="rotate(24 45.5 77.5)" fill="url(#fs_studio_coronavirus_envelope__spike_dark)"/>
+    <path d="M44.2,77.2 L45.5,79.0 L47.2,77.6" fill="none" stroke="#6B223C" stroke-width="1.1"/>
+    <!-- Top-right front spike -->
+    <ellipse cx="75.5" cy="44.5" rx="5.2" ry="4.4" transform="rotate(22 75.5 44.5)" fill="url(#fs_studio_coronavirus_envelope__spike_grad)"/>
+    <path d="M73.5,43.2 C75,42.2 76.8,42.5 77.8,43.8" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- Cutaway Window onto Coiled Nucleoprotein -->
+  <!-- Beveled Membrane Rim -->
+  <circle cx="69" cy="67" r="18.2" fill="url(#fs_studio_coronavirus_envelope__rim_grad)" stroke="#243242" stroke-width="1.5"/>
+  <!-- Deep Interior Cavity -->
+  <circle cx="69" cy="67" r="15.2" fill="url(#fs_studio_coronavirus_envelope__cavity_grad)" stroke="#243242" stroke-width="1.3"/>
+  <!-- Inner rim upper-left shadow inside cavity -->
+  <path d="M55.5,62 C57.5,54.8 64.5,51.2 72.5,52.2 C65,53.5 59.5,57.5 57.5,64.5 C56.5,67.8 56.5,71 57.5,74 C54.8,70.8 54.2,66.2 55.5,62 Z" fill="#130E2C" fill-opacity="0.45"/>
+
+  <!-- Coiled Helical RNA + Nucleoprotein Beads -->
+  <path d="M58.5,61 C61.5,55.5 70.5,55.5 76.5,59.5 C81,62.5 79.5,68.5 72.5,68.5 C64.5,68.5 59.5,72 62,76.5 C64.8,81 74,80.5 79.5,75.5" fill="none" stroke="#766BCD" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M58.5,61 C61.5,55.5 70.5,55.5 76.5,59.5 C81,62.5 79.5,68.5 72.5,68.5 C64.5,68.5 59.5,72 62,76.5 C64.8,81 74,80.5 79.5,75.5" fill="none" stroke="#E0D9FF" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.7"/>
+  <!-- Nucleoprotein (N) Beads along the coil -->
+  <g stroke="#243242" stroke-width="1.2" fill="url(#fs_studio_coronavirus_envelope__np_bead)">
+    <circle cx="60.5" cy="59.0" r="3.2"/>
+    <circle cx="68.5" cy="57.2" r="3.4"/>
+    <circle cx="76.5" cy="60.0" r="3.2"/>
+    <circle cx="76.2" cy="67.5" r="3.3"/>
+    <circle cx="68.2" cy="68.8" r="3.4"/>
+    <circle cx="61.5" cy="73.5" r="3.2"/>
+    <circle cx="68.0" cy="78.8" r="3.3"/>
+    <circle cx="76.2" cy="77.2" r="3.2"/>
+  </g>
+  <!-- Tiny specular dots on front N beads -->
+  <g fill="#FFFFFF" fill-opacity="0.55">
+    <circle cx="67.4" cy="56.1" r="1.0"/>
+    <circle cx="67.1" cy="67.7" r="1.0"/>
+    <circle cx="66.9" cy="77.7" r="1.0"/>
+  </g>
+</svg>

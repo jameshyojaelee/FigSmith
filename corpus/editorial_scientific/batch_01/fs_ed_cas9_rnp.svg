@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Cas9 ribonucleoprotein (fs_ed_cas9_rnp) | Palette: slate_blue -->
+  <!-- Upper REC lobe (larger, arched cleanly over the R-loop cleft) -->
+  <path d="M 27 56 C 27 32 43 20 64 20 C 85 20 99 32 99 54 C 99 59 95 60 91 58 C 82 54 77 41 64 41 C 51 41 46 54 37 58 C 31 60 27 59 27 56 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Lower NUC lobe (smaller, cupped cleanly below the DNA cleft) -->
+  <path d="M 35 74 C 45 78 54 79 64 79 C 74 79 83 78 93 74 C 94 94 82 107 64 107 C 46 107 34 94 35 74 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Left dsDNA base-pair rungs -->
+  <line x1="21" y1="62" x2="21" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="27" y1="62" x2="27" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="33" y1="62" x2="33" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Right dsDNA base-pair rungs -->
+  <line x1="95" y1="62" x2="95" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="101" y1="62" x2="101" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="107" y1="62" x2="107" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Upper DNA strand arcing as displaced ssDNA above cleft -->
+  <path d="M 16 62 L 37 62 C 46 62 50 47 64 47 C 78 47 82 62 91 62 L 112 62" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Lower target DNA strand through cleft -->
+  <path d="M 16 70 L 38 70 C 48 70 54 73 64 73 C 74 73 80 70 90 70 L 112 70" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Guide RNA:DNA hybrid base-pair rungs -->
+  <line x1="46" y1="64" x2="46" y2="71" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="53" y1="65" x2="53" y2="72" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="60" y1="66" x2="60" y2="73" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="67" y1="66" x2="67" y2="73" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="65" x2="74" y2="72" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="81" y1="64" x2="81" y2="71" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- sgRNA guide paired in central cleft + compact 3' scaffold hairpin -->
+  <path d="M 42 63 C 52 66 74 66 84 63 C 90 61 91 53 91 44 L 91 31 C 91 25 100 25 100 31 L 100 45 C 100 49 104 51 108 51" fill="none" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- sgRNA hairpin stem rungs -->
+  <line x1="92.5" y1="33" x2="98.5" y2="33" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92.5" y1="39" x2="98.5" y2="39" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Subtle REC domain hinge crease -->
+  <path d="M 44 31 C 54 27 74 27 84 31" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Subtle NUC domain active-site crease -->
+  <path d="M 48 94 C 56 98 72 98 80 94" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

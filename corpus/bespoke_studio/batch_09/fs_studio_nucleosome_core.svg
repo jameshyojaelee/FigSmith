@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_nucleosome_core__histone_amber" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nucleosome_core__histone_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nucleosome_core__histone_rear_amber" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F4BA50"/>
+      <stop offset="52%" stop-color="#C97E32"/>
+      <stop offset="100%" stop-color="#7D4115"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nucleosome_core__histone_rear_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#EF858D"/>
+      <stop offset="52%" stop-color="#BA5572"/>
+      <stop offset="100%" stop-color="#752842"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_nucleosome_core__dna_front" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_nucleosome_core__dna_rear" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#8979DC"/>
+      <stop offset="50%" stop-color="#584BA6"/>
+      <stop offset="100%" stop-color="#31286B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rear DNA crossings behind the histone octamer -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Entering linker DNA (upper-left) curving behind top of octamer -->
+    <path d="M 13 48 C 21 38, 33 27, 49 22 C 68 16, 89 20, 100 33 C 104 38, 103 45, 97 47 C 85 36, 67 31, 50 35 C 37 38, 26 46, 18 55 C 15 56, 12 52, 13 48 Z" fill="url(#fs_studio_nucleosome_core__dna_rear)"/>
+    <!-- Rear middle crossing behind octamer -->
+    <path d="M 27 59 C 42 49, 75 43, 100 53 C 106 56, 106 64, 100 68 C 76 58, 45 61, 31 71 Z" fill="url(#fs_studio_nucleosome_core__dna_rear)"/>
+    <!-- Exiting linker DNA (lower-right) emerging from behind bottom -->
+    <path d="M 86 88 C 97 88, 106 83, 113 76 C 116 74, 118 81, 115 84 C 106 93, 95 98, 82 98 Z" fill="url(#fs_studio_nucleosome_core__dna_rear)"/>
+  </g>
+
+  <!-- Back 4 histone lobes (rear tier of octamer) -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="47" cy="39" rx="14.5" ry="12.5" fill="url(#fs_studio_nucleosome_core__histone_rear_coral)"/>
+    <ellipse cx="77" cy="38" rx="14.5" ry="12.5" fill="url(#fs_studio_nucleosome_core__histone_rear_amber)"/>
+    <ellipse cx="42" cy="68" rx="14" ry="13" fill="url(#fs_studio_nucleosome_core__histone_rear_amber)"/>
+    <ellipse cx="84" cy="68" rx="14" ry="13" fill="url(#fs_studio_nucleosome_core__histone_rear_coral)"/>
+  </g>
+
+  <!-- Front 4 histone lobes (foreground octamer quartet) -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top-left histone lobe (amber) -->
+    <ellipse cx="52" cy="52" rx="15" ry="14" fill="url(#fs_studio_nucleosome_core__histone_amber)"/>
+    <path d="M 44 62 C 50 66, 61 64, 65 56 C 63 63, 52 67, 44 62 Z" fill="#B26426" opacity="0.32" stroke="none"/>
+    <path d="M 43 44 C 47 40, 54 39, 58 41" fill="none" stroke="#FFF0B9" stroke-width="2" opacity="0.58"/>
+
+    <!-- Top-right histone lobe (coral) -->
+    <ellipse cx="76" cy="51" rx="15" ry="14" fill="url(#fs_studio_nucleosome_core__histone_coral)"/>
+    <path d="M 68 61 C 74 65, 85 63, 89 55 C 87 62, 76 66, 68 61 Z" fill="#A64161" opacity="0.32" stroke="none"/>
+    <path d="M 67 43 C 71 39, 78 38, 82 40" fill="none" stroke="#FFDADB" stroke-width="2" opacity="0.58"/>
+
+    <!-- Bottom-left histone lobe (coral) -->
+    <ellipse cx="52" cy="78" rx="15" ry="14" fill="url(#fs_studio_nucleosome_core__histone_coral)"/>
+    <path d="M 44 88 C 50 92, 61 90, 65 82 C 63 89, 52 93, 44 88 Z" fill="#A64161" opacity="0.34" stroke="none"/>
+    <path d="M 43 70 C 47 66, 54 65, 58 67" fill="none" stroke="#FFDADB" stroke-width="2" opacity="0.52"/>
+
+    <!-- Bottom-right histone lobe (amber) -->
+    <ellipse cx="76" cy="77" rx="15" ry="14" fill="url(#fs_studio_nucleosome_core__histone_amber)"/>
+    <path d="M 68 87 C 74 91, 85 89, 89 81 C 87 88, 76 92, 68 87 Z" fill="#B26426" opacity="0.34" stroke="none"/>
+    <path d="M 67 69 C 71 65, 78 64, 82 66" fill="none" stroke="#FFF0B9" stroke-width="2" opacity="0.52"/>
+  </g>
+
+  <!-- Cast shadows from front DNA wraps onto histone core -->
+  <path d="M 29 58 C 46 72, 76 74, 98 60 L 96 66 C 74 80, 44 78, 28 63 Z" fill="#493E91" opacity="0.3"/>
+  <path d="M 29 82 C 48 97, 78 98, 98 84 L 96 90 C 76 104, 46 102, 28 87 Z" fill="#493E91" opacity="0.3"/>
+
+  <!-- Front DNA Wrap 1 (upper front gyre) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 28 45 C 24 53, 30 62, 44 67 C 60 73, 83 70, 97 60 C 104 54, 104 45, 98 39 C 102 45, 97 51, 89 55 C 76 62, 57 62, 43 56 C 34 52, 31 47, 33 43 Z" fill="url(#fs_studio_nucleosome_core__dna_front)"/>
+    <path d="M 34 52 C 47 61, 68 63, 88 57" fill="none" stroke="#E0D9FF" stroke-width="2.2" opacity="0.68"/>
+    <path d="M 52 68 C 68 72, 86 67, 97 58 C 88 66, 70 70, 52 68 Z" fill="#493E91" opacity="0.35" stroke="none"/>
+  </g>
+
+  <!-- Teal accent base-pair ticks on Front Wrap 1 -->
+  <g stroke="#41C8BF" stroke-width="1.4" stroke-linecap="round">
+    <path d="M 41 56 L 39 63"/>
+    <path d="M 51 60 L 49 67"/>
+    <path d="M 62 62 L 61 69"/>
+    <path d="M 73 61 L 73 68"/>
+    <path d="M 84 58 L 86 64"/>
+  </g>
+
+  <!-- Front DNA Wrap 2 (lower front gyre) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 27 69 C 24 77, 30 86, 44 92 C 62 99, 86 96, 100 84 C 105 79, 105 70, 99 65 C 102 70, 98 76, 90 80 C 76 87, 57 87, 43 81 C 34 77, 31 72, 33 67 Z" fill="url(#fs_studio_nucleosome_core__dna_front)"/>
+    <path d="M 35 77 C 49 86, 70 88, 90 82" fill="none" stroke="#E0D9FF" stroke-width="2.2" opacity="0.68"/>
+    <path d="M 52 93 C 70 97, 88 92, 99 83 C 90 91, 72 95, 52 93 Z" fill="#493E91" opacity="0.35" stroke="none"/>
+  </g>
+
+  <!-- Teal accent base-pair ticks on Front Wrap 2 -->
+  <g stroke="#41C8BF" stroke-width="1.4" stroke-linecap="round">
+    <path d="M 41 81 L 39 88"/>
+    <path d="M 51 85 L 49 92"/>
+    <path d="M 62 87 L 61 94"/>
+    <path d="M 73 86 L 73 93"/>
+    <path d="M 84 83 L 86 89"/>
+  </g>
+
+  <!-- Subtle highlight glints on free linker DNA ends -->
+  <path d="M 16 48 C 21 41, 27 36, 33 32" fill="none" stroke="#E0D9FF" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 96 91 C 103 89, 109 85, 114 80" fill="none" stroke="#E0D9FF" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+</svg>

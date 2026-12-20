@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_rough_endoplasmic_reticulum__sheet_top" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_rough_endoplasmic_reticulum__sheet_back" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BFD6F2"/>
+      <stop offset="50%" stop-color="#6F8BB3"/>
+      <stop offset="100%" stop-color="#374E73"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_rough_endoplasmic_reticulum__lumen_cut" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#466087"/>
+      <stop offset="55%" stop-color="#2D4162"/>
+      <stop offset="100%" stop-color="#1D2B42"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_rough_endoplasmic_reticulum__ribosome_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#C8FBF4"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#1C7274"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Deep shadow clefts between continuous folded flattened sheets -->
+  <path d="M 22,43 L 100,37 L 100,48 L 22,54 Z" fill="#1E2D45" opacity="0.5"/>
+  <path d="M 18,67 L 106,61 L 106,72 L 18,78 Z" fill="#1E2D45" opacity="0.5"/>
+  <path d="M 22,90 L 102,84 L 102,95 L 22,101 Z" fill="#1E2D45" opacity="0.5"/>
+
+  <!-- Continuous serpentine folded flattened ER sheets (connected by smooth hairpin turns) -->
+  <!-- Sheet 1 (top-back flattened sheet) -->
+  <path d="M 26,26 C 46,20 82,19 102,24 C 109,26 111,33 105,37 L 99,40 C 80,35 46,36 25,42 C 19,43 17,37 19,32 C 20,29 22,27 26,26 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_back)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cut luminal edge along Sheet 1 front face -->
+  <path d="M 23,36 C 45,30 81,29 101,35 L 99,39 C 80,34 45,35 24,41 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__lumen_cut)" stroke="#243242" stroke-width="1.2"/>
+  <path d="M 26,28 C 46,22 81,21 99,26" fill="none" stroke="#EDF5FF" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+
+  <!-- Right continuous folded sheet connector (Sheet 1 -> Sheet 2) -->
+  <path d="M 97,37 C 109,37 115,44 113,52 C 111,58 105,61 98,60 L 95,51 C 100,52 104,50 104,47 C 104,44 100,42 96,42 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_back)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sheet 2 (upper-middle flattened sheet) -->
+  <path d="M 20,49 C 44,42 84,41 106,47 C 113,49 114,57 107,61 L 101,64 C 81,58 44,59 20,66 C 14,67 13,60 15,55 C 16,52 17,50 20,49 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 18,59 C 43,52 82,51 104,58 L 101,63 C 80,57 44,58 20,64 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__lumen_cut)" stroke="#243242" stroke-width="1.2"/>
+  <path d="M 21,51 C 44,44 82,43 103,49" fill="none" stroke="#F0F7FF" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Left continuous folded sheet connector (Sheet 2 -> Sheet 3) -->
+  <path d="M 26,62 C 15,63 12,71 15,79 C 17,84 24,86 30,84 L 32,76 C 27,77 23,75 23,71 C 23,68 26,66 29,66 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_back)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sheet 3 (lower-middle flattened sheet) -->
+  <path d="M 21,73 C 45,66 84,65 106,71 C 113,73 113,81 106,85 L 100,88 C 80,82 44,83 21,90 C 15,91 14,84 16,79 C 17,76 18,74 21,73 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 19,83 C 44,76 82,75 103,82 L 100,87 C 80,81 44,82 21,88 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__lumen_cut)" stroke="#243242" stroke-width="1.2"/>
+  <path d="M 22,75 C 45,68 82,67 103,73" fill="none" stroke="#F0F7FF" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Right continuous folded sheet connector (Sheet 3 -> Sheet 4) -->
+  <path d="M 96,86 C 107,86 112,92 110,99 C 108,105 102,107 95,106 L 92,98 C 97,99 101,97 101,94 C 101,91 98,90 95,90 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_back)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sheet 4 (bottom-front flattened sheet) -->
+  <path d="M 26,96 C 48,89 82,88 102,94 C 109,96 109,104 102,107 C 84,113 46,113 26,108 C 20,106 19,100 26,96 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__sheet_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 28,104 C 48,99 80,99 98,104 C 82,108 46,108 28,104 Z"
+        fill="url(#fs_studio_rough_endoplasmic_reticulum__lumen_cut)" stroke="#243242" stroke-width="1.2"/>
+  <path d="M 28,97 C 48,91 80,90 98,95" fill="none" stroke="#F0F7FF" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Subtle contact shadows directly beneath docked paired ribosome dots -->
+  <g fill="#1B2C45" opacity="0.4">
+    <ellipse cx="40" cy="27" rx="3.2" ry="1.4"/>
+    <ellipse cx="48" cy="25.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="75" cy="25" rx="3.2" ry="1.4"/>
+    <ellipse cx="83" cy="26" rx="3.2" ry="1.4"/>
+
+    <ellipse cx="32" cy="50" rx="3.2" ry="1.4"/>
+    <ellipse cx="40" cy="48.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="62" cy="47.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="70" cy="47.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="90" cy="49.5" rx="3.2" ry="1.4"/>
+
+    <ellipse cx="33" cy="74" rx="3.2" ry="1.4"/>
+    <ellipse cx="41" cy="72.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="63" cy="71.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="71" cy="71.5" rx="3.2" ry="1.4"/>
+    <ellipse cx="91" cy="73.5" rx="3.2" ry="1.4"/>
+
+    <ellipse cx="42" cy="96" rx="3.2" ry="1.4"/>
+    <ellipse cx="50" cy="95" rx="3.2" ry="1.4"/>
+    <ellipse cx="75" cy="95" rx="3.2" ry="1.4"/>
+    <ellipse cx="83" cy="96" rx="3.2" ry="1.4"/>
+  </g>
+
+  <!-- Paired 80S ribosome dots docked along exposed cytosolic faces (accent teal) -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="39.5" cy="25" r="3.0" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="47.5" cy="23.5" r="3.0" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="74.5" cy="23" r="3.0" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="82.5" cy="24" r="3.0" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+
+    <circle cx="31.5" cy="48" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="39.5" cy="46.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="61.5" cy="45.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="69.5" cy="45.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="89.5" cy="47.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+
+    <circle cx="32.5" cy="72" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="40.5" cy="70.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="62.5" cy="69.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="70.5" cy="69.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="90.5" cy="71.5" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+
+    <circle cx="41.5" cy="94" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="49.5" cy="93" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="74.5" cy="93" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+    <circle cx="82.5" cy="94" r="3.1" fill="url(#fs_studio_rough_endoplasmic_reticulum__ribosome_grad)"/>
+  </g>
+
+  <!-- Crisp specular glints on docked ribosomes -->
+  <g fill="#FFFFFF" opacity="0.72">
+    <circle cx="38.6" cy="24.1" r="0.85"/>
+    <circle cx="46.6" cy="22.6" r="0.85"/>
+    <circle cx="73.6" cy="22.1" r="0.85"/>
+    <circle cx="81.6" cy="23.1" r="0.85"/>
+
+    <circle cx="30.6" cy="47.1" r="0.85"/>
+    <circle cx="38.6" cy="45.6" r="0.85"/>
+    <circle cx="60.6" cy="44.6" r="0.85"/>
+    <circle cx="68.6" cy="44.6" r="0.85"/>
+    <circle cx="88.6" cy="46.6" r="0.85"/>
+
+    <circle cx="31.6" cy="71.1" r="0.85"/>
+    <circle cx="39.6" cy="69.6" r="0.85"/>
+    <circle cx="61.6" cy="68.6" r="0.85"/>
+    <circle cx="69.6" cy="68.6" r="0.85"/>
+    <circle cx="89.6" cy="70.6" r="0.85"/>
+
+    <circle cx="40.6" cy="93.1" r="0.85"/>
+    <circle cx="48.6" cy="92.1" r="0.85"/>
+    <circle cx="73.6" cy="92.1" r="0.85"/>
+    <circle cx="81.6" cy="93.1" r="0.85"/>
+  </g>
+</svg>

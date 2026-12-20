@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Glass slide body -->
+    <linearGradient id="fs_studio_h_e_pathology_slide__glass" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <!-- Frosted slide label tab -->
+    <linearGradient id="fs_studio_h_e_pathology_slide__frosted" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E3F2FA"/>
+      <stop offset="100%" stop-color="#9BBED4"/>
+    </linearGradient>
+    <!-- Eosin pink biopsy tissue -->
+    <radialGradient id="fs_studio_h_e_pathology_slide__eosin" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <!-- Inset stroma backdrop -->
+    <radialGradient id="fs_studio_h_e_pathology_slide__stroma" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE8E9"/>
+      <stop offset="50%" stop-color="#F5A6AE"/>
+      <stop offset="100%" stop-color="#C85F77"/>
+    </radialGradient>
+    <!-- Shaded gland lumen -->
+    <radialGradient id="fs_studio_h_e_pathology_slide__lumen" cx="65%" cy="65%" r="75%" fx="65%" fy="65%">
+      <stop offset="0%" stop-color="#FFF5F6"/>
+      <stop offset="55%" stop-color="#FFDADB"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <!-- Hematoxylin violet nuclei -->
+    <radialGradient id="fs_studio_h_e_pathology_slide__nucleus" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#B9B0F5"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#3E357D"/>
+    </radialGradient>
+    <!-- Magnifier bezel ring -->
+    <linearGradient id="fs_studio_h_e_pathology_slide__bezel" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== TILTED GLASS MICROSCOPE SLIDE ==================== -->
+  <g id="fs_studio_h_e_pathology_slide__slide">
+    <!-- Slide 3D bottom-right glass thickness edge -->
+    <path d="M14 68 L28 84 L106 39 L106 34 L28 79 L14 63 Z"
+          fill="#5686AA" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Slide top glass plane -->
+    <polygon points="14,63 92,18 106,34 28,79"
+             fill="url(#fs_studio_h_e_pathology_slide__glass)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Frosted end on lower-left -->
+    <polygon points="14,63 32,52.6 46,68.6 28,79"
+             fill="url(#fs_studio_h_e_pathology_slide__frosted)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Frosted label subtle lines (no text) -->
+    <path d="M23 64 L32 59 M26 68 L36 62.5 M29 72 L35 68.5"
+          fill="none" stroke="#5686AA" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.55"/>
+
+    <!-- Pink H&E biopsy ribbon mounted on slide (3 serial wavy tissue sections) -->
+    <path d="M44 51 C47 47 52 46 56 49 C60 52 65 49 69 45 C73 41 79 39 84 41 C87 42.5 87 46 83 49 C78 52.5 72 52 67 55 C62 58 56 61 50 59 C45 57.5 42 54 44 51 Z"
+          fill="url(#fs_studio_h_e_pathology_slide__eosin)" stroke="#A64161" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M51 42 C55 39 60 39 63 41 C67 43 72 39 76 35 C79 32 83 32 85 34 C86.5 35.5 85 38 81 40 C76 42.5 71 42 66 45 C61 48 55 48 51 46 C49 45 49 43.5 51 42 Z"
+          fill="url(#fs_studio_h_e_pathology_slide__eosin)" stroke="#A64161" stroke-width="1.1" stroke-linejoin="round"/>
+    <!-- Tiny violet nuclear stipples on biopsy ribbon -->
+    <circle cx="54" cy="52" r="1.4" fill="#766BCD"/>
+    <circle cx="60" cy="54" r="1.3" fill="#766BCD"/>
+    <circle cx="67" cy="49" r="1.5" fill="#766BCD"/>
+    <circle cx="74" cy="45" r="1.4" fill="#766BCD"/>
+    <circle cx="80" cy="43" r="1.3" fill="#766BCD"/>
+    <circle cx="62" cy="43" r="1.2" fill="#766BCD"/>
+    <circle cx="75" cy="37" r="1.2" fill="#766BCD"/>
+
+    <!-- Coverslip mounted over biopsy ribbon -->
+    <polygon points="39,47 78,24.5 91,39.5 52,62"
+             fill="#F1FCFF" fill-opacity="0.34" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+    <!-- Lit upper-left coverslip glass corner glint -->
+    <polygon points="41,47.2 60,36.2 64,40.8 45,51.8" fill="#FFFFFF" fill-opacity="0.58"/>
+    <path d="M40.5 47 L58 37" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.9"/>
+  </g>
+
+  <!-- ==================== CALLOUT LEADER LINES ==================== -->
+  <g id="fs_studio_h_e_pathology_slide__callout">
+    <circle cx="66" cy="49" r="4.5" fill="none" stroke="#243242" stroke-width="1.3"/>
+    <path d="M70 47 L99 58 M63 53 L58 76" fill="none" stroke="#849FC4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.8 2.6"/>
+  </g>
+
+  <!-- ==================== ROUND HISTOLOGY INSET (GLANDS & NUCLEI) ==================== -->
+  <g id="fs_studio_h_e_pathology_slide__inset">
+    <!-- Outer beveled ring bezel -->
+    <circle cx="83" cy="83" r="32.5" fill="url(#fs_studio_h_e_pathology_slide__bezel)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Inner histology field -->
+    <circle cx="83" cy="83" r="28.5" fill="url(#fs_studio_h_e_pathology_slide__stroma)" stroke="#243242" stroke-width="1.3"/>
+
+    <!-- Gland 1 (upper-left inside inset) -->
+    <ellipse cx="71" cy="74" rx="10.5" ry="9" fill="#EF858D" stroke="#A64161" stroke-width="1.2"/>
+    <ellipse cx="71" cy="74" rx="5.2" ry="4.2" fill="url(#fs_studio_h_e_pathology_slide__lumen)" stroke="#A64161" stroke-width="1.1"/>
+    <!-- Lumen inner top-left depth shadow -->
+    <path d="M66.5 73.5 C66.8 70.8 70 69.8 73.5 70.8 C70.5 71 68 72.2 67.2 74.8 Z" fill="#A64161" fill-opacity="0.45"/>
+    <!-- Epithelial violet nuclei ring around Gland 1 -->
+    <circle cx="64" cy="72" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="67.5" cy="67.5" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="73.5" cy="67.2" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="78.5" cy="71" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="78" cy="77.2" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="72.5" cy="80.8" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="66.2" cy="79" r="2.1" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+
+    <!-- Gland 2 (right inside inset) -->
+    <ellipse cx="96" cy="79" rx="9.5" ry="11" fill="#EF858D" stroke="#A64161" stroke-width="1.2"/>
+    <ellipse cx="96" cy="79" rx="4.5" ry="5.5" fill="url(#fs_studio_h_e_pathology_slide__lumen)" stroke="#A64161" stroke-width="1.1"/>
+    <path d="M92 78.5 C92.2 75 94.8 73.6 98 74.6 C95.5 75.2 93.4 76.8 92.8 80.2 Z" fill="#A64161" fill-opacity="0.45"/>
+    <!-- Epithelial violet nuclei ring around Gland 2 -->
+    <circle cx="96" cy="70.5" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="101.8" cy="73.8" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="102.5" cy="80.2" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="99.5" cy="86.2" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="93" cy="87" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="89.5" cy="81.5" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="90.2" cy="74.8" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+
+    <!-- Gland 3 (bottom inside inset) -->
+    <ellipse cx="79" cy="98" rx="10.5" ry="8.2" fill="#EF858D" stroke="#A64161" stroke-width="1.2"/>
+    <ellipse cx="79" cy="98" rx="5.2" ry="3.8" fill="url(#fs_studio_h_e_pathology_slide__lumen)" stroke="#A64161" stroke-width="1.1"/>
+    <path d="M74.5 97.6 C75 95.2 78 94.3 81.5 95.2 C78.5 95.4 76 96.4 75.2 98.8 Z" fill="#A64161" fill-opacity="0.45"/>
+    <!-- Epithelial violet nuclei ring around Gland 3 -->
+    <circle cx="72" cy="96.5" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="76" cy="92" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="82.5" cy="92.2" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="86.8" cy="96.5" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="83.5" cy="103.2" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="76.5" cy="103.5" r="2.0" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+
+    <!-- Scattered stromal spindle nuclei -->
+    <ellipse cx="83" cy="62" rx="2.6" ry="1.3" transform="rotate(-18 83 62)" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <ellipse cx="64" cy="89" rx="2.5" ry="1.3" transform="rotate(35 64 89)" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <ellipse cx="96" cy="97" rx="2.6" ry="1.3" transform="rotate(-30 96 97)" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+    <circle cx="83.5" cy="84" r="1.7" fill="url(#fs_studio_h_e_pathology_slide__nucleus)"/>
+
+    <!-- Inset lower-right inner shadow & upper-left lens highlight -->
+    <path d="M106 66 C113 78 109 96 96 105 C88 110 78 111 70 108 C81 108 92 104 99 96 C106 88 108 76 106 66 Z"
+          fill="#A64161" fill-opacity="0.22"/>
+    <path d="M62 72 C64 62 73 57 83 57" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.62"/>
+  </g>
+</svg>

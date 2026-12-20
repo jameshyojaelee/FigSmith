@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g id="pluripotent-stem-cell-colony">
+    <!-- Five compact polygonal cells packed into a tight iPSC/ESC colony -->
+    <!-- Cell 1: Top -->
+    <path d="M48 22 C57 18 71 18 80 22 L87 40 L64 62 L41 40 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Cell 2: Upper-left -->
+    <path d="M22 48 C25 38 32 35 41 40 L64 62 L26 73 C20 66 20 56 22 48 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Cell 3: Upper-right -->
+    <path d="M87 40 C96 35 103 38 106 48 C108 56 108 66 102 73 L64 62 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Cell 4: Lower-left -->
+    <path d="M26 73 L64 62 L64 103 C54 108 42 107 34 100 C27 93 24 83 26 73 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Cell 5: Lower-right -->
+    <path d="M64 62 L102 73 C104 83 101 93 94 100 C86 107 74 108 64 103 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Large round nuclei (high N:C ratio, narrow cytoplasmic border) -->
+    <circle cx="64" cy="39" r="12.2" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="38" cy="57" r="11.2" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="90" cy="57" r="11.2" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="46" cy="87" r="12.0" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="82" cy="87" r="12.0" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Prominent nucleoli inside each stem cell nucleus -->
+    <circle cx="66" cy="37" r="3.6" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="36" cy="56" r="3.3" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="92" cy="56" r="3.3" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="44" cy="88" r="3.5" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="84" cy="88" r="3.5" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

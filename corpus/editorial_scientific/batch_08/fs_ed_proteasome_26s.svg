@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Curled polypeptide substrate chain feeding cleanly into the central axis -->
+  <path d="M 82 17 C 75 17 72 24 77 27 C 82 30 74 35 68 33 C 64 32 64 36 64 42" fill="none" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Polyubiquitin chain beads tethered to the incoming substrate -->
+  <circle cx="88" cy="19" r="3.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="95" cy="24" r="3.5" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="89" cy="30" r="3.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+  <!-- 19S Regulatory Particle (asymmetric lobes capping the top end) -->
+  <!-- Ubiquitin-receptor shoulder lobe on upper-left -->
+  <ellipse cx="40" cy="27" rx="9" ry="6.5" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Larger left cap lobe -->
+  <path d="M 32 42 C 32 30 43 25 54 27 C 60 28 63 33 63 40 L 63 44 L 32 44 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Smaller offset right cap lobe -->
+  <path d="M 65 44 L 65 37 C 65 33 72 31 82 32 C 91 33 95 38 94 44 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- 19S ATPase base collar -->
+  <rect x="38" y="43" width="52" height="8" rx="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+  <!-- 20S Core Particle: four stacked ribbed rings forming central barrel -->
+  <!-- Ring 1 (upper alpha-ring) -->
+  <rect x="40" y="53" width="48" height="12" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Ring 2 (upper beta-ring) -->
+  <rect x="38" y="67" width="52" height="12" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Ring 3 (lower beta-ring) -->
+  <rect x="38" y="81" width="52" height="12" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Ring 4 (lower alpha-ring) -->
+  <rect x="40" y="95" width="48" height="12" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+  <!-- Ribbed subunit vertical dividers across each barrel ring (3 ribs per ring) -->
+  <line x1="52" y1="53" x2="52" y2="65" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="64" y1="53" x2="64" y2="65" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="76" y1="53" x2="76" y2="65" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+
+  <line x1="51" y1="67" x2="51" y2="79" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="64" y1="67" x2="64" y2="79" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="77" y1="67" x2="77" y2="79" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+
+  <line x1="51" y1="81" x2="51" y2="93" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="64" y1="81" x2="64" y2="93" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="77" y1="81" x2="77" y2="93" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+
+  <line x1="52" y1="95" x2="52" y2="107" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="64" y1="95" x2="64" y2="107" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+  <line x1="76" y1="95" x2="76" y2="107" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" fill="none" data-stroke-role="detail"/>
+
+  <!-- Small cleaved peptide fragments exiting bottom axial pore -->
+  <circle cx="58" cy="111" r="2.0" fill="#846B9E" stroke="none"/>
+  <circle cx="65" cy="112" r="2.0" fill="#634C7C" stroke="none"/>
+  <circle cx="71" cy="110" r="1.8" fill="#846B9E" stroke="none"/>
+</svg>

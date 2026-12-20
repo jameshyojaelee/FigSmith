@@ -1,0 +1,3015 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 110,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "bioicons_servier_servier_brain_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_brain_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "brain 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 22.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 104.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7040115f40ca270e565b5f8f4111eb12a64548002c72efb8e9756fe79da905ec",
+      "sha256_raw": "c495518cd1dfac90750c3d9e3c49149b1e150250efa139522e68068849a6051e",
+      "sha256_verbatim": "7040115f40ca270e565b5f8f4111eb12a64548002c72efb8e9756fe79da905ec",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/brain-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "H&E",
+        "Human_physiology",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "Servier",
+        "UBERON:0000062",
+        "anatomy",
+        "histology",
+        "organ",
+        "physiology",
+        "spatial transcriptomics"
+      ],
+      "title": "brain 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_intestine": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_intestine",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "intestine by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 22.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 112.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 109.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "69631e3667e32d029aed8b821b8492368d01720883335bbade3420eec3a797cb",
+      "sha256_raw": "6daf0e7f508eb6f286fae1913f37a71a8e970503c16001230630de2fe9ff00c8",
+      "sha256_verbatim": "69631e3667e32d029aed8b821b8492368d01720883335bbade3420eec3a797cb",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/intestine.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Human_physiology",
+        "Servier"
+      ],
+      "title": "intestine",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_790": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_790",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 109B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Bacteria by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 33.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 89.5
+        },
+        {
+          "name": "west",
+          "x": 12.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0618bb4601142c34b7ece495fb44f1de71e2c133e99d516e5c5da96af98bcc77",
+      "sha256_raw": "6b9b33946fe2526450d1400c97090ba673a047e37724be23b17c0e3f10c5e8b8",
+      "sha256_verbatim": "0618bb4601142c34b7ece495fb44f1de71e2c133e99d516e5c5da96af98bcc77",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/790",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "Bacteria",
+        "CRISPR",
+        "Cas9",
+        "Cells",
+        "Cells and Organelles",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "Gram Negative Bacteria",
+        "HDR",
+        "MESH:D004247",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352"
+      ],
+      "title": "Bacteria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c"
+  ],
+  "documentId": "gut_brain_microbiome_axis",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Gut-Brain Microbiome Axis",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 42,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Gut to circulation compartment",
+      "opacity": 1,
+      "originMm": [
+        4,
+        11
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 100
+    },
+    "a_conn_1": {
+      "bendMm": -1.8,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_microbiota",
+        "port": "east"
+      },
+      "id": "a_conn_1",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Microbiota to epithelium",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "a_epithelium",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_2": {
+      "bendMm": 1.8,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_epithelium",
+        "port": "east"
+      },
+      "id": "a_conn_2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Epithelium to metabolites",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "a_metabolites",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_epithelium": {
+      "creditIds": [],
+      "docks": [],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "a_epithelium",
+      "locked": false,
+      "name": "Epithelial barrier",
+      "opacity": 1,
+      "originMm": [
+        54,
+        18.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              1.8,
+              8.5
+            ],
+            "c2": [
+              -1.8,
+              17
+            ],
+            "end": [
+              0,
+              25.5
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "#1E3A5F",
+      "thicknessMm": 4.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_lbl_epi": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_epi",
+      "locked": false,
+      "name": "Epithelium label",
+      "opacity": 1,
+      "originMm": [
+        54,
+        50.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Epithelium"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_met": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_met",
+      "locked": false,
+      "name": "Metabolites label",
+      "opacity": 1,
+      "originMm": [
+        86.5,
+        50.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Metabolites (SCFAs)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_micro": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_micro",
+      "locked": false,
+      "name": "Microbiota label",
+      "opacity": 1,
+      "originMm": [
+        21.5,
+        50.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Microbiota"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_met_1": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 4.4,
+      "id": "a_met_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_1",
+      "opacity": 0.95,
+      "originMm": [
+        78.5,
+        24.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.4
+    },
+    "a_met_1_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 1.056,
+      "id": "a_met_1_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_1",
+      "opacity": 0.65,
+      "originMm": [
+        79.468,
+        25.292
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.232
+    },
+    "a_met_2": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 3.8,
+      "id": "a_met_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_2",
+      "opacity": 0.95,
+      "originMm": [
+        86.2,
+        22.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "a_met_2_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.912,
+      "id": "a_met_2_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_2",
+      "opacity": 0.65,
+      "originMm": [
+        87.036,
+        23.084
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.064
+    },
+    "a_met_3": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 4.6,
+      "id": "a_met_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_3",
+      "opacity": 0.95,
+      "originMm": [
+        91.8,
+        27.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.6
+    },
+    "a_met_3_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 1.104,
+      "id": "a_met_3_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_3",
+      "opacity": 0.65,
+      "originMm": [
+        92.812,
+        28.028
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.288
+    },
+    "a_met_4": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 5,
+      "id": "a_met_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_4",
+      "opacity": 0.95,
+      "originMm": [
+        82,
+        31
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5
+    },
+    "a_met_4_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 1.2,
+      "id": "a_met_4_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_4",
+      "opacity": 0.65,
+      "originMm": [
+        83.1,
+        31.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_met_5": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 3.6,
+      "id": "a_met_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_5",
+      "opacity": 0.95,
+      "originMm": [
+        89.5,
+        35
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.6
+    },
+    "a_met_5_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.864,
+      "id": "a_met_5_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_5",
+      "opacity": 0.65,
+      "originMm": [
+        90.292,
+        35.648
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.008
+    },
+    "a_met_6": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 3.4,
+      "id": "a_met_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_6",
+      "opacity": 0.95,
+      "originMm": [
+        77.2,
+        35.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "a_met_6_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.816,
+      "id": "a_met_6_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_6",
+      "opacity": 0.65,
+      "originMm": [
+        77.948,
+        36.412
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0.952
+    },
+    "a_met_7": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 3,
+      "id": "a_met_7",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "SCFA solute a_met_7",
+      "opacity": 0.95,
+      "originMm": [
+        94.6,
+        33.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3
+    },
+    "a_met_7_hi": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.72,
+      "id": "a_met_7_hi",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Highlight a_met_7",
+      "opacity": 0.65,
+      "originMm": [
+        95.26,
+        34.04
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0.84
+    },
+    "a_metabolites": {
+      "children": [
+        "a_met_1",
+        "a_met_1_hi",
+        "a_met_2",
+        "a_met_2_hi",
+        "a_met_3",
+        "a_met_3_hi",
+        "a_met_4",
+        "a_met_4_hi",
+        "a_met_5",
+        "a_met_5_hi",
+        "a_met_6",
+        "a_met_6_hi",
+        "a_met_7",
+        "a_met_7_hi"
+      ],
+      "creditIds": [],
+      "id": "a_metabolites",
+      "locked": false,
+      "name": "Metabolites (SCFAs)",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_microbiota": {
+      "creditIds": [
+        "niaid_790"
+      ],
+      "iconId": "niaid_790",
+      "id": "a_microbiota",
+      "locked": false,
+      "name": "Microbiota",
+      "opacity": 1,
+      "originMm": [
+        11,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "shadow": true,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Panel a title",
+      "opacity": 1,
+      "originMm": [
+        9,
+        6.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Metabolite route"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_zone_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_zone_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Lumen-circulation divider",
+      "opacity": 1,
+      "originMm": [
+        54,
+        12.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#64748B",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5
+    },
+    "a_zone_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_zone_lbl",
+      "locked": false,
+      "name": "Gut lumen label",
+      "opacity": 1,
+      "originMm": [
+        7,
+        15.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E3A5F",
+          "italic": false,
+          "text": "Gut lumen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_zone_lbl_r": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_zone_lbl_r",
+      "locked": false,
+      "name": "Circulation label",
+      "opacity": 1,
+      "originMm": [
+        101,
+        15.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E3A5F",
+          "italic": false,
+          "text": "Circulation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_axis_x": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_axis_x",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "b_axis_y": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_axis_y",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 69
+    },
+    "b_grid_y_10": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_10",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline y=10",
+      "opacity": 1,
+      "originMm": [
+        124,
+        56.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "b_grid_y_15": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_15",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline y=15",
+      "opacity": 1,
+      "originMm": [
+        124,
+        39.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "b_grid_y_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_20",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline y=20",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "b_grid_y_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline y=5",
+      "opacity": 1,
+      "originMm": [
+        124,
+        73.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "b_leg_dot": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.8,
+      "id": "b_leg_dot",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Legend marker",
+      "opacity": 1,
+      "originMm": [
+        151,
+        24.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "b_leg_lbl1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_leg_lbl1",
+      "locked": false,
+      "name": "Legend data label",
+      "opacity": 1,
+      "originMm": [
+        154,
+        26.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_leg_lbl2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_leg_lbl2",
+      "locked": false,
+      "name": "Legend trend label",
+      "opacity": 1,
+      "originMm": [
+        154,
+        31
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Linear fit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_leg_line": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_leg_line",
+      "kind": "line",
+      "locked": false,
+      "name": "Legend trend line",
+      "opacity": 1,
+      "originMm": [
+        150.2,
+        30
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokeDash": "dashed",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3
+    },
+    "b_plot_bg": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 69,
+      "id": "b_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Plot area background",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "b_pt_1": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 1",
+      "opacity": 0.95,
+      "originMm": [
+        126.8,
+        38.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_10": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_10",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 10",
+      "opacity": 0.95,
+      "originMm": [
+        158.05,
+        59
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_11": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_11",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 11",
+      "opacity": 0.95,
+      "originMm": [
+        161.8,
+        69.35
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_12": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_12",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 12",
+      "opacity": 0.95,
+      "originMm": [
+        165.55,
+        55.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_13": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_13",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 13",
+      "opacity": 0.95,
+      "originMm": [
+        169.3,
+        76.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_2": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 2",
+      "opacity": 0.95,
+      "originMm": [
+        130.55,
+        55.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_3": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 3",
+      "opacity": 0.95,
+      "originMm": [
+        133.05,
+        31.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_4": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 4",
+      "opacity": 0.95,
+      "originMm": [
+        136.8,
+        59
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_5": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 5",
+      "opacity": 0.95,
+      "originMm": [
+        140.55,
+        45.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_6": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 6",
+      "opacity": 0.95,
+      "originMm": [
+        143.05,
+        38.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_7": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_7",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 7",
+      "opacity": 0.95,
+      "originMm": [
+        146.8,
+        65.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_8": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_8",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 8",
+      "opacity": 0.95,
+      "originMm": [
+        150.55,
+        52.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_pt_9": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.9,
+      "id": "b_pt_9",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Data point 9",
+      "opacity": 0.95,
+      "originMm": [
+        154.3,
+        72.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.9
+    },
+    "b_subtitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_subtitle",
+      "locked": false,
+      "name": "Plot subtitle",
+      "opacity": 1,
+      "originMm": [
+        113,
+        14
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Synthetic SCFA–IL-6 trend"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Panel b title",
+      "opacity": 1,
+      "originMm": [
+        113,
+        6.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Inflammatory readout"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_trend": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_trend",
+      "kind": "line",
+      "locked": false,
+      "name": "Linear trend",
+      "opacity": 1,
+      "originMm": [
+        126.5,
+        40.829
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 35.097,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokeDash": "dashed",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 55
+    },
+    "b_xlabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlabel",
+      "locked": false,
+      "name": "X axis label",
+      "opacity": 1,
+      "originMm": [
+        149,
+        102
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Metabolite (µM)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 0",
+      "opacity": 1,
+      "originMm": [
+        124,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_10": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_10",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 10",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_20",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 20",
+      "opacity": 1,
+      "originMm": [
+        149,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_30": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_30",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 30",
+      "opacity": 1,
+      "originMm": [
+        161.5,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_40": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_40",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 40",
+      "opacity": 1,
+      "originMm": [
+        174,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_lbl_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xtick_lbl_0",
+      "locked": false,
+      "name": "X tick label 0",
+      "opacity": 1,
+      "originMm": [
+        124,
+        95.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_lbl_10": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xtick_lbl_10",
+      "locked": false,
+      "name": "X tick label 10",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        95.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_lbl_20": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xtick_lbl_20",
+      "locked": false,
+      "name": "X tick label 20",
+      "opacity": 1,
+      "originMm": [
+        149,
+        95.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "20"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_lbl_30": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xtick_lbl_30",
+      "locked": false,
+      "name": "X tick label 30",
+      "opacity": 1,
+      "originMm": [
+        161.5,
+        95.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "30"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_lbl_40": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xtick_lbl_40",
+      "locked": false,
+      "name": "X tick label 40",
+      "opacity": 1,
+      "originMm": [
+        174,
+        95.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "40"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylabel",
+      "locked": false,
+      "name": "Y axis label",
+      "opacity": 1,
+      "originMm": [
+        112.5,
+        56.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "IL-6 (pg/mL)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 0",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_10": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_10",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 10",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        56.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_15": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_15",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 15",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        39.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_20",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 20",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 5",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        73.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_lbl_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ytick_lbl_0",
+      "locked": false,
+      "name": "Y tick label 0",
+      "opacity": 1,
+      "originMm": [
+        121.8,
+        91.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_lbl_10": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ytick_lbl_10",
+      "locked": false,
+      "name": "Y tick label 10",
+      "opacity": 1,
+      "originMm": [
+        121.8,
+        57.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_lbl_15": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ytick_lbl_15",
+      "locked": false,
+      "name": "Y tick label 15",
+      "opacity": 1,
+      "originMm": [
+        121.8,
+        40.15
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "15"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_lbl_20": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ytick_lbl_20",
+      "locked": false,
+      "name": "Y tick label 20",
+      "opacity": 1,
+      "originMm": [
+        121.8,
+        22.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "20"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_lbl_5": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ytick_lbl_5",
+      "locked": false,
+      "name": "Y tick label 5",
+      "opacity": 1,
+      "originMm": [
+        121.8,
+        74.65
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "5"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_axon_shaft": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_axon_shaft",
+      "kind": "line",
+      "locked": false,
+      "name": "Axon shaft",
+      "opacity": 1,
+      "originMm": [
+        42,
+        84.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 23.5
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 42,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Gut to brain compartment",
+      "opacity": 1,
+      "originMm": [
+        4,
+        64
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 100
+    },
+    "c_brain": {
+      "creditIds": [
+        "bioicons_servier_servier_brain_1"
+      ],
+      "iconId": "bioicons_servier_servier_brain_1",
+      "id": "c_brain",
+      "locked": false,
+      "name": "Brain",
+      "opacity": 1,
+      "originMm": [
+        75.5,
+        78
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "shadow": true,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18.5
+    },
+    "c_conn_1": {
+      "bendMm": 1.2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_intestine",
+        "port": "east"
+      },
+      "id": "c_conn_1",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Intestine to vagal afferent",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "c_vagus",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_conn_2": {
+      "bendMm": 1.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_vagus",
+        "port": "east"
+      },
+      "id": "c_conn_2",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Vagal afferent to brain",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "c_brain",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_dend_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_dend_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Sensory ending upper",
+      "opacity": 1,
+      "originMm": [
+        39.2,
+        80.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 52.431,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.92
+    },
+    "c_dend_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_dend_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Sensory ending lower",
+      "opacity": 1,
+      "originMm": [
+        39.2,
+        88.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -52.431,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.92
+    },
+    "c_dend_tip1": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 1.8,
+      "id": "c_dend_tip1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Sensory receptor 1",
+      "opacity": 1,
+      "originMm": [
+        38.2,
+        79.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_dend_tip2": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 1.8,
+      "id": "c_dend_tip2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Sensory receptor 2",
+      "opacity": 1,
+      "originMm": [
+        38.2,
+        87.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_ganglion": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 4,
+      "id": "c_ganglion",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Nodose ganglion soma",
+      "opacity": 1,
+      "originMm": [
+        51,
+        76.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.5
+    },
+    "c_ganglion_nuc": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 1.5,
+      "id": "c_ganglion_nuc",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Ganglion nucleus",
+      "opacity": 0.75,
+      "originMm": [
+        52.4,
+        77.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.7
+    },
+    "c_ganglion_stem": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ganglion_stem",
+      "kind": "line",
+      "locked": false,
+      "name": "Ganglion stem",
+      "opacity": 1,
+      "originMm": [
+        53.25,
+        80.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "c_intestine": {
+      "creditIds": [
+        "bioicons_servier_servier_intestine"
+      ],
+      "iconId": "bioicons_servier_servier_intestine",
+      "id": "c_intestine",
+      "locked": false,
+      "name": "Intestine",
+      "opacity": 1,
+      "originMm": [
+        11,
+        74.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "shadow": true,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 19
+    },
+    "c_lbl_brain": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_brain",
+      "locked": false,
+      "name": "Brain label",
+      "opacity": 1,
+      "originMm": [
+        84.8,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Brain"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_gut": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_gut",
+      "locked": false,
+      "name": "Intestine label",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Intestine"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_mg": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_mg",
+      "locked": false,
+      "name": "Microglia label",
+      "opacity": 1,
+      "originMm": [
+        88.2,
+        69.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Microglial\nreadout"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_vagus": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_vagus",
+      "locked": false,
+      "name": "Vagal afferent label",
+      "opacity": 1,
+      "originMm": [
+        52.5,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Vagal afferent"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_mg_br_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_br_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglia process 1",
+      "opacity": 1,
+      "originMm": [
+        95.7,
+        70.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -149.036,
+      "scale": 1,
+      "stroke": "#8A3365",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.082
+    },
+    "c_mg_br_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_br_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglia process 2",
+      "opacity": 1,
+      "originMm": [
+        95.7,
+        70.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -28.496,
+      "scale": 1,
+      "stroke": "#8A3365",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.982
+    },
+    "c_mg_br_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_br_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglia process 3",
+      "opacity": 1,
+      "originMm": [
+        95.7,
+        70.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 145.125,
+      "scale": 1,
+      "stroke": "#8A3365",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.022
+    },
+    "c_mg_br_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_br_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglia process 4",
+      "opacity": 1,
+      "originMm": [
+        95.7,
+        70.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 32.905,
+      "scale": 1,
+      "stroke": "#8A3365",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.05
+    },
+    "c_mg_br_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_br_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglia process 5",
+      "opacity": 1,
+      "originMm": [
+        95.7,
+        70.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -86.82,
+      "scale": 1,
+      "stroke": "#8A3365",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.606
+    },
+    "c_mg_br_6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_br_6",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglia process 6",
+      "opacity": 1,
+      "originMm": [
+        95.7,
+        70.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 96.71,
+      "scale": 1,
+      "stroke": "#8A3365",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.423
+    },
+    "c_mg_leader": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mg_leader",
+      "kind": "line",
+      "locked": false,
+      "name": "Microglial callout line",
+      "opacity": 1,
+      "originMm": [
+        90,
+        81.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -61.232,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.818
+    },
+    "c_mg_ring": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 11.4,
+      "id": "c_mg_ring",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Microglial inset frame",
+      "opacity": 1,
+      "originMm": [
+        90,
+        65
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 11.4
+    },
+    "c_mg_soma": {
+      "creditIds": [],
+      "fill": "slot4",
+      "heightMm": 2.2,
+      "id": "c_mg_soma",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Microglia soma",
+      "opacity": 1,
+      "originMm": [
+        94.3,
+        69.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.8
+    },
+    "c_microglia_inset": {
+      "children": [
+        "c_mg_ring",
+        "c_mg_br_1",
+        "c_mg_br_2",
+        "c_mg_br_3",
+        "c_mg_br_4",
+        "c_mg_br_5",
+        "c_mg_br_6",
+        "c_mg_soma"
+      ],
+      "creditIds": [],
+      "id": "c_microglia_inset",
+      "locked": false,
+      "name": "Microglial inset",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "c_myelin_1": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 3.8,
+      "id": "c_myelin_1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Myelin segment 1",
+      "opacity": 0.95,
+      "originMm": [
+        43.5,
+        82.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.5
+    },
+    "c_myelin_2": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 3.8,
+      "id": "c_myelin_2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Myelin segment 2",
+      "opacity": 0.95,
+      "originMm": [
+        50.5,
+        82.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.5
+    },
+    "c_myelin_3": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 3.8,
+      "id": "c_myelin_3",
+      "kind": "rect",
+      "locked": false,
+      "name": "Myelin segment 3",
+      "opacity": 0.95,
+      "originMm": [
+        57.5,
+        82.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.5
+    },
+    "c_myelin_hi_1": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.85,
+      "id": "c_myelin_hi_1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Myelin highlight 1",
+      "opacity": 0.55,
+      "originMm": [
+        44.3,
+        83.2
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.9
+    },
+    "c_myelin_hi_2": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.85,
+      "id": "c_myelin_hi_2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Myelin highlight 2",
+      "opacity": 0.55,
+      "originMm": [
+        51.3,
+        83.2
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.9
+    },
+    "c_myelin_hi_3": {
+      "creditIds": [],
+      "fill": "#EDF6FA",
+      "heightMm": 0.85,
+      "id": "c_myelin_hi_3",
+      "kind": "rect",
+      "locked": false,
+      "name": "Myelin highlight 3",
+      "opacity": 0.55,
+      "originMm": [
+        58.3,
+        83.2
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.9
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Panel c title",
+      "opacity": 1,
+      "originMm": [
+        9,
+        59.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Neural route"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_vagus": {
+      "children": [
+        "c_axon_shaft",
+        "c_dend_1",
+        "c_dend_2",
+        "c_dend_tip1",
+        "c_dend_tip2",
+        "c_myelin_1",
+        "c_myelin_hi_1",
+        "c_myelin_2",
+        "c_myelin_hi_2",
+        "c_myelin_3",
+        "c_myelin_hi_3",
+        "c_ganglion_stem",
+        "c_ganglion",
+        "c_ganglion_nuc"
+      ],
+      "creditIds": [],
+      "id": "c_vagus",
+      "locked": false,
+      "name": "Vagal afferent",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "c_zone_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_zone_lbl",
+      "locked": false,
+      "name": "Gut to brain label",
+      "opacity": 1,
+      "originMm": [
+        7,
+        68.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Gut to brainstem (vagus nerve)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_bg",
+        "a_zone_div",
+        "a_zone_lbl",
+        "a_zone_lbl_r",
+        "a_microbiota",
+        "a_epithelium",
+        "a_metabolites",
+        "a_conn_1",
+        "a_conn_2",
+        "a_lbl_micro",
+        "a_lbl_epi",
+        "a_lbl_met"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 49,
+          "w": 100,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          0,
+          1.3
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_subtitle",
+        "b_plot_bg",
+        "b_grid_y_5",
+        "b_grid_y_10",
+        "b_grid_y_15",
+        "b_grid_y_20",
+        "b_axis_x",
+        "b_axis_y",
+        "b_xtick_0",
+        "b_xtick_lbl_0",
+        "b_xtick_10",
+        "b_xtick_lbl_10",
+        "b_xtick_20",
+        "b_xtick_lbl_20",
+        "b_xtick_30",
+        "b_xtick_lbl_30",
+        "b_xtick_40",
+        "b_xtick_lbl_40",
+        "b_ytick_0",
+        "b_ytick_lbl_0",
+        "b_ytick_5",
+        "b_ytick_lbl_5",
+        "b_ytick_10",
+        "b_ytick_lbl_10",
+        "b_ytick_15",
+        "b_ytick_lbl_15",
+        "b_ytick_20",
+        "b_ytick_lbl_20",
+        "b_xlabel",
+        "b_ylabel",
+        "b_trend",
+        "b_pt_1",
+        "b_pt_2",
+        "b_pt_3",
+        "b_pt_4",
+        "b_pt_5",
+        "b_pt_6",
+        "b_pt_7",
+        "b_pt_8",
+        "b_pt_9",
+        "b_pt_10",
+        "b_pt_11",
+        "b_pt_12",
+        "b_pt_13",
+        "b_leg_dot",
+        "b_leg_lbl1",
+        "b_leg_line",
+        "b_leg_lbl2"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 102,
+          "w": 71,
+          "x": 108,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          0,
+          1.3
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_bg",
+        "c_zone_lbl",
+        "c_intestine",
+        "c_vagus",
+        "c_brain",
+        "c_mg_leader",
+        "c_microglia_inset",
+        "c_lbl_mg",
+        "c_conn_1",
+        "c_conn_2",
+        "c_lbl_gut",
+        "c_lbl_vagus",
+        "c_lbl_brain"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 49,
+          "w": 100,
+          "x": 4,
+          "y": 57
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          0,
+          1.3
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Gut-Brain Axis: Microbiome Metabolites, Vagus & Neuroinflammation"
+}

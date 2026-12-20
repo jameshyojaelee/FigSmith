@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_scfv_and_vhh_comparison__vh_rad" cx="30%" cy="22%" r="80%" fx="30%" fy="22%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_scfv_and_vhh_comparison__vl_rad" cx="30%" cy="22%" r="80%" fx="30%" fy="22%">
+      <stop offset="0%" stop-color="#ECE7FF"/>
+      <stop offset="48%" stop-color="#A395E8"/>
+      <stop offset="100%" stop-color="#594DA3"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_scfv_and_vhh_comparison__loop_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#C6FAF5"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#196D75"/>
+    </linearGradient>
+  </defs>
+
+  <!-- LEFT GROUP: scFv (Loop-linked VH and VL pair) -->
+  <g>
+    <!-- Flexible peptide linker loop connecting VH and VL at the base -->
+    <path d="M 26 92 C 26 108, 33 113.5, 41 113.5 C 49 113.5, 56 108, 56 92" fill="none" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 26 92 C 26 108, 33 113.5, 41 113.5 C 49 113.5, 56 108, 56 92" fill="none" stroke="url(#fs_studio_scfv_and_vhh_comparison__loop_grad)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 28.5 103 C 31.5 109.5, 36.5 111.8, 43 111.5" fill="none" stroke="#C6FAF5" stroke-width="1.5" stroke-linecap="round" opacity="0.70"/>
+
+    <!-- Subtle inter-barrel recessed shadow -->
+    <rect x="37" y="42" width="8" height="48" rx="3" fill="#493E91" opacity="0.22"/>
+
+    <!-- VH Barrel -->
+    <rect x="15" y="34" width="23" height="62" rx="11.5" fill="url(#fs_studio_scfv_and_vhh_comparison__vh_rad)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Violet foot shadow crescent -->
+    <path d="M 34 44 C 36 58, 36 78, 31.5 91.5 C 28.5 94.5, 22.5 94.5, 19.5 92 C 28 90, 32.5 75, 34 44 Z" fill="#493E91" opacity="0.35"/>
+    <!-- Lilac shoulder highlight -->
+    <path d="M 20.5 41 C 19.8 50, 19.8 60, 20.5 69" fill="none" stroke="#E0D9FF" stroke-width="2.6" stroke-linecap="round" opacity="0.62"/>
+    <ellipse cx="23.5" cy="41.5" rx="4.2" ry="2.2" fill="#FFFFFF" opacity="0.38"/>
+    <!-- Compact VH binding rim -->
+    <path d="M 21 36.5 C 24.5 34.8, 28.5 34.8, 32 36.5" fill="none" stroke="#41C8BF" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- VL Barrel -->
+    <rect x="44" y="34" width="23" height="62" rx="11.5" fill="url(#fs_studio_scfv_and_vhh_comparison__vl_rad)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Violet foot shadow crescent -->
+    <path d="M 63 44 C 65 58, 65 78, 60.5 91.5 C 57.5 94.5, 51.5 94.5, 48.5 92 C 57 90, 61.5 75, 63 44 Z" fill="#493E91" opacity="0.32"/>
+    <!-- Lilac shoulder highlight -->
+    <path d="M 49.5 41 C 48.8 50, 48.8 60, 49.5 69" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.58"/>
+    <ellipse cx="52.5" cy="41.5" rx="4.2" ry="2.2" fill="#FFFFFF" opacity="0.36"/>
+    <!-- Compact VL binding rim -->
+    <path d="M 50 36.5 C 53.5 34.8, 57.5 34.8, 61 36.5" fill="none" stroke="#41C8BF" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- RIGHT GROUP: Solitary VHH (Nanobody with extended CDR3 binding loop) -->
+  <g>
+    <!-- Extended CDR3 binding loop projecting upward from VHH -->
+    <path d="M 93 45 C 90 30, 91 15.5, 99.5 14.5 C 108 13.5, 111 28, 106.5 45" fill="none" stroke="#243242" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 93 45 C 90 30, 91 15.5, 99.5 14.5 C 108 13.5, 111 28, 106.5 45" fill="none" stroke="url(#fs_studio_scfv_and_vhh_comparison__loop_grad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Specular glint on extended CDR3 loop -->
+    <path d="M 93.2 31 C 93 22, 95 16.5, 100.5 16.2" fill="none" stroke="#D9FFF9" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+
+    <!-- VHH Barrel -->
+    <rect x="86" y="40" width="26" height="60" rx="12.5" fill="url(#fs_studio_scfv_and_vhh_comparison__vh_rad)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Violet foot shadow crescent -->
+    <path d="M 108 50 C 110 64, 110 83, 105 95.5 C 101.5 98.5, 94.5 98.5, 91 96 C 101 94, 106.2 79, 108 50 Z" fill="#493E91" opacity="0.35"/>
+    <!-- Lilac shoulder highlight -->
+    <path d="M 91.5 47.5 C 90.8 56, 90.8 66, 91.5 74.5" fill="none" stroke="#E0D9FF" stroke-width="2.8" stroke-linecap="round" opacity="0.62"/>
+    <ellipse cx="95" cy="48" rx="4.5" ry="2.2" fill="#FFFFFF" opacity="0.38"/>
+  </g>
+</svg>

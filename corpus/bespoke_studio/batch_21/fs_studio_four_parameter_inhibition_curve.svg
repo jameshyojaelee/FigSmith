@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Axis bevel gradient -->
+    <linearGradient id="fs_studio_four_parameter_inhibition_curve__axis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="45%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Sigmoid curve ribbon gradient -->
+    <linearGradient id="fs_studio_four_parameter_inhibition_curve__ribbon" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#38B6B1" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.24"/>
+    </linearGradient>
+
+    <!-- Sigmoid stroke gradient -->
+    <linearGradient id="fs_studio_four_parameter_inhibition_curve__curve" x1="15%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="45%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+
+    <!-- Glazed IC50 midpoint bead -->
+    <radialGradient id="fs_studio_four_parameter_inhibition_curve__ic50" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+
+    <!-- Data point bead -->
+    <radialGradient id="fs_studio_four_parameter_inhibition_curve__dot" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#6DD8CE"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Narrow shaded confidence ribbon along the 4PL sigmoid -->
+  <path d="M 24 25 C 43 25, 54 27, 63 45 C 72 64, 79 86, 108 87 L 108 100 C 76 100, 66 76, 56 54 C 48 39, 39 36, 24 36 Z" fill="url(#fs_studio_four_parameter_inhibition_curve__ribbon)"/>
+
+  <!-- Midpoint projection dashed paths to both axes (IC50) -->
+  <g id="fs_studio_four_parameter_inhibition_curve__projection" fill="none" stroke-linecap="round">
+    <path d="M 64 62 L 64 105" stroke="#E09D32" stroke-width="1.8" stroke-dasharray="3.8 3.2"/>
+    <path d="M 64 62 L 21 62" stroke="#E09D32" stroke-width="1.8" stroke-dasharray="3.8 3.2"/>
+  </g>
+
+  <!-- L-shaped Axes -->
+  <g id="fs_studio_four_parameter_inhibition_curve__axes">
+    <path d="M 18 20 L 18 108 L 109 108" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 18 20 L 18 108 L 109 108" fill="none" stroke="url(#fs_studio_four_parameter_inhibition_curve__axis)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 17.3 21 L 17.3 107.3 L 108 107.3" fill="none" stroke="#F1FCFF" stroke-opacity="0.45" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Arrowheads -->
+    <path d="M 18 13 L 22.8 22.2 L 18 20.2 L 13.2 22.2 Z" fill="url(#fs_studio_four_parameter_inhibition_curve__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M 116 108 L 106.8 103.2 L 108.8 108 L 106.8 112.8 Z" fill="url(#fs_studio_four_parameter_inhibition_curve__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Axis midpoint ticks with crisp contour -->
+    <path d="M 64 104 L 64 112 M 14 62 L 22 62" stroke="#243242" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M 64 104 L 64 112 M 14 62 L 22 62" stroke="#F6B954" stroke-width="2.0" stroke-linecap="round"/>
+  </g>
+
+  <!-- 4PL Descending Sigmoid Curve (shaded tubular stroke) -->
+  <g id="fs_studio_four_parameter_inhibition_curve__sigmoid" fill="none" stroke-linecap="round">
+    <!-- Outer crisp contour -->
+    <path d="M 24 30.5 C 44 30.5, 53 33, 64 62 C 74 88, 82 93.5, 108 93.5" stroke="#243242" stroke-width="6.0"/>
+    <!-- Shaded main teal curve -->
+    <path d="M 24 30.5 C 44 30.5, 53 33, 64 62 C 74 88, 82 93.5, 108 93.5" stroke="url(#fs_studio_four_parameter_inhibition_curve__curve)" stroke-width="3.2"/>
+    <!-- Upper-left specular highlight -->
+    <path d="M 24 29.5 C 44 29.5, 53 32, 64 61 C 74 87, 82 92.5, 108 92.5" stroke="#BCF4E8" stroke-opacity="0.7" stroke-width="1.0"/>
+  </g>
+
+  <!-- Assay data points along plateaus & slope -->
+  <g id="fs_studio_four_parameter_inhibition_curve__points" stroke="#166378" stroke-width="1.2">
+    <circle cx="29" cy="30.5" r="3.1" fill="url(#fs_studio_four_parameter_inhibition_curve__dot)"/>
+    <circle cx="43" cy="32.2" r="3.1" fill="url(#fs_studio_four_parameter_inhibition_curve__dot)"/>
+    <circle cx="55" cy="43.5" r="3.1" fill="url(#fs_studio_four_parameter_inhibition_curve__dot)"/>
+    <circle cx="74" cy="81.0" r="3.1" fill="url(#fs_studio_four_parameter_inhibition_curve__dot)"/>
+    <circle cx="88" cy="92.0" r="3.1" fill="url(#fs_studio_four_parameter_inhibition_curve__dot)"/>
+    <circle cx="102" cy="93.5" r="3.1" fill="url(#fs_studio_four_parameter_inhibition_curve__dot)"/>
+  </g>
+
+  <!-- Glazed IC50 Midpoint Bead -->
+  <g id="fs_studio_four_parameter_inhibition_curve__midpoint">
+    <!-- Subtle halo -->
+    <circle cx="64" cy="62" r="9.5" fill="#F6B954" fill-opacity="0.22"/>
+    <!-- Volumetric sphere -->
+    <circle cx="64" cy="62" r="6.2" fill="url(#fs_studio_four_parameter_inhibition_curve__ic50)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Lower-right inset shadow crescent -->
+    <path d="M 68.2 58.6 A 5.4 5.4 0 0 1 60.4 66.2 A 4.8 4.8 0 0 0 68.2 58.6 Z" fill="#7A4216" fill-opacity="0.34"/>
+    <!-- Upper-left highlight glint -->
+    <ellipse cx="61.8" cy="59.6" rx="2.0" ry="1.4" transform="rotate(-30 61.8 59.6)" fill="#FFFFFF" fill-opacity="0.88"/>
+  </g>
+</svg>

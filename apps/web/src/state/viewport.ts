@@ -1,6 +1,6 @@
 // Shared camera (per window, never persisted into the scene).
-// Usable-rect aware fit: compensates for floating bottom dock (80 px), open floating library (264 px),
-// and proof banner so the paper always centers cleanly in the unobscured stage region (§3).
+// V2 clean-well fit: 32 px clearance around the paper in the unobstructed canvas well
+// (CanvasToolDock and floating SelectionBar are retired in V2).
 import { useSyncExternalStore } from "react";
 import { BASE_PX_PER_MM, MAX_ZOOM, MIN_ZOOM, type CameraState } from "../render/CanvasRenderer";
 
@@ -16,12 +16,12 @@ type VP = {
   interacting: boolean;
 };
 
-const DEFAULT_INSETS: StageInsets = { left: 0, right: 0, top: 0, bottom: 80 };
+const DEFAULT_INSETS: StageInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 
 let vp: VP = {
-  camera: { cx: 91.5, cy: 67.5, zoom: 1 },
-  cssW: 800,
-  cssH: 600,
+  camera: { cx: 91.5, cy: 66, zoom: 1 },
+  cssW: 860,
+  cssH: 776,
   insets: { ...DEFAULT_INSETS },
   pointerMm: null,
   fitMode: true,
@@ -64,7 +64,7 @@ export const viewport = {
       viewport.set({ insets: merged });
     }
   },
-  /** Fit the artboard with 24 px padding inside the unobscured stage rect, shifting camera center by (fullCenter - usableCenter) / k. */
+  /** Fit the artboard with 32 px clearance inside the unobstructed well, centering on usable rect. */
   fit(widthMm: number, heightMm: number, customInsets?: Partial<StageInsets>) {
     const insets: StageInsets = customInsets
       ? {
@@ -74,7 +74,7 @@ export const viewport = {
           bottom: customInsets.bottom ?? vp.insets.bottom,
         }
       : vp.insets;
-    const pad = 24;
+    const pad = 32;
     const usableW = Math.max(64, vp.cssW - insets.left - insets.right);
     const usableH = Math.max(64, vp.cssH - insets.top - insets.bottom);
     const rawZ = Math.min(

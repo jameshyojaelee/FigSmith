@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_c57bl_6_mouse__fur_body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#8395AA"/>
+      <stop offset="48%" stop-color="#475668"/>
+      <stop offset="100%" stop-color="#293647"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__fur_head" cx="28%" cy="24%" r="78%" fx="28%" fy="24%">
+      <stop offset="0%" stop-color="#92A5BB"/>
+      <stop offset="48%" stop-color="#4F6074"/>
+      <stop offset="100%" stop-color="#293647"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__fur_haunch" cx="28%" cy="24%" r="76%" fx="28%" fy="24%">
+      <stop offset="0%" stop-color="#6F8299"/>
+      <stop offset="48%" stop-color="#3E4D5F"/>
+      <stop offset="100%" stop-color="#222E3D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__ear_outer" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#8A9CB2"/>
+      <stop offset="48%" stop-color="#4B5B6E"/>
+      <stop offset="100%" stop-color="#293647"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__ear_inner" cx="32%" cy="26%" r="75%" fx="32%" fy="26%">
+      <stop offset="0%" stop-color="#E5BDC6"/>
+      <stop offset="52%" stop-color="#A87A88"/>
+      <stop offset="100%" stop-color="#5B4250"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_c57bl_6_mouse__tail" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#C9A5B0"/>
+      <stop offset="48%" stop-color="#8D6E7B"/>
+      <stop offset="100%" stop-color="#4A3B48"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__paw" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E7C2CB"/>
+      <stop offset="50%" stop-color="#B88897"/>
+      <stop offset="100%" stop-color="#6E4A59"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__nose" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#D98B97"/>
+      <stop offset="100%" stop-color="#8A4458"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_c57bl_6_mouse__eye" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#4A5B70"/>
+      <stop offset="45%" stop-color="#1A222E"/>
+      <stop offset="100%" stop-color="#0E141C"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Curved fine tail sweeping around rump and underneath -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 97 71 C 110 73, 117 82, 113 93 C 109 104, 92 108, 70 107 C 52 106, 36 102, 26 95 C 24 94, 25 91.5, 27.5 92.5 C 37 98, 52 101.5, 70 102 C 89 102.5, 103 99, 106.5 91 C 109.5 84, 104 78, 95 76 Z" fill="url(#fs_studio_c57bl_6_mouse__tail)"/>
+  </g>
+  <!-- Tail upper sheen -->
+  <path d="M 98 73 C 108 75, 113 82, 110 91 C 107 98, 95 103, 74 103.5" fill="none" stroke="#F1FCFF" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- Far-side ear -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 39 46 C 36 37, 43 30, 50 32 C 55 34, 56 41, 52 47 Z" fill="#354354"/>
+    <path d="M 41 44 C 39.5 39, 43.5 34.5, 48 35.5 C 51 36.2, 51.5 40.5, 49 44.5 Z" fill="#7D5C6B" stroke="none" opacity="0.7"/>
+  </g>
+
+  <!-- Far forepaw and hindpaw -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 38 78 C 35 81, 30 82, 28 84.5 C 27 86, 30 87, 34 86.5 L 43 84 Z" fill="url(#fs_studio_c57bl_6_mouse__paw)"/>
+    <path d="M 65 81 C 61 84, 55 85.5, 53 87.5 C 52.5 89, 56 90, 62 89 L 73 86 Z" fill="url(#fs_studio_c57bl_6_mouse__paw)"/>
+  </g>
+
+  <!-- Main compact charcoal body -->
+  <g>
+    <path d="M 18 67 C 21 60, 29 52, 41 47 C 52 38, 68 35, 82 40 C 95 45, 102 57, 101 70 C 100 79, 92 85, 79 86 C 67 87, 55 85, 44 82 C 34 80, 24 76, 18 71 C 16.5 69.8, 16.8 68, 18 67 Z" fill="url(#fs_studio_c57bl_6_mouse__fur_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lit blue-gray upper spine fur highlight (keeps edge crisp on dark backdrop) -->
+    <path d="M 45 45 C 57 38.5, 72 37.5, 84 43 C 89 45.5, 92 49, 93 52 C 85 45, 71 42.5, 56 46 C 51 47.5, 47 48, 45 45 Z" fill="#D9E9FC" opacity="0.36"/>
+    <path d="M 24 61 C 29 55, 36 50.5, 44 48" fill="none" stroke="#B7CCE3" stroke-width="1.4" stroke-linecap="round" opacity="0.48"/>
+    <path d="M 52 40 C 64 36.8, 77 38, 87 43.5 C 94 47.5, 98.5 55, 99 64" fill="none" stroke="#D9E9FC" stroke-width="1.3" stroke-linecap="round" opacity="0.42"/>
+
+    <!-- Deep slate belly & lower haunch shadow crescent -->
+    <path d="M 27 74 C 38 78.5, 55 82, 74 82.5 C 88 82.8, 97 76, 99 65 C 100 75, 92 84.5, 78 85.2 C 63 86, 46 83, 27 74 Z" fill="#182230" opacity="0.36"/>
+  </g>
+
+  <!-- Near rounded haunch contour with layered shading -->
+  <g>
+    <path d="M 73 57 C 82 54, 93 59, 96 69 C 98 76, 92 84, 80 85 C 71 86, 65 82, 67 74 C 68 68, 70 61, 73 57 Z" fill="url(#fs_studio_c57bl_6_mouse__fur_haunch)"/>
+    <path d="M 76 58 C 84 56.5, 91 61, 93.5 68 C 90 62.5, 83 59.5, 76 60.5 Z" fill="#9BB0C7" opacity="0.26"/>
+    <path d="M 72 82 C 82 84, 93 80, 95 70 C 96 78, 89 85, 78 85 C 74 85, 71 84, 72 82 Z" fill="#16202C" opacity="0.34"/>
+    <path d="M 73 58 C 69 64, 67 72, 68 79 C 69 83, 75 85.5, 83 85" fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Head subtle volume refinement -->
+  <path d="M 21 66 C 25 58, 34 51, 45 48 C 51 52, 53 62, 48 72 C 42 78, 31 78, 21 71 Z" fill="url(#fs_studio_c57bl_6_mouse__fur_head)" opacity="0.45"/>
+
+  <!-- Near hind foot and near forepaw -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 74 83 C 68 85.5, 61 87, 58 89.5 C 57.5 91.5, 61.5 92.2, 67 91.5 C 73 90.8, 80 88.5, 84 85.5 Z" fill="url(#fs_studio_c57bl_6_mouse__paw)"/>
+    <path d="M 46 80 C 42 83, 37 85, 35 87.5 C 34.5 89.2, 38 90, 42.5 89 C 47 88, 51 85, 52 82 Z" fill="url(#fs_studio_c57bl_6_mouse__paw)"/>
+  </g>
+
+  <!-- Near-side large rounded ear -->
+  <g>
+    <path d="M 44 50 C 41 40, 47 31, 56 32 C 64 33, 66 43, 60 51 C 56 56, 47 55, 44 50 Z" fill="url(#fs_studio_c57bl_6_mouse__ear_outer)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 47.5 49 C 45.5 42, 49.5 35.5, 55.5 36 C 60.5 36.5, 61.5 43.5, 57.5 49 C 54.5 52.5, 49 52, 47.5 49 Z" fill="url(#fs_studio_c57bl_6_mouse__ear_inner)"/>
+    <path d="M 48 48 C 47.5 43, 50.5 38.5, 55 38.5" fill="none" stroke="#FFDADB" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/>
+    <path d="M 48 33.8 C 51 31.8, 56 31.5, 60 34" fill="none" stroke="#D9E9FC" stroke-width="1.2" stroke-linecap="round" opacity="0.48"/>
+    <path d="M 52 46 C 54 44, 57 44, 58 47" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Pointed muzzle nose, glossy eye, whiskers -->
+  <ellipse cx="18.5" cy="68.5" rx="3.2" ry="2.4" transform="rotate(-18 18.5 68.5)" fill="url(#fs_studio_c57bl_6_mouse__nose)" stroke="#243242" stroke-width="1.3"/>
+  <circle cx="17.8" cy="67.7" r="0.9" fill="#FFF0F2" opacity="0.8"/>
+
+  <circle cx="33.5" cy="58.5" r="3.6" fill="url(#fs_studio_c57bl_6_mouse__eye)" stroke="#243242" stroke-width="1.2"/>
+  <circle cx="32.2" cy="57.2" r="1.25" fill="#F1FCFF"/>
+  <circle cx="34.7" cy="59.6" r="0.55" fill="#B5DDEF" opacity="0.7"/>
+
+  <g fill="none" stroke="#8CA0B8" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+    <path d="M 22 69 C 17 67, 13.5 66, 11 66.5"/>
+    <path d="M 23 71.5 C 17.5 71.5, 13.5 72.5, 11 74"/>
+    <path d="M 25 73.5 C 20 75.5, 16 78, 13.5 80.5"/>
+  </g>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_integrin_focal_adhesion__ecm" x1="20%" y1="10%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_integrin_focal_adhesion__mem" x1="25%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_integrin_focal_adhesion__alpha" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_integrin_focal_adhesion__beta" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_integrin_focal_adhesion__talin" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFE0CE"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B25636"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_integrin_focal_adhesion__vinculin" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_integrin_focal_adhesion__actin" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Extracellular Matrix (ECM) Collagen/Fibronectin Fiber -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 12 18 C 34 14, 52 24, 74 19 C 92 15, 104 16, 116 20 L 116 28 C 103 24, 91 23, 74 27 C 52 32, 34 22, 12 26 Z" fill="url(#fs_studio_integrin_focal_adhesion__ecm)" stroke-width="1.6"/>
+    <!-- Braided fiber striations & highlight -->
+    <path d="M 15 20.5 C 35 17, 53 26, 74 21.5 C 91 18, 103 18.5, 113 22" fill="none" stroke="#FFF0B9" stroke-width="1.6" opacity="0.65"/>
+    <path d="M 24 23 L 34 19 M 46 25 L 57 22 M 72 25 L 84 20 M 96 22 L 106 20" fill="none" stroke="#B26426" stroke-width="1.2" opacity="0.5"/>
+  </g>
+
+  <!-- Plasma Membrane Bilayer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="54" width="104" height="13" rx="4" fill="url(#fs_studio_integrin_focal_adhesion__mem)" fill-opacity="0.72" stroke-width="1.6"/>
+    <path d="M 13 60.5 L 115 60.5" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.55"/>
+    <path d="M 15 56.2 L 113 56.2" fill="none" stroke="#D9E9FC" stroke-width="1.5" opacity="0.6"/>
+  </g>
+
+  <!-- Bent Alpha-Beta Integrin Heterodimer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Alpha Subunit (left, emerald-sage, distinctly bent knee + lit globular head) -->
+    <path d="M 55 24 C 45 24, 37 31, 38 39 C 39 45, 46 47, 48 52 L 48 74 C 48 77, 55 77, 55 74 L 55 50 C 55 44, 48 42, 47 38 C 46 34, 53 31, 61 28 C 62 25, 59 24, 55 24 Z" fill="url(#fs_studio_integrin_focal_adhesion__alpha)" stroke-width="1.8"/>
+    <!-- Highlight on alpha head & bent knee -->
+    <path d="M 41 34 C 42 29, 48 26, 55 26" fill="none" stroke="#D5F5D9" stroke-width="2.0" opacity="0.72"/>
+    <path d="M 50.5 52 L 50.5 72" fill="none" stroke="#D5F5D9" stroke-width="1.5" opacity="0.55"/>
+
+    <!-- Beta Subunit (right, ocean-teal, distinctly bent knee + clasped head) -->
+    <path d="M 65 24 C 75 24, 83 31, 82 39 C 81 45, 74 47, 71 52 L 71 74 C 71 77, 64 77, 64 74 L 64 50 C 64 44, 71 42, 72 38 C 73 34, 66 31, 60 28 C 59 25, 62 24, 65 24 Z" fill="url(#fs_studio_integrin_focal_adhesion__beta)" stroke-width="1.8"/>
+    <!-- Highlight & shadow on beta -->
+    <path d="M 65 26 C 72 26, 77 29, 79 34" fill="none" stroke="#BCF4E8" stroke-width="1.8" opacity="0.65"/>
+    <path d="M 66.5 52 L 66.5 72" fill="none" stroke="#BCF4E8" stroke-width="1.4" opacity="0.5"/>
+    <path d="M 79 38 C 78 43, 73 45, 69 50" fill="none" stroke="#166378" stroke-width="1.8" opacity="0.38"/>
+
+    <!-- Shared Lit Receptor Headpiece Clasp on ECM -->
+    <ellipse cx="60.5" cy="27.5" rx="12" ry="7.0" fill="url(#fs_studio_integrin_focal_adhesion__alpha)" stroke-width="1.7"/>
+    <path d="M 52.5 24.5 C 57 22.3, 64 22.3, 68.5 24.5" fill="none" stroke="#D5F5D9" stroke-width="2.1" opacity="0.78"/>
+    <path d="M 55 32.2 C 60 34, 67 32.8, 70.5 29.8" fill="none" stroke="#28715D" stroke-width="1.8" opacity="0.38"/>
+  </g>
+
+  <!-- Actin Stress Fiber Bundle (bottom, helical beaded F-actin filaments) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Shadow cast beneath layered adaptor plaque onto actin -->
+    <ellipse cx="64" cy="99" rx="38" ry="5" fill="#243242" opacity="0.28" stroke="none"/>
+
+    <!-- Back filament row -->
+    <circle cx="18" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="29" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="40" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="51" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="62" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="73" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="84" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="95" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+    <circle cx="106" cy="103" r="5.0" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.4"/>
+
+    <!-- Front staggered filament row -->
+    <circle cx="23.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="34.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="45.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="56.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="67.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="78.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="89.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="100.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+    <circle cx="111.5" cy="109" r="5.2" fill="url(#fs_studio_integrin_focal_adhesion__actin)" stroke-width="1.5"/>
+
+    <!-- Specular glints on front actin beads -->
+    <circle cx="22" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="33" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="44" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="55" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="66" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="77" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="88" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="99" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+    <circle cx="110" cy="107.2" r="1.4" fill="#FFDADB" opacity="0.75" stroke="none"/>
+  </g>
+
+  <!-- Layered Focal Adhesion Adaptor Plaque (Talin + Vinculin + Paxillin) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Lower plaque layer (Vinculin / Paxillin bridging onto actin) -->
+    <rect x="28" y="84" width="72" height="14" rx="7" fill="url(#fs_studio_integrin_focal_adhesion__vinculin)" stroke-width="1.7"/>
+    <path d="M 33 87 L 94 87" fill="none" stroke="#D5F5D9" stroke-width="1.8" opacity="0.6"/>
+    <path d="M 34 95.5 L 94 95.5" fill="none" stroke="#28715D" stroke-width="2.2" opacity="0.42"/>
+
+    <!-- Upper plaque layer (Talin docking directly to integrin beta/alpha tails) -->
+    <rect x="37" y="73" width="54" height="13" rx="6.5" fill="url(#fs_studio_integrin_focal_adhesion__talin)" stroke-width="1.7"/>
+    <path d="M 42 76 L 85 76" fill="none" stroke="#FFE0CE" stroke-width="1.8" opacity="0.65"/>
+    <path d="M 43 83.5 L 85 83.5" fill="none" stroke="#B25636" stroke-width="2.0" opacity="0.38"/>
+
+    <!-- Lateral Vinculin/FAK anchor clamps -->
+    <circle cx="38" cy="91" r="4.8" fill="url(#fs_studio_integrin_focal_adhesion__ecm)" stroke-width="1.4"/>
+    <circle cx="36.5" cy="89.5" r="1.4" fill="#FFF0B9" stroke="none"/>
+    <circle cx="90" cy="91" r="4.8" fill="url(#fs_studio_integrin_focal_adhesion__ecm)" stroke-width="1.4"/>
+    <circle cx="88.5" cy="89.5" r="1.4" fill="#FFF0B9" stroke="none"/>
+  </g>
+</svg>

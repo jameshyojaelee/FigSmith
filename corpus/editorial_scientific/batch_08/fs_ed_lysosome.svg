@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Outer circular lysosomal membrane -->
+  <circle cx="64" cy="64" r="47" fill="#846B9E" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Inner membrane boundary enclosing dense acidic lumen -->
+  <circle cx="64" cy="64" r="41" fill="#E6DFEE" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+  <!-- Angular degraded cargo fragments at unequal intervals -->
+  <polygon points="39,43 50,38 47,49 37,48" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="73,34 85,39 79,48 70,42" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="57,59 68,55 71,66 60,69" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="36,75 47,72 44,83 34,80" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="75,77 88,74 85,86 74,84" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+  <!-- Short curved acid hydrolase enzyme profiles (notched crescents, well-spaced) -->
+  <path d="M 60 32 A 7 7 0 1 0 65 44 L 61 38 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 88 53 A 7 7 0 1 0 94 64 L 87 60 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 38 56 A 7 7 0 1 0 47 64 L 41 61 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 55 82 A 7.5 7.5 0 1 0 67 90 L 60 86 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+  <!-- Small cleaved degradation pebbles -->
+  <circle cx="53" cy="51" r="2.2" fill="#47355B" stroke="none"/>
+  <circle cx="79" cy="64" r="2.0" fill="#47355B" stroke="none"/>
+  <circle cx="51" cy="73" r="2.3" fill="#634C7C" stroke="none"/>
+  <circle cx="68" cy="49" r="1.9" fill="#634C7C" stroke="none"/>
+  <circle cx="74" cy="92" r="2.1" fill="#47355B" stroke="none"/>
+</svg>

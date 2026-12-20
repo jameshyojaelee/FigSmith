@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_western_transfer_tank__buffer" x1="20%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#B5DDEF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__glass_front" x1="15%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.46"/>
+      <stop offset="45%" stop-color="#B5DDEF" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__rim" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__cassette_front" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#849FC4"/>
+      <stop offset="50%" stop-color="#5686AA"/>
+      <stop offset="100%" stop-color="#35526E"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__membrane" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F1FCFF"/>
+      <stop offset="100%" stop-color="#B5DDEF"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__sponge" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__anode_red" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_transfer_tank__cathode_dark" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#849FC4"/>
+      <stop offset="48%" stop-color="#425B82"/>
+      <stop offset="100%" stop-color="#243242"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Clear Tank Back & Right Inner Walls -->
+  <g id="fs_studio_western_transfer_tank__tank_back">
+    <!-- Back wall outline -->
+    <path d="M 28 28 L 110 28 L 110 99 L 28 99 Z" fill="#B5DDEF" fill-opacity="0.28" stroke="#5686AA" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Right side wall -->
+    <path d="M 98 37 L 110 28 L 110 99 L 98 110 Z" fill="#5686AA" fill-opacity="0.32" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Left inner wall perspective -->
+    <path d="M 18 37 L 28 28 L 28 99 L 18 110 Z" fill="#B5DDEF" fill-opacity="0.3" stroke="#5686AA" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- Buffer liquid interior fill -->
+    <path d="M 18 47 L 98 47 L 110 38 L 110 99 L 98 110 L 18 110 Z" fill="url(#fs_studio_western_transfer_tank__buffer)"/>
+    <!-- Liquid surface meniscus -->
+    <path d="M 18 47 L 98 47 L 110 38 L 28 38 Z" fill="#F1FCFF" fill-opacity="0.52" stroke="#5686AA" stroke-width="1.1" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Left Upright Electrode (Anode - Coral/Rose) -->
+  <g id="fs_studio_western_transfer_tank__electrode_left">
+    <!-- Upright frame -->
+    <rect x="25" y="34" width="8.5" height="68" rx="2" fill="url(#fs_studio_western_transfer_tank__anode_red)" stroke="#243242" stroke-width="1.5"/>
+    <!-- Platinum electrode wires -->
+    <path d="M 27 46 L 31.5 46 M 27 56 L 31.5 56 M 27 66 L 31.5 66 M 27 76 L 31.5 76 M 27 86 L 31.5 86 M 27 94 L 31.5 94" stroke="#FFDADB" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Banana terminal post rising above rim -->
+    <rect x="26.5" y="17" width="5.5" height="17" rx="2" fill="url(#fs_studio_western_transfer_tank__anode_red)" stroke="#243242" stroke-width="1.5"/>
+    <circle cx="29.25" cy="19.5" r="1.4" fill="#FFDADB"/>
+  </g>
+
+  <!-- Right Upright Electrode (Cathode - Slate) -->
+  <g id="fs_studio_western_transfer_tank__electrode_right">
+    <!-- Upright frame -->
+    <rect x="85" y="34" width="8.5" height="68" rx="2" fill="url(#fs_studio_western_transfer_tank__cathode_dark)" stroke="#243242" stroke-width="1.5"/>
+    <!-- Platinum electrode wires -->
+    <path d="M 87 46 L 91.5 46 M 87 56 L 91.5 56 M 87 66 L 91.5 66 M 87 76 L 91.5 76 M 87 86 L 91.5 86 M 87 94 L 91.5 94" stroke="#D9E9FC" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Banana terminal post rising above rim -->
+    <rect x="86.5" y="17" width="5.5" height="17" rx="2" fill="url(#fs_studio_western_transfer_tank__cathode_dark)" stroke="#243242" stroke-width="1.5"/>
+    <circle cx="89.25" cy="19.5" r="1.4" fill="#D9E9FC"/>
+  </g>
+
+  <!-- Central Layered Membrane Transfer Cassette -->
+  <g id="fs_studio_western_transfer_tank__cassette">
+    <!-- Rear dark cassette frame (stepped back-right for 3D sandwich layers) -->
+    <rect x="48.5" y="31" width="33" height="67" rx="2.5" fill="#2B3D57" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 50.5 32.5 L 79.5 32.5" stroke="#849FC4" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+    <!-- Teal fiber sponge pad layer -->
+    <rect x="45.5" y="33.5" width="32.5" height="66.5" rx="2" fill="url(#fs_studio_western_transfer_tank__sponge)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M 47.5 35 L 76 35" stroke="#BCF4E8" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+    <!-- White PVDF/Nitrocellulose membrane sheet with faint transferred bands -->
+    <rect x="42.5" y="36" width="32.5" height="66" rx="2" fill="url(#fs_studio_western_transfer_tank__membrane)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M 44.5 37.5 L 73 37.5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+    <!-- Front perforated cassette plate -->
+    <rect x="39.5" y="39" width="33" height="64" rx="2.5" fill="url(#fs_studio_western_transfer_tank__cassette_front)" stroke="#243242" stroke-width="1.7"/>
+    <!-- Top cassette latch handle -->
+    <path d="M 49 39 L 49 26 C 49 24.5 50.5 23.5 52 23.5 L 60 23.5 C 61.5 23.5 63 24.5 63 26 L 63 39" fill="none" stroke="#243242" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 49 39 L 49 26 C 49 24.5 50.5 23.5 52 23.5 L 60 23.5 C 61.5 23.5 63 24.5 63 26 L 63 39" fill="none" stroke="#B5DDEF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Shaded perforated cassette slots (3 columns x 4 rows) -->
+    <g id="fs_studio_western_transfer_tank__slots">
+      <!-- Row 1 -->
+      <rect x="43.5" y="45" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="44.8" y="46.5" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="52.7" y="45" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="54" y="46.5" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="62" y="45" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="63.3" y="46.5" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <!-- Row 2 -->
+      <rect x="43.5" y="58.5" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="44.8" y="60" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="52.7" y="58.5" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="54" y="60" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="62" y="58.5" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="63.3" y="60" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <!-- Row 3 -->
+      <rect x="43.5" y="72" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="44.8" y="73.5" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="52.7" y="72" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="54" y="73.5" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="62" y="72" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="63.3" y="73.5" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <!-- Row 4 -->
+      <rect x="43.5" y="85.5" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="44.8" y="87" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="52.7" y="85.5" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="54" y="87" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+      <rect x="62" y="85.5" width="6.5" height="9.5" rx="1.4" fill="#243242"/>
+      <rect x="63.3" y="87" width="5.2" height="8" rx="1" fill="#F1FCFF" opacity="0.88"/>
+
+      <!-- Subtle protein blot bands visible on membrane through slots -->
+      <rect x="45.5" y="63" width="3.6" height="1.8" rx="0.6" fill="#369FAD"/>
+      <rect x="54.7" y="63" width="3.6" height="1.8" rx="0.6" fill="#369FAD"/>
+      <rect x="64" y="64" width="3.6" height="1.8" rx="0.6" fill="#369FAD"/>
+      <rect x="45.5" y="76.5" width="3.6" height="1.8" rx="0.6" fill="#5686AA"/>
+      <rect x="54.7" y="75.5" width="3.6" height="1.8" rx="0.6" fill="#5686AA"/>
+      <rect x="64" y="77" width="3.6" height="1.8" rx="0.6" fill="#5686AA"/>
+    </g>
+  </g>
+
+  <!-- Glazed Clear Front Acrylic Wall & Rim -->
+  <g id="fs_studio_western_transfer_tank__glass_front_group">
+    <!-- Front acrylic pane -->
+    <rect x="18" y="37" width="80" height="73" rx="2" fill="url(#fs_studio_western_transfer_tank__glass_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Bold diagonal specular glass glare bands -->
+    <polygon points="22,39 34,39 20,76 20,56" fill="#FFFFFF" opacity="0.38"/>
+    <polygon points="40,39 45,39 21,98 21,88" fill="#FFFFFF" opacity="0.24"/>
+    <!-- Refracted thick acrylic bottom edge -->
+    <rect x="19" y="104.5" width="78" height="4.5" rx="1" fill="#B5DDEF" opacity="0.55"/>
+    <!-- Top acrylic rim lip -->
+    <path d="M 16 37 L 99 37 L 111 28 L 107 26 L 97 34 L 18 34 Z" fill="url(#fs_studio_western_transfer_tank__rim)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Crisp rim highlight -->
+    <path d="M 19 35.5 L 96 35.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+  </g>
+</svg>

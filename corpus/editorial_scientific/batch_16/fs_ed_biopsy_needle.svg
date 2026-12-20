@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Proximal stylet plunger stem and knob -->
+  <polygon points="100.2,30.9 96.7,34.4 93.6,31.3 97.1,27.8" fill="#94A3B8" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+  <polygon points="109.4,24.5 101.6,32.3 95.7,26.4 103.5,18.6" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- Ergonomic cannula hub body, flange, and distal collar -->
+  <polygon points="97.4,40.8 85.4,52.8 75.2,42.6 87.2,30.6" fill="#64748B" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="102.9,40.7 100.1,43.5 84.5,27.9 87.3,25.1" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="84.6,52.1 78.7,56.1 71.9,49.3 75.9,43.4" fill="#94A3B8" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- Hub tactile grip lines -->
+  <line x1="91.9" y1="43.8" x2="84.2" y2="36.1" stroke="#334155" stroke-width="1.0" stroke-linecap="round"/>
+  <line x1="88.4" y1="47.4" x2="80.6" y2="39.6" stroke="#334155" stroke-width="1.0" stroke-linecap="round"/>
+  <!-- Outer diagonal cutting cannula with beveled mouth -->
+  <polygon points="71.9,49.3 49.3,71.9 51.8,83.0 78.7,56.1" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- Inner nested stylet channel inside cannula -->
+  <polygon points="73.8,51.1 49.9,75.0 51.3,79.8 76.9,54.2" fill="#E2E8F0" stroke="#334155" stroke-width="1.0" stroke-linejoin="round"/>
+  <line x1="73.2" y1="54.8" x2="52.7" y2="75.3" stroke="#334155" stroke-width="0.9" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <!-- Exposed distal stylet with side specimen notch and sharp beveled trocar tip -->
+  <polygon points="49.9,75.0 45.5,79.4 46.7,82.1 32.6,96.2 29.9,95.0 25.0,99.9 20.3,110.8 51.3,79.8" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- Short cylindrical tissue core specimen exposed in side notch -->
+  <polygon points="41.9,80.8 31.3,91.4 31.0,93.3 32.5,94.7 34.2,94.3 44.8,83.7 45.2,82.0 43.8,80.5" fill="#64748B" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+  <!-- Subtle longitudinal core specimen texture lines -->
+  <line x1="42.2" y1="83.2" x2="38.3" y2="87.1" stroke="#E2E8F0" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="36.9" y1="88.5" x2="33.4" y2="92.1" stroke="#E2E8F0" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="39.7" y1="84.3" x2="34.8" y2="89.2" stroke="#334155" stroke-width="0.9" stroke-linecap="round"/>
+</svg>

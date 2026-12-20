@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="spikes">
+    <path d="M 62.1 33 L 62.1 25 C 58.8 23 59 16.5 64 16.5 C 69 16.5 69.2 23 65.9 25 L 65.9 33 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 80.7 37.8 L 85.4 31.3 C 83.9 27.8 87.9 22.6 91.9 25.6 C 96 28.5 92.3 33.9 88.5 33.6 L 83.8 40 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 92.9 52.6 L 100.5 50.1 C 101.4 46.4 107.6 44.6 109.2 49.3 C 110.7 54.1 104.6 56.3 101.7 53.8 L 94.1 56.2 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 94.1 71.8 L 101.7 74.2 C 104.6 71.7 110.7 73.9 109.2 78.7 C 107.6 83.4 101.4 81.6 100.5 77.9 L 92.9 75.4 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 83.8 88 L 88.5 94.4 C 92.3 94.1 96 99.5 91.9 102.4 C 87.9 105.4 83.9 100.2 85.4 96.7 L 80.7 90.2 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 65.9 95 L 65.9 103 C 69.2 105 69 111.5 64 111.5 C 59 111.5 58.8 105 62.1 103 L 62.1 95 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 47.3 90.2 L 42.6 96.7 C 44.1 100.2 40.1 105.4 36.1 102.4 C 32 99.5 35.7 94.1 39.5 94.4 L 44.2 88 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 35.1 75.4 L 27.5 77.9 C 26.6 81.6 20.4 83.4 18.8 78.7 C 17.3 73.9 23.4 71.7 26.3 74.2 L 33.9 71.8 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 33.9 56.2 L 26.3 53.8 C 23.4 56.3 17.3 54.1 18.8 49.3 C 20.4 44.6 26.6 46.4 27.5 50.1 L 35.1 52.6 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 44.2 40 L 39.5 33.6 C 35.7 33.9 32 28.5 36.1 25.6 C 40.1 22.6 44.1 27.8 42.6 31.3 L 47.3 37.8 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="envelope">
+    <circle cx="64" cy="64" r="33" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="64" cy="64" r="27.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="capsid-genome">
+    <polygon points="64,44 81.3,54 81.3,74 64,84 46.7,74 46.7,54" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <polygon points="64,48.2 77.7,56.1 77.7,71.9 64,79.8 50.3,71.9 50.3,56.1" fill="#FFFFFF" data-role="cutout" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 56 54.5 C 59 50.5 69 50.5 72 54.5 C 74.5 58 68 60.5 64 60.5 C 58.5 60.5 53.5 62.5 55 66 C 56.5 69.5 68.5 66.5 72.5 69.5 C 75.5 72 70 76.5 64 76.5 C 59 76.5 55.5 74.5 55 72" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

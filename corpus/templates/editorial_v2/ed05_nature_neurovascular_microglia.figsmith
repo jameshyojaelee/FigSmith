@@ -1,0 +1,3652 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 114,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_astrocyte": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_astrocyte",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Astrocyte by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3464c1d5afd62962f52ef4f962c8159516d159c7a0df5d899078d6e4ebae2326",
+      "sha256_raw": "1f80dbb074e2cdf5905af54f7a71dd7198a472e24a8c0e956c16f7909b58ace3",
+      "sha256_verbatim": "3464c1d5afd62962f52ef4f962c8159516d159c7a0df5d899078d6e4ebae2326",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CNS",
+        "astrocyte",
+        "capillary",
+        "endfeet",
+        "glia"
+      ],
+      "title": "Astrocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_endothelial_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_endothelial_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Endothelial cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2021d258bc6563715d643de5afdcb8241e8e5e2b6ca0968abe936b66eb990be0",
+      "sha256_raw": "e7a2494b33a1e26fbabad867633bef7bd34d668f17cb166b5b53ef00781856f0",
+      "sha256_verbatim": "2021d258bc6563715d643de5afdcb8241e8e5e2b6ca0968abe936b66eb990be0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "endothelium",
+        "junction",
+        "lumen",
+        "vascular",
+        "vessel"
+      ],
+      "title": "Endothelial cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_microglia": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_microglia",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Microglial cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "510821bad76526ed27f9b58cfd2a3e76f047052b23f183521b66408ac813109a",
+      "sha256_raw": "68b13d2f3181270990126e4394abd33adc0af6fd522d8de9e5d391776f0b9b48",
+      "sha256_verbatim": "510821bad76526ed27f9b58cfd2a3e76f047052b23f183521b66408ac813109a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CNS",
+        "glia",
+        "macrophage",
+        "microglia",
+        "surveillance"
+      ],
+      "title": "Microglial cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_pyramidal_neuron": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_pyramidal_neuron",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Pyramidal neuron by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "8360f496f83772939945d746ddf41b768b4ea81e79550dd008da668c232739db",
+      "sha256_raw": "edd58dce910e0b823906fa0a7c3d4c18fd5435be227a308c4ed2a6d41d7a9705",
+      "sha256_verbatim": "8360f496f83772939945d746ddf41b768b4ea81e79550dd008da668c232739db",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "axon",
+        "cortex",
+        "dendrite",
+        "neuron",
+        "pyramidal"
+      ],
+      "title": "Pyramidal neuron",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_synaptic_terminal": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_synaptic_terminal",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Presynaptic terminal by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ee9f330967778f658d22b9f8622b09be032a46a865736f1c51d4906e41d9f1f5",
+      "sha256_raw": "b1cef9677e45e0c5c5d8c7acb73c27710ad90b7bb2aec0faafc4ad73cf6670fc",
+      "sha256_verbatim": "ee9f330967778f658d22b9f8622b09be032a46a865736f1c51d4906e41d9f1f5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bouton",
+        "cleft",
+        "neurotransmitter",
+        "synapse",
+        "vesicle"
+      ],
+      "title": "Presynaptic terminal",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_tight_junction": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_tight_junction",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Tight junction by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f25fc89fdc0e3b976e64070895e9cf1cc25a2d6416c6277e9effb9db06a66288",
+      "sha256_raw": "e53e55fc23a3ce0cad96d9981ee252bab626318e73249ffadf659e9faa5564e0",
+      "sha256_verbatim": "f25fc89fdc0e3b976e64070895e9cf1cc25a2d6416c6277e9effb9db06a66288",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "barrier",
+        "claudin",
+        "epithelial",
+        "junction",
+        "occludin"
+      ],
+      "title": "Tight junction",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c"
+  ],
+  "documentId": "ed05_nature_neurovascular_microglia",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_ann_endfeet": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "a_ann_endfeet",
+      "locked": false,
+      "name": "Endfeet annotation",
+      "opacity": 1,
+      "originMm": [
+        64,
+        35
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Endfeet"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ann_endothelium": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "a_ann_endothelium",
+      "locked": false,
+      "name": "Endothelium annotation",
+      "opacity": 1,
+      "originMm": [
+        45,
+        32.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Endothelium"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ann_engulfment": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "a_ann_engulfment",
+      "locked": false,
+      "name": "Engulfment annotation",
+      "opacity": 1,
+      "originMm": [
+        125.75,
+        27.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#C86D58",
+          "italic": true,
+          "text": "Engulfment"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ann_tight_junction": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "a_ann_tight_junction",
+      "locked": false,
+      "name": "Tight junction annotation",
+      "opacity": 1,
+      "originMm": [
+        63,
+        16
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Tight junction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_bbb_membrane": {
+      "creditIds": [],
+      "docks": [],
+      "head": "#4B78A6",
+      "headRadiusMm": 0.25,
+      "id": "a_bbb_membrane",
+      "locked": false,
+      "name": "Blood-brain barrier membrane",
+      "opacity": 1,
+      "originMm": [
+        6,
+        23.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 0.65,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              57,
+              0
+            ],
+            "c2": [
+              114,
+              0
+            ],
+            "end": [
+              171,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "#475569",
+      "thicknessMm": 1.2,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_comp_lumen": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 11,
+      "id": "a_comp_lumen",
+      "kind": "rect",
+      "locked": false,
+      "name": "Vascular lumen compartment",
+      "opacity": 1,
+      "originMm": [
+        5,
+        12
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 173
+    },
+    "a_comp_lumen_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "a_comp_lumen_lbl",
+      "locked": false,
+      "name": "Vascular lumen label",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        15.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Vascular lumen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_comp_parenchyma": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 24,
+      "id": "a_comp_parenchyma",
+      "kind": "rect",
+      "locked": false,
+      "name": "Brain parenchyma compartment",
+      "opacity": 1,
+      "originMm": [
+        5,
+        24
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 173
+    },
+    "a_comp_parenchyma_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "a_comp_parenchyma_lbl",
+      "locked": false,
+      "name": "Brain parenchyma label",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Brain parenchyma"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_conn_astro_tj": {
+      "bendMm": 2.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_astrocyte",
+        "port": "west"
+      },
+      "id": "a_conn_astro_tj",
+      "kind": "binding",
+      "locked": false,
+      "name": "Astrocyte endfeet to barrier",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_tight_junction",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_endo_tj": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_endothelial",
+        "port": "east"
+      },
+      "id": "a_conn_endo_tj",
+      "kind": "binding",
+      "locked": false,
+      "name": "Endothelium to tight junction",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_tight_junction",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_neuron_syn": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_neuron",
+        "port": "west"
+      },
+      "id": "a_conn_neuron_syn",
+      "kind": "binding",
+      "locked": false,
+      "name": "Neuron to synapse",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_synapse",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_syn_microglia": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_synapse",
+        "port": "west"
+      },
+      "id": "a_conn_syn_microglia",
+      "kind": "transport",
+      "locked": false,
+      "name": "Synaptic engulfment by microglia",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#C86D58",
+      "strokePt": 0.75,
+      "to": {
+        "nodeId": "a_icon_microglia",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_icon_astrocyte": {
+      "creditIds": [
+        "fs_ed_astrocyte"
+      ],
+      "iconId": "fs_ed_astrocyte",
+      "id": "a_icon_astrocyte",
+      "locked": false,
+      "name": "Astrocyte",
+      "opacity": 1,
+      "originMm": [
+        75,
+        24.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_icon_endothelial": {
+      "creditIds": [
+        "fs_ed_endothelial_cell"
+      ],
+      "iconId": "fs_ed_endothelial_cell",
+      "id": "a_icon_endothelial",
+      "locked": false,
+      "name": "Endothelial cell",
+      "opacity": 1,
+      "originMm": [
+        38,
+        14.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_icon_microglia": {
+      "creditIds": [
+        "fs_ed_microglia"
+      ],
+      "iconId": "fs_ed_microglia",
+      "id": "a_icon_microglia",
+      "locked": false,
+      "name": "Microglial cell",
+      "opacity": 1,
+      "originMm": [
+        105,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "a_icon_neuron": {
+      "creditIds": [
+        "fs_ed_pyramidal_neuron"
+      ],
+      "iconId": "fs_ed_pyramidal_neuron",
+      "id": "a_icon_neuron",
+      "locked": false,
+      "name": "Pyramidal neuron",
+      "opacity": 1,
+      "originMm": [
+        153,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "a_icon_synapse": {
+      "creditIds": [
+        "fs_ed_synaptic_terminal"
+      ],
+      "iconId": "fs_ed_synaptic_terminal",
+      "id": "a_icon_synapse",
+      "locked": false,
+      "name": "Presynaptic terminal",
+      "opacity": 1,
+      "originMm": [
+        131.5,
+        28.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "a_icon_tight_junction": {
+      "creditIds": [
+        "fs_ed_tight_junction"
+      ],
+      "iconId": "fs_ed_tight_junction",
+      "id": "a_icon_tight_junction",
+      "locked": false,
+      "name": "Tight junction",
+      "opacity": 1,
+      "originMm": [
+        58,
+        17.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "a_lbl_astrocyte": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_astrocyte",
+      "locked": false,
+      "name": "Astrocyte label",
+      "opacity": 1,
+      "originMm": [
+        83,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Astrocyte"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_microglia": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_microglia",
+      "locked": false,
+      "name": "Microglia label",
+      "opacity": 1,
+      "originMm": [
+        112.5,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Microglia"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_neuron": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_neuron",
+      "locked": false,
+      "name": "Neuron label",
+      "opacity": 1,
+      "originMm": [
+        162,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Neuron"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_synapse": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_synapse",
+      "locked": false,
+      "name": "Synapse label",
+      "opacity": 1,
+      "originMm": [
+        137,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Synapse"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Panel a title",
+      "opacity": 1,
+      "originMm": [
+        11,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Vascular boundary and synapse engulfment"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_boxfill_het": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 3.321,
+      "id": "b_boxfill_het",
+      "kind": "rect",
+      "locked": false,
+      "name": "Het IQR fill",
+      "opacity": 0.22,
+      "originMm": [
+        46.25,
+        77.507
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_boxfill_ko": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 3.986,
+      "id": "b_boxfill_ko",
+      "kind": "rect",
+      "locked": false,
+      "name": "KO IQR fill",
+      "opacity": 0.22,
+      "originMm": [
+        68.417,
+        71.086
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_boxfill_wt": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 3.543,
+      "id": "b_boxfill_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "WT IQR fill",
+      "opacity": 0.22,
+      "originMm": [
+        24.083,
+        81.493
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_boxol_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 3.321,
+      "id": "b_boxol_het",
+      "kind": "rect",
+      "locked": false,
+      "name": "Het IQR outline",
+      "opacity": 1,
+      "originMm": [
+        46.25,
+        77.507
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E0B454",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_boxol_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 3.986,
+      "id": "b_boxol_ko",
+      "kind": "rect",
+      "locked": false,
+      "name": "KO IQR outline",
+      "opacity": 1,
+      "originMm": [
+        68.417,
+        71.086
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_boxol_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 3.543,
+      "id": "b_boxol_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "WT IQR outline",
+      "opacity": 1,
+      "originMm": [
+        24.083,
+        81.493
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_caphi_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_caphi_het",
+      "kind": "line",
+      "locked": false,
+      "name": "Het max cap",
+      "opacity": 1,
+      "originMm": [
+        49.25,
+        75.957
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_caphi_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_caphi_ko",
+      "kind": "line",
+      "locked": false,
+      "name": "KO max cap",
+      "opacity": 1,
+      "originMm": [
+        71.417,
+        68.871
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_caphi_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_caphi_wt",
+      "kind": "line",
+      "locked": false,
+      "name": "WT max cap",
+      "opacity": 1,
+      "originMm": [
+        27.083,
+        79.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_caplo_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_caplo_het",
+      "kind": "line",
+      "locked": false,
+      "name": "Het min cap",
+      "opacity": 1,
+      "originMm": [
+        49.25,
+        83.043
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_caplo_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_caplo_ko",
+      "kind": "line",
+      "locked": false,
+      "name": "KO min cap",
+      "opacity": 1,
+      "originMm": [
+        71.417,
+        77.729
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_caplo_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_caplo_wt",
+      "kind": "line",
+      "locked": false,
+      "name": "WT min cap",
+      "opacity": 1,
+      "originMm": [
+        27.083,
+        87.471
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_grid_40": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_40",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 40",
+      "opacity": 1,
+      "originMm": [
+        18,
+        86.143
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "b_grid_60": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_60",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 60",
+      "opacity": 1,
+      "originMm": [
+        18,
+        77.286
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "b_grid_80": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_80",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 80",
+      "opacity": 1,
+      "originMm": [
+        18,
+        68.429
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "b_med_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_med_het",
+      "kind": "line",
+      "locked": false,
+      "name": "Het median",
+      "opacity": 1,
+      "originMm": [
+        46.25,
+        79.057
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_med_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_med_ko",
+      "kind": "line",
+      "locked": false,
+      "name": "KO median",
+      "opacity": 1,
+      "originMm": [
+        68.417,
+        72.857
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_med_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_med_wt",
+      "kind": "line",
+      "locked": false,
+      "name": "WT median",
+      "opacity": 1,
+      "originMm": [
+        24.083,
+        83.486
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_note": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_note",
+      "locked": false,
+      "name": "Panel b summary note",
+      "opacity": 1,
+      "originMm": [
+        51.25,
+        108.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#64748B",
+          "italic": false,
+          "text": "7 animals per genotype; median and IQR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_pt_het_0": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 1",
+      "opacity": 0.95,
+      "originMm": [
+        49.55,
+        82.343
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_het_1": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 2",
+      "opacity": 0.95,
+      "originMm": [
+        51.95,
+        81.014
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_het_2": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 3",
+      "opacity": 0.95,
+      "originMm": [
+        50.15,
+        79.243
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_het_3": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 4",
+      "opacity": 0.95,
+      "originMm": [
+        51.15,
+        78.357
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_het_4": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 5",
+      "opacity": 0.95,
+      "originMm": [
+        49.05,
+        77.471
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_het_5": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 6",
+      "opacity": 0.95,
+      "originMm": [
+        50.55,
+        76.143
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_het_6": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 1.4,
+      "id": "b_pt_het_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Het animal 7",
+      "opacity": 0.95,
+      "originMm": [
+        51.55,
+        75.257
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_0": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 1",
+      "opacity": 0.95,
+      "originMm": [
+        71.717,
+        77.029
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_1": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 2",
+      "opacity": 0.95,
+      "originMm": [
+        74.117,
+        74.814
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_2": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 3",
+      "opacity": 0.95,
+      "originMm": [
+        72.317,
+        73.929
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_3": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 4",
+      "opacity": 0.95,
+      "originMm": [
+        73.317,
+        72.157
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_4": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 5",
+      "opacity": 0.95,
+      "originMm": [
+        71.217,
+        70.829
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_5": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 6",
+      "opacity": 0.95,
+      "originMm": [
+        72.717,
+        69.943
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_ko_6": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.4,
+      "id": "b_pt_ko_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "KO animal 7",
+      "opacity": 0.95,
+      "originMm": [
+        73.717,
+        68.171
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_0": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 1",
+      "opacity": 0.95,
+      "originMm": [
+        27.383,
+        86.771
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_1": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 2",
+      "opacity": 0.95,
+      "originMm": [
+        29.783,
+        85
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_2": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 3",
+      "opacity": 0.95,
+      "originMm": [
+        27.983,
+        83.671
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_3": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 4",
+      "opacity": 0.95,
+      "originMm": [
+        28.983,
+        82.786
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_4": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 5",
+      "opacity": 0.95,
+      "originMm": [
+        26.883,
+        81.457
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_5": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 6",
+      "opacity": 0.95,
+      "originMm": [
+        28.383,
+        80.129
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_wt_6": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_wt_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "WT animal 7",
+      "opacity": 0.95,
+      "originMm": [
+        29.383,
+        78.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_synthetic": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_synthetic",
+      "locked": false,
+      "name": "Panel b synthetic note",
+      "opacity": 1,
+      "originMm": [
+        88.5,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#64748B",
+          "italic": true,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Panel b title",
+      "opacity": 1,
+      "originMm": [
+        11,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Synaptic puncta density"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_whi_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_whi_het",
+      "kind": "line",
+      "locked": false,
+      "name": "Het upper whisker",
+      "opacity": 1,
+      "originMm": [
+        51.25,
+        75.957
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.55
+    },
+    "b_whi_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_whi_ko",
+      "kind": "line",
+      "locked": false,
+      "name": "KO upper whisker",
+      "opacity": 1,
+      "originMm": [
+        73.417,
+        68.871
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.214
+    },
+    "b_whi_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_whi_wt",
+      "kind": "line",
+      "locked": false,
+      "name": "WT upper whisker",
+      "opacity": 1,
+      "originMm": [
+        29.083,
+        79.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.993
+    },
+    "b_wlo_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_wlo_het",
+      "kind": "line",
+      "locked": false,
+      "name": "Het lower whisker",
+      "opacity": 1,
+      "originMm": [
+        51.25,
+        80.829
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.214
+    },
+    "b_wlo_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_wlo_ko",
+      "kind": "line",
+      "locked": false,
+      "name": "KO lower whisker",
+      "opacity": 1,
+      "originMm": [
+        73.417,
+        75.071
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.657
+    },
+    "b_wlo_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_wlo_wt",
+      "kind": "line",
+      "locked": false,
+      "name": "WT lower whisker",
+      "opacity": 1,
+      "originMm": [
+        29.083,
+        85.036
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.436
+    },
+    "b_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        18,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "b_xlabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlabel",
+      "locked": false,
+      "name": "X axis title",
+      "opacity": 1,
+      "originMm": [
+        51.25,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "C3 genotype"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_het": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_het",
+      "locked": false,
+      "name": "X label Het",
+      "opacity": 1,
+      "originMm": [
+        51.25,
+        99.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Het"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_ko": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_ko",
+      "locked": false,
+      "name": "X label KO",
+      "opacity": 1,
+      "originMm": [
+        73.417,
+        99.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "KO"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_wt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_wt",
+      "locked": false,
+      "name": "X label WT",
+      "opacity": 1,
+      "originMm": [
+        29.083,
+        99.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "WT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_het": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_het",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick Het",
+      "opacity": 1,
+      "originMm": [
+        51.25,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_ko": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_ko",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick KO",
+      "opacity": 1,
+      "originMm": [
+        73.417,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_xtick_wt": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_wt",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick WT",
+      "opacity": 1,
+      "originMm": [
+        29.083,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        18,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 31
+    },
+    "b_ylabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylabel",
+      "locked": false,
+      "name": "Y axis title",
+      "opacity": 1,
+      "originMm": [
+        8.5,
+        79.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Puncta / 100 µm²"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_20": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "b_ylbl_20",
+      "locked": false,
+      "name": "Y label 20",
+      "opacity": 1,
+      "originMm": [
+        16,
+        95.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "20"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_40": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "b_ylbl_40",
+      "locked": false,
+      "name": "Y label 40",
+      "opacity": 1,
+      "originMm": [
+        16,
+        86.943
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "40"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_60": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "b_ylbl_60",
+      "locked": false,
+      "name": "Y label 60",
+      "opacity": 1,
+      "originMm": [
+        16,
+        78.086
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "60"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_80": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "b_ylbl_80",
+      "locked": false,
+      "name": "Y label 80",
+      "opacity": 1,
+      "originMm": [
+        16,
+        69.229
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "80"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_20",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 20",
+      "opacity": 1,
+      "originMm": [
+        16.8,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_40": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_40",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 40",
+      "opacity": 1,
+      "originMm": [
+        16.8,
+        86.143
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_60": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_60",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 60",
+      "opacity": 1,
+      "originMm": [
+        16.8,
+        77.286
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "b_ytick_80": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_80",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 80",
+      "opacity": 1,
+      "originMm": [
+        16.8,
+        68.429
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_bar_il10_het": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 7.75,
+      "id": "c_bar_il10_het",
+      "kind": "rect",
+      "locked": false,
+      "name": "IL-10 Het (10 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        160.817,
+        87.25
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_il10_ko": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 10.075,
+      "id": "c_bar_il10_ko",
+      "kind": "rect",
+      "locked": false,
+      "name": "IL-10 KO (13 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        165.817,
+        84.925
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_il10_wt": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 6.2,
+      "id": "c_bar_il10_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "IL-10 WT (8 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        155.817,
+        88.8
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_il6_het": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 14.725,
+      "id": "c_bar_il6_het",
+      "kind": "rect",
+      "locked": false,
+      "name": "IL-6 Het (19 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        116.483,
+        80.275
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_il6_ko": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 20.925,
+      "id": "c_bar_il6_ko",
+      "kind": "rect",
+      "locked": false,
+      "name": "IL-6 KO (27 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        121.483,
+        74.075
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_il6_wt": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 10.85,
+      "id": "c_bar_il6_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "IL-6 WT (14 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        111.483,
+        84.15
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_tnf_het": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 20.15,
+      "id": "c_bar_tnf_het",
+      "kind": "rect",
+      "locked": false,
+      "name": "TNF Het (26 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        138.65,
+        74.85
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_tnf_ko": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 26.35,
+      "id": "c_bar_tnf_ko",
+      "kind": "rect",
+      "locked": false,
+      "name": "TNF KO (34 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        143.65,
+        68.65
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_bar_tnf_wt": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 17.825,
+      "id": "c_bar_tnf_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "TNF WT (23 pg/mg)",
+      "opacity": 0.92,
+      "originMm": [
+        133.65,
+        77.175
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "c_grid_10": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_10",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 10",
+      "opacity": 1,
+      "originMm": [
+        107.5,
+        87.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "c_grid_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_20",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 20",
+      "opacity": 1,
+      "originMm": [
+        107.5,
+        79.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "c_grid_30": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_30",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 30",
+      "opacity": 1,
+      "originMm": [
+        107.5,
+        71.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "c_grid_40": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_40",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 40",
+      "opacity": 1,
+      "originMm": [
+        107.5,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "c_leg_lbl_het": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_leg_lbl_het",
+      "locked": false,
+      "name": "Legend label Het",
+      "opacity": 1,
+      "originMm": [
+        159.7,
+        67.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Het"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_leg_lbl_ko": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_leg_lbl_ko",
+      "locked": false,
+      "name": "Legend label KO",
+      "opacity": 1,
+      "originMm": [
+        169.7,
+        67.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "KO"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_leg_lbl_wt": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_leg_lbl_wt",
+      "locked": false,
+      "name": "Legend label WT",
+      "opacity": 1,
+      "originMm": [
+        149.7,
+        67.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "WT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_leg_sw_het": {
+      "creditIds": [],
+      "fill": "#E0B454",
+      "heightMm": 2.4,
+      "id": "c_leg_sw_het",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend swatch Het",
+      "opacity": 0.92,
+      "originMm": [
+        156.5,
+        65.2
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "c_leg_sw_ko": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 2.4,
+      "id": "c_leg_sw_ko",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend swatch KO",
+      "opacity": 0.92,
+      "originMm": [
+        166.5,
+        65.2
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "c_leg_sw_wt": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 2.4,
+      "id": "c_leg_sw_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend swatch WT",
+      "opacity": 0.92,
+      "originMm": [
+        146.5,
+        65.2
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "c_note": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_note",
+      "locked": false,
+      "name": "Panel c legend note",
+      "opacity": 1,
+      "originMm": [
+        140.75,
+        108.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#64748B",
+          "italic": false,
+          "text": "Left to right: WT, C3 heterozygote, C3 knockout"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_synthetic": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_synthetic",
+      "locked": false,
+      "name": "Panel c synthetic note",
+      "opacity": 1,
+      "originMm": [
+        178,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#64748B",
+          "italic": true,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Panel c title",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Cortical cytokines"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        107.5,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66.5
+    },
+    "c_xlabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlabel",
+      "locked": false,
+      "name": "X axis title",
+      "opacity": 1,
+      "originMm": [
+        140.75,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Cytokine"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_il10": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_il10",
+      "locked": false,
+      "name": "X label IL-10",
+      "opacity": 1,
+      "originMm": [
+        162.917,
+        99.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "IL-10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_il6": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_il6",
+      "locked": false,
+      "name": "X label IL-6",
+      "opacity": 1,
+      "originMm": [
+        118.583,
+        99.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "IL-6"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_tnf": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_tnf",
+      "locked": false,
+      "name": "X label TNF",
+      "opacity": 1,
+      "originMm": [
+        140.75,
+        99.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "TNF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xtick_il10": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_il10",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick IL-10",
+      "opacity": 1,
+      "originMm": [
+        162.917,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtick_il6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_il6",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick IL-6",
+      "opacity": 1,
+      "originMm": [
+        118.583,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtick_tnf": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_tnf",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick TNF",
+      "opacity": 1,
+      "originMm": [
+        140.75,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        107.5,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 31
+    },
+    "c_ylabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylabel",
+      "locked": false,
+      "name": "Y axis title",
+      "opacity": 1,
+      "originMm": [
+        98,
+        79.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Protein (pg/mg)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "c_ylbl_0",
+      "locked": false,
+      "name": "Y label 0",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        95.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_10": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "c_ylbl_10",
+      "locked": false,
+      "name": "Y label 10",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        88.05
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_20": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "c_ylbl_20",
+      "locked": false,
+      "name": "Y label 20",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        80.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "20"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_30": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "c_ylbl_30",
+      "locked": false,
+      "name": "Y label 30",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        72.55
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "30"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_40": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "c_ylbl_40",
+      "locked": false,
+      "name": "Y label 40",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        64.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "40"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ytick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 0",
+      "opacity": 1,
+      "originMm": [
+        106.3,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_10": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_10",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 10",
+      "opacity": 1,
+      "originMm": [
+        106.3,
+        87.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_20",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 20",
+      "opacity": 1,
+      "originMm": [
+        106.3,
+        79.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_30": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_30",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 30",
+      "opacity": 1,
+      "originMm": [
+        106.3,
+        71.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_40": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_40",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 40",
+      "opacity": 1,
+      "originMm": [
+        106.3,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_comp_lumen",
+        "a_comp_lumen_lbl",
+        "a_comp_parenchyma",
+        "a_comp_parenchyma_lbl",
+        "a_bbb_membrane",
+        "a_icon_endothelial",
+        "a_icon_tight_junction",
+        "a_icon_astrocyte",
+        "a_icon_microglia",
+        "a_icon_synapse",
+        "a_icon_neuron",
+        "a_conn_endo_tj",
+        "a_conn_astro_tj",
+        "a_conn_neuron_syn",
+        "a_conn_syn_microglia",
+        "a_lbl_astrocyte",
+        "a_lbl_microglia",
+        "a_lbl_synapse",
+        "a_lbl_neuron",
+        "a_ann_tight_junction",
+        "a_ann_endothelium",
+        "a_ann_endfeet",
+        "a_ann_engulfment"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 175,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_synthetic",
+        "b_grid_40",
+        "b_grid_60",
+        "b_grid_80",
+        "b_yaxis",
+        "b_xaxis",
+        "b_ytick_20",
+        "b_ylbl_20",
+        "b_ytick_40",
+        "b_ylbl_40",
+        "b_ytick_60",
+        "b_ylbl_60",
+        "b_ytick_80",
+        "b_ylbl_80",
+        "b_ylabel",
+        "b_xtick_wt",
+        "b_xlbl_wt",
+        "b_wlo_wt",
+        "b_whi_wt",
+        "b_caplo_wt",
+        "b_caphi_wt",
+        "b_boxfill_wt",
+        "b_boxol_wt",
+        "b_med_wt",
+        "b_pt_wt_0",
+        "b_pt_wt_1",
+        "b_pt_wt_2",
+        "b_pt_wt_3",
+        "b_pt_wt_4",
+        "b_pt_wt_5",
+        "b_pt_wt_6",
+        "b_xtick_het",
+        "b_xlbl_het",
+        "b_wlo_het",
+        "b_whi_het",
+        "b_caplo_het",
+        "b_caphi_het",
+        "b_boxfill_het",
+        "b_boxol_het",
+        "b_med_het",
+        "b_pt_het_0",
+        "b_pt_het_1",
+        "b_pt_het_2",
+        "b_pt_het_3",
+        "b_pt_het_4",
+        "b_pt_het_5",
+        "b_pt_het_6",
+        "b_xtick_ko",
+        "b_xlbl_ko",
+        "b_wlo_ko",
+        "b_whi_ko",
+        "b_caplo_ko",
+        "b_caphi_ko",
+        "b_boxfill_ko",
+        "b_boxol_ko",
+        "b_med_ko",
+        "b_pt_ko_0",
+        "b_pt_ko_1",
+        "b_pt_ko_2",
+        "b_pt_ko_3",
+        "b_pt_ko_4",
+        "b_pt_ko_5",
+        "b_pt_ko_6",
+        "b_xlabel",
+        "b_note"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 56,
+          "w": 85.5,
+          "x": 4,
+          "y": 54
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_synthetic",
+        "c_grid_10",
+        "c_grid_20",
+        "c_grid_30",
+        "c_grid_40",
+        "c_yaxis",
+        "c_xaxis",
+        "c_ytick_0",
+        "c_ylbl_0",
+        "c_ytick_10",
+        "c_ylbl_10",
+        "c_ytick_20",
+        "c_ylbl_20",
+        "c_ytick_30",
+        "c_ylbl_30",
+        "c_ytick_40",
+        "c_ylbl_40",
+        "c_ylabel",
+        "c_xtick_il6",
+        "c_xlbl_il6",
+        "c_bar_il6_wt",
+        "c_bar_il6_het",
+        "c_bar_il6_ko",
+        "c_xtick_tnf",
+        "c_xlbl_tnf",
+        "c_bar_tnf_wt",
+        "c_bar_tnf_het",
+        "c_bar_tnf_ko",
+        "c_xtick_il10",
+        "c_xlbl_il10",
+        "c_bar_il10_wt",
+        "c_bar_il10_het",
+        "c_bar_il10_ko",
+        "c_leg_sw_wt",
+        "c_leg_lbl_wt",
+        "c_leg_sw_het",
+        "c_leg_lbl_het",
+        "c_leg_sw_ko",
+        "c_leg_lbl_ko",
+        "c_xlabel",
+        "c_note"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 56,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 54
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#4B78A6",
+      "#499489",
+      "#C86D58",
+      "#C99A49",
+      "#846B9E",
+      "#475569"
+    ],
+    "stroke": "#334155"
+  },
+  "title": "Blood–brain barrier and microglial synaptic pruning"
+}

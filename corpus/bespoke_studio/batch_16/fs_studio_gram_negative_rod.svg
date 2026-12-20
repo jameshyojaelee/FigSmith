@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_gram_negative_rod__om" x1="25%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="46%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gram_negative_rod__pg" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gram_negative_rod__im" x1="30%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="50%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gram_negative_rod__cyto" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#E8FBF7"/>
+      <stop offset="55%" stop-color="#A6DFDC"/>
+      <stop offset="100%" stop-color="#478D96"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_gram_negative_rod__flagella" x1="20%" y1="20%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#F6B954"/>
+      <stop offset="55%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Trailing long flagella emerging from lower-left pole and sweeping gracefully -->
+  <g>
+    <!-- Flagellum 1 (upper trailing wave) -->
+    <path d="M27 72 C17 77, 15 88, 28 91 C44 95, 58 84, 76 89 C92 93, 102 84, 114 87" fill="none" stroke="#243242" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 72 C17 77, 15 88, 28 91 C44 95, 58 84, 76 89 C92 93, 102 84, 114 87" fill="none" stroke="url(#fs_studio_gram_negative_rod__flagella)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Flagellum 2 (middle sweeping wave) -->
+    <path d="M29 76 C16 86, 20 100, 38 102 C56 104, 68 95, 86 100 C99 103, 107 98, 115 101" fill="none" stroke="#243242" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 76 C16 86, 20 100, 38 102 C56 104, 68 95, 86 100 C99 103, 107 98, 115 101" fill="none" stroke="url(#fs_studio_gram_negative_rod__flagella)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Flagellum 3 (lower deep wave anchored at polar basal body) -->
+    <path d="M28 76 C19 91, 29 109, 50 112 C68 115, 80 106, 98 111 C105 113, 110 112, 114 110" fill="none" stroke="#243242" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 76 C19 91, 29 109, 50 112 C68 115, 80 106, 98 111 C105 113, 110 112, 114 110" fill="none" stroke="#F6B954" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Curved Gram-negative bacillus outer membrane body -->
+  <path d="M30 46 C46 31, 70 21, 91 20 C104 19, 113 28, 112 40 C111 52, 101 58, 88 61 C71 65, 55 72, 42 80 C30 87, 17 81, 15 69 C13 59, 20 53, 30 46 Z" fill="url(#fs_studio_gram_negative_rod__om)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right ventral shadow crescent along outer membrane -->
+  <path d="M108 35 C110 47, 100 55, 87 58 C69 62, 54 69, 41 77 C32 82, 22 80, 18 73 C25 76, 34 74, 43 69 C57 61, 72 54, 88 51 C99 49, 106 43, 108 35 Z" fill="#166378" fill-opacity="0.34"/>
+
+  <!-- Lit dorsal inner edge & specular glaze -->
+  <path d="M23 56 C36 42, 60 28, 89 24 C97 23, 104 25, 107 30" fill="none" stroke="#BCF4E8" stroke-width="1.4" stroke-opacity="0.65" stroke-linecap="round"/>
+  <path d="M28 53 C42 40, 62 30, 86 26 C92 25, 97 26, 99 29 C92 29, 85 30, 78 32 C61 36, 44 45, 31 56 Z" fill="#FFFFFF" fill-opacity="0.40"/>
+
+  <!-- Cutaway window through Outer Membrane, Periplasmic space + Peptidoglycan band, and Inner Membrane -->
+  <g>
+    <!-- 1. Outer Membrane cut rim / periplasmic cavity shadow -->
+    <path d="M39 51 C52 40, 68 33, 84 31 C90 30, 94 35, 92 42 C90 48, 85 51, 78 53 C65 56, 53 62, 43 68 C37 71, 32 67, 33 60 C34 56, 36 53, 39 51 Z" fill="#114B5C" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 2. Thin Peptidoglycan + Periplasmic band (warm amber/gold) -->
+    <path d="M41.5 53.5 C53.5 43.2, 68.5 36.5, 83.2 34.5 C87.8 34, 90.4 37.5, 89 42.5 C87.5 47.2, 83 49.5, 76.8 51.2 C64.5 54.4, 53.5 59.8, 44.5 65.2 C40 67.8, 36.2 64.5, 37 59.4 C37.6 56.6, 39.2 55, 41.5 53.5 Z" fill="url(#fs_studio_gram_negative_rod__pg)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Shaded inner periplasmic gap between peptidoglycan and inner membrane -->
+    <path d="M44 55.6 C55 46.2, 69 40, 82 38.2 C85.4 37.8, 87.2 40.2, 86.2 43.8 C85 47.2, 81.2 49, 75.8 50.4 C64.4 53.2, 54.4 58.2, 46.2 63.0 C42.8 65, 40 62.6, 40.6 59.0 C41.1 57.2, 42.2 56.4, 44 55.6 Z" fill="#166378" fill-opacity="0.88"/>
+
+    <!-- 3. Inner Plasma Membrane band (soft slate-blue) -->
+    <path d="M45.5 56.8 C56 48, 69.2 42.2, 81.2 40.6 C84 40.2, 85.4 42.2, 84.5 45 C83.5 47.8, 80.2 49.4, 75.2 50.6 C64.6 53.2, 55.2 57.8, 47.5 62.2 C44.6 63.8, 42.4 61.8, 42.9 59.0 C43.2 57.8, 44.2 57.4, 45.5 56.8 Z" fill="url(#fs_studio_gram_negative_rod__im)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 4. Exposed Cytoplasmic interior -->
+    <path d="M48 58.2 C57.2 50.6, 69 45.6, 79.4 44.2 C81.6 43.9, 82.6 45.2, 81.8 47.0 C81 48.8, 78.2 49.8, 74.2 50.8 C64.8 53, 56.4 57, 49.6 60.8 C47.5 62, 46 60.6, 46.5 59.2 C46.8 58.6, 47.4 58.5, 48 58.2 Z" fill="url(#fs_studio_gram_negative_rod__cyto)"/>
+
+    <!-- Coiled nucleoid filament & tiny ribosomes inside cutaway -->
+    <path d="M51 58.6 C55 54.6, 59 56.6, 63 52.6 C67 48.8, 71 51.2, 76 47.4" fill="none" stroke="#493E91" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="57" cy="57.2" r="1.1" fill="#166378"/>
+    <circle cx="67.5" cy="52.4" r="1.1" fill="#166378"/>
+    <circle cx="78.2" cy="46.2" r="1.0" fill="#166378"/>
+  </g>
+
+  <!-- Flagellar basal hook/collar on lower-left pole -->
+  <ellipse cx="26" cy="73.5" rx="3.4" ry="2.2" transform="rotate(-38 26 73.5)" fill="#F6B954" stroke="#243242" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Tissue boundary substrate along the bottom -->
+  <rect x="18" y="86" width="92" height="16" rx="4" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Subtle tissue layer boundary lines -->
+  <path d="M 38 86 L 38 102 M 64 86 L 64 102 M 90 86 L 90 102" fill="none" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Flattened rounded hydrogel depot resting flush against tissue boundary -->
+  <path d="M 24 86 C 24 52 38 26 64 26 C 90 26 104 52 104 86 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Curved crosslinked hydrogel mesh strands -->
+  <path d="M 33 52 C 48 44 80 44 95 52" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 26 70 C 46 62 82 62 102 70" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 48 31 C 43 49 41 68 44 86" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 64 26 C 62 46 66 66 64 86" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 80 31 C 85 49 87 68 84 86" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Solid crosslink junctions at strand intersections -->
+  <circle cx="44.5" cy="47.8" r="2.4" fill="#24534C" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="63.6" cy="46.0" r="2.4" fill="#24534C" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="83.5" cy="47.8" r="2.4" fill="#24534C" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="42.5" cy="65.6" r="2.4" fill="#24534C" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="64.5" cy="64.0" r="2.4" fill="#24534C" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="85.5" cy="65.6" r="2.4" fill="#24534C" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Small therapeutic cargo discs trapped in separate hydrogel pores -->
+  <circle cx="54" cy="38" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="74" cy="55" r="3.8" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="53" cy="56" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="34" cy="76" r="3.4" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="75" cy="75" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="94" cy="76" r="3.4" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+</svg>

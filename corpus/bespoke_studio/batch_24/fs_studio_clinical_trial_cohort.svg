@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Back-left figure (older adult, silver hair, light warm skin, slate-blue top) -->
+    <radialGradient id="fs_studio_clinical_trial_cohort__skin1" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFEAD8"/>
+      <stop offset="48%" stop-color="#F2C6A6"/>
+      <stop offset="100%" stop-color="#C88E6B"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_clinical_trial_cohort__hair1" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B9C7D6"/>
+      <stop offset="100%" stop-color="#6A7D92"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_clinical_trial_cohort__top1" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Back-right figure (chestnut skin, dark curly hair, sage-emerald top) -->
+    <radialGradient id="fs_studio_clinical_trial_cohort__skin2" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D99B72"/>
+      <stop offset="48%" stop-color="#A66A46"/>
+      <stop offset="100%" stop-color="#6C3D24"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_clinical_trial_cohort__hair2" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#6A7A8C"/>
+      <stop offset="48%" stop-color="#384656"/>
+      <stop offset="100%" stop-color="#1E2834"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_clinical_trial_cohort__top2" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+
+    <!-- Front-left figure (golden-tan skin, dark sleek bob, coral top) -->
+    <radialGradient id="fs_studio_clinical_trial_cohort__skin3" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F8D7B2"/>
+      <stop offset="48%" stop-color="#DBA272"/>
+      <stop offset="100%" stop-color="#9E6A42"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_clinical_trial_cohort__hair3" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#76645E"/>
+      <stop offset="48%" stop-color="#3F3332"/>
+      <stop offset="100%" stop-color="#211A1D"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_clinical_trial_cohort__top3" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+
+    <!-- Front-right figure (deep umber skin, cropped hair, warm amber top) -->
+    <radialGradient id="fs_studio_clinical_trial_cohort__skin4" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#B97B56"/>
+      <stop offset="48%" stop-color="#7E4C32"/>
+      <stop offset="100%" stop-color="#4A2919"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_clinical_trial_cohort__top4" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+
+    <!-- Front-center hero figure (olive-warm skin, chestnut wavy hair, Ocean Teal focal top) -->
+    <radialGradient id="fs_studio_clinical_trial_cohort__skin5" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE0C2"/>
+      <stop offset="48%" stop-color="#E5B087"/>
+      <stop offset="100%" stop-color="#B07752"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_clinical_trial_cohort__hair5" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#9A725A"/>
+      <stop offset="48%" stop-color="#5E4032"/>
+      <stop offset="100%" stop-color="#332018"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_clinical_trial_cohort__top5" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== BACK ROW: LEFT FIGURE (older adult) ==================== -->
+  <g id="fs_studio_clinical_trial_cohort__back_left">
+    <!-- Shoulders -->
+    <path d="M21 76 C21 60 29 52 42 52 C55 52 63 60 63 76 L63 82 L21 82 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__top1)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Right shoulder shadow crescent -->
+    <path d="M51 54 C58 57 62 64 62 76 L62 81 L49 81 C53 73 54 62 51 54 Z"
+          fill="#425B82" fill-opacity="0.32"/>
+    <!-- Upper-left shoulder highlight -->
+    <path d="M24 72 C24 61 30 55 39 54 C33 57 28 63 27 72 Z"
+          fill="#FFFFFF" fill-opacity="0.35"/>
+    <!-- Neck -->
+    <path d="M38 47 L46 47 L46 55 C46 57 44 58 42 58 C40 58 38 57 38 55 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__skin1)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Back hair bun / volume -->
+    <circle cx="42" cy="24" r="6.5" fill="url(#fs_studio_clinical_trial_cohort__hair1)" stroke="#243242" stroke-width="1.5"/>
+    <!-- Head -->
+    <ellipse cx="42" cy="36" rx="11.5" ry="13" fill="url(#fs_studio_clinical_trial_cohort__skin1)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Jaw shadow crescent -->
+    <path d="M51 31 C53 38 49 46 42 48 C47 47 52 42 52.5 36 C52.5 34 52 32.5 51 31 Z"
+          fill="#9E6244" fill-opacity="0.28"/>
+    <!-- Forehead highlight -->
+    <ellipse cx="38.5" cy="32.5" rx="3.2" ry="2.2" fill="#FFFFFF" fill-opacity="0.45"/>
+    <!-- Silver hair front sweep -->
+    <path d="M30.5 35 C30 27 35 23 42 23 C49 23 54 27 53.5 35 C51 30 47 28.5 42 29 C37 28.5 33 30.5 30.5 35 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair1)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 27 C37 25 41 24.5 45 25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.55"/>
+    <!-- Subtle round eyeglasses -->
+    <circle cx="38" cy="37" r="2.8" fill="none" stroke="#425B82" stroke-width="1.1"/>
+    <circle cx="46" cy="37" r="2.8" fill="none" stroke="#425B82" stroke-width="1.1"/>
+    <path d="M40.8 37 L43.2 37" fill="none" stroke="#425B82" stroke-width="1.1"/>
+  </g>
+
+  <!-- ==================== BACK ROW: RIGHT FIGURE (curly hair, sage top) ==================== -->
+  <g id="fs_studio_clinical_trial_cohort__back_right">
+    <!-- Shoulders -->
+    <path d="M65 76 C65 60 73 52 86 52 C99 52 107 60 107 76 L107 82 L65 82 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__top2)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Right shoulder shadow -->
+    <path d="M95 54 C102 57 106 64 106 76 L106 81 L93 81 C97 73 98 62 95 54 Z"
+          fill="#28715D" fill-opacity="0.34"/>
+    <!-- Upper-left shoulder highlight -->
+    <path d="M68 72 C68 61 74 55 83 54 C77 57 72 63 71 72 Z"
+          fill="#FFFFFF" fill-opacity="0.35"/>
+    <!-- Neck -->
+    <path d="M82 47 L90 47 L90 55 C90 57 88 58 86 58 C84 58 82 57 82 55 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__skin2)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Curly hair halo -->
+    <path d="M72 37 C70 33 71 27 75 24 C77 20 82 18 86 19 C90 18 95 20 97 24 C101 27 102 33 100 37 C100 41 97 43 95 43 L77 43 C75 43 72 41 72 37 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair2)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lit upper-left inner edge on dark curly hair for dark-tile contrast -->
+    <path d="M73.5 34 C72.5 30 73.5 26.5 76.5 24.5 C78.5 21.5 82 20 86 20.8"
+          fill="none" stroke="#B9C7D6" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.5"/>
+    <!-- Head -->
+    <ellipse cx="86" cy="36" rx="11" ry="12.8" fill="url(#fs_studio_clinical_trial_cohort__skin2)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Jaw shadow -->
+    <path d="M94.5 31 C96.5 38 92.5 46 86 48 C91 47 95.5 42 96 36 C96 34 95.5 32.5 94.5 31 Z"
+          fill="#4A2512" fill-opacity="0.3"/>
+    <!-- Forehead highlight -->
+    <ellipse cx="82.5" cy="32.5" rx="3.2" ry="2.2" fill="#FFF0E0" fill-opacity="0.38"/>
+    <!-- Front curly hairline -->
+    <path d="M75 33 C76 28 79 26 82 27 C84 25 88 25 90 27 C93 26 96 28 97 33 C94 30 91 29.5 86 29.5 C81 29.5 78 30 75 33 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair2)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ==================== FRONT ROW: LEFT FIGURE (sleek bob, coral top) ==================== -->
+  <g id="fs_studio_clinical_trial_cohort__front_left">
+    <!-- Cast shadow onto back-left shoulder -->
+    <path d="M22 76 C28 72 36 72 44 75 L46 83 L22 83 Z" fill="#166378" fill-opacity="0.22"/>
+    <!-- Shoulders -->
+    <path d="M12 103 C12 85 20 75 33 75 C46 75 54 85 54 103 C54 107 51 110 47 110 L19 110 C15 110 12 107 12 103 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__top3)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Right shoulder shadow crescent -->
+    <path d="M43 78 C50 82 53 91 53 103 C53 106.5 50.5 109 47 109 L37 109 C42 101 45 89 43 78 Z"
+          fill="#A64161" fill-opacity="0.32"/>
+    <!-- Upper-left shoulder glaze -->
+    <path d="M15 99 C15 86 21 79 30 77.5 C24 81 19 88 18 99 Z"
+          fill="#FFFFFF" fill-opacity="0.4"/>
+    <!-- Collar V-trim -->
+    <path d="M27 76 L33 83 L39 76" fill="none" stroke="#FFDADB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Neck -->
+    <path d="M28.5 69 L37.5 69 L37.5 78 C37.5 80 35.5 81.5 33 81.5 C30.5 81.5 28.5 80 28.5 78 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__skin3)" stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Bob hair back volume -->
+    <path d="M19 63 C18 52 24 43 33 43 C42 43 48 52 47 63 C47 68 44 72 41 72 L25 72 C22 72 19 68 19 63 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair3)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Head -->
+    <ellipse cx="33" cy="58" rx="11.5" ry="13.2" fill="url(#fs_studio_clinical_trial_cohort__skin3)" stroke="#243242" stroke-width="1.7"/>
+    <!-- Jaw shadow -->
+    <path d="M42 53 C44 60 40 68.5 33 70.5 C38 69.5 43 64 43.5 58 C43.5 56 43 54.5 42 53 Z"
+          fill="#7A4826" fill-opacity="0.28"/>
+    <!-- Forehead highlight -->
+    <ellipse cx="29.5" cy="54" rx="3.4" ry="2.2" fill="#FFFFFF" fill-opacity="0.44"/>
+    <!-- Sleek side-parted hair -->
+    <path d="M21.5 57 C21.5 49 26.5 44 33 44 C39.5 44 44.5 49 44.5 57 C41.5 52 38 50 31 50.5 C26.5 51 23.5 53.5 21.5 57 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair3)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 49 C28 46.5 32 46 36 47" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.35"/>
+  </g>
+
+  <!-- ==================== FRONT ROW: RIGHT FIGURE (cropped hair, amber top) ==================== -->
+  <g id="fs_studio_clinical_trial_cohort__front_right">
+    <!-- Cast shadow onto back-right shoulder -->
+    <path d="M84 75 C92 72 100 72 106 76 L106 83 L82 83 Z" fill="#166378" fill-opacity="0.22"/>
+    <!-- Shoulders -->
+    <path d="M74 103 C74 85 82 75 95 75 C108 75 116 85 116 103 C116 107 113 110 109 110 L81 110 C77 110 74 107 74 103 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__top4)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Right shoulder shadow crescent -->
+    <path d="M105 78 C112 82 115 91 115 103 C115 106.5 112.5 109 109 109 L99 109 C104 101 107 89 105 78 Z"
+          fill="#B26426" fill-opacity="0.34"/>
+    <!-- Upper-left shoulder highlight -->
+    <path d="M77 99 C77 86 83 79 92 77.5 C86 81 81 88 80 99 Z"
+          fill="#FFFFFF" fill-opacity="0.4"/>
+    <!-- Collar crew trim -->
+    <path d="M88 76 C90 80 100 80 102 76" fill="none" stroke="#FFF0B9" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Neck -->
+    <path d="M90.5 69 L99.5 69 L99.5 78 C99.5 80 97.5 81.5 95 81.5 C92.5 81.5 90.5 80 90.5 78 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__skin4)" stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Head -->
+    <ellipse cx="95" cy="58" rx="11.5" ry="13.2" fill="url(#fs_studio_clinical_trial_cohort__skin4)" stroke="#243242" stroke-width="1.7"/>
+    <!-- Jaw shadow -->
+    <path d="M104 53 C106 60 102 68.5 95 70.5 C100 69.5 105 64 105.5 58 C105.5 56 105 54.5 104 53 Z"
+          fill="#351B0E" fill-opacity="0.32"/>
+    <!-- Forehead highlight -->
+    <ellipse cx="91.5" cy="54" rx="3.4" ry="2.2" fill="#FFE6D0" fill-opacity="0.35"/>
+    <!-- Short cropped hair -->
+    <path d="M83.5 54 C83.5 47 88.5 43.5 95 43.5 C101.5 43.5 106.5 47 106.5 54 C104 50.5 100 49 95 49 C90 49 86 50.5 83.5 54 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair2)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86.5 48 C89.5 45.5 94.5 45 99 46" fill="none" stroke="#B9C7D6" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.52"/>
+  </g>
+
+  <!-- ==================== FRONT ROW: CENTER HERO FIGURE (Ocean Teal focal) ==================== -->
+  <g id="fs_studio_clinical_trial_cohort__front_center">
+    <!-- Subtle ambient occlusion shadow on side figures' inner shoulders -->
+    <path d="M40 82 C44 76 50 74 54 74 L54 109 L42 109 Z" fill="#166378" fill-opacity="0.24"/>
+    <path d="M88 82 C84 76 78 74 74 74 L74 109 L86 109 Z" fill="#166378" fill-opacity="0.24"/>
+    <!-- Shoulders -->
+    <path d="M40 106 C40 86 49 74 64 74 C79 74 88 86 88 106 C88 111 84.5 114 80 114 L48 114 C43.5 114 40 111 40 106 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__top5)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower-right shoulder shadow crescent -->
+    <path d="M75 77 C83 82 87 92 87 106 C87 110 84 113 80 113 L67 113 C73 104 77 91 75 77 Z"
+          fill="#166378" fill-opacity="0.34"/>
+    <!-- Upper-left shoulder highlight -->
+    <path d="M43 102 C43 87 50 78.5 60 76.5 C53 81 48 89 47 102 Z"
+          fill="#BCF4E8" fill-opacity="0.5"/>
+    <!-- Clinical shirt V-neck collar detail -->
+    <path d="M57 75 L64 84 L71 75" fill="none" stroke="#BCF4E8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M55 76 L64 87 L73 76" fill="none" stroke="#166378" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+    <!-- Neck -->
+    <path d="M59 67 L69 67 L69 77 C69 79.5 66.8 81 64 81 C61.2 81 59 79.5 59 77 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__skin5)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Neck cast shadow under chin -->
+    <path d="M59.5 68.5 C61.5 71 66.5 71 68.5 68.5 L68.5 72 C66.5 73.5 61.5 73.5 59.5 72 Z"
+          fill="#9E6244" fill-opacity="0.3"/>
+    <!-- Head -->
+    <ellipse cx="64" cy="54.5" rx="13" ry="14.8" fill="url(#fs_studio_clinical_trial_cohort__skin5)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Jaw shadow crescent -->
+    <path d="M74 49 C76.5 57 72 66.5 64 68.5 C69.5 67.5 75 61.5 76 54.5 C76 52.5 75.2 50.5 74 49 Z"
+          fill="#9E6244" fill-opacity="0.28"/>
+    <!-- Forehead highlight -->
+    <ellipse cx="60" cy="50" rx="3.8" ry="2.5" fill="#FFFFFF" fill-opacity="0.48"/>
+    <!-- Wavy chestnut hair -->
+    <path d="M50.5 53 C50 43.5 55.5 38.5 64 38.5 C72.5 38.5 78 43.5 77.5 53 C75.5 47.5 72 45.5 67 45.5 C62 45.5 59 47.5 54 48.5 C52 49 51 51 50.5 53 Z"
+          fill="url(#fs_studio_clinical_trial_cohort__hair5)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Hair specular sheen -->
+    <path d="M55 44 C58.5 41.2 63.5 40.8 68 42" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.42"/>
+  </g>
+</svg>

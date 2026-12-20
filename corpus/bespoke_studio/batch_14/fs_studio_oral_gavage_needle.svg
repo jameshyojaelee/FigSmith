@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_oral_gavage_needle__fur_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#D9ECF7"/>
+      <stop offset="100%" stop-color="#8FAEC6"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_oral_gavage_needle__ear_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_oral_gavage_needle__hub_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_oral_gavage_needle__collar_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_oral_gavage_needle__ball_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rodent Head & Muzzle Profile (Lower-Left, Facing Upper-Right) -->
+  <g id="fs_studio_oral_gavage_needle__rodent">
+    <!-- Far ear -->
+    <ellipse cx="32" cy="54" rx="7" ry="10" transform="rotate(-24 32 54)"
+             fill="url(#fs_studio_oral_gavage_needle__fur_grad)" stroke="#243242" stroke-width="1.6"/>
+
+    <!-- Head, Neck & Upturned Muzzle Silhouette -->
+    <path d="M 16 108 C 16 92, 18 75, 25 65 C 32 56, 44 54, 54 58 C 60 60, 66 64, 67 68 C 68 71, 64 73, 59 73 C 62 76, 62 80, 57 82 C 51 85, 48 92, 49 108 Z"
+          fill="url(#fs_studio_oral_gavage_needle__fur_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lower-right jaw & neck shadow crescent -->
+    <path d="M 60 76 C 60 80, 54 83, 49 87 C 46 92, 46 100, 47 107 L 41 107 C 41 96, 42 87, 48 82 C 53 79, 57 77, 60 76 Z"
+          fill="#5686AA" fill-opacity="0.30"/>
+
+    <!-- Upper-left forehead & cheek highlight glaze -->
+    <path d="M 24 72 C 29 63, 40 58, 52 60 C 46 62, 35 66, 27 76 Z"
+          fill="#F1FCFF" fill-opacity="0.58"/>
+
+    <!-- Open mouth / oral cavity recess -->
+    <path d="M 55 72.5 C 58 72, 62 72.5, 62 74.5 C 61 76.5, 57 77, 54 75.5 Z"
+          fill="#A64161" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Front Ear with Coral Interior -->
+    <ellipse cx="26" cy="62" rx="8.5" ry="11.5" transform="rotate(-18 26 62)"
+             fill="url(#fs_studio_oral_gavage_needle__fur_grad)" stroke="#243242" stroke-width="1.7"/>
+    <ellipse cx="26.8" cy="63" rx="5.0" ry="7.4" transform="rotate(-18 26.8 63)"
+             fill="url(#fs_studio_oral_gavage_needle__ear_grad)"/>
+
+    <!-- Nose tip & Eye -->
+    <circle cx="66.5" cy="67.5" r="2.9" fill="#EF858D" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="48.5" cy="66" r="2.7" fill="#243242"/>
+    <circle cx="47.7" cy="65.1" r="1.0" fill="#F1FCFF"/>
+
+    <!-- Subtle whiskers -->
+    <path d="M 62 70 L 70 69 M 61 72 L 69 73"
+          fill="none" stroke="#5686AA" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Curved Ball-Ended Oral Gavage Cannula -->
+  <g id="fs_studio_oral_gavage_needle__cannula">
+    <!-- Curved Stainless/Cool-Ice Shaft (outer contour + metallic fill + specular highlight) -->
+    <path d="M 96 36 C 90 52, 83 64, 73 72.5"
+          fill="none" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 96 36 C 90 52, 83 64, 73 72.5"
+          fill="none" stroke="url(#fs_studio_oral_gavage_needle__hub_grad)" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 94.6 36.8 C 89 51.5, 82.2 63, 73.2 71.2"
+          fill="none" stroke="#F1FCFF" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Prominent Spherical Ball-Ended Tip (clearly silhouetted in front of muzzle) -->
+    <circle cx="71.2" cy="74.2" r="5.3"
+            fill="url(#fs_studio_oral_gavage_needle__ball_grad)" stroke="#243242" stroke-width="1.7"/>
+    <!-- Lower-right shadow crescent on ball tip -->
+    <path d="M 74.5 71.4 C 76.2 73.9, 75.1 77.6, 71.8 78.6 C 69.8 79.2, 68.2 78.3, 67.5 77.2 C 70.1 77.8, 73.3 76.1, 74.5 71.4 Z"
+          fill="#5686AA" fill-opacity="0.38"/>
+    <!-- Crisp upper-left glint on ball tip -->
+    <circle cx="69.3" cy="72.2" r="1.7" fill="#F1FCFF" fill-opacity="0.95"/>
+
+    <!-- Luer-Lock Hub & Barrel Collar (Upper-Right) -->
+    <!-- Collar Transition -->
+    <path d="M 92.5 31 L 101.5 37.5 L 98.5 41.5 L 89.5 35 Z"
+          fill="url(#fs_studio_oral_gavage_needle__collar_grad)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Main Hub Body -->
+    <path d="M 100.5 18.5 L 114 28.2 L 103.8 41.2 L 90.2 31.4 Z"
+          fill="url(#fs_studio_oral_gavage_needle__hub_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Hub upper-left highlight -->
+    <path d="M 101.4 21.2 L 104.8 23.7 L 96 34.6 L 92.6 32.1 Z"
+          fill="#F1FCFF" fill-opacity="0.58"/>
+    <!-- Hub lower-right shadow -->
+    <path d="M 109.8 27.4 L 112.8 29.6 L 103.3 40.3 L 100.4 38.2 Z"
+          fill="#5686AA" fill-opacity="0.34"/>
+    <!-- Top Luer Rim Flange -->
+    <path d="M 98.5 16.5 L 115.5 29.0"
+          fill="none" stroke="#243242" stroke-width="3.8" stroke-linecap="round"/>
+    <path d="M 99 16.9 L 115 28.6"
+          fill="none" stroke="#F1FCFF" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Teal grip band -->
+    <path d="M 95.2 25.5 L 108.2 34.8"
+          fill="none" stroke="#369FAD" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>

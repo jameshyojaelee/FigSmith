@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_m1_like_macrophage__cell_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_m1_like_macrophage__nuc_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_m1_like_macrophage__vacuole_recess" cx="72%" cy="72%" r="72%" fx="72%" fy="72%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#D46578"/>
+      <stop offset="100%" stop-color="#7D2A47"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_m1_like_macrophage__dot_gold" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_m1_like_macrophage__dot_violet" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Irregular Amoeboid M1 Macrophage Body with uneven ruffled pseudopods -->
+  <path d="M 55 24 C 62 19, 73 21, 75 29 C 76 35, 72 39, 75 43 C 80 46, 89 41, 95 46 C 100 50, 97 58, 90 61 C 85 63, 84 67, 89 72 C 96 78, 102 84, 98 92 C 94 99, 84 98, 77 93 C 72 90, 68 93, 66 101 C 64 110, 54 114, 46 109 C 40 105, 41 96, 36 93 C 29 90, 21 96, 16 90 C 11 84, 15 74, 23 70 C 27 68, 27 63, 21 58 C 14 53, 12 43, 18 37 C 24 31, 33 36, 39 39 C 45 41, 47 30, 55 24 Z"
+        fill="url(#fs_studio_m1_like_macrophage__cell_vol)"/>
+
+  <!-- Lower-right deep shadow crescent & bay shadows -->
+  <path d="M 96 51 C 96 56, 91 59, 86 62 C 83 64, 83 69, 88 74 C 95 80, 99 86, 95 92 C 91 97, 83 96, 76 91 C 70 88, 66 92, 64 100 C 62 108, 53 111, 46 107 C 55 106, 61 99, 64 90 C 67 84, 74 84, 82 88 C 88 91, 93 88, 91 83 C 87 77, 79 71, 82 64 C 84 59, 91 57, 96 51 Z"
+        fill="#A64161" opacity="0.34"/>
+  <path d="M 16 88 C 21 93, 29 88, 36 91 C 41 93, 42 101, 44 106 C 39 102, 38 95, 33 93 C 27 91, 21 94, 16 88 Z"
+        fill="#A64161" opacity="0.28"/>
+
+  <!-- Lifted Rose Ruffle Highlights on upper-left & leading pseudopods -->
+  <path d="M 18 44 C 18 39, 23 36, 29 38 C 33 40, 36 42, 41 42 C 36 44, 31 42, 26 41 C 22 40, 19 42, 18 44 Z"
+        fill="#FFDADB" opacity="0.62"/>
+  <path d="M 52 29 C 56 24, 65 23, 70 27 C 66 26, 60 27, 55 31 C 52 33, 50 32, 52 29 Z"
+        fill="#FFDADB" opacity="0.62"/>
+  <path d="M 79 47 C 84 45, 90 45, 94 49 C 89 48, 84 48, 79 49 Z"
+        fill="#FFDADB" opacity="0.55"/>
+  <path d="M 17 82 C 17 77, 21 73, 27 72 C 23 75, 20 79, 19 83 Z"
+        fill="#FFDADB" opacity="0.50"/>
+
+  <!-- Deep Shaded Phagocytic Vacuoles -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="31" cy="52" r="5.5" fill="url(#fs_studio_m1_like_macrophage__vacuole_recess)"/>
+    <circle cx="34" cy="81" r="4.8" fill="url(#fs_studio_m1_like_macrophage__vacuole_recess)"/>
+    <circle cx="76" cy="79" r="5.8" fill="url(#fs_studio_m1_like_macrophage__vacuole_recess)"/>
+    <circle cx="67" cy="40" r="4.2" fill="url(#fs_studio_m1_like_macrophage__vacuole_recess)"/>
+    <circle cx="56" cy="97" r="4.4" fill="url(#fs_studio_m1_like_macrophage__vacuole_recess)"/>
+  </g>
+
+  <!-- Kidney-shaped Macrophage Nucleus -->
+  <path d="M 54 49 C 62 48, 69 53, 68 60 C 67 64, 63 65, 62 69 C 61 73, 66 76, 65 81 C 63 87, 55 90, 48 88 C 39 85, 36 74, 38 63 C 40 54, 46 50, 54 49 Z"
+        fill="url(#fs_studio_m1_like_macrophage__nuc_vol)"/>
+  <!-- Nucleus lower-right shadow crescent -->
+  <path d="M 65 76 C 65 82, 58 88, 50 87 C 45 86, 42 83, 40 79 C 47 83, 55 83, 60 79 C 62 77, 64 76, 65 76 Z"
+        fill="#493E91" opacity="0.36"/>
+  <!-- Nucleus upper-left highlight -->
+  <path d="M 41 64 C 42 56, 48 52, 56 52 C 60 52, 63 54, 65 56 C 60 54, 54 54, 49 57 C 45 59, 43 62, 41 64 Z"
+        fill="#E0D9FF" opacity="0.50"/>
+  <!-- Nucleus outline -->
+  <path d="M 54 49 C 62 48, 69 53, 68 60 C 67 64, 63 65, 62 69 C 61 73, 66 76, 65 81 C 63 87, 55 90, 48 88 C 39 85, 36 74, 38 63 C 40 54, 46 50, 54 49 Z"
+        fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Crisp Outer Macrophage Contour -->
+  <path d="M 55 24 C 62 19, 73 21, 75 29 C 76 35, 72 39, 75 43 C 80 46, 89 41, 95 46 C 100 50, 97 58, 90 61 C 85 63, 84 67, 89 72 C 96 78, 102 84, 98 92 C 94 99, 84 98, 77 93 C 72 90, 68 93, 66 101 C 64 110, 54 114, 46 109 C 40 105, 41 96, 36 93 C 29 90, 21 96, 16 90 C 11 84, 15 74, 23 70 C 27 68, 27 63, 21 58 C 14 53, 12 43, 18 37 C 24 31, 33 36, 39 39 C 45 41, 47 30, 55 24 Z"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Fan of Secreted Pro-inflammatory Cytokine Dots (upper-right) -->
+  <g stroke="#243242" stroke-width="1.15">
+    <circle cx="88" cy="30" r="3.8" fill="url(#fs_studio_m1_like_macrophage__dot_gold)"/>
+    <circle cx="99" cy="21" r="3.4" fill="url(#fs_studio_m1_like_macrophage__dot_violet)"/>
+    <circle cx="101" cy="34" r="4.0" fill="url(#fs_studio_m1_like_macrophage__dot_gold)"/>
+    <circle cx="112" cy="26" r="3.1" fill="url(#fs_studio_m1_like_macrophage__dot_gold)"/>
+    <circle cx="111" cy="40" r="3.5" fill="url(#fs_studio_m1_like_macrophage__dot_violet)"/>
+    <circle cx="107" cy="54" r="3.2" fill="url(#fs_studio_m1_like_macrophage__dot_gold)"/>
+    <circle cx="86" cy="17" r="2.8" fill="url(#fs_studio_m1_like_macrophage__dot_gold)"/>
+    <circle cx="114" cy="14" r="2.4" fill="url(#fs_studio_m1_like_macrophage__dot_violet)"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.82">
+    <circle cx="86.8" cy="28.8" r="1.1"/>
+    <circle cx="97.9" cy="19.9" r="1.0"/>
+    <circle cx="99.7" cy="32.7" r="1.2"/>
+    <circle cx="111.1" cy="25.1" r="0.9"/>
+    <circle cx="109.9" cy="38.9" r="1.0"/>
+    <circle cx="106.0" cy="53.0" r="0.9"/>
+  </g>
+</svg>

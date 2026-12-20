@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_folded_transfer_rna__stem_violet" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_folded_transfer_rna__stem_rear" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#9A8CE5"/>
+      <stop offset="50%" stop-color="#5B4DA8"/>
+      <stop offset="100%" stop-color="#352B70"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_folded_transfer_rna__acceptor_teal" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_folded_transfer_rna__anticodon_gold" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Base-pair rungs inside Horizontal Arm (Acceptor + T-stem) -->
+  <g stroke="#41C8BF" stroke-width="2.1" stroke-linecap="round">
+    <path d="M 55 29 L 55 45"/>
+    <path d="M 64 29 L 64 45"/>
+    <path d="M 73 29 L 73 45"/>
+    <path d="M 82 29 L 82 45"/>
+    <path d="M 91 30 L 91 46"/>
+  </g>
+
+  <!-- Base-pair rungs inside Vertical Arm (D-stem + Anticodon stem) -->
+  <g stroke="#41C8BF" stroke-width="2.1" stroke-linecap="round">
+    <path d="M 38 56 L 54 56"/>
+    <path d="M 39 65 L 55 65"/>
+    <path d="M 40 74 L 56 74"/>
+    <path d="M 41 83 L 57 83"/>
+    <path d="M 42 92 L 58 92"/>
+  </g>
+
+  <!-- Clustered Elbow Loops: rear D-loop & variable loop tucked at the L corner -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- D-loop outer cluster (upper-left) -->
+    <path d="M 38 55 C 18 54, 15 32, 29 21 C 41 13, 56 20, 56 32" stroke="#243242" stroke-width="7.4"/>
+    <path d="M 38 55 C 18 54, 15 32, 29 21 C 41 13, 56 20, 56 32" stroke="url(#fs_studio_folded_transfer_rna__stem_rear)" stroke-width="4.4"/>
+    <!-- Variable elbow loop (inner corner bulge) -->
+    <path d="M 52 46 C 64 46, 66 58, 56 62" stroke="#243242" stroke-width="6.4"/>
+    <path d="M 52 46 C 64 46, 66 58, 56 62" stroke="url(#fs_studio_folded_transfer_rna__stem_rear)" stroke-width="3.6"/>
+  </g>
+
+  <!-- Shaded stacked stem overlap shadow at the elbow -->
+  <path d="M 44 40 C 46 50, 54 54, 60 48 C 56 56, 46 56, 42 47 Z" fill="#352B70" opacity="0.48"/>
+
+  <!-- Main L-shaped tRNA backbone ribbons -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Upper horizontal strand (5' end -> T-loop -> elbow -> right vertical strand) -->
+    <path d="M 96 29 C 78 28, 58 28, 43 32 C 29 35, 27 46, 37 51 C 47 56, 55 48, 55 64 C 55 75, 57 85, 59 96" stroke="#243242" stroke-width="7.6"/>
+    <path d="M 96 29 C 78 28, 58 28, 43 32 C 29 35, 27 46, 37 51 C 47 56, 55 48, 55 64 C 55 75, 57 85, 59 96" stroke="url(#fs_studio_folded_transfer_rna__stem_violet)" stroke-width="4.6"/>
+
+    <!-- Lower horizontal strand -> inner elbow -> left anticodon stem -> exposed anticodon turn -->
+    <path d="M 96 46 C 78 46, 60 46, 48 47 C 39 48, 37 58, 39 73 C 40 83, 41 93, 43 101 C 45 111, 59 111, 59 96" stroke="#243242" stroke-width="7.6"/>
+    <path d="M 96 46 C 78 46, 60 46, 48 47 C 39 48, 37 58, 39 73 C 40 83, 41 93, 43 101 C 45 111, 59 111, 59 96" stroke="url(#fs_studio_folded_transfer_rna__stem_violet)" stroke-width="4.6"/>
+
+    <!-- Specular highlights on upper arm, elbow loop, and left vertical arm -->
+    <path d="M 46 31 C 62 29, 78 29, 92 29" stroke="#E0D9FF" stroke-width="1.5" opacity="0.74"/>
+    <path d="M 27 25 C 33 18, 42 17, 48 20" stroke="#E0D9FF" stroke-width="1.3" opacity="0.55"/>
+    <path d="M 39 59 C 39 71, 41 83, 42 95" stroke="#E0D9FF" stroke-width="1.4" opacity="0.68"/>
+  </g>
+
+  <!-- Brightened 3'-CCA Acceptor End (upper-right overhang + glowing terminal tip) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 94 46 C 102 46, 108 42, 113 36" fill="none" stroke="#243242" stroke-width="7.4"/>
+    <path d="M 94 46 C 102 46, 108 42, 113 36" fill="none" stroke="url(#fs_studio_folded_transfer_rna__acceptor_teal)" stroke-width="4.4"/>
+    <path d="M 97 45 C 103 44, 108 40, 112 36" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.88"/>
+    <circle cx="114" cy="35" r="4.6" fill="url(#fs_studio_folded_transfer_rna__acceptor_teal)" stroke="#243242" stroke-width="1.5"/>
+  </g>
+
+  <!-- Exposed Anticodon Turn (3 distinct anticodon base beads fanning out at the bottom) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="42" cy="109" r="4.0" fill="url(#fs_studio_folded_transfer_rna__anticodon_gold)"/>
+    <circle cx="51" cy="113" r="4.0" fill="url(#fs_studio_folded_transfer_rna__anticodon_gold)"/>
+    <circle cx="60" cy="109" r="4.0" fill="url(#fs_studio_folded_transfer_rna__anticodon_gold)"/>
+  </g>
+</svg>

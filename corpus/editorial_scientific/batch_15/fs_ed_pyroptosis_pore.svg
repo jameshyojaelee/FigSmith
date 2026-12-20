@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="membrane-strips">
+    <!-- Left interrupted membrane strip -->
+    <rect x="16" y="61" width="22" height="14" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="18.5" y1="68" x2="36" y2="68" fill="none" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 2.5" data-stroke-role="detail"/>
+    <!-- Right interrupted membrane strip -->
+    <rect x="90" y="61" width="22" height="14" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="92" y1="68" x2="109.5" y2="68" fill="none" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 2.5" data-stroke-role="detail"/>
+  </g>
+  <g id="gasdermin-barrel">
+    <!-- Barrel body composed of upright beta-staves -->
+    <path d="M36 51 L38 86 C38 92 49.5 96 64 96 C78.5 96 90 92 90 86 L92 51 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Shaded lateral staves for flat matte architectural depth -->
+    <path d="M36 51 L38 86 C38 89.5 41.5 92 46 93.5 L45 55 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M92 51 L90 86 C90 89.5 86.5 92 82 93.5 L83 55 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Upright stave division lines -->
+    <line x1="52" y1="57" x2="53" y2="95" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="60" y1="58" x2="60.5" y2="96" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="68" y1="58" x2="67.5" y2="96" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="76" y1="57" x2="75" y2="95" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Upper rim outer ellipse -->
+    <ellipse cx="64" cy="51" rx="28" ry="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Open central pore lumen (genuine white opening) -->
+    <ellipse cx="64" cy="51" rx="20" ry="6.2" fill="#FFFFFF" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="contour"/>
+  </g>
+  <g id="cargo-efflux">
+    <!-- Central efflux trajectory arrow cleanly above lumen cargo -->
+    <path d="M64 42 L64 24 M60.5 27.5 L64 24 L67.5 27.5" fill="none" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Cytokine cargo entering from below -->
+    <circle cx="64" cy="104" r="4.0" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Cytokine cargo passing through pore lumen -->
+    <circle cx="64" cy="50" r="3.8" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Released cargo dispersing above -->
+    <circle cx="50" cy="34" r="3.8" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="78" cy="32" r="3.6" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="57" cy="23" r="3.0" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+</svg>

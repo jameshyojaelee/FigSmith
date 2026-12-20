@@ -1,67 +1,44 @@
 {
-  "schema_version": "figsmith.packs_index.v1",
-  "total_packs": 7,
   "packs": [
     {
-      "pack_id": "pack-core-hero",
-      "filename": "pack-core-hero.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
-      "icon_count": 3500,
-      "compressed_bytes": 17881228,
-      "compressed_mb": 17.053,
-      "uncompressed_tar_bytes": 77334016,
-      "sha256": "c487dee62d8b0090e44895056063bc02c6eabe89a7a4ba476415f2ccdb5c22f4",
-      "zero_attribution_only": false,
-      "zero_attribution_count": 1540,
-      "cc_by_3_count": 695,
-      "source_counts": {
-        "bioicons_community": 698,
-        "bioicons_servier": 693,
-        "healthicons": 484,
-        "niaid_bioart": 631,
-        "reactome": 611,
-        "scidraw": 383
-      },
-      "license_counts": {
-        "CC-BY-3.0": 695,
-        "CC-BY-4.0": 1257,
-        "CC0-1.0": 909,
-        "MIT": 8,
-        "US-Gov-PD": 631
-      },
       "category_counts": {
-        "animals-anatomy": 706,
-        "cells-immune": 319,
-        "clinical-medical": 393,
-        "dna-rna-crispr": 296,
-        "labware-assays": 369,
-        "organelles": 108,
-        "proteins-molecules": 461,
-        "receptors-membranes": 324,
-        "signaling-arrows": 346,
-        "viruses-microbes": 178
+        "animals-anatomy": 494,
+        "cells-immune": 336,
+        "clinical-medical": 62,
+        "dna-rna-crispr": 120,
+        "labware-assays": 279,
+        "organelles": 84,
+        "proteins-molecules": 176,
+        "receptors-membranes": 203,
+        "signaling-arrows": 91,
+        "viruses-microbes": 175
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 1114,
+      "compressed_bytes": 20539893,
+      "compressed_mb": 19.588,
+      "filename": "pack-core-hero.fspack",
+      "icon_count": 2020,
+      "license_counts": {
+        "CC-BY-3.0": 1114,
+        "CC-BY-4.0": 4,
+        "CC0-1.0": 320,
+        "US-Gov-PD": 582
+      },
+      "pack_id": "pack-core-hero",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
+      "ruzstd_verified": true,
+      "sha256": "993af55a44528f66d2da7cd5367c40622c7d53ef4ab5e5dac8b1392204762802",
+      "source_counts": {
+        "bioicons_servier": 1114,
+        "figsmith_editorial": 128,
+        "figsmith_studio": 192,
+        "niaid_bioart": 586
+      },
+      "uncompressed_tar_bytes": 85517824,
+      "zero_attribution_count": 902,
+      "zero_attribution_only": false
     },
     {
-      "pack_id": "pack-niaid-bioart",
-      "filename": "pack-niaid-bioart.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
-      "icon_count": 818,
-      "compressed_bytes": 24707817,
-      "compressed_mb": 23.563,
-      "uncompressed_tar_bytes": 88265216,
-      "sha256": "1c158db7c4c869e86c2b415d2923af84f0ea2ff184a319102d6eaa5292699c9c",
-      "zero_attribution_only": false,
-      "zero_attribution_count": 810,
-      "cc_by_3_count": 0,
-      "source_counts": {
-        "niaid_bioart": 818
-      },
-      "license_counts": {
-        "CC-BY-4.0": 8,
-        "US-Gov-PD": 810
-      },
       "category_counts": {
         "animals-anatomy": 169,
         "cells-immune": 102,
@@ -74,26 +51,27 @@
         "signaling-arrows": 74,
         "viruses-microbes": 89
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 0,
+      "compressed_bytes": 24707817,
+      "compressed_mb": 23.563,
+      "filename": "pack-niaid-bioart.fspack",
+      "icon_count": 818,
+      "license_counts": {
+        "CC-BY-4.0": 8,
+        "US-Gov-PD": 810
+      },
+      "pack_id": "pack-niaid-bioart",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
+      "ruzstd_verified": true,
+      "sha256": "1c158db7c4c869e86c2b415d2923af84f0ea2ff184a319102d6eaa5292699c9c",
+      "source_counts": {
+        "niaid_bioart": 818
+      },
+      "uncompressed_tar_bytes": 88265216,
+      "zero_attribution_count": 810,
+      "zero_attribution_only": false
     },
     {
-      "pack_id": "pack-reactome-molecular",
-      "filename": "pack-reactome-molecular.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
-      "icon_count": 647,
-      "compressed_bytes": 4467200,
-      "compressed_mb": 4.26,
-      "uncompressed_tar_bytes": 19688448,
-      "sha256": "200abf243ce65055c295192adacbb8ee1a10e05ffc52b3371f7b3f53cc9bffcc",
-      "zero_attribution_only": false,
-      "zero_attribution_count": 0,
-      "cc_by_3_count": 0,
-      "source_counts": {
-        "reactome": 647
-      },
-      "license_counts": {
-        "CC-BY-4.0": 647
-      },
       "category_counts": {
         "animals-anatomy": 68,
         "cells-immune": 84,
@@ -103,26 +81,26 @@
         "receptors-membranes": 148,
         "signaling-arrows": 52
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 0,
+      "compressed_bytes": 4467200,
+      "compressed_mb": 4.26,
+      "filename": "pack-reactome-molecular.fspack",
+      "icon_count": 647,
+      "license_counts": {
+        "CC-BY-4.0": 647
+      },
+      "pack_id": "pack-reactome-molecular",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
+      "ruzstd_verified": true,
+      "sha256": "200abf243ce65055c295192adacbb8ee1a10e05ffc52b3371f7b3f53cc9bffcc",
+      "source_counts": {
+        "reactome": 647
+      },
+      "uncompressed_tar_bytes": 19688448,
+      "zero_attribution_count": 0,
+      "zero_attribution_only": false
     },
     {
-      "pack_id": "pack-health-clinical-cc0",
-      "filename": "pack-health-clinical-cc0.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
-      "icon_count": 484,
-      "compressed_bytes": 472308,
-      "compressed_mb": 0.45,
-      "uncompressed_tar_bytes": 2861568,
-      "sha256": "a17da47c08b29f6c64512c85bc35104764eae3072f253c34b45a1dc842701de7",
-      "zero_attribution_only": true,
-      "zero_attribution_count": 484,
-      "cc_by_3_count": 0,
-      "source_counts": {
-        "healthicons": 484
-      },
-      "license_counts": {
-        "CC0-1.0": 484
-      },
       "category_counts": {
         "animals-anatomy": 64,
         "cells-immune": 1,
@@ -134,27 +112,26 @@
         "signaling-arrows": 74,
         "viruses-microbes": 7
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 0,
+      "compressed_bytes": 472308,
+      "compressed_mb": 0.45,
+      "filename": "pack-health-clinical-cc0.fspack",
+      "icon_count": 484,
+      "license_counts": {
+        "CC0-1.0": 484
+      },
+      "pack_id": "pack-health-clinical-cc0",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
+      "ruzstd_verified": true,
+      "sha256": "a17da47c08b29f6c64512c85bc35104764eae3072f253c34b45a1dc842701de7",
+      "source_counts": {
+        "healthicons": 484
+      },
+      "uncompressed_tar_bytes": 2861568,
+      "zero_attribution_count": 484,
+      "zero_attribution_only": true
     },
     {
-      "pack_id": "pack-scidraw-models",
-      "filename": "pack-scidraw-models.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
-      "icon_count": 437,
-      "compressed_bytes": 7732937,
-      "compressed_mb": 7.375,
-      "uncompressed_tar_bytes": 25248768,
-      "sha256": "5092ed6a8bb553846c4fcd796ffa778ff6b729515e427f515da3b02e305156cd",
-      "zero_attribution_only": false,
-      "zero_attribution_count": 70,
-      "cc_by_3_count": 0,
-      "source_counts": {
-        "scidraw": 437
-      },
-      "license_counts": {
-        "CC-BY-4.0": 367,
-        "CC0-1.0": 70
-      },
       "category_counts": {
         "animals-anatomy": 258,
         "cells-immune": 58,
@@ -166,30 +143,27 @@
         "signaling-arrows": 9,
         "viruses-microbes": 13
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 0,
+      "compressed_bytes": 7732937,
+      "compressed_mb": 7.375,
+      "filename": "pack-scidraw-models.fspack",
+      "icon_count": 437,
+      "license_counts": {
+        "CC-BY-4.0": 367,
+        "CC0-1.0": 70
+      },
+      "pack_id": "pack-scidraw-models",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
+      "ruzstd_verified": true,
+      "sha256": "5092ed6a8bb553846c4fcd796ffa778ff6b729515e427f515da3b02e305156cd",
+      "source_counts": {
+        "scidraw": 437
+      },
+      "uncompressed_tar_bytes": 25248768,
+      "zero_attribution_count": 70,
+      "zero_attribution_only": false
     },
     {
-      "pack_id": "pack-bioicons-community",
-      "filename": "pack-bioicons-community.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
-      "icon_count": 2264,
-      "compressed_bytes": 51210177,
-      "compressed_mb": 48.838,
-      "uncompressed_tar_bytes": 203237888,
-      "sha256": "5a57cff15f0341cf037846ac95d8148654262cef45aecb653cd5be93f6971d46",
-      "zero_attribution_only": false,
-      "zero_attribution_count": 399,
-      "cc_by_3_count": 1357,
-      "source_counts": {
-        "bioicons_community": 909,
-        "bioicons_servier": 1355
-      },
-      "license_counts": {
-        "CC-BY-3.0": 1357,
-        "CC-BY-4.0": 500,
-        "CC0-1.0": 399,
-        "MIT": 8
-      },
       "category_counts": {
         "animals-anatomy": 730,
         "cells-immune": 217,
@@ -202,30 +176,30 @@
         "signaling-arrows": 244,
         "viruses-microbes": 122
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 1357,
+      "compressed_bytes": 51210177,
+      "compressed_mb": 48.838,
+      "filename": "pack-bioicons-community.fspack",
+      "icon_count": 2264,
+      "license_counts": {
+        "CC-BY-3.0": 1357,
+        "CC-BY-4.0": 500,
+        "CC0-1.0": 399,
+        "MIT": 8
+      },
+      "pack_id": "pack-bioicons-community",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
+      "ruzstd_verified": true,
+      "sha256": "5a57cff15f0341cf037846ac95d8148654262cef45aecb653cd5be93f6971d46",
+      "source_counts": {
+        "bioicons_community": 909,
+        "bioicons_servier": 1355
+      },
+      "uncompressed_tar_bytes": 203237888,
+      "zero_attribution_count": 399,
+      "zero_attribution_only": false
     },
     {
-      "pack_id": "pack-zero-attribution-cc0",
-      "filename": "pack-zero-attribution-cc0.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
-      "icon_count": 1763,
-      "compressed_bytes": 28131268,
-      "compressed_mb": 26.828,
-      "uncompressed_tar_bytes": 109105664,
-      "sha256": "ff13d14103acfa80470c31395e6f900ea11da98e12c92ba1485722d0f4901a72",
-      "zero_attribution_only": true,
-      "zero_attribution_count": 1763,
-      "cc_by_3_count": 0,
-      "source_counts": {
-        "bioicons_community": 399,
-        "healthicons": 484,
-        "niaid_bioart": 810,
-        "scidraw": 70
-      },
-      "license_counts": {
-        "CC0-1.0": 953,
-        "US-Gov-PD": 810
-      },
       "category_counts": {
         "animals-anatomy": 279,
         "cells-immune": 143,
@@ -238,7 +212,30 @@
         "signaling-arrows": 215,
         "viruses-microbes": 121
       },
-      "ruzstd_verified": true
+      "cc_by_3_count": 0,
+      "compressed_bytes": 28131268,
+      "compressed_mb": 26.828,
+      "filename": "pack-zero-attribution-cc0.fspack",
+      "icon_count": 1763,
+      "license_counts": {
+        "CC0-1.0": 953,
+        "US-Gov-PD": 810
+      },
+      "pack_id": "pack-zero-attribution-cc0",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
+      "ruzstd_verified": true,
+      "sha256": "ff13d14103acfa80470c31395e6f900ea11da98e12c92ba1485722d0f4901a72",
+      "source_counts": {
+        "bioicons_community": 399,
+        "healthicons": 484,
+        "niaid_bioart": 810,
+        "scidraw": 70
+      },
+      "uncompressed_tar_bytes": 109105664,
+      "zero_attribution_count": 1763,
+      "zero_attribution_only": true
     }
-  ]
+  ],
+  "schema_version": "figsmith.packs_index.v1",
+  "total_packs": 7
 }

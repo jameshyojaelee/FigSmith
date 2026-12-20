@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_protein_nanopore__lipid_head" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_protein_nanopore__pore_wall_l" x1="20%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_protein_nanopore__pore_wall_r" x1="30%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#76D5CE"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_protein_nanopore__lumen_shade" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#166378" stop-opacity="0.32"/>
+      <stop offset="52%" stop-color="#0E3E4F" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_protein_nanopore__dna_strand" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Lipid bilayer tails (left side) -->
+  <g stroke="#6985AB" stroke-width="1.4" stroke-linecap="round" fill="none">
+    <path d="M 16.5 70 C 15.5 74 17.5 76 16.5 79 M 19.5 70 C 20.5 74 18.5 76 19.5 79"/>
+    <path d="M 26.5 70 C 25.5 74 27.5 76 26.5 79 M 29.5 70 C 30.5 74 28.5 76 29.5 79"/>
+    <path d="M 36.5 70 C 35.5 74 37.5 76 36.5 79 M 39.5 70 C 40.5 74 38.5 76 39.5 79"/>
+    <path d="M 16.5 91 C 15.5 87 17.5 85 16.5 82 M 19.5 91 C 20.5 87 18.5 85 19.5 82"/>
+    <path d="M 26.5 91 C 25.5 87 27.5 85 26.5 82 M 29.5 91 C 30.5 87 28.5 85 29.5 82"/>
+    <path d="M 36.5 91 C 35.5 87 37.5 85 36.5 82 M 39.5 91 C 40.5 87 38.5 85 39.5 82"/>
+  </g>
+  <!-- Lipid bilayer tails (right side) -->
+  <g stroke="#6985AB" stroke-width="1.4" stroke-linecap="round" fill="none">
+    <path d="M 88.5 70 C 87.5 74 89.5 76 88.5 79 M 91.5 70 C 92.5 74 90.5 76 91.5 79"/>
+    <path d="M 98.5 70 C 97.5 74 99.5 76 98.5 79 M 101.5 70 C 102.5 74 100.5 76 101.5 79"/>
+    <path d="M 108.5 70 C 107.5 74 109.5 76 108.5 79 M 111.5 70 C 112.5 74 110.5 76 111.5 79"/>
+    <path d="M 88.5 91 C 87.5 87 89.5 85 88.5 82 M 91.5 91 C 92.5 87 90.5 85 91.5 82"/>
+    <path d="M 98.5 91 C 97.5 87 99.5 85 98.5 82 M 101.5 91 C 102.5 87 100.5 85 101.5 82"/>
+    <path d="M 108.5 91 C 107.5 87 109.5 85 108.5 82 M 111.5 91 C 112.5 87 110.5 85 111.5 82"/>
+  </g>
+
+  <!-- Lipid bilayer heads (left and right leaflets) -->
+  <g stroke="#243242" stroke-width="1.3">
+    <circle cx="18" cy="67.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="28" cy="67.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="38" cy="67.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="18" cy="93.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="28" cy="93.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="38" cy="93.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+
+    <circle cx="90" cy="67.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="100" cy="67.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="110" cy="67.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="90" cy="93.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="100" cy="93.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+    <circle cx="110" cy="93.5" r="4.5" fill="url(#fs_studio_protein_nanopore__lipid_head)"/>
+  </g>
+
+  <!-- 3D back-wall curved vestibule rim behind DNA strand -->
+  <path d="M 46 31 C 51 24 77 24 82 31 L 78 55 C 74 62 72 67 72 72 L 73 98 L 55 98 L 56 72 C 56 67 54 62 50 55 Z" fill="url(#fs_studio_protein_nanopore__lumen_shade)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M 48 29.5 C 54 25.5 74 25.5 80 29.5" fill="none" stroke="#76D5CE" stroke-width="1.6" stroke-opacity="0.55" stroke-linecap="round"/>
+
+  <!-- Constriction deep shadow band -->
+  <ellipse cx="64" cy="70" rx="8.5" ry="5.5" fill="#0D3442" fill-opacity="0.58"/>
+
+  <!-- Left cutaway wall of protein nanopore (wide vestibule cap + narrow barrel) -->
+  <path d="M 45 27 C 37 28 33 35 34 45 C 35 54 41 61 48 64 L 48 96 C 48 99 51 101 54 101 C 56.5 101 58 99 58 96 L 58 74 C 58 67 56.5 64 53 60 C 48 54 46 47 47 38 C 47.5 33 50 29 52 27 C 49.5 26.5 47 26.6 45 27 Z" fill="url(#fs_studio_protein_nanopore__pore_wall_l)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left wall upper-left specular highlight -->
+  <path d="M 44 30.5 C 39 32 37 37 37.5 44 C 38 49 41 55 45.5 58.5" fill="none" stroke="#BCF4E8" stroke-width="2.0" stroke-opacity="0.62" stroke-linecap="round"/>
+  <!-- Left wall lower-right shadow glaze -->
+  <path d="M 55 66 L 55 97 C 55 98.5 53.5 99 52 99 L 52 65 Z" fill="#166378" fill-opacity="0.34"/>
+
+  <!-- Right cutaway wall of protein nanopore -->
+  <path d="M 83 27 C 91 28 95 35 94 45 C 93 54 87 61 80 64 L 80 96 C 80 99 77 101 74 101 C 71.5 101 70 99 70 96 L 70 74 C 70 67 71.5 64 75 60 C 80 54 82 47 81 38 C 80.5 33 78 29 76 27 C 78.5 26.5 81 26.6 83 27 Z" fill="url(#fs_studio_protein_nanopore__pore_wall_r)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right wall inner lit edge & outer shadow glaze -->
+  <path d="M 82.5 30.5 C 86.5 32 89 36 89.5 42" fill="none" stroke="#BCF4E8" stroke-width="1.6" stroke-opacity="0.48" stroke-linecap="round"/>
+  <path d="M 91.5 44 C 90.5 53 85 59 78 63 L 78 96 C 78 98 76.5 99.2 75 99.2 L 75 62 C 82 58 87.5 52 89.5 44 Z" fill="#166378" fill-opacity="0.32"/>
+
+  <!-- Protruding nucleobase ticks along the single DNA strand -->
+  <g stroke-width="2.2" stroke-linecap="round">
+    <path d="M 35 19 L 38 14" stroke="#F6B954"/>
+    <path d="M 45 19 L 47 14" stroke="#EF858D"/>
+    <path d="M 55 23 L 59 19" stroke="#65B991"/>
+    <path d="M 62 34 L 68 34" stroke="#F6B954"/>
+    <path d="M 64 44 L 70 44" stroke="#EF858D"/>
+    <path d="M 64 54 L 70 54" stroke="#65B991"/>
+    <path d="M 64 65 L 68.5 65" stroke="#F6B954"/>
+    <path d="M 64 75 L 68.5 75" stroke="#EF858D"/>
+    <path d="M 64 85 L 68.5 85" stroke="#65B991"/>
+    <path d="M 64 95 L 69 95" stroke="#F6B954"/>
+    <path d="M 66 105 L 71 103" stroke="#EF858D"/>
+    <path d="M 74 111 L 77 106" stroke="#65B991"/>
+  </g>
+
+  <!-- Continuous single DNA strand threading through vestibule and narrow barrel -->
+  <!-- Dark outline backbone -->
+  <path d="M 24 23 C 33 17 47 16 56 24 C 62 29 64 36 64 46 L 64 94 C 64 105 68 112 79 113 C 84 113.5 88 111 91 108" fill="none" stroke="#243242" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Primary Indigo/Violet strand fill -->
+  <path d="M 24 23 C 33 17 47 16 56 24 C 62 29 64 36 64 46 L 64 94 C 64 105 68 112 79 113 C 84 113.5 88 111 91 108" fill="none" stroke="url(#fs_studio_protein_nanopore__dna_strand)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Specular highlight on the strand bend entering the vestibule -->
+  <path d="M 27 21 C 35 16.5 47 16.5 55 23.5 C 59.5 27.5 62.5 33 63 40" fill="none" stroke="#E0D9FF" stroke-width="1.4" stroke-opacity="0.88" stroke-linecap="round"/>
+
+  <!-- Subtle gold ionic current indicator dots near constriction -->
+  <circle cx="60.5" cy="70" r="1.4" fill="#F6B954"/>
+  <circle cx="67.5" cy="70" r="1.4" fill="#F6B954"/>
+  <path d="M 60 60 L 62 63 L 60 66" fill="none" stroke="#F6B954" stroke-width="1.2" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

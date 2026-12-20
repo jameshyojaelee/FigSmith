@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_circular_rna__exon_teal" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_circular_rna__exon_sage" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_circular_rna__exon_slate" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_circular_rna__backsplice_gold" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Inward-pointing nucleotide ticks visible on both light and dark backdrops -->
+  <g stroke="#5E799E" stroke-width="1.6" stroke-linecap="round" opacity="0.82">
+    <path d="M 46 37 L 49 43"/>
+    <path d="M 60 33 L 61 40"/>
+    <path d="M 35 50 L 41 53"/>
+    <path d="M 34 68 L 41 67"/>
+    <path d="M 43 84 L 47 79"/>
+    <path d="M 62 93 L 62 86"/>
+    <path d="M 80 88 L 76 82"/>
+    <path d="M 92 73 L 85 71"/>
+    <path d="M 92 54 L 85 56"/>
+  </g>
+
+  <!-- Exon 1: Large upper-left curved sweep (Ocean Teal) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 76 19 C 46 13, 18 32, 16 64 C 15 74, 18 84, 24 92 L 38 82 C 34 76, 32 69, 33 62 C 34 40, 52 29, 73 34 Z" fill="url(#fs_studio_circular_rna__exon_teal)"/>
+    <path d="M 24 52 C 28 32, 46 21, 70 24" fill="none" stroke="#BCF4E8" stroke-width="2.6" opacity="0.72"/>
+    <path d="M 71 33 C 51 28, 33 40, 32 62 C 31 69, 33 76, 37 82" fill="none" stroke="#166378" stroke-width="2.8" opacity="0.48"/>
+  </g>
+
+  <!-- Exon 2: Medium lower sweep (Sage Emerald) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24 92 C 39 112, 72 117, 94 102 C 101 97, 107 90, 110 82 L 95 75 C 92 81, 88 86, 83 89 C 68 99, 48 95, 38 82 Z" fill="url(#fs_studio_circular_rna__exon_sage)"/>
+    <path d="M 34 94 C 46 105, 64 108, 80 102" fill="none" stroke="#D5F5D9" stroke-width="1.8" opacity="0.48"/>
+    <path d="M 44 104 C 66 112, 92 104, 106 84 C 95 101, 68 111, 44 104 Z" fill="#28715D" opacity="0.36" stroke="none"/>
+    <path d="M 38 82 C 48 95, 68 99, 83 89 C 88 86, 92 81, 95 75" fill="none" stroke="#28715D" stroke-width="2.6" opacity="0.45"/>
+  </g>
+
+  <!-- Exon 3: Shorter right sweep (Soft Slate-Blue) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 110 82 C 118 62, 110 34, 88 23 L 80 37 C 94 45, 100 62, 95 75 Z" fill="url(#fs_studio_circular_rna__exon_slate)"/>
+    <path d="M 92 29 C 104 38, 110 53, 108 68" fill="none" stroke="#D9E9FC" stroke-width="2.1" opacity="0.6"/>
+    <path d="M 80 37 C 94 45, 100 62, 95 75" fill="none" stroke="#425B82" stroke-width="2.6" opacity="0.48"/>
+  </g>
+
+  <!-- Contrasting Backsplice Junction Seam (beveled gold clasp at upper-right) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 73 15 L 91 20 C 93 21, 94 23, 93 25 L 84 40 C 83 42, 80 42, 78 41 L 69 36 C 67 35, 66 33, 67 31 L 70 17 C 70 15, 72 15, 73 15 Z" fill="url(#fs_studio_circular_rna__backsplice_gold)"/>
+    <path d="M 74 19 L 87 23" fill="none" stroke="#FFF0B9" stroke-width="2.2" opacity="0.88"/>
+    <path d="M 81 18 L 76 38" fill="none" stroke="#B26426" stroke-width="1.6" opacity="0.78"/>
+  </g>
+</svg>

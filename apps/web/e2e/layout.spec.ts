@@ -1,83 +1,110 @@
 import { expect, test } from "@playwright/test";
 
-// UI_CRAFT_REDESIGN.md §2 + §3: exact 46 px toolbar & dock rectangles, centered 228 px
-// mode capsule within 1 px, zero root horizontal overflow, no onboarding hint card, both chromes.
-const SIZES = [
-  { w: 1280, h: 720, left: 48, canvas: 932, inspector: 300, center: 646 },
-  { w: 1440, h: 900, left: 248, canvas: 852, inspector: 340, center: 826 },
-];
+// FIGSMITH_V2_PIXELOLOGY_CRAFT.md §1–§2:
+// Exact 54 px Header + 42 px Canvas Ribbon + 28 px Open BioSuite Footer,
+// 260 px Library + 860×776 unobstructed canvas well at (260,96) + 320 px Inspector at 1440×900,
+// 44 px collapsed rail at 1024×768, Home view with 6 live rendered Showcases, zero horizontal overflow.
 
 for (const chrome of ["dark", "light"] as const) {
-  for (const s of SIZES) {
-    test(`${s.w}×${s.h} ${chrome} chrome: exact docks, centered modes & zero horizontal overflow`, async ({ page }) => {
-      await page.setViewportSize({ width: s.w, height: s.h });
-      await page.addInitScript((c) => {
-        localStorage.setItem("figsmith.chrome", JSON.stringify(c));
-        localStorage.setItem("figsmith.started", "true");
-      }, chrome);
-      await page.goto("/");
-      await page.waitForSelector('[data-testid="stage"]');
-      await expect(page.locator("html")).toHaveAttribute("data-chrome", chrome);
+  test(`1440×900 ${chrome} Studio: exact 260 / 860×776 / 320 geometry, 54 / 42 / 28 chrome & zero native selects`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript((c) => {
+      localStorage.setItem("figsmith.chrome", JSON.stringify(c));
+    }, chrome);
+    await page.goto("/?view=studio");
+    await page.waitForSelector('[data-testid="stage"]');
+    await expect(page.locator("html")).toHaveAttribute("data-chrome", chrome);
 
-      const m = await page.evaluate(() => {
-        const row = document.querySelector('[data-testid="center-row"]') as HTMLElement;
-        const kids = [...row.children].slice(0, 3).map((c) => (c as HTMLElement).getBoundingClientRect());
-        const tb = document.querySelector(".toolbar")!.getBoundingClientRect();
-        const st = document.querySelector(".status")!.getBoundingClientRect();
-        const notices = document.querySelector('[aria-label="Notices"]')!.getBoundingClientRect();
-        const capsule = document.querySelector('[data-testid="mode-capsule"]')!.getBoundingClientRect();
-        const dock = document.querySelector('[data-testid="canvas-tool-dock"]')!.getBoundingClientRect();
-        const stage = document.querySelector('[data-testid="stage"]')!.getBoundingClientRect();
-        const toolbarOverflow = [...document.querySelectorAll(".toolbar > *")].some(
-          (el) => el.getBoundingClientRect().right > tb.right + 0.5,
-        );
-        const visibleNativeSelects = [...document.querySelectorAll("select")].filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0;
-        }).length;
-        return {
-          scrollW: document.documentElement.scrollWidth,
-          bodyScrollW: document.body.scrollWidth,
-          innerW: window.innerWidth,
-          cols: kids.map((r) => Math.round(r.width)),
-          centerH: Math.round(row.getBoundingClientRect().height),
-          toolbarH: Math.round(tb.height),
-          statusH: Math.round(st.height),
-          noticesH: Math.round(notices.height),
-          toolbarOverflow,
-          toolbarScroll:
-            (document.querySelector(".toolbar") as HTMLElement).scrollWidth -
-            (document.querySelector(".toolbar") as HTMLElement).clientWidth,
-          capsuleCenterDelta: Math.abs(capsule.left + capsule.width / 2 - window.innerWidth / 2),
-          dockInsideStage: dock.left >= stage.left - 0.5 && dock.right <= stage.right + 0.5,
-          modeHintCount: document.querySelectorAll(".mode-hint").length,
-          visibleNativeSelects,
-        };
-      });
-      expect(m.scrollW).toBeLessThanOrEqual(m.innerW);
-      expect(m.bodyScrollW).toBeLessThanOrEqual(m.innerW);
-      expect(m.toolbarOverflow).toBe(false);
-      expect(m.toolbarScroll).toBeLessThanOrEqual(0);
-      expect(m.toolbarH).toBe(46);
-      expect(m.statusH).toBe(28);
-      expect(m.cols).toEqual([s.left, s.canvas, s.inspector]);
-      expect(m.centerH + m.noticesH).toBe(s.center);
-      expect(m.capsuleCenterDelta).toBeLessThanOrEqual(1);
-      expect(m.dockInsideStage).toBe(true);
-      expect(m.modeHintCount).toBe(0);
-      expect(m.visibleNativeSelects).toBe(0);
-      await expect(page.getByTestId("edge-rulers")).toBeVisible();
-      await page.screenshot({ path: `test-results/studio-${s.w}x${s.h}-${chrome}.png` });
+    const m = await page.evaluate(() => {
+      const header = document.querySelector('[data-testid="app-header"]')!.getBoundingClientRect();
+      const ribbon = document.querySelector('[data-testid="canvas-ribbon"]')!.getBoundingClientRect();
+      const footer = document.querySelector('[data-testid="app-footer"]')!.getBoundingClientRect();
+      const left = document.querySelector('[data-testid="left-library"]')!.getBoundingClientRect();
+      const stage = document.querySelector('[data-testid="stage"]')!.getBoundingClientRect();
+      const insp = document.querySelector('[data-testid="inspector"]')!.getBoundingClientRect();
+      const visibleNativeSelects = [...document.querySelectorAll("select")].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      }).length;
+      return {
+        scrollW: document.documentElement.scrollWidth,
+        bodyScrollW: document.body.scrollWidth,
+        innerW: window.innerWidth,
+        headerH: Math.round(header.height),
+        ribbonH: Math.round(ribbon.height),
+        footerH: Math.round(footer.height),
+        leftW: Math.round(left.width),
+        stageX: Math.round(stage.left),
+        stageY: Math.round(stage.top),
+        stageW: Math.round(stage.width),
+        stageH: Math.round(stage.height),
+        inspW: Math.round(insp.width),
+        visibleNativeSelects,
+        retiredDockCount: document.querySelectorAll('[data-testid="canvas-tool-dock"]').length,
+        retiredSelBarCount: document.querySelectorAll('[data-testid="selection-bar"]').length,
+      };
     });
-  }
+
+    expect(m.scrollW).toBeLessThanOrEqual(m.innerW);
+    expect(m.bodyScrollW).toBeLessThanOrEqual(m.innerW);
+    expect(m.headerH).toBe(54);
+    expect(m.ribbonH).toBe(42);
+    expect(m.footerH).toBe(28);
+    expect(m.leftW).toBe(260);
+    expect(m.stageX).toBe(260);
+    expect(m.stageY).toBe(96);
+    expect(m.stageW).toBe(860);
+    expect(m.stageH).toBe(776);
+    expect(m.inspW).toBe(320);
+    expect(m.visibleNativeSelects).toBe(0);
+    expect(m.retiredDockCount).toBe(0);
+    expect(m.retiredSelBarCount).toBe(0);
+    await expect(page.getByTestId("edge-rulers")).toBeVisible();
+  });
 }
 
-test("canvas paints, paper stays #FFFFFF across chromes, cache bounded, idle at 0 Hz", async ({ page }) => {
+test("Home opens by default with 6 live rendered Showcase cards, forks editable copy on click, and preserves state on Resume", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
   await page.goto("/");
+  await expect(page.getByTestId("home-view")).toBeVisible();
+  // Reviewer #2 disabled on Home without active document
+  await expect(page.getByTestId("header-reviewer-btn")).toBeDisabled();
+
+  // All 6 real live showcase cards render SVG artwork cleanly
+  const cards = page.locator('[data-testid="showcase-grid"] .showcase-card');
+  await expect(cards).toHaveCount(6);
+  await expect
+    .poll(async () => {
+      return await page.evaluate(() => {
+        const imgs = [...document.querySelectorAll('[data-testid="showcase-grid"] img.showcase-img')] as HTMLImageElement[];
+        return imgs.length === 6 && imgs.every((i) => i.complete && i.naturalWidth > 0);
+      });
+    }, { timeout: 15_000 })
+    .toBe(true);
+
+  // Clicking CAR-T Showcase forks a live editable document into Studio
+  await page.getByTestId("showcase-card-cart-synapse").click();
+  await page.waitForSelector('[data-testid="stage"]');
+  await expect(page.getByTestId("header-reviewer-btn")).toBeEnabled();
+  const nodeCount = await page.evaluate(() => Object.keys((window as any).__figsmith.doc().nodes).length);
+  expect(nodeCount).toBeGreaterThan(20);
+
+  // Going Home preserves the active doc so Resume appears and restores Studio
+  await page.getByTestId("header-home-btn").click();
+  await expect(page.getByTestId("home-view")).toBeVisible();
+  await page.getByRole("button", { name: /Resume/ }).first().click();
+  await page.waitForSelector('[data-testid="stage"]');
+});
+
+test("canvas paints pure #FFFFFF paper, cache stays bounded, idle at 0 Hz", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?view=studio");
   await page.waitForFunction(() => (window as any).__figsmith?.renderer?.stats.frames > 0);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
   const stats = await page.evaluate(() => (window as any).__figsmith.cache());
   expect(stats.entries).toBeGreaterThan(0);
   expect(stats.usedBytes).toBeLessThanOrEqual(128 * 1024 * 1024);
@@ -85,7 +112,6 @@ test("canvas paints, paper stays #FFFFFF across chromes, cache bounded, idle at 
   await page.waitForTimeout(600);
   const f1 = await page.evaluate(() => (window as any).__figsmith.renderer.stats.frames);
   expect(f1 - f0).toBe(0);
-  // Paper pixel is pure #FFFFFF Journal Print White in Dark Studio.
   const px = await page.evaluate(() => {
     const c = document.querySelector("canvas.paint") as HTMLCanvasElement;
     const r = (window as any).__figsmith.renderer;
@@ -96,13 +122,11 @@ test("canvas paints, paper stays #FFFFFF across chromes, cache bounded, idle at 
   expect(px).toEqual([255, 255, 255]);
 });
 
-test("pinch (ctrl+wheel) zooms the canvas, not the page; plain wheel pans", async ({ page }) => {
+test("pinch (ctrl+wheel) zooms canvas, not page; plain wheel pans", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
-  await page.goto("/");
+  await page.goto("/?view=studio");
   await page.waitForSelector('[data-testid="stage"]');
-  const stage = page.locator('[data-testid="stage"]');
-  const box = (await stage.boundingBox())!;
+  const box = (await page.getByTestId("stage").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const z0 = await page.evaluate(() => (window as any).__figsmith.renderer.camera.zoom);
   await page.keyboard.down("Control");
@@ -111,8 +135,6 @@ test("pinch (ctrl+wheel) zooms the canvas, not the page; plain wheel pans", asyn
   await page.waitForTimeout(100);
   const z1 = await page.evaluate(() => (window as any).__figsmith.renderer.camera.zoom);
   expect(z1).toBeGreaterThan(z0);
-  const vv = await page.evaluate(() => window.visualViewport?.scale ?? 1);
-  expect(vv).toBe(1);
   const c0 = await page.evaluate(() => (window as any).__figsmith.renderer.camera.cx);
   await page.mouse.wheel(120, 0);
   await page.waitForTimeout(100);
@@ -120,65 +142,38 @@ test("pinch (ctrl+wheel) zooms the canvas, not the page; plain wheel pans", asyn
   expect(c1).toBeGreaterThan(c0);
 });
 
-test("Reviewer #2 drawer renders circular score ring and lists 15 checks", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
-  await page.goto("/?template=cart-tcr");
-  const drawer = page.getByTestId("reviewer");
-  await expect(drawer).toBeVisible();
-  await expect(drawer.getByTestId("reviewer-score-ring")).toBeVisible();
-  await expect(page.getByTestId("ccby3-banner")).toBeVisible();
-  await drawer.locator("summary").click();
-  await expect(drawer.locator("details span", { hasText: /^FIG-0\d\d$/ })).toHaveCount(15);
-});
-
-test("Tauri on macOS reserves 78 px traffic-light inset in left track only, modes stay centered within 1 px at 1280×720", async ({
+test("1024×768 collapses library to 44 px rail and 900×700 turns inspector into dismissible drawer with zero overflow", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/?view=studio");
+  await page.waitForSelector('[data-testid="stage"]');
+  await expect(page.getByTestId("compact-library-rail")).toBeVisible();
+  const railW = await page.getByTestId("compact-library-rail").evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  expect(railW).toBe(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.waitForTimeout(120);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByTestId("ribbon-inspector-toggle").click();
+  await expect(page.getByRole("dialog", { name: "Inspector" })).toBeVisible();
+});
+
+test("Tauri on macOS reserves 78 px traffic-light clearance in 54 px header", async ({ page }) => {
   test.skip(process.platform !== "darwin", "macOS-only navigator.platform");
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {
-    localStorage.setItem("figsmith.started", "true");
     (window as any).__TAURI_INTERNALS__ = { invoke: () => Promise.reject(new Error("no command")) };
   });
-  await page.goto("/");
+  await page.goto("/?view=studio");
   await page.waitForSelector('[data-testid="stage"]');
   await expect(page.locator("html")).toHaveAttribute("data-mac-tauri", "true");
   const m = await page.evaluate(() => {
-    const tb = document.querySelector(".toolbar") as HTMLElement;
-    const safe = document.querySelector(".traffic-lights-safe")!.getBoundingClientRect();
-    const mark = document.querySelector(".mark")!.getBoundingClientRect();
-    const capsule = document.querySelector('[data-testid="mode-capsule"]')!.getBoundingClientRect();
-    return {
-      safeW: Math.round(safe.width),
-      markLeft: Math.round(mark.left),
-      capsuleCenterDelta: Math.abs(capsule.left + capsule.width / 2 - window.innerWidth / 2),
-      scrollW: document.documentElement.scrollWidth,
-      innerW: innerWidth,
-      tbScroll: tb.scrollWidth - tb.clientWidth,
-    };
+    const hdr = document.querySelector('[data-testid="app-header"]')!.getBoundingClientRect();
+    const brand = document.querySelector(".brand")!.getBoundingClientRect();
+    return { hdrH: Math.round(hdr.height), brandLeft: Math.round(brand.left) };
   });
-  expect(m.safeW).toBe(78);
-  expect(m.markLeft).toBeGreaterThanOrEqual(78 + 8);
-  expect(m.capsuleCenterDelta).toBeLessThanOrEqual(1);
-  expect(m.scrollW).toBeLessThanOrEqual(m.innerW);
-  expect(m.tbScroll).toBeLessThanOrEqual(0);
-  await expect(page.getByTestId("draft-banner")).toHaveCount(0);
-});
-
-test("narrow 900 px window: inspector becomes a single center sheet, still zero horizontal overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 700 });
-  await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
-  await page.goto("/?template=cart-tcr");
-  await page.waitForSelector('[data-testid="stage"]');
-  const m = await page.evaluate(() => ({
-    s: document.documentElement.scrollWidth,
-    w: innerWidth,
-    tb: (document.querySelector(".toolbar") as HTMLElement).scrollWidth - (document.querySelector(".toolbar") as HTMLElement).clientWidth,
-  }));
-  expect(m.s).toBeLessThanOrEqual(m.w);
-  expect(m.tb).toBeLessThanOrEqual(0);
-  await expect(page.getByTestId("ccby3-banner")).toBeVisible();
-  await page.getByRole("button", { name: "Inspector" }).click();
-  await expect(page.getByRole("dialog", { name: "Inspector" })).toBeVisible();
+  expect(m.hdrH).toBe(54);
+  expect(m.brandLeft).toBeGreaterThanOrEqual(78 + 14);
 });

@@ -227,11 +227,29 @@ export function interArea(a: Box, b: Box): number {
   return w > 0 && h > 0 ? w * h : 0;
 }
 
+const PORT_ALIAS: Record<string, string> = {
+  N: "north", north: "N",
+  E: "east", east: "E",
+  S: "south", south: "S",
+  W: "west", west: "W",
+};
+
+/** Local flip matrix around the center of a local bounding box (keeps bounds invariant). */
+export function localFlipMatrix(b: Box, flipX?: boolean, flipY?: boolean): Mat {
+  if (!flipX && !flipY) return IDENTITY;
+  const sx = flipX ? -1 : 1;
+  const sy = flipY ? -1 : 1;
+  const tx = flipX ? 2 * b.x + b.w : 0;
+  const ty = flipY ? 2 * b.y + b.h : 0;
+  return [sx, 0, 0, sy, tx, ty];
+}
+
 /** Standard + manifest ports of a node in world mm. */
 export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: Id; point: Point }[] {
   const n = doc.nodes[id];
   if (!n || !hasPose(n)) return [];
-  const m = worldMatrix(doc, id, pm);
+  const b = localBox(doc, n);
+  const m = mul(worldMatrix(doc, id, pm), localFlipMatrix(b, n.flipX, n.flipY));
   if (n.type === "icon") {
     const c = doc.attribution[n.iconId];
     const vb = c?.viewBox ?? [128, 128];
@@ -242,7 +260,6 @@ export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: I
     ];
     return ports.map((p) => ({ name: p.name, point: apply(m, [p.x * k, p.y * k]) }));
   }
-  const b = localBox(doc, n);
   return [
     { name: "N", point: apply(m, [b.x + b.w / 2, b.y]) },
     { name: "E", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
@@ -251,7 +268,11 @@ export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: I
   ];
 }
 export function portPoint(doc: FigSmithDocV1, id: Id, port: Id, pm?: ParentMap): Point | null {
-  return nodePorts(doc, id, pm).find((p) => p.name === port)?.point ?? null;
+  const ports = nodePorts(doc, id, pm);
+  const exact = ports.find((p) => p.name === port);
+  if (exact) return exact.point;
+  const alt = PORT_ALIAS[port];
+  return alt ? ports.find((p) => p.name === alt)?.point ?? null : null;
 }
 
 export function connectorEnds(doc: FigSmithDocV1, c: ConnectorNode, pm?: ParentMap): [Point, Point] | null {

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_tumor_biopsy_punch__tumor_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_tumor_biopsy_punch__socket_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#6E223C"/>
+      <stop offset="55%" stop-color="#A64161"/>
+      <stop offset="100%" stop-color="#C95F74"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_tumor_biopsy_punch__disk_side_grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F7A7AE"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_tumor_biopsy_punch__handle_grad" x1="20%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_tumor_biopsy_punch__barrel_grad" x1="15%" y1="20%" x2="90%" y2="80%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="46%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tumor Tissue Mound with Circular Biopsy Recess (Lower Half) -->
+  <g id="fs_studio_tumor_biopsy_punch__tumor">
+    <!-- Plump Dome-Like Tumor Mass -->
+    <path d="M 16 105 C 16 87, 36 76, 64 76 C 92 76, 112 87, 112 105 C 112 111, 94 115, 64 115 C 34 115, 16 111, 16 105 Z"
+          fill="url(#fs_studio_tumor_biopsy_punch__tumor_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lower-right tumor volume shadow -->
+    <path d="M 96 83 C 107 89, 111 97, 110 105 C 106 111, 86 114, 56 114 C 78 112, 98 107, 104 98 C 107 92, 103 86, 96 83 Z"
+          fill="#A64161" fill-opacity="0.34"/>
+
+    <!-- Upper-left tumor highlight glaze -->
+    <path d="M 24 96 C 28 86, 42 81, 58 79 C 46 83, 34 88, 28 98 Z"
+          fill="#FFDADB" fill-opacity="0.56"/>
+
+    <!-- Shaded Circular Biopsy Socket / Recess -->
+    <ellipse cx="64" cy="93" rx="16.5" ry="7.6"
+             fill="url(#fs_studio_tumor_biopsy_punch__socket_grad)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Inner back-wall depth shadow of socket -->
+    <path d="M 48.2 93 C 48.2 88.8, 55.2 85.8, 64 85.8 C 72.8 85.8, 79.8 88.8, 79.8 93 C 76.5 90.2, 70.8 88.6, 64 88.6 C 57.2 88.6, 51.5 90.2, 48.2 93 Z"
+          fill="#4A1428" fill-opacity="0.58"/>
+    <!-- Lit front-lower rim of socket -->
+    <path d="M 51 98.4 C 55 100.2, 73 100.2, 77 98.4"
+          fill="none" stroke="#FFDADB" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>
+  </g>
+
+  <!-- Raised Cylindrical Tissue Disk / Core Plug -->
+  <g id="fs_studio_tumor_biopsy_punch__tissue_disk">
+    <!-- Subtle vertical alignment ticks -->
+    <path d="M 50 79.5 L 50 84.5 M 78 79.5 L 78 84.5"
+          fill="none" stroke="#A64161" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2.5" opacity="0.65"/>
+
+    <!-- Cylindrical Side Wall of Tissue Disk -->
+    <path d="M 50 67.5 L 50 75.5 C 50 79.2, 56.3 82, 64 82 C 71.7 82, 78 79.2, 78 75.5 L 78 67.5 Z"
+          fill="url(#fs_studio_tumor_biopsy_punch__disk_side_grad)" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+    <!-- Top Face of Tissue Disk -->
+    <ellipse cx="64" cy="67.5" rx="14" ry="5.8"
+             fill="url(#fs_studio_tumor_biopsy_punch__tumor_grad)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Disk top highlight -->
+    <path d="M 53.5 67 C 55 64.5, 60 63.3, 65.5 63.6 C 61 64.8, 56.5 66, 54.5 68 Z"
+          fill="#FFDADB" fill-opacity="0.7"/>
+  </g>
+
+  <!-- Hollow Cylindrical Biopsy Punch (Upper-Center) -->
+  <g id="fs_studio_tumor_biopsy_punch__punch">
+    <!-- Hollow Stainless Cutting Barrel -->
+    <path d="M 49 34 L 49 49.5 C 49 53.7, 55.7 57, 64 57 C 72.3 57, 79 53.7, 79 49.5 L 79 34 Z"
+          fill="url(#fs_studio_tumor_biopsy_punch__barrel_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Hollow Interior Dark Cavity Visible at Bottom Cutting Rim -->
+    <ellipse cx="64" cy="50" rx="12.2" ry="4.6"
+             fill="#2C4257" stroke="#243242" stroke-width="1.2"/>
+    <!-- Lit Razor-Sharp Cutting Rim Highlight -->
+    <path d="M 50.2 50.5 C 52.5 54.7, 60 56.5, 68.5 55.9"
+          fill="none" stroke="#F1FCFF" stroke-width="1.7" stroke-linecap="round" opacity="0.94"/>
+    <!-- Barrel Vertical Specular Glaze -->
+    <path d="M 53 36 L 56.5 36 L 56.5 52 L 53 51 Z"
+          fill="#F1FCFF" fill-opacity="0.6"/>
+    <!-- Barrel Right-Side Shadow -->
+    <path d="M 73.5 36 L 77.6 36 L 77.6 50 L 73.5 52 Z"
+          fill="#5686AA" fill-opacity="0.34"/>
+
+    <!-- Indigo/Violet Ribbed Ergonomic Handle -->
+    <path d="M 53 13 C 53 11.4, 57.8 10.5, 64 10.5 C 70.2 10.5, 75 11.4, 75 13 L 77 34 C 77 37.2, 71.2 39.5, 64 39.5 C 56.8 39.5, 51 37.2, 51 34 Z"
+          fill="url(#fs_studio_tumor_biopsy_punch__handle_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Top Handle Cap Ellipse -->
+    <ellipse cx="64" cy="13" rx="11" ry="3.0"
+             fill="#E0D9FF" stroke="#243242" stroke-width="1.5"/>
+    <!-- Handle Left Specular Highlight -->
+    <path d="M 55.2 16.5 L 58.2 16.5 L 57.2 36 L 54 35 Z"
+          fill="#E0D9FF" fill-opacity="0.52"/>
+    <!-- Handle Grip Ribs -->
+    <path d="M 54 21.5 C 58 23.2, 70 23.2, 74 21.5 M 53.5 27.5 C 58 29.2, 70 29.2, 74.5 27.5 M 53 33.2 C 58 34.8, 70 34.8, 75 33.2"
+          fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+  </g>
+</svg>

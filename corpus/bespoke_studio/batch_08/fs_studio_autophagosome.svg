@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_autophagosome__outer_mem" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_autophagosome__cleft_grad" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#2A6D5A"/>
+      <stop offset="55%" stop-color="#1D5043"/>
+      <stop offset="100%" stop-color="#13382F"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_autophagosome__inner_mem" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E2FCE4"/>
+      <stop offset="48%" stop-color="#76C8A0"/>
+      <stop offset="100%" stop-color="#2E7D67"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_autophagosome__lumen_grad" cx="35%" cy="30%" r="78%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#EFFCF1"/>
+      <stop offset="60%" stop-color="#CBEED5"/>
+      <stop offset="100%" stop-color="#8BCAA8"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_autophagosome__cargo_mito" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFD8C2"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#AE5338"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_autophagosome__lc3_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE0CE"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B05539"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer complete membrane shell -->
+  <circle cx="64" cy="64" r="48" fill="url(#fs_studio_autophagosome__outer_mem)" stroke="#243242" stroke-width="1.8"/>
+  <!-- Outer shell lower-right inset shadow crescent -->
+  <path d="M 30,98 C 48,113 84,113 102,94 C 110,85 112,73 111,64 C 110,88 90,108 64,108 C 50,108 38,104 30,98 Z"
+        fill="#164236" opacity="0.34"/>
+  <!-- Outer shell upper-left highlight arc -->
+  <path d="M 24,52 C 28,33 44,21 66,20" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.52"/>
+
+  <!-- Intervening intermembrane cleft (deepened clearly separated gap > 3.5px) -->
+  <circle cx="64" cy="64" r="41" fill="url(#fs_studio_autophagosome__cleft_grad)" stroke="#243242" stroke-width="1.4"/>
+
+  <!-- Inner complete membrane shell -->
+  <circle cx="64" cy="64" r="36" fill="url(#fs_studio_autophagosome__inner_mem)" stroke="#243242" stroke-width="1.5"/>
+  <!-- Inner shell lower-right inset shadow -->
+  <path d="M 38,89 C 52,100 79,100 92,86 C 98,79 99,71 99,64 C 98,82 83,96 64,96 C 53,96 44,93 38,89 Z"
+        fill="#174539" opacity="0.3"/>
+  <!-- Inner shell upper-left highlight arc -->
+  <path d="M 35,53 C 39,39 51,31 66,31" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Autophagosome lumen interior -->
+  <circle cx="64" cy="64" r="29.5" fill="url(#fs_studio_autophagosome__lumen_grad)" stroke="#243242" stroke-width="1.3"/>
+  <!-- Soft recessed top-left inner wall shadow inside lumen -->
+  <path d="M 38,54 C 42,41 54,35 68,36 C 54,38 43,46 39,59 C 38,57 38,56 38,54 Z" fill="#28715D" opacity="0.22"/>
+
+  <!-- Enclosed damaged organelle (damaged mitochondrion being sequestered) -->
+  <g transform="rotate(-24 62 63)">
+    <!-- Soft shadow beneath cargo -->
+    <ellipse cx="64" cy="70" rx="19" ry="8" fill="#28715D" opacity="0.24"/>
+    <!-- Main damaged bean body -->
+    <path d="M 43,63 C 43,53 53,49 64,50 C 75,51 82,54 82,63 C 82,72 74,76 63,75 C 52,74 43,72 43,63 Z"
+          fill="url(#fs_studio_autophagosome__cargo_mito)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Damaged cristae serpentine line inside -->
+    <path d="M 48,62 C 51,57 54,57 55,63 C 56,68 59,68 61,61 C 63,55 66,56 67,63 C 68,69 72,69 75,62"
+          fill="none" stroke="#6E2818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Crack / membrane breach signifying damage -->
+    <path d="M 69,51 L 67,56 L 71,58 L 69,62" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Upper-left cargo specular highlight -->
+    <path d="M 47,58 C 49,54 55,52 62,52" fill="none" stroke="#FFF3EB" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Small cytosolic debris / fragmented vesicles enclosed in lumen -->
+  <circle cx="48" cy="77" r="4.2" fill="url(#fs_studio_autophagosome__lc3_grad)" stroke="#243242" stroke-width="1.2"/>
+  <circle cx="46.8" cy="75.8" r="1.1" fill="#FFFFFF" opacity="0.65"/>
+
+  <path d="M 75,74 C 78,72 82,74 82,78 C 82,81 78,83 75,81 C 73,79 73,76 75,74 Z"
+        fill="#849FC4" stroke="#243242" stroke-width="1.2"/>
+  <circle cx="76.5" cy="76" r="1.0" fill="#FFFFFF" opacity="0.6"/>
+
+  <circle cx="66" cy="83" r="2.8" fill="#F4BA50" stroke="#243242" stroke-width="1.1"/>
+
+  <!-- LC3-II lipidated marker puncta studded on outer membrane rim -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="23" cy="40" r="3.4" fill="url(#fs_studio_autophagosome__lc3_grad)"/>
+    <circle cx="96" cy="29" r="3.4" fill="url(#fs_studio_autophagosome__lc3_grad)"/>
+    <circle cx="109" cy="78" r="3.4" fill="url(#fs_studio_autophagosome__lc3_grad)"/>
+    <circle cx="42" cy="107" r="3.4" fill="url(#fs_studio_autophagosome__lc3_grad)"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.7">
+    <circle cx="22" cy="39" r="0.9"/>
+    <circle cx="95" cy="28" r="0.9"/>
+    <circle cx="108" cy="77" r="0.9"/>
+    <circle cx="41" cy="106" r="0.9"/>
+  </g>
+</svg>

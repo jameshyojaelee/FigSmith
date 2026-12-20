@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_viral_endocytosis__virion_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_viral_endocytosis__spike_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_viral_endocytosis__mem_grad" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_viral_endocytosis__pit_bg" cx="50%" cy="30%" r="70%" fx="50%" fy="30%">
+      <stop offset="0%" stop-color="#DDF6F4" stop-opacity="0.35"/>
+      <stop offset="70%" stop-color="#166378" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.40"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_viral_endocytosis__rec_grad" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle Clathrin Coat Scalloped Arcs along cytoplasmic (outer bottom) rim of pit -->
+  <g fill="none" stroke="#38B6B1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72">
+    <path d="M26,70 C24,78 27,86 33,92"/>
+    <path d="M35,96 C41,103 49,108 58,110"/>
+    <path d="M70,110 C79,108 87,103 93,96"/>
+    <path d="M95,92 C101,86 104,78 102,70"/>
+  </g>
+  <g fill="#BCF4E8" stroke="#243242" stroke-width="1.2">
+    <circle cx="29" cy="83" r="2.6"/>
+    <circle cx="45" cy="104" r="2.6"/>
+    <circle cx="64" cy="111.5" r="2.6"/>
+    <circle cx="83" cy="104" r="2.6"/>
+    <circle cx="99" cy="83" r="2.6"/>
+  </g>
+
+  <!-- Subtle Pit Interior Shading -->
+  <path d="M46,36 C36,44 30,58 32,74 C34,90 48,100 64,100 C80,100 94,90 96,74 C98,58 92,44 82,36 Z"
+        fill="url(#fs_studio_viral_endocytosis__pit_bg)"/>
+
+  <!-- Host Plasma Membrane with Narrowing Endocytic Pit (Omega-shaped Bilayer Ribbon) -->
+  <path d="M12,32
+           L42,32
+           C49,32 51,37 46,43
+           C37,51 33,62 35,75
+           C37.5,89 49.5,98 64,98
+           C78.5,98 90.5,89 93,75
+           C95,62 91,51 82,43
+           C77,37 79,32 86,32
+           L116,32
+           L116,42
+           L89,42
+           C87,42 87,44 89.5,47
+           C99.5,57 103.5,70 100.5,83.5
+           C96.5,98.5 82,107 64,107
+           C46,107 31.5,98.5 27.5,83.5
+           C24.5,70 28.5,57 38.5,47
+           C41,44 41,42 39,42
+           L12,42 Z"
+        fill="url(#fs_studio_viral_endocytosis__mem_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Upper Membrane Leaflet Highlight -->
+  <path d="M14,34.5 L41,34.5 M87,34.5 L114,34.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.6"/>
+  <!-- Membrane Bilayer Midline Seam -->
+  <path d="M13,37 L41,37 C46.5,37 47,40 43,44.5 C34,53 29.5,65 31.5,78 C34.5,93 48,102.5 64,102.5 C80,102.5 93.5,93 96.5,78 C98.5,65 94,53 85,44.5 C81,40 81.5,37 87,37 L115,37"
+        fill="none" stroke="#243242" stroke-width="1.1" stroke-opacity="0.45" stroke-linecap="round"/>
+
+  <!-- Lower-Right Shadow Crescent along outer pit rim -->
+  <path d="M98,64 C101,75 98,87 89,96 C81,103.5 70,106.5 58,106 C72,104 84,97.5 91,87 C96,79.5 98,71.5 98,64 Z"
+        fill="#293A57" fill-opacity="0.32"/>
+
+  <!-- Host Receptors Lining the Pit and Cupping the Viral Spikes (5 Y-cupped receptors) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="url(#fs_studio_viral_endocytosis__rec_grad)">
+    <!-- Bottom center receptor -->
+    <path d="M62,98 L62,89 C58,88 57,84 59,83 C61,85 67,85 69,83 C71,84 70,88 66,89 L66,98 Z"/>
+    <!-- Lower-left receptor -->
+    <g transform="translate(44,87) rotate(48)">
+      <path d="M-2,2 L-2,-7 C-6,-8 -7,-12 -5,-13 C-3,-11 3,-11 5,-13 C7,-12 6,-8 2,-7 L2,2 Z"/>
+    </g>
+    <!-- Mid-left receptor -->
+    <g transform="translate(36,64) rotate(88)">
+      <path d="M-2,2 L-2,-7 C-6,-8 -7,-12 -5,-13 C-3,-11 3,-11 5,-13 C7,-12 6,-8 2,-7 L2,2 Z"/>
+    </g>
+    <!-- Lower-right receptor -->
+    <g transform="translate(84,87) rotate(-48)">
+      <path d="M-2,2 L-2,-7 C-6,-8 -7,-12 -5,-13 C-3,-11 3,-11 5,-13 C7,-12 6,-8 2,-7 L2,2 Z"/>
+    </g>
+    <!-- Mid-right receptor -->
+    <g transform="translate(92,64) rotate(-88)">
+      <path d="M-2,2 L-2,-7 C-6,-8 -7,-12 -5,-13 C-3,-11 3,-11 5,-13 C7,-12 6,-8 2,-7 L2,2 Z"/>
+    </g>
+  </g>
+
+  <!-- Receptor-Spike Contact Shadows -->
+  <g fill="#166378" fill-opacity="0.36">
+    <ellipse cx="64" cy="83.5" rx="4.5" ry="2.2"/>
+    <ellipse cx="50" cy="78" rx="3.8" ry="2.2" transform="rotate(42 50 78)"/>
+    <ellipse cx="78" cy="78" rx="3.8" ry="2.2" transform="rotate(-42 78 78)"/>
+    <ellipse cx="47" cy="64" rx="2.2" ry="3.8"/>
+    <ellipse cx="81" cy="64" rx="2.2" ry="3.8"/>
+  </g>
+
+  <!-- Small Studded Viral Particle Cupped Inside the Pit -->
+  <!-- Viral Spikes (8 radially around center (64, 65)) -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="url(#fs_studio_viral_endocytosis__spike_grad)">
+    <g transform="translate(64,65) rotate(0)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(45)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(90)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(135)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(180)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(225)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(270)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+    <g transform="translate(64,65) rotate(315)"><path d="M-1.5,-15 L-1.5,-19 L1.5,-19 L1.5,-15 Z"/><circle cx="0" cy="-20.5" r="3.1"/></g>
+  </g>
+
+  <!-- Main Glazed Virion Sphere -->
+  <circle cx="64" cy="65" r="16" fill="url(#fs_studio_viral_endocytosis__virion_grad)" stroke="#243242" stroke-width="1.7"/>
+  <!-- Lower-right virion shadow crescent -->
+  <path d="M75.5,54 C79.5,59 80,67 76.5,73 C72.5,79.5 64,82 56.5,79 C64.5,79.5 71.5,75.5 74.5,69 C76.8,64 77,58.5 75.5,54 Z"
+        fill="#0F4759" fill-opacity="0.34"/>
+  <!-- Upper-left glossy specular glaze -->
+  <ellipse cx="58.5" cy="58.5" rx="6.2" ry="3.8" transform="rotate(-35 58.5 58.5)" fill="#FFFFFF" fill-opacity="0.52"/>
+  <circle cx="55.5" cy="64" r="1.6" fill="#FFFFFF" fill-opacity="0.42"/>
+  <!-- Subtle internal genome coil suggestion -->
+  <path d="M58,66 C60,62 66,62 68,66 C70,70 64,73 61,70" fill="none" stroke="#BCF4E8" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.55"/>
+
+  <!-- Subtle Downward Entry / Uptake Arrow above Narrowing Mouth -->
+  <path d="M64,14 L64,28 M59,23 L64,29 L69,23" fill="none" stroke="#38B6B1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64,14 L64,28 M59,23 L64,29 L69,23" fill="none" stroke="#243242" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.65"/>
+</svg>

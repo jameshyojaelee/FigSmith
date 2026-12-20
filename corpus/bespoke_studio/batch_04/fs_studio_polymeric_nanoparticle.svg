@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_polymeric_nanoparticle__shell" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_polymeric_nanoparticle__cavity" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#8C4B1A"/>
+      <stop offset="55%" stop-color="#62320E"/>
+      <stop offset="100%" stop-color="#3E1D07"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_polymeric_nanoparticle__strand_lit" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF5CC"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#C6782D"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_polymeric_nanoparticle__strand_mid" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E7A742"/>
+      <stop offset="50%" stop-color="#C77829"/>
+      <stop offset="100%" stop-color="#8B4817"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_polymeric_nanoparticle__cargo" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#1A5F6E"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Main 3/4 dense polymeric matrix sphere with cutaway sector removed on front-right -->
+  <path d="M 64 17 A 47 47 0 1 0 105 87.5 L 64 64 Z"
+        fill="url(#fs_studio_polymeric_nanoparticle__shell)"
+        stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle intertwined polymer surface grooves on the intact outer shell -->
+  <g fill="none" stroke="#9C561E" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.42">
+    <path d="M 27 42 C 39 34 50 41 59 33"/>
+    <path d="M 21 60 C 34 52 46 61 59 52"/>
+    <path d="M 24 79 C 38 69 49 77 61 68"/>
+    <path d="M 35 95 C 48 86 62 93 77 83"/>
+    <path d="M 38 28 C 33 44 43 58 34 75 C 30 83 37 94 46 101"/>
+    <path d="M 52 21 C 46 37 56 50 48 67 C 44 77 54 90 65 103"/>
+  </g>
+  <!-- Highlighted outer surface polymer ridges -->
+  <g fill="none" stroke="#FFF4C9" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55">
+    <path d="M 28 40 C 39 32 50 39 58 31"/>
+    <path d="M 22 58 C 34 50 46 59 58 50"/>
+    <path d="M 39 27 C 35 42 44 55 36 72"/>
+  </g>
+
+  <!-- Lower-right shadow crescent on outer shell -->
+  <path d="M 28 90 A 44 44 0 0 0 101 86 L 87 78 A 36 36 0 0 1 35 86 Z"
+        fill="#7A3D12" fill-opacity="0.34"/>
+
+  <!-- Lit upper-left inner rim for dark backdrop crispness -->
+  <path d="M 21.5 64 A 42.5 42.5 0 0 1 62 21.5"
+        fill="none" stroke="#FFF6D1" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.62"/>
+
+  <!-- Upper-left specular gloss -->
+  <path d="M 29 45 C 33 32 44 23 57 22 C 51 27 40 34 34 48 C 32 51 28 49 29 45 Z"
+        fill="#FFF9E0" fill-opacity="0.48"/>
+
+  <!-- Recessed cutaway sector interior (dark amber matrix cavity) -->
+  <path d="M 64 17 A 47 47 0 0 1 105 87.5 L 64 64 Z"
+        fill="url(#fs_studio_polymeric_nanoparticle__cavity)"
+        stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Deep rear tangled polymer coils sunk into amber shade -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 69 25 C 84 26 96 36 93 48 C 90 59 71 53 72 64 C 73 74 92 75 101 66"
+          stroke="#492308" stroke-width="6.5"/>
+    <path d="M 69 25 C 84 26 96 36 93 48 C 90 59 71 53 72 64 C 73 74 92 75 101 66"
+          stroke="#7E4014" stroke-width="3.8"/>
+
+    <path d="M 67 42 C 79 34 99 42 104 54 C 107 62 93 74 82 71"
+          stroke="#492308" stroke-width="6.0"/>
+    <path d="M 67 42 C 79 34 99 42 104 54 C 107 62 93 74 82 71"
+          stroke="#8C4918" stroke-width="3.5"/>
+  </g>
+
+  <!-- Mid-depth cargo dots tucked behind forward strands -->
+  <g stroke="#243242" stroke-width="1.1">
+    <circle cx="81" cy="31" r="3.4" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="99" cy="45" r="3.5" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="75" cy="54" r="3.2" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="98" cy="72" r="3.4" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+  </g>
+
+  <!-- Mid-layer weaving amber polymer strands -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 66 32 C 76 42 93 34 98 46 C 103 57 85 67 74 61"
+          stroke="#243242" stroke-width="5.8"/>
+    <path d="M 66 32 C 76 42 93 34 98 46 C 103 57 85 67 74 61"
+          stroke="url(#fs_studio_polymeric_nanoparticle__strand_mid)" stroke-width="3.4"/>
+
+    <path d="M 85 24 C 76 35 89 48 83 59 C 78 68 92 78 102 76"
+          stroke="#243242" stroke-width="5.8"/>
+    <path d="M 85 24 C 76 35 89 48 83 59 C 78 68 92 78 102 76"
+          stroke="url(#fs_studio_polymeric_nanoparticle__strand_mid)" stroke-width="3.4"/>
+  </g>
+
+  <!-- Brightly lit forward polymer loops crossing in front -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 66 50 C 75 43 89 47 93 58 C 97 68 85 75 76 69"
+          stroke="#243242" stroke-width="6.0"/>
+    <path d="M 66 50 C 75 43 89 47 93 58 C 97 68 85 75 76 69"
+          stroke="url(#fs_studio_polymeric_nanoparticle__strand_lit)" stroke-width="3.6"/>
+    <path d="M 68 48 C 75 43 86 46 91 54"
+          stroke="#FFF9E0" stroke-width="1.2" stroke-opacity="0.85"/>
+
+    <path d="M 73 25 C 82 32 76 43 87 48 C 97 52 106 58 101 68"
+          stroke="#243242" stroke-width="5.6"/>
+    <path d="M 73 25 C 82 32 76 43 87 48 C 97 52 106 58 101 68"
+          stroke="url(#fs_studio_polymeric_nanoparticle__strand_lit)" stroke-width="3.3"/>
+    <path d="M 74 26 C 80 31 78 40 85 45"
+          stroke="#FFF9E0" stroke-width="1.1" stroke-opacity="0.85"/>
+  </g>
+
+  <!-- Crisp cutaway edge seams & subtle inner rim along outer cutaway arc for dark-tile legibility -->
+  <path d="M 65.5 18.8 A 45.2 45.2 0 0 1 103.5 85.8"
+        fill="none" stroke="#D99038" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.72"/>
+  <path d="M 64 17 L 64 64 L 105 87.5"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Foreground dispersed teal drug cargo dots -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="72" cy="37" r="3.6" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="91" cy="36" r="3.6" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="84" cy="56" r="3.8" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="103" cy="59" r="3.4" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="88" cy="74" r="3.6" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+    <circle cx="71" cy="64" r="3.3" fill="url(#fs_studio_polymeric_nanoparticle__cargo)"/>
+  </g>
+  <!-- Tiny white specular glints on foreground cargo dots -->
+  <g fill="#FFFFFF" fill-opacity="0.78">
+    <circle cx="70.8" cy="35.6" r="1.0"/>
+    <circle cx="89.8" cy="34.6" r="1.0"/>
+    <circle cx="82.7" cy="54.6" r="1.1"/>
+    <circle cx="101.9" cy="57.7" r="0.9"/>
+    <circle cx="86.8" cy="72.6" r="1.0"/>
+  </g>
+</svg>

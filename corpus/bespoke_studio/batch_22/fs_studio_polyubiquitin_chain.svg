@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_polyubiquitin_chain__lobe" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_polyubiquitin_chain__tail" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="50%" stop-color="#4AA47D"/>
+      <stop offset="100%" stop-color="#1E5849"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_polyubiquitin_chain__knot" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFD8C2"/>
+      <stop offset="50%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B05535"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Proximal C-terminal anchor tail extending from Lobe 1 -->
+  <path d="M 26 98 C 22 105 19 109 17 113" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M 26 98 C 22 105 19 109 17 113" fill="none" stroke="url(#fs_studio_polyubiquitin_chain__tail)" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="17" cy="113" r="3.4" fill="url(#fs_studio_polyubiquitin_chain__knot)" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Lobe 1 (bottom-left, proximal folded ubiquitin domain) -->
+  <g>
+    <path d="M 15 84 C 14 74 22 67 31 69 C 35 70 38 72 41 74 C 46 77 47 84 44 91 C 41 98 31 102 22 98 C 16 95 15 90 15 84 Z" fill="url(#fs_studio_polyubiquitin_chain__lobe)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 42 77 C 46 84 42 95 31 99 C 26 100 22 99 19 96 C 30 97 39 90 42 77 Z" fill="#184C3E" fill-opacity="0.34"/>
+    <!-- Sculpted beta-grasp fold ridge & soft groove -->
+    <path d="M 20 84 C 24 80 29 82 34 86 C 37 88 39 87 41 85" fill="none" stroke="#1E5849" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M 19 79 C 22 73 28 71 34 73" fill="none" stroke="#E8FCEB" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 22 91 C 26 88 30 89 34 92" fill="none" stroke="#D5F5D9" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Shaded overlap under tail 2->1 -->
+    <path d="M 33 72 C 37 74 40 76 42 79" fill="none" stroke="#133B30" stroke-opacity="0.48" stroke-width="4.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Overlapping Linker Tail 2 -> 1 -->
+  <path d="M 43 62 C 42 69 39 73 34 76" fill="none" stroke="#243242" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M 43 62 C 42 69 39 73 34 76" fill="none" stroke="url(#fs_studio_polyubiquitin_chain__tail)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="34" cy="76" r="3.4" fill="url(#fs_studio_polyubiquitin_chain__knot)" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Lobe 2 (mid-left folded ubiquitin domain) -->
+  <g>
+    <path d="M 31 48 C 31 37 40 31 49 34 C 53 35 56 37 59 40 C 63 44 63 51 59 57 C 55 64 44 67 36 62 C 31 59 31 54 31 48 Z" fill="url(#fs_studio_polyubiquitin_chain__lobe)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 59 42 C 62 50 57 61 46 64 C 41 65 37 63 34 60 C 45 62 55 55 59 42 Z" fill="#184C3E" fill-opacity="0.34"/>
+    <path d="M 36 49 C 40 45 46 47 50 51 C 53 53 55 52 57 50" fill="none" stroke="#1E5849" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M 35 43 C 39 37 45 35 51 38" fill="none" stroke="#E8FCEB" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 39 56 C 43 53 47 54 51 57" fill="none" stroke="#D5F5D9" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Shaded overlap under tail 3->2 -->
+    <path d="M 52 39 C 56 41 58 43 60 46" fill="none" stroke="#133B30" stroke-opacity="0.48" stroke-width="4.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Overlapping Linker Tail 3 -> 2 -->
+  <path d="M 65 36 C 60 38 56 40 52 42" fill="none" stroke="#243242" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M 65 36 C 60 38 56 40 52 42" fill="none" stroke="url(#fs_studio_polyubiquitin_chain__tail)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="52" cy="42" r="3.4" fill="url(#fs_studio_polyubiquitin_chain__knot)" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Lobe 3 (upper-center-right folded ubiquitin domain) -->
+  <g>
+    <path d="M 63 29 C 64 19 74 15 83 19 C 87 21 90 23 93 27 C 96 31 95 38 91 43 C 86 50 75 52 67 46 C 63 42 62 35 63 29 Z" fill="url(#fs_studio_polyubiquitin_chain__lobe)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 92 27 C 94 36 88 46 77 49 C 72 50 68 48 65 44 C 76 47 88 40 92 27 Z" fill="#184C3E" fill-opacity="0.34"/>
+    <path d="M 68 33 C 73 29 79 31 83 36 C 85 38 88 37 90 35" fill="none" stroke="#1E5849" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M 68 26 C 72 20 78 19 84 22" fill="none" stroke="#E8FCEB" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 71 40 C 75 38 79 39 83 42" fill="none" stroke="#D5F5D9" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Shaded overlap under tail 4->3 -->
+    <path d="M 84 46 C 87 44 90 42 92 39" fill="none" stroke="#133B30" stroke-opacity="0.48" stroke-width="4.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Overlapping Linker Tail 4 -> 3 -->
+  <path d="M 95 54 C 92 49 89 46 85 43" fill="none" stroke="#243242" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M 95 54 C 92 49 89 46 85 43" fill="none" stroke="url(#fs_studio_polyubiquitin_chain__tail)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="85" cy="43" r="3.4" fill="url(#fs_studio_polyubiquitin_chain__knot)" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Lobe 4 (right, distal folded ubiquitin domain) -->
+  <g>
+    <path d="M 83 62 C 84 52 94 48 103 51 C 107 52 110 55 112 58 C 115 63 114 70 110 75 C 105 82 95 83 87 78 C 83 74 82 68 83 62 Z" fill="url(#fs_studio_polyubiquitin_chain__lobe)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 111 58 C 114 66 109 77 98 81 C 93 82 89 80 86 76 C 97 79 108 71 111 58 Z" fill="#184C3E" fill-opacity="0.34"/>
+    <path d="M 88 66 C 93 62 98 64 102 68 C 104 70 107 69 109 67" fill="none" stroke="#1E5849" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M 88 59 C 92 53 98 52 104 55" fill="none" stroke="#E8FCEB" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 91 72 C 95 70 99 71 103 74" fill="none" stroke="#D5F5D9" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>

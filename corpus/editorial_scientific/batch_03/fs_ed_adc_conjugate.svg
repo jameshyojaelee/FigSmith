@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <line x1="57.5" y1="61" x2="70.5" y2="61" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="57.5" y1="64.5" x2="70.5" y2="64.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="57.5" y1="84" x2="57.5" y2="89" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 53.1 69.5 L 53.1 80.5 A 4.4 4.4 0 0 0 61.9 80.5 L 61.9 69.5 A 4.4 4.4 0 0 0 53.1 69.5 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 53.1 91.5 L 53.1 103.5 A 4.4 4.4 0 0 0 61.9 103.5 L 61.9 91.5 A 4.4 4.4 0 0 0 53.1 91.5 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="70.5" y1="84" x2="70.5" y2="89" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 66.1 69.5 L 66.1 80.5 A 4.4 4.4 0 0 0 74.9 80.5 L 74.9 69.5 A 4.4 4.4 0 0 0 66.1 69.5 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 66.1 91.5 L 66.1 103.5 A 4.4 4.4 0 0 0 74.9 103.5 L 74.9 91.5 A 4.4 4.4 0 0 0 66.1 91.5 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="57.5" y1="65.5" x2="55.5" y2="56.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="44.89" y1="43.86" x2="38.79" y2="36.58" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 56.47 51.12 L 48.11 41.16 A 4.2 4.2 0 0 0 41.68 46.56 L 50.03 56.52 A 4.2 4.2 0 0 0 56.47 51.12 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 42 33.88 L 33.65 23.92 A 4.2 4.2 0 0 0 27.21 29.32 L 35.57 39.28 A 4.2 4.2 0 0 0 42 33.88 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="36.77" y1="50.67" x2="30.67" y2="43.4" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 48.12 58.13 L 39.76 48.17 A 3.9 3.9 0 0 0 33.79 53.18 L 42.14 63.14 A 3.9 3.9 0 0 0 48.12 58.13 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 33.66 40.89 L 25.3 30.93 A 3.9 3.9 0 0 0 19.32 35.94 L 27.68 45.9 A 3.9 3.9 0 0 0 33.66 40.89 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polyline points="42.22,63.07 30,56 22,52" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="28.5,52 25.25,57.63 18.75,57.63 15.5,52 18.75,46.37 25.25,46.37" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polyline points="53,88 42,84 33,91" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="39.5,91 36.25,96.63 29.75,96.63 26.5,91 29.75,85.37 36.25,85.37" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="70.5" y1="65.5" x2="72.5" y2="56.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="83.11" y1="43.86" x2="89.21" y2="36.58" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 77.97 56.52 L 86.32 46.56 A 4.2 4.2 0 0 0 79.89 41.16 L 71.53 51.12 A 4.2 4.2 0 0 0 77.97 56.52 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 92.43 39.28 L 100.79 29.32 A 4.2 4.2 0 0 0 94.35 23.92 L 86 33.88 A 4.2 4.2 0 0 0 92.43 39.28 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="91.23" y1="50.67" x2="97.33" y2="43.4" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 85.86 63.14 L 94.21 53.18 A 3.9 3.9 0 0 0 88.24 48.17 L 79.88 58.13 A 3.9 3.9 0 0 0 85.86 63.14 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 100.32 45.9 L 108.68 35.94 A 3.9 3.9 0 0 0 102.7 30.93 L 94.34 40.89 A 3.9 3.9 0 0 0 100.32 45.9 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polyline points="85.78,63.07 98,56 106,52" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="112.5,52 109.25,57.63 102.75,57.63 99.5,52 102.75,46.37 109.25,46.37" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polyline points="75,88 86,84 95,91" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="101.5,91 98.25,96.63 91.75,96.63 88.5,91 91.75,85.37 98.25,85.37" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+</svg>

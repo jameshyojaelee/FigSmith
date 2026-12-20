@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_stereotaxic_brain_injection__frame_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_stereotaxic_brain_injection__cradle_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#9EB6D6"/>
+      <stop offset="50%" stop-color="#6A85AC"/>
+      <stop offset="100%" stop-color="#354C6E"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_stereotaxic_brain_injection__accent_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#1E7B7A"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_stereotaxic_brain_injection__skull_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#DCEBF6"/>
+      <stop offset="100%" stop-color="#96B3CC"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_stereotaxic_brain_injection__brain_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Bilateral Stereotaxic Support Frame -->
+  <g id="fs_studio_stereotaxic_brain_injection__frame">
+    <!-- Baseplate -->
+    <rect x="16" y="102" width="96" height="10" rx="2.5"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 18 104.2 L 110 104.2"
+          fill="none" stroke="#D9E9FC" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Left Vertical Upright -->
+    <rect x="22" y="28" width="11" height="74" rx="2"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 24.4 30.5 L 24.4 99.5"
+          fill="none" stroke="#D9E9FC" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 30.8 30.5 L 30.8 99.5"
+          fill="none" stroke="#425B82" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Right Vertical Upright -->
+    <rect x="95" y="28" width="11" height="74" rx="2"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 97.4 30.5 L 97.4 99.5"
+          fill="none" stroke="#D9E9FC" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 103.8 30.5 L 103.8 99.5"
+          fill="none" stroke="#425B82" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Horizontal Top Crossbar -->
+    <rect x="18" y="28" width="92" height="10" rx="2.5"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 20 30.2 L 108 30.2"
+          fill="none" stroke="#D9E9FC" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+    <path d="M 20 36 L 108 36"
+          fill="none" stroke="#425B82" stroke-width="1.4" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Recessed U-Shaped Head Cradle -->
+    <path d="M 42 84 C 42 97, 50 102, 64 102 C 78 102, 86 97, 86 84 L 80 84 C 80 92, 74 96, 64 96 C 54 96, 48 92, 48 84 Z"
+          fill="url(#fs_studio_stereotaxic_brain_injection__cradle_grad)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Shaded cradle interior recess -->
+    <path d="M 48 84 C 48 92, 54 96, 64 96 C 74 96, 80 92, 80 84 C 80 90, 74 93, 64 93 C 54 93, 48 90, 48 84 Z"
+          fill="#243242" fill-opacity="0.32"/>
+
+    <!-- Bilateral Ear-Bar Rods -->
+    <rect x="33" y="79" width="14" height="5" rx="1.2"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.4"/>
+    <rect x="81" y="79" width="14" height="5" rx="1.2"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.4"/>
+    <!-- Ear-bar knobs on outside of uprights -->
+    <rect x="17" y="77.5" width="5" height="8" rx="1.5"
+          fill="#52CABC" stroke="#243242" stroke-width="1.4"/>
+    <rect x="106" y="77.5" width="5" height="8" rx="1.5"
+          fill="#52CABC" stroke="#243242" stroke-width="1.4"/>
+  </g>
+
+  <!-- Centered Cranial Silhouette & Brain -->
+  <g id="fs_studio_stereotaxic_brain_injection__cranium">
+    <!-- Cranial Vault -->
+    <path d="M 47 82 C 47 68, 54 62, 64 62 C 74 62, 81 68, 81 82 C 81 90, 74 95, 64 95 C 54 95, 47 90, 47 82 Z"
+          fill="url(#fs_studio_stereotaxic_brain_injection__skull_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Lower-right cranial shadow -->
+    <path d="M 77 70 C 80 76, 80 85, 75 91 C 70 94, 60 95, 54 93 C 62 93, 71 91, 75 85 C 78 80, 78 74, 77 70 Z"
+          fill="#425B82" fill-opacity="0.28"/>
+
+    <!-- Brain Hemispheres Inside Cranium -->
+    <path d="M 64 68 C 56 68, 52 73, 52 79 C 52 85, 57 89, 64 89 C 71 89, 76 85, 76 79 C 76 73, 72 68, 64 68 Z"
+          fill="url(#fs_studio_stereotaxic_brain_injection__brain_grad)" stroke="#A64161" stroke-width="1.4"/>
+    <!-- Interhemispheric fissure & gentle cortical fold -->
+    <path d="M 64 69 L 64 88 M 56 75 C 58 74, 60 75, 61 77 M 72 75 C 70 74, 68 75, 67 77"
+          fill="none" stroke="#A64161" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+    <!-- Brain upper-left specular glint -->
+    <path d="M 55 74 C 56 71, 59 70, 62 70 C 59 72, 57 73, 56 76 Z"
+          fill="#FFDADB" fill-opacity="0.65"/>
+
+    <!-- Microinjection Target Bolus Glow -->
+    <circle cx="64" cy="76" r="3.2" fill="#52CABC" fill-opacity="0.88" stroke="#1E7B7A" stroke-width="1.0"/>
+    <circle cx="63.2" cy="75.2" r="1.0" fill="#BCF4E8"/>
+  </g>
+
+  <!-- Vertical Microinjector Assembly -->
+  <g id="fs_studio_stereotaxic_brain_injection__injector">
+    <!-- Fine Vertical Needle Descending to Brain Target -->
+    <path d="M 64 58 L 64 74.5"
+          fill="none" stroke="#243242" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 64 58.6 L 64 73.5"
+          fill="none" stroke="#E6F5FC" stroke-width="0.9" stroke-linecap="round"/>
+
+    <!-- Microsyringe Glass Barrel -->
+    <rect x="60" y="42" width="8" height="16" rx="1.5"
+          fill="url(#fs_studio_stereotaxic_brain_injection__skull_grad)" stroke="#243242" stroke-width="1.5"/>
+    <rect x="61.2" y="48" width="5.6" height="8.8" rx="0.8"
+          fill="url(#fs_studio_stereotaxic_brain_injection__accent_grad)"/>
+    <path d="M 61.8 44 L 61.8 56"
+          fill="none" stroke="#F1FCFF" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>
+
+    <!-- Teal Micro-Drive Carriage Mounted on Crossbar -->
+    <rect x="55" y="22" width="18" height="21" rx="3"
+          fill="url(#fs_studio_stereotaxic_brain_injection__accent_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 57.5 24.5 L 57.5 40.5"
+          fill="none" stroke="#BCF4E8" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+    <!-- Drive dial lines -->
+    <path d="M 60 29 L 68 29 M 60 33 L 68 33 M 60 37 L 68 37"
+          fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- Vertical Plunger Rod & Top Cap -->
+    <rect x="62" y="15" width="4" height="7" rx="1"
+          fill="#D9E9FC" stroke="#243242" stroke-width="1.4"/>
+    <rect x="58" y="13" width="12" height="3.5" rx="1.5"
+          fill="url(#fs_studio_stereotaxic_brain_injection__frame_grad)" stroke="#243242" stroke-width="1.5"/>
+  </g>
+</svg>

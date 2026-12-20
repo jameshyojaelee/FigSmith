@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <path d="M76.5,24.8 L89.5,17.2 Q92,15.8 93.4,18.2 L94.8,20.8 Q96,23 93.8,24.6 L82.8,41.6 Q81.5,43.5 79.2,42.2 L76.8,40.8 Q75.2,39.8 76.2,37.8 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M77.2,26.8 L72.2,30.2 Q70.8,31.2 71.8,32.8 L75.6,38.8 Q76.6,40.4 78.2,39.4 L82.8,36.2 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M70.5,34.5 C74.5,34.8 76.5,37.8 78.2,40.8" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M39,36 H67 V76.5 L57.2,107.2 Q55.8,110 53,110 Q50.2,110 48.8,107.2 L39,76.5 Z" fill="#FFFFFF" data-role="lumen" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M40.2,61.5 Q53,63.5 65.8,61.5 V76.2 L56.6,106.4 Q55.4,108.8 53,108.8 Q50.6,108.8 49.4,106.4 L40.2,76.2 Z" fill="#E2E8F0" stroke="none"/>
+  <path d="M40.5,61.5 Q53,63.5 65.5,61.5" fill="none" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M49.5,99.5 Q53,97.2 56.5,99.5 L55.4,105.8 Q54.6,108.4 53,108.4 Q51.4,108.4 50.6,105.8 Z" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M39,36 V76.5 L48.8,107.2 Q50.2,110 53,110 Q55.8,110 57.2,107.2 L67,76.5 V36" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <rect x="35" y="31" width="36" height="5.5" rx="2.2" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <rect x="39.5" y="36.5" width="27" height="3.2" rx="0.8" fill="#64748B" stroke="none"/>
+  <line x1="40" y1="48" x2="47.5" y2="48" stroke="#334155" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail"/>
+  <line x1="40" y1="58" x2="50" y2="58" stroke="#334155" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail"/>
+  <line x1="40" y1="68" x2="47.5" y2="68" stroke="#334155" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail"/>
+</svg>

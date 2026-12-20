@@ -324,7 +324,7 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
   }
 
   // FIG-008 line weight & text contrast
-  const stroked = nodes.filter((n) => (n.type === "shape" && n.stroke) || n.type === "connector" || n.type === "scale_bar");
+  const stroked = nodes.filter((n) => (n.type === "shape" && n.stroke && n.strokePt > 0) || n.type === "connector" || n.type === "scale_bar");
   if (!stroked.length && !texts.length) set("FIG-008", "not_applicable");
   else {
     set("FIG-008", "complete");
@@ -572,6 +572,17 @@ function withinRgbTolerance(a: Hex, b: Hex, tol = 1): boolean {
   );
 }
 
+function blendHex(fg: Hex, bg: Hex, alpha: number): Hex {
+  if (alpha >= 1) return fg;
+  if (alpha <= 0) return bg;
+  const f = parseInt(fg.slice(1), 16), b = parseInt(bg.slice(1), 16);
+  const mix = (fc: number, bc: number) => Math.round(fc * alpha + bc * (1 - alpha));
+  const r = mix((f >> 16) & 255, (b >> 16) & 255);
+  const g = mix((f >> 8) & 255, (b >> 8) & 255);
+  const bl = mix(f & 255, b & 255);
+  return ("#" + [r, g, bl].map((c) => c.toString(16).padStart(2, "0")).join("")).toUpperCase();
+}
+
 function backgroundBehind(doc: FigSmithDocV1, id: Id, tb: Box, pm: ParentMap, order: Id[]): Hex {
   let bg: Hex = doc.artboard.backgroundHex;
   const idx = order.indexOf(id);
@@ -579,7 +590,9 @@ function backgroundBehind(doc: FigSmithDocV1, id: Id, tb: Box, pm: ParentMap, or
     const n = doc.nodes[order[i]];
     if (n?.type !== "shape" || !n.fill || !n.visible || n.kind === "line") continue;
     const b = worldBounds(doc, n.id, pm);
-    if (b && b.x <= tb.x && b.y <= tb.y && b.x + b.w >= tb.x + tb.w && b.y + b.h >= tb.y + tb.h) bg = resolvePaint(doc.theme, n.fill);
+    if (b && b.x <= tb.x && b.y <= tb.y && b.x + b.w >= tb.x + tb.w && b.y + b.h >= tb.y + tb.h) {
+      bg = blendHex(resolvePaint(doc.theme, n.fill), bg, n.opacity);
+    }
   }
   return bg;
 }

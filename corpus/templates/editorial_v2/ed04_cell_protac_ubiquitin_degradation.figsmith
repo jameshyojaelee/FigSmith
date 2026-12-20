@@ -1,0 +1,3803 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 112,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_protac_complex": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_protac_complex",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "PROTAC ternary complex by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e056065963c285a82eca0a7883e0bcb77be2e34d324f4dd3f9c47ed6686e30b5",
+      "sha256_raw": "09d0e5e65ca912a7925efa65ff1848f529b157bdc85d0a7be86222a714717592",
+      "sha256_verbatim": "e056065963c285a82eca0a7883e0bcb77be2e34d324f4dd3f9c47ed6686e30b5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "E3 ligase",
+        "POI",
+        "PROTAC",
+        "editorial",
+        "ternary complex",
+        "ubiquitination"
+      ],
+      "title": "PROTAC ternary complex",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_proteasome_26s": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_proteasome_26s",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "26S proteasome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ab4a84f6f34305fb72f3006c2dff1463334f6e8e286038667f1b9b9b836ed0de",
+      "sha256_raw": "45d00d5b095b00798f547cd57a651447e931273e0d69b8a54a1dda79b58ea52a",
+      "sha256_verbatim": "ab4a84f6f34305fb72f3006c2dff1463334f6e8e286038667f1b9b9b836ed0de",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "26S proteasome",
+        "UPS",
+        "editorial",
+        "protein turnover",
+        "proteolysis"
+      ],
+      "title": "26S proteasome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_small_molecule": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_small_molecule",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Small-molecule ligand by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1cf06a76f54425c91185dee0915c7626565526b8ea35b86eef3488b8504905cd",
+      "sha256_raw": "498c8fcac30a3dcd1fb346aeeba770a6bf49e0ad4a88eac5663d286fbaa2a32b",
+      "sha256_verbatim": "1cf06a76f54425c91185dee0915c7626565526b8ea35b86eef3488b8504905cd",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "PROTAC",
+        "degrader",
+        "editorial",
+        "heterobifunctional",
+        "small molecule"
+      ],
+      "title": "Small-molecule ligand",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_ubiquitin_chain": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_ubiquitin_chain",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Polyubiquitin chain by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6411dc81c83c67cbf8d639056a274f2ffec54ed72c5cd1f29ccf638ee23b08a9",
+      "sha256_raw": "0735b2d5887a448c29b1356cc1f8e8fb4aaa1236ad970b41847668662b9dfc8d",
+      "sha256_verbatim": "6411dc81c83c67cbf8d639056a274f2ffec54ed72c5cd1f29ccf638ee23b08a9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "K48",
+        "degradation",
+        "editorial",
+        "polyubiquitination",
+        "ubiquitin"
+      ],
+      "title": "Polyubiquitin chain",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "ed04_cell_protac_ubiquitin_degradation",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_ann_recycling": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ann_recycling",
+      "locked": false,
+      "name": "PROTAC recycling label",
+      "opacity": 1,
+      "originMm": [
+        63,
+        46.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "PROTAC recycling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_comp_recruit": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 36,
+      "id": "a_comp_recruit",
+      "kind": "rect",
+      "locked": false,
+      "name": "Recruitment compartment",
+      "opacity": 1,
+      "originMm": [
+        5,
+        12
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78
+    },
+    "a_comp_recruit_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_comp_recruit_lbl",
+      "locked": false,
+      "name": "Recruitment label",
+      "opacity": 1,
+      "originMm": [
+        7,
+        15.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Recruitment"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_comp_turnover": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 36,
+      "id": "a_comp_turnover",
+      "kind": "rect",
+      "locked": false,
+      "name": "Target turnover compartment",
+      "opacity": 1,
+      "originMm": [
+        84,
+        12
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "a_comp_turnover_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_comp_turnover_lbl",
+      "locked": false,
+      "name": "Target turnover label",
+      "opacity": 1,
+      "originMm": [
+        86,
+        15.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Target turnover"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_conn_1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_protac",
+        "port": "east"
+      },
+      "id": "a_conn_1",
+      "kind": "activation",
+      "locked": false,
+      "name": "PROTAC to ternary complex",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_ternary",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_ternary",
+        "port": "east"
+      },
+      "id": "a_conn_2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Ternary complex to polyubiquitinated POI",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_polyub",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_polyub",
+        "port": "east"
+      },
+      "id": "a_conn_3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Polyubiquitinated POI to 26S proteasome",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_proteasome",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_recycle": {
+      "bendMm": -10.2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_icon_polyub",
+        "port": "south"
+      },
+      "id": "a_conn_recycle",
+      "kind": "transport",
+      "locked": false,
+      "name": "PROTAC catalytic recycling",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#475569",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_icon_protac",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_icon_polyub": {
+      "creditIds": [
+        "fs_ed_ubiquitin_chain"
+      ],
+      "iconId": "fs_ed_ubiquitin_chain",
+      "id": "a_icon_polyub",
+      "locked": false,
+      "name": "Polyubiquitinated POI",
+      "opacity": 1,
+      "originMm": [
+        97,
+        20
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_icon_protac": {
+      "creditIds": [
+        "fs_ed_small_molecule"
+      ],
+      "iconId": "fs_ed_small_molecule",
+      "id": "a_icon_protac",
+      "locked": false,
+      "name": "PROTAC small molecule",
+      "opacity": 1,
+      "originMm": [
+        16,
+        21
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_icon_proteasome": {
+      "creditIds": [
+        "fs_ed_proteasome_26s"
+      ],
+      "iconId": "fs_ed_proteasome_26s",
+      "id": "a_icon_proteasome",
+      "locked": false,
+      "name": "26S proteasome",
+      "opacity": 1,
+      "originMm": [
+        140,
+        19
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_icon_ternary": {
+      "creditIds": [
+        "fs_ed_protac_complex"
+      ],
+      "iconId": "fs_ed_protac_complex",
+      "id": "a_icon_ternary",
+      "locked": false,
+      "name": "POI + PROTAC + E3 complex",
+      "opacity": 1,
+      "originMm": [
+        56,
+        19
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_lbl_polyub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_polyub",
+      "locked": false,
+      "name": "Polyubiquitinated POI label",
+      "opacity": 1,
+      "originMm": [
+        104,
+        18.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Polyubiquitinated POI"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_protac": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_protac",
+      "locked": false,
+      "name": "PROTAC label",
+      "opacity": 1,
+      "originMm": [
+        22,
+        19.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "PROTAC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_proteasome": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_proteasome",
+      "locked": false,
+      "name": "26S proteasome label",
+      "opacity": 1,
+      "originMm": [
+        148,
+        38.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "26S proteasome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_ternary": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_ternary",
+      "locked": false,
+      "name": "Ternary complex label",
+      "opacity": 1,
+      "originMm": [
+        64,
+        38.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "POI + PROTAC + E3"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Panel A title",
+      "opacity": 1,
+      "originMm": [
+        12,
+        8.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Recruitment and catalytic recycling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_dc50_callout": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_dc50_callout",
+      "locked": false,
+      "name": "DC50 callout",
+      "opacity": 1,
+      "originMm": [
+        38.716,
+        81.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "DC"
+        },
+        {
+          "baseline": "sub",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "50"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": " = 3 nM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_footnote": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_footnote",
+      "locked": false,
+      "name": "Panel B footnote",
+      "opacity": 1,
+      "originMm": [
+        5,
+        106.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "DC"
+        },
+        {
+          "baseline": "sub",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "50"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": " = 3 nM at 50% absolute degradation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_grid_y_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 100",
+      "opacity": 0.7,
+      "originMm": [
+        18,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "b_grid_y_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 25",
+      "opacity": 0.7,
+      "originMm": [
+        18,
+        85.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "b_grid_y_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 50",
+      "opacity": 0.7,
+      "originMm": [
+        18,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "b_grid_y_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_grid_y_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 75",
+      "opacity": 0.7,
+      "originMm": [
+        18,
+        71.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "b_pt_0": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 1",
+      "opacity": 1,
+      "originMm": [
+        17.3,
+        91.72
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_1": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 2",
+      "opacity": 1,
+      "originMm": [
+        23.216,
+        89.98
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_10": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_10",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 11",
+      "opacity": 1,
+      "originMm": [
+        79.3,
+        87.66
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_2": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 3",
+      "opacity": 1,
+      "originMm": [
+        29.7,
+        85.34
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_3": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 4",
+      "opacity": 1,
+      "originMm": [
+        35.616,
+        77.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_4": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 5",
+      "opacity": 1,
+      "originMm": [
+        42.1,
+        70.84
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_5": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 6",
+      "opacity": 1,
+      "originMm": [
+        48.016,
+        67.07
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_6": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 7",
+      "opacity": 1,
+      "originMm": [
+        54.5,
+        66.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_7": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_7",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 8",
+      "opacity": 1,
+      "originMm": [
+        60.416,
+        68.52
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_8": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_8",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 9",
+      "opacity": 1,
+      "originMm": [
+        66.9,
+        75.48
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_9": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "b_pt_9",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Degradation point 10",
+      "opacity": 1,
+      "originMm": [
+        72.816,
+        82.73
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "b_pt_dc50_ring": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 2.8,
+      "id": "b_pt_dc50_ring",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "DC50 highlight ring",
+      "opacity": 1,
+      "originMm": [
+        34.916,
+        77.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#C99A49",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.8
+    },
+    "b_ref_h": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ref_h",
+      "kind": "line",
+      "locked": false,
+      "name": "DC50 horizontal guide",
+      "opacity": 1,
+      "originMm": [
+        18,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#C99A49",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 18.316
+    },
+    "b_ref_v": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ref_v",
+      "kind": "line",
+      "locked": false,
+      "name": "DC50 vertical guide",
+      "opacity": 1,
+      "originMm": [
+        36.316,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#C99A49",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "b_seg_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 1",
+      "opacity": 1,
+      "originMm": [
+        18,
+        92.42
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -16.389,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.167
+    },
+    "b_seg_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 2",
+      "opacity": 1,
+      "originMm": [
+        23.916,
+        90.68
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -35.589,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.973
+    },
+    "b_seg_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 3",
+      "opacity": 1,
+      "originMm": [
+        30.4,
+        86.04
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -51.88,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.584
+    },
+    "b_seg_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 4",
+      "opacity": 1,
+      "originMm": [
+        36.316,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -47.029,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.512
+    },
+    "b_seg_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 5",
+      "opacity": 1,
+      "originMm": [
+        42.8,
+        71.54
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -32.506,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.015
+    },
+    "b_seg_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 6",
+      "opacity": 1,
+      "originMm": [
+        48.716,
+        67.77
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -7.642,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.542
+    },
+    "b_seg_6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_6",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 7",
+      "opacity": 1,
+      "originMm": [
+        55.2,
+        66.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 21.412,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.355
+    },
+    "b_seg_7": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_7",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 8",
+      "opacity": 1,
+      "originMm": [
+        61.116,
+        69.22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 47.029,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.512
+    },
+    "b_seg_8": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_8",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 9",
+      "opacity": 1,
+      "originMm": [
+        67.6,
+        76.18
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 50.784,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.358
+    },
+    "b_seg_9": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_seg_9",
+      "kind": "line",
+      "locked": false,
+      "name": "Degradation segment 10",
+      "opacity": 1,
+      "originMm": [
+        73.516,
+        83.43
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 37.248,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.145
+    },
+    "b_synthetic": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_synthetic",
+      "locked": false,
+      "name": "Panel B synthetic note",
+      "opacity": 1,
+      "originMm": [
+        84,
+        58.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#64748B",
+          "italic": true,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Panel B title",
+      "opacity": 1,
+      "originMm": [
+        12,
+        58.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Hook effect at high concentration"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        18,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "b_xlabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlabel",
+      "locked": false,
+      "name": "Panel B X axis title",
+      "opacity": 1,
+      "originMm": [
+        49,
+        101.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "PROTAC (nM)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_0",
+      "locked": false,
+      "name": "X label 0.1",
+      "opacity": 1,
+      "originMm": [
+        18,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "0.1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_1",
+      "locked": false,
+      "name": "X label 1",
+      "opacity": 1,
+      "originMm": [
+        30.4,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_2",
+      "locked": false,
+      "name": "X label 10",
+      "opacity": 1,
+      "originMm": [
+        42.8,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_3",
+      "locked": false,
+      "name": "X label 100",
+      "opacity": 1,
+      "originMm": [
+        55.2,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_4",
+      "locked": false,
+      "name": "X label 1000",
+      "opacity": 1,
+      "originMm": [
+        67.6,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "1000"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xlbl_5": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_xlbl_5",
+      "locked": false,
+      "name": "X label 10000",
+      "opacity": 1,
+      "originMm": [
+        80,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "10000"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_xtick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 0.1",
+      "opacity": 1,
+      "originMm": [
+        18,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_xtick_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_1",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 1",
+      "opacity": 1,
+      "originMm": [
+        30.4,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_xtick_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_2",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 10",
+      "opacity": 1,
+      "originMm": [
+        42.8,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_xtick_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_3",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 100",
+      "opacity": 1,
+      "originMm": [
+        55.2,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_xtick_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_4",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 1000",
+      "opacity": 1,
+      "originMm": [
+        67.6,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_xtick_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_xtick_5",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 10000",
+      "opacity": 1,
+      "originMm": [
+        80,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        18,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 29
+    },
+    "b_ylabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylabel",
+      "locked": false,
+      "name": "Panel B Y axis title",
+      "opacity": 1,
+      "originMm": [
+        8.2,
+        78.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Degradation (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylbl_0",
+      "locked": false,
+      "name": "Y label 0",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        93.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylbl_100",
+      "locked": false,
+      "name": "Y label 100",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        64.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_25": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylbl_25",
+      "locked": false,
+      "name": "Y label 25",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        86.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "25"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylbl_50",
+      "locked": false,
+      "name": "Y label 50",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        79.35
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ylbl_75": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ylbl_75",
+      "locked": false,
+      "name": "Y label 75",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        72.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "75"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ytick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 0",
+      "opacity": 1,
+      "originMm": [
+        16.9,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_ytick_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 100",
+      "opacity": 1,
+      "originMm": [
+        16.9,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_ytick_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 25",
+      "opacity": 1,
+      "originMm": [
+        16.9,
+        85.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_ytick_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 50",
+      "opacity": 1,
+      "originMm": [
+        16.9,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "b_ytick_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_ytick_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 75",
+      "opacity": 1,
+      "originMm": [
+        16.9,
+        71.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_cont_pt_0": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_0",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 1",
+      "opacity": 1,
+      "originMm": [
+        103,
+        89.216
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_pt_1": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 2",
+      "opacity": 1,
+      "originMm": [
+        108.167,
+        88.926
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_pt_2": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 3",
+      "opacity": 1,
+      "originMm": [
+        113.333,
+        89.216
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_pt_3": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_3",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 4",
+      "opacity": 1,
+      "originMm": [
+        123.667,
+        89.506
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_pt_4": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_4",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 5",
+      "opacity": 1,
+      "originMm": [
+        134,
+        88.926
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_pt_5": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_5",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 6",
+      "opacity": 1,
+      "originMm": [
+        149.5,
+        89.216
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_pt_6": {
+      "creditIds": [],
+      "fill": "#C86D58",
+      "heightMm": 1.25,
+      "id": "c_cont_pt_6",
+      "kind": "rect",
+      "locked": false,
+      "name": "Continuous point 7",
+      "opacity": 1,
+      "originMm": [
+        165,
+        88.636
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 45,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.25
+    },
+    "c_cont_seg_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_cont_seg_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous segment 1",
+      "opacity": 1,
+      "originMm": [
+        103,
+        90.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -3.213,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.175
+    },
+    "c_cont_seg_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_cont_seg_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous segment 2",
+      "opacity": 1,
+      "originMm": [
+        108.167,
+        89.81
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 3.213,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.175
+    },
+    "c_cont_seg_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_cont_seg_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous segment 3",
+      "opacity": 1,
+      "originMm": [
+        113.333,
+        90.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 1.608,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10.337
+    },
+    "c_cont_seg_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_cont_seg_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous segment 4",
+      "opacity": 1,
+      "originMm": [
+        123.667,
+        90.39
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -3.213,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10.35
+    },
+    "c_cont_seg_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_cont_seg_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous segment 5",
+      "opacity": 1,
+      "originMm": [
+        134,
+        89.81
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 1.072,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.503
+    },
+    "c_cont_seg_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_cont_seg_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous segment 6",
+      "opacity": 1,
+      "originMm": [
+        149.5,
+        90.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -2.143,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.511
+    },
+    "c_footnote": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_footnote",
+      "locked": false,
+      "name": "Panel C footnote",
+      "opacity": 1,
+      "originMm": [
+        90,
+        106.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Solid: washout    Dashed: continuous exposure"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_grid_y_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 100",
+      "opacity": 0.7,
+      "originMm": [
+        103,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "c_grid_y_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 25",
+      "opacity": 0.7,
+      "originMm": [
+        103,
+        85.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "c_grid_y_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 50",
+      "opacity": 0.7,
+      "originMm": [
+        103,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "c_grid_y_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Y grid 75",
+      "opacity": 0.7,
+      "originMm": [
+        103,
+        71.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "c_lbl_continuous": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_continuous",
+      "locked": false,
+      "name": "Continuous series label",
+      "opacity": 1,
+      "originMm": [
+        141.6,
+        86.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Continuous"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_washout": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_washout",
+      "locked": false,
+      "name": "Washout series label",
+      "opacity": 1,
+      "originMm": [
+        123.6,
+        68.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Washout"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_swatch_continuous": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_swatch_continuous",
+      "kind": "line",
+      "locked": false,
+      "name": "Continuous swatch",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        85.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#C86D58",
+      "strokeDash": "dashed",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "c_swatch_washout": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_swatch_washout",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout swatch",
+      "opacity": 1,
+      "originMm": [
+        118.5,
+        67.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "c_synthetic": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_synthetic",
+      "locked": false,
+      "name": "Panel C synthetic note",
+      "opacity": 1,
+      "originMm": [
+        169,
+        58.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#64748B",
+          "italic": true,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Panel C title",
+      "opacity": 1,
+      "originMm": [
+        97,
+        58.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Target recovery after washout"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_wash_pt_0": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 1",
+      "opacity": 1,
+      "originMm": [
+        102.3,
+        89.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_pt_1": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 2",
+      "opacity": 1,
+      "originMm": [
+        107.467,
+        87.37
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_pt_2": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 3",
+      "opacity": 1,
+      "originMm": [
+        112.633,
+        83.89
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_pt_3": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 4",
+      "opacity": 1,
+      "originMm": [
+        122.967,
+        77.22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_pt_4": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 5",
+      "opacity": 1,
+      "originMm": [
+        133.3,
+        72
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_pt_5": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 6",
+      "opacity": 1,
+      "originMm": [
+        148.8,
+        67.65
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_pt_6": {
+      "creditIds": [],
+      "fill": "#4B78A6",
+      "heightMm": 1.4,
+      "id": "c_wash_pt_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Washout point 7",
+      "opacity": 1,
+      "originMm": [
+        164.3,
+        65.04
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "c_wash_seg_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_wash_seg_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout segment 1",
+      "opacity": 1,
+      "originMm": [
+        103,
+        90.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -21.45,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.551
+    },
+    "c_wash_seg_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_wash_seg_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout segment 2",
+      "opacity": 1,
+      "originMm": [
+        108.167,
+        88.07
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -33.962,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.229
+    },
+    "c_wash_seg_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_wash_seg_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout segment 3",
+      "opacity": 1,
+      "originMm": [
+        113.333,
+        84.59
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -32.842,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.299
+    },
+    "c_wash_seg_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_wash_seg_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout segment 4",
+      "opacity": 1,
+      "originMm": [
+        123.667,
+        77.92
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -26.801,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 11.577
+    },
+    "c_wash_seg_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_wash_seg_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout segment 5",
+      "opacity": 1,
+      "originMm": [
+        134,
+        72.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -15.677,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 16.099
+    },
+    "c_wash_seg_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_wash_seg_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Washout segment 6",
+      "opacity": 1,
+      "originMm": [
+        149.5,
+        68.35
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -9.558,
+      "scale": 1,
+      "stroke": "#4B78A6",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.718
+    },
+    "c_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        103,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "c_xlabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlabel",
+      "locked": false,
+      "name": "Panel C X axis title",
+      "opacity": 1,
+      "originMm": [
+        134,
+        101.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Time since washout (h)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_0",
+      "locked": false,
+      "name": "X label 0",
+      "opacity": 1,
+      "originMm": [
+        103,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_12": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_12",
+      "locked": false,
+      "name": "X label 12",
+      "opacity": 1,
+      "originMm": [
+        134,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "12"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_16": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_16",
+      "locked": false,
+      "name": "X label 16",
+      "opacity": 1,
+      "originMm": [
+        144.333,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "16"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_20": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_20",
+      "locked": false,
+      "name": "X label 20",
+      "opacity": 1,
+      "originMm": [
+        154.667,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "20"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_24": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_24",
+      "locked": false,
+      "name": "X label 24",
+      "opacity": 1,
+      "originMm": [
+        165,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "24"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_4",
+      "locked": false,
+      "name": "X label 4",
+      "opacity": 1,
+      "originMm": [
+        113.333,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_8": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_8",
+      "locked": false,
+      "name": "X label 8",
+      "opacity": 1,
+      "originMm": [
+        123.667,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "8"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xtick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 0",
+      "opacity": 1,
+      "originMm": [
+        103,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_xtick_12": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_12",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 12",
+      "opacity": 1,
+      "originMm": [
+        134,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_xtick_16": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_16",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 16",
+      "opacity": 1,
+      "originMm": [
+        144.333,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_xtick_20": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_20",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 20",
+      "opacity": 1,
+      "originMm": [
+        154.667,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_xtick_24": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_24",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 24",
+      "opacity": 1,
+      "originMm": [
+        165,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_xtick_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_4",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 4",
+      "opacity": 1,
+      "originMm": [
+        113.333,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_xtick_8": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_8",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 8",
+      "opacity": 1,
+      "originMm": [
+        123.667,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        103,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 29
+    },
+    "c_ylabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylabel",
+      "locked": false,
+      "name": "Panel C Y axis title",
+      "opacity": 1,
+      "originMm": [
+        93.2,
+        78.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Target (% of baseline)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_0",
+      "locked": false,
+      "name": "Y label 0",
+      "opacity": 1,
+      "originMm": [
+        101.2,
+        93.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_100",
+      "locked": false,
+      "name": "Y label 100",
+      "opacity": 1,
+      "originMm": [
+        101.2,
+        64.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_25": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_25",
+      "locked": false,
+      "name": "Y label 25",
+      "opacity": 1,
+      "originMm": [
+        101.2,
+        86.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "25"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_50",
+      "locked": false,
+      "name": "Y label 50",
+      "opacity": 1,
+      "originMm": [
+        101.2,
+        79.35
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_75": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_75",
+      "locked": false,
+      "name": "Y label 75",
+      "opacity": 1,
+      "originMm": [
+        101.2,
+        72.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "75"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ytick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 0",
+      "opacity": 1,
+      "originMm": [
+        101.9,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_ytick_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 100",
+      "opacity": 1,
+      "originMm": [
+        101.9,
+        64
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_ytick_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 25",
+      "opacity": 1,
+      "originMm": [
+        101.9,
+        85.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_ytick_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 50",
+      "opacity": 1,
+      "originMm": [
+        101.9,
+        78.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "c_ytick_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 75",
+      "opacity": 1,
+      "originMm": [
+        101.9,
+        71.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.1
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_comp_recruit",
+        "a_comp_recruit_lbl",
+        "a_comp_turnover",
+        "a_comp_turnover_lbl",
+        "a_icon_protac",
+        "a_icon_ternary",
+        "a_icon_polyub",
+        "a_icon_proteasome",
+        "a_lbl_protac",
+        "a_lbl_ternary",
+        "a_lbl_polyub",
+        "a_lbl_proteasome",
+        "a_conn_1",
+        "a_conn_2",
+        "a_conn_3",
+        "a_conn_recycle",
+        "a_ann_recycling"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 166,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_synthetic",
+        "b_grid_y_25",
+        "b_grid_y_50",
+        "b_grid_y_75",
+        "b_grid_y_100",
+        "b_yaxis",
+        "b_xaxis",
+        "b_ytick_0",
+        "b_ylbl_0",
+        "b_ytick_25",
+        "b_ylbl_25",
+        "b_ytick_50",
+        "b_ylbl_50",
+        "b_ytick_75",
+        "b_ylbl_75",
+        "b_ytick_100",
+        "b_ylbl_100",
+        "b_xtick_0",
+        "b_xlbl_0",
+        "b_xtick_1",
+        "b_xlbl_1",
+        "b_xtick_2",
+        "b_xlbl_2",
+        "b_xtick_3",
+        "b_xlbl_3",
+        "b_xtick_4",
+        "b_xlbl_4",
+        "b_xtick_5",
+        "b_xlbl_5",
+        "b_ref_h",
+        "b_ref_v",
+        "b_seg_0",
+        "b_seg_1",
+        "b_seg_2",
+        "b_seg_3",
+        "b_seg_4",
+        "b_seg_5",
+        "b_seg_6",
+        "b_seg_7",
+        "b_seg_8",
+        "b_seg_9",
+        "b_pt_0",
+        "b_pt_1",
+        "b_pt_2",
+        "b_pt_dc50_ring",
+        "b_pt_3",
+        "b_pt_4",
+        "b_pt_5",
+        "b_pt_6",
+        "b_pt_7",
+        "b_pt_8",
+        "b_pt_9",
+        "b_pt_10",
+        "b_dc50_callout",
+        "b_xlabel",
+        "b_ylabel",
+        "b_footnote"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 54,
+          "w": 81,
+          "x": 4,
+          "y": 54
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_synthetic",
+        "c_grid_y_25",
+        "c_grid_y_50",
+        "c_grid_y_75",
+        "c_grid_y_100",
+        "c_yaxis",
+        "c_xaxis",
+        "c_ytick_0",
+        "c_ylbl_0",
+        "c_ytick_25",
+        "c_ylbl_25",
+        "c_ytick_50",
+        "c_ylbl_50",
+        "c_ytick_75",
+        "c_ylbl_75",
+        "c_ytick_100",
+        "c_ylbl_100",
+        "c_xtick_0",
+        "c_xlbl_0",
+        "c_xtick_4",
+        "c_xlbl_4",
+        "c_xtick_8",
+        "c_xlbl_8",
+        "c_xtick_12",
+        "c_xlbl_12",
+        "c_xtick_16",
+        "c_xlbl_16",
+        "c_xtick_20",
+        "c_xlbl_20",
+        "c_xtick_24",
+        "c_xlbl_24",
+        "c_wash_seg_0",
+        "c_wash_seg_1",
+        "c_wash_seg_2",
+        "c_wash_seg_3",
+        "c_wash_seg_4",
+        "c_wash_seg_5",
+        "c_wash_pt_0",
+        "c_wash_pt_1",
+        "c_wash_pt_2",
+        "c_wash_pt_3",
+        "c_wash_pt_4",
+        "c_wash_pt_5",
+        "c_wash_pt_6",
+        "c_cont_seg_0",
+        "c_cont_seg_1",
+        "c_cont_seg_2",
+        "c_cont_seg_3",
+        "c_cont_seg_4",
+        "c_cont_seg_5",
+        "c_cont_pt_0",
+        "c_cont_pt_1",
+        "c_cont_pt_2",
+        "c_cont_pt_3",
+        "c_cont_pt_4",
+        "c_cont_pt_5",
+        "c_cont_pt_6",
+        "c_swatch_washout",
+        "c_lbl_washout",
+        "c_swatch_continuous",
+        "c_lbl_continuous",
+        "c_xlabel",
+        "c_ylabel",
+        "c_footnote"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 54,
+          "w": 81,
+          "x": 89,
+          "y": 54
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#4B78A6",
+      "#499489",
+      "#C86D58",
+      "#C99A49",
+      "#846B9E",
+      "#334155"
+    ],
+    "stroke": "#334155"
+  },
+  "title": "Ternary complex formation and proteasomal degradation by PROTACs"
+}

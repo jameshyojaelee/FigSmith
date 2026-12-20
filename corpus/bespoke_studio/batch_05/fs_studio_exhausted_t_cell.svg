@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_exhausted_t_cell__cell_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_exhausted_t_cell__nuc_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#7684B0"/>
+      <stop offset="100%" stop-color="#3C476D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_exhausted_t_cell__pd1_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#1E7B7A"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_exhausted_t_cell__tim3_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_exhausted_t_cell__lag3_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_exhausted_t_cell__tigit_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Distinct Checkpoint Receptor Stalks grouped along upper/right rim (PD-1, TIM-3, LAG-3, TIGIT) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Dual-tone lit stalks so receptors stay crisply attached on both light & dark backdrops -->
+    <g fill="none" stroke="#243242" stroke-width="3.2">
+      <path d="M 41 37 L 31 19"/>
+      <path d="M 58 31 L 56 20"/>
+      <path d="M 74 34 C 77 27, 80 23, 83 19"/>
+      <path d="M 88 45 L 99 35 M 99 35 L 103 29 M 99 35 L 106 36"/>
+      <path d="M 96 62 L 107 60"/>
+      <path d="M 94 79 L 105 83"/>
+    </g>
+    <g fill="none" stroke="#B6CBE6" stroke-width="1.3">
+      <path d="M 41 37 L 31 19"/>
+      <path d="M 58 31 L 56 20"/>
+      <path d="M 74 34 C 77 27, 80 23, 83 19"/>
+      <path d="M 88 45 L 99 35 M 99 35 L 103 29 M 99 35 L 106 36"/>
+      <path d="M 96 62 L 107 60"/>
+      <path d="M 94 79 L 105 83"/>
+    </g>
+
+    <g stroke="#243242" stroke-width="1.2">
+      <!-- 1. LAG-3-like multi-domain beaded stalk (top-left) -->
+      <ellipse cx="37.5" cy="30.5" rx="3.0" ry="2.2" transform="rotate(-28 37.5 30.5)" fill="url(#fs_studio_exhausted_t_cell__lag3_grad)"/>
+      <ellipse cx="34.5" cy="25" rx="3.1" ry="2.2" transform="rotate(-28 34.5 25)" fill="url(#fs_studio_exhausted_t_cell__lag3_grad)"/>
+      <ellipse cx="31.5" cy="19.2" rx="3.3" ry="2.4" transform="rotate(-28 31.5 19.2)" fill="url(#fs_studio_exhausted_t_cell__lag3_grad)"/>
+
+      <!-- 2. PD-1-like oval single-domain stalk (top-center) -->
+      <ellipse cx="55.5" cy="16.5" rx="4.4" ry="5.5" transform="rotate(-6 55.5 16.5)" fill="url(#fs_studio_exhausted_t_cell__pd1_grad)"/>
+
+      <!-- 3. TIM-3-like curved stalk with cupped head (top-right) -->
+      <path d="M 79.5 16.5 C 81.5 13, 88 14.5, 88.5 18.5 C 89 22, 84.5 23.5, 81.5 22 C 83.5 20.5, 84 18, 82 17 C 81 16.5, 80 17, 79.5 16.5 Z"
+            fill="url(#fs_studio_exhausted_t_cell__tim3_grad)"/>
+
+      <!-- 4. Paired dimer checkpoint stalk (upper-right) -->
+      <circle cx="104.5" cy="27.5" r="3.4" fill="url(#fs_studio_exhausted_t_cell__tigit_grad)"/>
+      <circle cx="108.5" cy="36.5" r="3.4" fill="url(#fs_studio_exhausted_t_cell__tigit_grad)"/>
+
+      <!-- 5. Second PD-1 stalk (right) -->
+      <ellipse cx="110.5" cy="59.5" rx="5.0" ry="3.8" transform="rotate(-8 110.5 59.5)" fill="url(#fs_studio_exhausted_t_cell__pd1_grad)"/>
+
+      <!-- 6. Secondary TIM-3 stalk (lower-right) -->
+      <path d="M 105.5 79.5 C 109.5 79.5, 112 84.5, 108.5 87.5 C 106 89.5, 102.5 87, 102.5 84.5 C 105 85, 106.5 83.5, 106 81.5 C 105.8 80.5, 105.5 80, 105.5 79.5 Z"
+            fill="url(#fs_studio_exhausted_t_cell__tim3_grad)"/>
+    </g>
+  </g>
+
+  <!-- Main Muted Lymphocyte Body (softly folded/crenulated lower edge for exhaustion) -->
+  <path d="M 59 30 C 79 30, 96 44, 98 64 C 99 76, 95 88, 86 96 C 80 101, 74 100, 69 104 C 63 108, 53 109, 46 105 C 40 102, 35 103, 29 98 C 21 91, 17 79, 18 67 C 19 46, 37 30, 59 30 Z"
+        fill="url(#fs_studio_exhausted_t_cell__cell_vol)"/>
+
+  <!-- Upper-left Ice-Blue Cortical Wash -->
+  <path d="M 22 65 C 22 47, 38 33, 59 33 C 72 33, 84 39, 91 49 C 81 42, 69 39, 56 41 C 39 44, 27 55, 24 69 C 23 71, 22 68, 22 65 Z"
+        fill="#D9E9FC" opacity="0.54"/>
+
+  <!-- Deepened Lower Folds & Shadow Crescent -->
+  <path d="M 95 57 C 98 72, 93 88, 82 96 C 76 100, 72 99, 67 103 C 61 107, 52 107, 45 103 C 40 100, 35 101, 29 96 C 42 99, 57 98, 71 91 C 84 84, 93 72, 95 57 Z"
+        fill="#425B82" opacity="0.36"/>
+  <!-- Soft recessed fold creases along lower cortex -->
+  <path d="M 39 98 C 44 95, 48 96, 52 101" fill="none" stroke="#425B82" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+  <path d="M 67 99 C 71 95, 76 94, 81 95" fill="none" stroke="#425B82" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Compacted Muted Nucleus -->
+  <ellipse cx="53" cy="68" rx="22" ry="20.5" transform="rotate(-8 53 68)" fill="url(#fs_studio_exhausted_t_cell__nuc_vol)"/>
+  <!-- Nucleus lower-right shadow crescent -->
+  <path d="M 71 57 C 75.5 65.5, 73 77.5, 64.5 84 C 56 90, 44 89.5, 36.5 83.5 C 46 86, 57.5 83.5, 65 76.5 C 70.5 71, 72.5 64, 71 57 Z"
+        fill="#3C476D" opacity="0.36"/>
+  <!-- Nucleus upper-left highlight -->
+  <path d="M 34.5 65 C 35 55, 43 49, 53 49.5 C 59 50, 64 52, 67 55.5 C 61 53, 54 52.5, 47.5 55 C 41 57.5, 37 62, 35.5 67 C 35 68, 34.5 66.5, 34.5 65 Z"
+        fill="#D9E9FC" opacity="0.46"/>
+  <!-- Chromatin patches -->
+  <ellipse cx="47" cy="63" rx="4.5" ry="3.2" fill="#3C476D" opacity="0.25"/>
+  <ellipse cx="59" cy="74" rx="5.2" ry="3.8" fill="#3C476D" opacity="0.26"/>
+  <!-- Nucleus outline -->
+  <ellipse cx="53" cy="68" rx="22" ry="20.5" transform="rotate(-8 53 68)" fill="none" stroke="#243242" stroke-width="1.4"/>
+
+  <!-- Sparse, muted granules (only 3 small granules) -->
+  <g stroke="#243242" stroke-width="1.1">
+    <circle cx="82" cy="60" r="3.2" fill="url(#fs_studio_exhausted_t_cell__pd1_grad)" opacity="0.88"/>
+    <circle cx="85" cy="74" r="2.8" fill="url(#fs_studio_exhausted_t_cell__cell_vol)" opacity="0.90"/>
+    <circle cx="76" cy="84" r="3.0" fill="url(#fs_studio_exhausted_t_cell__pd1_grad)" opacity="0.85"/>
+  </g>
+  <g fill="#D9E9FC" opacity="0.75">
+    <circle cx="81" cy="59" r="0.9"/>
+    <circle cx="84.2" cy="73.2" r="0.8"/>
+    <circle cx="75.2" cy="83.1" r="0.8"/>
+  </g>
+
+  <!-- Crisp Outer Cell Contour -->
+  <path d="M 59 30 C 79 30, 96 44, 98 64 C 99 76, 95 88, 86 96 C 80 101, 74 100, 69 104 C 63 108, 53 109, 46 105 C 40 102, 35 103, 29 98 C 21 91, 17 79, 18 67 C 19 46, 37 30, 59 30 Z"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

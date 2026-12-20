@@ -7,6 +7,141 @@
     "widthMm": 174
   },
   "attribution": {
+    "bioicons_servier_servier_emptycell_vacuole_pink_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_emptycell_vacuole_pink_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "emptycell vacuole pink 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 64.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 64.5
+        }
+      ],
+      "sha256_norm": "60cf194560dcfde8bb8bf4be277f259a967e0ccca2ed52d6d3defab36e540089",
+      "sha256_raw": "38ee8deb588bd85f80f6b3bf878e0df6de29194028485a83c9b39da6d5943ba6",
+      "sha256_verbatim": "60cf194560dcfde8bb8bf4be277f259a967e0ccca2ed52d6d3defab36e540089",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Cell_membrane/Servier/emptycell-vacuole-pink-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cell_membrane",
+        "ER",
+        "EV",
+        "GO:0005764",
+        "GO:0005783",
+        "GO:0005794",
+        "GO:0005840",
+        "Golgi",
+        "MESH:D015388",
+        "Servier",
+        "autophagy",
+        "endosome",
+        "exosome",
+        "lysosome",
+        "organelle",
+        "ribosome"
+      ],
+      "title": "emptycell vacuole pink 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_exchanger_protein_blue": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_exchanger_protein_blue",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "exchanger protein blue by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 25.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "7c9b7f8f639dffa34d38d03921fd82026c79aecf50cf25756e9113be41217cd0",
+      "sha256_raw": "e861adb31bf986de2611c65552b9e4d1df2f33917f541d2f10da50f561eb4fc4",
+      "sha256_verbatim": "7c9b7f8f639dffa34d38d03921fd82026c79aecf50cf25756e9113be41217cd0",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Receptors_channels/Servier/exchanger-protein-blue.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cas9",
+        "Cryo-EM",
+        "GO:0003674",
+        "MESH:D011506",
+        "Receptors_channels",
+        "Servier",
+        "cytokine",
+        "enzyme",
+        "kinase",
+        "protein",
+        "proteomics",
+        "signaling"
+      ],
+      "title": "exchanger protein blue",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
     "niaid_352": {
       "author": "Ryan Kissinger",
       "id": "niaid_352",
@@ -146,133 +281,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012455": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012455",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Autophagosome by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 120.5
-        },
-        {
-          "name": "west",
-          "x": 7.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 120.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
-      "sha256_raw": "f48f7420e52afd9bd56c431c804bac6a6f29f62ba84943b26d0414223938439e",
-      "sha256_verbatim": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012455",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "R-HSA-1852241",
-        "R-HSA-5653656",
-        "R-HSA-9612973",
-        "R-HSA-9663891",
-        "cell_element"
-      ],
-      "title": "Autophagosome",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_012907": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012907",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Ion channel by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 12.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 115.5
-        },
-        {
-          "name": "west",
-          "x": 47.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 80.5,
-          "y": 63.5
-        },
-        {
-          "name": "extracellular",
-          "x": 30.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 30.5,
-          "y": 121.5
-        }
-      ],
-      "sha256_norm": "3506c17f9baf76206d2e91872e8d39df094a33a8f43b1552529a753f0f1ac842",
-      "sha256_raw": "bce2d5f397057419ac5e34c9659def62d62bb18be9bcbb977e6fd7135261c614",
-      "sha256_verbatim": "3506c17f9baf76206d2e91872e8d39df094a33a8f43b1552529a753f0f1ac842",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012907",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-382551",
-        "RTK",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
-      ],
-      "title": "Ion channel",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -303,9 +311,9 @@
   "nodes": {
     "apop": {
       "creditIds": [
-        "reactome_r_ico_012455"
+        "bioicons_servier_servier_emptycell_vacuole_pink_1"
       ],
-      "iconId": "reactome_r_ico_012455",
+      "iconId": "bioicons_servier_servier_emptycell_vacuole_pink_1",
       "id": "apop",
       "locked": false,
       "name": "Apoptosome / Cytochrome c",
@@ -574,9 +582,9 @@
     },
     "pore": {
       "creditIds": [
-        "reactome_r_ico_012907"
+        "bioicons_servier_servier_exchanger_protein_blue"
       ],
-      "iconId": "reactome_r_ico_012907",
+      "iconId": "bioicons_servier_servier_exchanger_protein_blue",
       "id": "pore",
       "locked": false,
       "name": "BAX/BAK MOMP Pore",

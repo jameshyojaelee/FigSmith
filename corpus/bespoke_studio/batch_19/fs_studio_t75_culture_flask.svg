@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_t75_culture_flask__body_top" x1="15%" y1="12%" x2="88%" y2="88%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.58"/>
+      <stop offset="48%" stop-color="#B5DDEF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.36"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_t75_culture_flask__wall_left" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E6F8FF"/>
+      <stop offset="48%" stop-color="#9ACBE3"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_t75_culture_flask__wall_right" x1="10%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#B5DDEF"/>
+      <stop offset="48%" stop-color="#79ABC9"/>
+      <stop offset="100%" stop-color="#437094"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_t75_culture_flask__medium_top" x1="18%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#FFDADB" stop-opacity="0.96"/>
+      <stop offset="46%" stop-color="#EF858D" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#BA4D6B" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_t75_culture_flask__medium_side" x1="15%" y1="10%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#E46B7A"/>
+      <stop offset="55%" stop-color="#B64464"/>
+      <stop offset="100%" stop-color="#872B47"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_t75_culture_flask__neck" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_t75_culture_flask__cap" x1="18%" y1="12%" x2="85%" y2="88%">
+      <stop offset="0%" stop-color="#9BE5EC"/>
+      <stop offset="48%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#195A69"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_t75_culture_flask__cap_end" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#C8F5F8"/>
+      <stop offset="52%" stop-color="#48B2BF"/>
+      <stop offset="100%" stop-color="#1E6676"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Clear lower floor base of rectangular chamber (gives solid opacity on dark tiles) -->
+  <path d="M 13.5 79.5 L 55 44.5 L 76.5 43.2 L 92.5 55.5 L 88.5 69.5 L 47.5 104.5 Z" fill="#D5EDF8" opacity="0.65"/>
+
+  <!-- Thin rose culture medium layer pooling in rectangular chamber -->
+  <!-- Medium top surface -->
+  <path d="M 16.2 75.6 L 54.8 43.2 L 73.5 41.8 L 85.8 50.8 L 83.2 65.4 L 46.2 97.4 Z" fill="url(#fs_studio_t75_culture_flask__medium_top)"/>
+  <!-- Medium front-left side thickness -->
+  <path d="M 16.2 75.6 L 46.2 97.4 L 46.2 102.6 L 16.2 80.8 Z" fill="url(#fs_studio_t75_culture_flask__medium_side)"/>
+  <!-- Medium front-right side thickness -->
+  <path d="M 46.2 97.4 L 83.2 65.4 L 83.2 70.6 L 46.2 102.6 Z" fill="#9A3654"/>
+  <!-- Crisp rose meniscus highlight along inner walls -->
+  <path d="M 17.8 75.8 L 46.2 96.4 L 82.4 65.2" fill="none" stroke="#FFDADB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+  <path d="M 21 73.8 L 54.8 45.4 L 71.8 44" fill="none" stroke="#FFDADB" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+  <!-- Medium lower-right shaded crescent -->
+  <path d="M 46.2 95.6 L 81.8 65 L 83.5 53.2 L 77.6 64.4 L 45.8 92 Z" fill="#A64161" opacity="0.38"/>
+
+  <!-- Front-left translucent polystyrene side wall & near bevel -->
+  <path d="M 13.5 65.5 L 47.5 90.5 L 47.5 104.5 L 13.5 79.5 Z" fill="url(#fs_studio_t75_culture_flask__wall_left)" fill-opacity="0.46" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Near bevel glaze on front-left wall -->
+  <path d="M 15.8 68.5 L 45.2 90 L 45.2 93.2 L 15.8 71.7 Z" fill="#F1FCFF" opacity="0.78"/>
+
+  <!-- Front-right translucent polystyrene side wall (chamber + angled shoulder) -->
+  <path d="M 47.5 90.5 L 88.5 55.5 L 92.5 42.5 L 92.5 55.5 L 88.5 69.5 L 47.5 104.5 Z" fill="url(#fs_studio_t75_culture_flask__wall_right)" fill-opacity="0.44" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right wall shadow band -->
+  <path d="M 49.2 99.5 L 87.2 67 L 91 54.5 L 91 58.2 L 87.5 70 L 49.2 102.5 Z" fill="#437094" opacity="0.34"/>
+
+  <!-- Broad rectangular chamber top polystyrene face with canted shoulders -->
+  <path d="M 13.5 65.5 L 55 30.5 C 56.5 29.2 58.5 28.6 60.8 28.8 L 76.5 30.2 L 92.5 42.5 L 88.5 55.5 L 47.5 90.5 Z" fill="url(#fs_studio_t75_culture_flask__body_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Molded graduation ticks on top-left shoulder edge (paths only) -->
+  <path d="M 28 57.5 L 32.5 60.8 M 34 52.5 L 37.5 55 M 40 47.5 L 44.5 50.8 M 46 42.5 L 49.5 45 M 52 37.5 L 56.5 40.8" stroke="#243242" stroke-width="1.2" stroke-linecap="round" opacity="0.56"/>
+
+  <!-- Crisp diagonal glass specular glaze bands across top face & near bevel -->
+  <path d="M 20 63 L 56.5 32.5 L 62.5 33 L 26 63.5 Z" fill="#F1FCFF" opacity="0.78"/>
+  <path d="M 33.5 73 L 72 40.5 L 75 42.5 L 36.5 75 Z" fill="#F1FCFF" opacity="0.50"/>
+  <!-- Crisp near bevel highlight edge -->
+  <path d="M 16.5 66.2 L 47.2 88.8 L 86 55.8" fill="none" stroke="#F1FCFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+
+  <!-- Short tilted cylindrical neck extending from canted shoulders -->
+  <path d="M 78.5 33.5 L 95 22.8 C 98 20.8 103.2 24.2 105.5 28.5 C 107.8 32.8 107.2 37.2 104.2 39.2 L 88.5 49.5 Z" fill="url(#fs_studio_t75_culture_flask__neck)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Neck collar & glass highlight -->
+  <path d="M 81.5 34.8 L 95 26" fill="none" stroke="#F1FCFF" stroke-width="2.0" stroke-linecap="round" opacity="0.85"/>
+  <path d="M 87.5 46.5 L 101.5 37.5" fill="none" stroke="#5686AA" stroke-width="1.8" stroke-linecap="round" opacity="0.38"/>
+
+  <!-- Vented ribbed screw cap on tilted neck -->
+  <g transform="translate(103.5, 29.2) rotate(-33)">
+    <path d="M -7 -9.5 L 5.5 -9.5 C 8.5 -9.5 10.5 -5.2 10.5 0 C 10.5 5.2 8.5 9.5 5.5 9.5 L -7 9.5 C -9.8 9.5 -11.5 5.2 -11.5 0 C -11.5 -5.2 -9.8 -9.5 -7 -9.5 Z" fill="url(#fs_studio_t75_culture_flask__cap)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Cap end face (vented) -->
+    <ellipse cx="5.2" cy="0" rx="4.5" ry="9.2" fill="url(#fs_studio_t75_culture_flask__cap_end)" stroke="#243242" stroke-width="1.4"/>
+    <!-- Hydrophobic vent membrane circle -->
+    <ellipse cx="5.2" cy="0" rx="2.0" ry="4.2" fill="#F1FCFF" stroke="#243242" stroke-width="1.0" opacity="0.94"/>
+    <!-- Cap grip ribs -->
+    <path d="M -7.5 -6.2 L 1.2 -6.2 M -8.5 -2.2 L 0.2 -2.2 M -8.5 2.2 L 0.2 2.2 M -7.5 6.2 L 1.2 6.2" stroke="#164A57" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+    <path d="M -6.8 -4.2 L 0.6 -4.2 M -7.2 -0.2 L 0.2 -0.2" stroke="#C8F5F8" stroke-width="1.0" stroke-linecap="round" opacity="0.62"/>
+  </g>
+</svg>

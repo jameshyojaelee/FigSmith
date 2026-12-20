@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_tail_vein_dose__fur_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="52%" stop-color="#DCEEF7"/>
+      <stop offset="100%" stop-color="#96B8CE"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_tail_vein_dose__ear_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_tail_vein_dose__tail_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#F2B4BC"/>
+      <stop offset="100%" stop-color="#B06B7D"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_tail_vein_dose__barrel_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_tail_vein_dose__fluid_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_tail_vein_dose__vein_glow" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#369FAD" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sweeping Mouse Tail -->
+  <g id="fs_studio_tail_vein_dose__tail">
+    <path d="M 60 80 C 70 84, 78 96, 92 98 C 103 99, 112 94, 114 88 C 115 85, 112 84, 110 86 C 107 90, 100 92, 92 91 C 81 90, 74 79, 64 73 Z"
+          fill="url(#fs_studio_tail_vein_dose__tail_grad)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tail underside shadow glaze -->
+    <path d="M 63 79 C 72 83, 80 94, 93 96 C 103 97, 110 93, 113 89 C 109 94, 101 97, 92 97 C 79 96, 71 85, 61 80 Z"
+          fill="#A64161" fill-opacity="0.32"/>
+    <!-- Highlighted lateral tail vein -->
+    <circle cx="88" cy="92" r="9.5" fill="url(#fs_studio_tail_vein_dose__vein_glow)"/>
+    <path d="M 66 77 C 75 82, 82 91, 93 93 C 101 94, 108 91, 112 87"
+          fill="none" stroke="#166378" stroke-width="3.0" stroke-linecap="round"/>
+    <path d="M 66 77 C 75 82, 82 91, 93 93 C 101 94, 108 91, 112 87"
+          fill="none" stroke="#369FAD" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M 74 82 C 80 87, 86 91, 94 92"
+          fill="none" stroke="#BCF4E8" stroke-width="0.9" stroke-linecap="round" opacity="0.9"/>
+  </g>
+
+  <!-- Mouse Profile (Facing Left) -->
+  <g id="fs_studio_tail_vein_dose__mouse">
+    <!-- Far hind paw & forepaw -->
+    <path d="M 46 84 C 48 88, 54 89, 57 87 C 58 85, 55 83, 52 83 Z"
+          fill="#F2B4BC" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 27 81 C 25 84, 29 86, 33 85 C 35 84, 34 81, 31 80 Z"
+          fill="#F2B4BC" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Back ear -->
+    <ellipse cx="38" cy="48" rx="6.5" ry="8.5" transform="rotate(-18 38 48)"
+             fill="url(#fs_studio_tail_vein_dose__fur_grad)" stroke="#243242" stroke-width="1.5"/>
+
+    <!-- Main mouse body & head silhouette -->
+    <path d="M 16 70 C 16 65, 22 60, 29 56 C 34 52, 41 48, 50 49 C 61 50, 69 59, 69 71 C 69 79, 63 85, 53 85 L 33 84 C 24 83, 16 77, 16 70 Z"
+          fill="url(#fs_studio_tail_vein_dose__fur_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lower-right volumetric shadow crescent on body -->
+    <path d="M 24 79 C 34 82, 52 83, 61 78 C 66 75, 68 68, 67 62 C 69 70, 67 80, 56 84 L 34 83 C 28 82, 24 80, 24 79 Z"
+          fill="#5686AA" fill-opacity="0.28"/>
+
+    <!-- Upper-left body highlight glaze -->
+    <path d="M 25 63 C 32 56, 44 51, 55 53 C 60 54, 62 57, 57 57 C 46 56, 35 59, 27 65 Z"
+          fill="#F1FCFF" fill-opacity="0.55"/>
+
+    <!-- Front ear with coral interior -->
+    <ellipse cx="42" cy="51" rx="7" ry="9" transform="rotate(-12 42 51)"
+             fill="url(#fs_studio_tail_vein_dose__fur_grad)" stroke="#243242" stroke-width="1.6"/>
+    <ellipse cx="42.5" cy="52" rx="4.2" ry="5.8" transform="rotate(-12 42.5 52)"
+             fill="url(#fs_studio_tail_vein_dose__ear_grad)"/>
+
+    <!-- Nose & Eye -->
+    <circle cx="16.5" cy="69.5" r="2.6" fill="#EF858D" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="27.5" cy="64" r="2.4" fill="#243242"/>
+    <circle cx="26.8" cy="63.2" r="0.9" fill="#F1FCFF"/>
+
+    <!-- Haunch contour line -->
+    <path d="M 48 67 C 54 68, 59 73, 58 80"
+          fill="none" stroke="#5686AA" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Near hind foot -->
+    <path d="M 49 85 C 51 89, 58 90, 62 88 C 63 86, 60 84, 55 84 Z"
+          fill="#FFDADB" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Syringe Angled Down-Left to Tail Vein -->
+  <g id="fs_studio_tail_vein_dose__syringe">
+    <!-- Fine needle entering vein -->
+    <path d="M 86.5 85 L 93.5 64"
+          fill="none" stroke="#243242" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 86.9 84 L 93.3 64.8"
+          fill="none" stroke="#E6F5FC" stroke-width="0.95" stroke-linecap="round"/>
+
+    <!-- Plunger flange & rod (top-right) -->
+    <path d="M 102 18 L 114 22"
+          fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M 102 18 L 114 22"
+          fill="none" stroke="#B5DDEF" stroke-width="2.0" stroke-linecap="round"/>
+    <path d="M 107.8 20.5 L 103.5 33.5"
+          fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M 107.8 20.5 L 103.5 33.5"
+          fill="none" stroke="#D9E9FC" stroke-width="2.0" stroke-linecap="round"/>
+
+    <!-- Syringe Barrel (rotated ~18 deg from vertical, pointing down-left) -->
+    <!-- Barrel outer body -->
+    <path d="M 96 29 L 110 33.6 L 100.2 63.4 L 86.2 58.8 Z"
+          fill="url(#fs_studio_tail_vein_dose__barrel_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Dose fluid column inside lower barrel -->
+    <path d="M 92.2 44.5 L 104.2 48.4 L 99.6 62.2 L 87.6 58.2 Z"
+          fill="url(#fs_studio_tail_vein_dose__fluid_grad)"/>
+
+    <!-- Plunger rubber stopper -->
+    <path d="M 93.2 41.2 L 105.2 45.2 L 104.1 48.6 L 92.1 44.6 Z"
+          fill="#243242"/>
+
+    <!-- Glass barrel upper-left highlight glaze -->
+    <path d="M 97.6 31.8 L 100.8 32.8 L 91.5 59.5 L 88.4 58.4 Z"
+          fill="#F1FCFF" fill-opacity="0.55"/>
+
+    <!-- Barrel right-side shadow glaze -->
+    <path d="M 106.5 34.4 L 109 35.2 L 99.8 62.6 L 97.2 61.8 Z"
+          fill="#5686AA" fill-opacity="0.32"/>
+
+    <!-- Barrel graduation ticks -->
+    <path d="M 102.6 41 L 106.2 42.2 M 100.8 46.5 L 104.4 47.7 M 99 52 L 102.6 53.2 M 97.2 57.5 L 100.8 58.7"
+          fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Finger flanges at top of barrel -->
+    <path d="M 92.5 27.8 L 113.5 34.8"
+          fill="none" stroke="#243242" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 93 28 L 113 34.6"
+          fill="none" stroke="#F1FCFF" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Luer hub -->
+    <path d="M 90.2 60.2 L 96.4 62.2 L 94.6 66.8 L 91.2 65.7 Z"
+          fill="#369FAD" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

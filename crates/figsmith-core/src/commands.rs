@@ -489,7 +489,9 @@ fn apply_edit(
                     }
                 }
                 // Indirect movement of locked descendants.
-                if old.pose() != node.pose()
+                if (old.pose() != node.pose()
+                    || old.flip_x() != node.flip_x()
+                    || old.flip_y() != node.flip_y())
                     && old.children().iter().any(|c| subtree_has_lock(base, c))
                 {
                     return Err(locked(&nid));

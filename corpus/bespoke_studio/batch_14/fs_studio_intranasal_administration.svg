@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_intranasal_administration__fur_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#DAEBF6"/>
+      <stop offset="100%" stop-color="#8AA8C0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_intranasal_administration__ear_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_intranasal_administration__drop_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_intranasal_administration__tip_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_intranasal_administration__collar_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Upturned Rodent Head & Muzzle Profile (Lower-Left) -->
+  <g id="fs_studio_intranasal_administration__rodent">
+    <!-- Far ear -->
+    <ellipse cx="35" cy="76" rx="7.5" ry="10.5" transform="rotate(-32 35 76)"
+             fill="url(#fs_studio_intranasal_administration__fur_grad)" stroke="#243242" stroke-width="1.6"/>
+
+    <!-- Head & Upturned Muzzle Silhouette -->
+    <path d="M 16 112 C 16 98, 22 83, 35 76 C 46 70, 58 68, 69 65 C 74 64, 77 67, 76 72 C 74 79, 66 86, 59 93 C 54 98, 52 104, 52 112 Z"
+          fill="url(#fs_studio_intranasal_administration__fur_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Shaded muzzle underside & jaw crescent -->
+    <path d="M 74 72 C 71 79, 63 85, 57 92 C 53 97, 51 104, 51 111 L 44 111 C 45 101, 48 93, 55 86 C 62 80, 70 76, 74 72 Z"
+          fill="#5686AA" fill-opacity="0.32"/>
+
+    <!-- Upper-left head highlight glaze -->
+    <path d="M 27 89 C 33 80, 46 74, 62 71 C 53 75, 41 81, 32 92 Z"
+          fill="#F1FCFF" fill-opacity="0.58"/>
+
+    <!-- Front Ear with Coral Interior -->
+    <ellipse cx="28" cy="87" rx="9" ry="12" transform="rotate(-28 28 87)"
+             fill="url(#fs_studio_intranasal_administration__fur_grad)" stroke="#243242" stroke-width="1.7"/>
+    <ellipse cx="29" cy="88" rx="5.2" ry="7.8" transform="rotate(-28 29 88)"
+             fill="url(#fs_studio_intranasal_administration__ear_grad)"/>
+
+    <!-- Nose tip & Nostril -->
+    <ellipse cx="73.5" cy="67.5" rx="3.4" ry="2.8" transform="rotate(-20 73.5 67.5)"
+             fill="#EF858D" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="74.4" cy="67.2" r="1.1" fill="#A64161"/>
+
+    <!-- Eye -->
+    <circle cx="52" cy="79" r="2.8" fill="#243242"/>
+    <circle cx="51.1" cy="78.1" r="1.0" fill="#F1FCFF"/>
+
+    <!-- Subtle whiskers -->
+    <path d="M 67 74 L 76 76 M 65 77 L 74 81"
+          fill="none" stroke="#5686AA" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Suspended Ocean Teal Droplet -->
+  <g id="fs_studio_intranasal_administration__droplet">
+    <path d="M 81.5 44 C 81.5 44, 89 53.5, 89 58.2 C 89 62.6, 85.6 66, 81.5 66 C 77.4 66, 74 62.6, 74 58.2 C 74 53.5, 81.5 44, 81.5 44 Z"
+          fill="url(#fs_studio_intranasal_administration__drop_grad)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower-right shadow crescent -->
+    <path d="M 86.8 54.5 C 88.5 57.5, 88 62.5, 83.8 64.6 C 81.5 65.6, 78.8 65.2, 77.4 64 C 80.5 64.6, 84.8 62.8, 86.2 59 C 86.8 57.4, 87 55.8, 86.8 54.5 Z"
+          fill="#166378" fill-opacity="0.34"/>
+    <!-- Lit droplet shoulder highlight -->
+    <path d="M 79.4 51.2 C 77.4 54.2, 76.4 57.2, 77.2 60 C 77.8 57.6, 79 54.8, 80.6 52.4 Z"
+          fill="#BCF4E8" fill-opacity="0.88"/>
+    <circle cx="78.2" cy="58.2" r="1.4" fill="#F1FCFF" fill-opacity="0.9"/>
+  </g>
+
+  <!-- Tapered Dispenser / Micropipette Tip (Upper-Right) -->
+  <g id="fs_studio_intranasal_administration__dispenser">
+    <!-- Tapered Translucent Tip Cone -->
+    <path d="M 96 22 L 108 32 L 85.5 43.2 L 83.2 41.2 Z"
+          fill="url(#fs_studio_intranasal_administration__tip_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Liquid inside lower half of tip -->
+    <path d="M 91.2 29.8 L 99.6 36.6 L 85.5 43.2 L 83.2 41.2 Z"
+          fill="url(#fs_studio_intranasal_administration__drop_grad)"/>
+    <!-- Tip upper-left glass highlight -->
+    <path d="M 96.5 24.5 L 98.8 26.4 L 86.2 41.4 L 84.8 40.3 Z"
+          fill="#F1FCFF" fill-opacity="0.65"/>
+    <!-- Tip lower-right shadow glaze -->
+    <path d="M 105.5 31.2 L 107.2 32.5 L 86.2 42.8 L 85.4 42 Z"
+          fill="#5686AA" fill-opacity="0.34"/>
+
+    <!-- Warm Amber Accent Collar Ring -->
+    <path d="M 94.5 20.2 L 109.5 32.8 L 113.5 28 L 98.5 15.4 Z"
+          fill="url(#fs_studio_intranasal_administration__collar_grad)" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+    <!-- Collar highlight -->
+    <path d="M 97.5 18 L 101.8 21.6 L 99 25 L 94.8 21.4 Z"
+          fill="#FFF0B9" fill-opacity="0.6"/>
+  </g>
+</svg>

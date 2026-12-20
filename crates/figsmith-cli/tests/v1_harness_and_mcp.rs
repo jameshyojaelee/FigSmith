@@ -850,9 +850,9 @@ fn t09_compose_workflow_timeline_macro_with_time_axis_and_doses() {
             "flow": "auto",
             "timeUnit": "d",
             "steps": [
-                {"id": "s1", "iconId": "bioicons_community_ben_murrell_mouse", "label": "Prime", "time": 0, "dose": "5 ug"},
-                {"id": "s2", "iconId": "healthicons_devices_syringe", "label": "Boost", "time": 14, "dose": "5 ug"},
-                {"id": "s3", "iconId": "healthicons_devices_microscope", "label": "Readout", "time": 28, "dose": null}
+                {"id": "s1", "iconId": "fs_studio_c57bl_6_mouse", "label": "Prime", "time": 0, "dose": "5 ug"},
+                {"id": "s2", "iconId": "niaid_505", "label": "Boost", "time": 14, "dose": "5 ug"},
+                {"id": "s3", "iconId": "fs_studio_confocal_microscope", "label": "Readout", "time": 28, "dose": null}
             ]
         }
     });
@@ -1418,7 +1418,7 @@ fn t21_plos_pace_lzw_tiff_export_and_attribution_sidecar() {
             "place_icon",
             &json!({
                 "documentId": "plos1", "rev": rev, "nodeId": "ic1", "layerId": "main",
-                "originMm": [20, 20], "iconId": "reactome_r_ico_012594", "widthMm": 16, "style": "studio"
+                "originMm": [20, 20], "iconId": "niaid_556", "widthMm": 16, "style": "studio"
             }),
         )
         .unwrap(),

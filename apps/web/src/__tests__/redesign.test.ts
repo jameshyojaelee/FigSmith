@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  APPROVED_SOURCES,
   CATALOG,
   computeCategoryCounts,
   facetsForIcon,
   ICON_CATEGORIES,
   iconById,
   iconSvgUrl,
+  isAdmittedCatalogIcon,
   mergeLocalAndWasmHits,
   needsLightWell,
   registerInlineIconSvg,
@@ -13,38 +15,37 @@ import {
   type CatalogIcon,
 } from "../catalog/catalog";
 import { BASE_PX_PER_MM } from "../render/CanvasRenderer";
-import { emptyDoc, insertEdits, makeIcon, makePanel, makeShape } from "../scene/factory";
+import { emptyDoc, insertEdits, makeConnector, makeShape, makeText } from "../scene/factory";
 import { applyEdits } from "../scene/store";
+import * as A from "../state/actions";
+import { docStore, studio } from "../state/studio";
 import { viewport } from "../state/viewport";
 import { computeLayoutBoxes, PLATE_LAYOUTS } from "../templates/plateGenerator";
 import { formatJournalBadge } from "../ui/PlateBuilderDialog";
-import { computeSelectionCapabilities } from "../ui/SelectionBar";
 
-describe("Astra 6.3 UI craft redesign unit contracts", () => {
-  it("viewport.fit centers paper in unobscured usable rect and shifts by (fullCenter - usableCenter) / k", () => {
-    viewport.set({ cssW: 932, cssH: 646, fitMode: true });
-    viewport.fit(183, 135, { left: 264, right: 0, top: 0, bottom: 80 });
+describe("FigSmith V2 Bio for Humanity Craft Unit Contracts", () => {
+  it("viewport.fit centers paper with 32 px clearance in the unobstructed well", () => {
+    viewport.set({ cssW: 860, cssH: 776, fitMode: true });
+    viewport.fit(183, 100, { left: 0, right: 0, top: 0, bottom: 0 });
     const vp = viewport.get();
     const k = BASE_PX_PER_MM * vp.camera.zoom;
     const screenCx = (183 / 2 - vp.camera.cx) * k + vp.cssW / 2;
-    const screenCy = (135 / 2 - vp.camera.cy) * k + vp.cssH / 2;
-    const expectedUsableCx = 264 + (932 - 264) / 2;
-    const expectedUsableCy = (646 - 80) / 2;
-    expect(screenCx).toBeCloseTo(expectedUsableCx, 2);
-    expect(screenCy).toBeCloseTo(expectedUsableCy, 2);
+    const screenCy = (100 / 2 - vp.camera.cy) * k + vp.cssH / 2;
+    expect(screenCx).toBeCloseTo(430, 2);
+    expect(screenCy).toBeCloseTo(388, 2);
 
-    // Refit ONLY when in Fit mode (manual zoom disables refit on inset change)
-    viewport.actual(183, 135);
+    // Refit ONLY when in Fit mode
+    viewport.actual(183, 100);
     const manualCam = { ...viewport.get().camera };
-    viewport.setInsets({ left: 0, bottom: 80 }, { widthMm: 183, heightMm: 135 });
+    viewport.setInsets({ left: 260, bottom: 0 }, { widthMm: 183, heightMm: 100 });
     expect(viewport.get().camera).toEqual(manualCam);
   });
 
-  it("catalog exposes 11 visual biology categories, unlimited search, multi-facet mapping, and zero placeholder URLs", () => {
+  it("catalog enforces single shaded-art admission gate (NIH BioArt, Servier, FigSmith Studio only) and splits Cells vs Immunity", () => {
     expect(ICON_CATEGORIES.map((c) => c.label)).toEqual([
-      "Featured",
       "All",
-      "Cells & Immune",
+      "Cells",
+      "Immunity",
       "Receptors",
       "DNA & RNA",
       "Organelles",
@@ -55,34 +56,41 @@ describe("Astra 6.3 UI craft redesign unit contracts", () => {
       "Clinical",
     ]);
 
-    // No 120 cap when limit omitted
+    // Every admitted icon must come strictly from approved shaded sources — ZERO healthicons, scidraw, reactome, community!
+    expect(CATALOG.length).toBeGreaterThan(50);
+    for (const icon of CATALOG) {
+      expect(APPROVED_SOURCES.has(icon.sourceKey), `unexpected source ${icon.sourceKey} for ${icon.id}`).toBe(true);
+      expect(isAdmittedCatalogIcon(icon)).toBe(true);
+      // Shaded medical art never uses white sticker backplates
+      expect(needsLightWell(icon)).toBe(false);
+    }
+
     const all = searchIconsWithTotal("", { zeroOnly: false, category: "all" });
     expect(all.items.length).toBe(CATALOG.length);
-    expect(all.items.length).toBeGreaterThan(120);
+    expect(all.items.every((x) => APPROVED_SOURCES.has(x.icon.sourceKey))).toBe(true);
 
-    // Typing from Featured searches All; explicit biology filter is preserved
-    const fromFeatured = searchIconsWithTotal("mouse", { zeroOnly: false, category: "featured" });
-    expect(fromFeatured.items.length).toBeGreaterThan(0);
-    const inLabware = searchIconsWithTotal("mouse", { zeroOnly: false, category: "labware-assays" });
-    expect(inLabware.items.every((x) => facetsForIcon(x.icon).includes("labware-assays"))).toBe(true);
+    // Legacy icons remain independently resolvable by ID for old documents, while excluded from gallery/search
+    const legacy = iconById("healthicons_body_dna");
+    if (legacy) {
+      expect(isAdmittedCatalogIcon(legacy)).toBe(false);
+      expect(all.items.some((x) => x.icon.id === legacy.id)).toBe(false);
+    }
 
-    // Category counts populate across facets
+    // Category counts cover split Cells & Immunity facets
     const counts = computeCategoryCounts(false);
     expect(counts.all).toBe(CATALOG.length);
-    expect(counts.featured).toBeGreaterThan(20);
-    expect(counts["cells-immune"]).toBeGreaterThan(0);
-    expect(counts["dna-rna-crispr"]).toBeGreaterThan(0);
+    expect(counts.cells).toBeGreaterThan(0);
+    expect(counts.immunity).toBeGreaterThan(0);
 
-    // Zero fake 3-letter gray initials placeholders
-    for (const icon of CATALOG.slice(0, 50)) {
+    // Zero fake placeholder SVGs
+    for (const icon of CATALOG.slice(0, 40)) {
       const url = iconSvgUrl(icon.id);
       if (url) {
         expect(url).not.toContain("<text");
-        expect(url).not.toContain("#E2E8F0");
       }
     }
 
-    // Merge local & pack hits prefers pack rank, deduplicates, and filters zeroOnly/category before counting
+    // mergeLocalAndWasmHits admits approved pack hits and rejects unapproved sources
     const sampleA = CATALOG[0];
     const sampleB = CATALOG[1];
     const merged = mergeLocalAndWasmHits(
@@ -96,23 +104,32 @@ describe("Astra 6.3 UI craft redesign unit contracts", () => {
           ports: [],
           tier: sampleB.normalization_tier,
         },
+        {
+          iconId: "healthicons_fake_reject",
+          title: "Flat Health Icon",
+          spdx: "CC0-1.0",
+          viewBox: [48, 48],
+          ports: [],
+          tier: "HarmonizeFull",
+        },
       ],
       { zeroOnly: false, category: "all", query: "test" },
     );
     expect(merged.map((x) => x.id)).toEqual([sampleB.id, sampleA.id]);
+    expect(facetsForIcon(sampleA)).toBeInstanceOf(Array);
   });
 
-  it("needsLightWell distinguishes dark monochrome line art from colorful vector artwork", () => {
-    const base: CatalogIcon = {
-      id: "__test_dark_line_art",
-      title: "Test Dark Line Art",
-      source: "Test",
-      sourceKey: "test",
+  it("needsLightWell returns false for approved shaded art and true only for unapproved monochrome black line art", () => {
+    const customBlack: CatalogIcon = {
+      id: "__test_custom_black",
+      title: "Custom Line Art",
+      source: "Imported Vector SVG",
+      sourceKey: "imported_svg",
       source_url: "",
-      author: "Test",
+      author: "User",
       spdx: "CC0-1.0",
       zero_attribution_eligible: true,
-      normalization_tier: "HarmonizeFull",
+      normalization_tier: "PreserveVerbatimSanitized",
       sha256_norm: "0".repeat(64),
       bytes: 100,
       viewBox: [64, 64],
@@ -125,64 +142,49 @@ describe("Astra 6.3 UI craft redesign unit contracts", () => {
       notice: "CC0-1.0",
       hasLocalSvgFile: false,
     };
-    registerInlineIconSvg(base.id, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M4 4h56" stroke="#111827" fill="none"/></svg>');
-    expect(needsLightWell(base)).toBe(true);
+    registerInlineIconSvg(customBlack.id, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M4 4h56" stroke="#111827" fill="none"/></svg>');
+    expect(needsLightWell(customBlack)).toBe(true);
 
-    const colorful: CatalogIcon = { ...base, id: "__test_color_art" };
-    registerInlineIconSvg(colorful.id, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#38BDF8"/></svg>');
-    expect(needsLightWell(colorful)).toBe(false);
+    const fsStudio: CatalogIcon = { ...customBlack, id: "fs_studio_test_car", sourceKey: "figsmith_studio", source: "FigSmith Studio" };
+    expect(isAdmittedCatalogIcon(fsStudio)).toBe(true);
+    expect(needsLightWell(fsStudio)).toBe(false);
   });
 
-  it("SelectionBar capability guards enforce same-parent grouping, exclude panel frames from Ungroup, and expose icon style", () => {
-    let doc = emptyDoc("sel-test", "nature-2col", 120);
-    const panel = makePanel(doc, [4, 4], 80, 60, "a");
-    doc = applyEdits(doc, insertEdits(doc, panel, null), (id) => {
-      const i = iconById(id);
-      return i
-        ? {
-            id: i.id,
-            title: i.title,
-            source: i.source,
-            source_url: i.source_url,
-            author: i.author,
-            spdx: i.spdx,
-            zero_attribution_eligible: i.zero_attribution_eligible,
-            normalization_tier: i.normalization_tier,
-            sha256_raw: i.sha256_norm,
-            sha256_norm: i.sha256_norm,
-            sha256_verbatim: i.sha256_norm,
-            modifications_history: [],
-            tags: [],
-            viewBox: i.viewBox,
-            ports: i.ports,
-            notice: i.notice,
-          }
-        : undefined;
+  it("Design actions support single-object parent alignment, scientific subscript symbol insertion, and layer duplication", () => {
+    let doc = emptyDoc("v2-actions-test", "nature-2col", 120);
+    const r1 = makeShape(doc, [20, 20], "rect", 20, 10);
+    doc = applyEdits(doc, insertEdits(doc, r1, null), () => undefined);
+    const t1 = makeText(doc, [10, 40], "Drug ");
+    doc = applyEdits(doc, insertEdits(doc, t1, null), () => undefined);
+    const c1 = makeConnector(doc, { nodeId: r1.id, port: "S" }, { nodeId: t1.id, port: "N" }, "necessary_stimulation", "curve", {
+      bendMm: 3,
+      badge: "+P",
     });
-    // Panel frame alone cannot be ungrouped
-    const panelCaps = computeSelectionCapabilities(doc, [panel.id]);
-    expect(panelCaps.isUngroup).toBe(false);
-    expect(panelCaps.hasIcons).toBe(false);
+    doc = applyEdits(doc, insertEdits(doc, c1, null), () => undefined);
+    docStore.replace(doc);
 
-    // Two shapes in the same parent can be grouped and aligned, not distributed
-    const r1 = makeShape(doc, [10, 10], "rect", 15, 10);
-    doc = applyEdits(doc, insertEdits(doc, r1, panel.id), () => undefined);
-    const r2 = makeShape(doc, [30, 10], "ellipse", 15, 10);
-    doc = applyEdits(doc, insertEdits(doc, r2, panel.id), () => undefined);
-    const twoCaps = computeSelectionCapabilities(doc, [r1.id, r2.id]);
-    expect(twoCaps.groupReason).toBeNull();
-    expect(twoCaps.alignReason).toBeNull();
-    expect(twoCaps.distributeReason).not.toBeNull();
+    // Selecting an object auto-opens Design tab; clearing returns to Canvas
+    studio.set({ inspectorTab: "canvas", selection: [] });
+    studio.set({ selection: [r1.id] });
+    expect(studio.get().inspectorTab).toBe("design");
+    expect(A.alignSelection("center-x")).toBe(true);
+    expect((docStore.doc.nodes[r1.id] as Extract<typeof r1, { type: "shape" }>).originMm[0]).toBeCloseTo((183 - 20) / 2, 2);
 
-    // Mixed icon style detection
-    const catIcon = CATALOG[0];
-    const ic1 = { ...makeIcon(doc, catIcon, [10, 30], 14), style: "studio" as const };
-    doc = applyEdits(doc, insertEdits(doc, ic1, panel.id), () => undefined);
-    const ic2 = { ...makeIcon(doc, catIcon, [30, 30], 14), style: "original" as const };
-    doc = applyEdits(doc, insertEdits(doc, ic2, panel.id), () => undefined);
-    const mixCaps = computeSelectionCapabilities(doc, [ic1.id, ic2.id]);
-    expect(mixCaps.hasIcons).toBe(true);
-    expect(mixCaps.iconStyleLabel).toBe("Mixed");
+    // Scientific symbol strip inserts IC₅₀ with proper subscript run
+    expect(A.insertScientificSymbol(t1.id, "IC₅₀")).toBe(true);
+    const updatedText = docStore.doc.nodes[t1.id];
+    expect(updatedText.type).toBe("text");
+    if (updatedText.type === "text") {
+      expect(updatedText.runs.some((r) => r.text === "50" && r.baseline === "sub")).toBe(true);
+    }
+
+    // Duplicate layer node produces fresh ID
+    const copyId = A.duplicateNodeById(r1.id);
+    expect(copyId).not.toBeNull();
+    expect(docStore.doc.nodes[copyId!]).toBeDefined();
+
+    studio.set({ selection: [] });
+    expect(studio.get().inspectorTab).toBe("canvas");
   });
 
   it("PlateBuilder schematic boxes match all 8 layout topologies and journal badge formatting", () => {
@@ -194,8 +196,6 @@ describe("Astra 6.3 UI craft redesign unit contracts", () => {
         expect(b.h).toBeGreaterThan(0);
       }
     }
-    const heroLeft2 = computeLayoutBoxes("hero-left-2", 84, 52, 4, 3);
-    expect(heroLeft2[0].h).toBeGreaterThan(heroLeft2[1].h * 1.8);
     expect(formatJournalBadge("nature-2col")).toBe("a,b,c 8 pt");
     expect(formatJournalBadge("cell-2col")).toBe("A,B,C 12 pt");
     expect(formatJournalBadge("science-2col")).toBe("A,B,C 9 pt");

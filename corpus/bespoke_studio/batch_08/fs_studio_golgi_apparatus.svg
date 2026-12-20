@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_golgi_apparatus__sac_grad" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_golgi_apparatus__vesicle_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_golgi_apparatus__vesicle_accent" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#433888"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shaded inter-cisternal spaces below each arched sac -->
+  <g fill="#7A2444" opacity="0.25">
+    <path d="M 41,38 C 54,28 74,28 87,38 C 74,34 54,34 41,38 Z"/>
+    <path d="M 30,54 C 48,40 80,40 98,54 C 80,47 48,47 30,54 Z"/>
+    <path d="M 21,71 C 44,54 84,54 107,71 C 84,62 44,62 21,71 Z"/>
+    <path d="M 19,88 C 44,69 84,69 109,88 C 84,78 44,78 19,88 Z"/>
+    <path d="M 28,103 C 48,87 80,87 100,103 C 80,95 48,95 28,103 Z"/>
+  </g>
+
+  <!-- Cisterna 1 (top / cis face - gracefully arched with swollen ends) -->
+  <path d="M 38,37 C 33,34 36,27 42,27 C 48,27 54,22 64,22 C 74,22 80,27 86,27 C 92,27 95,34 90,37 C 85,40 80,36 75,33 C 70,30 58,30 53,33 C 48,36 43,40 38,37 Z"
+        fill="url(#fs_studio_golgi_apparatus__sac_grad)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 42,30 C 50,25 78,25 86,30" fill="none" stroke="#FFF4F4" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Cisterna 2 (arched) -->
+  <path d="M 27,53 C 22,49 25,41 32,42 C 40,43 48,35 64,35 C 80,35 88,43 96,42 C 103,41 106,49 101,53 C 95,57 88,52 82,48 C 74,43 54,43 46,48 C 40,52 33,57 27,53 Z"
+        fill="url(#fs_studio_golgi_apparatus__sac_grad)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 32,45 C 45,38 83,38 96,45" fill="none" stroke="#FFF4F4" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M 34,53 C 48,43 80,43 94,53 C 80,46 48,46 34,53 Z" fill="#7D2444" opacity="0.32"/>
+
+  <!-- Cisterna 3 (medial - sweeping arch with prominent swollen budding ends) -->
+  <path d="M 18,70 C 12,65 16,56 24,58 C 34,60 45,49 64,49 C 83,49 94,60 104,58 C 112,56 116,65 110,70 C 104,75 95,68 87,63 C 76,56 52,56 41,63 C 33,68 24,75 18,70 Z"
+        fill="url(#fs_studio_golgi_apparatus__sac_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 24,61 C 41,52 87,52 104,61" fill="none" stroke="#FFF4F4" stroke-width="1.7" stroke-linecap="round" opacity="0.7"/>
+  <path d="M 25,70 C 44,57 84,57 103,70 C 84,60 44,60 25,70 Z" fill="#7D2444" opacity="0.34"/>
+
+  <!-- Cisterna 4 (arched) -->
+  <path d="M 17,87 C 11,82 15,73 24,75 C 34,77 45,65 64,65 C 83,65 94,77 104,75 C 113,73 117,82 111,87 C 105,92 96,85 88,80 C 76,73 52,73 40,80 C 32,85 23,92 17,87 Z"
+        fill="url(#fs_studio_golgi_apparatus__sac_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 23,78 C 41,68 87,68 105,78" fill="none" stroke="#FFF4F4" stroke-width="1.7" stroke-linecap="round" opacity="0.68"/>
+  <path d="M 24,87 C 44,74 84,74 104,87 C 84,77 44,77 24,87 Z" fill="#7D2444" opacity="0.34"/>
+
+  <!-- Cisterna 5 (bottom / trans-Golgi arch) -->
+  <path d="M 27,101 C 22,97 25,89 33,90 C 42,91 50,81 64,81 C 78,81 86,91 95,90 C 103,89 106,97 101,101 C 95,106 88,99 81,95 C 72,89 56,89 47,95 C 40,99 33,106 27,101 Z"
+        fill="url(#fs_studio_golgi_apparatus__sac_grad)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 33,93 C 47,84 81,84 95,93" fill="none" stroke="#FFF4F4" stroke-width="1.6" stroke-linecap="round" opacity="0.68"/>
+  <path d="M 34,101 C 48,90 80,90 94,101 C 80,93 48,93 34,101 Z" fill="#7D2444" opacity="0.34"/>
+
+  <!-- Free incoming & secretory vesicles (cis & trans faces) -->
+  <g stroke="#243242" stroke-width="1.4">
+    <circle cx="48" cy="17" r="4.4" fill="url(#fs_studio_golgi_apparatus__vesicle_coral)"/>
+    <circle cx="77" cy="16" r="5.0" fill="url(#fs_studio_golgi_apparatus__vesicle_accent)"/>
+    <circle cx="21" cy="36" r="4.2" fill="url(#fs_studio_golgi_apparatus__vesicle_coral)"/>
+
+    <circle cx="111" cy="100" r="5.2" fill="url(#fs_studio_golgi_apparatus__vesicle_accent)"/>
+    <circle cx="88" cy="111" r="4.8" fill="url(#fs_studio_golgi_apparatus__vesicle_coral)"/>
+    <circle cx="64" cy="105" r="5.8" fill="url(#fs_studio_golgi_apparatus__vesicle_coral)"/>
+    <circle cx="40" cy="111" r="4.6" fill="url(#fs_studio_golgi_apparatus__vesicle_accent)"/>
+    <circle cx="17" cy="101" r="4.4" fill="url(#fs_studio_golgi_apparatus__vesicle_coral)"/>
+  </g>
+
+  <!-- Crisp upper-left specular glints on free vesicles -->
+  <g fill="#FFFFFF" opacity="0.7">
+    <circle cx="46.6" cy="15.6" r="1.3"/>
+    <circle cx="75.4" cy="14.4" r="1.5"/>
+    <circle cx="19.8" cy="34.8" r="1.2"/>
+    <circle cx="109.3" cy="98.3" r="1.5"/>
+    <circle cx="86.5" cy="109.5" r="1.4"/>
+    <circle cx="62.2" cy="103.2" r="1.7"/>
+    <circle cx="38.6" cy="109.6" r="1.3"/>
+    <circle cx="15.7" cy="99.7" r="1.3"/>
+  </g>
+</svg>

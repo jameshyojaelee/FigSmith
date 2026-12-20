@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Axis bevel gradient -->
+    <linearGradient id="fs_studio_single_cell_umap__axis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="45%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Cluster 1: Ocean Teal beads -->
+    <radialGradient id="fs_studio_single_cell_umap__teal" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_single_cell_umap__teal_halo" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#166378" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#38B6B1" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38B6B1" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Cluster 2: Warm Amber/Gold accent beads -->
+    <radialGradient id="fs_studio_single_cell_umap__amber" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_single_cell_umap__amber_halo" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#B26426" stop-opacity="0.30"/>
+      <stop offset="65%" stop-color="#F6B954" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F6B954" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Bridge transition beads -->
+    <radialGradient id="fs_studio_single_cell_umap__sage" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_single_cell_umap__bridge_glow" x1="0%" y1="60%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#38B6B1" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#65B991" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#F6B954" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <!-- Cluster 3: Violet/Indigo beads -->
+    <radialGradient id="fs_studio_single_cell_umap__violet" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_single_cell_umap__violet_halo" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#493E91" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#8979DC" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#8979DC" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Cluster 4: Coral/Rose beads -->
+    <radialGradient id="fs_studio_single_cell_umap__coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_single_cell_umap__coral_halo" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#A64161" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#EF858D" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#EF858D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Open L-shaped UMAP axis corner -->
+  <g id="fs_studio_single_cell_umap__axes">
+    <!-- Beveled axis body -->
+    <path d="M 18 20 L 18 108 L 108 108" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 18 20 L 18 108 L 108 108" fill="none" stroke="url(#fs_studio_single_cell_umap__axis)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Subtle inner highlight -->
+    <path d="M 17.3 21 L 17.3 107.3 L 107 107.3" fill="none" stroke="#F1FCFF" stroke-opacity="0.45" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Top arrowhead -->
+    <path d="M 18 13 L 22.8 22.2 L 18 20.2 L 13.2 22.2 Z" fill="url(#fs_studio_single_cell_umap__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Right arrowhead -->
+    <path d="M 115 108 L 105.8 103.2 L 107.8 108 L 105.8 112.8 Z" fill="url(#fs_studio_single_cell_umap__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Deepened cluster core halos & curved trajectory bridge wash -->
+  <g id="fs_studio_single_cell_umap__halos">
+    <ellipse cx="44" cy="45" rx="20" ry="18" fill="url(#fs_studio_single_cell_umap__teal_halo)"/>
+    <ellipse cx="95" cy="36" rx="17" ry="15" fill="url(#fs_studio_single_cell_umap__amber_halo)"/>
+    <ellipse cx="85" cy="83" rx="20" ry="15" fill="url(#fs_studio_single_cell_umap__violet_halo)"/>
+    <ellipse cx="42" cy="86" rx="15" ry="13" fill="url(#fs_studio_single_cell_umap__coral_halo)"/>
+    <!-- Curved bridge ribbon connecting Teal and Amber islands -->
+    <path d="M 54 41 C 64 27, 77 25, 88 33" fill="none" stroke="url(#fs_studio_single_cell_umap__bridge_glow)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 55 41 C 65 28, 77 26, 87 33" fill="none" stroke="#65B991" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="2.5 3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cluster 4: Coral/Rose island (lower-left) -->
+  <g id="fs_studio_single_cell_umap__cluster_coral" stroke="#6E263D" stroke-width="1.2">
+    <circle cx="34" cy="83" r="3.8" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <circle cx="49" cy="82" r="3.6" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <circle cx="37" cy="92" r="3.8" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <circle cx="47" cy="91" r="3.7" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <circle cx="53" cy="87" r="3.2" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <circle cx="42" cy="79" r="3.9" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <!-- Center deepened dot -->
+    <circle cx="42" cy="86" r="4.4" fill="url(#fs_studio_single_cell_umap__coral)"/>
+    <circle cx="40.6" cy="84.5" r="1.2" fill="#FFDADB" stroke="none"/>
+    <circle cx="32.8" cy="81.8" r="1.0" fill="#FFDADB" stroke="none"/>
+    <circle cx="40.8" cy="77.8" r="1.0" fill="#FFDADB" stroke="none"/>
+    <circle cx="45.8" cy="89.8" r="1.0" fill="#FFDADB" stroke="none"/>
+  </g>
+
+  <!-- Cluster 3: Violet/Indigo island (lower-right) -->
+  <g id="fs_studio_single_cell_umap__cluster_violet" stroke="#312866" stroke-width="1.2">
+    <circle cx="71" cy="82" r="3.7" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="76" cy="74" r="3.8" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="86" cy="73" r="4.0" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="96" cy="77" r="3.8" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="99" cy="85" r="3.5" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="92" cy="92" r="3.9" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="81" cy="92" r="3.8" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="73" cy="89" r="3.4" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <!-- Overlapping central beads -->
+    <circle cx="80" cy="82" r="4.3" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <circle cx="89" cy="83" r="4.4" fill="url(#fs_studio_single_cell_umap__violet)"/>
+    <!-- Glints -->
+    <circle cx="78.6" cy="80.5" r="1.2" fill="#FFFFFF" fill-opacity="0.75" stroke="none"/>
+    <circle cx="87.6" cy="81.5" r="1.2" fill="#FFFFFF" fill-opacity="0.75" stroke="none"/>
+    <circle cx="84.8" cy="71.8" r="1.1" fill="#E0D9FF" stroke="none"/>
+    <circle cx="94.8" cy="75.8" r="1.0" fill="#E0D9FF" stroke="none"/>
+    <circle cx="79.8" cy="90.8" r="1.0" fill="#E0D9FF" stroke="none"/>
+  </g>
+
+  <!-- Curved bridge beads (Teal -> Sage -> Amber) -->
+  <g id="fs_studio_single_cell_umap__bridge" stroke="#243242" stroke-width="1.2">
+    <circle cx="60" cy="35" r="3.3" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="67" cy="29" r="3.5" fill="url(#fs_studio_single_cell_umap__sage)"/>
+    <circle cx="75" cy="27" r="3.5" fill="url(#fs_studio_single_cell_umap__sage)"/>
+    <circle cx="82" cy="29" r="3.4" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="65.9" cy="27.9" r="1.0" fill="#FFFFFF" fill-opacity="0.8" stroke="none"/>
+    <circle cx="73.9" cy="25.9" r="1.0" fill="#FFFFFF" fill-opacity="0.8" stroke="none"/>
+    <circle cx="80.9" cy="27.9" r="1.0" fill="#FFF0B9" stroke="none"/>
+  </g>
+
+  <!-- Cluster 2: Warm Amber/Gold island (upper-right) -->
+  <g id="fs_studio_single_cell_umap__cluster_amber" stroke="#7A4216" stroke-width="1.2">
+    <circle cx="91" cy="26" r="3.7" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="100" cy="27" r="3.8" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="106" cy="35" r="3.6" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="102" cy="44" r="3.8" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="92" cy="45" r="3.9" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="87" cy="38" r="3.7" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <!-- Core beads -->
+    <circle cx="96" cy="35" r="4.5" fill="url(#fs_studio_single_cell_umap__amber)"/>
+    <circle cx="94.5" cy="33.4" r="1.3" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="89.8" cy="24.8" r="1.0" fill="#FFF0B9" stroke="none"/>
+    <circle cx="98.8" cy="25.8" r="1.0" fill="#FFF0B9" stroke="none"/>
+    <circle cx="100.8" cy="42.8" r="1.0" fill="#FFF0B9" stroke="none"/>
+  </g>
+
+  <!-- Cluster 1: Focal Ocean Teal island (upper-left) -->
+  <g id="fs_studio_single_cell_umap__cluster_teal" stroke="#0F4657" stroke-width="1.2">
+    <circle cx="31" cy="39" r="4.0" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="36" cy="31" r="4.1" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="46" cy="30" r="4.2" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="54" cy="36" r="4.1" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="57" cy="46" r="3.9" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="51" cy="55" r="4.1" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="41" cy="57" r="4.0" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="32" cy="50" r="4.0" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <!-- Overlapping central beads -->
+    <circle cx="41" cy="41" r="4.6" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="48" cy="46" r="4.5" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <circle cx="39" cy="49" r="4.3" fill="url(#fs_studio_single_cell_umap__teal)"/>
+    <!-- Crisp specular glints -->
+    <circle cx="39.5" cy="39.4" r="1.3" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="46.6" cy="44.5" r="1.2" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="37.7" cy="47.6" r="1.1" fill="#BCF4E8" stroke="none"/>
+    <circle cx="34.7" cy="29.7" r="1.1" fill="#BCF4E8" stroke="none"/>
+    <circle cx="44.7" cy="28.7" r="1.1" fill="#BCF4E8" stroke="none"/>
+    <circle cx="52.7" cy="34.7" r="1.0" fill="#BCF4E8" stroke="none"/>
+  </g>
+</svg>

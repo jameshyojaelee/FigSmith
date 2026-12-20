@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="substrate">
+    <!-- Broad folded substrate protein profile -->
+    <path d="M18 82 C16 70 25 62 39 63 C47 64 52 68 60 69 C70 70 77 77 76 88 C75 100 64 109 49 109 C37 109 32 104 25 101 C19 98 19 90 18 82 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Internal substrate domain folds -->
+    <path d="M27 77 C35 74 44 77 50 84 C55 90 62 92 68 89" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M31 94 C38 97 47 98 55 96" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="isopeptide-linkages">
+    <!-- Substrate-to-Ub1 lysine stem -->
+    <path d="M44 66 C45 61 47 58 50 56" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Ub1-to-Ub2 offset side-face linkage -->
+    <path d="M61 50 C63.5 49 65.5 48 67.5 46.5" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Ub2-to-Ub3 offset side-face linkage -->
+    <path d="M78 39.5 C80.5 38.5 82.5 37.5 84.5 36" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Ub3-to-Ub4 offset side-face linkage -->
+    <path d="M95 29 C97.5 28 99.5 27 101.5 25.5" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="ubiquitin-units">
+    <!-- Ub1 (proximal, attached to substrate) -->
+    <path d="M46 53.5 C46 48 51.5 45.5 57 47 C60.5 48 62.5 51.5 61 55.5 C59.5 59.5 53 60.5 48.5 58.5 C46.5 57.5 46 55.5 46 53.5 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M50.5 51.5 C52.5 50.5 55.5 51.5 57 54" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="61" cy="50" r="1.9" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Ub2 -->
+    <path d="M63 43 C63 37.5 68.5 35 74 36.5 C77.5 37.5 79.5 41 78 45 C76.5 49 70 50 65.5 48 C63.5 47 63 45 63 43 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M67.5 41 C69.5 40 72.5 41 74 43.5" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="78" cy="39.5" r="1.9" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Ub3 -->
+    <path d="M80 32.5 C80 27 85.5 24.5 91 26 C94.5 27 96.5 30.5 95 34.5 C93.5 38.5 87 39.5 82.5 37.5 C80.5 36.5 80 34.5 80 32.5 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M84.5 30.5 C86.5 29.5 89.5 30.5 91 33" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="95" cy="29" r="1.9" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Ub4 (distal, matching unit) -->
+    <path d="M97 22 C97 16.5 102.5 14 108 15.5 C111.5 16.5 113.5 20 112 24 C110.5 28 104 29 99.5 27 C97.5 26 97 24 97 22 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M101.5 20 C103.5 19 106.5 20 108 22.5" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Substrate lysine anchor dot -->
+    <circle cx="44" cy="66" r="2.2" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

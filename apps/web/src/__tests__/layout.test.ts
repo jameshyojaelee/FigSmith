@@ -1,59 +1,56 @@
 import { describe, expect, it } from "vitest";
-import { computeLayout, TOOLBAR_H } from "../ui/layout";
+import { computeLayout, FOOTER_H, HEADER_H, INSPECTOR_W, LEFT_W, RAIL_W, RIBBON_H } from "../ui/layout";
 
-describe("studio layout budget (UI_CRAFT_REDESIGN §2)", () => {
-  it("1280×720: 48 rail + 932×646 stage + 300 inspector; 46 + 646 + 28 rows", () => {
-    const l = computeLayout(1280, 720);
-    expect(TOOLBAR_H).toBe(46);
-    expect(l.left).toEqual({ mode: "rail", width: 48 });
-    expect(l.canvas).toEqual({ width: 932, height: 646 });
-    expect(l.inspector).toEqual({ mode: "dock", width: 300 });
-    expect(l.left.width + l.canvas.width + l.inspector.width).toBe(1280);
-    expect(l.rows.toolbar + l.rows.center + l.rows.status).toBe(720);
-    expect(l.floatingBrowserWidth).toBe(248);
+describe("FigSmith V2 Bio for Humanity shell layout budget (FIGSMITH_V2_PIXELOLOGY_CRAFT §1–§2)", () => {
+  it("1440×900: 260 library + 860×776 unobstructed canvas well at (260,96) + 320 inspector; 54 + 42 + 776 + 28", () => {
+    const l = computeLayout(1440, 900);
+    expect(HEADER_H).toBe(54);
+    expect(RIBBON_H).toBe(42);
+    expect(FOOTER_H).toBe(28);
+    expect(l.left).toEqual({ mode: "browser", width: LEFT_W });
+    expect(l.inspector).toEqual({ mode: "dock", width: INSPECTOR_W });
+    expect(l.canvas).toEqual({ x: 260, y: 96, width: 860, height: 776 });
+    expect(l.left.width + l.canvas.width + l.inspector.width).toBe(1440);
+    expect(l.rows.header + l.rows.ribbon + l.canvas.height + l.rows.footer).toBe(900);
   });
 
-  it("1440×900: 248 browser + 852×826 stage + 340 inspector; 46 + 826 + 28 rows", () => {
-    const l = computeLayout(1440, 900);
-    expect(l.left).toEqual({ mode: "browser", width: 248 });
-    expect(l.canvas).toEqual({ width: 852, height: 826 });
-    expect(l.inspector).toEqual({ mode: "dock", width: 340 });
-    expect(l.left.width + l.canvas.width + l.inspector.width).toBe(1440);
-    expect(l.rows.toolbar + l.rows.center + l.rows.status).toBe(900);
+  it("1024×768: 44 px collapsed rail + 660×644 canvas + 320 inspector, condensed header labels", () => {
+    const l = computeLayout(1024, 768);
+    expect(l.left).toEqual({ mode: "rail", width: RAIL_W });
+    expect(l.inspector).toEqual({ mode: "dock", width: INSPECTOR_W });
+    expect(l.canvas).toEqual({ x: 44, y: 96, width: 660, height: 644 });
+    expect(l.header.condenseLabels).toBe(true);
+    expect(l.ribbon.modeMenu).toBe(true);
   });
 
   it("never allocates more columns than the viewport (zero horizontal overflow)", () => {
     for (let w = 320; w <= 2560; w += 7) {
-      const l = computeLayout(w, 800, { noticeHeights: [32, 32] });
+      const l = computeLayout(w, 800, { noticeHeights: [32] });
       expect(l.left.width + l.canvas.width + l.inspector.width).toBeLessThanOrEqual(w);
       expect(l.canvas.width).toBeGreaterThanOrEqual(0);
     }
   });
 
-  it("subtracts actual measured notice heights from the center row only", () => {
-    const l = computeLayout(1440, 900, { noticeHeights: [32, 40] });
-    expect(l.rows.center).toBe(900 - 46 - 28 - 72);
-    expect(l.canvas.height).toBe(900 - 46 - 28 - 72);
+  it("reserves the 78 px traffic-light inset only in windowed Tauri on macOS, retaining 54 px header height", () => {
+    const mac = computeLayout(1440, 900, { macTauri: true });
+    expect(mac.titlebarInset).toBe(78);
+    expect(mac.rows.header).toBe(54);
+    expect(computeLayout(1440, 900, { macTauri: true, fullscreen: true }).titlebarInset).toBe(0);
+    expect(computeLayout(1440, 900).titlebarInset).toBe(0);
   });
 
-  it("reserves the 78 px traffic-light inset only inside Tauri on macOS", () => {
-    expect(computeLayout(1280, 720, { macTauri: true }).titlebarInset).toBe(78);
-    expect(computeLayout(1280, 720).titlebarInset).toBe(0);
+  it("supports sidebar collapse toggle and inspector toggle at desktop widths", () => {
+    const collapsed = computeLayout(1440, 900, { leftCollapsed: true, inspectorHidden: true });
+    expect(collapsed.left).toEqual({ mode: "rail", width: RAIL_W });
+    expect(collapsed.inspector).toEqual({ mode: "dock", width: 0 });
+    expect(collapsed.canvas.width).toBe(1440 - RAIL_W);
   });
 
-  it("compresses toolbar progressively (title -> Undo/Redo -> modeMenu) and swaps inspector to sheet below 1080", () => {
-    expect(computeLayout(1280, 720, { macTauri: true }).toolbar).toMatchObject({
-      showTitle: true,
-      showUndoRedo: true,
-      modeMenu: false,
-    });
-    expect(computeLayout(1000, 700).inspector.mode).toBe("sheet");
-    expect(computeLayout(920, 700).toolbar).toMatchObject({
-      showTitle: false,
-      showUndoRedo: false,
-      modeMenu: false,
-    });
-    expect(computeLayout(820, 700).toolbar.modeMenu).toBe(true);
-    expect(computeLayout(700, 700).left.mode).toBe("none");
+  it("switches inspector to dismissible drawer sheet below 1000 px", () => {
+    const l = computeLayout(960, 720);
+    expect(l.inspector).toEqual({ mode: "sheet", width: 0 });
+    expect(l.left).toEqual({ mode: "rail", width: RAIL_W });
+    expect(computeLayout(600, 700).left).toEqual({ mode: "none", width: 0 });
+    expect(computeLayout(860, 700).ribbon.collapseSecondary).toBe(true);
   });
 });

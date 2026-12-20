@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_conjugation_pilus__donor" x1="20%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_conjugation_pilus__recipient" x1="20%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#45A9A2"/>
+      <stop offset="100%" stop-color="#1A6272"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_conjugation_pilus__pilus" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="50%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_conjugation_pilus__plasmid" cx="30%" cy="25%" r="78%">
+      <stop offset="0%" stop-color="#FFE3D0"/>
+      <stop offset="50%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B55532"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fine segmented conjugation pilus connecting Donor (left) to Recipient (right) -->
+  <g>
+    <!-- Pilus inner tubular core / outline -->
+    <path d="M44 63 C56 58, 70 57, 83 60" fill="none" stroke="#243242" stroke-width="7.4" stroke-linecap="round"/>
+    <path d="M44 63 C56 58, 70 57, 83 60" fill="none" stroke="url(#fs_studio_conjugation_pilus__pilus)" stroke-width="4.4" stroke-linecap="round"/>
+    <!-- Highlight glaze along top of pilus -->
+    <path d="M47 60.8 C58 56.8, 70 56, 80 58.2" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.6" stroke-linecap="round"/>
+    <!-- Pilin segment dividers along the shaft -->
+    <path d="M51.5 58.2 L52.5 63.4" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M58.5 56.6 L59.0 61.9" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M65.5 56.0 L65.6 61.3" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M72.5 56.3 L72.1 61.6" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M79.0 57.2 L78.2 62.4" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Subtle coral DNA transfer strand inside pilus -->
+    <path d="M45 63.2 C57 59.0, 69 58.2, 81 60.4" fill="none" stroke="#F39B73" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.85"/>
+  </g>
+
+  <!-- Recipient Rod (right, F- cell, cooler Teal-Emerald) -->
+  <g>
+    <g transform="rotate(14 96 60)">
+      <!-- Main capsule body -->
+      <rect x="81" y="23" width="30" height="74" rx="15" fill="url(#fs_studio_conjugation_pilus__recipient)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Lower-right inset shadow crescent -->
+      <path d="M107 34 C110 46, 110 74, 107 85 C104 93, 96 96, 89 94 C97 92, 102 86, 103 77 L103 39 C103 35, 105 34, 107 34 Z" fill="#165263" fill-opacity="0.34"/>
+      <!-- Lit upper-left inner edge & dorsal specular glaze -->
+      <path d="M84 36 L84 82" fill="none" stroke="#BCF4E8" stroke-width="1.4" stroke-opacity="0.65" stroke-linecap="round"/>
+      <path d="M86.5 34 C86.5 29, 90.5 26.5, 95 26.5 C92 29, 90 32, 90 37 L90 78 C88 75, 86.5 72, 86.5 67 Z" fill="#FFFFFF" fill-opacity="0.38"/>
+      <!-- Internal chromosomal nucleoid squiggle -->
+      <path d="M92 40 C99 42, 90 49, 98 52 C104 55, 90 61, 97 66 C103 70, 91 75, 96 81" fill="none" stroke="#165263" stroke-width="2.0" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- Pilus docking dimple on recipient left flank -->
+    <ellipse cx="82.5" cy="60.5" rx="2.6" ry="4.4" transform="rotate(14 82.5 60.5)" fill="#165263" fill-opacity="0.55" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Donor Rod (left, F+ cell with plasmid ring & shaded pilus base) -->
+  <g>
+    <g transform="rotate(-14 32 68)">
+      <!-- Main capsule body -->
+      <rect x="17" y="31" width="30" height="74" rx="15" fill="url(#fs_studio_conjugation_pilus__donor)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Lower-right inset shadow crescent -->
+      <path d="M43 42 C46 54, 46 82, 43 93 C40 101, 32 104, 25 102 C33 100, 38 94, 39 85 L39 47 C39 43, 41 42, 43 42 Z" fill="#28715D" fill-opacity="0.36"/>
+      <!-- Lit upper-left inner edge & dorsal specular glaze -->
+      <path d="M20 44 L20 90" fill="none" stroke="#D5F5D9" stroke-width="1.4" stroke-opacity="0.65" stroke-linecap="round"/>
+      <path d="M22.5 42 C22.5 37, 26.5 34.5, 31 34.5 C28 37, 26 40, 26 45 L26 86 C24 83, 22.5 80, 22.5 75 Z" fill="#FFFFFF" fill-opacity="0.40"/>
+      <!-- Internal chromosomal nucleoid squiggle (lower half of donor) -->
+      <path d="M27 72 C35 74, 26 80, 34 83 C40 86, 27 90, 32 95" fill="none" stroke="#1F5948" stroke-width="2.0" stroke-opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Small circular plasmid ring cleanly nested inside donor cell (warm Coral/Peach accent) -->
+    <g>
+      <circle cx="31.5" cy="57.5" r="7.2" fill="none" stroke="#243242" stroke-width="4.2"/>
+      <circle cx="31.5" cy="57.5" r="7.2" fill="none" stroke="url(#fs_studio_conjugation_pilus__plasmid)" stroke-width="2.4"/>
+      <!-- Upper-left glint on plasmid ring -->
+      <path d="M26.5 52.8 A7.2 7.2 0 0 1 33.2 50.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.72" stroke-linecap="round"/>
+      <!-- Transferring DNA strand leading from plasmid to pilus base -->
+      <path d="M37.5 61.5 C39.5 62.6, 41.2 63.2, 43.2 63.2" fill="none" stroke="#F39B73" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Shaded pilus base (coupling collar anchored on donor right flank) -->
+    <g>
+      <!-- Contact shadow around pilus base on donor flank -->
+      <ellipse cx="44" cy="64" rx="4.2" ry="6.2" transform="rotate(-14 44 64)" fill="#1C5243" fill-opacity="0.45"/>
+      <!-- Raised coupling complex collar -->
+      <path d="M41.5 58.2 C44.8 58.0, 47.4 60.0, 47.8 63.0 C48.2 66.0, 46.0 68.4, 42.8 68.8 C41.2 65.5, 40.8 61.5, 41.5 58.2 Z" fill="#28715D" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- Coral accent coupling ring at pilus base -->
+      <path d="M44.2 59.5 C45.8 61.2, 46.2 64.2, 45.2 66.8" fill="none" stroke="#F39B73" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

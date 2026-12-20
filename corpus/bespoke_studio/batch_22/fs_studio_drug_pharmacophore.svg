@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_drug_pharmacophore__ring_fill" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#8979DC" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#493E91" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_drug_pharmacophore__ring_bevel" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#EDE8FF"/>
+      <stop offset="50%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#3E3382"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_drug_pharmacophore__hydrophobic" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF4C7" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#F4BA50" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#B26426" stop-opacity="0.88"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_drug_pharmacophore__polar_teal" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D4FCF2" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#41C8BF" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.88"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_drug_pharmacophore__polar_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE6E8" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#EF858D" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#A64161" stop-opacity="0.88"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Feature tether bonds (behind spheres) -->
+  <path d="M 42 53 L 32 36" fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M 42 53 L 32 36" fill="none" stroke="#E0D9FF" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 85 40 L 98 30" fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M 85 40 L 98 30" fill="none" stroke="#E0D9FF" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 85 75 L 94 90" fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M 85 75 L 94 90" fill="none" stroke="#E0D9FF" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Central linker bridge joining the two offset hexagonal rings -->
+  <path d="M 59 64 L 67 60" fill="none" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M 59 64 L 67 60" fill="none" stroke="url(#fs_studio_drug_pharmacophore__ring_bevel)" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Left Offset Hexagonal Ring (centered ~42,73, r=20) -->
+  <g>
+    <polygon points="42,53 59,63 59,83 42,93 25,83 25,63" fill="url(#fs_studio_drug_pharmacophore__ring_fill)" fill-opacity="0.42"/>
+    <polygon points="42,53 59,63 59,83 42,93 25,83 25,63" fill="none" stroke="#243242" stroke-width="5.6" stroke-linejoin="round"/>
+    <polygon points="42,53 59,63 59,83 42,93 25,83 25,63" fill="none" stroke="url(#fs_studio_drug_pharmacophore__ring_bevel)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M 26.2 81 L 26.2 63.8 L 42 54.4" fill="none" stroke="#F4F1FF" stroke-opacity="0.76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Aromatic double bond inner bars (high contrast on both light and dark) -->
+    <path d="M 30 66 L 30 80 M 43 58 L 54 64.5 M 54 81.5 L 43 88" fill="none" stroke="#DCD5FF" stroke-opacity="0.88" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Offset Hexagonal Ring (centered ~84,56, r=20) -->
+  <g>
+    <polygon points="84,36 101,46 101,66 84,76 67,66 67,46" fill="url(#fs_studio_drug_pharmacophore__ring_fill)" fill-opacity="0.42"/>
+    <polygon points="84,36 101,46 101,66 84,76 67,66 67,46" fill="none" stroke="#243242" stroke-width="5.6" stroke-linejoin="round"/>
+    <polygon points="84,36 101,46 101,66 84,76 67,66 67,46" fill="none" stroke="url(#fs_studio_drug_pharmacophore__ring_bevel)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M 68.2 64 L 68.2 46.8 L 84 37.4" fill="none" stroke="#F4F1FF" stroke-opacity="0.76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 72 49 L 72 63 M 85 41 L 96 47.5 M 96 64.5 L 85 71" fill="none" stroke="#DCD5FF" stroke-opacity="0.88" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Feature Sphere 1: Hydrophobic Volume (Amber/Gold, upper-left) -->
+  <g>
+    <circle cx="30" cy="32" r="16" fill="url(#fs_studio_drug_pharmacophore__hydrophobic)" stroke="#243242" stroke-width="1.7"/>
+    <ellipse cx="30" cy="32" rx="14.2" ry="6.2" transform="rotate(-24 30 32)" fill="none" stroke="#FFF6D6" stroke-opacity="0.62" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+    <path d="M 41.5 20.8 A 15.4 15.4 0 0 1 18.5 43.2 A 14 14 0 0 0 41.5 20.8 Z" fill="#8C4914" fill-opacity="0.3"/>
+    <ellipse cx="24" cy="25.2" rx="4.6" ry="2.6" transform="rotate(-34 24 25.2)" fill="#FFFFFF" fill-opacity="0.76"/>
+    <circle cx="30" cy="32" r="4" fill="#B26426" fill-opacity="0.55" stroke="#FFF0B9" stroke-opacity="0.72" stroke-width="1"/>
+  </g>
+
+  <!-- Feature Sphere 2: Polar H-Bond Volume (Teal, upper-right) -->
+  <g>
+    <circle cx="99" cy="28" r="14.5" fill="url(#fs_studio_drug_pharmacophore__polar_teal)" stroke="#243242" stroke-width="1.7"/>
+    <ellipse cx="99" cy="28" rx="12.8" ry="5.5" transform="rotate(20 99 28)" fill="none" stroke="#E8FFF9" stroke-opacity="0.64" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+    <path d="M 109.5 17.8 A 14 14 0 0 1 88.5 38.2 A 12.6 12.6 0 0 0 109.5 17.8 Z" fill="#0E4454" fill-opacity="0.32"/>
+    <ellipse cx="93.6" cy="21.8" rx="4.2" ry="2.3" transform="rotate(-34 93.6 21.8)" fill="#FFFFFF" fill-opacity="0.78"/>
+    <circle cx="99" cy="28" r="3.6" fill="#166378" fill-opacity="0.55" stroke="#BCF4E8" stroke-opacity="0.75" stroke-width="1"/>
+  </g>
+
+  <!-- Feature Sphere 3: Polar Acceptor Volume (Coral, lower-right) -->
+  <g>
+    <circle cx="95" cy="94" r="15.5" fill="url(#fs_studio_drug_pharmacophore__polar_coral)" stroke="#243242" stroke-width="1.7"/>
+    <ellipse cx="95" cy="94" rx="13.8" ry="6" transform="rotate(-18 95 94)" fill="none" stroke="#FFF0F1" stroke-opacity="0.64" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+    <path d="M 106.2 83.2 A 15 15 0 0 1 83.8 104.8 A 13.5 13.5 0 0 0 106.2 83.2 Z" fill="#7D2946" fill-opacity="0.32"/>
+    <ellipse cx="89.2" cy="87.4" rx="4.5" ry="2.5" transform="rotate(-34 89.2 87.4)" fill="#FFFFFF" fill-opacity="0.78"/>
+    <circle cx="95" cy="94" r="3.8" fill="#A64161" fill-opacity="0.55" stroke="#FFDADB" stroke-opacity="0.75" stroke-width="1"/>
+  </g>
+</svg>

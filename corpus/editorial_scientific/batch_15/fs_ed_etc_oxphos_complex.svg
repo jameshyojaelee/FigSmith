@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="membrane">
+    <rect x="16" y="54" width="96" height="14" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="19" y1="61" x2="109" y2="61" fill="none" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 2.5" data-stroke-role="detail"/>
+  </g>
+  <g id="complexes">
+    <!-- Complex I: L-shaped NADH dehydrogenase -->
+    <path d="M21 51 C21 49 23 47 26 47 L31 47 C34 47 35 49 35 51 L35 76 L41 79 C43 80 43 83 42 86 L40 90 C39 92 36 93 33 92 L24 88 C22 87 21 85 21 82 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="25" y1="56" x2="25" y2="82" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Complex II: matrix-facing succinate dehydrogenase -->
+    <rect x="41" y="61" width="10" height="15" rx="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Complex III: dimeric cytochrome bc1 -->
+    <rect x="54" y="48" width="13" height="28" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="60.5" y1="50" x2="60.5" y2="74" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Complex IV: cytochrome c oxidase -->
+    <path d="M71 50 C71 48.5 72.5 47.5 74.5 47.5 L78.5 47.5 C80.5 47.5 82 48.5 82 50 L83 73 C83 75 81.5 76.5 79.5 76.5 L73.5 76.5 C71.5 76.5 70 75 70 73 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="atp-synthase">
+    <!-- F0 rotor in membrane -->
+    <rect x="92" y="51" width="12" height="20" rx="3" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Central gamma stalk -->
+    <rect x="96" y="71" width="4" height="12" rx="1.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Peripheral stator stalk -->
+    <path d="M104 59 C109 61 110 74 108 86" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- F1 catalytic head (three-lobed hexamer profile) -->
+    <ellipse cx="92" cy="91" rx="6.5" ry="9" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="104" cy="91" rx="6.5" ry="9" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="98" cy="92" rx="6" ry="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="protons-and-flux">
+    <!-- Proton pumping arrows (I, III, IV -> IMS) -->
+    <path d="M28 43 L28 33 M25.5 35.5 L28 33 L30.5 35.5" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M60.5 44 L60.5 34 M58 36.5 L60.5 34 L63 36.5" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Proton return arrow into ATP synthase -->
+    <path d="M98 34 L98 47 M95.5 44.5 L98 47 L100.5 44.5" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- IMS proton cluster (high concentration) -->
+    <circle cx="23" cy="27" r="2.6" fill="#C99A49" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="34" cy="29" r="2.6" fill="#9E742B" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="48" cy="28" r="2.6" fill="#C99A49" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="60.5" cy="26" r="2.6" fill="#9E742B" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="74" cy="29" r="2.6" fill="#C99A49" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="86" cy="27" r="2.6" fill="#9E742B" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="98" cy="26" r="2.6" fill="#C99A49" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Matrix proton dots -->
+    <circle cx="53" cy="87" r="2.4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="78" cy="89" r="2.4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

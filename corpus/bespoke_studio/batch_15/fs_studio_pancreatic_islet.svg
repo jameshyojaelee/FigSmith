@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_pancreatic_islet__gland" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_pancreatic_islet__inset_bg" cx="35%" cy="30%" r="78%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#FFEBB0"/>
+      <stop offset="55%" stop-color="#E5A23A"/>
+      <stop offset="100%" stop-color="#9A521E"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_pancreatic_islet__acinar" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF4C8"/>
+      <stop offset="50%" stop-color="#F2B449"/>
+      <stop offset="100%" stop-color="#A85B20"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_pancreatic_islet__islet_dome" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFFDF2"/>
+      <stop offset="55%" stop-color="#FFF0B9"/>
+      <stop offset="100%" stop-color="#D9A34E"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_pancreatic_islet__beta_cell" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#1E6B7B"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_pancreatic_islet__alpha_cell" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+  </defs>
+
+  <!-- TAPERED LOBULATED PANCREAS GLAND (Head lower-left -> Body -> Tapered Tail upper-right) -->
+  <g id="fs_studio_pancreatic_islet__pancreas_body">
+    <path d="M22,63 C14,68 12,82 17,93 C22,104 34,109 47,106 C54,104 59,97 62,90 C70,84 80,76 90,67 C99,59 109,49 114,39 C117,33 114,25 107,24 C99,23 90,29 81,35 C71,41 61,46 50,49 C39,52 29,56 22,63 Z"
+          fill="url(#fs_studio_pancreatic_islet__gland)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lower-right volumetric shadow crescent on gland -->
+    <path d="M24,100 C36,108 52,104 60,91 C72,82 86,70 100,57 C107,50 113,41 114,33 C111,44 102,54 91,63 C79,73 67,82 57,89 C50,99 36,104 24,100 Z"
+          fill="#B26426" fill-opacity="0.34"/>
+    <!-- Upper-left highlight along gland crown & tail -->
+    <path d="M24,64 C32,57 44,53 56,49 C69,45 81,38 92,31 C98,27 104,26 109,27 C101,30 91,36 80,43 C68,50 55,54 43,58 C34,60 28,63 24,64 Z"
+          fill="#FFF0B9" fill-opacity="0.58"/>
+
+    <!-- Deepened interlobular grooves on head & tail -->
+    <path d="M23,71 C28,74 32,78 33,84" fill="none" stroke="#B26426" stroke-width="3.0" stroke-opacity="0.35" stroke-linecap="round"/>
+    <path d="M23,71 C28,74 32,78 33,84" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <path d="M20,88 C26,88 31,91 34,96" fill="none" stroke="#B26426" stroke-width="3.0" stroke-opacity="0.35" stroke-linecap="round"/>
+    <path d="M20,88 C26,88 31,91 34,96" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <path d="M88,34 C91,40 94,45 99,49" fill="none" stroke="#B26426" stroke-width="3.0" stroke-opacity="0.35" stroke-linecap="round"/>
+    <path d="M88,34 C91,40 94,45 99,49" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <path d="M98,28 C101,33 104,37 108,40" fill="none" stroke="#B26426" stroke-width="2.8" stroke-opacity="0.35" stroke-linecap="round"/>
+    <path d="M98,28 C101,33 104,37 108,40" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <path d="M77,42 C82,47 86,52 90,58" fill="none" stroke="#B26426" stroke-width="3.0" stroke-opacity="0.35" stroke-linecap="round"/>
+    <path d="M77,42 C82,47 86,52 90,58" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Subtle pancreatic duct line in tail -->
+    <path d="M84,54 C93,47 101,40 108,33" fill="none" stroke="#FFF0B9" stroke-width="2.0" stroke-opacity="0.65" stroke-linecap="round"/>
+  </g>
+
+  <!-- HISTOLOGICAL CUTAWAY INSET (Acinar Rosettes surrounding Pale Vascular Islet of Langerhans) -->
+  <g id="fs_studio_pancreatic_islet__cutaway_inset">
+    <!-- Beveled circular recess in the pancreatic body -->
+    <circle cx="57" cy="68" r="29" fill="url(#fs_studio_pancreatic_islet__inset_bg)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Inner recess rim shadow -->
+    <path d="M31,63 C33,47 46,39 62,40 C74,41 82,48 85,59 C80,48 70,43 58,43 C44,43 35,51 31,63 Z"
+          fill="#9A521E" fill-opacity="0.32"/>
+
+    <!-- ACINAR ROSETTES around the periphery of the inset (6 lobular rosettes with radial acinar cell wedges) -->
+    <!-- Rosette 1 (Top) -->
+    <circle cx="56" cy="46" r="6.0" fill="url(#fs_studio_pancreatic_islet__acinar)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M56,40.5 L56,51.5 M50.8,44.2 L61.2,47.8 M52.5,50.5 L59.5,41.5" stroke="#B26426" stroke-width="0.9" stroke-opacity="0.65"/>
+    <circle cx="56" cy="46" r="1.7" fill="#287F91" stroke="#243242" stroke-width="0.6"/>
+    <!-- Rosette 2 (Upper-right) -->
+    <circle cx="74" cy="54" r="6.2" fill="url(#fs_studio_pancreatic_islet__acinar)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M74,48.3 L74,59.7 M68.5,52.2 L79.5,55.8 M70.3,58.6 L77.7,49.4" stroke="#B26426" stroke-width="0.9" stroke-opacity="0.65"/>
+    <circle cx="74" cy="54" r="1.7" fill="#287F91" stroke="#243242" stroke-width="0.6"/>
+    <!-- Rosette 3 (Lower-right) -->
+    <circle cx="75" cy="76" r="6.2" fill="url(#fs_studio_pancreatic_islet__acinar)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M75,70.3 L75,81.7 M69.5,74.2 L80.5,77.8 M71.3,80.6 L78.7,71.4" stroke="#B26426" stroke-width="0.9" stroke-opacity="0.65"/>
+    <circle cx="75" cy="76" r="1.7" fill="#287F91" stroke="#243242" stroke-width="0.6"/>
+    <!-- Rosette 4 (Bottom) -->
+    <circle cx="57" cy="89" r="6.0" fill="url(#fs_studio_pancreatic_islet__acinar)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M57,83.5 L57,94.5 M51.8,87.2 L62.2,90.8 M53.5,93.5 L60.5,84.5" stroke="#B26426" stroke-width="0.9" stroke-opacity="0.65"/>
+    <circle cx="57" cy="89" r="1.7" fill="#287F91" stroke="#243242" stroke-width="0.6"/>
+    <!-- Rosette 5 (Lower-left) -->
+    <circle cx="38" cy="80" r="6.2" fill="url(#fs_studio_pancreatic_islet__acinar)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M38,74.3 L38,85.7 M32.5,78.2 L43.5,81.8 M34.3,84.6 L41.7,75.4" stroke="#B26426" stroke-width="0.9" stroke-opacity="0.65"/>
+    <circle cx="38" cy="80" r="1.7" fill="#287F91" stroke="#243242" stroke-width="0.6"/>
+    <!-- Rosette 6 (Upper-left) -->
+    <circle cx="38" cy="57" r="6.2" fill="url(#fs_studio_pancreatic_islet__acinar)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M38,51.3 L38,62.7 M32.5,55.2 L43.5,58.8 M34.3,61.6 L41.7,52.4" stroke="#B26426" stroke-width="0.9" stroke-opacity="0.65"/>
+    <circle cx="38" cy="57" r="1.7" fill="#287F91" stroke="#243242" stroke-width="0.6"/>
+
+    <!-- PALE VASCULAR ISLET OF LANGERHANS (central glazed dome) -->
+    <circle cx="57" cy="68" r="17.5" fill="url(#fs_studio_pancreatic_islet__islet_dome)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Islet lower-right shadow crescent -->
+    <path d="M44,79 C52,86 66,85 72,76 C75,71 75,65 73,60 C72,71 63,81 44,79 Z"
+          fill="#B26426" fill-opacity="0.26"/>
+    <!-- Islet upper-left specular glaze -->
+    <path d="M43,62 C44,54 52,50 61,51 C53,53 47,57 43,62 Z"
+          fill="#FFFFFF" fill-opacity="0.65"/>
+
+    <!-- Meandering islet capillary network -->
+    <path d="M44,72 C50,67 55,69 60,64 C64,60 68,61 72,58 M55,68 C57,73 61,76 66,78"
+          fill="none" stroke="#A64161" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M44,72 C50,67 55,69 60,64 C64,60 68,61 72,58 M55,68 C57,73 61,76 66,78"
+          fill="none" stroke="#EF858D" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Endocrine cells inside Islet (Teal Beta cells + Coral Alpha cells) -->
+    <circle cx="52" cy="61" r="4.0" fill="url(#fs_studio_pancreatic_islet__beta_cell)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="62" cy="59" r="3.8" fill="url(#fs_studio_pancreatic_islet__beta_cell)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="58" cy="69" r="4.1" fill="url(#fs_studio_pancreatic_islet__beta_cell)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="49" cy="72" r="3.8" fill="url(#fs_studio_pancreatic_islet__beta_cell)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="66" cy="70" r="3.7" fill="url(#fs_studio_pancreatic_islet__alpha_cell)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="56" cy="78" r="3.6" fill="url(#fs_studio_pancreatic_islet__alpha_cell)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="46" cy="64" r="3.3" fill="url(#fs_studio_pancreatic_islet__alpha_cell)" stroke="#243242" stroke-width="1.1"/>
+  </g>
+</svg>

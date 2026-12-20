@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_lysosome__shell_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lysosome__lumen_grad" cx="42%" cy="34%" r="72%" fx="42%" fy="34%">
+      <stop offset="0%" stop-color="#FFF7D6"/>
+      <stop offset="50%" stop-color="#F5C96F"/>
+      <stop offset="100%" stop-color="#BD6E24"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_lysosome__rim_grad" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF9DF"/>
+      <stop offset="50%" stop-color="#F7CC72"/>
+      <stop offset="100%" stop-color="#B56826"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_lysosome__enzyme_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#8CE0E6"/>
+      <stop offset="48%" stop-color="#287F91"/>
+      <stop offset="100%" stop-color="#144957"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lysosome__cargo_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lysosome__cargo_violet" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Single membrane outer sphere -->
+  <circle cx="64" cy="64" r="47" fill="url(#fs_studio_lysosome__shell_grad)" stroke="#243242" stroke-width="1.8"/>
+
+  <!-- Spherical 3/4 cutaway bevel rim (shifted slightly upper-right to expose intact glazed near-wall on bottom-left) -->
+  <path d="M 33,38 C 43,22 62,18 81,22 C 99,26 109,43 107,64 C 105,84 89,97 69,96 C 48,95 32,81 29,61 C 28,52 29,44 33,38 Z"
+        fill="url(#fs_studio_lysosome__rim_grad)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Acidic recessed lumen cavity -->
+  <path d="M 38,41 C 47,27 64,23 80,27 C 95,31 103,45 101,64 C 99,81 86,91 68,90 C 50,89 37,77 35,60 C 34,53 35,46 38,41 Z"
+        fill="url(#fs_studio_lysosome__lumen_grad)" stroke="#8A4A17" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Recessed upper-left wall shadow inside the cut bowl -->
+  <path d="M 38,42 C 47,28 64,24 81,27 C 66,27 51,34 44,48 C 40,56 39,66 42,75 C 36,66 34,53 38,42 Z"
+        fill="#8E4915" opacity="0.28"/>
+
+  <!-- Soft cast shadows beneath suspended enzyme lobes & cargo fragments -->
+  <g fill="#844312" opacity="0.28">
+    <ellipse cx="55" cy="54" rx="8.5" ry="4.2"/>
+    <ellipse cx="82" cy="48" rx="8.5" ry="4.2"/>
+    <ellipse cx="67" cy="68" rx="9.5" ry="4.6"/>
+    <ellipse cx="51" cy="76" rx="7.0" ry="3.4"/>
+    <ellipse cx="83" cy="75" rx="8.0" ry="3.8"/>
+  </g>
+
+  <!-- Partly fragmented cargo chunks & dissolving granules -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 63,36 L 71,33 L 74,39 L 68,44 L 62,41 Z" fill="url(#fs_studio_lysosome__cargo_coral)"/>
+    <path d="M 59,59 L 68,55 L 74,61 L 69,68 L 60,66 Z" fill="url(#fs_studio_lysosome__cargo_violet)"/>
+    <path d="M 45,69 L 53,67 L 55,74 L 48,76 Z" fill="url(#fs_studio_lysosome__cargo_coral)"/>
+    <circle cx="67" cy="80" r="3.3" fill="url(#fs_studio_lysosome__cargo_coral)"/>
+    <circle cx="76" cy="82" r="2.4" fill="url(#fs_studio_lysosome__cargo_violet)"/>
+    <circle cx="57" cy="81" r="2.2" fill="url(#fs_studio_lysosome__cargo_violet)"/>
+    <circle cx="91" cy="59" r="2.7" fill="url(#fs_studio_lysosome__cargo_coral)"/>
+  </g>
+
+  <!-- Irregular bilobed / clefted hydrolytic enzyme lobes (accent teal) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 45,47 C 45,40 52,37 57,41 C 60,43 57,47 54,48 C 58,49 60,53 56,55 C 50,58 45,53 45,47 Z"
+          fill="url(#fs_studio_lysosome__enzyme_grad)"/>
+    <path d="M 76,42 C 77,36 84,34 89,38 C 93,42 92,49 87,51 C 82,53 79,49 80,46 C 77,46 75,44 76,42 Z"
+          fill="url(#fs_studio_lysosome__enzyme_grad)"/>
+    <path d="M 76,68 C 79,62 87,62 91,67 C 94,72 91,78 85,79 C 80,80 76,76 79,73 L 84,71 L 78,70 C 76,70 75,69 76,68 Z"
+          fill="url(#fs_studio_lysosome__enzyme_grad)"/>
+    <path d="M 41,57 C 44,54 50,55 51,59 C 52,63 48,66 44,65 C 40,64 39,60 41,57 Z"
+          fill="url(#fs_studio_lysosome__enzyme_grad)"/>
+  </g>
+
+  <!-- Crisp specular glints on enzyme lobes -->
+  <g fill="#FFFFFF" opacity="0.6">
+    <circle cx="49.5" cy="43.5" r="1.7"/>
+    <circle cx="82" cy="39.5" r="1.7"/>
+    <circle cx="83.5" cy="66.5" r="1.6"/>
+    <circle cx="44.5" cy="58" r="1.3"/>
+  </g>
+
+  <!-- Glazed intact near-wall shell (thick bottom-left & outer specular highlight + lower-right crescent shadow) -->
+  <path d="M 21,58 C 21,39 34,23 54,19 C 38,25 27,40 25,59 C 24,75 33,91 49,100 C 31,93 21,77 21,58 Z"
+        fill="#FFFFFF" opacity="0.44"/>
+  <path d="M 26,88 C 39,106 67,114 91,103 C 103,97 110,84 111,68 C 107,89 91,105 66,107 C 47,108 33,99 26,88 Z"
+        fill="#7A3A0E" opacity="0.34"/>
+  <path d="M 33,38 C 43,22 62,18 81,22" fill="none" stroke="#FFFCEB" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+
+  <!-- Embedded V-ATPase proton pump channels on outer membrane -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 14,67 C 14,63 19,61 23,63 L 24,71 C 20,73 15,72 14,67 Z" fill="url(#fs_studio_lysosome__enzyme_grad)"/>
+    <path d="M 105,40 C 108,38 113,40 113,44 L 109,49 C 105,49 103,45 105,40 Z" fill="url(#fs_studio_lysosome__enzyme_grad)"/>
+  </g>
+</svg>

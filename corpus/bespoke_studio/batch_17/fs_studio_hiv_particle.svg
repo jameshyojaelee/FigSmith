@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_hiv_particle__env_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hiv_particle__shell_far" cx="35%" cy="30%" r="80%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#584BA6"/>
+      <stop offset="55%" stop-color="#362C70"/>
+      <stop offset="100%" stop-color="#1E1747"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_hiv_particle__cone_grad" x1="22%" y1="18%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#ECE7FF"/>
+      <stop offset="45%" stop-color="#9A8CE6"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_hiv_particle__trimer_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sparse Trimer Knobs (7 gp120/gp41 trimers around spherical envelope) -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(64,64) rotate(12)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#2A7A85"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+    <g transform="translate(64,64) rotate(64)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#2A7A85"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+    <g transform="translate(64,64) rotate(116)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#166378"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+    <g transform="translate(64,64) rotate(168)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#166378"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+    <g transform="translate(64,64) rotate(218)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#2A7A85"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+    <g transform="translate(64,64) rotate(272)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#2A7A85"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+    <g transform="translate(64,64) rotate(322)">
+      <path d="M-2.2,-38 L-2.2,-44 L2.2,-44 L2.2,-38 Z" fill="#2A7A85"/>
+      <circle cx="-3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="3.6" cy="-46.8" r="3.4" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+      <circle cx="0" cy="-49.2" r="3.5" fill="url(#fs_studio_hiv_particle__trimer_grad)"/>
+    </g>
+  </g>
+
+  <!-- Outer Spherical Lipid Envelope -->
+  <circle cx="64" cy="64" r="39" fill="url(#fs_studio_hiv_particle__env_grad)" stroke="#243242" stroke-width="1.8"/>
+  <path d="M30,52 C33.5,36 47,26.5 64,26.5 C51,29.5 38.5,38.5 30,52 Z" fill="#FFFFFF" fill-opacity="0.45"/>
+
+  <!-- Inner Matrix Ring & Shaded Far Shell Cutaway -->
+  <circle cx="64" cy="64" r="33.5" fill="#6D5DC4" stroke="#243242" stroke-width="1.3"/>
+  <circle cx="64" cy="64" r="30.2" fill="url(#fs_studio_hiv_particle__shell_far)" stroke="#243242" stroke-width="1.4"/>
+  <!-- Far shell deeper shadow on lower-right -->
+  <path d="M84,42 C94,54 95,72 85,84 C74,95 55,97 42,89 C58,92 75,85 83,70 C88,61 88,50 84,42 Z" fill="#130E30" fill-opacity="0.45"/>
+
+  <!-- Matrix (p17) inner dots around perimeter -->
+  <g fill="#B6A9F5" fill-opacity="0.55">
+    <circle cx="64" cy="32.2" r="1.3"/>
+    <circle cx="80" cy="36.5" r="1.3"/>
+    <circle cx="91.5" cy="48.5" r="1.3"/>
+    <circle cx="95.8" cy="64" r="1.3"/>
+    <circle cx="91.5" cy="79.5" r="1.3"/>
+    <circle cx="80" cy="91.5" r="1.3"/>
+    <circle cx="64" cy="95.8" r="1.3"/>
+    <circle cx="48" cy="91.5" r="1.3"/>
+    <circle cx="36.5" cy="79.5" r="1.3"/>
+    <circle cx="32.2" cy="64" r="1.3"/>
+    <circle cx="36.5" cy="48.5" r="1.3"/>
+    <circle cx="48" cy="36.5" r="1.3"/>
+  </g>
+
+  <!-- Prominent Fullerene Lattice Cone (p24 Capsid — classic tapered conical silhouette) -->
+  <!-- Cast shadow onto far shell -->
+  <path d="M49,47 C61,41 75,45 79,56 L71,88 C69,92 64,92 61,88 L48,59 C46,53 47,49 49,47 Z" fill="#120C2E" fill-opacity="0.44"/>
+
+  <g transform="translate(64,64) rotate(-20)">
+    <!-- Tapered fullerene cone: broad dome top (-17..17), narrow rounded apex bottom (-7.5..7.5) -->
+    <path d="M-16.5,-14 C-16.5,-24.5 16.5,-24.5 16.5,-14 L7.5,21.5 C6.2,26.5 -6.2,26.5 -7.5,21.5 Z"
+          fill="url(#fs_studio_hiv_particle__cone_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Crisp Hexagonal Lattice Facets -->
+    <g fill="none" stroke="#362C70" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72">
+      <path d="M-15.2,-11.5 L-9,-8.5 L-3,-11.5 L3,-8.5 L9,-11.5 L15.2,-8.5"/>
+      <path d="M-13,-2.5 L-7.2,0.5 L-1.5,-2.5 L4.2,0.5 L10,-2.5 L13.2,-0.5"/>
+      <path d="M-10.5,7 L-5.2,9.5 L0,7 L5.2,9.5 L10.5,7"/>
+      <path d="M-8.2,16 L-3.8,18.2 L1,16 L5.2,18.2 L8.2,16.5"/>
+      <path d="M-9,-18.5 L-9,-8.5 M-3,-21 L-3,-11.5 M3,-21 L3,-8.5 M9,-18.5 L9,-11.5"/>
+      <path d="M-12,-10 L-10.8,-2.5 M-6,-10 L-7.2,0.5 M0,-10 L-1.5,-2.5 M6,-10 L4.2,0.5 M12,-10 L10,-2.5"/>
+      <path d="M-9.2,-0.5 L-8.5,7.2 M-4,-0.5 L-5.2,9.5 M1.5,-1 L0,7 M7,-0.5 L5.2,9.5"/>
+      <path d="M-6.2,9 L-5.5,17 M-1.8,8 L-1.2,17 M3.2,8.5 L2.8,17"/>
+    </g>
+
+    <!-- Bright Upper-Left Lit Cone Ridge -->
+    <path d="M-14,-13.5 C-13.5,-19.5 -6,-21.8 2,-21.2 C-5.2,-19 -9.8,-14.8 -10.5,-9.5 L-5.2,20 C-6.2,19.8 -6.8,18.2 -7.4,14.8 L-14,-13.5 Z"
+          fill="#FFFFFF" fill-opacity="0.52"/>
+
+    <!-- Lower-Right Shadow Crescent on Cone -->
+    <path d="M15,-13.5 L6.8,21 C5.6,24.8 -0.8,25.5 -4.8,23.8 C0.5,23.2 4,20.5 5,15.5 L11.5,-13.5 C12,-17 9.8,-19.2 6.8,-20.5 C12.2,-19.6 15,-17.2 15,-13.5 Z"
+          fill="#2A2063" fill-opacity="0.36"/>
+
+    <!-- Subtle Accent Teal RNA Peek inside small dark oval window on upper cone -->
+    <ellipse cx="0" cy="-3" rx="6.2" ry="8.5" fill="#1E1747" stroke="#243242" stroke-width="1.2"/>
+    <path d="M-2.8,-8 C1,-9.5 3.5,-6 1.5,-3 C-0.5,0 -3.5,1 -1.8,4 C-0.2,6.2 3,5.5 3.2,3" fill="none" stroke="#41C8BF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-2.8,-8 C1,-9.5 3.5,-6 1.5,-3 C-0.5,0 -3.5,1 -1.8,4 C-0.2,6.2 3,5.5 3.2,3" fill="none" stroke="#BCF4E8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.85"/>
+  </g>
+</svg>

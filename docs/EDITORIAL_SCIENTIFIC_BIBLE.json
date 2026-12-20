@@ -1,0 +1,4292 @@
+{
+  "art_bible": {
+    "name": "FigSmith Editorial Flat Scientific",
+    "source": "figsmith_editorial",
+    "license": "CC0-1.0",
+    "palettes": {
+      "slate_blue": {
+        "base": "#5B84B1",
+        "tint": "#DCE7F3",
+        "shade": "#3F648C",
+        "stroke": "#2B4663"
+      },
+      "sage_teal": {
+        "base": "#4E9A8F",
+        "tint": "#D6ECE8",
+        "shade": "#36766D",
+        "stroke": "#24534C"
+      },
+      "terracotta": {
+        "base": "#C86D58",
+        "tint": "#F3DDD7",
+        "shade": "#A14D3A",
+        "stroke": "#783526"
+      },
+      "muted_ochre": {
+        "base": "#C99A49",
+        "tint": "#F4EAD2",
+        "shade": "#9E742B",
+        "stroke": "#73531D"
+      },
+      "dusty_plum": {
+        "base": "#846B9E",
+        "tint": "#E6DFEE",
+        "shade": "#634C7C",
+        "stroke": "#47355B"
+      },
+      "lab_graphite": {
+        "base": "#94A3B8",
+        "tint": "#E2E8F0",
+        "shade": "#64748B",
+        "stroke": "#334155"
+      }
+    },
+    "categories": [
+      "dna-rna-crispr",
+      "receptors-membranes",
+      "proteins-molecules",
+      "viruses-microbes",
+      "cells-immune",
+      "organelles",
+      "animals-anatomy",
+      "labware-assays",
+      "signaling-arrows",
+      "clinical-medical"
+    ],
+    "print_width_mm": [
+      8,
+      15
+    ],
+    "composition": [
+      "Use one dominant silhouette, opaque overlapping planes and open negative space. Keep unrelated edges at least two grid units apart.",
+      "Use the tint for broad interior fields, base for identity, shade for distinct structures and stroke for linework. Omit a shadow if no locked pair passes the lightness test.",
+      "Leave the canvas unpainted. Exclude white glints, reflective arcs, decorative stars, shine and simulated light sources.",
+      "Use shapes, position or line patterns to distinguish classes independently of hue. Keep labels and legends outside the icon.",
+      "Anchor ports mark top, right, bottom and left of the safe box in normalized canvas coordinates. They carry no binding-site meaning."
+    ],
+    "review": [
+      "Proof at 8 and 15 mm on paper. Reject merged contours, lost gaps and ambiguous silhouettes.",
+      "Check grayscale and protan, deutan and tritan simulations. Reject any distinction conveyed only by color.",
+      "Inspect all white regions for anatomical or technical necessity. Reject disguised reflections regardless of assigned role.",
+      "Use external legends for cell phenotypes, strains and illustrative data. Morphology alone cannot establish identity."
+    ],
+    "palette_roles": {
+      "slate_blue": "Nucleic acids, receptors and primary structures",
+      "sage_teal": "Immune effectors, membranes and healthy states",
+      "terracotta": "Ligands, antigens, disease, tumors and activation",
+      "muted_ochre": "Small molecules, ATP, enzymes, probes and gold labels",
+      "dusty_plum": "Nuclei, chromatin, kinases, viruses and RNA",
+      "lab_graphite": "Labware, devices, mice, anatomy and axes"
+    }
+  },
+  "linter_rules": {
+    "severity": "error",
+    "viewBox": "0 0 128 128",
+    "safe_margin": 14,
+    "painted_bounds": [
+      14,
+      14,
+      114,
+      114
+    ],
+    "include_stroke_in_bounds": true,
+    "center": [
+      64,
+      64
+    ],
+    "center_tolerance": 2,
+    "allowed_containers": [
+      "svg",
+      "g"
+    ],
+    "allowed_primitives": [
+      "path",
+      "rect",
+      "circle",
+      "ellipse",
+      "line",
+      "polygon",
+      "polyline"
+    ],
+    "min_primitives": 8,
+    "max_primitives": 34,
+    "forbidden_elements": [
+      "linearGradient",
+      "radialGradient",
+      "stop",
+      "filter",
+      "style",
+      "text",
+      "image",
+      "foreignObject",
+      "pattern",
+      "mask",
+      "use",
+      "script",
+      "marker"
+    ],
+    "forbidden_attributes": [
+      "style",
+      "filter",
+      "mask",
+      "href",
+      "xlink:href",
+      "transform",
+      "vector-effect"
+    ],
+    "allow_event_handlers": false,
+    "allow_url_paints": false,
+    "require_explicit_paint": true,
+    "opacity": 1,
+    "fill_opacity": 1,
+    "stroke_opacity": 1,
+    "max_stroke_width": 1.8,
+    "stroke_width_by_role": {
+      "contour": [
+        1.2,
+        1.5
+      ],
+      "detail": [
+        0.9,
+        1.1
+      ]
+    },
+    "stroke_linecap": "round",
+    "stroke_linejoin": "round",
+    "allowed_stroke_hexes": [
+      "#2B4663",
+      "#24534C",
+      "#783526",
+      "#73531D",
+      "#47355B",
+      "#334155",
+      "#475569"
+    ],
+    "allowed_palette_hexes": [
+      "#5B84B1",
+      "#DCE7F3",
+      "#3F648C",
+      "#2B4663",
+      "#4E9A8F",
+      "#D6ECE8",
+      "#36766D",
+      "#24534C",
+      "#C86D58",
+      "#F3DDD7",
+      "#A14D3A",
+      "#783526",
+      "#C99A49",
+      "#F4EAD2",
+      "#9E742B",
+      "#73531D",
+      "#846B9E",
+      "#E6DFEE",
+      "#634C7C",
+      "#47355B",
+      "#94A3B8",
+      "#E2E8F0",
+      "#64748B",
+      "#334155",
+      "#475569",
+      "#FFFFFF",
+      "#EFE8DF",
+      "#D6C8B8"
+    ],
+    "paint_format": "^(none|#[0-9A-F]{6})$",
+    "fill_must_be_in_icon_colors": true,
+    "role_attribute": "data-role",
+    "white_fill": {
+      "allowed_roles": [
+        "lumen",
+        "well",
+        "cutout"
+      ],
+      "opacity": 1,
+      "require_explicit_role": true,
+      "max_unclassified": 0
+    },
+    "tissue_fill": {
+      "hexes": [
+        "#EFE8DF",
+        "#D6C8B8"
+      ],
+      "categories": [
+        "animals-anatomy"
+      ]
+    },
+    "forbidden_roles": [
+      "highlight",
+      "specular",
+      "gloss",
+      "sparkle",
+      "shine",
+      "reflection",
+      "sheen"
+    ],
+    "max_gradients": 0,
+    "max_specular_highlights": 0,
+    "shadow_facet": {
+      "optional": true,
+      "role": "shadow",
+      "opacity": 1,
+      "reference_attribute": "data-base-fill",
+      "metric": "1 - HSL_L(facet) / HSL_L(reference)",
+      "range": [
+        0.1,
+        0.14
+      ],
+      "allow_new_hexes": false
+    },
+    "stroke_role_attribute": "data-stroke-role",
+    "required_stroke_roles": [
+      "contour",
+      "detail"
+    ]
+  },
+  "batches": [
+    {
+      "batch_id": "eb01_gene_editing",
+      "batch_number": 1,
+      "title": "Gene Editing & Nucleic Acids",
+      "icons": [
+        {
+          "id": "fs_ed_cas9_rnp",
+          "title": "Cas9 ribonucleoprotein",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "CRISPR",
+            "Cas9",
+            "sgRNA",
+            "DNA",
+            "R-loop"
+          ],
+          "brief": "Fit two unequal lobes around a horizontal duplex. Arc the displaced strand above a paired guide in the central cleft."
+        },
+        {
+          "id": "fs_ed_prime_editor",
+          "title": "Prime editor",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "CRISPR",
+            "nickase",
+            "pegRNA",
+            "reverse-transcriptase",
+            "editing"
+          ],
+          "brief": "Join a small oval reverse transcriptase to a bilobed nickase. Bend the extended guide back toward one nicked DNA strand."
+        },
+        {
+          "id": "fs_ed_base_editor",
+          "title": "Base editor",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "CRISPR",
+            "deaminase",
+            "substitution",
+            "nickase",
+            "ssDNA"
+          ],
+          "brief": "Seat a compact deaminase above an open DNA loop. Mark one exposed base with a square beneath the smaller domain."
+        },
+        {
+          "id": "fs_ed_sgrna_hairpin",
+          "title": "Single-guide RNA",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "sgRNA",
+            "scaffold",
+            "stem-loop",
+            "spacer",
+            "CRISPR"
+          ],
+          "brief": "Trace a straight spacer into three unequal stem loops. Bridge each paired stem with short transverse bars."
+        },
+        {
+          "id": "fs_ed_plasmid_vector",
+          "title": "Plasmid vector",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "DNA",
+            "circular",
+            "plasmid",
+            "origin",
+            "insert"
+          ],
+          "brief": "Cut a broad circular band into three contiguous sectors. Taper the insert sector into a directional point and mark the origin opposite."
+        },
+        {
+          "id": "fs_ed_mrna_transcript",
+          "title": "Messenger RNA",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "mRNA",
+            "transcript",
+            "cap",
+            "polyA",
+            "UTR"
+          ],
+          "brief": "Run a shallow wave from a solid cap to a row of equal beads. Thicken the coding interval between two narrow untranslated ends."
+        },
+        {
+          "id": "fs_ed_ribosome_translating",
+          "title": "Translating ribosome",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "translation",
+            "mRNA",
+            "tRNA",
+            "polypeptide",
+            "ribosome"
+          ],
+          "brief": "Sandwich a horizontal transcript between unequal rounded subunits. Seat two bent adapters in the gap and extend a bead chain above.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_nucleosome_chromatin",
+          "title": "Nucleosome",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "histone",
+            "DNA",
+            "chromatin",
+            "octamer",
+            "epigenetics"
+          ],
+          "brief": "Cluster four paired discs into a compact histone core. Wrap a continuous band around it with alternating hidden segments and two free ends."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb02_immune_receptors",
+      "batch_number": 2,
+      "title": "Immune Receptors & Checkpoints",
+      "icons": [
+        {
+          "id": "fs_ed_tcr_pmhc",
+          "title": "TCR bound to peptide–MHC",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "TCR",
+            "pMHC",
+            "antigen",
+            "peptide",
+            "lymphocyte"
+          ],
+          "brief": "Face a two-chain fork toward a shallow MHC platform. Nest a short peptide bar between the groove and fork tips.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_car_receptor",
+          "title": "Chimeric antigen receptor",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "CAR",
+            "scFv",
+            "hinge",
+            "CD3ζ",
+            "immunotherapy"
+          ],
+          "brief": "Connect paired oval head domains to one membrane-spanning stem. Bend a segmented signaling tail below the membrane strip.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_pd1_pdl1",
+          "title": "PD-1 and PD-L1",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "PD-1",
+            "PD-L1",
+            "checkpoint",
+            "inhibition",
+            "immunotherapy"
+          ],
+          "brief": "Project one oval domain from the lower membrane and two stacked domains from the upper. Tilt their terminal faces into contact across the gap.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_ctla4_cd80",
+          "title": "CTLA-4 and CD80",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "CTLA-4",
+            "CD80",
+            "B7-1",
+            "checkpoint",
+            "costimulation"
+          ],
+          "brief": "Raise two linked CTLA-4 stalks from a flat membrane. Dock a two-domain CD80 column against one outer tip from above.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_bispecific_engager",
+          "title": "Bispecific T-cell engager",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "BiTE",
+            "CD3",
+            "scFv",
+            "antigen",
+            "bispecific"
+          ],
+          "brief": "Arrange two paired-domain heads diagonally between opposing targets. Join their inner ends with a bent linker and give each outer pocket a distinct profile.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_fcr_igg",
+          "title": "Fc receptor bound to IgG",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "FcR",
+            "IgG",
+            "antibody",
+            "immunoglobulin",
+            "binding"
+          ],
+          "brief": "Stand a bent receptor stalk on a membrane band. Cradle the paired stem of a Y-shaped antibody with both arms free.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_tlr_dimer",
+          "title": "Toll-like receptor dimer",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "TLR",
+            "innate",
+            "immunity",
+            "ligand",
+            "dimerization"
+          ],
+          "brief": "Mirror two curved ectodomains around a narrow ligand. Pass their close ends through a membrane into paired cytosolic blocks.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_cytokine_receptor",
+          "title": "Cytokine receptor complex",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "cytokine",
+            "receptor",
+            "ligand",
+            "JAK",
+            "signaling"
+          ],
+          "brief": "Flank a short ligand oval with two stepped receptor chains. Extend separate stems through a horizontal membrane to offset kinase discs.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb03_biologics",
+      "batch_number": 3,
+      "title": "Antibodies, Biologics & Drugs",
+      "icons": [
+        {
+          "id": "fs_ed_igg_antibody",
+          "title": "IgG antibody",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "IgG",
+            "Fab",
+            "Fc",
+            "hinge",
+            "immunoglobulin"
+          ],
+          "brief": "Build a symmetric Y from two long segmented chains. Add shorter parallel outer arms and two hinge bridges.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_fab_fragment",
+          "title": "Fab fragment",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "Fab",
+            "antibody",
+            "paratope",
+            "VH",
+            "VL"
+          ],
+          "brief": "Pair two parallel chains of two rounded blocks each. Cut a shallow binding notch between the upper tips and bridge the bases.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_scfv_domain",
+          "title": "Single-chain variable fragment",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "scFv",
+            "VH",
+            "VL",
+            "linker",
+            "antibody"
+          ],
+          "brief": "Lean two unequal variable domains together at their tips. Loop a single flexible connector below their separated bases.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_nanobody_vhh",
+          "title": "VHH nanobody",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "VHH",
+            "nanobody",
+            "camelid",
+            "CDR",
+            "antibody"
+          ],
+          "brief": "Outline one tapered domain with three loops along its crown. Extend the central loop and place parallel strand marks inside the body.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_adc_conjugate",
+          "title": "Antibody–drug conjugate",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "ADC",
+            "payload",
+            "linker",
+            "cytotoxic",
+            "antibody"
+          ],
+          "brief": "Construct a segmented Y with paired lower chains. Attach small hexagons by short kinked links to the outer shoulders and stem.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_protac_complex",
+          "title": "PROTAC ternary complex",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "PROTAC",
+            "degrader",
+            "E3",
+            "ubiquitin",
+            "target"
+          ],
+          "brief": "Face two dissimilar concave protein profiles across a channel. Seat a distinct small polygon in each pocket and link them with a zigzag.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_small_molecule",
+          "title": "Small-molecule ligand",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "ligand",
+            "drug",
+            "aromatic",
+            "scaffold",
+            "chemistry"
+          ],
+          "brief": "Fuse two hexagons along one shared edge. Inset short bond lines and extend a two-bond side chain from the outer vertex.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_cyclic_peptide",
+          "title": "Cyclic peptide",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "peptide",
+            "macrocycle",
+            "residues",
+            "backbone",
+            "cyclization"
+          ],
+          "brief": "Close a faceted ring through eight residue discs. Vary three outward side chains and keep the center open.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb04_delivery_vectors",
+      "batch_number": 4,
+      "title": "Delivery Vectors & Nanomedicine",
+      "icons": [
+        {
+          "id": "fs_ed_lnp_cutaway",
+          "title": "Lipid nanoparticle section",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "LNP",
+            "lipid",
+            "RNA",
+            "delivery",
+            "nanoparticle"
+          ],
+          "brief": "Remove a quadrant from a circular lipid shell. Pack the exposed core with irregular lipid domains and a folded RNA trace.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_aav_capsid",
+          "title": "AAV capsid",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "AAV",
+            "capsid",
+            "parvovirus",
+            "icosahedral",
+            "vector"
+          ],
+          "brief": "Divide a hexagonal projection into triangular capsid faces. Cluster small raised triangles around selected threefold junctions."
+        },
+        {
+          "id": "fs_ed_lentivirus_vector",
+          "title": "Lentiviral vector",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "lentivirus",
+            "envelope",
+            "capsid",
+            "RNA",
+            "vector"
+          ],
+          "brief": "Space short forked spikes around a circular envelope. Tilt a truncated cone inside and thread two curled strands through it."
+        },
+        {
+          "id": "fs_ed_exosome_ev",
+          "title": "Exosome",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "EV",
+            "vesicle",
+            "exosome",
+            "cargo",
+            "extracellular"
+          ],
+          "brief": "Draw a closed double rim with sparse embedded membrane proteins. Separate a folded strand from two irregular cargo bodies inside.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_polymer_nanoparticle",
+          "title": "Polymer nanoparticle",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "polymer",
+            "nanoparticle",
+            "matrix",
+            "encapsulation",
+            "delivery"
+          ],
+          "brief": "Pack a circular section with interlocking curved chains. Embed small polygonal cargo between folds and extend short chains beyond the edge.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_liposome_bilayer",
+          "title": "Bilayer liposome",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "liposome",
+            "bilayer",
+            "phospholipid",
+            "vesicle",
+            "lumen"
+          ],
+          "brief": "Enclose a broad empty cavity between concentric membrane edges. Detail one sector with opposed head groups and inward-facing tails.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_microneedle_patch",
+          "title": "Microneedle patch",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "microneedle",
+            "patch",
+            "transdermal",
+            "delivery",
+            "array"
+          ],
+          "brief": "Angle a thin rectangular backing into a parallelogram. Set three staggered rows of tapered needles perpendicular to its face."
+        },
+        {
+          "id": "fs_ed_hydrogel_depot",
+          "title": "Hydrogel depot",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "hydrogel",
+            "depot",
+            "biomaterial",
+            "polymer",
+            "release"
+          ],
+          "brief": "Flatten a rounded gel mass against a tissue boundary. Cross curved mesh strands at solid junctions and trap small discs in separate pores."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb05_immune_cells",
+      "batch_number": 5,
+      "title": "Immune Cells, Flat Editorial",
+      "icons": [
+        {
+          "id": "fs_ed_cd8_t_cell",
+          "title": "CD8 T cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "CD8",
+            "CTL",
+            "lymphocyte",
+            "cytotoxic",
+            "granules"
+          ],
+          "brief": "Offset a large round nucleus inside a nearly circular cell. Group three granules near one pole and project paired short receptors there.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_cd4_treg_cell",
+          "title": "Regulatory T cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "CD4",
+            "Treg",
+            "FOXP3",
+            "CD25",
+            "lymphocyte"
+          ],
+          "brief": "Set a broad oval nucleus inside a narrow cytoplasmic rim. Alternate tall single stalks and short forked receptors along the upper arc.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_nk_cell",
+          "title": "Natural killer cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "NK",
+            "lymphocyte",
+            "innate",
+            "cytotoxic",
+            "granules"
+          ],
+          "brief": "Indent one side of an oval nucleus within a broad cell. Scatter coarse granules across the wider cytoplasmic crescent.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_b_plasma_cell",
+          "title": "Antibody-secreting plasma cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "B-cell",
+            "plasma",
+            "immunoglobulin",
+            "secretion",
+            "ER"
+          ],
+          "brief": "Place an eccentric nucleus with radial chromatin blocks in an egg-shaped cell. Stack curved cisternae opposite a pale perinuclear gap.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_dendritic_cell",
+          "title": "Dendritic cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "DC",
+            "APC",
+            "antigen",
+            "presentation",
+            "dendrites"
+          ],
+          "brief": "Extend six unequal tapering processes from an irregular soma. Fork two ends and nest a folded nucleus between the roots.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_macrophage_cell",
+          "title": "Macrophage",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "macrophage",
+            "phagocyte",
+            "monocyte",
+            "phagosome",
+            "innate"
+          ],
+          "brief": "Curve two broad pseudopods around an external particle. Place a kidney-shaped nucleus opposite several unequal vesicles.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_neutrophil_cell",
+          "title": "Neutrophil",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "neutrophil",
+            "granulocyte",
+            "PMN",
+            "innate",
+            "nucleus"
+          ],
+          "brief": "Link four rounded nuclear lobes with fine bridges inside a circular cell. Distribute small granules in the intervening cytoplasm.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_mast_cell",
+          "title": "Mast cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "mast",
+            "histamine",
+            "granules",
+            "allergy",
+            "FcεRI"
+          ],
+          "brief": "Enclose an oval nucleus in a slightly irregular perimeter. Pack coarse round granules around it and add sparse forked surface receptors.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb06_tumor_stromal",
+      "batch_number": 6,
+      "title": "Tumor, Stem & Stromal Cells",
+      "icons": [
+        {
+          "id": "fs_ed_tumor_cell",
+          "title": "Tumor cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "cancer",
+            "malignant",
+            "neoplasm",
+            "nucleus",
+            "tumor"
+          ],
+          "brief": "Bulge an uneven cell border around an oversized angular nucleus. Add two unequal nucleoli and short peripheral protrusions.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_apoptotic_cell",
+          "title": "Apoptotic cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "apoptosis",
+            "blebs",
+            "fragmentation",
+            "death",
+            "caspase"
+          ],
+          "brief": "Scallop a shrunken cell with rounded membrane blebs. Split the nucleus into dense fragments and detach two membrane-bound bodies.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_senescent_cell",
+          "title": "Senescent cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "senescence",
+            "arrest",
+            "aging",
+            "SASP",
+            "chromatin"
+          ],
+          "brief": "Spread a broad flattened polygon around a central nucleus. Place dense foci inside the nucleus and irregular vacuoles near the edge.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_fibroblast_caf",
+          "title": "Cancer-associated fibroblast",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "CAF",
+            "fibroblast",
+            "stroma",
+            "collagen",
+            "ECM"
+          ],
+          "brief": "Stretch a spindle into two long opposing tips. Align an elliptical nucleus and parallel fiber bundles with its long axis.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_endothelial_cell",
+          "title": "Endothelial cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "endothelium",
+            "vessel",
+            "vascular",
+            "lumen",
+            "junction"
+          ],
+          "brief": "Raise a low nuclear dome above a thin horizontal cell body. Interlock the ends with short neighboring cell segments over a basal line.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_pluripotent_stem_cell",
+          "title": "Pluripotent stem cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "iPSC",
+            "ESC",
+            "pluripotency",
+            "stem",
+            "colony"
+          ],
+          "brief": "Pack five compact polygonal cells into a tight colony. Give each a large round nucleus and a narrow cytoplasmic border.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_mesenchymal_stem_cell",
+          "title": "Mesenchymal stromal cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "MSC",
+            "mesenchymal",
+            "progenitor",
+            "stromal",
+            "stem"
+          ],
+          "brief": "Pull a triangular soma into three long flattened extensions. Center an oval nucleus and fan fine fibers toward each tip.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_erythrocyte_platelet",
+          "title": "Erythrocyte and platelet",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "RBC",
+            "platelet",
+            "erythrocyte",
+            "blood",
+            "thrombocyte"
+          ],
+          "brief": "Inset a pale oval depression within a broad elliptical red cell. Separate a much smaller irregular platelet with three internal granules.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb07_neuroscience",
+      "batch_number": 7,
+      "title": "Neuroscience & Glia",
+      "icons": [
+        {
+          "id": "fs_ed_pyramidal_neuron",
+          "title": "Pyramidal neuron",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "neuron",
+            "cortex",
+            "dendrite",
+            "axon",
+            "pyramidal"
+          ],
+          "brief": "Raise one branching apical dendrite from a triangular soma. Spread basal branches sideways and drop a thin axon below.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_interneuron",
+          "title": "Interneuron",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "interneuron",
+            "local",
+            "circuit",
+            "axon",
+            "dendrite"
+          ],
+          "brief": "Radiate short branched dendrites from a small oval soma. Curve a thinner axon back into a local arbor with terminal boutons.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_astrocyte",
+          "title": "Astrocyte",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "astrocyte",
+            "glia",
+            "endfeet",
+            "capillary",
+            "CNS"
+          ],
+          "brief": "Branch broad tapering processes around a round nucleus. Flatten two terminal feet against a curved capillary wall.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_microglia",
+          "title": "Microglial cell",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "microglia",
+            "CNS",
+            "macrophage",
+            "glia",
+            "surveillance"
+          ],
+          "brief": "Enclose a narrow nucleus in a small elongated soma. Divide thin uneven processes twice into angular terminal branches.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_oligodendrocyte_myelin",
+          "title": "Oligodendrocyte and myelin",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "oligodendrocyte",
+            "myelin",
+            "axon",
+            "internode",
+            "glia"
+          ],
+          "brief": "Suspend a round soma between two parallel axons. Connect separate processes to segmented sleeves with narrow nodal gaps.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_synaptic_terminal",
+          "title": "Presynaptic terminal",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "synapse",
+            "bouton",
+            "vesicle",
+            "neurotransmitter",
+            "cleft"
+          ],
+          "brief": "Expand a narrow axon into a bulb above a curved receiving membrane. Cluster vesicles along the active zone and leave a distinct cleft.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_blood_brain_barrier",
+          "title": "Blood–brain barrier",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "BBB",
+            "endothelial",
+            "pericyte",
+            "astrocyte",
+            "junction"
+          ],
+          "brief": "Join two flattened endothelial profiles around a narrow capillary lumen. Add a basal contour, an outer pericyte and broad glial feet.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_sensory_ganglion",
+          "title": "Sensory ganglion",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "DRG",
+            "sensory",
+            "ganglion",
+            "neuron",
+            "satellite"
+          ],
+          "brief": "Group three large round neuronal bodies beside a fiber bundle. Ring each with small satellite nuclei and join a short stem to a bifurcating fiber.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb08_organelles",
+      "batch_number": 8,
+      "title": "Subcellular Organelles & Complexes",
+      "icons": [
+        {
+          "id": "fs_ed_nucleus_pore",
+          "title": "Nuclear pore",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "nucleus",
+            "envelope",
+            "NPC",
+            "transport",
+            "chromatin"
+          ],
+          "brief": "Interrupt two concentric envelope arcs with an annular channel. Extend short fibers outward and a tapered basket inward."
+        },
+        {
+          "id": "fs_ed_mitochondrion_cutaway",
+          "title": "Mitochondrial section",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "mitochondria",
+            "cristae",
+            "matrix",
+            "respiration",
+            "membrane"
+          ],
+          "brief": "Nest a continuous folded membrane inside a curved capsule. Alternate deep cristae from opposite sides with an open matrix between."
+        },
+        {
+          "id": "fs_ed_rough_er",
+          "title": "Rough endoplasmic reticulum",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "RER",
+            "ribosome",
+            "cisternae",
+            "translation",
+            "organelle"
+          ],
+          "brief": "Stack four undulating flattened sacs beside a nuclear arc. Dot their cytosolic faces with small evenly spaced ribosomes."
+        },
+        {
+          "id": "fs_ed_golgi_apparatus",
+          "title": "Golgi apparatus",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "Golgi",
+            "cis",
+            "trans",
+            "vesicle",
+            "trafficking"
+          ],
+          "brief": "Nest five bowed sacs with swollen tips and offset ends. Pinch small vesicles from the outermost rim."
+        },
+        {
+          "id": "fs_ed_lysosome",
+          "title": "Lysosome",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "lysosome",
+            "hydrolase",
+            "degradation",
+            "cargo",
+            "organelle"
+          ],
+          "brief": "Trace one circular membrane around a dense interior. Mix angular fragments with short curved enzyme profiles at unequal intervals."
+        },
+        {
+          "id": "fs_ed_early_endosome",
+          "title": "Early endosome",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "endosome",
+            "Rab5",
+            "sorting",
+            "tubule",
+            "recycling"
+          ],
+          "brief": "Extend three thin tubules from an asymmetric sorting vacuole. Embed small receptor forks along one neck and isolate cargo inside."
+        },
+        {
+          "id": "fs_ed_autophagosome",
+          "title": "Autophagosome",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "autophagy",
+            "LC3",
+            "vesicle",
+            "double-membrane",
+            "cargo"
+          ],
+          "brief": "Close two distinct membrane rings around a broad cavity. Enclose a small folded mitochondrion and separate cytoplasmic fragments."
+        },
+        {
+          "id": "fs_ed_proteasome_26s",
+          "title": "26S proteasome",
+          "category": "organelles",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "proteasome",
+            "ubiquitin",
+            "degradation",
+            "20S",
+            "19S"
+          ],
+          "brief": "Stack four ribbed rings into a central barrel. Cap one end with asymmetric lobes and feed a curled chain into its axis."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb09_membrane_signaling",
+      "batch_number": 9,
+      "title": "Signaling & Membrane Transport",
+      "icons": [
+        {
+          "id": "fs_ed_gpcr_gprotein",
+          "title": "GPCR and G protein",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "GPCR",
+            "Gα",
+            "Gβ",
+            "Gγ",
+            "signaling"
+          ],
+          "brief": "Weave seven narrow helices through a membrane band with alternating loops. Dock three unequal G-protein lobes beneath the bundle.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_rtk_dimer",
+          "title": "Receptor tyrosine kinase dimer",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "RTK",
+            "dimer",
+            "ligand",
+            "kinase",
+            "phosphorylation"
+          ],
+          "brief": "Bridge two upright ectodomains with a short oval ligand. Place paired kinase blocks and dotted tails below the membrane.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_ion_channel",
+          "title": "Ion channel",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "ion",
+            "channel",
+            "pore",
+            "membrane",
+            "transport"
+          ],
+          "brief": "Mirror two waisted subunits across a membrane opening. Align small ions along the narrow central passage.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_abc_transporter",
+          "title": "ABC transporter",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "ABC",
+            "ATP",
+            "transporter",
+            "cassette",
+            "membrane"
+          ],
+          "brief": "Tilt paired membrane bundles into an outward-facing cavity. Couple two rounded nucleotide-binding domains below the inner face.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_clathrin_endocytosis",
+          "title": "Clathrin-mediated endocytosis",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "clathrin",
+            "endocytosis",
+            "coat",
+            "pit",
+            "vesicle"
+          ],
+          "brief": "Dip a continuous membrane into a deep U-shaped pit. Tile its outer curve with joined angular segments and seat cargo inside.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_exocytosis_vesicle",
+          "title": "Vesicle exocytosis",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "exocytosis",
+            "fusion",
+            "vesicle",
+            "secretion",
+            "cargo"
+          ],
+          "brief": "Merge a round vesicle with a horizontal membrane through an open neck. Scatter cargo discs from the cavity through the opening.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_tight_junction",
+          "title": "Tight junction",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "claudin",
+            "occludin",
+            "epithelial",
+            "barrier",
+            "junction"
+          ],
+          "brief": "Bring two tall cell edges close beneath their rounded apices. Interlock three opposing membrane bars across the upper gap.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_inflammasome_nlrp3",
+          "title": "NLRP3 inflammasome",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "NLRP3",
+            "ASC",
+            "caspase-1",
+            "innate",
+            "inflammation"
+          ],
+          "brief": "Arrange repeated curved sensor lobes around a central hub. Extend a segmented adaptor filament ending in paired protease domains.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb10_models_organs",
+      "batch_number": 10,
+      "title": "Preclinical Models & Anatomical Organs",
+      "icons": [
+        {
+          "id": "fs_ed_mouse_c57bl6",
+          "title": "C57BL/6 mouse",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "mouse",
+            "murine",
+            "C57BL/6",
+            "model",
+            "rodent"
+          ],
+          "brief": "Join a graphite oval back to a pointed snout and round ear. Tuck paws beneath the body and curl a thin tail behind."
+        },
+        {
+          "id": "fs_ed_human_silhouette",
+          "title": "Human silhouette",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "human",
+            "anatomy",
+            "body",
+            "patient",
+            "participant"
+          ],
+          "brief": "Center an oval head over sloped shoulders and a tapered torso. Separate relaxed arms and paired legs with clear negative spaces."
+        },
+        {
+          "id": "fs_ed_brain_sagittal",
+          "title": "Sagittal brain",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#EFE8DF",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "brain",
+            "sagittal",
+            "cerebrum",
+            "cerebellum",
+            "brainstem"
+          ],
+          "brief": "Arch a folded cerebral outline above a curved callosal band. Tuck a ridged cerebellum behind the descending brainstem."
+        },
+        {
+          "id": "fs_ed_lungs_airways",
+          "title": "Lungs and airways",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#EFE8DF",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "lung",
+            "airway",
+            "bronchus",
+            "trachea",
+            "pulmonary"
+          ],
+          "brief": "Flank a central trachea with unequal tapered lung fields. Bifurcate the bronchi into lobar branches and indent the left cardiac border."
+        },
+        {
+          "id": "fs_ed_liver_organ",
+          "title": "Liver",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#EFE8DF",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "liver",
+            "hepatic",
+            "lobes",
+            "gallbladder",
+            "portal"
+          ],
+          "brief": "Sweep a broad domed right lobe into a narrower left tip. Mark the inferior notch and tuck a pear-shaped gallbladder beneath."
+        },
+        {
+          "id": "fs_ed_heart_schematic",
+          "title": "Cardiac section",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#EFE8DF",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "heart",
+            "cardiac",
+            "atrium",
+            "ventricle",
+            "aorta"
+          ],
+          "brief": "Taper four chamber profiles toward a left ventricular apex. Separate the ventricles with a thick septal plane and arch the aorta above."
+        },
+        {
+          "id": "fs_ed_kidney_nephron",
+          "title": "Kidney and nephron",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#EFE8DF",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "kidney",
+            "renal",
+            "nephron",
+            "glomerulus",
+            "cortex"
+          ],
+          "brief": "Indent a bean-shaped renal section around a branching pelvis. Connect a cortical coil to a long U-shaped loop and collecting duct in an adjacent inset."
+        },
+        {
+          "id": "fs_ed_gut_epithelium",
+          "title": "Intestinal epithelium",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#EFE8DF",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "gut",
+            "intestine",
+            "epithelial",
+            "villus",
+            "goblet"
+          ],
+          "brief": "Wrap a row of columnar cells around a finger-shaped villus. Align nuclei basally and interrupt the brush border with a goblet cell."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb11_wetlab_microfluidics",
+      "batch_number": 11,
+      "title": "Wet Lab, Fluidics & Genomics",
+      "icons": [
+        {
+          "id": "fs_ed_plate_96well",
+          "title": "96-well plate",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "microplate",
+            "assay",
+            "96-well",
+            "screening",
+            "plate"
+          ],
+          "brief": "Chamfer one corner of a horizontal rectangular plate. Draw eight row paths of twelve closed circular wells each inside a raised rim."
+        },
+        {
+          "id": "fs_ed_microcentrifuge_tube",
+          "title": "Microcentrifuge tube",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "tube",
+            "microcentrifuge",
+            "sample",
+            "pellet",
+            "centrifugation"
+          ],
+          "brief": "Taper a straight barrel to a conical foot. Swing a hinged cap sideways and add three graduations above a small pellet."
+        },
+        {
+          "id": "fs_ed_micropipette",
+          "title": "Micropipette",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "pipette",
+            "tip",
+            "plunger",
+            "volume",
+            "liquid"
+          ],
+          "brief": "Angle a broad handle into a slim shaft and tapered tip. Offset the ejector beside the plunger and inset a blank volume window."
+        },
+        {
+          "id": "fs_ed_syringe_iv",
+          "title": "IV syringe",
+          "category": "clinical-medical",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "syringe",
+            "injection",
+            "intravenous",
+            "needle",
+            "plunger"
+          ],
+          "brief": "Align a plunger flange, barrel and narrow hub on a diagonal. Extend a fine needle beyond the hub and tick the barrel wall."
+        },
+        {
+          "id": "fs_ed_flow_cytometer",
+          "title": "Flow cytometer",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "cytometry",
+            "FACS",
+            "laser",
+            "scatter",
+            "detector"
+          ],
+          "brief": "Narrow two sheath streams around a central file of cells. Cross the channel with a beam and position detectors forward and sideways."
+        },
+        {
+          "id": "fs_ed_droplet_microfluidic",
+          "title": "Droplet microfluidics",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "droplet",
+            "microfluidics",
+            "emulsion",
+            "junction",
+            "channel"
+          ],
+          "brief": "Constrict a central channel between two opposing side inlets. Pinch a rounded tongue into evenly separated downstream droplets."
+        },
+        {
+          "id": "fs_ed_spatial_array_slide",
+          "title": "Spatial capture array",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "spatial",
+            "transcriptomics",
+            "capture",
+            "array",
+            "slide"
+          ],
+          "brief": "Inset a square capture field in a long slide. Register a regular spot lattice across an irregular tissue footprint using compound row paths."
+        },
+        {
+          "id": "fs_ed_sequencing_flowcell",
+          "title": "Sequencing flow cell",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "NGS",
+            "sequencing",
+            "flowcell",
+            "lanes",
+            "clusters"
+          ],
+          "brief": "Frame a rectangular cartridge with paired port banks. Route four isolated parallel lanes between matching inlet and outlet circles."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb12_assays_imaging",
+      "batch_number": 12,
+      "title": "Molecular Assays & Microscopy",
+      "icons": [
+        {
+          "id": "fs_ed_western_blot",
+          "title": "Western blot",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "immunoblot",
+            "protein",
+            "band",
+            "antibody",
+            "electrophoresis"
+          ],
+          "brief": "Frame four lanes within a pale membrane rectangle. Align variable-width sample bands beside a stepped ladder and a common lower row."
+        },
+        {
+          "id": "fs_ed_elisa_well",
+          "title": "ELISA well",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "ELISA",
+            "immunoassay",
+            "antigen",
+            "antibody",
+            "detection"
+          ],
+          "brief": "Section a straight-sided well with a flat floor. Anchor Y-shaped capture molecules beneath round antigens and capped detection antibodies."
+        },
+        {
+          "id": "fs_ed_qpcr_tube",
+          "title": "Quantitative PCR tube",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "qPCR",
+            "amplification",
+            "fluorescence",
+            "tube",
+            "PCR"
+          ],
+          "brief": "Close a tapered thin-walled tube with a flat optical cap. Set a small reaction volume in the cone beside a sigmoid curve on two axes."
+        },
+        {
+          "id": "fs_ed_atac_chip_tracks",
+          "title": "ATAC and ChIP tracks",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "ATAC-seq",
+            "ChIP-seq",
+            "chromatin",
+            "accessibility",
+            "peaks"
+          ],
+          "brief": "Stack two aligned baselines over a short exon track. Contrast a narrow summit with a broader enriched interval at the same locus."
+        },
+        {
+          "id": "fs_ed_mass_spectrometer",
+          "title": "Mass spectrometer",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "MS",
+            "ionization",
+            "analyzer",
+            "detector",
+            "spectrum"
+          ],
+          "brief": "Align an inlet cone with parallel analyzer rods inside a chamber. End the ion path at a detector beside discrete vertical spectral lines."
+        },
+        {
+          "id": "fs_ed_cryoem_grid",
+          "title": "Cryo-EM grid",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "cryo-EM",
+            "grid",
+            "vitreous",
+            "ice",
+            "microscopy"
+          ],
+          "brief": "Enclose an orthogonal square mesh in a broad circular rim. Terminate bars at the inner rim and dot one opening with particles."
+        },
+        {
+          "id": "fs_ed_confocal_objective",
+          "title": "Confocal objective",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "confocal",
+            "microscope",
+            "objective",
+            "lens",
+            "focus"
+          ],
+          "brief": "Step a cylindrical barrel down to a narrow front lens. Converge two rays on a specimen line and align a pinhole above."
+        },
+        {
+          "id": "fs_ed_histology_slide",
+          "title": "Histology slide",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "histology",
+            "tissue",
+            "section",
+            "H&E",
+            "microscopy"
+          ],
+          "brief": "Place a square coverslip on a long slide with a blank end panel. Enclose irregular gland profiles and small basal nuclei within a tissue patch."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb13_microbes_viruses",
+      "batch_number": 13,
+      "title": "Microbiology & Virology",
+      "icons": [
+        {
+          "id": "fs_ed_enveloped_virus",
+          "title": "Enveloped virus",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "virion",
+            "envelope",
+            "spike",
+            "capsid",
+            "genome"
+          ],
+          "brief": "Space club-shaped spikes around a circular membrane. Center a polygonal capsid around a coiled genome."
+        },
+        {
+          "id": "fs_ed_bacteriophage",
+          "title": "Bacteriophage",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "phage",
+            "capsid",
+            "sheath",
+            "tail",
+            "bacterium"
+          ],
+          "brief": "Mount a faceted hexagonal head on a narrow segmented sheath. Splay six jointed fibers from a transverse baseplate."
+        },
+        {
+          "id": "fs_ed_gram_neg_rod",
+          "title": "Gram-negative rod",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "bacterium",
+            "bacillus",
+            "Gram-negative",
+            "envelope",
+            "flagellum"
+          ],
+          "brief": "Nest two capsule contours around a coiled nucleoid. Project short pili from the outer edge and trail one long flagellum."
+        },
+        {
+          "id": "fs_ed_gram_pos_cocci",
+          "title": "Gram-positive cocci",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "cocci",
+            "Gram-positive",
+            "bacteria",
+            "wall",
+            "cluster"
+          ],
+          "brief": "Cluster five round cells in a staggered bunch. Give each a broad wall band and mark one division septum."
+        },
+        {
+          "id": "fs_ed_yeast_budding",
+          "title": "Budding yeast",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "yeast",
+            "budding",
+            "fungus",
+            "vacuole",
+            "division"
+          ],
+          "brief": "Join a small oval bud to a larger egg-shaped mother through a narrow neck. Add a large vacuole, a nucleus and a bud scar."
+        },
+        {
+          "id": "fs_ed_biofilm_layer",
+          "title": "Biofilm",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "biofilm",
+            "matrix",
+            "bacteria",
+            "adhesion",
+            "EPS"
+          ],
+          "brief": "Raise an uneven matrix layer above a straight substrate. Embed tilted rods and paired cocci around branching open channels."
+        },
+        {
+          "id": "fs_ed_fungal_hyphae",
+          "title": "Fungal hyphae",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "fungus",
+            "hypha",
+            "mycelium",
+            "septum",
+            "filament"
+          ],
+          "brief": "Branch a double-edged tube at acute angles into rounded tips. Divide the trunk with transverse septa interrupted by central pores."
+        },
+        {
+          "id": "fs_ed_gut_microbiota",
+          "title": "Gut microbiota",
+          "category": "viruses-microbes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "microbiome",
+            "gut",
+            "bacteria",
+            "commensal",
+            "mucosa"
+          ],
+          "brief": "Curve a mucus band over a row of epithelial cells. Distribute paired cocci, curved bacilli and spiral forms above it."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb14_organoids_chips",
+      "batch_number": 14,
+      "title": "Organoids & Bioengineered Tissues",
+      "icons": [
+        {
+          "id": "fs_ed_intestinal_organoid",
+          "title": "Intestinal organoid",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "intestine",
+            "organoid",
+            "crypt",
+            "lumen",
+            "epithelium"
+          ],
+          "brief": "Build a lobulated epithelial ring with three outward crypt buds. Trace one continuous lumen and align basal nuclei around the outer edge.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_brain_organoid",
+          "title": "Brain organoid",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "brain",
+            "cerebral",
+            "organoid",
+            "neural",
+            "rosette"
+          ],
+          "brief": "Enclose three unequal rosettes in a rounded tissue section. Arrange elongated nuclei radially around each small ventricular opening.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_tumor_spheroid",
+          "title": "Tumor spheroid",
+          "category": "cells-immune",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "tumor",
+            "spheroid",
+            "hypoxia",
+            "necrosis",
+            "culture"
+          ],
+          "brief": "Pack polygonal peripheral cells into a circular mass. Surround a fragmented irregular core with a continuous intermediate band.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_organ_on_chip",
+          "title": "Organ on a chip",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "microfluidics",
+            "tissue",
+            "perfusion",
+            "chip",
+            "membrane"
+          ],
+          "brief": "Stack two open channels inside a rectangular section. Separate them with a perforated membrane lined by cells and open paired end ports."
+        },
+        {
+          "id": "fs_ed_transwell_insert",
+          "title": "Transwell insert",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "insert",
+            "migration",
+            "membrane",
+            "permeability",
+            "assay"
+          ],
+          "brief": "Suspend a narrow flanged cup inside a broader culture well. Break its floor into porous segments and seat cells above the lower chamber."
+        },
+        {
+          "id": "fs_ed_ecm_scaffold",
+          "title": "Extracellular matrix scaffold",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "ECM",
+            "collagen",
+            "scaffold",
+            "matrix",
+            "biomaterial"
+          ],
+          "brief": "Weave oblique fiber bundles into an irregular open lattice. Interrupt lower fibers at crossings and attach two spindle cells along strands."
+        },
+        {
+          "id": "fs_ed_bioprinted_construct",
+          "title": "Bioprinted construct",
+          "category": "labware-assays",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "bioprinting",
+            "bioink",
+            "extrusion",
+            "tissue",
+            "scaffold"
+          ],
+          "brief": "Stack three layers of parallel rounded filaments at alternating right angles. Suspend a tapered nozzle over the unfinished upper strand."
+        },
+        {
+          "id": "fs_ed_vascular_network",
+          "title": "Vascular network",
+          "category": "animals-anatomy",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#EFE8DF",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "vessel",
+            "capillary",
+            "angiogenesis",
+            "perfusion",
+            "vascular"
+          ],
+          "brief": "Split a broad inlet into progressively narrower branches. Rejoin thin capillary loops into a single collecting vessel opposite."
+        }
+      ]
+    },
+    {
+      "batch_id": "eb15_metabolism_fate",
+      "batch_number": 15,
+      "title": "Cell Fate, Repair & Epigenetics",
+      "icons": [
+        {
+          "id": "fs_ed_etc_oxphos_complex",
+          "title": "Respiratory chain and ATP synthase",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "ETC",
+            "OXPHOS",
+            "mitochondria",
+            "respiration",
+            "ATP"
+          ],
+          "brief": "Set four unequal respiratory complexes along an inner membrane strip. Separate a stalked synthase head at one end and group proton dots across the membrane.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_dsb_dna_repair",
+          "title": "Double-strand break repair",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "DNA",
+            "DSB",
+            "repair",
+            "damage",
+            "duplex"
+          ],
+          "brief": "Interrupt both rails of a ladder at staggered positions. Cup each broken end with a curved repair factor and preserve the central gap."
+        },
+        {
+          "id": "fs_ed_ubiquitin_chain",
+          "title": "Polyubiquitin chain",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "ubiquitin",
+            "polyubiquitin",
+            "E3",
+            "degradation",
+            "proteostasis"
+          ],
+          "brief": "Attach a small folded unit to a broad substrate profile. Link three matching units in an angled chain through offset side faces.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_epigenetic_methylation",
+          "title": "DNA methylation",
+          "category": "dna-rna-crispr",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "CpG",
+            "methylation",
+            "5mC",
+            "DNA",
+            "epigenetics"
+          ],
+          "brief": "Twist two ribbon rails around short paired base bars. Connect solid discs by short stems to selected bases on the outer face."
+        },
+        {
+          "id": "fs_ed_pyroptosis_pore",
+          "title": "Gasdermin pore",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "gasdermin",
+            "pyroptosis",
+            "pore",
+            "membrane",
+            "inflammation"
+          ],
+          "brief": "Interrupt a membrane strip with a wide barrel of upright staves. Turn the upper rim into an open ellipse and pass small cargo through the center.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_ferroptosis_lipid",
+          "title": "Lipid peroxidation in ferroptosis",
+          "category": "receptors-membranes",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "ferroptosis",
+            "lipid",
+            "peroxide",
+            "iron",
+            "membrane"
+          ],
+          "brief": "Align paired lipid tails beneath a row of circular head groups. Kink two tails and attach paired oxygen discs at their bends.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_ros_oxidative_stress",
+          "title": "Reactive oxygen species",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "ROS",
+            "oxidation",
+            "stress",
+            "radical",
+            "oxygen"
+          ],
+          "brief": "Place three paired oxygen discs beside a folded mitochondrial section. Offset a small radical dot from each pair and mark a disrupted lipid segment.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "fs_ed_atp_energy_motif",
+          "title": "Adenosine triphosphate",
+          "category": "proteins-molecules",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "muted_ochre",
+          "colors": [
+            "#C99A49",
+            "#F4EAD2",
+            "#9E742B",
+            "#73531D"
+          ],
+          "tags": [
+            "ATP",
+            "nucleotide",
+            "adenosine",
+            "phosphate",
+            "energy"
+          ],
+          "brief": "Fuse a pentagon and hexagon beside a separate ribose pentagon. Extend three linked phosphate circles from the sugar in a shallow arc.",
+          "anchor_ports": [
+            [
+              0.5,
+              0.109375
+            ],
+            [
+              0.890625,
+              0.5
+            ],
+            [
+              0.5,
+              0.890625
+            ],
+            [
+              0.109375,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "batch_id": "eb16_dataviz_clinical",
+      "batch_number": 16,
+      "title": "Scientific Data Motifs & Clinical",
+      "icons": [
+        {
+          "id": "fs_ed_umap_clusters",
+          "title": "UMAP embedding",
+          "category": "signaling-arrows",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "UMAP",
+            "embedding",
+            "clustering",
+            "single-cell",
+            "dimensionality"
+          ],
+          "brief": "Place three separated point clouds above short orthogonal axes. Form a crescent, a compact island and an elongated group with distinct marker shapes."
+        },
+        {
+          "id": "fs_ed_volcano_motif",
+          "title": "Volcano plot",
+          "category": "signaling-arrows",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "terracotta",
+          "colors": [
+            "#C86D58",
+            "#F3DDD7",
+            "#A14D3A",
+            "#783526"
+          ],
+          "tags": [
+            "volcano",
+            "differential",
+            "expression",
+            "fold-change",
+            "significance"
+          ],
+          "brief": "Spread points upward in two arms above a dense central trough. Add a horizontal cutoff and distinguish outer hits with triangular markers."
+        },
+        {
+          "id": "fs_ed_kaplan_meier_motif",
+          "title": "Kaplan–Meier curves",
+          "category": "signaling-arrows",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "sage_teal",
+          "colors": [
+            "#4E9A8F",
+            "#D6ECE8",
+            "#36766D",
+            "#24534C"
+          ],
+          "tags": [
+            "survival",
+            "Kaplan-Meier",
+            "censoring",
+            "cohort",
+            "time"
+          ],
+          "brief": "Start two descending staircases at the same upper-left origin. Alternate drop positions and place censor ticks on horizontal runs beside open axes."
+        },
+        {
+          "id": "fs_ed_heatmap_matrix",
+          "title": "Heatmap",
+          "category": "signaling-arrows",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "dusty_plum",
+          "colors": [
+            "#846B9E",
+            "#E6DFEE",
+            "#634C7C",
+            "#47355B"
+          ],
+          "tags": [
+            "heatmap",
+            "matrix",
+            "expression",
+            "clustering",
+            "genomics"
+          ],
+          "brief": "Align twenty equal tiles in four rows and five columns. Group darker tiles along the diagonal and flank rows with a stepped dendrogram."
+        },
+        {
+          "id": "fs_ed_clinical_cohort",
+          "title": "Clinical cohort",
+          "category": "clinical-medical",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "cohort",
+            "participant",
+            "patient",
+            "enrollment",
+            "trial"
+          ],
+          "brief": "Arrange five head-and-shoulder profiles in two staggered rows. Separate the front pair with a narrow gap and vary shoulder widths."
+        },
+        {
+          "id": "fs_ed_biopsy_needle",
+          "title": "Core biopsy needle",
+          "category": "clinical-medical",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "biopsy",
+            "core",
+            "needle",
+            "specimen",
+            "pathology"
+          ],
+          "brief": "Nest a narrow stylet within a diagonal cutting cannula. Expose a short tissue cylinder in the side notch behind the beveled tip."
+        },
+        {
+          "id": "fs_ed_mri_scanner",
+          "title": "MRI scanner",
+          "category": "clinical-medical",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "lab_graphite",
+          "colors": [
+            "#94A3B8",
+            "#E2E8F0",
+            "#64748B",
+            "#334155"
+          ],
+          "tags": [
+            "MRI",
+            "imaging",
+            "radiology",
+            "magnet",
+            "bore"
+          ],
+          "brief": "Inset a wide circular bore within a rounded rectangular housing. Extend a narrow patient table through the opening over a short pedestal."
+        },
+        {
+          "id": "fs_ed_iv_infusion_bag",
+          "title": "IV infusion bag",
+          "category": "clinical-medical",
+          "source": "figsmith_editorial",
+          "license": "CC0-1.0",
+          "palette": "slate_blue",
+          "colors": [
+            "#5B84B1",
+            "#DCE7F3",
+            "#3F648C",
+            "#2B4663"
+          ],
+          "tags": [
+            "IV",
+            "infusion",
+            "intravenous",
+            "drip",
+            "fluid"
+          ],
+          "brief": "Hang a soft rectangular pouch from a punched tab. Draw a level fluid boundary above twin ports and continue one through a drip chamber into tubing."
+        }
+      ]
+    }
+  ]
+}

@@ -7,172 +7,70 @@
     "widthMm": 101.6
   },
   "attribution": {
-    "bioicons_community_ben_murrell_mouse": {
-      "author": "Ben-Murrell",
-      "id": "bioicons_community_ben_murrell_mouse",
+    "niaid_282": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_282",
       "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 1245B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 766B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "Mouse by Ben-Murrell (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "Lab Mouse by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
       "ports": [
         {
           "name": "north",
-          "x": 127.5,
-          "y": 18.5
+          "x": 63.5,
+          "y": 20.5
         },
         {
           "name": "south",
-          "x": 127.5,
-          "y": 87.5
+          "x": 63.5,
+          "y": 99.5
         },
         {
           "name": "west",
-          "x": 37.5,
+          "x": 8.5,
           "y": 63.5
         },
         {
           "name": "east",
-          "x": 249.5,
+          "x": 79.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "7ec9da789843d8284da929e318e403667320aaed16033d3c7b54f1522810d381",
-      "sha256_raw": "4b08a56b6fde145f60d4c95bdce922d9c8dcc43777ace699e6964d33bf7aba18",
-      "sha256_verbatim": "7ec9da789843d8284da929e318e403667320aaed16033d3c7b54f1522810d381",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Animals/Ben-Murrell/Mouse.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "54d55ff883805b36ea2426e6cf28d63a9d51a47e0ac4f8e996bf0fff40b53ab2",
+      "sha256_raw": "e605cd78d7bdf5fdda2407cd1ec8965ae6c4218a1b35713f9d267629ba701ceb",
+      "sha256_verbatim": "54d55ff883805b36ea2426e6cf28d63a9d51a47e0ac4f8e996bf0fff40b53ab2",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/282",
+      "spdx": "US-Gov-PD",
       "tags": [
-        "Animals",
+        "ATAC-seq",
+        "B-DNA",
         "BALB/c",
-        "Ben-Murrell",
         "C57BL/6",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "Immunity",
+        "Lab",
+        "MESH:D004247",
         "MESH:D051379",
         "NCBITaxon:10090",
+        "NHEJ",
         "PDX",
+        "RT-qPCR",
+        "SO:0000352",
+        "biology",
+        "dsDNA",
         "mice",
         "mouse",
-        "murine",
-        "preclinical",
-        "xenograft"
+        "murine"
       ],
-      "title": "Mouse",
-      "viewBox": [
-        256,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
-    "healthicons_devices_microscope": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_devices_microscope",
-      "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Microscope by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 15.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 122.5
-        },
-        {
-          "name": "west",
-          "x": 19.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 80.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "da1e7e6fbfd938e239d3e31f69676947500fe216a5854e4a89b16b45a2197a10",
-      "sha256_raw": "d5acd8c270bb515925a9a5db7c79c470a85d728ba5fe241cdb80fba152d4430f",
-      "sha256_verbatim": "da1e7e6fbfd938e239d3e31f69676947500fe216a5854e4a89b16b45a2197a10",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/microscope.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "Diagnostic",
-        "Lab",
-        "Magnify",
-        "Microscope"
-      ],
-      "title": "Microscope",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
-    "healthicons_devices_syringe": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_devices_syringe",
-      "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Syringe by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 35.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 91.5
-        },
-        {
-          "name": "west",
-          "x": 35.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 91.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
-      "sha256_raw": "36f7fd6177008be5eb919389e9be6e4805f9c1ee3d7d634c61d2fa174aa9e1c5",
-      "sha256_verbatim": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/syringe.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "Blood",
-        "Diagnostic",
-        "EFO:0000001",
-        "IP",
-        "Injection",
-        "Lab",
-        "Liquid",
-        "MESH:D013594",
-        "Needle",
-        "Science",
-        "Treatment",
-        "dosing",
-        "injection",
-        "liquid handling",
-        "micropipette",
-        "pipette",
-        "syringe",
-        "tail-vein IV"
-      ],
-      "title": "Syringe",
+      "title": "Lab Mouse",
       "viewBox": [
         128,
         128
@@ -243,6 +141,76 @@
         "qPCR"
       ],
       "title": "Mitochondria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_505": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_505",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 1298B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Syringe by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 67.5,
+          "y": 58.5
+        },
+        {
+          "name": "south",
+          "x": 67.5,
+          "y": 75.5
+        },
+        {
+          "name": "west",
+          "x": 52.5,
+          "y": 65.5
+        },
+        {
+          "name": "east",
+          "x": 79.5,
+          "y": 65.5
+        }
+      ],
+      "sha256_norm": "817a240d5e4234d2f9b454e15ddd4fffe4ccea5e094bb8023377860d91093a06",
+      "sha256_raw": "0ed1cbac641c80e7d8948e3012ffe09ff954c72d8850ad55c5c58a7dd0f1d281",
+      "sha256_verbatim": "817a240d5e4234d2f9b454e15ddd4fffe4ccea5e094bb8023377860d91093a06",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/505",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EFO:0000001",
+        "GO:0005694",
+        "HDR",
+        "IP",
+        "MESH:D004247",
+        "MESH:D013594",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "dosing",
+        "dsDNA",
+        "equipment",
+        "injection",
+        "lab equipment",
+        "liquid",
+        "liquid handling",
+        "micropipette",
+        "multicolor"
+      ],
+      "title": "Syringe",
       "viewBox": [
         128,
         128
@@ -387,6 +355,76 @@
         "stem cell"
       ],
       "title": "Organoid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_86": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_86",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 270B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Confocal Microscope by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 54.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 103.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d188e187a217b3810324006df28df2d83355f30944935390b747a7643766fc4d",
+      "sha256_raw": "3f956b16b18a2f0ff60ea72db5837a4484e02f456d0e683eb1973360d6b1d818",
+      "sha256_verbatim": "d188e187a217b3810324006df28df2d83355f30944935390b747a7643766fc4d",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/86",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "EFO:0002770",
+        "GO:0005694",
+        "H&E",
+        "HDR",
+        "IF",
+        "IHC",
+        "MESH:D004247",
+        "MESH:D004364",
+        "MESH:D008853",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "compound",
+        "confocal",
+        "drug",
+        "dsDNA"
+      ],
+      "title": "Confocal Microscope",
       "viewBox": [
         128,
         128
@@ -599,9 +637,9 @@
     },
     "mouse": {
       "creditIds": [
-        "bioicons_community_ben_murrell_mouse"
+        "niaid_282"
       ],
-      "iconId": "bioicons_community_ben_murrell_mouse",
+      "iconId": "niaid_282",
       "id": "mouse",
       "locked": false,
       "name": "Preclinical Model",
@@ -613,7 +651,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 18
@@ -713,9 +751,9 @@
     },
     "scope": {
       "creditIds": [
-        "healthicons_devices_microscope"
+        "niaid_86"
       ],
-      "iconId": "healthicons_devices_microscope",
+      "iconId": "niaid_86",
       "id": "scope",
       "locked": false,
       "name": "Imaging Endpoint",
@@ -727,16 +765,16 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 16
     },
     "syr": {
       "creditIds": [
-        "healthicons_devices_syringe"
+        "niaid_505"
       ],
-      "iconId": "healthicons_devices_syringe",
+      "iconId": "niaid_505",
       "id": "syr",
       "locked": false,
       "name": "Therapeutic Dosing",
@@ -748,7 +786,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 14

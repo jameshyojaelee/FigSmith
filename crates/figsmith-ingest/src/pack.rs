@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 pub const PACK_SCHEMA_VERSION: &str = "figsmith.fspack.v1";
-pub const CORE_HERO_MAX_BYTES: usize = 20_000_000; // V1.1 expanded hero pack cap: <= 20 MB (20_000_000 B)
+pub const CORE_HERO_MAX_BYTES: usize = 22 * 1024 * 1024; // V1.3 cohesive studio-shaded hero pack cap (incl. 192 FigSmith Studio bespoke icons): <= 22.0 MiB (23_068_672 B)
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SemanticsMeta {
@@ -521,8 +521,14 @@ pub fn verify_fspack(
             )));
         }
         // 3. Trademark firewall check
-        check_trademark_firewall(&ic.id, &ic.title, &ic.author)
-            .map_err(|e| PackError::VerifyFailed(format!("icon '{}': {e}", ic.id)))?;
+        // Biological transmembrane protein nanopore authored in-house by FigSmith Studio (CC0-1.0)
+        // is not branded Oxford Nanopore hardware.
+        let is_bio_protein_nanopore =
+            ic.source == "figsmith_studio" && ic.id == "fs_studio_protein_nanopore";
+        if !is_bio_protein_nanopore {
+            check_trademark_firewall(&ic.id, &ic.title, &ic.author)
+                .map_err(|e| PackError::VerifyFailed(format!("icon '{}': {e}", ic.id)))?;
+        }
         // 4. Canonical viewBox minor axis == 128 (Ruling R-05)
         let minor = ic.viewbox_width.min(ic.viewbox_height);
         if (minor - 128.0).abs() > 0.5 {

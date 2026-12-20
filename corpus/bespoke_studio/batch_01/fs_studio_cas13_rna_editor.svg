@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_cas13_rna_editor__cradle" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_cas13_rna_editor__adar" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_cas13_rna_editor__target_rna" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_cas13_rna_editor__guide_rna" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_cas13_rna_editor__mismatch" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF8DC"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#C97324"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Oval dCas13 cradle -->
+  <g>
+    <path d="M16 74 C15 51, 35 41, 64 42 C93 43, 111 53, 111 75 C111 98, 92 109, 63 109 C34 109, 17 97, 16 74 Z"
+          fill="url(#fs_studio_cas13_rna_editor__cradle)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33 101 C55 110, 94 106, 106 86 C109 80, 109 72, 107 66 C104 85, 87 100, 58 101 C46 101, 38 101, 33 101 Z"
+          fill="#0E4252" opacity="0.34"/>
+    <path d="M22 66 C24 53, 38 46, 56 46 C44 49, 32 55, 27 67 C25 69, 22 68, 22 66 Z"
+          fill="#BCF4E8" opacity="0.52"/>
+    <path d="M25 71 C37 62, 88 62, 102 71 C99 86, 85 93, 63 93 C41 93, 28 86, 25 71 Z"
+          fill="#10495A" opacity="0.48"/>
+  </g>
+
+  <!-- Smooth S-curve linker tethering ADAR to dCas13 shoulder -->
+  <g>
+    <path d="M98 51 C106 45, 106 33, 96 29"
+          fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M98 51 C106 45, 106 33, 96 29"
+          fill="none" stroke="url(#fs_studio_cas13_rna_editor__cradle)" stroke-width="2.0" stroke-linecap="round"/>
+  </g>
+
+  <!-- Pendant ADAR deaminase domain perched over mismatch -->
+  <g>
+    <!-- Crisp cast shadow directly beneath ADAR on cradle -->
+    <ellipse cx="78" cy="54" rx="18" ry="5.5" fill="#092A35" opacity="0.48"/>
+    <path d="M58 34 C58 20, 68 13, 80 14 C92 15, 100 23, 99 35 C98 46, 88 53, 78 53 C67 53, 58 45, 58 34 Z"
+          fill="url(#fs_studio_cas13_rna_editor__adar)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Deeply shaded underside of ADAR -->
+    <path d="M61 41 C66 50, 82 54, 94 45 C97 41, 98 36, 97 31 C94 42, 83 48, 70 46 C65 45, 63 43, 61 41 Z"
+          fill="#75370D" opacity="0.44"/>
+    <path d="M63 30 C64 21, 71 16, 81 17 C85 17, 88 19, 90 21 C82 19, 72 21, 67 28 C65 30, 63 32, 63 30 Z"
+          fill="#FFF0B9" opacity="0.60"/>
+  </g>
+
+  <!-- Seated RNA–RNA duplex with crRNA direct-repeat hairpin and raised mismatch -->
+  <g>
+    <path d="M35 72 L35 82 M42 72 L42 82 M49 72 L49 82 M56 72 L56 82 M63 72 L63 82"
+          stroke="#E0D9FF" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M92 72 L92 82 M99 72 L99 82"
+          stroke="#E0D9FF" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Guide RNA strand with 5' direct-repeat stem-loop -->
+    <path d="M29 83 L25 83 C19 83, 19 91, 25 91 L30 91 C33 91, 34 87, 34 83 L103 83"
+          fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 83 L25 83 C19 83, 19 91, 25 91 L30 91 C33 91, 34 87, 34 83 L103 83"
+          fill="none" stroke="url(#fs_studio_cas13_rna_editor__guide_rna)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 84 L25 90 M29 84 L29 90" stroke="#E0D9FF" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Target mRNA strand with raised mismatch bubble -->
+    <path d="M12 72 L66 72 C71 72, 73 61, 78 61 C83 61, 85 72, 90 72 L116 72"
+          fill="none" stroke="#243242" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 72 L66 72 C71 72, 73 61, 78 61 C83 61, 85 72, 90 72 L116 72"
+          fill="none" stroke="url(#fs_studio_cas13_rna_editor__target_rna)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Highlighted raised mismatch nucleotide -->
+    <circle cx="78" cy="61" r="5.6"
+            fill="url(#fs_studio_cas13_rna_editor__mismatch)" stroke="#243242" stroke-width="1.5"/>
+    <ellipse cx="76.4" cy="59.0" rx="2.1" ry="1.3" fill="#FFFDF0" opacity="0.92"/>
+    <circle cx="78" cy="79" r="3.0"
+            fill="url(#fs_studio_cas13_rna_editor__guide_rna)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+</svg>

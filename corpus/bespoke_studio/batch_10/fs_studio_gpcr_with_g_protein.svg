@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_gpcr_with_g_protein__mem_core" x1="30%" y1="15%" x2="70%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gpcr_with_g_protein__lipid_head" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_gpcr_with_g_protein__helix_front" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="45%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gpcr_with_g_protein__helix_back" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#7CD8D1"/>
+      <stop offset="48%" stop-color="#278E94"/>
+      <stop offset="100%" stop-color="#114A5C"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gpcr_with_g_protein__ligand" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_gpcr_with_g_protein__g_alpha" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_gpcr_with_g_protein__g_beta" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_gpcr_with_g_protein__g_gamma" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gpcr_with_g_protein__gtp" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Plasma Membrane Bilayer (left & right wings) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="40" width="104" height="22" rx="5" fill="url(#fs_studio_gpcr_with_g_protein__mem_core)" fill-opacity="0.32" stroke="none"/>
+    <!-- Bilayer leaflet horizontal borders -->
+    <path d="M 13 40 L 115 40 M 13 62 L 115 62" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.65"/>
+    <!-- Left lipid heads (top & bottom) -->
+    <circle cx="16" cy="39" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <circle cx="23.5" cy="39" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <circle cx="16" cy="63" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <circle cx="23.5" cy="63" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <!-- Right lipid heads (top & bottom) -->
+    <circle cx="104.5" cy="39" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <circle cx="112" cy="39" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <circle cx="104.5" cy="63" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <circle cx="112" cy="63" r="3.4" fill="url(#fs_studio_gpcr_with_g_protein__lipid_head)" stroke-width="1.2"/>
+    <!-- Lipid tail wisps -->
+    <path d="M 15 43 L 15 50 M 17 43 L 17 50 M 22.5 43 L 22.5 50 M 24.5 43 L 24.5 50 M 15 52 L 15 59 M 17 52 L 17 59 M 22.5 52 L 22.5 59 M 24.5 52 L 24.5 59" fill="none" stroke="#425B82" stroke-width="1.0" opacity="0.55"/>
+    <path d="M 103.5 43 L 103.5 50 M 105.5 43 L 105.5 50 M 111 43 L 111 50 M 113 43 L 113 50 M 103.5 52 L 103.5 59 M 105.5 52 L 105.5 59 M 111 52 L 111 59 M 113 52 L 113 59" fill="none" stroke="#425B82" stroke-width="1.0" opacity="0.55"/>
+  </g>
+
+  <!-- Back 3 Transmembrane Helices (TM2, TM4, TM6) & Connecting Loops -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Extracellular loops (back) -->
+    <path d="M 33 28 C 33 17, 45 17, 45 25" fill="none" stroke="#166378" stroke-width="3.6"/>
+    <path d="M 33 28 C 33 17, 45 17, 45 25" fill="none" stroke="#38B6B1" stroke-width="2.0"/>
+    <path d="M 55 25 C 55 15, 73 15, 73 25" fill="none" stroke="#166378" stroke-width="3.6"/>
+    <path d="M 55 25 C 55 15, 73 15, 73 25" fill="none" stroke="#38B6B1" stroke-width="2.0"/>
+    <path d="M 83 25 C 83 17, 95 17, 95 28" fill="none" stroke="#166378" stroke-width="3.6"/>
+    <path d="M 83 25 C 83 17, 95 17, 95 28" fill="none" stroke="#38B6B1" stroke-width="2.0"/>
+
+    <!-- Back Helix 2 -->
+    <rect x="40" y="24" width="11" height="44" rx="5.5" fill="url(#fs_studio_gpcr_with_g_protein__helix_back)" stroke-width="1.5"/>
+    <path d="M 43 28 L 43 63" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.35"/>
+    <!-- Back Helix 4 -->
+    <rect x="58.5" y="23" width="11" height="46" rx="5.5" fill="url(#fs_studio_gpcr_with_g_protein__helix_back)" stroke-width="1.5"/>
+    <path d="M 61.5 27 L 61.5 64" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.35"/>
+    <!-- Back Helix 6 -->
+    <rect x="77" y="24" width="11" height="44" rx="5.5" fill="url(#fs_studio_gpcr_with_g_protein__helix_back)" stroke-width="1.5"/>
+    <path d="M 80 28 L 80 63" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.35"/>
+  </g>
+
+  <!-- Bound Extracellular Agonist Ligand in Pocket -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="64" cy="21.5" rx="9" ry="6.5" fill="url(#fs_studio_gpcr_with_g_protein__ligand)" stroke-width="1.6"/>
+    <path d="M 59 18.5 C 61.5 16.8, 66 16.8, 68.5 18.2" fill="none" stroke="#FFF0B9" stroke-width="1.8" opacity="0.65"/>
+    <path d="M 59 25 C 63 26.8, 68.5 26, 71.5 23" fill="none" stroke="#B26426" stroke-width="1.8" opacity="0.35"/>
+  </g>
+
+  <!-- Intracellular Loops & Docking Seam -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 35 67 C 35 77, 46 77, 46 67" fill="none" stroke="#166378" stroke-width="3.6"/>
+    <path d="M 35 67 C 35 77, 46 77, 46 67" fill="none" stroke="#38B6B1" stroke-width="1.8"/>
+    <path d="M 53 69 C 53 80, 64 81, 64 69" fill="none" stroke="#166378" stroke-width="3.8"/>
+    <path d="M 53 69 C 53 80, 64 81, 64 69" fill="none" stroke="#38B6B1" stroke-width="1.8"/>
+    <path d="M 74 69 C 74 79, 86 79, 86 67" fill="none" stroke="#166378" stroke-width="3.6"/>
+    <path d="M 74 69 C 74 79, 86 79, 86 67" fill="none" stroke="#38B6B1" stroke-width="1.8"/>
+    <!-- C-terminal cytosolic tail -->
+    <path d="M 94 67 C 96 74, 102 76, 107 74" fill="none" stroke="#243242" stroke-width="2.2"/>
+    <path d="M 94 67 C 96 74, 102 76, 107 74" fill="none" stroke="#38B6B1" stroke-width="1.2"/>
+  </g>
+
+  <!-- Front 4 Transmembrane Helices (TM1, TM3, TM5, TM7) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Front Helix 1 -->
+    <rect x="29.5" y="27" width="12" height="44" rx="6" fill="url(#fs_studio_gpcr_with_g_protein__helix_front)" stroke-width="1.7"/>
+    <path d="M 33 31 L 33 65" fill="none" stroke="#BCF4E8" stroke-width="2.0" opacity="0.55"/>
+    <path d="M 38.5 34 L 38.5 67" fill="none" stroke="#166378" stroke-width="2.2" opacity="0.32"/>
+
+    <!-- Front Helix 3 -->
+    <rect x="47.5" y="26" width="12.5" height="46" rx="6.2" fill="url(#fs_studio_gpcr_with_g_protein__helix_front)" stroke-width="1.7"/>
+    <path d="M 51 30 L 51 66" fill="none" stroke="#BCF4E8" stroke-width="2.0" opacity="0.55"/>
+    <path d="M 57 33 L 57 68" fill="none" stroke="#166378" stroke-width="2.2" opacity="0.32"/>
+
+    <!-- Front Helix 5 -->
+    <rect x="68" y="26" width="12.5" height="46" rx="6.2" fill="url(#fs_studio_gpcr_with_g_protein__helix_front)" stroke-width="1.7"/>
+    <path d="M 71.5 30 L 71.5 66" fill="none" stroke="#BCF4E8" stroke-width="2.0" opacity="0.55"/>
+    <path d="M 77.5 33 L 77.5 68" fill="none" stroke="#166378" stroke-width="2.2" opacity="0.32"/>
+
+    <!-- Front Helix 7 -->
+    <rect x="86.5" y="27" width="12" height="44" rx="6" fill="url(#fs_studio_gpcr_with_g_protein__helix_front)" stroke-width="1.7"/>
+    <path d="M 90 31 L 90 65" fill="none" stroke="#BCF4E8" stroke-width="2.0" opacity="0.55"/>
+    <path d="M 95.5 34 L 95.5 67" fill="none" stroke="#166378" stroke-width="2.2" opacity="0.32"/>
+
+    <!-- Front extracellular loop connectors -->
+    <path d="M 35.5 27 C 35.5 19, 53.5 19, 53.5 26" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 35.5 27 C 35.5 19, 53.5 19, 53.5 26" fill="none" stroke="#BCF4E8" stroke-width="1.4"/>
+    <path d="M 74.5 26 C 74.5 19, 92.5 19, 92.5 27" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 74.5 26 C 74.5 19, 92.5 19, 92.5 27" fill="none" stroke="#BCF4E8" stroke-width="1.4"/>
+  </g>
+
+  <!-- G-gamma subunit (coral helical ribbon tethered to inner leaflet) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 101 66 C 107 69, 111 78, 108 89 C 106 96, 99 102, 91 102 C 87 102, 85 98, 88 95 C 94 94, 99 90, 101 84 C 102 78, 99 73, 95 70 Z" fill="url(#fs_studio_gpcr_with_g_protein__g_gamma)" stroke-width="1.6"/>
+    <path d="M 103 71 C 106 76, 107 82, 105 88" fill="none" stroke="#FFDADB" stroke-width="1.6" opacity="0.55"/>
+  </g>
+
+  <!-- G-beta subunit (violet propeller lobe) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 85 75 C 95 75, 102 82, 101 92 C 100 101, 92 108, 82 107 C 73 106, 68 99, 69 90 C 70 81, 76 75, 85 75 Z" fill="url(#fs_studio_gpcr_with_g_protein__g_beta)" stroke-width="1.8"/>
+    <!-- Lower-right shadow crescent -->
+    <path d="M 97 84 C 100 92, 96 102, 86 105 C 80 106, 75 104, 73 101 C 82 104, 93 98, 97 84 Z" fill="#493E91" opacity="0.34" stroke="none"/>
+    <!-- Upper-left highlight -->
+    <path d="M 74 84 C 77 79, 83 77, 89 78" fill="none" stroke="#E0D9FF" stroke-width="2.0" opacity="0.52"/>
+    <!-- Subtle beta-propeller radial seam -->
+    <circle cx="85" cy="91" r="3.5" fill="#493E91" opacity="0.38" stroke="none"/>
+    <path d="M 85 82 L 85 87 M 92 88 L 88 90 M 90 98 L 87 94 M 78 96 L 82 93 M 78 86 L 82 89" fill="none" stroke="#493E91" stroke-width="1.2" opacity="0.45"/>
+  </g>
+
+  <!-- G-alpha subunit (large warm amber/gold bilobed domain docked under GPCR) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 38 80 C 44 74, 58 73, 68 77 C 76 80, 81 88, 79 97 C 77 107, 66 114, 52 114 C 37 114, 27 106, 27 95 C 27 87, 32 82, 38 80 Z" fill="url(#fs_studio_gpcr_with_g_protein__g_alpha)" stroke-width="1.8"/>
+    <!-- Shaded intracellular docking seam along upper cleft -->
+    <path d="M 41 79 C 49 83, 60 83, 69 79 C 64 75, 48 75, 41 79 Z" fill="#7A3E12" opacity="0.45" stroke="none"/>
+    <!-- Lower-right inset shadow crescent -->
+    <path d="M 76 88 C 79 97, 72 108, 59 112 C 49 114, 38 111, 33 106 C 45 111, 66 108, 76 88 Z" fill="#B26426" opacity="0.32" stroke="none"/>
+    <!-- Upper-left specular highlight -->
+    <path d="M 33 91 C 34 84, 41 80, 50 79" fill="none" stroke="#FFF0B9" stroke-width="2.4" opacity="0.55"/>
+    <!-- Subtle helical/Ras domain cleft -->
+    <path d="M 47 93 C 52 99, 60 100, 67 96" fill="none" stroke="#B26426" stroke-width="1.5" opacity="0.55"/>
+    <!-- Bound GTP nucleotide sphere -->
+    <circle cx="57" cy="95" r="5.5" fill="url(#fs_studio_gpcr_with_g_protein__gtp)" stroke-width="1.4"/>
+    <circle cx="55.2" cy="93.2" r="1.7" fill="#BCF4E8" opacity="0.7" stroke="none"/>
+  </g>
+</svg>

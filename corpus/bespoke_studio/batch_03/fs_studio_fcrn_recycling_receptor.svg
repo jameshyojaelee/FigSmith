@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_fcrn_recycling_receptor__bilayer_grad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_fcrn_recycling_receptor__fcrn_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_fcrn_recycling_receptor__b2m_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_fcrn_recycling_receptor__igg_hc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_fcrn_recycling_receptor__igg_lc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0F0"/>
+      <stop offset="48%" stop-color="#F7B0B6"/>
+      <stop offset="100%" stop-color="#BA5874"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ENDOSOMAL LIPID BILAYER (Bottom Membrane Strip) -->
+  <g>
+    <rect x="14" y="96" width="100" height="12" rx="4" fill="url(#fs_studio_fcrn_recycling_receptor__bilayer_grad)" stroke="#243242" stroke-width="1.6"/>
+    <rect x="15.5" y="101" width="97" height="5.5" rx="2" fill="#425B82" opacity="0.32"/>
+    <!-- Top leaflet headgroups -->
+    <circle cx="19" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="27" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="35" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="43" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="51" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="59" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="67" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="75" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="101" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="109" cy="95.5" r="3.4" fill="#D9E9FC" stroke="#243242" stroke-width="1.3"/>
+    <!-- Bottom leaflet headgroups -->
+    <circle cx="19" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="27" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="35" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="43" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="51" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="59" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="67" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="75" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="101" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="109" cy="108.5" r="3.4" fill="#849FC4" stroke="#243242" stroke-width="1.3"/>
+  </g>
+
+  <!-- ANCHORED FcRn RECEPTOR (Ocean Teal + Gold B2M Accessory Lobe) -->
+  <g>
+    <!-- Transmembrane anchor stalk -->
+    <rect x="83" y="72" width="11.5" height="42" rx="5.2" fill="url(#fs_studio_fcrn_recycling_receptor__fcrn_rad)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M 86.2 78 L 86.2 108" stroke="#BCF4E8" stroke-width="1.6" stroke-linecap="round" opacity="0.50"/>
+    <!-- Membrane pinch shadow on stalk -->
+    <rect x="83.9" y="97" width="9.7" height="10" fill="#166378" opacity="0.28"/>
+
+    <!-- FcRn Extracellular Head (Lateral docking cradle facing left, raised for balanced composition) -->
+    <path d="M 90 29 C 103 29, 113 38, 113 52 C 113 66, 104 77, 90 78 C 80 78.5, 72 74, 68 68 C 66 64.5, 67 60.5, 70.5 58.2 C 75 55.5, 76 50, 73 45 C 70.5 40.5, 72 35, 77 32 C 81 29.8, 85.5 29, 90 29 Z" fill="url(#fs_studio_fcrn_recycling_receptor__fcrn_rad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Deepened docking pocket shadow below Fc contact -->
+    <path d="M 72.5 43.5 C 77.5 49, 77 56, 70.5 60 C 68.5 61.5, 68.5 65.5, 72 69 C 77 73, 83.5 74.5, 89 74 C 81.5 72.5, 76 68, 75.5 62.5 C 80 58, 81 50, 72.5 43.5 Z" fill="#114C5E" opacity="0.48"/>
+    <!-- Lower-right crescent shadow on FcRn head -->
+    <path d="M 110 53 C 110 64.5, 102 74, 90 75.5 C 98 72.5, 105 65.5, 110 53 Z" fill="#166378" opacity="0.34"/>
+    <!-- Upper-left specular highlight on FcRn head -->
+    <path d="M 79.5 34.2 C 85 32, 94 32, 100.5 35.5" fill="none" stroke="#BCF4E8" stroke-width="2.6" stroke-linecap="round" opacity="0.62"/>
+
+    <!-- Small Accessory Lobe (beta-2 microglobulin, B2M) -->
+    <ellipse cx="75.5" cy="78.5" rx="11.5" ry="8.8" transform="rotate(-12 75.5 78.5)" fill="url(#fs_studio_fcrn_recycling_receptor__b2m_rad)" stroke="#243242" stroke-width="1.7"/>
+    <path d="M 68.2 76.2 C 70.5 73.5, 74.5 72.2, 79.2 72.8" fill="none" stroke="#FFF0B9" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+    <path d="M 85 77.5 C 84.5 82, 80.5 85.2, 74.5 85.4 C 72 85.5, 69.8 84.8, 68.2 83.6 C 74.5 84.4, 81.5 82.4, 85 77.5 Z" fill="#B26426" opacity="0.34"/>
+  </g>
+
+  <!-- SIDEWAYS-DOCKED IgG (Coral/Rose with outward-splayed bright lit Fab arms) -->
+  <g transform="rotate(-10 56 48)">
+    <!-- Hinge necks connecting Fc to outward-splayed Fab arms -->
+    <path d="M 48 44 C 44 44, 41.5 41, 39 37.5" fill="none" stroke="#243242" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M 48 44 C 44 44, 41.5 41, 39 37.5" fill="none" stroke="#EF858D" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 48 56 C 44 56, 41.5 59, 39 62.5" fill="none" stroke="#243242" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M 48 56 C 44 56, 41.5 59, 39 62.5" fill="none" stroke="#EF858D" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Hinge disulfide bridge -->
+    <rect x="43.5" y="45" width="3" height="10" rx="1.5" fill="#F6B954" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Upper-Left Lit Fab Arm (splaying UP-LEFT: positive rotation around hinge pivot 43,42!) -->
+    <g transform="rotate(38 43 42)">
+      <rect x="17" y="37" width="25.5" height="9.2" rx="4.5" fill="url(#fs_studio_fcrn_recycling_receptor__igg_hc)" stroke="#243242" stroke-width="1.7"/>
+      <path d="M 29.5 37.8 L 29.5 45.4" stroke="#243242" stroke-width="1.1" opacity="0.52"/>
+      <path d="M 20.5 39.5 L 38.5 39.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+      <rect x="16.5" y="26" width="21" height="8.4" rx="4.1" fill="url(#fs_studio_fcrn_recycling_receptor__igg_lc)" stroke="#243242" stroke-width="1.7"/>
+      <path d="M 27 26.8 L 27 33.6" stroke="#243242" stroke-width="1.1" opacity="0.48"/>
+      <path d="M 19.5 28.4 L 34 28.4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.76"/>
+    </g>
+
+    <!-- Lower-Left Lit Fab Arm (splaying DOWN-LEFT: negative rotation around hinge pivot 43,58!) -->
+    <g transform="rotate(-38 43 58)">
+      <rect x="17" y="53.8" width="25.5" height="9.2" rx="4.5" fill="url(#fs_studio_fcrn_recycling_receptor__igg_hc)" stroke="#243242" stroke-width="1.7"/>
+      <path d="M 29.5 54.6 L 29.5 62.2" stroke="#243242" stroke-width="1.1" opacity="0.52"/>
+      <path d="M 20.5 56.3 L 38.5 56.3" stroke="#FFDADB" stroke-width="1.7" stroke-linecap="round" opacity="0.65"/>
+      <rect x="16.5" y="65.6" width="21" height="8.4" rx="4.1" fill="url(#fs_studio_fcrn_recycling_receptor__igg_lc)" stroke="#243242" stroke-width="1.7"/>
+      <path d="M 27 66.4 L 27 73.2" stroke="#243242" stroke-width="1.1" opacity="0.48"/>
+      <path d="M 19.5 68 L 34 68" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.68"/>
+    </g>
+
+    <!-- Fc stem docked sideways into FcRn pocket -->
+    <rect x="46" y="39.5" width="29" height="9.2" rx="4.5" fill="url(#fs_studio_fcrn_recycling_receptor__igg_hc)" stroke="#243242" stroke-width="1.7"/>
+    <path d="M 50 42 L 69 42" stroke="#FFDADB" stroke-width="1.6" stroke-linecap="round" opacity="0.60"/>
+    <rect x="46" y="50.5" width="29" height="9.2" rx="4.5" fill="url(#fs_studio_fcrn_recycling_receptor__igg_hc)" stroke="#243242" stroke-width="1.7"/>
+    <path d="M 50 53 L 69 53" stroke="#FFDADB" stroke-width="1.5" stroke-linecap="round" opacity="0.48"/>
+    <!-- Darkened pocket contact shadow along lower Fc edge -->
+    <path d="M 50 58 C 57 58.8, 66 58.8, 72.5 57.2 C 69 59.5, 55 59.5, 50 58 Z" fill="#7D2B46" opacity="0.44"/>
+  </g>
+</svg>

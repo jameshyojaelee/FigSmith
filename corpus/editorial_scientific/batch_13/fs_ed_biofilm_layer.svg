@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="matrix-channels">
+    <path d="M 17 95 L 17 64 C 17 41 26 24 44 23 C 57 22 61 36 68 41 C 75 35 82 28 95 30 C 106 32 111 46 111 65 L 111 95 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 63 45 C 63 40 70 40 70 45 C 70 53 70 59 71 64 C 74 69 83 73 89 77 C 92 79.5 90 84.5 85 83.5 C 78 81 71 76 65 72 C 58 76 50 81 42 84 C 38 85 36 80 39 77.5 C 46 72 56 69 61 64 C 63 59 63 52 63 45 Z" fill="#FFFFFF" data-role="lumen" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="substrate">
+    <rect x="16" y="95" width="96" height="10" rx="2" fill="#36766D" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="embedded-microbes">
+    <path d="M 29.8 41.4 L 39.4 36.8 A 3.2 3.2 0 0 1 42.2 42.6 L 32.6 47.2 A 3.2 3.2 0 0 1 29.8 41.4 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 27.6 57.4 L 34.7 64.2 A 3.1 3.1 0 0 1 30.4 68.6 L 23.3 61.8 A 3.1 3.1 0 0 1 27.6 57.4 Z" fill="#36766D" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 90.3 41 L 100.1 45 A 3.2 3.2 0 0 1 97.7 51 L 87.9 47 A 3.2 3.2 0 0 1 90.3 41 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 93.2 65.4 L 101.1 59.6 A 3.1 3.1 0 0 1 104.8 64.6 L 96.9 70.4 A 3.1 3.1 0 0 1 93.2 65.4 Z" fill="#36766D" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 59.8 82.5 L 70.6 83.3 A 3.1 3.1 0 0 1 70.2 89.5 L 59.4 88.7 A 3.1 3.1 0 0 1 59.8 82.5 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="47" cy="55" r="3.6" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="53.5" cy="58" r="3.6" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="80" cy="57" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="86.5" cy="54.5" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="26" cy="84" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="32.5" cy="86.5" r="3.6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

@@ -7,54 +7,6 @@
     "widthMm": 180
   },
   "attribution": {
-    "bioicons_community_marcel_tisch_qpcr_plot": {
-      "author": "Marcel Tisch",
-      "id": "bioicons_community_marcel_tisch_qpcr_plot",
-      "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "qPCR plot by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 23.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 107.5
-        },
-        {
-          "name": "west",
-          "x": 6.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 94.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "b67e8da183fe267fe61916d72026307a5ef1db6e0a5b5e1c02a8eee71d4f80ba",
-      "sha256_raw": "2c53eee52009a10058693e0b8b803f4ec626370cf29a90ce7528cd154b6aa5d2",
-      "sha256_verbatim": "b67e8da183fe267fe61916d72026307a5ef1db6e0a5b5e1c02a8eee71d4f80ba",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Scientific_graphs/Marcel_Tisch/qPCR_plot.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "Marcel Tisch",
-        "Scientific_graphs"
-      ],
-      "title": "qPCR plot",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
     "bioicons_servier_servier_antibody_1": {
       "author": "Servier",
       "id": "bioicons_servier_servier_antibody_1",
@@ -169,6 +121,61 @@
       "title": "Western Blot Transfer Device",
       "viewBox": [
         256,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_717": {
+      "author": "Austin Athman",
+      "id": "niaid_717",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 229B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Plot Graph by Austin Athman (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 34.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 96.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "85877e9a2083e6030eb1a96f50d31a8ab47bacbb879b49f8af261863b9bcc983",
+      "sha256_raw": "ab2db4853612cf73ff86ab3b529d34ad7bcea26dee0d432187c2822e92fd1274",
+      "sha256_verbatim": "85877e9a2083e6030eb1a96f50d31a8ab47bacbb879b49f8af261863b9bcc983",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/717",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "Data Visualization",
+        "axis",
+        "cluster",
+        "data",
+        "dots",
+        "graph",
+        "plot",
+        "points",
+        "visualization"
+      ],
+      "title": "Plot Graph",
+      "viewBox": [
+        128,
         128
       ],
       "zero_attribution_eligible": true
@@ -449,9 +456,9 @@
     },
     "qpcr": {
       "creditIds": [
-        "bioicons_community_marcel_tisch_qpcr_plot"
+        "niaid_717"
       ],
-      "iconId": "bioicons_community_marcel_tisch_qpcr_plot",
+      "iconId": "niaid_717",
       "id": "qpcr",
       "locked": false,
       "name": "RT-qPCR Amplification",
@@ -463,7 +470,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 24

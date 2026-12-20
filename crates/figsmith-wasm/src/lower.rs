@@ -10,9 +10,9 @@ use figsmith_core::figsmith_bio::microplate::PlateFormat;
 use figsmith_core::figsmith_bio::nucleic::{build_bdna, DnaParams, RungPalette};
 use figsmith_core::figsmith_bio::{BioTheme, Rgb, Spine as BioSpine};
 use figsmith_core::schema::{
-    Baseline, ConnectorKind, FigSmithDocV1, IconStyle, Id, LabwareKind, NormalizationTier,
-    Route, ScaleUnit, SceneNode, ShapeKind, Spine, TextAlign, WellStatus, MM_PER_PT,
-    PLATE_ASPECT,
+    cubic_point, Baseline, ConnectorKind, FigSmithDocV1, IconStyle, Id, LabwareKind,
+    NormalizationTier, Route, ScaleUnit, SceneNode, ShapeKind, Spine, StrokeDash, TextAlign,
+    WellStatus, MM_PER_PT, PLATE_ASPECT,
 };
 use figsmith_core::spatial::{icon_height, scale_bar_local_box, Affine, SceneGeometry};
 use kurbo::{CubicBez, Point as KPoint};
@@ -287,6 +287,12 @@ impl Cx<'_> {
                     ShapeKind::Line => None,
                     _ => n.fill.as_ref().map(|p| Ink::solid(hex(doc, p))),
                 };
+                let sw = n.stroke_pt * MM_PER_PT;
+                let dash = match n.stroke_dash {
+                    Some(StrokeDash::Dashed) => Some(vec![3.0 * sw, 2.0 * sw]),
+                    Some(StrokeDash::Dotted) => Some(vec![1.0 * sw, 2.0 * sw]),
+                    Some(StrokeDash::Solid) | None => None,
+                };
                 self.path(
                     nid,
                     m,
@@ -294,8 +300,8 @@ impl Cx<'_> {
                         segs,
                         fill,
                         stroke: n.stroke.as_ref().map(|p| Ink::solid(hex(doc, p))),
-                        width: n.stroke_pt * MM_PER_PT,
-                        dash: None,
+                        width: sw,
+                        dash,
                         evenodd: false,
                         round: true,
                     },
@@ -523,11 +529,118 @@ impl Cx<'_> {
                 );
             }
             ConnectorKind::Binding => {}
+            ConnectorKind::Stimulation => {
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::fill_stroke(arrow(route[n - 1], end_dir, tip), "#FFFFFF", &ink, sw),
+                );
+            }
+            ConnectorKind::Modulation => {
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::fill_stroke(diamond(route[n - 1], end_dir, tip), "#FFFFFF", &ink, sw),
+                );
+            }
+            ConnectorKind::NecessaryStimulation => {
+                let nrm = [-end_dir[1], end_dir[0]];
+                let e = route[n - 1];
+                let bar_c = [e[0] - end_dir[0] * (tip * 1.35), e[1] - end_dir[1] * (tip * 1.35)];
+                let h = tip * 0.55;
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::stroke(
+                        geom::line(
+                            [bar_c[0] - nrm[0] * h, bar_c[1] - nrm[1] * h],
+                            [bar_c[0] + nrm[0] * h, bar_c[1] + nrm[1] * h],
+                        ),
+                        &ink,
+                        sw * 1.3,
+                    ),
+                );
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::fill_stroke(arrow(e, end_dir, tip), "#FFFFFF", &ink, sw),
+                );
+            }
         }
         for h in heads {
             self.path(nid, Affine::IDENTITY, PathPrim::fill(h, &ink));
         }
+        if let Some(badge) = c.badge.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            let mid = route_midpoint(c.route, route);
+            let font_mm = 6.5 * MM_PER_PT * parent_scale;
+            let text_w = badge.chars().count() as f64 * 0.6 * font_mm;
+            let pw = text_w + 2.0 * parent_scale;
+            let ph = font_mm * 1.45;
+            self.path(
+                nid,
+                Affine::IDENTITY,
+                PathPrim::fill_stroke(
+                    geom::rounded_rect(mid[0] - pw / 2.0, mid[1] - ph / 2.0, pw, ph, ph / 2.0),
+                    "#FFFFFF",
+                    &ink,
+                    sw * 0.8,
+                ),
+            );
+            self.items.push(Item::Text {
+                id: nid.clone(),
+                m: Affine::IDENTITY,
+                t: TextPrim {
+                    lines: vec![vec![RunPrim {
+                        text: badge.to_owned(),
+                        bold: true,
+                        italic: false,
+                        baseline: Baseline::Normal,
+                        fill: ink,
+                    }]],
+                    size: font_mm,
+                    align: TextAlign::Center,
+                    at: [mid[0], mid[1] + font_mm * 0.35],
+                },
+            });
+        }
     }
+}
+
+fn route_midpoint(route_kind: Route, pts: &[P]) -> P {
+    if route_kind == Route::Curve && pts.len() == 4 {
+        return cubic_point(pts[0], pts[1], pts[2], pts[3], 0.5);
+    }
+    let mut total = 0.0;
+    for w in pts.windows(2) {
+        total += ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt();
+    }
+    let half = total / 2.0;
+    let mut acc = 0.0;
+    for w in pts.windows(2) {
+        let seg = ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt();
+        if acc + seg >= half && seg > 1e-12 {
+            let t = (half - acc) / seg;
+            return [w[0][0] + t * (w[1][0] - w[0][0]), w[0][1] + t * (w[1][1] - w[0][1])];
+        }
+        acc += seg;
+    }
+    pts[pts.len() / 2]
+}
+
+fn diamond(tip: P, dir: P, len: f64) -> Vec<Seg> {
+    let nrm = [-dir[1], dir[0]];
+    let mid = [tip[0] - dir[0] * (len * 0.5), tip[1] - dir[1] * (len * 0.5)];
+    let back = [tip[0] - dir[0] * len, tip[1] - dir[1] * len];
+    let hw = len * 0.42;
+    geom::polyline(
+        &[
+            tip,
+            [mid[0] + nrm[0] * hw, mid[1] + nrm[1] * hw],
+            back,
+            [mid[0] - nrm[0] * hw, mid[1] - nrm[1] * hw],
+        ],
+        true,
+    )
 }
 
 fn unit(v: P) -> P {

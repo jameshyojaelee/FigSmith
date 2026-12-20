@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_apoptotic_bodies__cell_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_apoptotic_bodies__bleb_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE6E7"/>
+      <stop offset="46%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_apoptotic_bodies__body_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_apoptotic_bodies__nuc_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_apoptotic_bodies__neck_sh" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#A64161" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#A64161" stop-opacity="0.48"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main shrinking apoptotic cell with pinched smooth blebs -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Unified shrinking cell + protruding bleb silhouette -->
+    <path d="M 48 39
+             C 45 35, 38 35, 33 31
+             C 24 25, 16 32, 18 42
+             C 19 49, 27 52, 27 57
+             C 27 61, 20 63, 17 70
+             C 13 80, 21 92, 32 90
+             C 38 89, 41 85, 44 87
+             C 47 89, 44 97, 48 105
+             C 54 115, 70 114, 74 103
+             C 77 95, 72 88, 74 83
+             C 76 79, 82 77, 84 68
+             C 86 58, 79 51, 74 51
+             C 70 51, 68 47, 70 43
+             C 74 35, 72 22, 61 20
+             C 51 18, 45 27, 48 35
+             C 49 37, 49 38, 48 39 Z"
+          fill="url(#fs_studio_apoptotic_bodies__cell_vol)"
+          stroke="#243242" stroke-width="1.8"/>
+
+    <!-- Lower-right volumetric shadow glazes on main body and each bleb -->
+    <path d="M 73 83 C 76 79, 82 76, 83 68 C 84 61, 80 56, 76 54 C 78 62, 74 71, 65 77 C 57 83, 47 84, 44 86 C 53 89, 66 88, 73 83 Z"
+          fill="#A64161" fill-opacity="0.30"/>
+    <path d="M 52 108 C 60 113, 70 110, 73 102 C 75 96, 72 91, 71 88 C 70 97, 62 105, 52 108 Z"
+          fill="#A64161" fill-opacity="0.32"/>
+    <path d="M 21 86 C 25 90, 32 90, 38 86 C 32 85, 25 83, 21 77 C 19 81, 20 84, 21 86 Z"
+          fill="#A64161" fill-opacity="0.28"/>
+    <path d="M 59 22 C 68 23, 72 33, 68 41 C 67 34, 64 27, 59 22 Z"
+          fill="#A64161" fill-opacity="0.24"/>
+
+    <!-- Pinch neck shading crescents (highlighting constriction between cell and blebs) -->
+    <path d="M 48 39 C 53 43, 62 44, 69 41 C 64 47, 54 47, 48 39 Z"
+          fill="url(#fs_studio_apoptotic_bodies__neck_sh)"/>
+    <path d="M 28 56 C 34 52, 38 45, 36 39 C 40 46, 37 55, 28 56 Z"
+          fill="url(#fs_studio_apoptotic_bodies__neck_sh)"/>
+    <path d="M 44 86 C 51 83, 63 83, 73 84 C 65 89, 53 90, 44 86 Z"
+          fill="url(#fs_studio_apoptotic_bodies__neck_sh)"/>
+    <path d="M 38 78 C 40 72, 37 64, 31 61 C 38 62, 43 70, 38 78 Z"
+          fill="url(#fs_studio_apoptotic_bodies__neck_sh)"/>
+
+    <!-- Crisp subtle crease contours at pinch necks -->
+    <path d="M 51 41 C 56 43, 62 43, 67 41" fill="none" stroke="#243242" stroke-width="1.2" stroke-opacity="0.65"/>
+    <path d="M 48 86 C 54 85, 62 85, 69 85" fill="none" stroke="#243242" stroke-width="1.2" stroke-opacity="0.65"/>
+    <path d="M 31 54 C 34 50, 35 46, 35 42" fill="none" stroke="#243242" stroke-width="1.2" stroke-opacity="0.55"/>
+
+    <!-- Upper-left specular highlights on each bleb -->
+    <path d="M 52 25 C 55 22, 60 22, 63 24 C 58 24, 54 27, 52 31 C 50 29, 50 27, 52 25 Z"
+          fill="#FFDADB" fill-opacity="0.55"/>
+    <path d="M 22 36 C 24 32, 28 31, 32 33 C 28 34, 24 37, 23 41 C 21 39, 21 37, 22 36 Z"
+          fill="#FFDADB" fill-opacity="0.52"/>
+    <path d="M 20 71 C 22 67, 26 65, 30 66 C 26 68, 23 72, 22 76 C 20 75, 19 73, 20 71 Z"
+          fill="#FFDADB" fill-opacity="0.48"/>
+    <path d="M 50 96 C 52 93, 56 91, 60 92 C 56 94, 53 97, 52 101 C 50 100, 49 98, 50 96 Z"
+          fill="#FFDADB" fill-opacity="0.48"/>
+    <path d="M 43 52 C 47 47, 54 46, 60 48 C 54 49, 47 53, 44 59 C 41 57, 41 54, 43 52 Z"
+          fill="#FFDADB" fill-opacity="0.44"/>
+
+    <!-- Condensed pyknotic / karyorrhectic nuclear fragments inside shrinking cell -->
+    <g>
+      <!-- Fragment 1: main crescentic condensed chromatin -->
+      <path d="M 47 55 C 53 51, 62 53, 64 60 C 66 67, 59 74, 51 73 C 45 72, 42 66, 44 60 C 45 58, 46 56, 47 55 Z"
+            fill="url(#fs_studio_apoptotic_bodies__nuc_vol)" stroke="#243242" stroke-width="1.4"/>
+      <path d="M 62 58 C 65 64, 60 72, 52 72 C 57 70, 61 65, 62 58 Z" fill="#493E91" fill-opacity="0.35"/>
+      <path d="M 48 58 C 51 55, 55 55, 58 56 C 54 57, 50 59, 48 63 C 47 61, 47 59, 48 58 Z" fill="#E0D9FF" fill-opacity="0.50"/>
+
+      <!-- Fragment 2: condensed nuclear bead in lower bleb -->
+      <path d="M 55 94 C 60 92, 66 95, 66 100 C 66 105, 60 108, 55 106 C 51 104, 51 96, 55 94 Z"
+            fill="url(#fs_studio_apoptotic_bodies__nuc_vol)" stroke="#243242" stroke-width="1.3"/>
+      <path d="M 55 97 C 57 95, 60 95, 62 96 C 59 97, 57 98, 55 100 Z" fill="#E0D9FF" fill-opacity="0.48"/>
+
+      <!-- Fragment 3: small chromatin clump in left-lower bleb -->
+      <circle cx="29" cy="77" r="5.2" fill="url(#fs_studio_apoptotic_bodies__nuc_vol)" stroke="#243242" stroke-width="1.3"/>
+      <path d="M 26 75 C 27 73, 30 73, 31 74 C 29 74, 27 76, 26 78 Z" fill="#E0D9FF" fill-opacity="0.50"/>
+    </g>
+
+    <!-- Detached apoptotic body 1 (upper-right) with condensed nuclear fragment -->
+    <g>
+      <path d="M 88 22 C 97 19, 108 25, 109 34 C 110 43, 102 50, 93 49 C 84 48, 78 40, 80 31 C 81 26, 84 23, 88 22 Z"
+            fill="url(#fs_studio_apoptotic_bodies__body_vol)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 107 32 C 109 41, 101 49, 91 48 C 98 46, 104 40, 107 32 Z" fill="#A64161" fill-opacity="0.32"/>
+      <path d="M 85 28 C 88 24, 94 23, 99 25 C 93 26, 88 29, 85 34 C 83 32, 83 29, 85 28 Z" fill="#FFDADB" fill-opacity="0.52"/>
+      <!-- Condensed nuclear fragment inside body 1 -->
+      <path d="M 92 30 C 97 28, 102 32, 101 37 C 100 42, 94 44, 90 41 C 86 38, 88 32, 92 30 Z"
+            fill="url(#fs_studio_apoptotic_bodies__nuc_vol)" stroke="#243242" stroke-width="1.3"/>
+      <path d="M 91 33 C 93 31, 96 31, 97 32 C 95 33, 93 34, 91 36 Z" fill="#E0D9FF" fill-opacity="0.50"/>
+    </g>
+
+    <!-- Detached apoptotic body 2 (mid-right) with condensed nuclear fragment -->
+    <g>
+      <circle cx="102" cy="73" r="11.5" fill="url(#fs_studio_apoptotic_bodies__body_vol)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 111 67 C 114 75, 108 84, 99 84 C 105 81, 110 75, 111 67 Z" fill="#A64161" fill-opacity="0.32"/>
+      <path d="M 95 66 C 98 63, 102 63, 106 65 C 101 66, 97 68, 95 72 C 94 70, 94 68, 95 66 Z" fill="#FFDADB" fill-opacity="0.52"/>
+      <!-- Condensed nuclear fragment inside body 2 -->
+      <ellipse cx="103" cy="74" rx="5.2" ry="4.4" fill="url(#fs_studio_apoptotic_bodies__nuc_vol)" stroke="#243242" stroke-width="1.3"/>
+      <path d="M 100 72 C 102 71, 104 71, 105 72 C 103 72, 101 73, 100 74 Z" fill="#E0D9FF" fill-opacity="0.48"/>
+    </g>
+
+    <!-- Detached apoptotic body 3 (lower-right, smaller) -->
+    <g>
+      <circle cx="91" cy="100" r="8.2" fill="url(#fs_studio_apoptotic_bodies__bleb_vol)" stroke="#243242" stroke-width="1.6"/>
+      <path d="M 97 96 C 99 102, 95 108, 88 107 C 93 105, 96 101, 97 96 Z" fill="#A64161" fill-opacity="0.32"/>
+      <path d="M 86 95 C 88 93, 91 93, 93 94 C 90 95, 88 97, 86 99 Z" fill="#FFDADB" fill-opacity="0.52"/>
+      <circle cx="92" cy="101" r="3.2" fill="url(#fs_studio_apoptotic_bodies__nuc_vol)" stroke="#243242" stroke-width="1.2"/>
+    </g>
+
+    <!-- Tiny detached apoptotic micro-vesicles -->
+    <g>
+      <circle cx="110" cy="54" r="4.2" fill="url(#fs_studio_apoptotic_bodies__bleb_vol)" stroke="#243242" stroke-width="1.4"/>
+      <circle cx="108.8" cy="52.6" r="1.2" fill="#FFDADB" fill-opacity="0.65"/>
+
+      <circle cx="77" cy="18" r="3.8" fill="url(#fs_studio_apoptotic_bodies__bleb_vol)" stroke="#243242" stroke-width="1.4"/>
+      <circle cx="75.9" cy="16.8" r="1.1" fill="#FFDADB" fill-opacity="0.65"/>
+
+      <circle cx="24" cy="102" r="4.4" fill="url(#fs_studio_apoptotic_bodies__bleb_vol)" stroke="#243242" stroke-width="1.4"/>
+      <circle cx="22.8" cy="100.6" r="1.2" fill="#FFDADB" fill-opacity="0.65"/>
+    </g>
+  </g>
+</svg>

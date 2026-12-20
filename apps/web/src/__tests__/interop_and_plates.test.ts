@@ -9,7 +9,6 @@ import { validateDoc } from "../scene/validate";
 import * as A from "../state/actions";
 import { docStore, studio } from "../state/studio";
 import { generateJournalPlate, PLATE_LAYOUTS } from "../templates/plateGenerator";
-import { TEMPLATES } from "../templates/templates";
 
 const SVG_TARGET: Target = { format: "svg", dpi: null };
 const ctx = { hasMedia: () => true };
@@ -155,7 +154,7 @@ describe("1-Click Journal Figure Plate Generator & Proportional Reflow (#82)", (
   });
 
   it("proportionally reflows Nature 2-col starter into PLOS PACE (132.1 mm) and Cell 2-col (174 mm) with 0E · 0W in 1 undo step", () => {
-    docStore.replace(TEMPLATES[0].build());
+    docStore.replace(generateJournalPlate({ preset: "nature-2col", layout: "grid-2x3", populated: true, palette: "editorial" }));
     A.setPreset("plos-pace");
     expect(docStore.doc.artboard.widthMm).toBe(132.1);
     const plosRep = runReviewer(docStore.doc, docStore.rev, SVG_TARGET, ctx);

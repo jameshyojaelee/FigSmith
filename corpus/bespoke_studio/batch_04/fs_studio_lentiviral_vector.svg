@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_lentiviral_vector__envelope" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lentiviral_vector__lumen" cx="32%" cy="28%" r="75%" fx="32%" fy="28%">
+      <stop offset="0%" stop-color="#48A6AB"/>
+      <stop offset="55%" stop-color="#1E6C7F"/>
+      <stop offset="100%" stop-color="#113F52"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_lentiviral_vector__core" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#86DDD6"/>
+      <stop offset="46%" stop-color="#2B9B9C"/>
+      <stop offset="100%" stop-color="#114C60"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_lentiviral_vector__spike" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_lentiviral_vector__rna1" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_lentiviral_vector__rna2" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sparsely studded envelope glycoprotein spikes (8 trimers around perimeter, all within [12, 116]) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top (0 deg) -->
+    <path d="M 64 24 L 64 17" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 64 24 L 64 17" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="64" cy="15.5" rx="5.2" ry="3.2" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Top-right (45 deg) -->
+    <path d="M 92 36 L 97 31" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 92 36 L 97 31" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="98.5" cy="29.5" rx="5.2" ry="3.2" transform="rotate(45 98.5 29.5)" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Right (90 deg) -->
+    <path d="M 104 64 L 111 64" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 104 64 L 111 64" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="112.5" cy="64" rx="3.2" ry="5.2" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Bottom-right (135 deg) -->
+    <path d="M 92 92 L 97 97" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 92 92 L 97 97" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="98.5" cy="98.5" rx="5.2" ry="3.2" transform="rotate(-45 98.5 98.5)" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Bottom (180 deg) -->
+    <path d="M 64 104 L 64 111" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 64 104 L 64 111" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="64" cy="112.5" rx="5.2" ry="3.2" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Bottom-left (225 deg) -->
+    <path d="M 36 92 L 31 97" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 36 92 L 31 97" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="29.5" cy="98.5" rx="5.2" ry="3.2" transform="rotate(45 29.5 98.5)" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Left (270 deg) -->
+    <path d="M 24 64 L 17 64" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 24 64 L 17 64" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="15.5" cy="64" rx="3.2" ry="5.2" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+    <!-- Top-left (315 deg) -->
+    <path d="M 36 36 L 31 31" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 36 36 L 31 31" stroke="#5ED0C9" stroke-width="1.4"/>
+    <ellipse cx="29.5" cy="29.5" rx="5.2" ry="3.2" transform="rotate(-45 29.5 29.5)" fill="url(#fs_studio_lentiviral_vector__spike)"/>
+  </g>
+
+  <!-- Outer lipid envelope sphere -->
+  <circle cx="64" cy="64" r="41" fill="url(#fs_studio_lentiviral_vector__envelope)"
+          stroke="#243242" stroke-width="1.8"/>
+
+  <!-- Lower-right envelope shadow crescent -->
+  <path d="M 33 90 A 38 38 0 0 0 94 40 A 40 40 0 0 1 33 90 Z"
+        fill="#0D3C4D" fill-opacity="0.34"/>
+
+  <!-- Lit upper-left inner rim on envelope -->
+  <path d="M 27 62 A 37 37 0 0 1 62 27"
+        fill="none" stroke="#D9FAF3" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.65"/>
+
+  <!-- Recessed inner matrix & lumen cutaway -->
+  <circle cx="64" cy="64" r="33.5" fill="url(#fs_studio_lentiviral_vector__lumen)"
+          stroke="#243242" stroke-width="1.4"/>
+
+  <!-- Matrix protein inner dotted ring -->
+  <g fill="#73D4CE" fill-opacity="0.65" stroke="#164B5C" stroke-width="0.7">
+    <circle cx="64" cy="33.5" r="2.1"/>
+    <circle cx="79" cy="37.5" r="2.1"/>
+    <circle cx="90.5" cy="48.8" r="2.1"/>
+    <circle cx="94.5" cy="64" r="2.1"/>
+    <circle cx="90.5" cy="79.2" r="2.1"/>
+    <circle cx="79" cy="90.5" r="2.1"/>
+    <circle cx="64" cy="94.5" r="2.1"/>
+    <circle cx="49" cy="90.5" r="2.1"/>
+    <circle cx="37.5" cy="79.2" r="2.1"/>
+    <circle cx="33.5" cy="64" r="2.1"/>
+    <circle cx="37.5" cy="48.8" r="2.1"/>
+    <circle cx="49" cy="37.5" r="2.1"/>
+  </g>
+
+  <!-- Hallmark tapered conical lentiviral capsid core (broad base at lower-left, tapered apex at upper-right) -->
+  <g transform="rotate(24 64 64)">
+    <!-- Drop shadow of core onto lumen -->
+    <path d="M 65 40 C 71 40 75 46 77 56 L 80 76 C 81 86 73 92 64 92 C 55 92 47 86 48 76 L 51 56 C 53 46 59 40 65 40 Z"
+          fill="#0B2A38" fill-opacity="0.45" transform="translate(2, 2.5)"/>
+
+    <!-- Main conical capsid body -->
+    <path d="M 64 38 C 70 38 74 44 76 54 L 79 75 C 80 85 72 91 64 91 C 56 91 48 85 49 75 L 52 54 C 54 44 58 38 64 38 Z"
+          fill="url(#fs_studio_lentiviral_vector__core)"
+          stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Shaded broad core base crescent -->
+    <path d="M 50 76 C 53 84 61 88 71 86 C 77 84 79 79 79 75 C 79 84 72 90 64 90 C 56 90 49 85 50 76 Z"
+          fill="#0A2E3D" fill-opacity="0.42"/>
+
+    <!-- Dark inner cutaway window inside the conical core -->
+    <path d="M 64 43 C 68 43 70.5 47 72 55 L 74.5 73 C 75 80 70 84.5 64 84.5 C 58 84.5 53 80 53.5 73 L 56 55 C 57.5 47 60 43 64 43 Z"
+          fill="#0F3545" stroke="#1C5364" stroke-width="1.0"/>
+
+    <!-- Two distinct RNA genome threads inside the tapered core -->
+    <!-- Thread 1 (amber-gold) -->
+    <path d="M 60 49 C 65 52 57 57 62 61 C 67 65 57 70 62 75 C 66 79 60 82 58 80"
+          fill="none" stroke="#243242" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 60 49 C 65 52 57 57 62 61 C 67 65 57 70 62 75 C 66 79 60 82 58 80"
+          fill="none" stroke="url(#fs_studio_lentiviral_vector__rna1)" stroke-width="2.1" stroke-linecap="round"/>
+
+    <!-- Thread 2 (coral-rose) -->
+    <path d="M 67 51 C 63 55 71 60 66 65 C 62 70 72 74 68 79 C 66 81 64 82 65 82"
+          fill="none" stroke="#243242" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 67 51 C 63 55 71 60 66 65 C 62 70 72 74 68 79 C 66 81 64 82 65 82"
+          fill="none" stroke="url(#fs_studio_lentiviral_vector__rna2)" stroke-width="2.1" stroke-linecap="round"/>
+
+    <!-- Small RT / integrase enzyme beads docked on RNA -->
+    <circle cx="62" cy="61" r="2.1" fill="#FFF0B9" stroke="#243242" stroke-width="0.9"/>
+    <circle cx="67" cy="74" r="2.1" fill="#BCF4E8" stroke="#243242" stroke-width="0.9"/>
+
+    <!-- Specular highlight on left shoulder of conical core -->
+    <path d="M 55 51 C 56 45 59 41 62 40"
+          fill="none" stroke="#D9FAF3" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.72"/>
+  </g>
+
+  <!-- Translucent upper-left glaze across the envelope rim -->
+  <path d="M 32 49 C 35 36 46 28 58 27 C 52 32 42 38 36 52 C 34 55 31 53 32 49 Z"
+        fill="#FFFFFF" fill-opacity="0.34"/>
+</svg>

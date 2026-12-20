@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g id="mesenchymal-stem-cell">
+    <!-- Triangular soma pulled into three long flattened extensions -->
+    <path d="M64 17 C67 34 71 50 80 63 C89 76 100 88 111 103 C94 97 79 92 64 92 C49 92 34 97 17 104 C28 89 39 76 48 63 C57 50 61 34 64 17 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Fine cytoskeletal fibers fanning toward the top extension -->
+    <path d="M64 56 L64 26" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M59 58 C60 47 61 38 62 31" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M69 58 C68 47 67 38 66 31" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Fine cytoskeletal fibers fanning toward the bottom-left extension -->
+    <path d="M52 77 L26 98" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M49 72 C41 80 34 87 28 93" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M56 82 C48 87 40 91 33 96" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Fine cytoskeletal fibers fanning toward the bottom-right extension -->
+    <path d="M76 77 L102 97" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M79 72 C87 80 94 87 100 92" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M72 82 C80 87 88 91 95 95" fill="none" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Centered oval nucleus -->
+    <ellipse cx="64" cy="71" rx="13.5" ry="10.2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Nucleolus -->
+    <circle cx="67" cy="70" r="3.2" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

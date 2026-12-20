@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_retrovirus_budding__dome" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_retrovirus_budding__membrane" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFC4C8"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_retrovirus_budding__cavity" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#FFE6E7"/>
+      <stop offset="55%" stop-color="#F5B8BF"/>
+      <stop offset="100%" stop-color="#C77487"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_retrovirus_budding__cyto" x1="30%" y1="10%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#F8C8CD"/>
+      <stop offset="100%" stop-color="#D48493"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_retrovirus_budding__gag" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#43388A"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_retrovirus_budding__spike" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Env glycoprotein spikes along the budding dome (all within y >= 12) -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top (0 deg) -->
+    <path d="M 64 21 L 64 15" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 64 21 L 64 15" stroke="#F5A3AA" stroke-width="1.3"/>
+    <ellipse cx="64" cy="14" rx="4.4" ry="2.6" fill="url(#fs_studio_retrovirus_budding__spike)"/>
+    <!-- Upper-left (-42 deg) -->
+    <path d="M 44 29 L 40 24.5" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 44 29 L 40 24.5" stroke="#F5A3AA" stroke-width="1.3"/>
+    <ellipse cx="39" cy="23.5" rx="4.2" ry="2.5" transform="rotate(-42 39 23.5)" fill="url(#fs_studio_retrovirus_budding__spike)"/>
+    <!-- Mid-left (-82 deg) -->
+    <path d="M 35 46 L 29 45" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 35 46 L 29 45" stroke="#F5A3AA" stroke-width="1.3"/>
+    <ellipse cx="28" cy="44.8" rx="2.5" ry="4.2" transform="rotate(8 28 44.8)" fill="url(#fs_studio_retrovirus_budding__spike)"/>
+    <!-- Upper-right (+42 deg) -->
+    <path d="M 84 29 L 88 24.5" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 84 29 L 88 24.5" stroke="#F5A3AA" stroke-width="1.3"/>
+    <ellipse cx="89" cy="23.5" rx="4.2" ry="2.5" transform="rotate(42 89 23.5)" fill="url(#fs_studio_retrovirus_budding__spike)"/>
+    <!-- Mid-right (+82 deg) -->
+    <path d="M 93 46 L 99 45" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 93 46 L 99 45" stroke="#F5A3AA" stroke-width="1.3"/>
+    <ellipse cx="100" cy="44.8" rx="2.5" ry="4.2" transform="rotate(-8 100 44.8)" fill="url(#fs_studio_retrovirus_budding__spike)"/>
+  </g>
+
+  <!-- Subtle host cell cytoplasmic base slab below the membrane -->
+  <path d="M 13 97 C 28 96 44 95 55 89 L 73 89 C 84 95 100 96 115 97 L 115 110 C 95 115 33 115 13 110 Z"
+        fill="url(#fs_studio_retrovirus_budding__cyto)" fill-opacity="0.72"
+        stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Continuous outer leaflet: host plasma membrane rising through pinched neck into budding bulb -->
+  <path d="M 12 91 C 28 91 45 90 52 84 C 55 81 55 77 52 74 C 41 69 34 59 34 48 C 34 32 47.5 20 64 20 C 80.5 20 94 32 94 48 C 94 59 87 69 76 74 C 73 77 73 81 76 84 C 83 90 100 91 116 91 L 116 100 C 98 100 81 99 71 91 C 69 89 67 86 67 82 L 61 82 C 61 86 59 89 57 91 C 47 99 30 100 12 100 Z"
+        fill="url(#fs_studio_retrovirus_budding__dome)"
+        stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Shaded neck folds & lower-right membrane shadow -->
+  <path d="M 52 84 C 56 81 56 76 52 74 L 57 77 C 59 81 58 86 54 90 Z"
+        fill="#7E2945" fill-opacity="0.42"/>
+  <path d="M 76 84 C 72 81 72 76 76 74 L 71 77 C 69 81 70 86 74 90 Z"
+        fill="#7E2945" fill-opacity="0.48"/>
+  <path d="M 72 91 C 82 97 98 99 115 99 L 115 95 C 99 95 84 94 75 88 Z"
+        fill="#7E2945" fill-opacity="0.32"/>
+
+  <!-- Continuous inner cavity flowing from cytoplasm up through the narrow neck into the budding virion -->
+  <path d="M 57 93 C 59 89 60 85 60 79 C 60 75 58 72 54 69 C 45 65 40 57 40 48 C 40 35 50.8 25.5 64 25.5 C 77.2 25.5 88 35 88 48 C 88 57 83 65 74 69 C 70 72 68 75 68 79 C 68 85 69 89 71 93 Z"
+        fill="url(#fs_studio_retrovirus_budding__cavity)"
+        stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Inner violet Gag polyprotein lining crescent inside the budding dome -->
+  <path d="M 48 63 C 43 59 41 53.5 41 48 C 41 36 51.3 26.5 64 26.5 C 76.7 26.5 87 36 87 48 C 87 53.5 85 59 80 63 L 75 58 C 78.5 55 80.2 51.5 80.2 48 C 80.2 39.5 73 33 64 33 C 55 33 47.8 39.5 47.8 48 C 47.8 51.5 49.5 55 53 58 Z"
+        fill="url(#fs_studio_retrovirus_budding__gag)"
+        stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Radial Gag subunit seam notches along the inner protein lining -->
+  <g stroke="#243242" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.7">
+    <path d="M 64 26.5 L 64 33"/>
+    <path d="M 53 29.2 L 56 34.8"/>
+    <path d="M 75 29.2 L 72 34.8"/>
+    <path d="M 44.5 37.5 L 49.8 40.5"/>
+    <path d="M 83.5 37.5 L 78.2 40.5"/>
+    <path d="M 41.2 48 L 47.8 48"/>
+    <path d="M 86.8 48 L 80.2 48"/>
+  </g>
+
+  <!-- Two packaged viral ssRNA strands inside the budding virion lumen -->
+  <path d="M 56 44 C 60 39 67 42 64 47 C 61 52 55 54 59 58 C 62 61 65 59 64 56"
+        fill="none" stroke="#243242" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 56 44 C 60 39 67 42 64 47 C 61 52 55 54 59 58 C 62 61 65 59 64 56"
+        fill="none" stroke="#F6B954" stroke-width="2.0" stroke-linecap="round"/>
+
+  <path d="M 71 44 C 67 47 73 51 69 55 C 66 58 70 61 72 59"
+        fill="none" stroke="#243242" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 71 44 C 67 47 73 51 69 55 C 66 58 70 61 72 59"
+        fill="none" stroke="#FFF0B9" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Shaded neck channel interior depth -->
+  <path d="M 61 74 C 61 79 62 86 60 91 L 68 91 C 66 86 67 79 67 74 Z"
+        fill="#A64161" fill-opacity="0.28"/>
+
+  <!-- Highlight glaze on the upper-left dome & left membrane shoulder -->
+  <path d="M 38 45 C 39 34 48 25 60 23.5 C 53 26.5 44 33.5 41 46 C 40 48 38 47 38 45 Z"
+        fill="#FFFFFF" fill-opacity="0.52"/>
+  <path d="M 16 93.5 C 28 93.5 42 93 50 88"
+        fill="none" stroke="#FFE7E8" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.65"/>
+</svg>

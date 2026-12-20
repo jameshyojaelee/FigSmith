@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="repair-factors-back">
+    <!-- Left curved repair factor cupping broken end -->
+    <path d="M37 42 C39 32 50 30 56 35 C59 37.5 58 43 52 44.5 C46 46 43 53 43 64 C43 75 46 82 52 83.5 C58 85 59 90.5 56 93 C50 98 39 96 37 86 C35 78 34 71 34 64 C34 57 35 50 37 42 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M38.5 44 C41 37.5 47.5 35.5 52.5 38" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M38.5 84 C41 90.5 47.5 92.5 52.5 90" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Right curved repair factor cupping broken end -->
+    <path d="M91 42 C89 32 78 30 72 35 C69 37.5 70 43 76 44.5 C82 46 85 53 85 64 C85 75 82 82 76 83.5 C70 85 69 90.5 72 93 C78 98 89 96 91 86 C93 78 94 71 94 64 C94 57 93 50 91 42 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M89.5 44 C87 37.5 80.5 35.5 75.5 38" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M89.5 84 C87 90.5 80.5 92.5 75.5 90" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="left-dna-duplex">
+    <!-- Left paired base-pair rungs -->
+    <line x1="22" y1="53" x2="22" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="30" y1="53" x2="30" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="46" y1="53" x2="46" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Staggered overhanging unpaired base stub on top rail -->
+    <line x1="54" y1="53" x2="54" y2="61" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Left top rail (extends further right for staggered break) -->
+    <rect x="16" y="47" width="43" height="6" rx="3" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Left bottom rail (terminates earlier) -->
+    <rect x="16" y="75" width="34" height="6" rx="3" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="right-dna-duplex">
+    <!-- Right paired base-pair rungs -->
+    <line x1="82" y1="53" x2="82" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="98" y1="53" x2="98" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="106" y1="53" x2="106" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Staggered overhanging unpaired base stub on bottom rail -->
+    <line x1="74" y1="67" x2="74" y2="75" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Right top rail (starts later) -->
+    <rect x="78" y="47" width="34" height="6" rx="3" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Right bottom rail (extends further left for staggered break) -->
+    <rect x="69" y="75" width="43" height="6" rx="3" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+</svg>

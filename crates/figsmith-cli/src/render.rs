@@ -17,8 +17,8 @@ use figsmith_core::auditor::{EncodedOutput, Report, Target, TargetFormat};
 use figsmith_core::color::{hex_to_linear, linear_to_srgb, simulate_linear, CvdMode};
 use figsmith_core::schema::{
     Baseline, ConnectorKind, Corner, FigSmithDocV1, HexColor, Id, LabwareKind, Mime, Paint,
-    PaletteId, SceneNode, SceneTree, ShapeKind, Spine, TextAlign, WellStatus, MM_PER_PT,
-    PLATE_ASPECT,
+    PaletteId, SceneNode, SceneTree, ShapeKind, Spine, StrokeDash, TextAlign, WellStatus,
+    MM_PER_PT, PLATE_ASPECT,
 };
 use figsmith_core::spatial::{scale_bar_local_box, Affine, SceneGeometry};
 use figsmith_core::{Failure, FailureCode};
@@ -289,6 +289,61 @@ fn tip(out: &mut String, at: [f64; 2], dir: [f64; 2], kind: &str, w: f64, color:
                 n(at[0] - ux * r),
                 n(at[1] - uy * r),
                 n(r),
+                n(w)
+            );
+        }
+        "open_arrow" => {
+            let b = [at[0] - ux * s, at[1] - uy * s];
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}L{} {}Z\" fill=\"#FFFFFF\" stroke=\"{color}\" stroke-width=\"{}\"/>",
+                n(at[0]),
+                n(at[1]),
+                n(b[0] + px * s * 0.45),
+                n(b[1] + py * s * 0.45),
+                n(b[0] - px * s * 0.45),
+                n(b[1] - py * s * 0.45),
+                n(w)
+            );
+        }
+        "open_diamond" => {
+            let m = [at[0] - ux * s * 0.5, at[1] - uy * s * 0.5];
+            let b = [at[0] - ux * s, at[1] - uy * s];
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}L{} {}L{} {}Z\" fill=\"#FFFFFF\" stroke=\"{color}\" stroke-width=\"{}\"/>",
+                n(at[0]),
+                n(at[1]),
+                n(m[0] + px * s * 0.42),
+                n(m[1] + py * s * 0.42),
+                n(b[0]),
+                n(b[1]),
+                n(m[0] - px * s * 0.42),
+                n(m[1] - py * s * 0.42),
+                n(w)
+            );
+        }
+        "necessary_stimulation" => {
+            let bc = [at[0] - ux * s * 1.35, at[1] - uy * s * 1.35];
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"{}\"/>",
+                n(bc[0] + px * s * 0.55),
+                n(bc[1] + py * s * 0.55),
+                n(bc[0] - px * s * 0.55),
+                n(bc[1] - py * s * 0.55),
+                n(w * 1.3)
+            );
+            let b = [at[0] - ux * s, at[1] - uy * s];
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}L{} {}Z\" fill=\"#FFFFFF\" stroke=\"{color}\" stroke-width=\"{}\"/>",
+                n(at[0]),
+                n(at[1]),
+                n(b[0] + px * s * 0.45),
+                n(b[1] + py * s * 0.45),
+                n(b[0] - px * s * 0.45),
+                n(b[1] - py * s * 0.45),
                 n(w)
             );
         }
@@ -612,7 +667,19 @@ impl<'a> Emitter<'a> {
                 let fill = s.fill.as_ref().map(|p| self.paint(p)).unwrap_or_else(|| "none".into());
                 let stroke = s.stroke.as_ref().map(|p| self.paint(p));
                 let sattr = match &stroke {
-                    Some(c) => format!(" stroke=\"{c}\" stroke-width=\"{}\"", n(s.stroke_pt * MM_PER_PT)),
+                    Some(c) => {
+                        let sw = s.stroke_pt * MM_PER_PT;
+                        let dash = match s.stroke_dash {
+                            Some(StrokeDash::Dashed) => {
+                                format!(" stroke-dasharray=\"{} {}\"", n(sw * 3.0), n(sw * 2.0))
+                            }
+                            Some(StrokeDash::Dotted) => {
+                                format!(" stroke-dasharray=\"{} {}\"", n(sw), n(sw * 2.0))
+                            }
+                            Some(StrokeDash::Solid) | None => String::new(),
+                        };
+                        format!(" stroke=\"{c}\" stroke-width=\"{}\"{dash}", n(sw))
+                    }
                     None => String::new(),
                 };
                 match s.kind {
@@ -705,6 +772,11 @@ impl<'a> Emitter<'a> {
                     ConnectorKind::Bidirectional => {
                         tip(out, last, end_dir, "arrow", w, &color);
                         tip(out, first, start_dir, "arrow", w, &color);
+                    }
+                    ConnectorKind::Stimulation => tip(out, last, end_dir, "open_arrow", w, &color),
+                    ConnectorKind::Modulation => tip(out, last, end_dir, "open_diamond", w, &color),
+                    ConnectorKind::NecessaryStimulation => {
+                        tip(out, last, end_dir, "necessary_stimulation", w, &color)
                     }
                 }
                 out.push_str("</g>");

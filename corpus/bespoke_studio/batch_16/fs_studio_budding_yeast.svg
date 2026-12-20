@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_budding_yeast__wall" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_budding_yeast__cyto" cx="32%" cy="28%" r="76%" fx="32%" fy="28%">
+      <stop offset="0%" stop-color="#FFF9DF"/>
+      <stop offset="52%" stop-color="#F8D27D"/>
+      <stop offset="100%" stop-color="#CF8436"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_budding_yeast__bud" cx="28%" cy="24%" r="78%" fx="28%" fy="24%">
+      <stop offset="0%" stop-color="#FFF6CE"/>
+      <stop offset="46%" stop-color="#F6C35D"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_budding_yeast__vacuole" cx="32%" cy="28%" r="76%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#3BA2B0"/>
+      <stop offset="100%" stop-color="#1E5F6E"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_budding_yeast__nucleus" cx="32%" cy="28%" r="76%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="52%" stop-color="#E47A7D"/>
+      <stop offset="100%" stop-color="#9A3B52"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_budding_yeast__neck" x1="20%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#4AA7B5"/>
+      <stop offset="50%" stop-color="#287F91"/>
+      <stop offset="100%" stop-color="#174C5A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Daughter bud (upper-right) -->
+  <g>
+    <ellipse cx="90" cy="34" rx="16.5" ry="18.5" transform="rotate(34 90 34)" fill="url(#fs_studio_budding_yeast__bud)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Inner cytoplasm of bud showing thick cell wall -->
+    <ellipse cx="89.5" cy="34.5" rx="11.8" ry="13.5" transform="rotate(34 89.5 34.5)" fill="url(#fs_studio_budding_yeast__cyto)" stroke="#B26426" stroke-width="1.2"/>
+    <!-- Lower-right shadow crescent on bud -->
+    <path d="M101 25 C106 33, 102 44, 93 48 C87 51, 80 50, 76 47 C84 47, 92 43, 97 36 C100 32, 101 28, 101 25 Z" fill="#B26426" fill-opacity="0.32"/>
+    <!-- Bright crown highlight on bud -->
+    <ellipse cx="83.5" cy="24.5" rx="5.5" ry="3.0" transform="rotate(-24 83.5 24.5)" fill="#FFFFFF" fill-opacity="0.62"/>
+    <!-- Small developing vacuole/vesicles in bud -->
+    <circle cx="92" cy="32" r="3.4" fill="url(#fs_studio_budding_yeast__vacuole)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="85" cy="37" r="1.8" fill="#287F91" fill-opacity="0.65"/>
+  </g>
+
+  <!-- Mother cell (thick-walled oval) -->
+  <g>
+    <!-- Outer thick cell wall -->
+    <ellipse cx="52" cy="76" rx="33" ry="38" transform="rotate(34 52 76)" fill="url(#fs_studio_budding_yeast__wall)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lit upper-left inner edge for dark tile legibility -->
+    <path d="M23 76 C22 57, 36 42, 55 41" fill="none" stroke="#FFF5CC" stroke-width="1.4" stroke-opacity="0.65" stroke-linecap="round"/>
+    <!-- Inner cytoplasm boundary (thick wall ~5px) -->
+    <ellipse cx="52" cy="76" rx="27.2" ry="32.2" transform="rotate(34 52 76)" fill="url(#fs_studio_budding_yeast__cyto)" stroke="#B26426" stroke-width="1.3"/>
+    <!-- Lower-right inset shadow crescent inside mother cell -->
+    <path d="M77 59 C85 73, 79 94, 63 105 C50 113, 35 112, 26 104 C38 106, 53 102, 64 93 C74 84, 78 71, 77 59 Z" fill="#B26426" fill-opacity="0.30"/>
+
+    <!-- Large central vacuole (Ocean Teal accent) -->
+    <path d="M35 76 C33 67, 42 61, 51 64 C59 67, 64 76, 61 85 C58 93, 47 96, 39 91 C34 88, 36 82, 35 76 Z" fill="url(#fs_studio_budding_yeast__vacuole)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 70 C62 76, 61 85, 55 90 C49 94, 42 93, 38 89 C44 90, 50 88, 54 83 C58 79, 59 74, 58 70 Z" fill="#164E5C" fill-opacity="0.34"/>
+    <ellipse cx="43.5" cy="70.5" rx="4.5" ry="2.4" transform="rotate(-26 43.5 70.5)" fill="#FFFFFF" fill-opacity="0.52"/>
+
+    <!-- Migrating nucleus near upper-right toward bud neck -->
+    <circle cx="64.5" cy="58.5" r="7.5" fill="url(#fs_studio_budding_yeast__nucleus)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="66.2" cy="59.6" r="2.6" fill="#7D2940" fill-opacity="0.55"/>
+    <ellipse cx="61.8" cy="55.6" rx="2.3" ry="1.4" transform="rotate(-30 61.8 55.6)" fill="#FFFFFF" fill-opacity="0.55"/>
+
+    <!-- Small lipid droplets -->
+    <circle cx="38" cy="59" r="2.6" fill="#FFF0B9" stroke="#B26426" stroke-width="1.1"/>
+    <circle cx="67" cy="76" r="2.2" fill="#FFF0B9" stroke="#B26426" stroke-width="1.1"/>
+
+    <!-- Bud scars on mother cell wall (raised ring craters) -->
+    <!-- Bud scar 1 (lower-left) -->
+    <g transform="rotate(-48 25 94)">
+      <ellipse cx="25" cy="94" rx="5.6" ry="3.2" fill="#F4BA50" stroke="#243242" stroke-width="1.3"/>
+      <ellipse cx="25" cy="94" rx="3.0" ry="1.5" fill="#9A531E" stroke="#6E3912" stroke-width="0.9"/>
+    </g>
+    <!-- Bud scar 2 (lower-right) -->
+    <g transform="rotate(32 63 107)">
+      <ellipse cx="63" cy="107" rx="5.2" ry="2.8" fill="#F4BA50" stroke="#243242" stroke-width="1.3"/>
+      <ellipse cx="63" cy="107" rx="2.7" ry="1.3" fill="#9A531E" stroke="#6E3912" stroke-width="0.9"/>
+    </g>
+    <!-- Bud scar 3 (upper-left flank) -->
+    <g transform="rotate(-68 29 58)">
+      <ellipse cx="29" cy="58" rx="4.8" ry="2.5" fill="#F7C968" stroke="#243242" stroke-width="1.3"/>
+      <ellipse cx="29" cy="58" rx="2.4" ry="1.1" fill="#9A531E" stroke="#6E3912" stroke-width="0.9"/>
+    </g>
+
+    <!-- Dorsal specular highlight on mother wall -->
+    <path d="M35 51 C42 44, 53 41, 63 42 C56 45, 47 48, 39 54 Z" fill="#FFFFFF" fill-opacity="0.48"/>
+  </g>
+
+  <!-- Shaded bud neck / septin ring collar -->
+  <g>
+    <!-- Contact shadow underneath neck -->
+    <path d="M67 45 C73 48, 79 53, 83 59 C78 60, 72 56, 66 50 Z" fill="#7A3E14" fill-opacity="0.45"/>
+    <!-- Chitin/septin neck ring -->
+    <path d="M68.5 41.5 C74.5 44.5, 80.5 49.5, 85 55.5 C83.5 58.2, 80.5 58.8, 78.2 56.8 C74.5 52.2, 70 48.2, 65.5 45.8 C64.2 44.2, 65.8 40.8, 68.5 41.5 Z" fill="url(#fs_studio_budding_yeast__neck)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Subtle highlight on upper-left edge of neck ring -->
+    <path d="M68 43.2 C71.5 45, 74.8 47.5, 77.5 50.2" fill="none" stroke="#BCF4E8" stroke-width="1.2" stroke-opacity="0.65" stroke-linecap="round"/>
+  </g>
+</svg>

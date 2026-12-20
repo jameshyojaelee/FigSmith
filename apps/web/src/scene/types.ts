@@ -39,16 +39,18 @@ export type FigSmithDocV1 = {
 };
 
 export type Base = { id: Id; name: string; visible: boolean; locked: boolean; opacity: Unit; creditIds: Id[] };
-export type Pose = { originMm: Point; rotationDeg: number; scale: number };
+export type Pose = { originMm: Point; rotationDeg: number; scale: number; flipX?: boolean; flipY?: boolean; shadow?: boolean };
 export type Segment = { c1: Point; c2: Point; end: Point };
 export type Spine = { start: Point; segments: Segment[]; closed: boolean };
 export type Endpoint = { nodeId: Id; port: Id };
 export type Run = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: Paint };
 export type OverrideKey = Slot | "stroke";
+export type StrokeDash = "solid" | "dashed" | "dotted";
 
 export type IconNode = Base & Pose & {
   type: "icon"; iconId: Id; widthMm: Mm; style: "studio" | "original";
   overrides: Partial<Record<OverrideKey, Hex>>;
+  tintHex?: Hex; tintAmount?: number;
 };
 export type Dock = { iconId: Id; t: Unit; gapMm: Mm; side: "left" | "right" };
 export type ParametricMembraneNode = Base & Pose & {
@@ -66,20 +68,24 @@ export type ColorRamp = { low: Hex; high: Hex; min?: number; max?: number };
 export type MicroplateNode = Base & Pose & {
   type: "microplate"; format: PlateFormat; widthMm: Mm; wells: Well[]; sourceId: Id | null;
   colorEncoding?: ColorEncoding; colorRamp?: ColorRamp;
+  showColorbar?: boolean; units?: string;
 };
 export type LabwareKind = "tube" | "flask" | "beaker" | "syringe" | "dish";
 export type LabwareNode = Base & Pose & {
   type: "labware"; kind: LabwareKind; widthMm: Mm; heightMm: Mm; fraction: Unit; liquid: Paint;
 };
-export type ConnectorKind = "activation" | "inhibition" | "catalysis" | "transport" | "binding" | "bidirectional";
+export type ConnectorKind =
+  | "activation" | "inhibition" | "catalysis" | "transport" | "binding" | "bidirectional"
+  | "stimulation" | "modulation" | "necessary_stimulation";
 export type ConnectorNode = Base & {
   type: "connector"; from: Endpoint; to: Endpoint; kind: ConnectorKind;
   route: "straight" | "orthogonal" | "curve"; stroke: Paint; strokePt: Pt;
+  bendMm?: Mm; badge?: string;
 };
 export type TextNode = Base & Pose & { type: "text"; runs: Run[]; fontPt: Pt; align: "left" | "center" | "right" };
 export type ShapeNode = Base & Pose & {
   type: "shape"; kind: "rect" | "ellipse" | "line"; widthMm: Mm; heightMm: Mm; radiusMm: Mm;
-  fill: Paint | null; stroke: Paint | null; strokePt: Pt;
+  fill: Paint | null; stroke: Paint | null; strokePt: Pt; strokeDash?: StrokeDash;
 };
 export type LinkedPanelNode = Base & Pose & { type: "linked_panel"; sourceId: Id; widthMm: Mm; heightMm: Mm };
 export type Panel = { frame: Box; letter: string; labelPt: Pt; offsetMm: Point };

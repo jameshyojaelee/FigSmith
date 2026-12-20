@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_layered_skin_section__epidermis" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFE7E8"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_layered_skin_section__dermis" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#F29CA4"/>
+      <stop offset="100%" stop-color="#BC5470"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_layered_skin_section__hypodermis" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FBE3B8"/>
+      <stop offset="55%" stop-color="#D9944A"/>
+      <stop offset="100%" stop-color="#9A5320"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_layered_skin_section__fat_lobule" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF4C8"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_layered_skin_section__sheath" x1="20%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#D9D1FA"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#403582"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_layered_skin_section__hair" x1="20%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#8395AA"/>
+      <stop offset="48%" stop-color="#475668"/>
+      <stop offset="100%" stop-color="#293647"/>
+    </linearGradient>
+  </defs>
+
+  <!-- SKIN SECTION BLOCK (Epidermis + Fibrous Dermis + Hypodermis Fat Lobules) -->
+  <g id="fs_studio_layered_skin_section__layers">
+    <!-- Base hypodermis / dermis container -->
+    <path d="M14,34 C28,31 44,31 59,34 C76,37 96,35 114,33 L114,106 C114,110 111,113 107,113 L21,113 C17,113 14,110 14,106 Z"
+          fill="url(#fs_studio_layered_skin_section__dermis)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Hypodermis background band -->
+    <path d="M15,85 L113,85 L113,106 C113,109.5 110.5,112 107,112 L21,112 C17.5,112 15,109.5 15,106 Z"
+          fill="url(#fs_studio_layered_skin_section__hypodermis)"/>
+    <path d="M15,85 C38,83 62,87 86,84 C98,83 106,85 113,85" fill="none" stroke="#243242" stroke-width="1.3" stroke-opacity="0.7"/>
+
+    <!-- Fibrous dermis collagen waves -->
+    <path d="M19,58 C27,55 34,60 42,57 M76,56 C86,53 96,58 107,55" fill="none" stroke="#FFDADB" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round"/>
+    <path d="M20,69 C28,66 36,71 44,68 M78,68 C88,65 98,70 108,67" fill="none" stroke="#A64161" stroke-width="1.3" stroke-opacity="0.40" stroke-linecap="round"/>
+    <path d="M19,78 C27,76 34,80 41,78 M80,77 C90,75 100,79 109,77" fill="none" stroke="#FFDADB" stroke-width="1.4" stroke-opacity="0.55" stroke-linecap="round"/>
+
+    <!-- WAVY EPIDERMIS (lit surface ridge + undulating rete ridges) -->
+    <path d="M14,34 C28,31 44,31 59,34 C76,37 96,35 114,33 L114,47 C107,51 101,44 94,48 C87,52 81,45 74,49 C67,52 60,46 53,50 C46,53 39,45 32,49 C25,52 19,46 14,48 Z"
+          fill="url(#fs_studio_layered_skin_section__epidermis)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Surface ridge highlight -->
+    <path d="M17,36.2 C30,33.5 45,33.5 59,36.2 C76,39.2 95,37.2 111,35.5"
+          fill="none" stroke="#FFDADB" stroke-width="2.4" stroke-opacity="0.75" stroke-linecap="round"/>
+    <!-- Epidermal basal shadow along rete ridges -->
+    <path d="M16,46 C21,45 26,50 32,47 C39,43 46,51 53,48 C60,44 67,50 74,47 C81,43 87,50 94,46 C101,42 107,49 112,46"
+          fill="none" stroke="#A64161" stroke-width="2.0" stroke-opacity="0.38" stroke-linecap="round"/>
+
+    <!-- SUBCUTANEOUS FAT LOBULES (Hypodermis golden adipocytes) -->
+    <g id="fs_studio_layered_skin_section__adipose">
+      <circle cx="24" cy="94" r="7.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="38" cy="96" r="7.6" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="53" cy="95" r="7.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="68" cy="96" r="7.6" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="83" cy="94" r="7.4" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="98" cy="95" r="7.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="106.5" cy="97" r="5.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+
+      <circle cx="29" cy="105" r="6.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="44" cy="106" r="6.0" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="60" cy="106" r="6.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="76" cy="105" r="6.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="91" cy="106" r="6.0" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+      <circle cx="103.5" cy="105.5" r="5.2" fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.3"/>
+    </g>
+
+    <!-- Crisp outer tissue block contour -->
+    <path d="M14,34 C28,31 44,31 59,34 C76,37 96,35 114,33 L114,106 C114,110 111,113 107,113 L21,113 C17,113 14,110 14,106 Z"
+          fill="none" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+
+  <!-- OBLIQUE HAIR FOLLICLE, ARRECTOR PILI, SEBACEOUS GLAND & EMERGING HAIR SHAFT -->
+  <g id="fs_studio_layered_skin_section__follicle_group">
+    <!-- Arrector pili muscle band angling from follicle to epidermis -->
+    <path d="M60,72 L91,48 L95,51 L62,76 Z" fill="#D76779" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- Sebaceous gland cluster attached to right side of upper follicle -->
+    <path d="M68,54 C74,51 82,53 84,59 C86,65 81,71 74,71 C69,71 65,67 64,62 Z"
+          fill="url(#fs_studio_layered_skin_section__fat_lobule)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M74,56 C77,58 78,62 76,66" fill="none" stroke="#B26426" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+
+    <!-- Shaded Follicle Outer Root Sheath & Bulb -->
+    <path d="M62,34 L73,36 L58,82 C61,87 59,95 52,97 C45,99 39,94 39,87 C39,83 41,79 45,77 Z"
+          fill="url(#fs_studio_layered_skin_section__sheath)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Follicle sheath right-side shadow glaze -->
+    <path d="M69,36 L72,37 L57,82 C60,87 58,94 51,96 C48,97 45,96 43,95 C49,94 54,89 54,82 Z"
+          fill="#243242" fill-opacity="0.28"/>
+    <!-- Follicle sheath upper-left highlight -->
+    <path d="M63.5,38 L48,78" fill="none" stroke="#E0D9FF" stroke-width="1.6" stroke-opacity="0.6" stroke-linecap="round"/>
+
+    <!-- Dermal papilla notch at base of bulb -->
+    <path d="M44,96 C46,91 50,91 51,96 Z" fill="#EF858D" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+
+    <!-- Oblique Hair Shaft emerging from bulb through pore into air -->
+    <path d="M47,89 C53,72 60,52 67,34 C71,24 76,17 82,12 C84,11 86,12 85,14 C80,20 75,28 71,36 C65,53 58,73 51,90 C50,92 46,91 47,89 Z"
+          fill="url(#fs_studio_layered_skin_section__hair)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Hair shaft specular highlight -->
+    <path d="M50,83 C56,66 63,47 70,30 C74,22 78,17 82,13"
+          fill="none" stroke="#D9E9FC" stroke-width="1.1" stroke-opacity="0.65" stroke-linecap="round"/>
+  </g>
+</svg>

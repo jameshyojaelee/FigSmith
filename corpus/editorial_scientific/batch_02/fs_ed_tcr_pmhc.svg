@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Top APC membrane strip -->
+  <rect x="18" y="16" width="92" height="8" rx="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="20" x2="106" y2="20" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+
+  <!-- MHC alpha3 stalk and beta2-microglobulin domain -->
+  <rect x="48" y="24" width="12" height="19" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="65" y="26.5" width="15" height="16.5" rx="7" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+
+  <!-- Shallow MHC peptide-binding platform (alpha1/alpha2 groove) -->
+  <path d="M38 42 H90 C92 42 93 43.5 93 45.5 V53.5 C93 56 91 57.5 88.5 57.5 H82 C80 57.5 79 56 79 54 V51.5 C79 50 77.8 49 76 49 H52 C50.2 49 49 50 49 51.5 V54 C49 56 48 57.5 46 57.5 H39.5 C37 57.5 35 56 35 53.5 V45.5 C35 43.5 36 42 38 42 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42" y1="45.5" x2="86" y2="45.5" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+
+  <!-- Short peptide bar nested between MHC groove and TCR fork tips -->
+  <rect x="51" y="52.5" width="26" height="7" rx="3.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="59" y1="53" x2="59" y2="59" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="69" y1="53" x2="69" y2="59" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+
+  <!-- Bottom T-cell membrane strip -->
+  <rect x="18" y="104" width="92" height="8" rx="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="108" x2="106" y2="108" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+
+  <!-- TCR transmembrane stalks & interchain disulfide bridge -->
+  <rect x="52" y="94" width="5" height="17" rx="2.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="71" y="94" width="5" height="17" rx="2.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="57" y1="98.5" x2="71" y2="98.5" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+
+  <!-- TCR constant domains (C-alpha left, C-beta right) -->
+  <rect x="46" y="80" width="15" height="15" rx="6.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="67" y="80" width="15" height="15" rx="6.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+
+  <!-- TCR variable domains forming a clear two-chain fork toward the peptide -->
+  <path d="M46 80 C41 75 40 66.5 45 62.5 C48.5 59.8 54.5 61.5 57.5 65.5 C60 68.5 60.5 75 59 80 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M82 80 C87 75 88 66.5 83 62.5 C79.5 59.8 73.5 61.5 70.5 65.5 C68 68.5 67.5 75 69 80 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+
+  <!-- Internal Ig-fold detail lines -->
+  <path d="M48 67 C47 71 48 74.5 51 77" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M80 67 C81 71 80 74.5 77 77" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

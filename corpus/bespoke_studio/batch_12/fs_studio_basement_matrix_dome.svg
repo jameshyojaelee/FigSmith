@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_basement_matrix_dome__plate" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E7F2FD"/>
+      <stop offset="48%" stop-color="#9EB7D4"/>
+      <stop offset="100%" stop-color="#4A648A"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_basement_matrix_dome__plate_in" x1="25%" y1="20%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="55%" stop-color="#C8DCF0"/>
+      <stop offset="100%" stop-color="#849FC4"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_basement_matrix_dome__dome" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D8FBF3"/>
+      <stop offset="45%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_basement_matrix_dome__contact" cx="45%" cy="45%" r="65%" fx="45%" fy="45%">
+      <stop offset="0%" stop-color="#166378" stop-opacity="0.82"/>
+      <stop offset="68%" stop-color="#1D7A8A" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#10495C" stop-opacity="0.92"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_basement_matrix_dome__colony" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_basement_matrix_dome__colony_deep" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FBE098"/>
+      <stop offset="50%" stop-color="#D6943C"/>
+      <stop offset="100%" stop-color="#8F4C1E"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_basement_matrix_dome__glint" x1="20%" y1="10%" x2="75%" y2="80%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#BCF4E8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#BCF4E8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_basement_matrix_dome__shade" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#166378" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#166378" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0D3E4F" stop-opacity="0.42"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shallow culture plate / dish base -->
+  <path d="M 14 82 L 14 91 C 14 102, 36 110, 64 110 C 92 110, 114 102, 114 91 L 114 82 Z"
+        fill="url(#fs_studio_basement_matrix_dome__plate)"
+        stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Culture plate top rim & recessed well surface -->
+  <ellipse cx="64" cy="82" rx="50" ry="17"
+           fill="url(#fs_studio_basement_matrix_dome__plate_in)"
+           stroke="#243242" stroke-width="1.7"/>
+  <ellipse cx="64" cy="83" rx="45" ry="14"
+           fill="#D8E9F8" stroke="#6B87AA" stroke-width="1.2"/>
+
+  <!-- Deepened contact ellipse where the Matrigel dome meets the plate -->
+  <ellipse cx="64" cy="83.5" rx="38.5" ry="11.5"
+           fill="url(#fs_studio_basement_matrix_dome__contact)"/>
+
+  <!-- Back-layer embedded colonies (seen deeper inside the gel) -->
+  <g stroke="#243242" stroke-width="1.1">
+    <!-- Back-upper colony -->
+    <circle cx="53" cy="49" r="4.2" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+    <circle cx="57" cy="47.5" r="3.2" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+    <circle cx="55.5" cy="52" r="3.0" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+    <!-- Back-right colony -->
+    <circle cx="84" cy="65" r="3.8" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+    <circle cx="87.5" cy="67.5" r="3.0" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+    <!-- Back-left small colony -->
+    <circle cx="38" cy="70" r="3.5" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+    <circle cx="41.5" cy="72" r="2.8" fill="url(#fs_studio_basement_matrix_dome__colony_deep)"/>
+  </g>
+
+  <!-- Hemispherical Matrigel / basement matrix hydrogel dome -->
+  <path d="M 25.5 83.5
+           C 25.5 46, 42 25, 64 25
+           C 86 25, 102.5 46, 102.5 83.5
+           C 102.5 90, 85 95, 64 95
+           C 43 95, 25.5 90, 25.5 83.5 Z"
+        fill="url(#fs_studio_basement_matrix_dome__dome)" fill-opacity="0.72"/>
+
+  <!-- Subtle wispy ECM collagen/laminin fibril matrix hints -->
+  <g fill="none" stroke="#BCF4E8" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.38">
+    <path d="M 38 60 C 48 55, 62 56, 74 63"/>
+    <path d="M 45 77 C 58 72, 74 73, 86 78"/>
+    <path d="M 52 40 C 64 38, 76 42, 84 52"/>
+  </g>
+
+  <!-- Foreground embedded 3D organoid colonies (warm gold accent) -->
+  <!-- Colony 1: Center-right prominent budding colony -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="71" cy="66" r="5.6" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="76.5" cy="63" r="4.0" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="75.5" cy="70" r="4.2" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="66.5" cy="69.5" r="3.8" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="71" cy="61.5" r="3.4" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+  </g>
+  <!-- Colony 2: Mid-left budding colony -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="48" cy="68" r="5.2" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="43.5" cy="65" r="3.6" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="52.5" cy="65.5" r="3.5" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="47.5" cy="73" r="3.6" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+  </g>
+  <!-- Colony 3: Upper-center small spheroid colony -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="66" cy="46" r="4.2" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="70" cy="48.5" r="3.2" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="62.5" cy="49" r="3.0" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+  </g>
+  <!-- Colony 4: Lower-center small colony near base -->
+  <g stroke="#243242" stroke-width="1.1">
+    <circle cx="61" cy="80.5" r="3.6" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+    <circle cx="65" cy="81.5" r="2.9" fill="url(#fs_studio_basement_matrix_dome__colony)"/>
+  </g>
+
+  <!-- Lower-right dome shadow crescent glaze -->
+  <path d="M 88 38
+           C 97 50, 102.5 66, 102.5 83.5
+           C 102.5 90, 85 95, 64 95
+           C 52 95, 41 93.5, 34 91
+           C 53 91, 74 87, 86 76
+           C 94 68, 96 53, 88 38 Z"
+        fill="url(#fs_studio_basement_matrix_dome__shade)"/>
+
+  <!-- Sweeping pale specular glint over the upper-left shoulder of the hydrogel dome -->
+  <path d="M 31 74
+           C 32 49, 45 31, 63 29
+           C 51 35, 42 50, 39 73
+           C 36 75, 33 75.5, 31 74 Z"
+        fill="url(#fs_studio_basement_matrix_dome__glint)"/>
+  <path d="M 46 37 C 52 32, 60 29.5, 68 30.5 C 60 32.5, 53 35.5, 48 40 Z"
+        fill="#FFFFFF" fill-opacity="0.62"/>
+
+  <!-- Crisp dome contour & contact rim -->
+  <path d="M 25.5 83.5
+           C 25.5 46, 42 25, 64 25
+           C 86 25, 102.5 46, 102.5 83.5
+           C 102.5 90, 85 95, 64 95
+           C 43 95, 25.5 90, 25.5 83.5 Z"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle rim glint on left front of culture plate -->
+  <path d="M 20 93 C 29 99, 44 103, 58 104" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.55"/>
+</svg>

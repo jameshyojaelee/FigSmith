@@ -709,7 +709,7 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     # Panel a: CRISPR schematic
     c_a = [
-        b.add_icon("a_plasmid", "bioicons_community_marcel_tisch_crispr_plasmid", (8, 12), 16),
+        b.add_icon("a_plasmid", "bioicons_servier_servier_plasmid", (8, 12), 16),
         b.add_dna("a_dna", (30, 18), 46),
         b.add_connector("a_conn", "a_plasmid", "east", "a_dna", "west", "catalysis"),
         b.add_text("a_lbl", "Cas9 / sgRNA Locus Cleavage", (8, 34), 7, bold=True),
@@ -736,7 +736,7 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
         b.add_icon("a_tumor", "bioicons_servier_servier_cancerous_cell_1", (10, 14), 24),
-        b.add_icon("a_ctl", "reactome_r_ico_012595", (54, 14), 22),
+        b.add_icon("a_ctl", "bioicons_servier_servier_t_lymphocyte", (54, 14), 22),
         b.add_connector("a_kill", "a_ctl", "west", "a_tumor", "east", "inhibition"),
         b.add_text("a_lbl", "CD8+ TIL Cytolysis in TME", (10, 56), 7, bold=True),
     ]
@@ -759,7 +759,7 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     b = SceneBuilder(cat, "tpl_plate_science_1col_sc", "Science 1-Col: Single-Cell Isolation & Gate", "science-1col", 125, "okabe-ito", caption_panel_refs=["A", "B"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
-        b.add_icon("a_sorter", "bioicons_community_derek_croote_flow_cytometer_cell_sorter", (6, 12), 18),
+        b.add_icon("a_sorter", "niaid_160", (6, 12), 18),
         b.add_icon("a_seq", "niaid_764", (32, 14), 18),
         b.add_connector("a_arr", "a_sorter", "east", "a_seq", "west", "transport"),
         b.add_text("a_lbl", "FACS -> scRNA-seq", (6, 44), 7, bold=True),
@@ -798,8 +798,8 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
         b.add_icon("a_org", "niaid_665", (8, 13), 18),
-        b.add_icon("a_drug", "healthicons_medications_pill_1", (34, 15), 14),
-        b.add_icon("a_scope", "healthicons_devices_microscope", (56, 13), 18),
+        b.add_icon("a_drug", "bioicons_servier_servier_drug_capsule_1", (34, 15), 14),
+        b.add_icon("a_scope", "niaid_86", (56, 13), 18),
         b.add_connector("a_c1", "a_org", "east", "a_drug", "west", "binding"),
         b.add_connector("a_c2", "a_drug", "east", "a_scope", "west", "transport"),
         b.add_text("a_lbl", "3D Organoid Perturbation", (8, 38), 7, bold=True),
@@ -820,7 +820,7 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     b = SceneBuilder(cat, "tpl_plate_cell_2col_cart", "Cell 2-Col: CAR-T Immunotherapy Atlas", "cell-2col", 162, "cell-vibrant", caption_panel_refs=["A", "B", "C", "D"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
-        b.add_icon("a_ctl", "reactome_r_ico_012595", (10, 18), 22),
+        b.add_icon("a_ctl", "bioicons_servier_servier_t_lymphocyte", (10, 18), 22),
         b.add_icon("a_tcr", "niaid_891", (38, 18), 16),
         b.add_icon("a_tumor", "bioicons_servier_servier_cancerous_cell_1", (58, 18), 22),
         b.add_connector("a_c1", "a_ctl", "east", "a_tcr", "west", "binding"),
@@ -846,8 +846,8 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     b = SceneBuilder(cat, "tpl_plate_pnas_neuro", "PNAS: Cortical Circuit & Two-Photon Imaging", "pnas", 142, "nature-pastel", caption_panel_refs=["A", "B", "C"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
-        b.add_icon("a_pyr", "scidraw_187d35e0_pyramidal_neuron", (12, 16), 28),
-        b.add_icon("a_ch", "reactome_r_ico_012502", (50, 26), 18),
+        b.add_icon("a_pyr", "niaid_424", (12, 16), 28),
+        b.add_icon("a_ch", "bioicons_servier_servier_calciumsensing_receptor", (50, 26), 18),
         b.add_connector("a_c1", "a_pyr", "east", "a_ch", "west", "activation"),
         b.add_text("a_lbl", "Layer 5 Pyramidal Ca2+ Influx", (8, 62), 8, bold=True),
     ]
@@ -869,7 +869,7 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     c_a = [
         b.add_icon("a_vir", "niaid_967", (12, 16), 20),
         b.add_icon("a_rec", "niaid_945", (40, 16), 16),
-        b.add_icon("a_dc", "reactome_r_ico_012618", (62, 16), 20),
+        b.add_icon("a_dc", "bioicons_servier_servier_dendritic_cell_1", (62, 16), 20),
         b.add_connector("a_c1", "a_vir", "east", "a_rec", "west", "binding"),
         b.add_connector("a_c2", "a_rec", "east", "a_dc", "west", "activation"),
         b.add_text("a_lbl", "Viral Entry & Innate Sensing", (10, 56), 7, bold=True),
@@ -894,7 +894,7 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
         b.add_labware("a_tube", "tube", (10, 16), 12, 24, 0.7, "slot1", name="Sample Tube"),
-        b.add_icon("a_pip", "scidraw_8b47fc24_repeating_pipettor", (34, 14), 22),
+        b.add_icon("a_pip", "niaid_408", (34, 14), 22),
         b.add_icon("a_ab", "bioicons_servier_servier_antibody_1", (68, 16), 20),
         b.add_connector("a_c1", "a_tube", "east", "a_pip", "west", "transport"),
         b.add_connector("a_c2", "a_pip", "east", "a_ab", "west", "binding"),
@@ -950,12 +950,12 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "TCR / CAR-T Activation & Cytolytic Signaling", (10, 10), 9, bold=True, layer_id=lyr)
     b.add_icon("tcr_rec", "niaid_891", (56, 20), 18, layer_id=lyr, name="MHC-TCR Complex")
-    b.add_icon("cyto_rec", "reactome_r_ico_012594", (118, 22), 16, layer_id=lyr, name="Cytokine Receptor")
+    b.add_icon("cyto_rec", "niaid_438", (118, 22), 16, layer_id=lyr, name="Cytokine Receptor")
     b.add_membrane("pm", (12, 36), 158, -4.0, layer_id=lyr, name="T-Cell Plasma Membrane", docks=[
         {"gapMm": 10.0, "iconId": "tcr_rec", "side": "left", "t": 0.34},
         {"gapMm": 9.0, "iconId": "cyto_rec", "side": "left", "t": 0.72},
     ])
-    b.add_icon("cd8", "reactome_r_ico_014832", (36, 48), 12, layer_id=lyr, name="CD8 Coreceptor")
+    b.add_icon("cd8", "niaid_342", (36, 48), 12, layer_id=lyr, name="CD8 Coreceptor")
     b.add_icon("sig1", "niaid_765", (64, 56), 16, layer_id=lyr, name="ZAP70 / LAT Kinase")
     b.add_icon("sig2", "niaid_873", (112, 56), 16, layer_id=lyr, name="STAT5 Effector")
     b.add_dna("dna_nuc", (52, 92), 82, layer_id=lyr, name="IL-2 / IFNG Promoter DNA")
@@ -973,7 +973,7 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b = SceneBuilder(cat, "tpl_pathway_crispr_cas9", "CRISPR-Cas9 Double-Strand Break: NHEJ vs HDR", "nature-2col", 108, "cell-vibrant")
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "CRISPR-Cas9 RNP Cleavage & Repair Outcomes", (10, 10), 9, bold=True, layer_id=lyr)
-    b.add_icon("plasmid", "bioicons_community_marcel_tisch_crispr_plasmid", (14, 22), 20, layer_id=lyr, name="CRISPR Plasmid")
+    b.add_icon("plasmid", "bioicons_servier_servier_plasmid", (14, 22), 20, layer_id=lyr, name="CRISPR Plasmid")
     b.add_icon("sgrna", "niaid_763", (48, 24), 18, layer_id=lyr, name="sgRNA Guide")
     b.add_icon("cas9", "niaid_765", (82, 22), 20, layer_id=lyr, name="SpCas9 Endonuclease")
     b.add_dna("dna_target", (114, 32), 56, layer_id=lyr, name="Target Genomic DNA")
@@ -992,8 +992,8 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b = SceneBuilder(cat, "tpl_pathway_gpcr_mapk", "GPCR to RAS-RAF-MEK-ERK MAPK Cascade", "cell-2col", 116, "editorial")
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "GPCR Activation & MAPK Phosphorylation Relay", (8, 10), 9, bold=True, layer_id=lyr)
-    b.add_icon("ligand", "reactome_r_ico_012427", (46, 12), 10, layer_id=lyr, name="Agonist Ligand")
-    b.add_icon("gpcr", "reactome_r_ico_012404", (44, 24), 16, layer_id=lyr, name="7-TM GPCR (ADRA2)")
+    b.add_icon("ligand", "bioicons_servier_servier_protein_1", (46, 12), 10, layer_id=lyr, name="Agonist Ligand")
+    b.add_icon("gpcr", "niaid_651", (44, 24), 16, layer_id=lyr, name="7-TM GPCR (ADRA2)")
     b.add_membrane("pm", (10, 36), 154, -3.5, layer_id=lyr, name="Plasma Membrane", docks=[
         {"gapMm": 10.0, "iconId": "gpcr", "side": "left", "t": 0.27},
     ])
@@ -1021,8 +1021,8 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b.add_membrane("pm", (12, 36), 158, -4.0, layer_id=lyr, name="Host Plasma Membrane", docks=[
         {"gapMm": 9.0, "iconId": "entry_rec", "side": "left", "t": 0.31},
     ])
-    b.add_icon("capsid", "reactome_r_ico_014736", (52, 56), 20, layer_id=lyr, name="Uncoating Capsid + ssRNA")
-    b.add_icon("mrna", "reactome_r_ico_014580", (92, 58), 20, layer_id=lyr, name="Viral mRNA Translation")
+    b.add_icon("capsid", "niaid_447", (52, 56), 20, layer_id=lyr, name="Uncoating Capsid + ssRNA")
+    b.add_icon("mrna", "niaid_763", (92, 58), 20, layer_id=lyr, name="Viral mRNA Translation")
     b.add_icon("bud", "niaid_484", (138, 56), 20, layer_id=lyr, name="Progeny Virion Assembly")
     b.add_connector("c1", "virion", "east", "entry_rec", "extracellular", "binding", layer_id=lyr)
     b.add_connector("c2", "entry_rec", "intracellular", "capsid", "north", "transport", layer_id=lyr)
@@ -1036,12 +1036,12 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "Intrinsic Mitochondrial Apoptosis (MOMP -> Caspase-3/7)", (8, 10), 9, bold=True, layer_id=lyr)
     b.add_icon("mito", "niaid_352", (14, 22), 26, layer_id=lyr, name="Mitochondrion")
-    b.add_icon("pore", "reactome_r_ico_012907", (68, 28), 16, layer_id=lyr, name="BAX/BAK MOMP Pore")
+    b.add_icon("pore", "bioicons_servier_servier_exchanger_protein_blue", (68, 28), 16, layer_id=lyr, name="BAX/BAK MOMP Pore")
     b.add_membrane("omm", (46, 40), 76, -3.0, layer_id=lyr, name="Outer Mitochondrial Membrane", docks=[
         {"gapMm": 9.0, "iconId": "pore", "side": "left", "t": 0.4},
     ])
     b.add_icon("bcl2", "niaid_873", (96, 16), 14, layer_id=lyr, name="BCL-2 Anti-Apoptotic")
-    b.add_icon("apop", "reactome_r_ico_012455", (64, 62), 20, layer_id=lyr, name="Apoptosome / Cytochrome c")
+    b.add_icon("apop", "bioicons_servier_servier_emptycell_vacuole_pink_1", (64, 62), 20, layer_id=lyr, name="Apoptosome / Cytochrome c")
     b.add_dna("dna_frag", (106, 72), 54, layer_id=lyr, name="Fragmented Genomic DNA", strands=("slot3", "slot4"))
     b.add_connector("c1", "mito", "east", "pore", "west", "transport", layer_id=lyr)
     b.add_connector("c2", "bcl2", "west", "pore", "extracellular", "inhibition", stroke="slot3", layer_id=lyr)
@@ -1074,12 +1074,12 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "ADC Target Binding, Internalization & Payload Release", (8, 10), 9, bold=True, layer_id=lyr)
     b.add_icon("mab", "bioicons_servier_servier_antibody_1", (20, 12), 16, layer_id=lyr, name="Targeted mAb")
-    b.add_icon("payload", "healthicons_medications_pill_1", (42, 14), 10, layer_id=lyr, name="Cytotoxic Payload")
+    b.add_icon("payload", "bioicons_servier_servier_drug_capsule_1", (42, 14), 10, layer_id=lyr, name="Cytotoxic Payload")
     b.add_icon("ag", "niaid_760", (72, 22), 16, layer_id=lyr, name="Tumor Surface Antigen")
     b.add_membrane("pm", (10, 36), 154, -3.0, layer_id=lyr, name="Tumor Cell Membrane", docks=[
         {"gapMm": 9.0, "iconId": "ag", "side": "left", "t": 0.45},
     ])
-    b.add_icon("lyso", "reactome_r_ico_012455", (70, 56), 18, layer_id=lyr, name="Lysosomal Linker Cleavage")
+    b.add_icon("lyso", "bioicons_servier_servier_emptycell_vacuole_pink_1", (70, 56), 18, layer_id=lyr, name="Lysosomal Linker Cleavage")
     b.add_dna("dna_dmg", (108, 66), 48, layer_id=lyr, name="DNA Intercalation / Cleavage", strands=("slot4", "slot2"))
     b.add_icon("tumor", "bioicons_servier_servier_cancerous_cell_1", (18, 60), 22, layer_id=lyr, name="Bystander Tumor Cell")
     b.add_connector("c0", "mab", "east", "payload", "west", "binding", layer_id=lyr)
@@ -1094,14 +1094,14 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b = SceneBuilder(cat, "tpl_pathway_lnp_mrna", "LNP-mRNA Endosomal Escape & Antigen Expression", "nature-2col", 112, "editorial")
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "Ionizable LNP-mRNA Uptake, Escape & Ribosomal Translation", (10, 10), 9, bold=True, layer_id=lyr)
-    b.add_icon("lipid", "bioicons_community_cl_ber_gomes_phospholipid", (18, 12), 14, layer_id=lyr, name="Ionizable Lipid")
-    b.add_icon("mrna_in", "reactome_r_ico_014580", (38, 14), 18, layer_id=lyr, name="Modified mRNA Cargo")
-    b.add_icon("ldlr", "reactome_r_ico_012445", (74, 22), 16, layer_id=lyr, name="Endocytic Receptor")
+    b.add_icon("lipid", "bioicons_servier_servier_lipid_yellowblue", (18, 12), 14, layer_id=lyr, name="Ionizable Lipid")
+    b.add_icon("mrna_in", "niaid_763", (38, 14), 18, layer_id=lyr, name="Modified mRNA Cargo")
+    b.add_icon("ldlr", "niaid_700", (74, 22), 16, layer_id=lyr, name="Endocytic Receptor")
     b.add_membrane("pm", (12, 36), 158, -3.5, layer_id=lyr, name="Target Cell Membrane", docks=[
         {"gapMm": 9.0, "iconId": "ldlr", "side": "left", "t": 0.44},
     ])
-    b.add_icon("endo", "reactome_r_ico_012455", (70, 56), 20, layer_id=lyr, name="Acidified Endosome (pH 5.5)")
-    b.add_icon("ag_prot", "reactome_r_ico_012427", (110, 58), 16, layer_id=lyr, name="Translated Protein Antigen")
+    b.add_icon("endo", "bioicons_servier_servier_emptycell_vacuole_pink_1", (70, 56), 20, layer_id=lyr, name="Acidified Endosome (pH 5.5)")
+    b.add_icon("ag_prot", "bioicons_servier_servier_protein_1", (110, 58), 16, layer_id=lyr, name="Translated Protein Antigen")
     b.add_icon("mhc", "niaid_891", (144, 56), 18, layer_id=lyr, name="MHC Presentation")
     b.add_connector("c0", "lipid", "east", "mrna_in", "west", "binding", layer_id=lyr)
     b.add_connector("c1", "mrna_in", "east", "ldlr", "extracellular", "transport", layer_id=lyr)
@@ -1115,9 +1115,9 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b = SceneBuilder(cat, "tpl_pathway_synapse", "Glutamatergic Synaptic Transmission & Ca2+ Signaling", "science-2col", 104, "okabe-ito")
     lyr = b.add_layer("layer_main", "Pathway")
     b.add_text("title", "Synaptic Vesicle Release & Postsynaptic Ion Channels", (6, 9), 8, bold=True, layer_id=lyr)
-    b.add_icon("pre_n", "scidraw_187d35e0_pyramidal_neuron", (12, 16), 20, layer_id=lyr, name="Presynaptic Terminal")
-    b.add_icon("ampa", "reactome_r_ico_012419", (48, 42), 14, layer_id=lyr, name="AMPA Receptor")
-    b.add_icon("ca_ch", "reactome_r_ico_012502", (84, 42), 14, layer_id=lyr, name="Voltage-Gated Ca2+ Channel")
+    b.add_icon("pre_n", "niaid_424", (12, 16), 20, layer_id=lyr, name="Presynaptic Terminal")
+    b.add_icon("ampa", "bioicons_servier_servier_exchanger_protein_green", (48, 42), 14, layer_id=lyr, name="AMPA Receptor")
+    b.add_icon("ca_ch", "bioicons_servier_servier_calciumsensing_receptor", (84, 42), 14, layer_id=lyr, name="Voltage-Gated Ca2+ Channel")
     b.add_membrane("post_pm", (10, 54), 102, -2.5, layer_id=lyr, name="Postsynaptic Density Membrane", docks=[
         {"gapMm": 8.0, "iconId": "ampa", "side": "left", "t": 0.44},
         {"gapMm": 8.0, "iconId": "ca_ch", "side": "left", "t": 0.78},
@@ -1159,10 +1159,10 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b = SceneBuilder(cat, "tpl_workflow_mouse_immunization", "Preclinical Mouse Prime-Boost Immunization Timeline", "nature-2col", 86, "editorial")
     lyr = b.add_layer("layer_main", "Workflow")
     b.add_text("title", "Murine Prime-Boost Vaccine Study Timeline (Days 0-28)", (10, 10), 9, bold=True, layer_id=lyr)
-    b.add_icon("mouse", "scidraw_2c0b8260_c57_mouse", (10, 26), 24, layer_id=lyr, name="C57BL/6 Cohort")
+    b.add_icon("mouse", "niaid_282", (10, 26), 24, layer_id=lyr, name="C57BL/6 Cohort")
     b.add_icon("vial", "niaid_966", (48, 28), 16, layer_id=lyr, name="Day 0 Prime Dose")
-    b.add_icon("syr", "healthicons_devices_syringe", (80, 28), 16, layer_id=lyr, name="Day 14 Boost")
-    b.add_icon("blood", "bioicons_community_marcel_tisch_blood_sample_tube", (112, 26), 14, layer_id=lyr, name="Day 28 Serum Bleed")
+    b.add_icon("syr", "niaid_505", (80, 28), 16, layer_id=lyr, name="Day 14 Boost")
+    b.add_icon("blood", "bioicons_servier_servier_testtube_pink", (112, 26), 14, layer_id=lyr, name="Day 28 Serum Bleed")
     b.add_icon("ab", "bioicons_servier_servier_antibody_1", (144, 26), 18, layer_id=lyr, name="Neutralizing IgG Titer")
     b.add_connector("c1", "mouse", "east", "vial", "west", "transport", layer_id=lyr)
     b.add_connector("c2", "vial", "east", "syr", "west", "activation", layer_id=lyr)
@@ -1179,9 +1179,9 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b.add_text("title", "Single-Cell Multi-Omics: Biopsy -> FACS -> scRNA-seq", (8, 10), 9, bold=True, layer_id=lyr)
     b.add_icon("lung", "niaid_231", (10, 26), 20, layer_id=lyr, name="Primary Tissue")
     b.add_labware("tube", "tube", (42, 26), 12, 22, 0.6, "slot1", layer_id=lyr, name="Single-Cell Suspension")
-    b.add_icon("facs", "bioicons_community_derek_croote_flow_cytometer_cell_sorter", (68, 24), 22, layer_id=lyr, name="FACS Cell Sorter")
+    b.add_icon("facs", "niaid_160", (68, 24), 22, layer_id=lyr, name="FACS Cell Sorter")
     b.add_icon("rnaseq", "niaid_764", (104, 24), 22, layer_id=lyr, name="scRNA-seq Library")
-    b.add_icon("hist", "bioicons_community_marcel_tisch_sequence_histogram", (140, 26), 22, layer_id=lyr, name="Transcriptome Clusters")
+    b.add_icon("hist", "niaid_718", (140, 26), 22, layer_id=lyr, name="Transcriptome Clusters")
     b.add_connector("c1", "lung", "east", "tube", "west", "transport", layer_id=lyr)
     b.add_connector("c2", "tube", "east", "facs", "west", "transport", layer_id=lyr)
     b.add_connector("c3", "facs", "east", "rnaseq", "west", "catalysis", layer_id=lyr)
@@ -1196,7 +1196,7 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     lyr = b.add_layer("layer_main", "Workflow")
     b.add_text("title", "Serial Dilution -> 96-Well Plate -> 4PL IC50 Fit", (10, 10), 9, bold=True, layer_id=lyr)
     b.add_labware("stock", "tube", (10, 26), 12, 24, 0.85, "slot1", layer_id=lyr, name="Compound Stock")
-    b.add_icon("pip", "scidraw_8b47fc24_repeating_pipettor", (34, 24), 20, layer_id=lyr, name="Multichannel Pipettor")
+    b.add_icon("pip", "niaid_408", (34, 24), 20, layer_id=lyr, name="Multichannel Pipettor")
     b.add_source("src_plate", "sigcurve", "data/assays/dose_96w.json", "plate", "plate_ic50", 54, 36, "plate", "plate", 600)
     b.add_microplate("plate96", 96, (66, 26), 54, source_id="src_plate", layer_id=lyr, name="96-Well Assay Plate")
     b.add_source("src_curve", "sigcurve", "data/assays/dose_4pl.csv", "plot", "ic50_fit", 46, 44, "svg", "plot", 600)
@@ -1215,7 +1215,7 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b.add_icon("wb", "niaid_580", (58, 18), 24, layer_id=lyr, name="Western Blot Transfer")
     b.add_icon("ab_det", "bioicons_servier_servier_antibody_1", (104, 20), 18, layer_id=lyr, name="Primary/HRP Antibody")
     b.add_icon("rna", "niaid_763", (58, 58), 20, layer_id=lyr, name="Total RNA Extraction")
-    b.add_icon("qpcr", "bioicons_community_marcel_tisch_qpcr_plot", (104, 56), 24, layer_id=lyr, name="RT-qPCR Amplification")
+    b.add_icon("qpcr", "niaid_717", (104, 56), 24, layer_id=lyr, name="RT-qPCR Amplification")
     b.add_connector("c1", "lysate", "east", "wb", "west", "transport", "curve", layer_id=lyr)
     b.add_connector("c2", "wb", "east", "ab_det", "west", "binding", layer_id=lyr)
     b.add_connector("c3", "lysate", "east", "rna", "west", "transport", "curve", layer_id=lyr)
@@ -1234,7 +1234,7 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b.add_membrane("mem", (10, 52), 81.6, -2.5, layer_id=lyr, name="Immune Synapse Bilayer", docks=[
         {"gapMm": 8.0, "iconId": "tcr", "side": "left", "t": 0.5},
     ])
-    b.add_icon("ctl", "reactome_r_ico_012595", (14, 64), 20, layer_id=lyr, name="Activated CD8+ CTL")
+    b.add_icon("ctl", "bioicons_servier_servier_t_lymphocyte", (14, 64), 20, layer_id=lyr, name="Activated CD8+ CTL")
     b.add_icon("tumor", "bioicons_servier_servier_cancerous_cell_1", (66, 64), 22, layer_id=lyr, name="Tumor Target Elimination")
     b.add_connector("c1", "ab", "south", "tcr", "extracellular", "inhibition", stroke="slot4", layer_id=lyr)
     b.add_connector("c2", "ctl", "east", "tumor", "west", "activation", layer_id=lyr)
@@ -1244,10 +1244,10 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     # 26. Elsevier Graphical Abstract (112.437 x 44.958 mm = exact 1328x531 px @ 300 DPI)
     b = SceneBuilder(cat, "tpl_abstract_elsevier_banner", "Elsevier Graphical Abstract: Mitochondrial Protection", "elsevier-graphical-abstract", 44.958, "editorial")
     lyr = b.add_layer("layer_main", "Graphical Abstract")
-    b.add_icon("drug", "healthicons_medications_pill_1", (8, 14), 12, layer_id=lyr, name="Lead Compound")
+    b.add_icon("drug", "bioicons_servier_servier_drug_capsule_1", (8, 14), 12, layer_id=lyr, name="Lead Compound")
     b.add_icon("mito", "niaid_352", (36, 12), 18, layer_id=lyr, name="Mitochondrial Stabilization")
     b.add_dna("dna", (62, 22), 20, layer_id=lyr, name="OXPHOS Gene Program", pitch_mm=6, amplitude_mm=1.6)
-    b.add_icon("heart", "healthicons_body_heart_organ", (90, 12), 16, layer_id=lyr, name="Cardioprotection")
+    b.add_icon("heart", "bioicons_servier_servier_heart_one_color", (90, 12), 16, layer_id=lyr, name="Cardioprotection")
     b.add_connector("c1", "drug", "east", "mito", "west", "activation", layer_id=lyr)
     b.add_connector("c2", "mito", "east", "dna", "west", "activation", layer_id=lyr)
     b.add_connector("c3", "dna", "east", "heart", "west", "activation", layer_id=lyr)
@@ -1260,11 +1260,11 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b = SceneBuilder(cat, "tpl_workflow_clinical_trial", "Translational Phase II Clinical Trial Cohort Flow", "pnas", 94, "nature-pastel")
     lyr = b.add_layer("layer_main", "Workflow")
     b.add_text("title", "Biomarker-Stratified Phase II Clinical Trial Schema", (8, 10), 9, bold=True, layer_id=lyr)
-    b.add_icon("enroll", "niaid_216", (12, 24), 16, layer_id=lyr, name="Screened Patients (n=120)")
-    b.add_icon("arm_a", "healthicons_medications_pill_1", (56, 20), 14, layer_id=lyr, name="Treatment Arm (n=60)")
-    b.add_icon("arm_b", "healthicons_specialties_outpatient_department", (56, 54), 14, layer_id=lyr, name="Standard of Care (n=60)")
-    b.add_icon("mon", "healthicons_devices_inpatient", (102, 34), 18, layer_id=lyr, name="Longitudinal Follow-Up")
-    b.add_icon("ep", "healthicons_symbols_clinical_f", (144, 34), 16, layer_id=lyr, name="Primary PFS Endpoint")
+    b.add_icon("enroll", "niaid_130", (12, 24), 16, layer_id=lyr, name="Screened Patients (n=120)")
+    b.add_icon("arm_a", "bioicons_servier_servier_drug_capsule_1", (56, 20), 14, layer_id=lyr, name="Treatment Arm (n=60)")
+    b.add_icon("arm_b", "niaid_501", (56, 54), 14, layer_id=lyr, name="Standard of Care (n=60)")
+    b.add_icon("mon", "bioicons_servier_servier_infusion_bag_blue", (102, 34), 18, layer_id=lyr, name="Longitudinal Follow-Up")
+    b.add_icon("ep", "niaid_719", (144, 34), 16, layer_id=lyr, name="Primary PFS Endpoint")
     b.add_connector("c1", "enroll", "east", "arm_a", "west", "transport", "curve", layer_id=lyr)
     b.add_connector("c2", "enroll", "east", "arm_b", "west", "transport", "curve", layer_id=lyr)
     b.add_connector("c3", "arm_a", "east", "mon", "west", "activation", "curve", layer_id=lyr)
@@ -1277,10 +1277,10 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b = SceneBuilder(cat, "tpl_workflow_organoid_assay", "Patient-Derived 3D Organoid Screening Workflow", "nature-2col", 94, "editorial")
     lyr = b.add_layer("layer_main", "Workflow")
     b.add_text("title", "Biopsy -> 3D Organoid Expansion -> High-Content Screening", (10, 10), 9, bold=True, layer_id=lyr)
-    b.add_icon("dish", "scidraw_26b79ad6_petri_dish", (10, 26), 20, layer_id=lyr, name="Matrigel Seeding")
+    b.add_icon("dish", "bioicons_servier_servier_petri_dish_with_colony_red", (10, 26), 20, layer_id=lyr, name="Matrigel Seeding")
     b.add_icon("org1", "niaid_665", (46, 26), 20, layer_id=lyr, name="Organoid Expansion")
     b.add_microplate("plate24", 24, (82, 26), 44, source_id=None, layer_id=lyr, name="24-Well Drug Matrix")
-    b.add_icon("scope", "bioicons_community_divakar_badal_inverted_microscope", (142, 24), 22, layer_id=lyr, name="High-Content Confocal")
+    b.add_icon("scope", "bioicons_servier_servier_microscope", (142, 24), 22, layer_id=lyr, name="High-Content Confocal")
     b.add_connector("c1", "dish", "east", "org1", "west", "activation", layer_id=lyr)
     b.add_connector("c2", "org1", "east", "plate24", "west", "transport", layer_id=lyr)
     b.add_connector("c3", "plate24", "east", "scope", "west", "catalysis", layer_id=lyr)
@@ -1293,7 +1293,7 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     lyr = b.add_layer("layer_main", "Workflow")
     b.add_text("title", "PCR Insert -> Plasmid Assembly -> E. coli Expression -> BLI Assay", (8, 10), 9, bold=True, layer_id=lyr)
     b.add_dna("pcr", (10, 34), 24, layer_id=lyr, name="PCR Amplicon", pitch_mm=7, amplitude_mm=1.8)
-    b.add_icon("vec", "bioicons_community_emilyadaniel_plasmid_3", (44, 24), 18, layer_id=lyr, name="Expression Vector")
+    b.add_icon("vec", "niaid_412", (44, 24), 18, layer_id=lyr, name="Expression Vector")
     b.add_icon("ecoli", "niaid_790", (76, 24), 18, layer_id=lyr, name="E. coli Transformation")
     b.add_icon("flask", "niaid_631", (108, 24), 16, layer_id=lyr, name="IPTG Shake Culture")
     b.add_icon("bli", "niaid_917", (140, 24), 22, layer_id=lyr, name="Purified Protein Kinetics")
@@ -1309,15 +1309,15 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     lyr = b.add_layer("layer_main", "Zero-Attribution Abstract")
     b.add_shape("banner", "rect", (4, 4), 93.6, 12, layer_id=lyr, name="Header", radius_mm=2, fill="slot1", stroke=None, opacity=0.14)
     b.add_text("title", "Attribution-Free Preclinical Mechanism (CC0 / PD Only)", (50.8, 12), 7.5, bold=True, align="center", layer_id=lyr)
-    b.add_icon("mouse", "bioicons_community_ben_murrell_mouse", (8, 22), 18, layer_id=lyr, name="Preclinical Model")
-    b.add_icon("syr", "healthicons_devices_syringe", (34, 24), 14, layer_id=lyr, name="Therapeutic Dosing")
+    b.add_icon("mouse", "niaid_282", (8, 22), 18, layer_id=lyr, name="Preclinical Model")
+    b.add_icon("syr", "niaid_505", (34, 24), 14, layer_id=lyr, name="Therapeutic Dosing")
     b.add_icon("rec", "niaid_651", (64, 34), 14, layer_id=lyr, name="Target Receptor")
     b.add_membrane("pm", (48, 46), 46, -2.0, layer_id=lyr, name="Cell Membrane", docks=[
         {"gapMm": 8.0, "iconId": "rec", "side": "left", "t": 0.5},
     ])
     b.add_icon("mito", "niaid_352", (14, 64), 20, layer_id=lyr, name="Metabolic Rescue")
     b.add_icon("org", "niaid_665", (48, 64), 18, layer_id=lyr, name="Tissue Organoid Readout")
-    b.add_icon("scope", "healthicons_devices_microscope", (76, 64), 16, layer_id=lyr, name="Imaging Endpoint")
+    b.add_icon("scope", "niaid_86", (76, 64), 16, layer_id=lyr, name="Imaging Endpoint")
     b.add_connector("c1", "mouse", "east", "syr", "west", "transport", layer_id=lyr)
     b.add_connector("c2", "syr", "east", "rec", "extracellular", "binding", layer_id=lyr)
     b.add_connector("c3", "rec", "intracellular", "org", "north", "activation", layer_id=lyr)

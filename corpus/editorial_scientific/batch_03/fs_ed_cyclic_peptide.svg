@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <polygon points="64,37 84.51,45.49 93,66 84.51,86.51 64,95 43.49,86.51 35,66 43.49,45.49" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="64,41.2 81.54,48.46 88.8,66 81.54,83.54 64,90.8 46.46,83.54 39.2,66 46.46,48.46" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="64" y1="37" x2="64" y2="23" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="64,15.8 69.37,18.9 69.37,25.1 64,28.2 58.63,25.1 58.63,18.9" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="43.49" y1="86.51" x2="34.99" y2="95.01" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="34.99" y1="95.01" x2="24.49" y2="96.51" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="34.99" y1="95.01" x2="33.49" y2="105.51" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="24.49" cy="96.51" r="3.4" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="33.49" cy="105.51" r="3.4" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="84.51" y1="86.51" x2="101.01" y2="103.01" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="101.01,97.01 107.01,103.01 101.01,109.01 95.01,103.01" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="64" cy="37" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="84.51" cy="45.49" r="6.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="93" cy="66" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="84.51" cy="86.51" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="64" cy="95" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="43.49" cy="86.51" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="35" cy="66" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="43.49" cy="45.49" r="6.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+</svg>

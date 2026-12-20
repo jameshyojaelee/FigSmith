@@ -55,53 +55,75 @@
       ],
       "zero_attribution_eligible": false
     },
-    "scidraw_8b47fc24_repeating_pipettor": {
-      "author": "Shuhan He",
-      "id": "scidraw_8b47fc24_repeating_pipettor",
+    "niaid_408": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_408",
       "modifications_history": [
-        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.3925961)",
-        "FigSmith v1.0: stripped 220B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 1551B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Repeating Pipettor by Shuhan He (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Pipette by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 57.5
+          "x": 65.5,
+          "y": 40.5
         },
         {
           "name": "south",
-          "x": 63.5,
-          "y": 75.5
+          "x": 65.5,
+          "y": 71.5
         },
         {
           "name": "west",
-          "x": 55.5,
-          "y": 63.5
+          "x": 61.5,
+          "y": 66.5
         },
         {
           "name": "east",
-          "x": 84.5,
-          "y": 63.5
+          "x": 81.5,
+          "y": 66.5
         }
       ],
-      "sha256_norm": "0c7e91b557bb0510674a5fcaf913d1a22cfaeba3e57743c5e9779453cb9d1a8f",
-      "sha256_raw": "bfdbf2e984afc3a1f9617d006044d293a4ed54ca3ed3caa27a6a5e34ec1fe253",
-      "sha256_verbatim": "0c7e91b557bb0510674a5fcaf913d1a22cfaeba3e57743c5e9779453cb9d1a8f",
-      "source": "scidraw",
-      "source_url": "https://scidraw.io/files/AzerPette.svg",
-      "spdx": "CC-BY-4.0",
+      "sha256_norm": "904749860b327a92253bce741af41f06c9ce1e22a4b4ca0afd2bb888edabf100",
+      "sha256_raw": "d98876ffe9245837667fbfa68b4a23f3a6d5c501102d122b97829947534a2abb",
+      "sha256_verbatim": "904749860b327a92253bce741af41f06c9ce1e22a4b4ca0afd2bb888edabf100",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/408",
+      "spdx": "US-Gov-PD",
       "tags": [
-        "doi:10.5281/zenodo.3925961",
-        "other"
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EFO:0000001",
+        "GO:0005694",
+        "HDR",
+        "IP",
+        "MESH:D004247",
+        "MESH:D004364",
+        "MESH:D013594",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "compound",
+        "dosing",
+        "drug",
+        "dsDNA",
+        "injection",
+        "liquid handling",
+        "micropipette"
       ],
-      "title": "Repeating Pipettor",
+      "title": "Pipette",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": false
+      "zero_attribution_eligible": true
     }
   },
   "captionPanelRefs": [
@@ -216,12 +238,12 @@
     },
     "a_pip": {
       "creditIds": [
-        "scidraw_8b47fc24_repeating_pipettor"
+        "niaid_408"
       ],
-      "iconId": "scidraw_8b47fc24_repeating_pipettor",
+      "iconId": "niaid_408",
       "id": "a_pip",
       "locked": false,
-      "name": "Repeating Pipettor",
+      "name": "Pipette",
       "opacity": 1,
       "originMm": [
         34,

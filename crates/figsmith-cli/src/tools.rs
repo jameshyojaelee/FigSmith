@@ -404,6 +404,9 @@ impl Harness {
                         origin_mm: [*x0, *y0],
                         rotation_deg: 0.0,
                         scale: 1.0,
+                        flip_x: false,
+                        flip_y: false,
+                        shadow: false,
                         children: vec![],
                         panel: Some(Panel {
                             frame: BoxMm { x: 0.0, y: 0.0, w: r3(x1 - x0), h: r3(y1 - y0) },
@@ -592,10 +595,15 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             icon_id: credit.id.clone(),
             width_mm: a["widthMm"].as_f64().unwrap_or(10.0),
             style: de::<IconStyle>(&a["style"])?,
             overrides: BTreeMap::new(),
+            tint_hex: None,
+            tint_amount: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![credit], None)
     }
@@ -617,6 +625,9 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             spine: Self::spine_of(a)?,
             thickness_mm: a["thicknessMm"].as_f64().unwrap_or_default(),
             head_radius_mm: a["headRadiusMm"].as_f64().unwrap_or_default(),
@@ -750,6 +761,9 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             spine: Self::spine_of(a)?,
             pitch_mm: a["pitchMm"].as_f64().unwrap_or_default(),
             amplitude_mm: a["amplitudeMm"].as_f64().unwrap_or_default(),
@@ -851,12 +865,17 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             format,
             width_mm: width,
             wells,
             source_id: source.as_ref().map(|_| nid.clone()),
             color_encoding: None,
             color_ramp: None,
+            show_colorbar: None,
+            units: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, source, vec![], None)
     }
@@ -874,6 +893,9 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             kind: de::<LabwareKind>(&a["kind"])?,
             width_mm: a["widthMm"].as_f64().unwrap_or_default(),
             height_mm: a["heightMm"].as_f64().unwrap_or_default(),
@@ -896,6 +918,9 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             kind: de::<ShapeKind>(&a["kind"])?,
             width_mm: a["widthMm"].as_f64().unwrap_or_default(),
             height_mm: a["heightMm"].as_f64().unwrap_or_default(),
@@ -903,6 +928,7 @@ impl Harness {
             fill: de(&a["fill"])?,
             stroke: de(&a["stroke"])?,
             stroke_pt: a["strokePt"].as_f64().unwrap_or_default(),
+            stroke_dash: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -920,6 +946,9 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             runs: de::<Vec<Run>>(&a["runs"])?,
             font_pt: a["fontPt"].as_f64().unwrap_or_default(),
             align: de::<TextAlign>(&a["align"])?,
@@ -973,6 +1002,8 @@ impl Harness {
             route: de::<Route>(&a["route"])?,
             stroke: de(&a["stroke"])?,
             stroke_pt: a["strokePt"].as_f64().unwrap_or(0.5),
+            bend_mm: None,
+            badge: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], parent)
     }
@@ -1064,6 +1095,9 @@ impl Harness {
             origin_mm: de(&a["originMm"])?,
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             source_id: nid,
             width_mm: w,
             height_mm: h,

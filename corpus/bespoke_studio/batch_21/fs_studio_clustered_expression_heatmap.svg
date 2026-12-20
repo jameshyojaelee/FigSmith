@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Expression tile gradients -->
+    <linearGradient id="fs_studio_clustered_expression_heatmap__hi_deep" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#8979DC"/>
+      <stop offset="50%" stop-color="#5F52B0"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_clustered_expression_heatmap__hi_mid" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#B9AEF2"/>
+      <stop offset="55%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#6A5BC0"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_clustered_expression_heatmap__neutral" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="55%" stop-color="#E0D9FF"/>
+      <stop offset="100%" stop-color="#C6BCEF"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_clustered_expression_heatmap__lo_mid" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="55%" stop-color="#6DD8CE"/>
+      <stop offset="100%" stop-color="#41C8BF"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_clustered_expression_heatmap__lo_deep" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#6DD8CE"/>
+      <stop offset="50%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#1E8A87"/>
+    </linearGradient>
+
+    <!-- Upper-edge faint glass sheen -->
+    <linearGradient id="fs_studio_clustered_expression_heatmap__sheen" x1="0%" y1="0%" x2="65%" y2="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Lower-right inset depth -->
+    <linearGradient id="fs_studio_clustered_expression_heatmap__shade" x1="40%" y1="40%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#243242" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#243242" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Top column dendrogram (5 columns: centers 47, 61, 75, 89, 103) -->
+  <g id="fs_studio_clustered_expression_heatmap__col_dendro" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Subtle contrast backing -->
+    <path d="M 47 34 L 47 24 L 61 24 L 61 34 M 54 24 L 54 15 L 85.5 15 L 85.5 21 M 75 34 L 75 21 L 96 21 L 96 27 M 89 34 L 89 27 L 103 27 L 103 34" stroke="#243242" stroke-width="3.2" stroke-opacity="0.35"/>
+    <!-- Crisp slate-blue tree branches -->
+    <path d="M 47 34 L 47 24 L 61 24 L 61 34 M 54 24 L 54 15 L 85.5 15 L 85.5 21 M 75 34 L 75 21 L 96 21 L 96 27 M 89 34 L 89 27 L 103 27 L 103 34" stroke="#758FAE" stroke-width="1.7"/>
+  </g>
+
+  <!-- Left row dendrogram (6 rows: centers 45, 57, 69, 81, 93, 105) -->
+  <g id="fs_studio_clustered_expression_heatmap__row_dendro" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 36 45 L 26 45 L 26 57 L 36 57 M 26 51 L 20 51 L 20 69 L 36 69 M 20 60 L 14 60 L 14 90 L 21 90 M 36 81 L 21 81 L 21 99 L 27 99 M 36 93 L 27 93 L 27 105 L 36 105" stroke="#243242" stroke-width="3.2" stroke-opacity="0.35"/>
+    <path d="M 36 45 L 26 45 L 26 57 L 36 57 M 26 51 L 20 51 L 20 69 L 36 69 M 20 60 L 14 60 L 14 90 L 21 90 M 36 81 L 21 81 L 21 99 L 27 99 M 36 93 L 27 93 L 27 105 L 36 105" stroke="#758FAE" stroke-width="1.7"/>
+  </g>
+
+  <!-- Matrix backing plate -->
+  <rect x="40" y="39" width="70" height="72" rx="3.5" fill="#243242"/>
+
+  <!-- 5 x 6 Expression Matrix Cells (each 13 x 11 with 1px dark gridlines) -->
+  <g id="fs_studio_clustered_expression_heatmap__cells">
+    <!-- Row 1 (y=40) -->
+    <rect x="41" y="40" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="54.8" y="40" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_mid)"/>
+    <rect x="68.6" y="40" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_mid)"/>
+    <rect x="82.4" y="40" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+    <rect x="96.2" y="40" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+
+    <!-- Row 2 (y=51.8) -->
+    <rect x="41" y="51.8" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="54.8" y="51.8" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="68.6" y="51.8" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__neutral)"/>
+    <rect x="82.4" y="51.8" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+    <rect x="96.2" y="51.8" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_mid)"/>
+
+    <!-- Row 3 (y=63.6) -->
+    <rect x="41" y="63.6" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_mid)"/>
+    <rect x="54.8" y="63.6" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="68.6" y="63.6" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_mid)"/>
+    <rect x="82.4" y="63.6" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_mid)"/>
+    <rect x="96.2" y="63.6" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+
+    <!-- Row 4 (y=75.4) -->
+    <rect x="41" y="75.4" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+    <rect x="54.8" y="75.4" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_mid)"/>
+    <rect x="68.6" y="75.4" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_mid)"/>
+    <rect x="82.4" y="75.4" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="96.2" y="75.4" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_mid)"/>
+
+    <!-- Row 5 (y=87.2) -->
+    <rect x="41" y="87.2" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_mid)"/>
+    <rect x="54.8" y="87.2" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+    <rect x="68.6" y="87.2" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="82.4" y="87.2" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+    <rect x="96.2" y="87.2" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+
+    <!-- Row 6 (y=99.0) -->
+    <rect x="41" y="99.0" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__lo_deep)"/>
+    <rect x="54.8" y="99.0" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__neutral)"/>
+    <rect x="68.6" y="99.0" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_mid)"/>
+    <rect x="82.4" y="99.0" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_mid)"/>
+    <rect x="96.2" y="99.0" width="12.8" height="10.8" rx="1" fill="url(#fs_studio_clustered_expression_heatmap__hi_deep)"/>
+  </g>
+
+  <!-- Faint upper-edge sheen & lower-right depth glaze -->
+  <rect x="40" y="39" width="70" height="72" rx="3.5" fill="url(#fs_studio_clustered_expression_heatmap__sheen)"/>
+  <rect x="40" y="39" width="70" height="72" rx="3.5" fill="url(#fs_studio_clustered_expression_heatmap__shade)"/>
+  <path d="M 42 40.5 L 108 40.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.0" stroke-linecap="round"/>
+
+  <!-- Crisp outer matrix frame -->
+  <rect x="40" y="39" width="70" height="72" rx="3.5" fill="none" stroke="#243242" stroke-width="1.8"/>
+</svg>

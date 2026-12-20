@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_dna_double_strand_break__rail_violet" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_dna_double_strand_break__rail_teal" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_dna_double_strand_break__bolt_lit" x1="20%" y1="15%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="55%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#D99232"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_dna_double_strand_break__bolt_sh" x1="20%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F4BA50"/>
+      <stop offset="55%" stop-color="#D4862C"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- LOWER-LEFT DNA DUPLEX FRAGMENT (uneven staggered cut ends) -->
+    <g>
+      <!-- Base-pair rungs -->
+      <path d="M 18 93 L 33 108" stroke="#41C8BF" stroke-width="3.6"/>
+      <path d="M 26 85 L 40 99" stroke="#8979DC" stroke-width="3.6"/>
+      <path d="M 35 76 L 49 90" stroke="#41C8BF" stroke-width="3.6"/>
+      <path d="M 43 69 L 53 79" stroke="#8979DC" stroke-width="3.4"/>
+
+      <!-- Teal back rail (shorter cut end at (43, 69)) -->
+      <path d="M 14 100 C 23 111, 35 101, 36 88 C 37 78, 40 73, 44 69"
+            fill="none" stroke="#243242" stroke-width="10.2"/>
+      <path d="M 14 100 C 23 111, 35 101, 36 88 C 37 78, 40 73, 44 69"
+            fill="none" stroke="url(#fs_studio_dna_double_strand_break__rail_teal)" stroke-width="6.4"/>
+
+      <!-- Violet front rail (longer overhanging cut end at (54, 80)) -->
+      <path d="M 27 113 C 16 104, 26 92, 39 91 C 48 90, 51 85, 54 80"
+            fill="none" stroke="#243242" stroke-width="10.2"/>
+      <path d="M 27 113 C 16 104, 26 92, 39 91 C 48 90, 51 85, 54 80"
+            fill="none" stroke="url(#fs_studio_dna_double_strand_break__rail_violet)" stroke-width="6.4"/>
+
+      <!-- Highlighted oblique cut-end caps (lower-left fragment) -->
+      <circle cx="44" cy="69" r="4.0" fill="#BCF4E8" stroke="#243242" stroke-width="1.5"/>
+      <circle cx="54" cy="80" r="4.0" fill="#E0D9FF" stroke="#243242" stroke-width="1.5"/>
+    </g>
+
+    <!-- UPPER-RIGHT DNA DUPLEX FRAGMENT (uneven staggered cut ends across clear gap) -->
+    <g>
+      <!-- Base-pair rungs -->
+      <path d="M 75 49 L 85 59" stroke="#8979DC" stroke-width="3.4"/>
+      <path d="M 80 39 L 94 53" stroke="#41C8BF" stroke-width="3.6"/>
+      <path d="M 89 30 L 103 44" stroke="#8979DC" stroke-width="3.6"/>
+      <path d="M 96 22 L 111 37" stroke="#41C8BF" stroke-width="3.6"/>
+
+      <!-- Violet back rail (longer overhanging cut end at (74, 48)) -->
+      <path d="M 74 48 C 78 42, 83 37, 91 36 C 104 35, 113 24, 102 15"
+            fill="none" stroke="#243242" stroke-width="10.2"/>
+      <path d="M 74 48 C 78 42, 83 37, 91 36 C 104 35, 113 24, 102 15"
+            fill="none" stroke="url(#fs_studio_dna_double_strand_break__rail_violet)" stroke-width="6.4"/>
+
+      <!-- Teal front rail (shorter cut end at (84, 59)) -->
+      <path d="M 84 59 C 88 54, 92 48, 93 38 C 94 25, 105 16, 114 27"
+            fill="none" stroke="#243242" stroke-width="10.2"/>
+      <path d="M 84 59 C 88 54, 92 48, 93 38 C 94 25, 105 16, 114 27"
+            fill="none" stroke="url(#fs_studio_dna_double_strand_break__rail_teal)" stroke-width="6.4"/>
+
+      <!-- Highlighted oblique cut-end caps (upper-right fragment) -->
+      <circle cx="74" cy="48" r="4.0" fill="#E0D9FF" stroke="#243242" stroke-width="1.5"/>
+      <circle cx="84" cy="59" r="4.0" fill="#BCF4E8" stroke="#243242" stroke-width="1.5"/>
+    </g>
+
+    <!-- Crisp break-gap spark ticks emphasizing active cleavage -->
+    <path d="M 38 58 L 43 62 M 85 67 L 90 71" stroke="#F4BA50" stroke-width="2.0"/>
+    <path d="M 65 31 L 66 36 M 61 92 L 62 97" stroke="#F4BA50" stroke-width="1.8"/>
+
+    <!-- Short beveled gold lightning bolt centered in the double-strand break gap -->
+    <g>
+      <!-- Left/upper lit facet of beveled gold bolt -->
+      <polygon points="75,32 49,63 62,63 52,96 66,64 59,64"
+               fill="url(#fs_studio_dna_double_strand_break__bolt_lit)"/>
+      <!-- Right/lower shadowed facet of beveled gold bolt -->
+      <polygon points="75,32 59,64 66,64 52,96 79,61 66,61"
+               fill="url(#fs_studio_dna_double_strand_break__bolt_sh)"/>
+      <!-- Crisp outer contour of gold bolt -->
+      <polygon points="75,32 49,63 62,63 52,96 79,61 66,61"
+               fill="none" stroke="#243242" stroke-width="1.8"/>
+      <!-- Internal central bevel ridge highlight -->
+      <path d="M 73 36 L 59 63 L 66 63 L 55 90" fill="none" stroke="#FFF0B9" stroke-width="1.3" stroke-opacity="0.78"/>
+    </g>
+  </g>
+</svg>

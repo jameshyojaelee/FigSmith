@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Descending brainstem (midbrain, pons bulge, medulla) -->
+    <path d="M 58 63 L 69 65 L 69 78 C 69 85, 67 93, 66 105 C 66 107.5, 62.5 108, 60.5 106.5 C 59.5 96, 59 88, 56 83 C 52 79, 51.5 72, 55.5 68 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.35" data-stroke-role="contour"/>
+    <!-- Cerebellum tucked posterior to brainstem -->
+    <path d="M 70 72 C 74 66, 86 64, 94 69 C 101 73, 103 82, 98 88 C 93 93, 82 94, 75 89 C 70 86, 68 78, 70 72 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.35" data-stroke-role="contour"/>
+    <!-- Cerebellar arbor vitae core -->
+    <path d="M 74 79 C 79 77, 85 77, 90 79 M 78 78 C 81 74, 85 73, 88 73 M 79 79 C 83 82, 87 83, 91 83" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Cerebellar folia ridges -->
+    <path d="M 75 72 C 82 70, 90 71, 96 75" fill="none" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <path d="M 74 84 C 81 87, 90 87, 96 84" fill="none" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+    <!-- Folded cerebral hemisphere silhouette (frontal left -> parietal -> occipital right) -->
+    <path d="M 19 60 C 17 48, 23 34, 35 27 C 46 20, 63 19, 78 22 C 92 25, 104 34, 108 46 C 111 55, 108 65, 99 69 C 90 73, 79 68, 71 67 C 62 66, 54 71, 44 73 C 33 75, 21 71, 19 60 Z" fill="#C86D58" stroke="#783526" stroke-width="1.45" data-stroke-role="contour"/>
+    <!-- Medial subcortical diencephalic field -->
+    <path d="M 42 63 C 42 52, 52 46, 65 47 C 75 48, 82 54, 82 61 C 78 65, 70 67, 61 67 C 52 67, 45 66, 42 63 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.1" data-stroke-role="detail"/>
+    <!-- Curved corpus callosum band (genu, body, splenium) -->
+    <path d="M 38 58 C 36 52, 41 45, 50 42 C 60 39, 73 40, 82 46 C 87 50, 89 55, 86 58 C 84 60, 80 59, 78 56 C 74 51, 65 48, 56 49 C 49 50, 44 54, 44 58 C 44 61, 40 61, 38 58 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.35" data-stroke-role="contour"/>
+    <!-- Thalamus oval beneath callosal arch -->
+    <ellipse cx="62" cy="58" rx="10.5" ry="6.2" fill="#EFE8DF" stroke="#783526" stroke-width="1.05" data-stroke-role="detail"/>
+    <!-- Cingulate sulcus arching over corpus callosum -->
+    <path d="M 30 57 C 31 44, 43 34, 59 33 C 73 32, 84 37, 91 45" fill="none" stroke="#783526" stroke-width="1.05" data-stroke-role="detail"/>
+    <!-- Frontal gyral sulci -->
+    <path d="M 27 42 C 33 41, 38 38, 42 33" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <path d="M 48 24 C 49 29, 51 32, 55 33" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Central / paracentral sulcus -->
+    <path d="M 67 22 C 66 27, 67 31, 70 33" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Parieto-occipital sulcus -->
+    <path d="M 88 28 C 86 35, 84 41, 86 47" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Calcarine sulcus -->
+    <path d="M 87 56 C 93 56, 99 54, 104 51" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <!-- Pontine-medullary groove on brainstem -->
+    <path d="M 55 81 C 59 83, 64 83, 68 81" fill="none" stroke="#783526" stroke-width="0.95" data-stroke-role="detail"/>
+  </g>
+</svg>

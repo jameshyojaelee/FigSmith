@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_open_euchromatin__bead_teal" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_open_euchromatin__dna_gold" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_open_euchromatin__dna_muted" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#9CB4D4"/>
+      <stop offset="50%" stop-color="#5E799E"/>
+      <stop offset="100%" stop-color="#364C6E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Muted returning DNA strand looping behind in the background -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 96 90 C 115 74, 114 44, 94 30 C 74 16, 46 16, 30 32 C 14 48, 16 74, 34 86" stroke="#243242" stroke-width="5.2" opacity="0.68"/>
+    <path d="M 96 90 C 115 74, 114 44, 94 30 C 74 16, 46 16, 30 32 C 14 48, 16 74, 34 86" stroke="url(#fs_studio_open_euchromatin__dna_muted)" stroke-width="2.8" opacity="0.85"/>
+  </g>
+
+  <!-- Main open foreground DNA linker strand connecting the 4 widely spaced histone beads -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Entry tail to Bead 1 -->
+    <path d="M 14 26 C 21 26, 26 30, 31 35" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 14 26 C 21 26, 26 30, 31 35" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="3.6"/>
+    <!-- Linker Bead 1 -> Bead 2 -->
+    <path d="M 46 43 C 58 46, 70 30, 82 32" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 46 43 C 58 46, 70 30, 82 32" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="3.6"/>
+    <!-- Linker Bead 2 -> Bead 3 (sweeping open S across center) -->
+    <path d="M 94 46 C 98 62, 68 58, 46 72" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 94 46 C 98 62, 68 58, 46 72" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="3.6"/>
+    <!-- Linker Bead 3 -> Bead 4 -->
+    <path d="M 48 92 C 64 100, 74 86, 86 86" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 48 92 C 64 100, 74 86, 86 86" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="3.6"/>
+    <!-- Exit tail from Bead 4 -->
+    <path d="M 103 93 C 109 96, 113 98, 116 98" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 103 93 C 109 96, 113 98, 116 98" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="3.6"/>
+  </g>
+
+  <!-- Bead 1 (upper-left histone bead) -->
+  <g stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="35" cy="40" r="13" fill="url(#fs_studio_open_euchromatin__bead_teal)"/>
+    <path d="M 35 28 L 35 37" fill="none" stroke="#166378" stroke-width="1.2" opacity="0.45"/>
+    <path d="M 27 48 C 33 53, 44 51, 47 42 C 45 49, 34 54, 27 48 Z" fill="#166378" opacity="0.34" stroke="none"/>
+    <path d="M 27 33 C 31 29, 37 28, 41 30" fill="none" stroke="#BCF4E8" stroke-width="2.2" opacity="0.7"/>
+    <path d="M 22 39 C 27 47, 41 48, 48 41" fill="none" stroke="#243242" stroke-width="5.2"/>
+    <path d="M 22 39 C 27 47, 41 48, 48 41" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.8"/>
+    <path d="M 24 46 C 30 52, 42 52, 47 47" fill="none" stroke="#243242" stroke-width="4.8"/>
+    <path d="M 24 46 C 30 52, 42 52, 47 47" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Bead 2 (upper-right histone bead) -->
+  <g stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="91" cy="36" r="13" fill="url(#fs_studio_open_euchromatin__bead_teal)"/>
+    <path d="M 91 24 L 91 33" fill="none" stroke="#166378" stroke-width="1.2" opacity="0.45"/>
+    <path d="M 83 44 C 89 49, 100 47, 103 38 C 101 45, 90 50, 83 44 Z" fill="#166378" opacity="0.34" stroke="none"/>
+    <path d="M 83 29 C 87 25, 93 24, 97 26" fill="none" stroke="#BCF4E8" stroke-width="2.2" opacity="0.7"/>
+    <path d="M 78 35 C 83 43, 97 44, 104 37" fill="none" stroke="#243242" stroke-width="5.2"/>
+    <path d="M 78 35 C 83 43, 97 44, 104 37" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.8"/>
+    <path d="M 80 42 C 86 48, 98 48, 103 43" fill="none" stroke="#243242" stroke-width="4.8"/>
+    <path d="M 80 42 C 86 48, 98 48, 103 43" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Bead 3 (lower-left histone bead) -->
+  <g stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="38" cy="84" r="13.5" fill="url(#fs_studio_open_euchromatin__bead_teal)"/>
+    <path d="M 38 72 L 38 81" fill="none" stroke="#166378" stroke-width="1.2" opacity="0.45"/>
+    <path d="M 30 92 C 36 97, 47 95, 50 86 C 48 93, 37 98, 30 92 Z" fill="#166378" opacity="0.34" stroke="none"/>
+    <path d="M 30 76 C 34 72, 40 71, 44 73" fill="none" stroke="#BCF4E8" stroke-width="2.2" opacity="0.7"/>
+    <path d="M 25 83 C 30 91, 44 92, 51 85" fill="none" stroke="#243242" stroke-width="5.2"/>
+    <path d="M 25 83 C 30 91, 44 92, 51 85" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.8"/>
+    <path d="M 27 90 C 33 96, 45 96, 50 91" fill="none" stroke="#243242" stroke-width="4.8"/>
+    <path d="M 27 90 C 33 96, 45 96, 50 91" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Bead 4 (lower-right histone bead) -->
+  <g stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="94" cy="89" r="13" fill="url(#fs_studio_open_euchromatin__bead_teal)"/>
+    <path d="M 94 77 L 94 86" fill="none" stroke="#166378" stroke-width="1.2" opacity="0.45"/>
+    <path d="M 86 97 C 92 102, 103 100, 106 91 C 104 98, 93 103, 86 97 Z" fill="#166378" opacity="0.34" stroke="none"/>
+    <path d="M 86 82 C 90 78, 96 77, 100 79" fill="none" stroke="#BCF4E8" stroke-width="2.2" opacity="0.7"/>
+    <path d="M 81 88 C 86 96, 100 97, 107 90" fill="none" stroke="#243242" stroke-width="5.2"/>
+    <path d="M 81 88 C 86 96, 100 97, 107 90" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.8"/>
+    <path d="M 83 95 C 89 101, 101 101, 106 96" fill="none" stroke="#243242" stroke-width="4.8"/>
+    <path d="M 83 95 C 89 101, 101 101, 106 96" fill="none" stroke="url(#fs_studio_open_euchromatin__dna_gold)" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Primary uneven processes dividing twice into angular terminal branches -->
+  <!-- Upper-left branch tree -->
+  <path d="M51 58 L38 45 L26 42 L18 35 M26 42 L20 50" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M38 45 L39 30 L32 21 M39 30 L48 22" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Upper-right branch tree -->
+  <path d="M74 56 L84 41 L82 26 L75 18 M82 26 L92 20" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M84 41 L99 39 L109 32 M99 39 L108 47" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Right lateral branch tree -->
+  <path d="M78 65 L95 66 L104 59 L111 61 M104 59 L108 52" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M95 66 L102 78 L111 81 M102 78 L98 88" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Lower-right branch tree -->
+  <path d="M68 73 L74 88 L85 97 L92 106 M85 97 L78 108" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M74 88 L64 98 L66 110 M64 98 L55 106" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Lower-left branch tree -->
+  <path d="M51 69 L37 78 L25 76 L17 83 M25 76 L21 67" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M37 78 L36 93 L27 101 M36 93 L45 103" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Upper-center short surveillance twig -->
+  <path d="M61 55 L60 40 L55 31 M60 40 L67 32" fill="none" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Small elongated microglial soma -->
+  <path d="M48 68 C47 63 52 57 60 55 C69 53 78 56 80 61 C81 66 76 72 68 74 C59 76 50 73 48 68 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Narrow elongated nucleus -->
+  <path d="M54 67 C54 64 58 60 63 59 C68 58 73 59 74 62 C74 65 70 68 65 69 C60 70 55 69 54 67 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Dense chromatin core -->
+  <path d="M59 65.5 C61 63.5 66 62.5 69 63.5 C67 65.5 62 66.5 59 65.5 Z" fill="#36766D" stroke="none"/>
+</svg>

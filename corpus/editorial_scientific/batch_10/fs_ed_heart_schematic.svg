@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Superior vena cava (viewer's left) -->
+    <path d="M 38 25 L 46 25 L 47 48 L 38 48 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.35" data-stroke-role="contour"/>
+    <!-- Aortic arch with three integrated superior branches -->
+    <path d="M 55 47 L 55 32 C 55 26, 57 22, 60 20 L 60 15 L 64 15 L 64 19 C 65 18.8, 66 18.8, 67 18.8 L 67 14.5 L 71 14.5 L 71 19 C 72 19.3, 73 19.7, 74 20.2 L 75 15.5 L 79 16.5 L 77.5 22 C 80.5 24.5, 82 28.5, 82 33 L 82 47 L 73 47 L 73 33 C 73 29, 71 27, 68 27 C 65 27, 63 29, 63 33 L 63 47 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" data-stroke-role="contour"/>
+    <!-- Outer myocardial silhouette tapering to left ventricular apex -->
+    <path d="M 45 45 C 34 46, 28 55, 29 67 C 30 82, 41 96, 56 105 C 66 111, 76 113, 81 109 C 87 104, 94 90, 96 74 C 98 59, 92 47, 81 45 C 73 43, 65 47, 60 47 C 55 47, 50 44, 45 45 Z" fill="#C86D58" stroke="#783526" stroke-width="1.45" data-stroke-role="contour"/>
+    <!-- Pulmonary artery branch emerging smoothly beneath aortic arch -->
+    <path d="M 65 46 L 69 38 C 70 36, 72 35, 75 35 L 86 35 L 86 41 L 76 41 L 73 46 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.25" data-stroke-role="contour"/>
+    <!-- Thick interventricular & interatrial septal plane -->
+    <path d="M 57 50 L 63 50 L 69 102 C 67 104, 64 104, 62 102 L 57 50 Z" fill="#A14D3A" stroke="none"/>
+    <!-- Right atrium lumen (viewer's left, upper) -->
+    <path d="M 44 50 C 37 51, 34 57, 35 64 C 36 67, 40 69, 46 69 L 55 68 L 55 52 C 52 50, 48 50, 44 50 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.1" data-stroke-role="detail"/>
+    <!-- Left atrium lumen (viewer's right, upper) -->
+    <path d="M 65 51 L 79 50 C 85 51, 88 56, 87 63 C 86 67, 82 68, 76 68 L 65 67 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.1" data-stroke-role="detail"/>
+    <!-- Right ventricle lumen (viewer's left, thinner outer wall) -->
+    <path d="M 38 73 L 56 72 L 60 98 C 51 94, 42 86, 38 73 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.1" data-stroke-role="detail"/>
+    <!-- Left ventricle lumen (viewer's right, thicker myocardial wall tapering to apex) -->
+    <path d="M 67 72 L 84 72 C 85 83, 81 95, 75 101 C 71 96, 68 85, 67 72 Z" fill="#EFE8DF" stroke="#783526" stroke-width="1.1" data-stroke-role="detail"/>
+    <!-- Tricuspid & mitral AV valve leaflets -->
+    <path d="M 41 69 L 46 74 L 52 69" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+    <path d="M 69 68 L 75 74 L 81 68" fill="none" stroke="#783526" stroke-width="1.0" data-stroke-role="detail"/>
+  </g>
+</svg>

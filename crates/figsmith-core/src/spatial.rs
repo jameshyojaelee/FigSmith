@@ -356,7 +356,7 @@ impl SceneGeometry {
                 let a = port_point(doc, &g, &c.from.node_id, c.from.port.as_str());
                 let b = port_point(doc, &g, &c.to.node_id, c.to.port.as_str());
                 if let (Some((pa, na)), Some((pb, nb))) = (a, b) {
-                    let route = connector_route(c.route, pa, na, pb, nb);
+                    let route = connector_route_with_bend(c.route, pa, na, pb, nb, c.bend_mm);
                     if let Some(bx) = aabb_of(&route) {
                         g.bounds
                             .insert(nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
@@ -367,6 +367,45 @@ impl SceneGeometry {
         }
         g
     }
+}
+
+/// Route points with optional V2 signed `bend_mm` override for `Route::Curve`.
+/// When `bend_mm` is `None` (Auto), preserves exact V1 [`connector_route`] geometry.
+/// When `Some(bend)` on `Route::Curve`, uses quadratic control `(A+B)/2 + 2·bend·unitNormal`
+/// degree-elevated to cubic Bézier control points.
+pub fn connector_route_with_bend(
+    route: Route,
+    a: Point,
+    na: Point,
+    b: Point,
+    nb: Point,
+    bend_mm: Option<f64>,
+) -> Vec<Point> {
+    if route == Route::Curve {
+        if let Some(bend) = bend_mm {
+            let dx = b[0] - a[0];
+            let dy = b[1] - a[1];
+            let len = (dx * dx + dy * dy).sqrt();
+            if len > 1e-12 {
+                let nx = -dy / len;
+                let ny = dx / len;
+                let q = [
+                    (a[0] + b[0]) / 2.0 + 2.0 * bend * nx,
+                    (a[1] + b[1]) / 2.0 + 2.0 * bend * ny,
+                ];
+                let c1 = [
+                    a[0] + (2.0 / 3.0) * (q[0] - a[0]),
+                    a[1] + (2.0 / 3.0) * (q[1] - a[1]),
+                ];
+                let c2 = [
+                    b[0] + (2.0 / 3.0) * (q[0] - b[0]),
+                    b[1] + (2.0 / 3.0) * (q[1] - b[1]),
+                ];
+                return vec![a, c1, c2, b];
+            }
+        }
+    }
+    connector_route(route, a, na, b, nb)
 }
 
 /// Route points: straight `[a,b]`; orthogonal midpoint-x dogleg; curve cubic controls on the

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_spike_neutralization__vir_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_spike_neutralization__ab_heavy" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_spike_neutralization__ab_light" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E4FCF7"/>
+      <stop offset="50%" stop-color="#6DD4CE"/>
+      <stop offset="100%" stop-color="#1F7C8C"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_spike_neutralization__host_mem" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_spike_neutralization__rec_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Separated Host Cell Membrane Arc (Right Side) -->
+  <path d="M105,18 C114,38 116,66 108,92 L100,90 C107,66 105,40 97,21 Z"
+        fill="url(#fs_studio_spike_neutralization__host_mem)" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M102,21 C109.5,40 111.5,65 104.5,89" fill="none" stroke="#243242" stroke-width="1.0" stroke-opacity="0.4"/>
+  <path d="M99.5,23 C106.5,41 108,64 102,87" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.48"/>
+
+  <!-- Host Receptor (ACE2-like Cupped Ectodomain) Facing the Blocked Spike across Clear Separation Gap -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104,52 L92,52 L92,59 L104,59 Z" fill="url(#fs_studio_spike_neutralization__rec_grad)"/>
+    <path d="M93,45 C87,43 81,46 80,51 C85,51.5 87,53.5 87,55.5 C87,57.5 85,59.5 80,60 C81,65 87,68 93,66 C96,65 97,60 97,55.5 C97,51 96,46 93,45 Z"
+          fill="url(#fs_studio_spike_neutralization__rec_grad)"/>
+  </g>
+  <path d="M84,47.5 C87.5,46.2 91.5,46.8 93.5,48.5 C90.5,48.5 87,48.5 84,47.5 Z" fill="#FFFFFF" fill-opacity="0.55"/>
+  <path d="M83,63.5 C87,66 92.5,65.5 95,62 C91.5,63.5 87,64 83,63.5 Z" fill="#8C4C19" fill-opacity="0.34"/>
+
+  <!-- Small Flanking Spike Anchored Directly into Left Side of Viral Envelope -->
+  <g transform="translate(22,87) rotate(-14)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-2.2,4 L-3.4,-6 C-6.2,-7.5 -6.5,-12 -3,-13.5 C-1.2,-14.3 1.2,-14.3 3,-13.5 C6.5,-12 6.2,-7.5 3.4,-6 L2.2,4 Z"
+          fill="url(#fs_studio_spike_neutralization__vir_grad)"/>
+  </g>
+
+  <!-- Main Protruding Viral Spike Trimer (rising diagonally toward host receptor) -->
+  <g stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35,90
+             L47,75
+             C43,66 47,56 56,54
+             C62.5,52.5 68.5,55.5 70.5,61.5
+             C72,67.5 68,75 59.5,77.5
+             L46,95 Z"
+          fill="url(#fs_studio_spike_neutralization__vir_grad)"/>
+  </g>
+  <!-- Trimer cleft line -->
+  <path d="M51,70 C54,67 58.5,68 60.5,72" fill="none" stroke="#7D2B48" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Upper-left highlight on spike stalk -->
+  <path d="M39,87 L48.5,75" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.45"/>
+  <!-- Shaded Occluded Spike Tip beneath the Neutralizing Antibody Cap -->
+  <path d="M48,60 C52,54.5 61.5,53 68,57.5 C71,60 71,65.5 68.5,69.5 C66.2,64.2 61.5,61 55.5,61.5 C52,61.8 49.5,61.2 48,60 Z"
+        fill="#6B223C" fill-opacity="0.50"/>
+
+  <!-- Curved Viral Envelope Surface (Bottom-Left) -->
+  <path d="M12,84 C32,84 52,94 64,116 L12,116 Z"
+        fill="url(#fs_studio_spike_neutralization__vir_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M15,87.5 C32,87.8 48,96 58.5,113" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.48"/>
+  <path d="M32,114 C44,114 55,114 62,114 C56,105 49,98 41,93 C48,100 50,108 32,114 Z" fill="#7D2B48" fill-opacity="0.30"/>
+
+  <!-- Clean, Cohesive Y-Shaped Neutralizing Antibody (IgG) Capping the Protruding Spike -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left Heavy Chain (Fc stem -> Hinge -> Bound Fab Arm clamping Spike Tip) -->
+    <path d="M15,24 C13.5,21.5 16,18 19.5,19.5 L39,31.5 L57,46 C62.5,50 68.5,52 72.5,56.5 C74.5,59 72,63.5 68,62.5 C62,61 55.5,57.5 49.5,52.5 L33.5,39 L15,24 Z"
+          fill="url(#fs_studio_spike_neutralization__ab_heavy)"/>
+    <!-- Right Heavy Chain (Fc stem -> Hinge -> Unbound Upper Fab Arm) -->
+    <path d="M22,16.5 C24,13.5 28,14 30.5,16.5 L42.5,27 L58.5,16 C61.5,14 65.5,16.5 64,20 C63,22 61.5,23.5 59.5,24.8 L44.5,35.5 C42,37 39,36.2 37.5,34 L22,20.5 C21,19.2 21,17.8 22,16.5 Z"
+          fill="url(#fs_studio_spike_neutralization__ab_heavy)"/>
+
+    <!-- Unbound Upper Light Chain (outer lobe parallel to upper Fab) -->
+    <path d="M47,16.5 L58.5,11.5 C61.5,10.5 64,13.5 61.5,16 L50.5,21.5 C47.5,22.8 44.5,18 47,16.5 Z"
+          fill="url(#fs_studio_spike_neutralization__ab_light)"/>
+
+    <!-- Bound Light Chain (lit outer shoulder capping top of spike trimer) -->
+    <path d="M49.5,38.5 L66,46.5 C71.5,49.5 75.5,53.5 74,57 C72,58.5 67.5,56.5 62,53.5 L47,45 C44,43 46.5,37 49.5,38.5 Z"
+          fill="url(#fs_studio_spike_neutralization__ab_light)"/>
+  </g>
+
+  <!-- Crisp Specular Highlights on Bound Fab Arm & Fc Stem -->
+  <path d="M51,40.8 L67,48.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.68"/>
+  <path d="M24,17.5 L39,28.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.50"/>
+  <path d="M49,17.2 L58,13.2" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.55"/>
+
+  <!-- Hinge Disulfide Connector Bars -->
+  <path d="M35.5,33.5 L40.5,30.2 M37.8,36.2 L42.8,33" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Subtle Steric Blockade Dashed Separation Arc between Antibody Cap and Host Receptor -->
+  <path d="M77.5,41 C80,50 80,61 77.5,70" fill="none" stroke="#EF858D" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="3.5 4"/>
+</svg>

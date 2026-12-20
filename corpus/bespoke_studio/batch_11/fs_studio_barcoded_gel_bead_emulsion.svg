@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_barcoded_gel_bead_emulsion__droplet_bg" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#B5DDEF" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.68"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_barcoded_gel_bead_emulsion__bead_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_barcoded_gel_bead_emulsion__cell_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_barcoded_gel_bead_emulsion__nucleus_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_barcoded_gel_bead_emulsion__glaze_arc" x1="15%" y1="10%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#F1FCFF" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer clear emulsion droplet -->
+  <circle cx="64" cy="64" r="49" fill="url(#fs_studio_barcoded_gel_bead_emulsion__droplet_bg)" stroke="#243242" stroke-width="1.8"/>
+
+  <!-- Lit inner rim for dark-tile contrast -->
+  <circle cx="64" cy="64" r="46.8" fill="none" stroke="#F1FCFF" stroke-width="1.4" stroke-opacity="0.65"/>
+
+  <!-- Lower-right internal refraction shadow crescent inside droplet -->
+  <path d="M 103 37 A 47 47 0 0 1 36 102 A 43 43 0 0 0 103 37 Z" fill="#5686AA" fill-opacity="0.28"/>
+
+  <!-- Back radial oligo primers behind the gel bead rim -->
+  <g stroke="#166378" stroke-width="1.5" stroke-linecap="round" fill="none">
+    <path d="M 52 38 L 52 27"/>
+    <path d="M 62 40 L 67 30"/>
+    <path d="M 69 47 L 78 40"/>
+    <path d="M 71 57 L 82 56"/>
+    <path d="M 68 67 L 77 73"/>
+    <path d="M 60 74 L 65 84"/>
+    <path d="M 50 76 L 49 87"/>
+    <path d="M 40 73 L 34 82"/>
+    <path d="M 34 65 L 24 70"/>
+    <path d="M 33 55 L 22 54"/>
+    <path d="M 36 45 L 27 39"/>
+    <path d="M 43 39 L 38 29"/>
+  </g>
+
+  <!-- Barcode oligo terminal tags (Gold accent & Violet barcode beads) -->
+  <g stroke="#243242" stroke-width="1.0">
+    <circle cx="52" cy="26" r="2.3" fill="#F6B954"/>
+    <circle cx="68" cy="29" r="2.3" fill="#8979DC"/>
+    <circle cx="79" cy="39" r="2.3" fill="#F6B954"/>
+    <circle cx="83" cy="56" r="2.3" fill="#8979DC"/>
+    <circle cx="78" cy="74" r="2.3" fill="#F6B954"/>
+    <circle cx="65.5" cy="85" r="2.3" fill="#8979DC"/>
+    <circle cx="49" cy="88" r="2.3" fill="#F6B954"/>
+    <circle cx="33.5" cy="83" r="2.3" fill="#8979DC"/>
+    <circle cx="23" cy="70.5" r="2.3" fill="#F6B954"/>
+    <circle cx="21" cy="54" r="2.3" fill="#8979DC"/>
+    <circle cx="26" cy="38.5" r="2.3" fill="#F6B954"/>
+    <circle cx="37.5" cy="28" r="2.3" fill="#8979DC"/>
+  </g>
+
+  <!-- Central barcoded gel bead (shaded behind front oligos) -->
+  <circle cx="52" cy="57" r="20.5" fill="url(#fs_studio_barcoded_gel_bead_emulsion__bead_vol)" stroke="#243242" stroke-width="1.6"/>
+  <!-- Lower-right inset shadow crescent on gel bead -->
+  <path d="M 67.5 43.5 A 19.5 19.5 0 0 1 38.5 72.5 A 17.5 17.5 0 0 0 67.5 43.5 Z" fill="#166378" fill-opacity="0.34"/>
+  <!-- Hydrogel subtle inner mesh pores -->
+  <circle cx="45" cy="51" r="2.2" fill="#BCF4E8" fill-opacity="0.42"/>
+  <circle cx="56" cy="49" r="1.7" fill="#BCF4E8" fill-opacity="0.35"/>
+  <circle cx="44" cy="62" r="1.9" fill="#166378" fill-opacity="0.22"/>
+  <circle cx="55" cy="64" r="2.4" fill="#166378" fill-opacity="0.24"/>
+  <!-- Upper-left specular sheen on gel bead -->
+  <ellipse cx="44.5" cy="48" rx="6.5" ry="3.6" transform="rotate(-34 44.5 48)" fill="#FFFFFF" fill-opacity="0.48"/>
+
+  <!-- Front-overlapping short radial oligo primers over bead edge -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" fill="none">
+    <path d="M 59 50 L 66 44"/>
+    <path d="M 61 61 L 70 63"/>
+    <path d="M 46 66 L 42 74"/>
+    <path d="M 42 54 L 33 52"/>
+  </g>
+  <circle cx="66.5" cy="43.5" r="2.0" fill="#F6B954" stroke="#243242" stroke-width="0.9"/>
+  <circle cx="70.5" cy="63" r="2.0" fill="#F6B954" stroke="#243242" stroke-width="0.9"/>
+  <circle cx="41.5" cy="74.5" r="2.0" fill="#F6B954" stroke="#243242" stroke-width="0.9"/>
+  <circle cx="32.5" cy="52" r="2.0" fill="#F6B954" stroke="#243242" stroke-width="0.9"/>
+
+  <!-- Co-encapsulated single cell (lower right inside droplet) -->
+  <g>
+    <circle cx="87" cy="80" r="13.5" fill="url(#fs_studio_barcoded_gel_bead_emulsion__cell_vol)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Lower-right cell shadow crescent -->
+    <path d="M 97.2 71 A 12.8 12.8 0 0 1 78.2 90.2 A 11.4 11.4 0 0 0 97.2 71 Z" fill="#A64161" fill-opacity="0.32"/>
+    <!-- Cell upper-left rim highlight -->
+    <ellipse cx="81.5" cy="73.5" rx="4.2" ry="2.2" transform="rotate(-35 81.5 73.5)" fill="#FFFFFF" fill-opacity="0.52"/>
+    <!-- Shaded nucleus inside cell -->
+    <circle cx="88.2" cy="81.2" r="6.3" fill="url(#fs_studio_barcoded_gel_bead_emulsion__nucleus_vol)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M 93 77.2 A 5.8 5.8 0 0 1 84.2 85.8 A 5.2 5.2 0 0 0 93 77.2 Z" fill="#493E91" fill-opacity="0.32"/>
+    <circle cx="86.2" cy="79" r="1.6" fill="#E0D9FF" fill-opacity="0.72"/>
+  </g>
+
+  <!-- Subtle released mRNA capture strand between cell and bead -->
+  <path d="M 73 79 C 75 76 77 77 79 75" fill="none" stroke="#A64161" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Enclosing droplet upper-left specular glaze arcs -->
+  <path d="M 27 45 A 42 42 0 0 1 65 21 A 39 39 0 0 0 32 49 Z" fill="url(#fs_studio_barcoded_gel_bead_emulsion__glaze_arc)"/>
+  <ellipse cx="36" cy="34" rx="5.5" ry="2.6" transform="rotate(-42 36 34)" fill="#FFFFFF" fill-opacity="0.78"/>
+  <path d="M 94 94 A 41 41 0 0 1 68 105" fill="none" stroke="#F1FCFF" stroke-width="2.0" stroke-opacity="0.45" stroke-linecap="round"/>
+</svg>

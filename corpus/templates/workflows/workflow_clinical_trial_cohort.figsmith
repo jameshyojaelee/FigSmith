@@ -7,75 +7,25 @@
     "widthMm": 178
   },
   "attribution": {
-    "healthicons_devices_inpatient": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_devices_inpatient",
+    "bioicons_servier_servier_drug_capsule_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_drug_capsule_1",
       "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "Hospital Bed ALT by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "drug capsule 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 49.5
+          "x": 127.5,
+          "y": 15.5
         },
         {
           "name": "south",
-          "x": 63.5,
-          "y": 87.5
-        },
-        {
-          "name": "west",
-          "x": 14.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 119.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "ca024c3063f257ee6087a413492ecabe76d0403c5719e6bb8ce26678f75bb600",
-      "sha256_raw": "535acca1ba18c97382d0f41e0f1b36be37ce57c477274f940c929364404030b4",
-      "sha256_verbatim": "ca024c3063f257ee6087a413492ecabe76d0403c5719e6bb8ce26678f75bb600",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/inpatient.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "Bed",
-        "Hospital",
-        "Inpatient",
-        "Treatment"
-      ],
-      "title": "Hospital Bed ALT",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
-    "healthicons_medications_pill_1": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_medications_pill_1",
-      "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Pill 1 by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 5.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 122.5
+          "x": 127.5,
+          "y": 112.5
         },
         {
           "name": "west",
@@ -84,28 +34,23 @@
         },
         {
           "name": "east",
-          "x": 122.5,
+          "x": 250.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
-      "sha256_raw": "cd71c3b246ccd2d63d47ba0eb62a4684eec0b6220199726ad8263d86cef1ec9b",
-      "sha256_verbatim": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/medications/pill-1.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "d2c9f4ec75d334e510e088c1769005dfdda18e8afcc6b5bbd90685c227618f6b",
+      "sha256_raw": "bf7295587ab9b7ccc71baa3de01bb3f2177830c175ec90eff9767200655087d5",
+      "sha256_verbatim": "d2c9f4ec75d334e510e088c1769005dfdda18e8afcc6b5bbd90685c227618f6b",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/drug-capsule-1.svg",
+      "spdx": "CC-BY-3.0",
       "tags": [
         "CHEBI:23888",
-        "Drug",
+        "Human_physiology",
         "IC50",
         "LNP",
         "MESH:D004364",
-        "Medication",
-        "Meds",
-        "Pharmacy",
-        "Pill",
-        "Round",
-        "Tablet",
+        "Servier",
         "compound",
         "drug",
         "pharmacology",
@@ -113,164 +58,97 @@
         "therapeutic",
         "vaccine"
       ],
-      "title": "Pill 1",
+      "title": "drug capsule 1",
       "viewBox": [
-        128,
+        256,
         128
       ],
-      "zero_attribution_eligible": true
+      "zero_attribution_eligible": false
     },
-    "healthicons_specialties_outpatient_department": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_specialties_outpatient_department",
+    "bioicons_servier_servier_infusion_bag_blue": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_infusion_bag_blue",
       "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "Outpatient by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "infusion bag blue by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
           "x": 63.5,
-          "y": 5.5
+          "y": 6.5
         },
         {
           "name": "south",
           "x": 63.5,
-          "y": 122.5
+          "y": 109.5
         },
         {
           "name": "west",
-          "x": 5.5,
+          "x": 34.5,
           "y": 63.5
         },
         {
           "name": "east",
-          "x": 122.5,
+          "x": 99.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "d7bdea718a812ce52b616b3a298b41e2fc6819242ccdee228f6c8c7fa7e1df01",
-      "sha256_raw": "82027b8903bf88fa09580a8b174d039411a1d135d62257cd2d93ba07ba2bdfee",
-      "sha256_verbatim": "d7bdea718a812ce52b616b3a298b41e2fc6819242ccdee228f6c8c7fa7e1df01",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/specialties/outpatient-department.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "ed4a202608767c1d396bf97f375dd7d6481c6b871f92559c964835cbb9d9ccca",
+      "sha256_raw": "e5cc9a515c07985c08a56dc443daead86101d9c0febfde681961c7f4e37f10fb",
+      "sha256_verbatim": "ed4a202608767c1d396bf97f375dd7d6481c6b871f92559c964835cbb9d9ccca",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/infusion-bag-blue.svg",
+      "spdx": "CC-BY-3.0",
       "tags": [
-        "Department",
-        "Diagnosis",
-        "Doctor",
-        "Exam",
-        "Examination",
-        "OPD",
-        "Outpatient Department",
-        "Speciality",
-        "Specialty",
-        "Triage"
+        "Human_physiology",
+        "Servier"
       ],
-      "title": "Outpatient",
+      "title": "infusion bag blue",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": true
+      "zero_attribution_eligible": false
     },
-    "healthicons_symbols_clinical_f": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_symbols_clinical_f",
-      "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Clinical Document by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 5.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 122.5
-        },
-        {
-          "name": "west",
-          "x": 22.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 105.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "bc5130be0ae992ec7c32b99a4719337c69ac36149eb37570588beb540ff5b695",
-      "sha256_raw": "93d5d0d313a32e21ab5a8fc80b57b05398271bb7f9e01b6481284957b4221070",
-      "sha256_verbatim": "bc5130be0ae992ec7c32b99a4719337c69ac36149eb37570588beb540ff5b695",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/symbols/clinical-f.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "CONSORT",
-        "Chart",
-        "Clinical Note",
-        "Doctor Note",
-        "Document",
-        "MESH:D006801",
-        "NCBITaxon:9606",
-        "Note",
-        "Paper",
-        "clinical trial",
-        "human",
-        "patient",
-        "translational"
-      ],
-      "title": "Clinical Document",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
-    "niaid_216": {
+    "niaid_130": {
       "author": "Ryan Kissinger",
-      "id": "niaid_216",
+      "id": "niaid_130",
       "modifications_history": [
         "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
-        "FigSmith v1.0: stripped 154B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+        "FigSmith v1.0: stripped 5114B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=true"
       ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Human Female Outline-Type II by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Doctor Patient by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 8.5
+          "x": 62.5,
+          "y": 67.5
         },
         {
           "name": "south",
-          "x": 63.5,
-          "y": 227.5
+          "x": 62.5,
+          "y": 85.5
         },
         {
           "name": "west",
-          "x": 17.5,
-          "y": 122.5
+          "x": 23.5,
+          "y": 59.5
         },
         {
           "name": "east",
-          "x": 116.5,
-          "y": 122.5
+          "x": 99.5,
+          "y": 59.5
         }
       ],
-      "sha256_norm": "ee90fb5ec471f1227ed0cc1df03317003e94f46a8fe46599ff27973cb9e20532",
-      "sha256_raw": "5225762251a7cb27aac2333ccca0dbee2075a02327328f272eeb14b4c7de8819",
-      "sha256_verbatim": "ee90fb5ec471f1227ed0cc1df03317003e94f46a8fe46599ff27973cb9e20532",
+      "sha256_norm": "4f0982c56fd62096993de1b72ffb59bf84a82299e7f97b5cb0e3791aa31b83dd",
+      "sha256_raw": "d5720c777d1ef848c470209c36b74d50db7698dd9c84ce6cbea5e0723c16ad1a",
+      "sha256_verbatim": "4f0982c56fd62096993de1b72ffb59bf84a82299e7f97b5cb0e3791aa31b83dd",
       "source": "niaid_bioart",
-      "source_url": "https://bioart.niaid.nih.gov/bioart/216",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/130",
       "spdx": "US-Gov-PD",
       "tags": [
         "ATAC-seq",
@@ -289,19 +167,146 @@
         "RT-qPCR",
         "SO:0000352",
         "clinical trial",
+        "clipboard",
+        "consulting",
         "dsDNA",
-        "female",
-        "hair",
+        "genetic counselling",
         "human",
-        "olive white",
-        "outline",
+        "man",
         "patient",
-        "plasmid"
+        "people"
       ],
-      "title": "Human Female Outline-Type II",
+      "title": "Doctor Patient",
       "viewBox": [
         128,
-        256
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_501": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_501",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 600B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Stethoscope by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 77.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 104.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ee8c34f0b8f6cdbbafd37b5db3d5aef0117f205d5944c61da74bde7018028f3c",
+      "sha256_raw": "aec36f882f2b330433a9b56764acbfd219360c3f15d28f9420aa758990ba1109",
+      "sha256_verbatim": "ee8c34f0b8f6cdbbafd37b5db3d5aef0117f205d5944c61da74bde7018028f3c",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/501",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "IC50",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D004364",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "biology",
+        "compound",
+        "doctor",
+        "drug",
+        "dsDNA",
+        "laboratory",
+        "medicine",
+        "pharmacology"
+      ],
+      "title": "Stethoscope",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_719": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_719",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 359B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Bar Plot Graph by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 12.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 16.5,
+          "y": 60.5
+        },
+        {
+          "name": "east",
+          "x": 103.5,
+          "y": 60.5
+        }
+      ],
+      "sha256_norm": "6da729d8638bd3dc93f0b17f8edff02b834a6032921f6028d9a92d19195dd080",
+      "sha256_raw": "fd59b66ee182c8446007646e2b4a5044f866a82d58aabca4aff731f6157add93",
+      "sha256_verbatim": "6da729d8638bd3dc93f0b17f8edff02b834a6032921f6028d9a92d19195dd080",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/719",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "Data Visualization",
+        "axis",
+        "bar",
+        "data",
+        "graph",
+        "group",
+        "grouped",
+        "heatmap",
+        "plot",
+        "points",
+        "visualization"
+      ],
+      "title": "Bar Plot Graph",
+      "viewBox": [
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     }
@@ -334,9 +339,9 @@
   "nodes": {
     "arm_a": {
       "creditIds": [
-        "healthicons_medications_pill_1"
+        "bioicons_servier_servier_drug_capsule_1"
       ],
-      "iconId": "healthicons_medications_pill_1",
+      "iconId": "bioicons_servier_servier_drug_capsule_1",
       "id": "arm_a",
       "locked": false,
       "name": "Treatment Arm (n=60)",
@@ -355,9 +360,9 @@
     },
     "arm_b": {
       "creditIds": [
-        "healthicons_specialties_outpatient_department"
+        "niaid_501"
       ],
-      "iconId": "healthicons_specialties_outpatient_department",
+      "iconId": "niaid_501",
       "id": "arm_b",
       "locked": false,
       "name": "Standard of Care (n=60)",
@@ -481,9 +486,9 @@
     },
     "enroll": {
       "creditIds": [
-        "niaid_216"
+        "niaid_130"
       ],
-      "iconId": "niaid_216",
+      "iconId": "niaid_130",
       "id": "enroll",
       "locked": false,
       "name": "Screened Patients (n=120)",
@@ -502,9 +507,9 @@
     },
     "ep": {
       "creditIds": [
-        "healthicons_symbols_clinical_f"
+        "niaid_719"
       ],
-      "iconId": "healthicons_symbols_clinical_f",
+      "iconId": "niaid_719",
       "id": "ep",
       "locked": false,
       "name": "Primary PFS Endpoint",
@@ -516,7 +521,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 16
@@ -549,9 +554,9 @@
     },
     "mon": {
       "creditIds": [
-        "healthicons_devices_inpatient"
+        "bioicons_servier_servier_infusion_bag_blue"
       ],
-      "iconId": "healthicons_devices_inpatient",
+      "iconId": "bioicons_servier_servier_infusion_bag_blue",
       "id": "mon",
       "locked": false,
       "name": "Longitudinal Follow-Up",
@@ -563,7 +568,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 18

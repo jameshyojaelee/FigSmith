@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_sandwich_elisa__well_wall" x1="20%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_sandwich_elisa__well_cavity" x1="30%" y1="10%" x2="75%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#D9F0FA" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#8ABBD6" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_sandwich_elisa__capture_ab" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_sandwich_elisa__antigen" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_sandwich_elisa__detect_ab" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_sandwich_elisa__hrp_bead" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_sandwich_elisa__hrp_halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF0B9" stop-opacity="0.85"/>
+      <stop offset="52%" stop-color="#F6B954" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#F6B954" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Enzyme luminescence halo -->
+  <circle cx="64" cy="22" r="19" fill="url(#fs_studio_sandwich_elisa__hrp_halo)"/>
+
+  <!-- Microplate well cross-section -->
+  <g id="fs_studio_sandwich_elisa__well">
+    <!-- Inner assay buffer cavity -->
+    <path d="M 27 57 C 40 60 88 60 101 57 L 101 99 C 101 102 99 104 96 104 L 32 104 C 29 104 27 102 27 99 Z" fill="url(#fs_studio_sandwich_elisa__well_cavity)"/>
+    <path d="M 27 57 C 40 60 88 60 101 57" fill="none" stroke="#5686AA" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- U-shaped glass well walls and floor -->
+    <path d="M 14 48 L 24 48 C 26 48 27 49.5 27 51.5 L 27 99 C 27 102 29.5 104 32.5 104 L 95.5 104 C 98.5 104 101 102 101 99 L 101 51.5 C 101 49.5 102 48 104 48 L 114 48 L 114 55 L 109 55 L 109 102 C 109 108.5 104 113 97.5 113 L 30.5 113 C 24 113 19 108.5 19 102 L 19 55 L 14 55 Z" fill="url(#fs_studio_sandwich_elisa__well_wall)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Well upper-left specular highlight -->
+    <path d="M 21 53 L 21 101 C 21 105.5 24 108.5 28.5 109.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+    <!-- Well lower-right shadow bevel -->
+    <path d="M 106 56 L 106 101.5 C 106 106.5 102.5 110.5 97 110.5 L 40 110.5" fill="none" stroke="#5686AA" stroke-width="2.6" stroke-linecap="round" opacity="0.32"/>
+    <!-- Well floor contact shadow beneath capture antibody -->
+    <ellipse cx="64" cy="103.5" rx="16" ry="2.4" fill="#166378" opacity="0.24"/>
+  </g>
+
+  <!-- Capture Antibody (upright Y anchored to well floor) -->
+  <g id="fs_studio_sandwich_elisa__capture_antibody">
+    <path d="M 55 103.5 C 55 100.5 58.5 99.5 59.5 96 L 59.5 84.5 L 44.5 72.5 C 42 70.5 42 67 44.2 64.8 C 46.3 62.7 49.6 62.8 51.8 64.8 L 64 75.2 L 76.2 64.8 C 78.4 62.8 81.7 62.7 83.8 64.8 C 86 67 86 70.5 83.5 72.5 L 68.5 84.5 L 68.5 96 C 69.5 99.5 73 100.5 73 103.5 Z" fill="url(#fs_studio_sandwich_elisa__capture_ab)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Capture Y lower-right shadow glaze -->
+    <path d="M 64 78.5 L 77.5 67.2 C 79.5 65.5 82.2 66.2 83 68.2 C 83.5 69.6 82.8 71.2 81.5 72.2 L 66.8 84 L 66.8 97 C 67.5 99.5 70 100.5 71 102.2 L 62.5 102.2 L 62.5 82.5 Z" fill="#166378" opacity="0.30"/>
+    <!-- Capture Y upper-left specular glint -->
+    <path d="M 46.5 67.2 C 47.5 66 49.2 66 50.5 67.1 L 61.5 76.5 M 61.5 85 L 61.5 96.5" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.52"/>
+    <!-- Heavy/light chain hinge detail -->
+    <path d="M 60.5 84.5 L 67.5 84.5 M 53 74.5 L 57 70.2 M 75 74.5 L 71 70.2" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Captured Antigen (globular bilobed protein sandwiched between antibodies) -->
+  <g id="fs_studio_sandwich_elisa__antigen_group">
+    <path d="M 49.5 63 C 47.5 57.5 51.5 51.5 58 51 C 61.5 50.7 64 52 66.5 51.2 C 73 49.5 79.5 54 79.5 60.5 C 79.5 66.8 74.5 72.5 67.5 73 C 64.5 73.2 62 72 59.2 72.5 C 53 73.5 48.2 68.5 49.5 63 Z" fill="url(#fs_studio_sandwich_elisa__antigen)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower binding interface shadow crescent -->
+    <path d="M 52 67.5 C 56 71.2 62.5 71 67.8 70.8 C 73.5 70.5 77.5 65.8 77.8 60.8 C 76.2 65 71.8 68.2 66 68.2 C 61 68.2 55.8 69.2 52 67.5 Z" fill="#A64161" opacity="0.34"/>
+    <!-- Upper binding interface subtle shadow -->
+    <path d="M 53.5 54.5 C 57.5 52.5 63 53.8 67.5 52.8 C 71.2 52 74.2 53.5 75.8 55.5 C 72 54.5 68 55.2 64 55.5 C 59.5 55.8 56 54.8 53.5 54.5 Z" fill="#A64161" opacity="0.22"/>
+    <!-- Specular highlight on upper-left lobe -->
+    <path d="M 53.2 58.2 C 54.2 55 57.5 53.5 61 54.2" fill="none" stroke="#FFDADB" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
+  </g>
+
+  <!-- Inverted Detection Antibody (embracing antigen from above) -->
+  <g id="fs_studio_sandwich_elisa__detection_antibody">
+    <path d="M 59.5 31.5 L 68.5 31.5 L 68.5 42.5 L 82.8 53.8 C 85.2 55.7 85.4 59.2 83.2 61.3 C 81.1 63.3 77.8 63.2 75.6 61.2 L 64 51.2 L 52.4 61.2 C 50.2 63.2 46.9 63.3 44.8 61.3 C 42.6 59.2 42.8 55.7 45.2 53.8 L 59.5 42.5 Z" fill="url(#fs_studio_sandwich_elisa__detect_ab)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower-right shadow glaze -->
+    <path d="M 64.5 32.8 L 67.2 32.8 L 67.2 43.2 L 81.8 54.8 C 83.5 56.2 83.5 58.8 81.8 60.2 C 80.5 61.4 78.2 61.2 76.6 59.8 L 64.5 49.5 Z" fill="#493E91" opacity="0.32"/>
+    <!-- Upper-left highlight glint -->
+    <path d="M 61.5 33.8 L 61.5 43.2 L 47.5 54.5" fill="none" stroke="#E0D9FF" stroke-width="1.8" stroke-linecap="round" opacity="0.52"/>
+    <!-- Hinge detail -->
+    <path d="M 60.5 42.2 L 67.5 42.2 M 53 52.2 L 56.8 56.2 M 75 52.2 L 71.2 56.2" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Enzyme Linker & HRP Bead -->
+  <g id="fs_studio_sandwich_elisa__hrp">
+    <path d="M 64 29.5 L 64 31.8" fill="none" stroke="#243242" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="64" cy="21.5" r="9.5" fill="url(#fs_studio_sandwich_elisa__hrp_bead)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Bead lower-right shadow crescent -->
+    <path d="M 71.5 18.2 C 72.2 22.8 69.2 27.8 64 29 C 60.5 29.8 57.5 28.5 56 26.8 C 59.5 27.6 64 26.8 67.2 24.5 C 69.5 22.8 70.8 20.5 71.5 18.2 Z" fill="#B26426" opacity="0.32"/>
+    <!-- Bead specular glint -->
+    <ellipse cx="60.4" cy="17.8" rx="3.2" ry="2" transform="rotate(-28 60.4 17.8)" fill="#FFF0B9" opacity="0.72"/>
+
+    <!-- Enzymatic luminescent sparkles -->
+    <path d="M 45 19 L 46.5 22 L 49.5 23.5 L 46.5 25 L 45 28 L 43.5 25 L 40.5 23.5 L 43.5 22 Z" fill="#F6B954" stroke="#243242" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M 84 16 L 85.2 18.6 L 87.8 19.8 L 85.2 21 L 84 23.6 L 82.8 21 L 80.2 19.8 L 82.8 18.6 Z" fill="#FFF0B9" stroke="#243242" stroke-width="1.1" stroke-linejoin="round"/>
+    <circle cx="79" cy="30" r="1.8" fill="#F6B954"/>
+    <circle cx="49" cy="31" r="1.5" fill="#F6B954"/>
+  </g>
+</svg>

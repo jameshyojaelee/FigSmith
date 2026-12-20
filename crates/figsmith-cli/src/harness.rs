@@ -128,6 +128,9 @@ fn text_node(nid: &Id, origin: [f64; 2], s: &str, pt: f64, bold: bool, align: Te
             origin_mm: [r3(origin[0]), r3(origin[1])],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             runs: vec![Run { text: s.to_owned(), bold, italic: false, baseline: Baseline::Normal, ink: Paint::new(ink).expect("paint") }],
             font_pt: pt,
             align,
@@ -147,10 +150,15 @@ fn icon_node(nid: &Id, credit: &Credit, origin: [f64; 2], width: f64) -> SceneNo
             origin_mm: [r3(origin[0]), r3(origin[1])],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             icon_id: credit.id.clone(),
             width_mm: r3(width),
             style: IconStyle::Studio,
             overrides: BTreeMap::new(),
+            tint_hex: None,
+            tint_amount: None,
         })
     })
 }
@@ -170,6 +178,8 @@ fn connector(nid: &Id, from: (&Id, &str), to: (&Id, &str), kind: ConnectorKind, 
             route,
             stroke: Paint::new("stroke").expect("paint"),
             stroke_pt: 0.5,
+            bend_mm: None,
+            badge: None,
         })
     })
 }
@@ -659,6 +669,9 @@ fn layout_pathway(
         origin_mm: mem_origin,
         rotation_deg: 0.0,
         scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
         spine: spine.clone(),
         thickness_mm: 2.0,
         head_radius_mm: 0.3,
@@ -937,8 +950,10 @@ fn layout_workflow(
         b.push(base(&bid, |id, name| SceneNode::Shape(ShapeNode {
             id, name, visible: true, locked: false, opacity: 1.0, credit_ids: vec![],
             origin_mm: [r3(cx - diam / 2.0), r3(y0 + PAD)], rotation_deg: 0.0, scale: 1.0,
+            flip_x: false, flip_y: false, shadow: false,
             kind: ShapeKind::Ellipse, width_mm: r3(diam), height_mm: r3(diam), radius_mm: 0.0,
             fill: Some(Paint::new("#FFFFFF").expect("paint")), stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5,
+            stroke_dash: None,
         })));
         let (asc, _) = vertical_em();
         b.push(text_node(&pid("num", sid), [cx, y0 + PAD + diam / 2.0 + asc * em * 0.5 - 0.1], &(si + 1).to_string(), body, true, TextAlign::Center, &ink));
@@ -994,9 +1009,9 @@ fn layout_workflow(
         let axis = pid("axis", "line");
         b.push(base(&axis, |id, name| SceneNode::Shape(ShapeNode {
             id, name, visible: true, locked: false, opacity: 1.0, credit_ids: vec![],
-            origin_mm: [r3(x0), r3(ay)], rotation_deg: 0.0, scale: 1.0, kind: ShapeKind::Line,
+            origin_mm: [r3(x0), r3(ay)], rotation_deg: 0.0, scale: 1.0, flip_x: false, flip_y: false, shadow: false, kind: ShapeKind::Line,
             width_mm: r3((x1 - x0).max(0.001)), height_mm: 0.0, radius_mm: 0.0, fill: None,
-            stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5,
+            stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5, stroke_dash: None,
         })));
         let (tmin, tmax) = (groups[0].0, groups[groups.len() - 1].0);
         let mut lanes: [Vec<BoxMm>; 2] = [Vec::new(), Vec::new()];
@@ -1005,9 +1020,9 @@ fn layout_workflow(
             let tick = pid("tick", &gi.to_string());
             b.push(base(&tick, |id, name| SceneNode::Shape(ShapeNode {
                 id, name, visible: true, locked: false, opacity: 1.0, credit_ids: vec![],
-                origin_mm: [r3(tx), r3(ay)], rotation_deg: 0.0, scale: 1.0, kind: ShapeKind::Line,
+                origin_mm: [r3(tx), r3(ay)], rotation_deg: 0.0, scale: 1.0, flip_x: false, flip_y: false, shadow: false, kind: ShapeKind::Line,
                 width_mm: 0.0, height_mm: 1.0, radius_mm: 0.0, fill: None,
-                stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5,
+                stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5, stroke_dash: None,
             })));
             let label = &labels[gi];
             let mut placed = false;
@@ -1183,7 +1198,7 @@ fn compose_inner(h: &mut Harness, req: &Value) -> Result<Value, MacroFailure> {
                         let mut b = Built::default();
                         b.push(base(&nid, |id, name| SceneNode::LinkedPanel(LinkedPanelNode {
                             id, name, visible: true, locked: false, opacity: 1.0, credit_ids: vec![],
-                            origin_mm: origin, rotation_deg: 0.0, scale: 1.0, source_id: nid.clone(), width_mm: w, height_mm: hh,
+                            origin_mm: origin, rotation_deg: 0.0, scale: 1.0, flip_x: false, flip_y: false, shadow: false, source_id: nid.clone(), width_mm: w, height_mm: hh,
                         })));
                         let um = v.evidence.media.um_per_px;
                         let is_png = v.evidence.media.mime == Mime::Png;

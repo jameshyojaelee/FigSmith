@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Thin angled parallelogram backing (front-left edge, front-right edge, top face) -->
+  <polygon points="18,82 76,92 76,98 18,88" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="76,92 110,70 110,76 76,98" fill="#64748B" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="18,82 52,60 110,70 76,92" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Three staggered rows of tapered needles perpendicular to the backing face -->
+  <polygon points="51.8,65.7 55.6,32.2 59.4,66.7 55.6,68.0" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="55.6,32.2 59.4,66.7 55.6,68.0" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="70.4,68.9 74.2,35.4 78.0,69.9 74.2,71.2" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="74.2,35.4 78.0,69.9 74.2,71.2" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="89.0,72.1 92.8,38.6 96.6,73.1 92.8,74.4" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="92.8,38.6 96.6,73.1 92.8,74.4" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="44.0,72.7 47.8,39.2 51.6,73.7 47.8,75.0" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="47.8,39.2 51.6,73.7 47.8,75.0" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="62.5,75.9 66.3,42.4 70.1,76.9 66.3,78.2" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="66.3,42.4 70.1,76.9 66.3,78.2" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="81.1,79.1 84.9,45.6 88.7,80.1 84.9,81.4" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="84.9,45.6 88.7,80.1 84.9,81.4" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="30.3,78.7 34.1,45.2 37.9,79.7 34.1,81.0" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="34.1,45.2 37.9,79.7 34.1,81.0" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="48.8,81.9 52.6,48.4 56.4,82.9 52.6,84.2" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="52.6,48.4 56.4,82.9 52.6,84.2" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="67.4,85.1 71.2,51.6 75.0,86.1 71.2,87.4" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="71.2,51.6 75.0,86.1 71.2,87.4" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+</svg>

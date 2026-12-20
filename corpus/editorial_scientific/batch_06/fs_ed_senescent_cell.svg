@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g id="senescent-cell">
+    <!-- Broad flattened polygonal spread-out cell body -->
+    <path d="M30 28 C44 33 60 32 76 26 C87 22 97 23 102 29 C107 35 104 45 108 55 C112 65 113 75 107 84 C101 93 90 93 79 98 C68 103 57 107 45 103 C34 99 28 91 22 83 C16 74 15 62 20 51 C24 42 22 33 26 29 C27 28 28 27 30 28 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Fine flattened cytoplasmic stress fibers -->
+    <path d="M29 36 C41 42 54 43 68 40" fill="none" stroke="#9E742B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M97 34 C94 46 95 59 99 72" fill="none" stroke="#9E742B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M31 86 C45 92 61 93 77 89" fill="none" stroke="#9E742B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Irregular peripheral vacuoles near the cell edge -->
+    <path d="M26 57 C30 55 35 58 34 63 C33 67 28 69 24 66 C22 63 23 59 26 57 Z" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="detail"/>
+    <path d="M36 78 C40 76 45 79 44 83 C43 87 37 88 34 85 C32 82 33 79 36 78 Z" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="detail"/>
+    <path d="M84 31 C89 29 95 32 94 37 C93 41 87 42 83 39 C80 36 81 32 84 31 Z" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="detail"/>
+    <path d="M91 74 C96 72 102 76 100 81 C98 85 92 86 89 82 C87 79 88 75 91 74 Z" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="detail"/>
+    <ellipse cx="64" cy="93" rx="5.2" ry="3.6" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="detail"/>
+
+    <!-- Enlarged flattened central nucleus -->
+    <ellipse cx="62" cy="63" rx="20.5" ry="15.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Dense senescence-associated heterochromatin foci (SAHF) inside nucleus -->
+    <circle cx="53" cy="58" r="3.6" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="66" cy="55" r="2.9" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="73" cy="64" r="3.4" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="60" cy="70" r="3.1" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="49" cy="67" r="2.4" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

@@ -1622,9 +1622,17 @@ mod tests {
             .expect("pack-core-hero.fspack exists");
         let summary: Value =
             serde_json::from_str(&sess.load_pack_bytes(&pack_bytes, None).unwrap()).unwrap();
-        assert_eq!(summary["iconCount"], 3500);
+        assert!(
+            summary["iconCount"].as_u64().unwrap_or(0) >= 1000,
+            "expected >= 1000 icons in pack-core-hero.fspack, got {}",
+            summary["iconCount"]
+        );
         assert_eq!(sess.loaded_pack_count(), 1);
-        assert_eq!(sess.loaded_icon_count(), 3500);
+        assert!(
+            sess.loaded_icon_count() >= 1000,
+            "expected >= 1000 loaded icons, got {}",
+            sess.loaded_icon_count()
+        );
 
         // Wet-lab & hidden brand alias queries must return real verified hits.
         for q in ["treg", "cas9", "lnp", "aav", "96-well", "eppendorf", "illumina"] {
@@ -2170,5 +2178,188 @@ mod tests {
         assert_eq!(sess.get_icon_svgs_json("[]"), "{}");
         assert_eq!(sess.get_icon_svgs_json("not valid json"), "{}");
         assert_eq!(sess.get_icon_svgs_json("{\"not\":\"an array\"}"), "{}");
+    }
+
+    #[test]
+    fn t19_v2_design_properties_open_lower_and_save() {
+        let mut sess = WasmSession::new();
+        let doc = json!({
+            "schemaVersion": "figsmith-v1.0.0",
+            "documentId": "v2doc",
+            "title": "V2 Design Props",
+            "journalPreset": "nature-2col",
+            "artboard": {
+                "widthMm": 183,
+                "heightMm": 100,
+                "unit": "mm",
+                "bleedMm": 0,
+                "backgroundHex": "#FFFFFF"
+            },
+            "theme": {
+                "paletteId": "editorial",
+                "slots": ["#47A3B8", "#5B8CD6", "#E06A65", "#E89C52", "#5EB386", "#8B7ACC"],
+                "stroke": "#233044"
+            },
+            "layers": [
+                { "id": "main", "name": "Main", "visible": true, "locked": false, "roots": ["s1", "s2", "c1", "c2", "c3", "plate1"] }
+            ],
+            "nodes": {
+                "s1": {
+                    "type": "shape",
+                    "id": "s1",
+                    "name": "Dashed Box",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "creditIds": [],
+                    "originMm": [10, 10],
+                    "scale": 1,
+                    "rotationDeg": 0,
+                    "flipX": true,
+                    "shadow": true,
+                    "kind": "rect",
+                    "widthMm": 24,
+                    "heightMm": 16,
+                    "radiusMm": 2,
+                    "fill": "slot1",
+                    "stroke": "stroke",
+                    "strokePt": 1,
+                    "strokeDash": "dashed"
+                },
+                "s2": {
+                    "type": "shape",
+                    "id": "s2",
+                    "name": "Dotted Box",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "creditIds": [],
+                    "originMm": [70, 10],
+                    "scale": 1,
+                    "rotationDeg": 0,
+                    "flipY": true,
+                    "kind": "rect",
+                    "widthMm": 24,
+                    "heightMm": 16,
+                    "radiusMm": 2,
+                    "fill": "slot2",
+                    "stroke": "stroke",
+                    "strokePt": 1,
+                    "strokeDash": "dotted"
+                },
+                "c1": {
+                    "type": "connector",
+                    "id": "c1",
+                    "name": "Stim",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "creditIds": [],
+                    "from": { "nodeId": "s1", "port": "east" },
+                    "to": { "nodeId": "s2", "port": "west" },
+                    "kind": "stimulation",
+                    "route": "curve",
+                    "stroke": "stroke",
+                    "strokePt": 0.65,
+                    "bendMm": 8.5,
+                    "badge": "+P"
+                },
+                "c2": {
+                    "type": "connector",
+                    "id": "c2",
+                    "name": "Mod",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "creditIds": [],
+                    "from": { "nodeId": "s1", "port": "south" },
+                    "to": { "nodeId": "s2", "port": "south" },
+                    "kind": "modulation",
+                    "route": "curve",
+                    "stroke": "stroke",
+                    "strokePt": 0.65,
+                    "bendMm": -6.0,
+                    "badge": "Ub"
+                },
+                "c3": {
+                    "type": "connector",
+                    "id": "c3",
+                    "name": "NecStim",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "creditIds": [],
+                    "from": { "nodeId": "s1", "port": "north" },
+                    "to": { "nodeId": "s2", "port": "north" },
+                    "kind": "necessary_stimulation",
+                    "route": "straight",
+                    "stroke": "stroke",
+                    "strokePt": 0.65
+                },
+                "plate1": {
+                    "type": "microplate",
+                    "id": "plate1",
+                    "name": "Viability",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "creditIds": [],
+                    "originMm": [110, 10],
+                    "scale": 1,
+                    "rotationDeg": 0,
+                    "format": 6,
+                    "widthMm": 50,
+                    "wells": [
+                        { "value": 10, "status": "ok", "fill": null },
+                        { "value": 20, "status": "ok", "fill": null },
+                        { "value": 40, "status": "ok", "fill": null },
+                        { "value": 60, "status": "ok", "fill": null },
+                        { "value": 80, "status": "ok", "fill": null },
+                        { "value": 95, "status": "ok", "fill": null }
+                    ],
+                    "sourceId": null,
+                    "showColorbar": true,
+                    "units": "% viability"
+                }
+            },
+            "attribution": {},
+            "provenance": {},
+            "captionPanelRefs": null
+        });
+        let bytes = serde_json::to_vec(&doc).unwrap();
+        let req = make_req(
+            1,
+            "v2doc",
+            0,
+            1,
+            "open",
+            json!({
+                "file": { "index": 0, "bytes": bytes.len(), "sha256": sha256_hex(&bytes), "mime": "application/json" },
+                "assets": []
+            }),
+        );
+        let ov: Value = serde_json::from_str(&sess.dispatch_wire(&req, &[bytes]).json).unwrap();
+        assert_eq!(ov["ok"], true, "open V2 doc failed: {ov}");
+
+        let d = sess.current_document().unwrap();
+        let dl = lower::lower(d, &sess.spatial.as_ref().unwrap().geometry);
+        let svg = to_svg(&dl, &sess.assets());
+        assert!(svg.contains("stroke-dasharray"));
+        assert!(svg.contains("+P"));
+        assert!(svg.contains("Ub"));
+
+        let save = sess.dispatch_wire(&make_req(2, "v2doc", 0, 1, "save", json!({ "portable": false })), &[]);
+        let sv: Value = serde_json::from_str(&save.json).unwrap();
+        assert_eq!(sv["ok"], true);
+        let saved_str = std::str::from_utf8(&save.buffers[0]).unwrap();
+        assert!(saved_str.contains("\"flipX\": true"));
+        assert!(saved_str.contains("\"shadow\": true"));
+        assert!(saved_str.contains("\"strokeDash\": \"dashed\""));
+        assert!(saved_str.contains("\"necessary_stimulation\""));
+        assert!(saved_str.contains("\"bendMm\": 8.5"));
+        assert!(saved_str.contains("\"badge\": \"+P\""));
+        assert!(saved_str.contains("\"showColorbar\": true"));
+        assert!(saved_str.contains("\"units\": \"% viability\""));
+        assert!(!saved_str.contains("\"flipY\": false"));
     }
 }

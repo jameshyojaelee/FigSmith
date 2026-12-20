@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="mitochondrion-section">
+    <!-- Outer mitochondrial membrane -->
+    <path d="M18 46 C18 30 26 24 37 24 C48 24 56 30 56 46 L56 82 C56 98 48 104 37 104 C26 104 18 98 18 82 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Inner folded cristae membrane -->
+    <path d="M24 44 C24 34 29 30 37 30 C45 30 50 34 50 44 L50 47 L35 47 C32.5 47 32.5 52 35 52 L50 52 L50 61 L30 61 C27.5 61 27.5 66 30 66 L50 66 L50 76 L35 76 C32.5 76 32.5 81 35 81 L50 81 L50 84 C50 94 45 98 37 98 C29 98 24 94 24 84 Z" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="ros-pairs">
+    <!-- Pair 1 (top-center) with visible O-O bond + radical dot -->
+    <line x1="66" y1="35" x2="78" y2="31" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="66" cy="35" r="4.3" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="78" cy="31" r="4.3" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="85" cy="24.5" r="1.9" fill="#783526" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Pair 2 (upper-right) with visible O-O bond + radical dot -->
+    <line x1="93" y1="36" x2="104" y2="41" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="93" cy="36" r="4.2" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="104" cy="41" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="110" cy="33.5" r="1.9" fill="#783526" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Pair 3 (mid-center-right) with visible O-O bond + radical dot -->
+    <line x1="73" y1="57" x2="85" y2="55" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="73" cy="57" r="4.3" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="85" cy="55" r="4.3" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="92.5" cy="48.5" r="1.9" fill="#783526" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="disrupted-lipid">
+    <!-- Oxidative stress arrow toward lipid segment -->
+    <path d="M84 64 L86 76 M83 73.5 L86 76 L88.5 73" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Left intact membrane fragment -->
+    <path d="M64 81 L81 81 L79 87 L82 94 L64 94 C62.5 94 62 92.5 62 91 L62 84 C62 82.5 62.5 81 64 81 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="65" y1="87.5" x2="77" y2="87.5" fill="none" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.2 2.2" data-stroke-role="detail"/>
+    <!-- Right disrupted membrane fragment -->
+    <path d="M92 81 L109 81 C110.5 81 111 82.5 111 84 L111 91 C111 92.5 110.5 94 109 94 L90 94 L93 88 L90 81 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="95" y1="87.5" x2="108" y2="87.5" fill="none" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.2 2.2" data-stroke-role="detail"/>
+    <!-- Disruption crack mark in gap -->
+    <line x1="85" y1="83" x2="88" y2="92" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

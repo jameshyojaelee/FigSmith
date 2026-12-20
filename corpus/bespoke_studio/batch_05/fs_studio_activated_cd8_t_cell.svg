@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_activated_cd8_t_cell__cell_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_activated_cd8_t_cell__nuc_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_activated_cd8_t_cell__granule_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_activated_cd8_t_cell__granule_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_activated_cd8_t_cell__rec_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_activated_cd8_t_cell__golgi_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Surface CD8 / TCR activation receptors (dual-tone lit stalks for light + dark backdrop clarity) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top-left TCR/CD8 stalk -->
+    <path d="M 35 28 L 28 19 M 28 19 L 23 15 M 28 19 L 33 14" fill="none" stroke="#243242" stroke-width="3.0"/>
+    <path d="M 35 28 L 28 19 M 28 19 L 23 15 M 28 19 L 33 14" fill="none" stroke="#8CE2DA" stroke-width="1.2"/>
+    <circle cx="23" cy="15" r="2.7" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="33" cy="14" r="2.7" fill="url(#fs_studio_activated_cd8_t_cell__rec_grad)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Bottom-left CD8 stalk -->
+    <path d="M 32 97 L 25 106 M 25 106 L 19 108 M 25 106 L 28 112" fill="none" stroke="#243242" stroke-width="3.0"/>
+    <path d="M 32 97 L 25 106 M 25 106 L 19 108 M 25 106 L 28 112" fill="none" stroke="#8CE2DA" stroke-width="1.2"/>
+    <circle cx="19" cy="108" r="2.6" fill="url(#fs_studio_activated_cd8_t_cell__rec_grad)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="28" cy="112" r="2.6" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Top receptor -->
+    <path d="M 65 20 L 67 13.5" fill="none" stroke="#243242" stroke-width="3.0"/>
+    <path d="M 65 20 L 67 13.5" fill="none" stroke="#8CE2DA" stroke-width="1.2"/>
+    <ellipse cx="67.5" cy="13.2" rx="3.6" ry="2.3" fill="url(#fs_studio_activated_cd8_t_cell__rec_grad)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Bottom receptor -->
+    <path d="M 66 108 L 69 114.5" fill="none" stroke="#243242" stroke-width="3.0"/>
+    <path d="M 66 108 L 69 114.5" fill="none" stroke="#8CE2DA" stroke-width="1.2"/>
+    <ellipse cx="69.5" cy="114.8" rx="3.6" ry="2.3" fill="url(#fs_studio_activated_cd8_t_cell__rec_grad)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Main Activated CD8 T Cell Cortex (slightly polarized toward right) -->
+  <path d="M 62 19 C 80 19, 96 27, 104 40 C 107 45, 111 47, 110 54 C 113 60, 113 68, 110 74 C 111 81, 107 84, 103 89 C 95 102, 79 109, 61 109 C 35 109, 17 90, 17 64 C 17 38, 36 19, 62 19 Z"
+        fill="url(#fs_studio_activated_cd8_t_cell__cell_vol)"/>
+
+  <!-- Inner lower-right cortical shadow crescent -->
+  <path d="M 107 49 C 110 61, 108 79, 97 92 C 85 105, 65 109, 46 104 C 66 104, 86 96, 97 82 C 104 73, 107 61, 107 49 Z"
+        fill="#166378" opacity="0.32"/>
+
+  <!-- Upper-left cortical specular glaze -->
+  <path d="M 23 58 C 23 39, 38 24, 60 23 C 73 22, 85 26, 93 33 C 82 28, 70 26, 58 28 C 40 31, 28 43, 25 60 C 24 63, 23 61, 23 58 Z"
+        fill="#BCF4E8" opacity="0.50"/>
+
+  <!-- Subtle polarized cytoplasmic recess behind granule zone -->
+  <path d="M 66 44 C 78 39, 92 43, 98 54 C 103 64, 100 79, 90 87 C 80 94, 69 92, 63 85 C 70 81, 74 72, 74 63 C 74 55, 71 48, 66 44 Z"
+        fill="#166378" opacity="0.18"/>
+
+  <!-- Dark nuclear rim shadow casting into polarized granule cradle -->
+  <path d="M 60 36 C 69 40, 74 50, 72 62 C 70 73, 73 84, 65 92 C 58 98, 47 99, 39 95 C 52 95, 62 87, 65 75 C 67 65, 64 56, 65 48 C 66 42, 63 39, 60 36 Z"
+        fill="#166378" opacity="0.36"/>
+
+  <!-- Offset Indented Nucleus (left side, kidney-shaped facing granules) -->
+  <path d="M 48 35 C 60 35, 67 43, 66 53 C 65 59, 61 61, 61 65 C 61 69, 66 72, 66 79 C 66 89, 57 96, 46 95 C 33 94, 24 81, 24 65 C 24 47, 34 35, 48 35 Z"
+        fill="url(#fs_studio_activated_cd8_t_cell__nuc_vol)"/>
+
+  <!-- Nucleus lower-right shadow crescent -->
+  <path d="M 64 52 C 63 58, 59 61, 59 65 C 59 70, 64 73, 64 79 C 64 88, 55 94, 45 93 C 39 93, 34 90, 31 86 C 40 90, 52 88, 58 80 C 61 75, 57 70, 57 65 C 57 60, 62 56, 64 52 Z"
+        fill="#493E91" opacity="0.34"/>
+
+  <!-- Nucleus upper-left highlight & chromatin glints -->
+  <path d="M 29 58 C 30 46, 38 38, 49 38 C 54 38, 58 40, 60 43 C 54 41, 46 41, 39 46 C 34 50, 31 55, 29 58 Z"
+        fill="#E0D9FF" opacity="0.50"/>
+  <ellipse cx="42" cy="54" rx="5.5" ry="4" fill="#493E91" opacity="0.22"/>
+  <ellipse cx="46" cy="78" rx="6" ry="4.5" fill="#493E91" opacity="0.24"/>
+
+  <!-- Nucleus outline -->
+  <path d="M 48 35 C 60 35, 67 43, 66 53 C 65 59, 61 61, 61 65 C 61 69, 66 72, 66 79 C 66 89, 57 96, 46 95 C 33 94, 24 81, 24 65 C 24 47, 34 35, 48 35 Z"
+        fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Polarized MTOC / Golgi arcs in nuclear indentation -->
+  <g fill="none" stroke="#BCF4E8" stroke-width="1.3" stroke-linecap="round" opacity="0.82">
+    <path d="M 67 59 C 70 62, 70 67, 67 70"/>
+    <path d="M 70 56 C 74 61, 74 68, 70 73"/>
+  </g>
+  <!-- Subtle microtubule rays toward polarized edge -->
+  <g fill="none" stroke="#166378" stroke-width="1.0" stroke-linecap="round" opacity="0.35">
+    <path d="M 73 62 L 94 46"/>
+    <path d="M 74 65 L 101 64"/>
+    <path d="M 73 68 L 93 83"/>
+  </g>
+
+  <!-- Polarized Lytic Granules (perforin/granzyme vesicles along right edge) -->
+  <g>
+    <!-- Granule 1 (top-right) -->
+    <circle cx="84" cy="40" r="6.2" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M 88 37 C 90 40, 88 45, 84 45.5 C 82 45.5, 80 44.5, 79.5 43.5 C 83 44, 87 41.5, 88 37 Z" fill="#B26426" opacity="0.32"/>
+    <circle cx="82" cy="37.8" r="1.6" fill="#FFF0B9" opacity="0.85"/>
+
+    <!-- Granule 2 (upper-outer right) -->
+    <circle cx="96" cy="49" r="6.8" fill="url(#fs_studio_activated_cd8_t_cell__granule_coral)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M 100.5 45.5 C 102.5 49, 100.5 54.5, 96 55 C 93.5 55, 91.5 54, 91 52.8 C 95 53.3, 99.5 50.5, 100.5 45.5 Z" fill="#A64161" opacity="0.32"/>
+    <circle cx="93.8" cy="46.5" r="1.8" fill="#FFDADB" opacity="0.85"/>
+
+    <!-- Granule 3 (inner-upper) -->
+    <circle cx="80" cy="53" r="5.5" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="78.2" cy="51.2" r="1.4" fill="#FFF0B9" opacity="0.85"/>
+
+    <!-- Granule 4 (focal center-right leading edge) -->
+    <circle cx="98" cy="64" r="7.2" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M 103 60.5 C 105 64.5, 102.5 70, 97.8 70.5 C 95 70.5, 93 69.2, 92.2 68 C 96.5 68.8, 101.5 65.8, 103 60.5 Z" fill="#B26426" opacity="0.34"/>
+    <circle cx="95.6" cy="61.2" r="1.9" fill="#FFF0B9" opacity="0.90"/>
+
+    <!-- Granule 5 (inner-lower) -->
+    <circle cx="81" cy="70" r="6.0" fill="url(#fs_studio_activated_cd8_t_cell__granule_coral)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="79.1" cy="68.0" r="1.5" fill="#FFDADB" opacity="0.85"/>
+
+    <!-- Granule 6 (lower-outer right) -->
+    <circle cx="95" cy="79" r="6.6" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <path d="M 99.5 75.5 C 101.2 79, 99.2 84.2, 94.8 84.8 C 92.5 84.8, 90.5 83.8, 90 82.5 C 94 83.2, 98.5 80.5, 99.5 75.5 Z" fill="#B26426" opacity="0.32"/>
+    <circle cx="92.8" cy="76.5" r="1.7" fill="#FFF0B9" opacity="0.85"/>
+
+    <!-- Granule 7 (bottom-right) -->
+    <circle cx="82" cy="87" r="5.8" fill="url(#fs_studio_activated_cd8_t_cell__granule_vol)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="80.1" cy="85.1" r="1.5" fill="#FFF0B9" opacity="0.85"/>
+  </g>
+
+  <!-- Crisp Outer Cell Contour -->
+  <path d="M 62 19 C 80 19, 96 27, 104 40 C 107 45, 111 47, 110 54 C 113 60, 113 68, 110 74 C 111 81, 107 84, 103 89 C 95 102, 79 109, 61 109 C 35 109, 17 90, 17 64 C 17 38, 36 19, 62 19 Z"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

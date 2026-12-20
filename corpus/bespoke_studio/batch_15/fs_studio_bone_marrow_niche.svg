@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_bone_marrow_niche__cavity" cx="35%" cy="30%" r="78%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#FFEAC0"/>
+      <stop offset="50%" stop-color="#E5A852"/>
+      <stop offset="100%" stop-color="#9A5320"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_bone_marrow_niche__bone" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF7D4"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_bone_marrow_niche__sinusoid" x1="25%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_bone_marrow_niche__hsc_teal" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_bone_marrow_niche__hsc_violet" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_bone_marrow_niche__adipocyte" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFFBE4"/>
+      <stop offset="55%" stop-color="#FFF0B9"/>
+      <stop offset="100%" stop-color="#D99430"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_bone_marrow_niche__rbc" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#E05C6B"/>
+      <stop offset="100%" stop-color="#8C2643"/>
+    </radialGradient>
+  </defs>
+
+  <!-- RECESSED MARROW CAVITY & PERIVASCULAR POCKETS -->
+  <g id="fs_studio_bone_marrow_niche__cavity_bg">
+    <path d="M22,28 C34,17 56,16 78,19 C99,22 112,35 112,56 C112,78 105,101 86,109 C66,116 38,113 24,98 C14,87 13,41 22,28 Z"
+          fill="url(#fs_studio_bone_marrow_niche__cavity)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Shaded perivascular niches -->
+    <ellipse cx="44" cy="54" rx="18" ry="14" fill="#9A5320" fill-opacity="0.28"/>
+    <ellipse cx="82" cy="79" rx="19" ry="15" fill="#9A5320" fill-opacity="0.30"/>
+  </g>
+
+  <!-- SCULPTED BONE TRABECULAE (beveled upper-left, upper-right, lower-left struts) -->
+  <g id="fs_studio_bone_marrow_niche__trabeculae">
+    <!-- Left-top trabecular arch -->
+    <path d="M16,66 C14,47 16,29 28,20 C41,11 63,13 78,17 C74,24 67,29 58,28 C46,27 36,30 31,40 C27,48 27,59 24,68 C21,70 17,69 16,66 Z"
+          fill="url(#fs_studio_bone_marrow_niche__bone)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Upper-left trabecula bevel highlight -->
+    <path d="M20,56 C19,42 22,29 31,22 C41,16 56,16 69,18 C56,19 42,20 33,27 C26,33 22,44 20,56 Z"
+          fill="#FFF0B9" fill-opacity="0.65"/>
+    <!-- Osteocyte lacunae dots -->
+    <ellipse cx="38" cy="22" rx="2.6" ry="1.2" transform="rotate(-18 38 22)" fill="#B26426" fill-opacity="0.65"/>
+    <ellipse cx="55" cy="20" rx="2.6" ry="1.2" transform="rotate(6 55 20)" fill="#B26426" fill-opacity="0.65"/>
+    <ellipse cx="22" cy="43" rx="1.3" ry="2.5" transform="rotate(10 22 43)" fill="#B26426" fill-opacity="0.65"/>
+
+    <!-- Bottom-right & bottom trabecular beam -->
+    <path d="M24,99 C35,112 57,116 79,112 C99,108 113,94 114,72 C114,66 109,64 104,67 C100,77 96,90 85,96 C73,102 52,102 39,95 C32,91 27,93 24,99 Z"
+          fill="url(#fs_studio_bone_marrow_niche__bone)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower trabecula shadow & bevel -->
+    <path d="M31,103 C47,112 72,114 91,105 C104,98 111,86 113,72 C108,87 99,98 85,103 C69,109 47,108 31,103 Z"
+          fill="#B26426" fill-opacity="0.34"/>
+    <path d="M40,98 C54,104 74,104 87,98 C96,93 102,84 106,72 C100,82 93,90 84,94 C72,100 54,100 40,98 Z"
+          fill="#FFF0B9" fill-opacity="0.48"/>
+    <ellipse cx="66" cy="107" rx="2.8" ry="1.2" fill="#B26426" fill-opacity="0.65"/>
+    <ellipse cx="94" cy="98" rx="2.6" ry="1.2" transform="rotate(-35 94 98)" fill="#B26426" fill-opacity="0.65"/>
+
+    <!-- Upper-right trabecular spur -->
+    <path d="M90,22 C103,26 113,37 114,52 C111,55 106,54 103,49 C101,41 96,35 89,31 C86,28 86,23 90,22 Z"
+          fill="url(#fs_studio_bone_marrow_niche__bone)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- MARROW ADIPOCYTES (plump lipid droplets in corners) -->
+  <g id="fs_studio_bone_marrow_niche__adipocytes">
+    <circle cx="88" cy="43" r="8.2" fill="url(#fs_studio_bone_marrow_niche__adipocyte)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="85.5" cy="40.5" r="2.3" fill="#FFFFFF" fill-opacity="0.55"/>
+    <circle cx="33" cy="84" r="7.4" fill="url(#fs_studio_bone_marrow_niche__adipocyte)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="30.8" cy="81.8" r="2.1" fill="#FFFFFF" fill-opacity="0.55"/>
+  </g>
+
+  <!-- WINDING SINUSOID BLOOD VESSEL with elliptical lumen ends -->
+  <g id="fs_studio_bone_marrow_niche__sinusoid_group">
+    <path d="M16,83 C26,76 38,73 49,69 C62,64 67,52 79,45 C89,39 101,37 112,35 L114,47 C103,49 94,52 86,58 C76,65 71,78 55,83 C43,87 30,89 20,94 Z"
+          fill="url(#fs_studio_bone_marrow_niche__sinusoid)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="18" cy="88.5" rx="2.6" ry="5.8" transform="rotate(-22 18 88.5)" fill="#8C2643" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="113" cy="41" rx="2.4" ry="6.0" transform="rotate(-12 113 41)" fill="#8C2643" stroke="#243242" stroke-width="1.3"/>
+    <!-- Sinusoid lower shadow glaze -->
+    <path d="M21,92 C31,87 43,85 55,81 C70,76 75,64 85,57 C93,51 102,49 111,47 L110,43 C101,45 92,47 83,54 C73,61 68,72 54,77 C42,81 30,83 20,88 Z"
+          fill="#A64161" fill-opacity="0.34"/>
+    <!-- Sinusoid upper-left tubular highlight ridge -->
+    <path d="M22,82 C31,77 42,74 52,70 C63,66 69,55 80,48 C89,43 99,40 108,38"
+          fill="none" stroke="#FFDADB" stroke-width="2.4" stroke-opacity="0.65" stroke-linecap="round"/>
+
+    <!-- Red blood cells inside sinusoid -->
+    <ellipse cx="38" cy="80" rx="5.0" ry="3.2" transform="rotate(-16 38 80)" fill="url(#fs_studio_bone_marrow_niche__rbc)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="64" cy="70" rx="4.8" ry="3.1" transform="rotate(-38 64 70)" fill="url(#fs_studio_bone_marrow_niche__rbc)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="94" cy="46" rx="5.0" ry="3.1" transform="rotate(-20 94 46)" fill="url(#fs_studio_bone_marrow_niche__rbc)" stroke="#243242" stroke-width="1.1"/>
+  </g>
+
+  <!-- CLUSTERED BLOOD PRECURSORS (HSCs & Hematopoietic Progenitors in Perivascular & Endosteal Niches) -->
+  <g id="fs_studio_bone_marrow_niche__precursors">
+    <!-- Upper-left perivascular / endosteal HSC cluster -->
+    <!-- Large HSC (teal) -->
+    <circle cx="46" cy="49" r="9.2" fill="url(#fs_studio_bone_marrow_niche__hsc_teal)" stroke="#243242" stroke-width="1.5"/>
+    <circle cx="47" cy="50" r="5.0" fill="#166378" fill-opacity="0.65"/>
+    <circle cx="43" cy="45.5" r="2.2" fill="#BCF4E8" fill-opacity="0.7"/>
+
+    <!-- Adjacent myeloid/lymphoid progenitor (violet) -->
+    <circle cx="63" cy="41" r="7.8" fill="url(#fs_studio_bone_marrow_niche__hsc_violet)" stroke="#243242" stroke-width="1.4"/>
+    <circle cx="64" cy="42" r="4.2" fill="#493E91" fill-opacity="0.65"/>
+    <circle cx="60.5" cy="38.2" r="1.9" fill="#E0D9FF" fill-opacity="0.7"/>
+
+    <!-- Small niche precursor (teal) -->
+    <circle cx="34" cy="60" r="6.0" fill="url(#fs_studio_bone_marrow_niche__hsc_teal)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="34.6" cy="60.6" r="3.1" fill="#166378" fill-opacity="0.65"/>
+    <circle cx="32" cy="58" r="1.4" fill="#BCF4E8" fill-opacity="0.7"/>
+
+    <!-- Lower-right perivascular megakaryocyte / progenitor cluster -->
+    <!-- Large lobulated megakaryocyte (violet) -->
+    <circle cx="85" cy="77" r="10.8" fill="url(#fs_studio_bone_marrow_niche__hsc_violet)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Multi-lobed nucleus inside megakaryocyte -->
+    <path d="M81,74 C81,71 86,71 86,74 C89,73 91,77 88,79 C90,82 85,84 83,81 C79,82 78,77 81,74 Z"
+          fill="#493E91" fill-opacity="0.72" stroke="#243242" stroke-width="0.9"/>
+    <circle cx="81" cy="72.5" r="2.3" fill="#E0D9FF" fill-opacity="0.65"/>
+
+    <!-- Adjacent teal HSC below sinusoid -->
+    <circle cx="65" cy="87" r="7.5" fill="url(#fs_studio_bone_marrow_niche__hsc_teal)" stroke="#243242" stroke-width="1.4"/>
+    <circle cx="65.8" cy="87.8" r="4.0" fill="#166378" fill-opacity="0.65"/>
+    <circle cx="62.5" cy="84.5" r="1.8" fill="#BCF4E8" fill-opacity="0.7"/>
+
+    <!-- Small progenitor beside megakaryocyte -->
+    <circle cx="96" cy="65" r="6.0" fill="url(#fs_studio_bone_marrow_niche__hsc_teal)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="96.6" cy="65.6" r="3.2" fill="#166378" fill-opacity="0.65"/>
+    <circle cx="94" cy="63" r="1.4" fill="#BCF4E8" fill-opacity="0.7"/>
+  </g>
+</svg>

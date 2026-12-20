@@ -1,14 +1,14 @@
 // Browser export path (TypeScript engine). Lowers the same display list the canvas
-// paints — never a DOM screenshot. SVG: physical mm, positioned tspans, credits in
-// <metadata>. PNG: exact pixel grid at the requested DPI with a pHYs chunk.
-// figsmith-export (Rust) supersedes this for PDF/TIFF and verified publication output.
+// paints — never a DOM screenshot. SVG: physical mm, userSpaceOnUse <defs> with unique
+// instance-scoped IDs, live positioned <text>/<tspan>, zero foreignObject/class/var(.
+// PNG: exact pixel grid at the requested DPI with a pHYs chunk.
 import { creditText } from "../audit/presentation";
-import { ensureIconSvg, inlineIconSvg } from "../catalog/catalog";
-import { recolorSvg } from "../color/recolor";
 import { assets } from "../bridge/assets";
+import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/catalog";
+import { recolorSvg } from "../color/recolor";
 import { JOURNAL_SPECS, PT_TO_MM } from "../scene/registry";
-import type { Cmd, FigSmithDocV1 } from "../scene/types";
-import type { LocalDraw, TextDraw } from "./displayList";
+import type { Cmd, FigSmithDocV1, Hex } from "../scene/types";
+import { tintSvg, type LocalDraw, type RichPaint, type ShadowSpec, type TextDraw } from "./displayList";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n = (v: number) => Number(v.toFixed(4)).toString();
@@ -25,15 +25,30 @@ async function blobToDataUrl(b: Blob): Promise<string> {
   return `data:${b.type || "application/octet-stream"};base64,${btoa(s)}`;
 }
 
-async function inlineIcon(iconId: string, recolor: Parameters<typeof recolorSvg>[1] | null, prefix: string): Promise<{ viewBox: string; body: string } | null> {
-  let svg = inlineIconSvg(iconId) ?? (await ensureIconSvg(iconId)) ?? undefined;
+async function inlineIcon(
+  iconId: string,
+  recolor: Parameters<typeof recolorSvg>[1] | null,
+  tintHex: Hex | null | undefined,
+  tintAmount: number | undefined,
+  prefix: string,
+): Promise<{ viewBox: string; body: string } | null> {
+  let svg = inlineIconSvg(iconId);
+  if (!svg) {
+    await hydrateWebCatalog();
+    svg = inlineIconSvg(iconId) ?? (await ensureIconSvg(iconId)) ?? undefined;
+  }
   if (!svg) return null;
   if (recolor) svg = recolorSvg(svg, recolor);
+  else if (tintHex && tintAmount) svg = tintSvg(svg, tintHex, tintAmount);
   const open = /<svg\b[^>]*>/.exec(svg);
   if (!open) return null;
   const vb = /viewBox="([^"]+)"/.exec(open[0])?.[1] ?? "0 0 128 128";
   let body = svg.slice(open.index + open[0].length, svg.lastIndexOf("</svg>"));
-  body = body.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`).replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
+  // Scope every internal ID and URL/href reference uniquely to prevent cross-icon collisions
+  body = body
+    .replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`)
+    .replace(/url\(["']?#([^"')]+)["']?\)/g, `url(#${prefix}$1)`)
+    .replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
   return { viewBox: vb, body };
 }
 
@@ -63,7 +78,70 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
   const ab = doc.artboard;
   const defs: string[] = [];
   const body: string[] = [];
-  let clipN = 0, iconN = 0;
+  const shadowIds = new Map<string, string>();
+  const patIds = new Map<string, string>();
+  let clipN = 0, iconN = 0, gradN = 0, patN = 0, shN = 0;
+
+  const ensureShadow = (sh: ShadowSpec): string => {
+    const key = `${n(sh.dxMm)}|${n(sh.dyMm)}|${n(sh.blurMm)}|${sh.color}|${n(sh.opacity)}`;
+    let id = shadowIds.get(key);
+    if (!id) {
+      id = `fs_sh${++shN}`;
+      shadowIds.set(key, id);
+      const sd = Math.max(0.05, sh.blurMm * 0.5);
+      defs.push(
+        `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%">` +
+          `<feGaussianBlur in="SourceAlpha" stdDeviation="${n(sd)}" result="b"/>` +
+          `<feOffset in="b" dx="${n(sh.dxMm)}" dy="${n(sh.dyMm)}" result="o"/>` +
+          `<feFlood flood-color="${sh.color}" flood-opacity="${n(sh.opacity)}" result="c"/>` +
+          `<feComposite in="c" in2="o" operator="in" result="s"/>` +
+          `<feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>` +
+          `</filter>`,
+      );
+    }
+    return `url(#${id})`;
+  };
+
+  const emitPaintDef = (p: RichPaint): string => {
+    if (p.kind === "linear") {
+      const id = `fs_lg${++gradN}`;
+      const stops = p.stops
+        .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${s.color}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
+        .join("");
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(p.x1)}" y1="${n(p.y1)}" x2="${n(p.x2)}" y2="${n(p.y2)}">${stops}</linearGradient>`);
+      return `url(#${id})`;
+    }
+    if (p.kind === "radial") {
+      const id = `fs_rg${++gradN}`;
+      const fx = p.fx ?? p.cx, fy = p.fy ?? p.cy;
+      const stops = p.stops
+        .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${s.color}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
+        .join("");
+      defs.push(
+        `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(p.cx)}" cy="${n(p.cy)}" r="${n(Math.max(1e-4, p.r))}" fx="${n(fx)}" fy="${n(fy)}">${stops}</radialGradient>`,
+      );
+      return `url(#${id})`;
+    }
+    // Hatch pattern (deduplicated by visual parameters, userSpaceOnUse)
+    const key = `${p.style}|${p.stroke}|${n(p.strokePt)}|${n(p.spacingMm)}|${p.background ?? ""}|${n(p.opacity ?? 1)}`;
+    let id = patIds.get(key);
+    if (!id) {
+      id = `fs_pat${++patN}`;
+      patIds.set(key, id);
+      const s = Math.max(0.25, p.spacingMm);
+      const sw = p.strokePt * PT_TO_MM;
+      const bg = p.background ? `<rect width="${n(s)}" height="${n(s)}" fill="${p.background}"/>` : "";
+      const op = p.opacity !== undefined && p.opacity < 1 ? ` stroke-opacity="${n(p.opacity)}"` : "";
+      const diag1 = `<path d="M0 ${n(s)} L${n(s)} 0 M${n(-s * 0.25)} ${n(s * 0.25)} L${n(s * 0.25)} ${n(-s * 0.25)} M${n(s * 0.75)} ${n(s * 1.25)} L${n(s * 1.25)} ${n(s * 0.75)}" stroke="${p.stroke}" stroke-width="${n(sw)}"${op}/>`;
+      const diag2 =
+        p.style === "crosshatch"
+          ? `<path d="M0 0 L${n(s)} ${n(s)} M${n(s * 0.75)} ${n(-s * 0.25)} L${n(s * 1.25)} ${n(s * 0.25)} M${n(-s * 0.25)} ${n(s * 0.75)} L${n(s * 0.25)} ${n(s * 1.25)}" stroke="${p.stroke}" stroke-width="${n(sw)}"${op}/>`
+          : "";
+      defs.push(`<pattern id="${id}" width="${n(s)}" height="${n(s)}" patternUnits="userSpaceOnUse">${bg}${diag1}${diag2}</pattern>`);
+    }
+    return `url(#${id})`;
+  };
+
   for (const d of list) {
     switch (d.op) {
       case "push": {
@@ -75,8 +153,13 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
           if (d.groupName) attrs += ` inkscape:label="${esc(d.groupName)}"`;
         }
         if (d.opacity < 1) attrs += ` opacity="${n(d.opacity)}"`;
-        if (d.clip) {
-          const id = `clip${++clipN}`;
+        if (d.shadow) attrs += ` filter="${ensureShadow(d.shadow)}"`;
+        if (d.clipCmds && d.clipCmds.length) {
+          const id = `fs_clip${++clipN}`;
+          defs.push(`<clipPath id="${id}"><path d="${pathD(d.clipCmds)}"/></clipPath>`);
+          attrs += ` clip-path="url(#${id})"`;
+        } else if (d.clip) {
+          const id = `fs_clip${++clipN}`;
           defs.push(`<clipPath id="${id}"><path d="${pathD(d.clip.map((p, i) => [i ? "L" : "M", p[0], p[1]] as Cmd).concat([["Z"]]))}"/></clipPath>`);
           attrs += ` clip-path="url(#${id})"`;
         }
@@ -86,19 +169,38 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
       case "pop":
         body.push("</g>");
         break;
-      case "path":
+      case "path": {
         if (d.ui) break; // overlay-only placeholders never export
-        body.push(`<path d="${pathD(d.path)}" fill="${d.fill ?? "none"}"${d.stroke ? ` stroke="${d.stroke}" stroke-width="${n(d.strokePt * PT_TO_MM)}" stroke-linejoin="round" stroke-linecap="round"` : ""}${d.dash ? ` stroke-dasharray="${d.dash.map((x) => n(x * PT_TO_MM)).join(" ")}"` : ""}/>`);
+        const fillVal = d.fillPaint ? emitPaintDef(d.fillPaint) : d.fill ?? "none";
+        const fOp = d.fillOpacity !== undefined && d.fillOpacity < 1 ? ` fill-opacity="${n(d.fillOpacity)}"` : "";
+        const hasStroke = Boolean(d.stroke && d.strokePt > 0);
+        const cap = d.strokeCap ?? "round";
+        const strokeAttrs = hasStroke
+          ? ` stroke="${d.stroke}" stroke-width="${n(d.strokePt * PT_TO_MM)}" stroke-linejoin="round" stroke-linecap="${cap}"${d.strokeOpacity !== undefined && d.strokeOpacity < 1 ? ` stroke-opacity="${n(d.strokeOpacity)}"` : ""}`
+          : "";
+        const dashAttr = hasStroke && d.dash ? ` stroke-dasharray="${d.dash.map((x) => n(x * PT_TO_MM)).join(" ")}"` : "";
+        const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";
+        body.push(`<path d="${pathD(d.path)}" fill="${fillVal}"${fOp}${strokeAttrs}${dashAttr}${filterAttr}/>`);
         break;
+      }
       case "sprite": {
-        const rot = d.rotationDeg ? ` transform="rotate(${n(d.rotationDeg)} ${n(d.box.x)} ${n(d.box.y)})"` : "";
+        const tfParts: string[] = [`translate(${n(d.box.x)} ${n(d.box.y)})`];
+        if (d.rotationDeg) tfParts.push(`rotate(${n(d.rotationDeg)})`);
+        if (d.flipX || d.flipY) {
+          tfParts.push(`translate(${n(d.flipX ? d.box.w : 0)} ${n(d.flipY ? d.box.h : 0)})`);
+          tfParts.push(`scale(${d.flipX ? -1 : 1} ${d.flipY ? -1 : 1})`);
+        }
+        const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";
+        const wrapOpen = `<g transform="${tfParts.join(" ")}"${filterAttr}>`;
         if (d.media) {
           const blob = assets.get(d.media);
-          if (blob) body.push(`<image x="${n(d.box.x)}" y="${n(d.box.y)}" width="${n(d.box.w)}" height="${n(d.box.h)}" preserveAspectRatio="none" href="${await blobToDataUrl(blob)}"${rot}/>`);
+          if (blob) body.push(`${wrapOpen}<image x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}" preserveAspectRatio="none" href="${await blobToDataUrl(blob)}"/></g>`);
           break;
         }
-        const icon = await inlineIcon(d.iconId, d.recolor, `i${++iconN}_`);
-        if (icon) body.push(`<svg x="${n(d.box.x)}" y="${n(d.box.y)}" width="${n(d.box.w)}" height="${n(d.box.h)}" viewBox="${icon.viewBox}" preserveAspectRatio="none" overflow="visible"${rot}>${icon.body}</svg>`);
+        const icon = await inlineIcon(d.iconId, d.recolor, d.tintHex, d.tintAmount, `i${++iconN}_`);
+        if (icon) {
+          body.push(`${wrapOpen}<svg x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}" viewBox="${icon.viewBox}" preserveAspectRatio="none" overflow="visible">${icon.body}</svg></g>`);
+        }
         break;
       }
       case "text":
@@ -195,7 +297,6 @@ export function physChunk(dpi: number): Uint8Array {
 }
 export async function withPhys(png: Blob, dpi: number): Promise<Blob> {
   const bytes = new Uint8Array(await png.arrayBuffer());
-  // Insert right after IHDR (8-byte signature + 25-byte IHDR chunk).
   const at = 8 + 25;
   const out = new Uint8Array(bytes.length + 21);
   out.set(bytes.subarray(0, at), 0);

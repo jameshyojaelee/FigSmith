@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_lymph_node_section__capsule" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lymph_node_section__cortex" cx="32%" cy="28%" r="76%" fx="32%" fy="28%">
+      <stop offset="0%" stop-color="#BCECD0"/>
+      <stop offset="52%" stop-color="#58AF88"/>
+      <stop offset="100%" stop-color="#236654"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lymph_node_section__follicle_rim" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#76CA9F"/>
+      <stop offset="52%" stop-color="#388F71"/>
+      <stop offset="100%" stop-color="#1E5848"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_lymph_node_section__germinal" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F4FFF4"/>
+      <stop offset="52%" stop-color="#D5F5D9"/>
+      <stop offset="100%" stop-color="#7BC8A1"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_lymph_node_section__medulla_cord" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFD8C2"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B05535"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_lymph_node_section__lymph_vessel" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E8FBEB"/>
+      <stop offset="50%" stop-color="#8FD4AF"/>
+      <stop offset="100%" stop-color="#357E66"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_lymph_node_section__artery" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- AFFERENT LYMPHATIC VESSELS entering convex capsule with lymphatic lumen ovals -->
+  <g id="fs_studio_lymph_node_section__afferents">
+    <path d="M14,34 L27,41 L24,47 L11,40 Z" fill="url(#fs_studio_lymph_node_section__lymph_vessel)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="12.5" cy="37" rx="1.6" ry="3.2" transform="rotate(28 12.5 37)" fill="#28715D" stroke="#243242" stroke-width="1.1"/>
+    <path d="M12,61 L24,61 L24,67 L12,67 Z" fill="url(#fs_studio_lymph_node_section__lymph_vessel)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="12" cy="64" rx="1.5" ry="3.0" fill="#28715D" stroke="#243242" stroke-width="1.1"/>
+    <path d="M14,91 L27,84 L30,90 L17,97 Z" fill="url(#fs_studio_lymph_node_section__lymph_vessel)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="15.5" cy="94" rx="1.6" ry="3.2" transform="rotate(-28 15.5 94)" fill="#28715D" stroke="#243242" stroke-width="1.1"/>
+    <path d="M48,13 L52,25 L46,27 L42,15 Z" fill="url(#fs_studio_lymph_node_section__lymph_vessel)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="45" cy="14" rx="3.1" ry="1.5" transform="rotate(-18 45 14)" fill="#28715D" stroke="#243242" stroke-width="1.1"/>
+  </g>
+
+  <!-- HILUM EFFERENT VESSELS (right concave notch) -->
+  <g id="fs_studio_lymph_node_section__hilum_vessels">
+    <!-- Efferent lymphatic -->
+    <path d="M88,61 L114,57 L115,64 L89,68 Z" fill="url(#fs_studio_lymph_node_section__lymph_vessel)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="114.5" cy="60.5" rx="1.6" ry="3.4" transform="rotate(-8 114.5 60.5)" fill="#28715D" stroke="#243242" stroke-width="1.1"/>
+    <!-- Hilum blood vessel (artery) -->
+    <path d="M87,68 L114,73 L113,79 L86,74 Z" fill="url(#fs_studio_lymph_node_section__artery)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="113.5" cy="76" rx="1.5" ry="3.0" transform="rotate(10 113.5 76)" fill="#A64161" stroke="#243242" stroke-width="1.1"/>
+  </g>
+
+  <!-- BEAN-SHAPED CAPSULE & CONCAVE HILUM -->
+  <g id="fs_studio_lymph_node_section__node_body">
+    <!-- Outer fibrous capsule -->
+    <path d="M62,19 C38,19 21,39 21,64 C21,89 38,109 62,109 C78,109 92,100 97,87 C99,81 94,76 89,73 C84,70 84,58 89,55 C94,52 99,47 97,41 C92,28 78,19 62,19 Z"
+          fill="url(#fs_studio_lymph_node_section__capsule)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Inner parenchyma (cortex + medulla) leaving bright subcapsular sinus rim -->
+    <path d="M61,25 C41,25 27,42 27,64 C27,86 41,103 61,103 C74,103 86,95 90,85 C91,81 86,77 82,74 C78,70 78,58 82,54 C86,51 91,47 90,43 C86,33 74,25 61,25 Z"
+          fill="url(#fs_studio_lymph_node_section__cortex)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+
+    <!-- Capsule upper-left rim highlight -->
+    <path d="M25,57 C25,38 39,23 60,22 C44,26 31,40 28,57 Z" fill="#D5F5D9" fill-opacity="0.52"/>
+    <!-- Lower-right capsule shadow -->
+    <path d="M46,104 C64,108 86,101 94,86 C95,82 91,78 88,76 C86,89 72,102 46,104 Z" fill="#28715D" fill-opacity="0.34"/>
+
+    <!-- Trabeculae (inward fibrous septa from capsule) -->
+    <path d="M45,25 L49,38 M27,51 L39,54 M28,78 L40,75 M46,102 L50,89 M76,27 L71,39 M76,100 L71,88"
+          fill="none" stroke="#D5F5D9" stroke-width="1.8" stroke-opacity="0.7" stroke-linecap="round"/>
+  </g>
+
+  <!-- BRANCHING MEDULLARY CORDS (warm coral-peach accent) -->
+  <g id="fs_studio_lymph_node_section__medullary_cords">
+    <path d="M84,64 C77,64 72,60 66,57 C62,55 57,57 57,61 C57,64 62,65 66,65 C62,67 57,69 57,72 C57,76 62,77 67,74 C73,71 78,68 84,68 Z"
+          fill="url(#fs_studio_lymph_node_section__medulla_cord)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M77,58 C73,53 70,48 66,47 C62,46 60,49 63,52 C66,55 70,58 74,60 Z"
+          fill="url(#fs_studio_lymph_node_section__medulla_cord)" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M77,70 C73,75 70,80 66,81 C62,82 60,79 63,76 C66,73 70,70 74,68 Z"
+          fill="url(#fs_studio_lymph_node_section__medulla_cord)" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+  </g>
+
+  <!-- PERIPHERAL FOLLICLES WITH PALE GERMINAL CENTERS -->
+  <g id="fs_studio_lymph_node_section__follicles">
+    <!-- Follicle 1 (Top) -->
+    <ellipse cx="60" cy="36" rx="9.5" ry="7.8" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="59.2" cy="35.3" rx="5.5" ry="4.4" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+
+    <!-- Follicle 2 (Upper-left) -->
+    <ellipse cx="41" cy="46" rx="8.8" ry="8.0" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="40.3" cy="45.3" rx="5.0" ry="4.5" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+
+    <!-- Follicle 3 (Mid-left) -->
+    <ellipse cx="37" cy="64" rx="8.2" ry="8.5" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="36.3" cy="63.3" rx="4.7" ry="4.9" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+
+    <!-- Follicle 4 (Lower-left) -->
+    <ellipse cx="42" cy="82" rx="8.6" ry="7.8" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="41.3" cy="81.3" rx="4.9" ry="4.4" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+
+    <!-- Follicle 5 (Bottom) -->
+    <ellipse cx="60" cy="92" rx="9.4" ry="7.8" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="59.2" cy="91.3" rx="5.4" ry="4.4" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+
+    <!-- Follicle 6 (Upper-right near hilum) -->
+    <ellipse cx="79" cy="41" rx="7.2" ry="6.8" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="78.4" cy="40.4" rx="4.1" ry="3.8" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+
+    <!-- Follicle 7 (Lower-right near hilum) -->
+    <ellipse cx="79" cy="87" rx="7.2" ry="6.8" fill="url(#fs_studio_lymph_node_section__follicle_rim)" stroke="#243242" stroke-width="1.3"/>
+    <ellipse cx="78.4" cy="86.4" rx="4.1" ry="3.8" fill="url(#fs_studio_lymph_node_section__germinal)"/>
+  </g>
+</svg>

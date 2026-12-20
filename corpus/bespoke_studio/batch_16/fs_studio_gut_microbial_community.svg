@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_gut_microbial_community__mucosa" x1="25%" y1="10%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gut_microbial_community__mucus" x1="30%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#DDFBF5" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#76D0CA" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gut_microbial_community__teal_rod" x1="20%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gut_microbial_community__amber_rod" x1="20%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gut_microbial_community__violet_coccus" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_gut_microbial_community__spiral_sage" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="50%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gut_microbial_community__nucleus" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="55%" stop-color="#8A6DA8"/>
+      <stop offset="100%" stop-color="#533368"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Mucus boundary layer draped smoothly above mucosal fold -->
+  <g>
+    <path d="M14 91 C14 84, 24 76, 40 74 C56 72, 68 78, 84 76 C99 74, 114 78, 114 86 L114 96 L14 96 Z" fill="url(#fs_studio_gut_microbial_community__mucus)" stroke="#243242" stroke-width="1.3" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Upper mucus meniscus glint -->
+    <path d="M19 84 C29 77.5, 44 75.5, 62 78.5 C79 81, 95 76, 109 80" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.58" stroke-linecap="round"/>
+    <!-- Shaded mucus-epithelium boundary band -->
+    <path d="M14 92 C28 84, 46 82, 64 86 C82 90, 98 84, 114 88 L114 96 L14 96 Z" fill="#166378" fill-opacity="0.34"/>
+  </g>
+
+  <!-- Short organic mucosal fold (epithelial cells with basal nuclei and rounded ends) -->
+  <g>
+    <path d="M13 97 C13 92, 26 86, 44 86 C58 86, 68 91, 84 90 C99 89, 115 89, 115 95 L115 107 C115 112, 109 114, 102 114 L26 114 C19 114, 13 112, 13 107 Z" fill="url(#fs_studio_gut_microbial_community__mucosa)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Columnar enterocyte cell boundaries -->
+    <path d="M30 89.5 L30 113.5" fill="none" stroke="#8F3451" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M47 87.2 L47 113.8" fill="none" stroke="#8F3451" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M64 89.2 L64 113.8" fill="none" stroke="#8F3451" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M81 90.8 L81 113.8" fill="none" stroke="#8F3451" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M98 89.8 L98 113.5" fill="none" stroke="#8F3451" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Basal enterocyte nuclei -->
+    <ellipse cx="21.5" cy="105.0" rx="3.8" ry="4.6" fill="url(#fs_studio_gut_microbial_community__nucleus)" stroke="#533368" stroke-width="1.0"/>
+    <ellipse cx="38.5" cy="104.2" rx="3.8" ry="4.6" fill="url(#fs_studio_gut_microbial_community__nucleus)" stroke="#533368" stroke-width="1.0"/>
+    <ellipse cx="55.5" cy="104.8" rx="3.8" ry="4.6" fill="url(#fs_studio_gut_microbial_community__nucleus)" stroke="#533368" stroke-width="1.0"/>
+    <ellipse cx="72.5" cy="105.5" rx="3.8" ry="4.6" fill="url(#fs_studio_gut_microbial_community__nucleus)" stroke="#533368" stroke-width="1.0"/>
+    <ellipse cx="89.5" cy="105.0" rx="3.8" ry="4.6" fill="url(#fs_studio_gut_microbial_community__nucleus)" stroke="#533368" stroke-width="1.0"/>
+    <ellipse cx="106.5" cy="105.0" rx="3.8" ry="4.6" fill="url(#fs_studio_gut_microbial_community__nucleus)" stroke="#533368" stroke-width="1.0"/>
+    <!-- Lower-right shading on mucosal fold -->
+    <path d="M15 108 C46 111, 86 111, 113 107 C113 111, 108 113, 102 113 L26 113 C20 113, 16 111, 15 108 Z" fill="#8A2D4B" fill-opacity="0.34"/>
+  </g>
+
+  <!-- Background / mid-depth lumen microbes (slightly softer) -->
+  <g opacity="0.9">
+    <!-- Background small spiral (upper-right) -->
+    <path d="M84 21 C89 15, 95 25, 100 19 C105 13, 110 23, 114 18" fill="none" stroke="#243242" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 21 C89 15, 95 25, 100 19 C105 13, 110 23, 114 18" fill="none" stroke="url(#fs_studio_gut_microbial_community__spiral_sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Background small curved rod (mid-left near mucus) -->
+    <path d="M18 66 C24 61, 33 61, 39 65 C42 67, 40 72, 36 71 C31 68, 25 68, 21 71 C17 73, 15 68, 18 66 Z" fill="url(#fs_studio_gut_microbial_community__teal_rod)" stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Background coccus pair (right near mucus) -->
+    <circle cx="101" cy="65" r="5.2" fill="url(#fs_studio_gut_microbial_community__violet_coccus)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="109.5" cy="68.5" r="4.8" fill="url(#fs_studio_gut_microbial_community__violet_coccus)" stroke="#243242" stroke-width="1.3"/>
+  </g>
+
+  <!-- Foreground brightly lit diverse microbial community -->
+  <g>
+    <!-- 1. Prominent Ocean Teal curved rod (center-left) -->
+    <g>
+      <path d="M28 45 C37 33, 55 27, 71 31 C76 32.5, 77 39, 72 41.5 C58 38.5, 44 43, 37 52 C33 56, 25 50, 28 45 Z" fill="url(#fs_studio_gut_microbial_community__teal_rod)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M33 44 C41 35, 55 31, 69 33.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.58" stroke-linecap="round"/>
+      <path d="M73 39 C60 36.5, 45 41, 37 50 C34 53, 30 52, 29 49 C33 50, 36 47, 40 43 C48 37, 61 34, 73 39 Z" fill="#166378" fill-opacity="0.32"/>
+    </g>
+
+    <!-- 2. Foreground Violet Cocci cluster (upper-left) -->
+    <g>
+      <circle cx="24" cy="24" r="7.2" fill="url(#fs_studio_gut_microbial_community__violet_coccus)" stroke="#243242" stroke-width="1.5"/>
+      <ellipse cx="21.4" cy="21.4" rx="2.5" ry="1.5" transform="rotate(-30 21.4 21.4)" fill="#FFFFFF" fill-opacity="0.65"/>
+      <circle cx="35.5" cy="20.5" r="6.8" fill="url(#fs_studio_gut_microbial_community__violet_coccus)" stroke="#243242" stroke-width="1.5"/>
+      <ellipse cx="33.1" cy="18.1" rx="2.3" ry="1.4" transform="rotate(-30 33.1 18.1)" fill="#FFFFFF" fill-opacity="0.65"/>
+      <circle cx="19" cy="34.5" r="6.2" fill="url(#fs_studio_gut_microbial_community__violet_coccus)" stroke="#243242" stroke-width="1.5"/>
+      <ellipse cx="16.8" cy="32.4" rx="2.1" ry="1.2" transform="rotate(-30 16.8 32.4)" fill="#FFFFFF" fill-opacity="0.65"/>
+    </g>
+
+    <!-- 3. Foreground Warm Amber curved rod (center-right) -->
+    <g>
+      <path d="M78 46 C86 38, 99 36, 110 42 C115 44.5, 112 52, 106 50.5 C97 46.5, 88 48, 83 54 C79 58, 73 51, 78 46 Z" fill="url(#fs_studio_gut_microbial_community__amber_rod)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M81 46.5 C88 40.5, 98 39.5, 108 43.5" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-opacity="0.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- 4. Prominent foreground helical Spiral / Spirochete (center above mucus) -->
+    <g>
+      <path d="M44 65 C49 55, 57 71, 63 61 C69 51, 77 67, 83 58 C87 53, 91 58, 94 56" fill="none" stroke="#243242" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M44 65 C49 55, 57 71, 63 61 C69 51, 77 67, 83 58 C87 53, 91 58, 94 56" fill="none" stroke="url(#fs_studio_gut_microbial_community__teal_rod)" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Lit upper crests of the spiral -->
+      <path d="M45 63.5 C49 56.5, 52 59, 54 62 M61 60.5 C66 53, 70 55, 72 58 M81 58 C85 53.5, 88 55, 90 56" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.65" stroke-linecap="round"/>
+    </g>
+
+    <!-- 5. Small amber coccus floating near top center -->
+    <g>
+      <circle cx="62" cy="18" r="5.4" fill="url(#fs_studio_gut_microbial_community__amber_rod)" stroke="#243242" stroke-width="1.4"/>
+      <ellipse cx="60.1" cy="16.1" rx="1.8" ry="1.1" transform="rotate(-30 60.1 16.1)" fill="#FFFFFF" fill-opacity="0.68"/>
+    </g>
+  </g>
+</svg>

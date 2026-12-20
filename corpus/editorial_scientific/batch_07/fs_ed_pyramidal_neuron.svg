@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Apical dendrite tuft branches -->
+  <path d="M64 38 L50 28 M50 28 L40 20 M50 28 L49 17" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M64 38 L78 28 M78 28 L88 20 M78 28 L79 17" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M64 30 L57 18 M64 30 L71 18" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Oblique apical collaterals -->
+  <path d="M63 45 L46 39 L37 35 M46 39 L40 44" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M65 45 L82 39 L91 35 M82 39 L88 44" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Basal dendrites left -->
+  <path d="M49 77 L33 74 L21 67 M33 74 L20 78" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M51 79 L37 86 L25 91 M37 86 L34 96" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Basal dendrites right -->
+  <path d="M79 77 L95 74 L107 67 M95 74 L108 78" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M77 79 L91 86 L103 91 M91 86 L94 96" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Axon and collateral -->
+  <path d="M64 81 L64 111 M64 97 L78 101 L85 98 M64 107 L58 112 M64 107 L70 112" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Axon initial segment highlight -->
+  <path d="M62.5 81 L65.5 81 L65 88 L63 88 Z" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Pyramidal soma with tapering apical shaft -->
+  <path d="M64 28 C65 36 66 44 68 51 C71 61 76 70 81 77 C82 79 80 81 77 81 C71 81 68 81 64 82 C60 81 57 81 51 81 C48 81 46 79 47 77 C52 70 57 61 60 51 C62 44 63 36 64 28 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Nucleus -->
+  <ellipse cx="64" cy="69" rx="7.5" ry="6.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Nucleolus -->
+  <circle cx="65.5" cy="68.5" r="2.4" fill="#3F648C" stroke="none"/>
+</svg>

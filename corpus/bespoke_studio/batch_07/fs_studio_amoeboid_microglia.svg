@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_amoeboid_microglia__soma_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_amoeboid_microglia__nucleus_grad" cx="30%" cy="25%" r="76%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_amoeboid_microglia__well_grad" cx="72%" cy="72%" r="78%" fx="72%" fy="72%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="45%" stop-color="#22868A"/>
+      <stop offset="100%" stop-color="#0E4A5B"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_amoeboid_microglia__cargo_grad" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Large vacuolated amoeboid soma with short blunt lobes and leading upper-left ruffle -->
+  <path d="M36 24 C45 15 60 17 69 24 C75 29 82 22 91 25 C101 28 104 39 98 47 C94 52 106 56 111 65 C115 74 109 86 98 88 C91 89 93 99 86 105 C78 112 65 110 59 102 C55 97 46 108 36 105 C25 102 22 90 27 81 C31 74 17 72 15 62 C13 51 22 44 27 40 C24 34 28 29 36 24 Z" fill="url(#fs_studio_amoeboid_microglia__soma_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right deep inset shadow crescent -->
+  <path d="M108.5 66 C111.5 74 106.5 84 96.5 86.2 C90 87.5 90.5 96.8 84 102.5 C77 108.2 66.5 107.2 60.5 100.5 C57 96.8 49 104.5 39 103.2 C51 102 58 95 66 96.5 C76 98.5 85 92.5 90 84.5 C95.5 76 104.5 74 108.5 66 Z" fill="#166378" fill-opacity="0.34"/>
+
+  <!-- Glazed leading ruffle along upper-left margin -->
+  <path d="M37 26 C44 18.5 56 19.5 64 25.5 C55 24 44 25.5 37 33.5 C31.5 39.8 25 46 21 53.5 C17.5 59.8 18.5 65.5 22 69 C17 65 16 57.5 19.5 50.5 C23.5 42.5 31 38 30 33 C29.5 30.5 32.5 29 37 26 Z" fill="#BCF4E8" fill-opacity="0.56"/>
+  <!-- Subtle inner ruffle fold line -->
+  <path d="M31 37 C36 30 46 27 56 28.5" fill="none" stroke="#166378" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Indented kidney-bean nucleus -->
+  <path d="M40 50 C46 43 57 44 61 52 C63 56 61 61 58 64 C55 67 59 74 54 79 C48 85 37 83 34 75 C31 67 34 56 40 50 Z" fill="url(#fs_studio_amoeboid_microglia__nucleus_grad)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Nucleus shadow crescent & highlight -->
+  <path d="M59.5 55 C60.5 60 56 63.5 55.5 68 C55 72 56 76 52.5 78.5 C48 81.8 41 81 37 77 C43 79 49.5 78 52.5 73.5 C54.5 70.5 53 66 56 62.5 C58 60 59.2 57.5 59.5 55 Z" fill="#493E91" fill-opacity="0.35"/>
+  <path d="M40.5 52 C44 47.5 50 47 54 49.2 C49.5 49.5 44.5 51.5 41.2 56.5 C39 59.8 38 64 38 67.5 C36.5 62.5 37.5 56 40.5 52 Z" fill="#E0D9FF" fill-opacity="0.55"/>
+
+  <!-- Phagosome vacuole wells with engulfed amber cargo -->
+  <!-- Well 1 (upper-right, large) -->
+  <g>
+    <circle cx="80" cy="44" r="9.2" fill="url(#fs_studio_amoeboid_microglia__well_grad)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M72.5 41 C74.5 36.2 80.5 34.5 85.2 37.2 C81 36.8 76.5 38.8 74.5 43.2 C73.5 45.2 73.5 47.5 74.2 49.5 C71.5 47.2 71.2 43.8 72.5 41 Z" fill="#0E4A5B" fill-opacity="0.42"/>
+    <path d="M76.5 43.5 C78 40.5 82.5 40.5 84 43.5 C85.2 46 82.5 49 79.5 48.5 C76.8 48 75.5 45.8 76.5 43.5 Z" fill="url(#fs_studio_amoeboid_microglia__cargo_grad)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="78.8" cy="43.2" r="1.1" fill="#FFF0B9" fill-opacity="0.85"/>
+  </g>
+
+  <!-- Well 2 (mid-right, large) -->
+  <g>
+    <circle cx="88" cy="69" r="8.2" fill="url(#fs_studio_amoeboid_microglia__well_grad)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M81.5 66.5 C83.2 62.2 88.5 60.8 92.8 63.2 C89 63 85 64.8 83.2 68.5 C82.5 70.2 82.5 72.2 83 74 C80.8 72 80.5 69 81.5 66.5 Z" fill="#0E4A5B" fill-opacity="0.42"/>
+    <circle cx="88.8" cy="70.2" r="3.4" fill="url(#fs_studio_amoeboid_microglia__cargo_grad)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="87.8" cy="69.2" r="1.0" fill="#FFF0B9" fill-opacity="0.85"/>
+  </g>
+
+  <!-- Well 3 (lower-center) -->
+  <g>
+    <circle cx="69" cy="86" r="6.8" fill="url(#fs_studio_amoeboid_microglia__well_grad)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="69.8" cy="86.8" r="2.6" fill="url(#fs_studio_amoeboid_microglia__cargo_grad)" stroke="#243242" stroke-width="1.0"/>
+    <circle cx="69.0" cy="86.0" r="0.8" fill="#FFF0B9" fill-opacity="0.85"/>
+  </g>
+
+  <!-- Well 4 (small vacuole near upper-center) -->
+  <g>
+    <circle cx="66" cy="62" r="4.6" fill="url(#fs_studio_amoeboid_microglia__well_grad)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="67.5" cy="63.5" r="1.3" fill="#BCF4E8" fill-opacity="0.55"/>
+  </g>
+
+  <!-- Well 5 (small lower-left vacuole) -->
+  <g>
+    <circle cx="44" cy="93" r="4.4" fill="url(#fs_studio_amoeboid_microglia__well_grad)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="45.3" cy="94.2" r="1.2" fill="#BCF4E8" fill-opacity="0.55"/>
+  </g>
+</svg>

@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_hypoxic_tumor_spheroid__outer" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hypoxic_tumor_spheroid__cell_lit" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE6E7"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#B04868"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hypoxic_tumor_spheroid__cell_mid" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F6B2B9"/>
+      <stop offset="50%" stop-color="#D76A7C"/>
+      <stop offset="100%" stop-color="#8C3353"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hypoxic_tumor_spheroid__cut_v" cx="15%" cy="85%" r="92%" fx="15%" fy="85%">
+      <stop offset="0%" stop-color="#3E1E4A"/>
+      <stop offset="34%" stop-color="#6B3D78"/>
+      <stop offset="68%" stop-color="#B96588"/>
+      <stop offset="100%" stop-color="#F29AA2"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hypoxic_tumor_spheroid__cut_h" cx="18%" cy="18%" r="90%" fx="18%" fy="18%">
+      <stop offset="0%" stop-color="#31163C"/>
+      <stop offset="36%" stop-color="#5E356B"/>
+      <stop offset="70%" stop-color="#A65578"/>
+      <stop offset="100%" stop-color="#E37C87"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hypoxic_tumor_spheroid__core" cx="35%" cy="35%" r="75%" fx="35%" fy="35%">
+      <stop offset="0%" stop-color="#6A3E78"/>
+      <stop offset="55%" stop-color="#442152"/>
+      <stop offset="100%" stop-color="#281133"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_hypoxic_tumor_spheroid__shade" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#A64161" stop-opacity="0"/>
+      <stop offset="60%" stop-color="#8E2E4E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#5E1A35" stop-opacity="0.38"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main 3/4 sphere body (excluding front-right cutaway wedge) -->
+  <path d="M 64 16
+           A 48 48 0 1 0 112 64
+           L 64 64 Z"
+        fill="url(#fs_studio_hypoxic_tumor_spheroid__outer)"
+        stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Exterior cobblestone viable tumor cells around outer surface -->
+  <g stroke="#8E3252" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top-left sunlit cells (cleanly tucked inside r=48 outer contour) -->
+    <circle cx="54" cy="25" r="7.0" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <circle cx="40.5" cy="31" r="7.3" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <circle cx="30" cy="42" r="7.3" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <circle cx="24.5" cy="56" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <circle cx="51.5" cy="39.5" r="7.3" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <circle cx="39" cy="49.5" r="7.5" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <circle cx="52.5" cy="54.5" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_lit)"/>
+    <!-- Mid & lower-left cells -->
+    <circle cx="25.5" cy="70.5" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="32" cy="84.5" r="7.3" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="43.5" cy="95.5" r="7.3" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="57" cy="102" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="71.5" cy="102" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="85.5" cy="95.5" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="96.5" cy="84.5" r="7.1" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="102.5" cy="72" r="6.6" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <!-- Interior exterior-surface cells -->
+    <circle cx="39" cy="67" r="7.5" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="47" cy="81" r="7.5" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="62" cy="88" r="7.5" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="77" cy="86" r="7.5" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="88" cy="76" r="7.2" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="56" cy="72" r="7.0" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+    <circle cx="72" cy="73" r="6.8" fill="url(#fs_studio_hypoxic_tumor_spheroid__cell_mid)"/>
+  </g>
+
+  <!-- Subtle dark nuclei inside exterior viable cells -->
+  <g fill="#766BCD" fill-opacity="0.62">
+    <circle cx="52" cy="24" r="2.2"/>
+    <circle cx="38" cy="30" r="2.3"/>
+    <circle cx="28" cy="41" r="2.2"/>
+    <circle cx="22" cy="56" r="2.2"/>
+    <circle cx="50" cy="39" r="2.2"/>
+    <circle cx="38" cy="49" r="2.2"/>
+    <circle cx="25" cy="71" r="2.2"/>
+    <circle cx="32" cy="85" r="2.2"/>
+    <circle cx="43" cy="96" r="2.2"/>
+    <circle cx="57" cy="102" r="2.2"/>
+    <circle cx="72" cy="102" r="2.2"/>
+    <circle cx="86" cy="95" r="2.2"/>
+    <circle cx="97" cy="84" r="2.1"/>
+    <circle cx="39" cy="67" r="2.2"/>
+    <circle cx="47" cy="81" r="2.2"/>
+    <circle cx="62" cy="88" r="2.2"/>
+    <circle cx="77" cy="86" r="2.2"/>
+  </g>
+
+  <!-- Lower-right exterior shading glaze -->
+  <path d="M 111 66 A 48 48 0 0 1 25 93 C 42 103, 66 105, 86 93 C 99 85, 107 76, 111 66 Z"
+        fill="url(#fs_studio_hypoxic_tumor_spheroid__shade)"/>
+
+  <!-- Upper-left specular glints on sunlit peripheral cells -->
+  <g fill="#FFFFFF" fill-opacity="0.48">
+    <ellipse cx="51.5" cy="22.5" rx="2.3" ry="1.3" transform="rotate(-25 51.5 22.5)"/>
+    <ellipse cx="38" cy="28.5" rx="2.5" ry="1.4" transform="rotate(-32 38 28.5)"/>
+    <ellipse cx="27.5" cy="39.5" rx="2.4" ry="1.4" transform="rotate(-48 27.5 39.5)"/>
+    <ellipse cx="22" cy="53.5" rx="2.2" ry="1.3" transform="rotate(-70 22 53.5)"/>
+    <ellipse cx="49" cy="37" rx="2.1" ry="1.2" transform="rotate(-20 49 37)"/>
+  </g>
+
+  <!-- Outer sphere crisp contour (around the non-cutaway 270 deg arc) -->
+  <path d="M 64 16 A 48 48 0 1 0 112 64"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- CUTAWAY WEDGE: Two 3D section faces exposing viable rim -> hypoxic ring -> necrotic plum core -->
+  <!-- Vertical-ish upper-right cutaway face -->
+  <path d="M 64 64 L 64 16 C 78 16, 90 22, 98 30 L 64 64 Z"
+        fill="url(#fs_studio_hypoxic_tumor_spheroid__cut_v)"
+        stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right slanted cutaway face -->
+  <path d="M 64 64 L 98 30 C 107 39, 112 51, 112 64 L 64 64 Z"
+        fill="url(#fs_studio_hypoxic_tumor_spheroid__cut_h)"
+        stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Concentric zone arcs inside cutaway faces: viable rim -> hypoxic middle -> deep plum core -->
+  <!-- Viable outer rim band highlights -->
+  <path d="M 64 25 C 75 25, 85 30, 91.5 36.5" fill="none" stroke="#FFDADB" stroke-width="1.4" stroke-opacity="0.7" stroke-linecap="round"/>
+  <path d="M 91.5 36.5 C 98 43, 103 53, 103 64" fill="none" stroke="#F6B2B9" stroke-width="1.4" stroke-opacity="0.58" stroke-linecap="round"/>
+
+  <!-- Hypoxic transition boundary arc -->
+  <path d="M 64 36 C 72 36, 79 39.5, 84 44 C 89 49, 92 56, 92 64"
+        fill="none" stroke="#766BCD" stroke-width="1.3" stroke-opacity="0.72" stroke-linecap="round"/>
+
+  <!-- Inner necrotic plum core exposed at the cutaway apex -->
+  <path d="M 64 64 L 64 47 C 71 47, 77 50.5, 80.5 55.5 C 82 58, 82.5 61, 82.5 64 Z"
+        fill="url(#fs_studio_hypoxic_tumor_spheroid__core)"
+        stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+
+  <!-- Internal cellular texture on cutaway faces -->
+  <!-- Viable rim cells in cut faces -->
+  <g fill="#FFDADB" fill-opacity="0.75" stroke="#8C3353" stroke-width="0.9">
+    <circle cx="70" cy="22" r="2.7"/>
+    <circle cx="78" cy="24" r="2.6"/>
+    <circle cx="86" cy="28" r="2.5"/>
+    <circle cx="98" cy="39" r="2.5"/>
+    <circle cx="103" cy="47" r="2.6"/>
+    <circle cx="106" cy="56" r="2.6"/>
+  </g>
+  <!-- Quiescent / hypoxic zone compressed cells -->
+  <g fill="#B987C4" fill-opacity="0.72" stroke="#4D295B" stroke-width="0.8">
+    <ellipse cx="69" cy="34" rx="2.4" ry="1.8" transform="rotate(15 69 34)"/>
+    <ellipse cx="77" cy="36" rx="2.4" ry="1.8" transform="rotate(30 77 36)"/>
+    <ellipse cx="83" cy="40" rx="2.3" ry="1.7" transform="rotate(42 83 40)"/>
+    <ellipse cx="90" cy="47" rx="2.3" ry="1.7" transform="rotate(55 90 47)"/>
+    <ellipse cx="95" cy="54" rx="2.4" ry="1.8" transform="rotate(70 95 54)"/>
+    <ellipse cx="96" cy="60" rx="2.2" ry="1.6" transform="rotate(80 96 60)"/>
+  </g>
+  <!-- Necrotic core pyknotic debris / vacuoles -->
+  <g fill="#230E2E" fill-opacity="0.65">
+    <circle cx="70" cy="57" r="2.1"/>
+    <circle cx="76" cy="59.5" r="1.7"/>
+    <circle cx="68.5" cy="52" r="1.4"/>
+  </g>
+  <circle cx="73" cy="55" r="1.1" fill="#9E76B8" fill-opacity="0.55"/>
+
+  <!-- Sharp center cutaway crease line -->
+  <path d="M 64 64 L 98 30" stroke="#243242" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 64 64 L 64 16" stroke="#243242" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 64 64 L 112 64" stroke="#243242" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

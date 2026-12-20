@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g id="endothelial-cell">
+    <!-- Basal lamina / basement membrane band -->
+    <rect x="16" y="79" width="96" height="5" rx="2.5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="22" y1="88" x2="48" y2="88" fill="none" stroke="#4E9A8F" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="56" y1="88" x2="76" y2="88" fill="none" stroke="#4E9A8F" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="84" y1="88" x2="106" y2="88" fill="none" stroke="#4E9A8F" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Left neighboring endothelial cell segment interlocking cleanly at left junction -->
+    <path d="M16 66 L32 66 L37 71 L33 76 L16 76 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Right neighboring endothelial cell segment interlocking cleanly at right junction -->
+    <path d="M95 76 L91 71 L96 66 L112 66 L112 76 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Central endothelial cell with low nuclear dome and thin horizontal wings -->
+    <path d="M33 76 L37 71 L32 66 L41 66 C47 65 50 47 64 47 C78 47 81 65 87 66 L96 66 L91 71 L95 76 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Flattened lenticular nucleus inside the low nuclear dome -->
+    <ellipse cx="64" cy="63" rx="14.5" ry="8.0" fill="#4E9A8F" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="61" cy="63" rx="4.2" ry="2.6" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Tight / adherens junction plaques seated cleanly along the interlocking seams -->
+    <circle cx="35" cy="69" r="1.4" fill="#24534C" stroke="none"/>
+    <circle cx="35" cy="73" r="1.4" fill="#24534C" stroke="none"/>
+    <circle cx="93" cy="69" r="1.4" fill="#24534C" stroke="none"/>
+    <circle cx="93" cy="73" r="1.4" fill="#24534C" stroke="none"/>
+
+    <!-- Small pinocytotic vesicles in thin endothelial wings -->
+    <circle cx="43" cy="71" r="1.6" fill="#36766D" stroke="none"/>
+    <circle cx="85" cy="71" r="1.6" fill="#36766D" stroke="none"/>
+  </g>
+</svg>

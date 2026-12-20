@@ -8,13 +8,142 @@ use std::sync::Mutex;
 
 use figsmith_svg::color_oklab::StudioTheme;
 use figsmith_svg::contact_sheet::{render_contact_sheet_png, ContactTile};
-use figsmith_svg::normalizer::{process_icon, IconInputMeta, NormalizeOptions, NormalizedIcon};
+use figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
+use figsmith_svg::normalizer::{
+    process_icon, AnchorPort, IconInputMeta, NormalizeOptions, NormalizedIcon,
+};
 use pack::{
-    build_fspack, verify_fspack, PackBuildSummary, PackIconRecord, PackSpec, SemanticsMeta,
-    CORE_HERO_MAX_BYTES,
+    build_fspack, sha256_hex, verify_fspack, PackBuildSummary, PackIconRecord, PackSpec,
+    SemanticsMeta, CORE_HERO_MAX_BYTES,
 };
 
-const HERO_ICON_MAX_NORM_BYTES: usize = 128_000;
+const HERO_ICON_MAX_NORM_BYTES: usize = 275_000;
+const DEFAULT_HERO_COUNT: usize = 2020;
+
+/// Cohesive studio-shaded & editorial flat-scientific biomedical art sources ONLY for `pack-core-hero.fspack`.
+const COHESIVE_MEDICAL_ART_SOURCES: &[&str] = &[
+    "niaid_bioart",
+    "bioicons_servier",
+    "figsmith_studio",
+    "figsmith_editorial",
+];
+
+/// 15 mandatory Home Showcase IDs + flagship featured hero IDs pinned inside `pack-core-hero.fspack`.
+const PINNED_SHOWCASE_AND_HERO_IDS: &[&str] = &[
+    // 15 mandatory Home Showcase figures (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md)
+    "bioicons_servier_servier_t_lymphocyte",
+    "bioicons_servier_servier_cancerous_cell_1",
+    "bioicons_servier_servier_protein_1",
+    "bioicons_servier_servier_protein_8",
+    "bioicons_servier_servier_protein_2",
+    "bioicons_servier_servier_protein_11",
+    "bioicons_servier_servier_protein_22",
+    "bioicons_servier_servier_liver_3d",
+    "bioicons_servier_servier_kidney_2",
+    "bioicons_servier_servier_spleen_1",
+    "niaid_282",
+    "niaid_449",
+    "niaid_647",
+    "niaid_408",
+    "niaid_161",
+    // Flagship shaded biomedical staples
+    "niaid_191",
+    "niaid_169",
+    "niaid_505",
+    "niaid_380",
+    "niaid_438",
+    "niaid_464",
+    "niaid_400",
+    "niaid_36",
+    "niaid_703",
+    "niaid_352",
+    "niaid_651",
+    "niaid_891",
+    "niaid_700",
+    "niaid_126",
+    "niaid_763",
+    "niaid_631",
+    "niaid_501",
+    "niaid_966",
+    "niaid_535",
+    "bioicons_servier_servier_lymphocytes_5",
+    "bioicons_servier_servier_monocyte_9",
+    "bioicons_servier_servier_macrophage",
+    "bioicons_servier_servier_12_well_plate",
+    "bioicons_servier_servier_incubator",
+    "bioicons_servier_servier_microscope",
+    "bioicons_servier_servier_microtube_open_blue",
+    "bioicons_servier_servier_heart_one_color",
+    "bioicons_servier_servier_heart_front",
+    "bioicons_servier_servier_brain_1",
+];
+
+const EXACT_NONBIO_TITLES: &[&str] = &[
+    "person", "gradient", "bracket", "plate", "egg", "earth", "heat",
+    "chicken", "mushroom", "spring", "summer", "winter", "autumn", "day", "night",
+    "sun", "oil", "salt", "sugar", "butter", "cheese", "bread", "flour", "pasta",
+    "rice", "salad", "salami", "steak", "toast", "cake", "burger", "cereal",
+    "yoghurt", "quark", "sweets", "pepper", "lemonade", "wine", "baguette",
+    "bath", "book", "clock", "faucet", "fork", "knife", "spoon", "pan", "pipe",
+    "key", "hat", "glasses", "table", "toilet", "waterbottle", "cigar", "cigarette",
+    "labbook", "notepad", "notebook", "pencil", "sunscreen", "city", "cityscape",
+    "funding", "pet", "carrying", "desk job", "migrant worker", "grass", "scissors",
+    "sunflower", "walnuts", "peanuts", "stakeholders", "presentation", "ananas",
+    "banana", "cabbage", "carrot", "eggplant", "kiwi", "leek", "lemon", "olive",
+    "orange", "paprika", "pear", "potato", "radish", "raspberry", "strawberry", "tomato",
+    "corn", "bell pepper", "white beans", "peach 1", "peach 2",
+];
+
+const NONBIO_DENY_WORDS: &[&str] = &[
+    "bathtub", "pizza", "burger", "sandwich", "coffee", "wine", "beer", "alcohol",
+    "cigar", "cigarette", "smoke", "smoking", "car", "bus", "bicycle", "bike",
+    "house", "home", "city", "cityscape", "bed", "chair", "couch", "sofa", "desk", "table",
+    "clock", "watch", "stopwatch", "phone", "television", "tv", "computer", "laptop",
+    "umbrella", "shoe", "hat", "shirt", "dress", "pants", "glasses", "sunglasses",
+    "sunscreen", "cloud", "rain", "walnut", "walnuts", "peanut", "peanuts", "apple",
+    "banana", "ananas", "carrot", "carot", "cabbage", "eggplant", "kiwi", "leek",
+    "lemon", "lemonade", "olive", "paprika", "peach", "pear", "potato", "radish",
+    "raspberry", "strawberry", "tomato", "corn", "rice", "baguette", "toast",
+    "butter", "cheese", "cereal", "flour", "pasta", "salad", "salami", "sweets",
+    "steak", "yoghurt", "quark", "spices", "spice", "soda", "beans", "thuna", "tuna",
+    "fries", "fried", "chocolate", "kettle", "milk", "waterbottle", "fork", "knife",
+    "spoon", "pan", "picnic", "basket", "faucet", "padlock", "traffic", "funding",
+    "money", "coin", "dollar", "medal", "trophy", "calendar", "trash", "bin",
+    "toilet", "shower", "toothbrush", "soap", "sport", "avatar", "bracket", "brace",
+    "silhouette", "outline", "unisex", "thought", "hiking", "hiker", "walking",
+    "dietetics", "migrant", "notepad", "notebook", "labbook", "pencil", "arrow3d",
+    "truck", "dispenser", "lecturing", "stakeholders", "presentation", "sunflower",
+    "scissors", "robot",
+];
+
+const NONBIO_DENY_PHRASES: &[&str] = &[
+    "fish cooked", "fish_cooked", "fish food", "fish_food", "egg food", "egg_food",
+    "cracked egg", "fried egg", "weight scale", "weight_scale", "scale balanced",
+    "scale imbalanced", "person standing", "person_standing", "woman standing",
+    "woman_standing", "man standing", "man_standing", "man coughing", "man entering",
+    "man upper body", "mature man", "mature adult", "long hair person", "short hair person",
+    "person in hat", "male child", "child back", "group of people", "female upper profile",
+    "check mark", "cross mark", "check list", "air travel", "org network", "thought bubble",
+    "glass water", "glass milk", "glass cold", "glass orange", "herb jar", "hot chocolate",
+    "hot tea", "sand clock", "desk job", "hand washing", "male symbol", "female symbol",
+    "raised leg", "date palm", "humanfemale", "arrow 3d", "arrow_3d", "up 3d", "down 3d",
+    "pot pressure", "pot water", "tea kettle", "table cloth", "sun glasses", "uv radition",
+    "can soda", "canned beans", "canned thuna", "computer screen", "computer monitor",
+    "pickup truck", "tape dispenser", "scientist lecturing", "scientist collaborating",
+];
+
+const EXACT_NONBIO_IDS: &[&str] = &[
+    "bioicons_servier_servier_bath",
+    "bioicons_servier_servier_bread",
+    "bioicons_servier_servier_egg",
+    "bioicons_servier_servier_plate",
+    "bioicons_servier_servier_chicken",
+    "bioicons_servier_servier_mushroom",
+    "bioicons_servier_servier_earth",
+    "bioicons_servier_servier_heat",
+    "bioicons_servier_servier_pet",
+    "niaid_802",
+];
 
 const VALID_VISUAL_CATEGORIES: &[&str] = &[
     "cells-immune",
@@ -30,6 +159,7 @@ const VALID_VISUAL_CATEGORIES: &[&str] = &[
 ];
 
 type TileData = (String, String, String, (u8, u8, u8));
+type BespokeStudioLoad = (Vec<PackIconRecord>, BTreeMap<String, String>);
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize)]
@@ -102,6 +232,28 @@ struct PacksIndexFile {
     packs: Vec<PackBuildSummary>,
 }
 
+#[derive(Debug, Deserialize)]
+struct ArtBibleFile {
+    batches: Vec<ArtBibleBatch>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ArtBibleBatch {
+    batch_id: String,
+    #[serde(default)]
+    title: String,
+    icons: Vec<ArtBibleIcon>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ArtBibleIcon {
+    id: String,
+    title: String,
+    category: String,
+    #[serde(default)]
+    tags: Vec<String>,
+}
+
 fn source_badge_rgb(source: &str) -> (u8, u8, u8) {
     match source {
         "niaid_bioart" => (56, 189, 248),        // Sky blue
@@ -110,6 +262,8 @@ fn source_badge_rgb(source: &str) -> (u8, u8, u8) {
         "bioicons_community" => (167, 139, 250), // Violet
         "healthicons" => (244, 114, 182),        // Pink
         "scidraw" => (251, 146, 60),             // Orange
+        "figsmith_studio" => (16, 185, 129),     // FigSmith Studio Emerald
+        "figsmith_editorial" => (75, 120, 166),  // FigSmith Editorial Slate Blue
         _ => (148, 163, 184),
     }
 }
@@ -122,8 +276,255 @@ fn short_source(source: &str) -> &'static str {
         "bioicons_community" => "BIOIC",
         "healthicons" => "HLTH",
         "scidraw" => "SCIDW",
+        "figsmith_studio" => "FSTUD",
+        "figsmith_editorial" => "FEDIT",
         _ => "OTHER",
     }
+}
+
+/// Load and OWASP-sanitize all bespoke `figsmith_studio` CC0-1.0 SVG icons described in
+/// `docs/ART_BIBLE_AND_ICON_PACKS.json` from `corpus/bespoke_studio/batch_<batch_id>/<id>.svg`.
+/// Runs every SVG through `figsmith_svg::firewall::sanitize_and_validate` verbatim without
+/// flattening or mutating studio gradients.
+fn load_bespoke_studio_records(
+    corpus_dir: &Path,
+) -> Result<BespokeStudioLoad, Box<dyn std::error::Error>> {
+    let corpus_abs = fs::canonicalize(corpus_dir).unwrap_or_else(|_| corpus_dir.to_path_buf());
+    let repo_root = corpus_abs
+        .parent()
+        .ok_or_else(|| format!("corpus_dir '{}' has no parent directory", corpus_abs.display()))?;
+    let art_bible_path = repo_root
+        .join("docs")
+        .join("ART_BIBLE_AND_ICON_PACKS.json");
+    let art_bible: ArtBibleFile = serde_json::from_str(&fs::read_to_string(&art_bible_path)?)?;
+
+    let fw_cfg = FirewallConfig::default();
+    let mut records: Vec<PackIconRecord> = Vec::new();
+    let mut svgs: BTreeMap<String, String> = BTreeMap::new();
+
+    for batch in &art_bible.batches {
+        let batch_dir = corpus_abs
+            .join("bespoke_studio")
+            .join(format!("batch_{}", batch.batch_id));
+        for icon in &batch.icons {
+            if !VALID_VISUAL_CATEGORIES.contains(&icon.category.as_str()) {
+                return Err(format!(
+                    "bespoke studio icon '{}' has invalid category '{}'",
+                    icon.id, icon.category
+                )
+                .into());
+            }
+            let svg_file = batch_dir.join(format!("{}.svg", icon.id));
+            let raw_svg = fs::read_to_string(&svg_file).map_err(|e| {
+                format!(
+                    "failed to read bespoke studio SVG '{}': {e}",
+                    svg_file.display()
+                )
+            })?;
+            let prepass = sanitize_and_validate(&raw_svg, &fw_cfg).map_err(|e| {
+                format!(
+                    "bespoke studio SVG '{}' failed OWASP firewall validation: {e}",
+                    icon.id
+                )
+            })?;
+
+            let sha256_raw = sha256_hex(raw_svg.as_bytes());
+            let sha256_norm = sha256_hex(prepass.clean_xml.as_bytes());
+            let raw_bytes = raw_svg.len();
+            let norm_bytes = prepass.clean_xml.len();
+
+            let anchor_ports = vec![
+                AnchorPort {
+                    name: "north".to_string(),
+                    x: 64.0,
+                    y: 10.0,
+                },
+                AnchorPort {
+                    name: "east".to_string(),
+                    x: 118.0,
+                    y: 64.0,
+                },
+                AnchorPort {
+                    name: "south".to_string(),
+                    x: 64.0,
+                    y: 118.0,
+                },
+                AnchorPort {
+                    name: "west".to_string(),
+                    x: 10.0,
+                    y: 64.0,
+                },
+            ];
+
+            let collection_label = if batch.title.is_empty() {
+                format!("FigSmith Studio Batch {}", batch.batch_id)
+            } else {
+                format!("FigSmith Studio Batch {}: {}", batch.batch_id, batch.title)
+            };
+
+            let record = PackIconRecord {
+                id: icon.id.clone(),
+                title: icon.title.clone(),
+                source: "figsmith_studio".to_string(),
+                source_url: "https://figsmith.bioforhumanity.org/studio-icons".to_string(),
+                author: "FigSmith Studio".to_string(),
+                collection: Some(collection_label),
+                doi: None,
+                spdx: "CC0-1.0".to_string(),
+                zero_attribution_eligible: true,
+                cc_by_3_strict_warning: false,
+                category: icon.category.clone(),
+                tier: "PreserveVerbatimSanitized".to_string(),
+                viewbox_width: 128.0,
+                viewbox_height: 128.0,
+                sha256_raw,
+                sha256_norm,
+                raw_bytes,
+                norm_bytes,
+                silhouette_iou: 1.0,
+                kill_switch_triggered: false,
+                modifications_history: vec![
+                    "Authored verbatim by FigSmith Studio (CC0-1.0)".to_string(),
+                    "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)".to_string(),
+                ],
+                anchor_ports,
+                semantics: SemanticsMeta {
+                    ontology_ids: Vec::new(),
+                    synonyms: icon.tags.clone(),
+                    hidden_search_aliases: Vec::new(),
+                },
+                svg_path: format!("svgs/{}.svg", icon.id),
+            };
+
+            svgs.insert(icon.id.clone(), prepass.clean_xml);
+            records.push(record);
+        }
+    }
+
+    records.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok((records, svgs))
+}
+
+/// Load and OWASP-sanitize all 128 matte Editorial Flat-Scientific (`figsmith_editorial`) CC0-1.0 SVG icons
+/// described in `docs/EDITORIAL_SCIENTIFIC_BIBLE.json` from `corpus/editorial_scientific/batch_{01..16}/<id>.svg`.
+/// Runs every SVG through `figsmith_svg::firewall::sanitize_and_validate` verbatim (`PreserveVerbatimSanitized`).
+fn load_editorial_scientific_records(
+    corpus_dir: &Path,
+) -> Result<BespokeStudioLoad, Box<dyn std::error::Error>> {
+    let corpus_abs = fs::canonicalize(corpus_dir).unwrap_or_else(|_| corpus_dir.to_path_buf());
+    let repo_root = corpus_abs
+        .parent()
+        .ok_or_else(|| format!("corpus_dir '{}' has no parent directory", corpus_abs.display()))?;
+    let bible_path = repo_root
+        .join("docs")
+        .join("EDITORIAL_SCIENTIFIC_BIBLE.json");
+    let bible: ArtBibleFile = serde_json::from_str(&fs::read_to_string(&bible_path)?)?;
+
+    let fw_cfg = FirewallConfig::default();
+    let mut records: Vec<PackIconRecord> = Vec::new();
+    let mut svgs: BTreeMap<String, String> = BTreeMap::new();
+
+    for (idx, batch) in bible.batches.iter().enumerate() {
+        let batch_dir = corpus_abs
+            .join("editorial_scientific")
+            .join(format!("batch_{:02}", idx + 1));
+        for icon in &batch.icons {
+            if !VALID_VISUAL_CATEGORIES.contains(&icon.category.as_str()) {
+                return Err(format!(
+                    "editorial scientific icon '{}' has invalid category '{}'",
+                    icon.id, icon.category
+                )
+                .into());
+            }
+            let svg_file = batch_dir.join(format!("{}.svg", icon.id));
+            let raw_svg = fs::read_to_string(&svg_file).map_err(|e| {
+                format!(
+                    "failed to read editorial scientific SVG '{}': {e}",
+                    svg_file.display()
+                )
+            })?;
+            let prepass = sanitize_and_validate(&raw_svg, &fw_cfg).map_err(|e| {
+                format!(
+                    "editorial scientific SVG '{}' failed OWASP firewall validation: {e}",
+                    icon.id
+                )
+            })?;
+
+            let sha256_raw = sha256_hex(raw_svg.as_bytes());
+            let sha256_norm = sha256_hex(prepass.clean_xml.as_bytes());
+            let raw_bytes = raw_svg.len();
+            let norm_bytes = prepass.clean_xml.len();
+
+            let anchor_ports = vec![
+                AnchorPort {
+                    name: "north".to_string(),
+                    x: 64.0,
+                    y: 14.0,
+                },
+                AnchorPort {
+                    name: "east".to_string(),
+                    x: 114.0,
+                    y: 64.0,
+                },
+                AnchorPort {
+                    name: "south".to_string(),
+                    x: 64.0,
+                    y: 114.0,
+                },
+                AnchorPort {
+                    name: "west".to_string(),
+                    x: 14.0,
+                    y: 64.0,
+                },
+            ];
+
+            let collection_label = if batch.title.is_empty() {
+                format!("FigSmith Editorial Batch {:02} ({})", idx + 1, batch.batch_id)
+            } else {
+                format!("FigSmith Editorial Batch {:02}: {}", idx + 1, batch.title)
+            };
+
+            let record = PackIconRecord {
+                id: icon.id.clone(),
+                title: icon.title.clone(),
+                source: "figsmith_editorial".to_string(),
+                source_url: "https://figsmith.bioforhumanity.org/editorial-icons".to_string(),
+                author: "FigSmith Editorial".to_string(),
+                collection: Some(collection_label),
+                doi: None,
+                spdx: "CC0-1.0".to_string(),
+                zero_attribution_eligible: true,
+                cc_by_3_strict_warning: false,
+                category: icon.category.clone(),
+                tier: "PreserveVerbatimSanitized".to_string(),
+                viewbox_width: 128.0,
+                viewbox_height: 128.0,
+                sha256_raw,
+                sha256_norm,
+                raw_bytes,
+                norm_bytes,
+                silhouette_iou: 1.0,
+                kill_switch_triggered: false,
+                modifications_history: vec![
+                    "Authored verbatim by FigSmith Editorial (CC0-1.0)".to_string(),
+                    "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)".to_string(),
+                ],
+                anchor_ports,
+                semantics: SemanticsMeta {
+                    ontology_ids: Vec::new(),
+                    synonyms: icon.tags.clone(),
+                    hidden_search_aliases: Vec::new(),
+                },
+                svg_path: format!("svgs/{}.svg", icon.id),
+            };
+
+            svgs.insert(icon.id.clone(), prepass.clean_xml);
+            records.push(record);
+        }
+    }
+
+    records.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok((records, svgs))
 }
 
 fn short_tier(tier: figsmith_svg::normalizer::NormalizationTier) -> &'static str {
@@ -265,123 +666,207 @@ fn load_template_icon_ids(out_dir: &Path) -> BTreeSet<String> {
     ids
 }
 
-fn select_hero_pack_indices(
-    items: &[ProcessedItem],
+fn is_dark_or_achromatic_hex(hex: &str) -> bool {
+    let h = hex.trim_start_matches('#');
+    let (r, g, b) = if h.len() == 3 {
+        let Ok(r) = u8::from_str_radix(&h[0..1], 16) else { return true; };
+        let Ok(g) = u8::from_str_radix(&h[1..2], 16) else { return true; };
+        let Ok(b) = u8::from_str_radix(&h[2..3], 16) else { return true; };
+        (r * 17, g * 17, b * 17)
+    } else if h.len() == 6 || h.len() == 8 {
+        let Ok(r) = u8::from_str_radix(&h[0..2], 16) else { return true; };
+        let Ok(g) = u8::from_str_radix(&h[2..4], 16) else { return true; };
+        let Ok(b) = u8::from_str_radix(&h[4..6], 16) else { return true; };
+        (r, g, b)
+    } else {
+        return true;
+    };
+    let mx = r.max(g).max(b);
+    let mn = r.min(g).min(b);
+    if mx.saturating_sub(mn) <= 20 {
+        return true;
+    }
+    matches!(
+        (r, g, b),
+        (0x23, 0x30, 0x44)
+            | (0x22, 0x2f, 0x43)
+            | (0x05, 0x0f, 0x21)
+            | (0x17, 0x20, 0x33)
+            | (0x11, 0x18, 0x27)
+    )
+}
+
+fn is_monochrome_flat_glyph(svg: &str, title_lower: &str) -> bool {
+    if title_lower.contains("fibrin") {
+        return false;
+    }
+    let low = svg.to_ascii_lowercase();
+    if low.contains("<lineargradient") || low.contains("<radialgradient") {
+        return false;
+    }
+    let shape_count = ["<path", "<rect", "<circle", "<ellipse", "<polygon", "<polyline", "<line"]
+        .iter()
+        .map(|tag| low.matches(tag).count())
+        .sum::<usize>();
+    if shape_count > 8 {
+        return false;
+    }
+    // Extract hex fill / stop-color values
+    let mut hex_fills: BTreeSet<String> = BTreeSet::new();
+    let bytes = low.as_bytes();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let matched = if bytes[i..].starts_with(b"fill") {
+            Some(4usize)
+        } else if bytes[i..].starts_with(b"stop-color") {
+            Some(10usize)
+        } else {
+            None
+        };
+        if let Some(len) = matched {
+            let mut j = i + len;
+            while j < bytes.len() && matches!(bytes[j], b' ' | b'\t' | b':' | b'=' | b'"' | b'\'') {
+                j += 1;
+            }
+            if j < bytes.len() && bytes[j] == b'#' {
+                let start = j;
+                j += 1;
+                while j < bytes.len() && bytes[j].is_ascii_hexdigit() {
+                    j += 1;
+                }
+                if j > start + 1 {
+                    hex_fills.insert(low[start..j].to_string());
+                }
+            }
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    let has_chromatic = hex_fills.iter().any(|h| !is_dark_or_achromatic_hex(h));
+    !has_chromatic && hex_fills.len() <= 2
+}
+
+/// Aggressive quality & science-relevance filter keeping ONLY cohesive studio-shaded & editorial
+/// `niaid_bioart`, `bioicons_servier`, `figsmith_studio`, and `figsmith_editorial` biomedical illustrations
+/// (ZERO lifestyle clipart, ZERO flat monochrome black silhouettes or punctuation glyphs).
+fn is_curated_medical_art(rec: &PackIconRecord, svg: &str) -> bool {
+    if !COHESIVE_MEDICAL_ART_SOURCES.contains(&rec.source.as_str()) {
+        return false;
+    }
+    if rec.source == "figsmith_studio" || rec.source == "figsmith_editorial" {
+        return true;
+    }
+    if EXACT_NONBIO_IDS.contains(&rec.id.as_str()) {
+        return false;
+    }
+    let title_l = rec.title.trim().to_ascii_lowercase();
+    let id_l = rec.id.to_ascii_lowercase();
+    if EXACT_NONBIO_TITLES.contains(&title_l.as_str()) {
+        return false;
+    }
+    let hay = format!("{id_l} {title_l}");
+    for phrase in NONBIO_DENY_PHRASES {
+        if hay.contains(phrase) {
+            return false;
+        }
+    }
+    for tok in title_l.split(|c: char| !c.is_ascii_alphanumeric()) {
+        if !tok.is_empty() && NONBIO_DENY_WORDS.contains(&tok) {
+            return false;
+        }
+    }
+    !is_monochrome_flat_glyph(svg, &title_l)
+}
+
+/// Repair upstream category misplacements on NIAID/Servier records so every icon sits in
+/// its intuitive biological category (0% null, 10 clean categories).
+fn refine_visual_category(rec: &mut PackIconRecord) {
+    let id = rec.id.as_str();
+    let t = rec.title.trim().to_ascii_lowercase();
+    let refined: Option<&str> = match id {
+        "niaid_161" | "niaid_669" | "niaid_737" | "niaid_845" | "niaid_736" | "niaid_91" | "niaid_92" | "niaid_93" | "niaid_520" => Some("labware-assays"),
+        "niaid_35" | "niaid_36" | "niaid_37" | "niaid_504" | "niaid_539" | "niaid_212" | "niaid_245" | "niaid_522" | "niaid_769"
+        | "niaid_359" | "niaid_39" | "niaid_166" | "niaid_498" | "niaid_502" | "niaid_550" | "niaid_833" | "niaid_632"
+        | "niaid_375" | "niaid_403" | "niaid_553" | "niaid_146" | "niaid_148" | "niaid_360" | "niaid_613" | "niaid_615" | "niaid_658" => Some("animals-anatomy"),
+        "niaid_373" | "niaid_696" | "niaid_697" | "niaid_698" | "niaid_78" => Some("clinical-medical"),
+        "niaid_116" | "niaid_171" | "niaid_172" | "niaid_173" | "niaid_198" | "niaid_210" | "niaid_211"
+        | "niaid_540" | "niaid_65" | "niaid_791" | "niaid_839" | "niaid_921" | "niaid_939" | "niaid_541" => Some("cells-immune"),
+        "niaid_786" | "niaid_895" | "niaid_897" => Some("viruses-microbes"),
+        "niaid_467" | "niaid_468" | "niaid_919" | "niaid_920" | "niaid_259" | "niaid_260" | "niaid_299"
+        | "niaid_387" | "niaid_730" | "niaid_733" | "niaid_70" | "niaid_255" | "niaid_276" | "niaid_340"
+        | "niaid_44" | "niaid_492" | "niaid_517" | "niaid_53" | "niaid_62" | "niaid_97" => Some("proteins-molecules"),
+        "niaid_402" => Some("receptors-membranes"),
+        "niaid_637" => Some("signaling-arrows"),
+        _ if t.contains("plate reader") || t.contains("microarray") || t.contains("gene chip") => Some("labware-assays"),
+        _ if t.contains("pet/ct") || t.contains("pet scanner") || t.contains("ct scanner") => Some("clinical-medical"),
+        _ => None,
+    };
+    if let Some(cat) = refined {
+        rec.category = cat.to_string();
+    }
+}
+
+fn select_curated_hero_records(
+    records: &[PackIconRecord],
+    svg_sources: &BTreeMap<String, String>,
     target_count: usize,
     required_ids: &BTreeSet<String>,
-) -> Vec<usize> {
-    // V1.1 expanded hero pack bundles up to target_count (~2,800-3,500+) crisp normalized icons
-    // (<= 128 KB normalized so rich NIAID/Bioicons anatomy & cell artwork is included)
-    // stratified across all 5 sources AND all 10 visual biology categories, while guaranteeing
-    // 100% of starter-template icon IDs are pinned first.
-    let mut picked = Vec::with_capacity(target_count.min(items.len()));
-    let mut seen = BTreeSet::new();
-
-    // 1. Always pin starter-template icon IDs first (guarantees 30/30 template compatibility!)
-    for (i, item) in items.iter().enumerate() {
-        if required_ids.contains(&item.record.id) && seen.insert(i) {
-            picked.push(i);
-        }
-    }
-
-    // 2. Group remaining eligible icons (<= 128 KB) by source -> visual_category
-    let mut by_source_cat: BTreeMap<String, BTreeMap<String, Vec<usize>>> = BTreeMap::new();
-    for (i, item) in items.iter().enumerate() {
-        if seen.contains(&i) {
+) -> Vec<PackIconRecord> {
+    // 1. Filter to cohesive studio-shaded NIAID BioArt + Servier Medical Art ONLY, refining categories
+    let mut eligible: Vec<PackIconRecord> = Vec::new();
+    for rec in records {
+        let Some(svg) = svg_sources.get(&rec.id) else {
+            continue;
+        };
+        if !is_curated_medical_art(rec, svg) {
             continue;
         }
-        if item.norm.qa.normalized_bytes <= HERO_ICON_MAX_NORM_BYTES {
-            by_source_cat
-                .entry(item.norm.source.clone())
-                .or_default()
-                .entry(item.record.category.clone())
-                .or_default()
-                .push(i);
+        let mut r = rec.clone();
+        refine_visual_category(&mut r);
+        eligible.push(r);
+    }
+
+    let mut pinned: BTreeSet<String> = required_ids.clone();
+    for &id in PINNED_SHOWCASE_AND_HERO_IDS {
+        pinned.insert(id.to_string());
+    }
+
+    let mut picked: Vec<PackIconRecord> = Vec::with_capacity(target_count.min(eligible.len()));
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+
+    // 2. Pin ALL bespoke FigSmith Studio & Editorial Scientific icons, required template IDs & mandatory Showcase/Hero IDs first!
+    for r in &eligible {
+        if (r.source == "figsmith_studio"
+            || r.source == "figsmith_editorial"
+            || pinned.contains(&r.id))
+            && seen.insert(r.id.clone())
+        {
+            picked.push(r.clone());
         }
     }
 
-    // Within each (source, category), prefer clean non-kill-switched icons ordered by size
-    // and flatten each source via category round-robin so every biology category is represented!
-    let mut by_source: BTreeMap<String, Vec<usize>> = BTreeMap::new();
-    for (src, mut cat_map) in by_source_cat {
-        for idxs in cat_map.values_mut() {
-            idxs.sort_by(|&a, &b| {
-                let ia = &items[a].norm;
-                let ib = &items[b].norm;
-                ia.qa
-                    .kill_switch_triggered
-                    .cmp(&ib.qa.kill_switch_triggered)
-                    .then_with(|| ia.qa.normalized_bytes.cmp(&ib.qa.normalized_bytes))
-                    .then_with(|| ia.id.cmp(&ib.id))
-            });
-        }
-        let cat_order: Vec<String> = VALID_VISUAL_CATEGORIES
-            .iter()
-            .filter(|&&c| cat_map.contains_key(c))
-            .map(|c| c.to_string())
-            .collect();
-        let mut c_cursors: BTreeMap<String, usize> =
-            cat_order.iter().map(|c| (c.clone(), 0)).collect();
-        let mut flat = Vec::new();
-        loop {
-            let mut progressed = false;
-            for c in &cat_order {
-                let list = &cat_map[c];
-                let cur = c_cursors.get_mut(c).unwrap();
-                if *cur < list.len() {
-                    flat.push(list[*cur]);
-                    *cur += 1;
-                    progressed = true;
-                }
-            }
-            if !progressed {
-                break;
-            }
-        }
-        by_source.insert(src, flat);
-    }
-
-    let order = [
-        "niaid_bioart",
-        "bioicons_servier",
-        "bioicons_community",
-        "scidraw",
-        "healthicons",
-        "reactome",
-    ];
-    let mut sources: Vec<String> = order
+    // 3. Sort remaining eligible shaded medical art by normalized size ascending so we pack
+    //    maximum genuine biomedical icons cleanly within the <= 22.0 MiB .fspack budget!
+    let mut rest: Vec<&PackIconRecord> = eligible
         .iter()
-        .filter(|&&s| by_source.contains_key(s))
-        .map(|s| s.to_string())
+        .filter(|r| !seen.contains(&r.id) && r.norm_bytes <= HERO_ICON_MAX_NORM_BYTES)
         .collect();
-    for k in by_source.keys() {
-        if !sources.contains(k) {
-            sources.push(k.clone());
-        }
-    }
+    rest.sort_by(|a, b| {
+        a.norm_bytes
+            .cmp(&b.norm_bytes)
+            .then_with(|| a.id.cmp(&b.id))
+    });
 
-    let mut cursors: BTreeMap<String, usize> = sources.iter().map(|s| (s.clone(), 0)).collect();
-    while picked.len() < target_count {
-        let mut progressed = false;
-        for s in &sources {
-            if picked.len() >= target_count {
-                break;
-            }
-            let list = &by_source[s];
-            let cur = cursors.get_mut(s).unwrap();
-            if *cur < list.len() {
-                let idx = list[*cur];
-                *cur += 1;
-                if seen.insert(idx) {
-                    picked.push(idx);
-                    progressed = true;
-                }
-            }
-        }
-        if !progressed {
+    for r in rest {
+        if picked.len() >= target_count {
             break;
         }
+        if seen.insert(r.id.clone()) {
+            picked.push(r.clone());
+        }
     }
+    picked.sort_by(|a, b| a.id.cmp(&b.id));
     picked
 }
 
@@ -586,18 +1071,32 @@ fn run_build_corpus(
     // Build all .fspack archives (tar + zstd level 11 + immediate ruzstd 0.9.1 verification!)
     let mut pack_summaries: Vec<PackBuildSummary> = Vec::new();
 
-    // 1. Core Hero Pack (expanded V1.1: up to hero_target icons, <= 20 MB cap!)
+    // 1. Core Hero Pack (V2.1 cohesive medical art ONLY: NIH NIAID BioArt + Servier Medical Art + FigSmith Studio + FigSmith Editorial, <= 22.0 MiB!)
     let required_tpl_ids = load_template_icon_ids(out_dir);
-    let hero_indices = select_hero_pack_indices(&processed, hero_target, &required_tpl_ids);
-    let hero_records: Vec<PackIconRecord> = hero_indices
+    let mut hero_pool_records: Vec<PackIconRecord> = all_records
         .iter()
-        .map(|&i| processed[i].record.clone())
+        .filter(|r| r.source != "figsmith_studio" && r.source != "figsmith_editorial")
+        .cloned()
         .collect();
+    if let Ok((bespoke_records, bespoke_svgs)) = load_bespoke_studio_records(out_dir) {
+        for (id, svg) in bespoke_svgs {
+            svg_sources.insert(id, svg);
+        }
+        hero_pool_records.extend(bespoke_records);
+    }
+    if let Ok((editorial_records, editorial_svgs)) = load_editorial_scientific_records(out_dir) {
+        for (id, svg) in editorial_svgs {
+            svg_sources.insert(id, svg);
+        }
+        hero_pool_records.extend(editorial_records);
+    }
+    let hero_records =
+        select_curated_hero_records(&hero_pool_records, &svg_sources, hero_target, &required_tpl_ids);
     let hero_summary = build_fspack(
         &PackSpec {
             pack_id: "pack-core-hero",
-            title: "FigSmith Core Hero Pack (V1.1)",
-            description: "Expanded V1.1 native-SVG biological icon library across all 5 open sources (NIH NIAID BioArt, Reactome v99, Health Icons, SciDraw, firewall-filtered Bioicons) with 10 clean scientist categories.",
+            title: "FigSmith Core Medical Art Pack (Studio Shaded + Editorial Flat-Scientific Library)",
+            description: "Cohesive biomedical illustration library curated exclusively from FigSmith Editorial Flat-Scientific (CC0-1.0), FigSmith Studio bespoke icons (CC0-1.0), NIH NIAID BioArt (US-Gov-PD + HRA CC-BY-4.0), and Servier Medical Art (CC-BY-3.0), with zero monochrome silhouettes or lifestyle clipart.",
             zero_attribution_only: false,
             max_bytes: Some(CORE_HERO_MAX_BYTES),
         },
@@ -967,25 +1466,147 @@ fn run_build_corpus(
     Ok(())
 }
 
+fn run_build_curated_hero(
+    corpus_dir: &Path,
+    hero_target: usize,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let norm_dir = corpus_dir.join("normalized");
+    let packs_dir = corpus_dir.join("packs");
+    fs::create_dir_all(&packs_dir)?;
+
+    let manifest_path = norm_dir.join("manifest.v1.json");
+    let all_records: Vec<PackIconRecord> =
+        serde_json::from_str(&fs::read_to_string(&manifest_path)?)?;
+
+    // Load normalized SVGs ONLY for cohesive shaded upstream sources (`niaid_bioart` + `bioicons_servier`)
+    let mut svg_sources: BTreeMap<String, String> = BTreeMap::new();
+    let mut combined_records: Vec<PackIconRecord> = Vec::new();
+    for rec in all_records {
+        if rec.source == "figsmith_studio" || rec.source == "figsmith_editorial" {
+            continue;
+        }
+        if COHESIVE_MEDICAL_ART_SOURCES.contains(&rec.source.as_str()) {
+            let p = norm_dir.join(format!("{}.svg", rec.id));
+            if p.exists() {
+                svg_sources.insert(rec.id.clone(), fs::read_to_string(&p)?);
+                combined_records.push(rec);
+            }
+        }
+    }
+
+    // Load & OWASP-sanitize ALL 192 bespoke FigSmith Studio CC0-1.0 SVG icons (always pinned!)
+    let (bespoke_records, bespoke_svgs) = load_bespoke_studio_records(corpus_dir)?;
+    eprintln!(
+        "  [figsmith-ingest] loaded {} OWASP-sanitized figsmith_studio bespoke icons",
+        bespoke_records.len()
+    );
+    for (id, svg) in bespoke_svgs {
+        svg_sources.insert(id, svg);
+    }
+    combined_records.extend(bespoke_records);
+
+    // Load & OWASP-sanitize ALL 128 matte FigSmith Editorial Flat-Scientific CC0-1.0 SVG icons (always pinned!)
+    let (editorial_records, editorial_svgs) = load_editorial_scientific_records(corpus_dir)?;
+    eprintln!(
+        "  [figsmith-ingest] loaded {} OWASP-sanitized figsmith_editorial flat-scientific icons",
+        editorial_records.len()
+    );
+    for (id, svg) in editorial_svgs {
+        svg_sources.insert(id, svg);
+    }
+    combined_records.extend(editorial_records);
+
+    let required_tpl_ids = load_template_icon_ids(corpus_dir);
+    let hero_records =
+        select_curated_hero_records(&combined_records, &svg_sources, hero_target, &required_tpl_ids);
+
+    // Double-check 100% cohesive source purity before writing pack
+    for rec in &hero_records {
+        if !COHESIVE_MEDICAL_ART_SOURCES.contains(&rec.source.as_str()) {
+            return Err(format!("non-cohesive source '{}' in curated hero pack", rec.source).into());
+        }
+    }
+
+    let out_pack = packs_dir.join("pack-core-hero.fspack");
+    let hero_summary = build_fspack(
+        &PackSpec {
+            pack_id: "pack-core-hero",
+            title: "FigSmith Core Medical Art Pack (Studio Shaded + Editorial Flat-Scientific Library)",
+            description: "Cohesive biomedical illustration library curated exclusively from FigSmith Editorial Flat-Scientific (CC0-1.0), FigSmith Studio bespoke icons (CC0-1.0), NIH NIAID BioArt (US-Gov-PD + HRA CC-BY-4.0), and Servier Medical Art (CC-BY-3.0), with zero monochrome silhouettes or lifestyle clipart.",
+            zero_attribution_only: false,
+            max_bytes: Some(CORE_HERO_MAX_BYTES),
+        },
+        &hero_records,
+        &svg_sources,
+        &out_pack,
+    )?;
+
+    // Update packs-index.json entry for pack-core-hero in place
+    let idx_path = packs_dir.join("packs-index.json");
+    if idx_path.exists() {
+        let mut idx_val: serde_json::Value = serde_json::from_str(&fs::read_to_string(&idx_path)?)?;
+        let mut new_total: Option<usize> = None;
+        if let Some(arr) = idx_val.get_mut("packs").and_then(|v| v.as_array_mut()) {
+            let new_entry = serde_json::to_value(&hero_summary)?;
+            let mut replaced = false;
+            for ent in arr.iter_mut() {
+                if ent.get("pack_id").and_then(|v| v.as_str()) == Some("pack-core-hero") {
+                    *ent = new_entry.clone();
+                    replaced = true;
+                    break;
+                }
+            }
+            if !replaced {
+                arr.insert(0, new_entry);
+            }
+            new_total = Some(arr.len());
+        }
+        if let Some(total) = new_total {
+            if let Some(obj) = idx_val.as_object_mut() {
+                obj.insert("total_packs".into(), serde_json::json!(total));
+            }
+            fs::write(&idx_path, serde_json::to_string_pretty(&idx_val)?)?;
+        }
+    }
+
+    println!("{}", serde_json::to_string_pretty(&hero_summary)?);
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
         eprintln!("Usage:");
-        eprintln!("  figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 3500] [--no-sheets] [--report-path <file>]");
-        eprintln!("  figsmith-ingest verify-pack <path.fspack> [--max-mb 20.0]");
+        eprintln!("  figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 2020] [--no-sheets] [--report-path <file>]");
+        eprintln!("  figsmith-ingest build-curated-hero <corpus_dir> [--hero-count 2020]");
+        eprintln!("  figsmith-ingest verify-pack <path.fspack> [--max-mb 22.0]");
         eprintln!("  figsmith-ingest <manifest.json> <output_dir>   (legacy mode)");
         std::process::exit(2);
     }
 
     match args[1].as_str() {
+        "build-curated-hero" => {
+            let corpus_dir = PathBuf::from(&args[2]);
+            let mut hero_count = DEFAULT_HERO_COUNT;
+            let mut i = 3;
+            while i < args.len() {
+                if args[i] == "--hero-count" && i + 1 < args.len() {
+                    hero_count = args[i + 1].parse()?;
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            run_build_curated_hero(&corpus_dir, hero_count)
+        }
         "build-corpus" => {
             if args.len() < 4 {
-                eprintln!("Usage: figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 3500] [--no-sheets] [--report-path <file>]");
+                eprintln!("Usage: figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 1892] [--no-sheets] [--report-path <file>]");
                 std::process::exit(2);
             }
             let manifest_path = PathBuf::from(&args[2]);
             let out_dir = PathBuf::from(&args[3]);
-            let mut hero_count = 3500usize;
+            let mut hero_count = DEFAULT_HERO_COUNT;
             let mut gen_sheets = true;
             let mut report_path: Option<PathBuf> = None;
             let mut i = 4;
@@ -1035,7 +1656,72 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // Backwards-compatible 2-arg invocation
             let manifest_path = PathBuf::from(&args[1]);
             let out_dir = PathBuf::from(&args[2]);
-            run_build_corpus(&manifest_path, &out_dir, 3500, true, None)
+            run_build_corpus(&manifest_path, &out_dir, DEFAULT_HERO_COUNT, true, None)
         }
+    }
+}
+
+#[cfg(test)]
+mod curation_tests {
+    use super::*;
+
+    fn mk_rec(id: &str, source: &str, title: &str) -> PackIconRecord {
+        PackIconRecord {
+            id: id.into(),
+            title: title.into(),
+            source: source.into(),
+            source_url: "https://example.org".into(),
+            author: "Test".into(),
+            collection: None,
+            doi: None,
+            spdx: "US-Gov-PD".into(),
+            zero_attribution_eligible: true,
+            cc_by_3_strict_warning: false,
+            category: "cells-immune".into(),
+            tier: "HarmonizeFull".into(),
+            viewbox_width: 128.0,
+            viewbox_height: 128.0,
+            sha256_raw: "0".repeat(64),
+            sha256_norm: "0".repeat(64),
+            raw_bytes: 1000,
+            norm_bytes: 1000,
+            silhouette_iou: 0.99,
+            kill_switch_triggered: false,
+            modifications_history: vec!["Normalized".into()],
+            anchor_ports: vec![],
+            semantics: SemanticsMeta::default(),
+            svg_path: format!("svgs/{id}.svg"),
+        }
+    }
+
+    #[test]
+    fn curated_filter_enforces_cohesive_shaded_medical_art() {
+        let shaded = r##"<svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="40" fill="#47a3b8"/><path d="M10 10L50 50" fill="#e06a65"/></svg>"##;
+        let flat_black = r##"<svg viewBox="0 0 128 128"><path d="M10 10L20 90" fill="#000000"/></svg>"##;
+
+        assert!(is_curated_medical_art(&mk_rec("niaid_282", "niaid_bioart", "Lab Mouse"), shaded));
+        assert!(is_curated_medical_art(&mk_rec("bioicons_servier_servier_t_lymphocyte", "bioicons_servier", "t lymphocyte"), shaded));
+        assert!(is_curated_medical_art(&mk_rec("bioicons_servier_servier_bath_flask", "bioicons_servier", "bath flask"), shaded));
+        assert!(is_curated_medical_art(&mk_rec("niaid_705", "niaid_bioart", "Bread mold"), shaded));
+        assert!(is_curated_medical_art(&mk_rec("fs_studio_spcas9_r_loop", "figsmith_studio", "SpCas9 R-loop"), shaded));
+        assert!(is_curated_medical_art(&mk_rec("fs_ed_cas9_rnp", "figsmith_editorial", "Cas9 ribonucleoprotein"), shaded));
+        assert!(is_curated_medical_art(&mk_rec("fs_ed_cas9_rnp", "figsmith_editorial", "Cas9 ribonucleoprotein"), flat_black));
+        assert_eq!(short_source("figsmith_studio"), "FSTUD");
+        assert_eq!(short_source("figsmith_editorial"), "FEDIT");
+        assert_eq!(source_badge_rgb("figsmith_editorial"), (75, 120, 166));
+
+        // Disallowed non-shaded sources
+        assert!(!is_curated_medical_art(&mk_rec("healthicons_devices_syringe", "healthicons", "Syringe"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("scidraw_187d35e0_pyramidal_neuron", "scidraw", "Pyramidal Neuron"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("reactome_r_ico_012595", "reactome", "Cytotoxic T Lymphocyte"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("bioicons_community_foo", "bioicons_community", "Plasmid"), shaded));
+
+        // Lifestyle / clipart / silhouettes / flat-black punctuation rejected
+        assert!(!is_curated_medical_art(&mk_rec("bioicons_servier_servier_bath", "bioicons_servier", "bath"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("bioicons_servier_servier_cake", "bioicons_servier", "cake"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("bioicons_servier_servier_wine", "bioicons_servier", "wine"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("niaid_372", "niaid_bioart", "Mouse Silhouette"), shaded));
+        assert!(!is_curated_medical_art(&mk_rec("niaid_802", "niaid_bioart", "Bracket"), flat_black));
+        assert!(!is_curated_medical_art(&mk_rec("niaid_999", "niaid_bioart", "Flat Glyph"), flat_black));
     }
 }

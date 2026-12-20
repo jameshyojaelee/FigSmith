@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_igm_pentamer__hub_recess" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#6A5BB8"/>
+      <stop offset="55%" stop-color="#493E91"/>
+      <stop offset="100%" stop-color="#2D2563"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_igm_pentamer__hc_global" gradientUnits="userSpaceOnUse" x1="26" y1="18" x2="104" y2="108">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_igm_pentamer__lc_global" gradientUnits="userSpaceOnUse" x1="22" y1="18" x2="104" y2="108">
+      <stop offset="0%" stop-color="#F1ECFF"/>
+      <stop offset="48%" stop-color="#B0A3EE"/>
+      <stop offset="100%" stop-color="#6052A8"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_igm_pentamer__jchain_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#C6FAF5"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#196D75"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_igm_pentamer__tip_glint" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E0D9FF"/>
+      <stop offset="100%" stop-color="#8979DC"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shaded recessed central hub and inter-monomer disulfide ring -->
+  <circle cx="64" cy="64" r="16.5" fill="url(#fs_studio_igm_pentamer__hub_recess)" opacity="0.45"/>
+  <circle cx="64" cy="64" r="14.5" fill="none" stroke="#41C8BF" stroke-width="2.2" stroke-dasharray="4 3" opacity="0.85"/>
+  <circle cx="64" cy="64" r="11" fill="#493E91" opacity="0.38"/>
+
+  <!-- Monomer 1 (0 deg - Top) -->
+  <g transform="rotate(0 64 64)">
+    <!-- Fc stem (paired heavy) -->
+    <rect x="60.4" y="37" width="7.2" height="16.5" rx="3.4" fill="url(#fs_studio_igm_pentamer__hc_global)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 64 38.5 L 64 52" stroke="#243242" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+    <!-- Left Fab heavy -->
+    <path d="M 62.5 39 L 51.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <!-- Left Fab outer light -->
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <!-- Right Fab heavy -->
+    <path d="M 65.5 39 L 76.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <!-- Right Fab outer light -->
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <!-- Brightened arm tips -->
+    <circle cx="49.2" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="78.8" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Monomer 2 (72 deg - Upper Right) -->
+  <g transform="rotate(72 64 64)">
+    <rect x="60.4" y="37" width="7.2" height="16.5" rx="3.4" fill="url(#fs_studio_igm_pentamer__hc_global)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 64 38.5 L 64 52" stroke="#243242" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="49.2" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="78.8" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Monomer 3 (144 deg - Lower Right) -->
+  <g transform="rotate(144 64 64)">
+    <rect x="60.4" y="37" width="7.2" height="16.5" rx="3.4" fill="url(#fs_studio_igm_pentamer__hc_global)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 64 38.5 L 64 52" stroke="#243242" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="49.2" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="78.8" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Monomer 4 (216 deg - Lower Left) -->
+  <g transform="rotate(216 64 64)">
+    <rect x="60.4" y="37" width="7.2" height="16.5" rx="3.4" fill="url(#fs_studio_igm_pentamer__hc_global)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 64 38.5 L 64 52" stroke="#243242" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="49.2" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="78.8" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Monomer 5 (288 deg - Upper Left) -->
+  <g transform="rotate(288 64 64)">
+    <rect x="60.4" y="37" width="7.2" height="16.5" rx="3.4" fill="url(#fs_studio_igm_pentamer__hc_global)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 64 38.5 L 64 52" stroke="#243242" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 62.5 39 L 51.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 55.2 35.5 L 46.8 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="#243242" stroke-width="7.8" stroke-linecap="round"/>
+    <path d="M 65.5 39 L 76.5 20.5" stroke="url(#fs_studio_igm_pentamer__hc_global)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 72.8 35.5 L 81.2 21.5" stroke="url(#fs_studio_igm_pentamer__lc_global)" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="49.2" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="78.8" cy="19.8" r="2.9" fill="url(#fs_studio_igm_pentamer__tip_glint)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Central recessed hub core shadow -->
+  <circle cx="64" cy="64" r="9.5" fill="url(#fs_studio_igm_pentamer__hub_recess)" stroke="#243242" stroke-width="1.4"/>
+  <path d="M 58.5 69.5 C 62 72.8, 68 72.2, 71 67.5 C 72.8 64.5, 72.5 60.5, 70.5 58 C 71.2 63.5, 67.5 69.5, 58.5 69.5 Z" fill="#1E1747" opacity="0.45"/>
+
+  <!-- Asymmetric J-chain bridging lower two Fc stems -->
+  <path d="M 57 70 C 56 76, 61 81, 67.5 79.5 C 72.5 78.3, 74.5 73.5, 71 70 C 68.5 67.5, 65 70.5, 62.5 69.5 C 60 68.5, 57.5 67, 57 70 Z" fill="url(#fs_studio_igm_pentamer__jchain_grad)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 59.5 71.5 C 60.5 74.5, 63.5 76.2, 67 75.5" fill="none" stroke="#C6FAF5" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+</svg>

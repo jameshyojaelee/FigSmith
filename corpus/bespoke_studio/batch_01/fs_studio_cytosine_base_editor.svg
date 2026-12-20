@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_cytosine_base_editor__ncas9" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_cytosine_base_editor__deaminase" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#DCD6FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#3E3585"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_cytosine_base_editor__cleft" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#39235C"/>
+      <stop offset="100%" stop-color="#1E1236"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_cytosine_base_editor__base" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_cytosine_base_editor__dna" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_cytosine_base_editor__sgrna" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main nCas9 lower cradle -->
+  <g>
+    <path d="M20 74 C18 56, 36 48, 64 50 C92 52, 108 60, 108 77 C108 98, 90 112, 63 112 C36 112, 22 95, 20 74 Z"
+          fill="url(#fs_studio_cytosine_base_editor__ncas9)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 103 C58 112, 92 108, 103 87 C106 81, 106 74, 104 69 C101 87, 84 103, 56 104 C48 104, 42 103, 38 103 Z"
+          fill="#7D2B48" opacity="0.34"/>
+    <path d="M26 70 C27 60, 38 54, 52 54 C42 57, 34 63, 31 73 C29 74, 26 73, 26 70 Z"
+          fill="#FFDADB" opacity="0.50"/>
+    <!-- Recessed R-loop channel inside nCas9 -->
+    <path d="M29 74 C42 67, 84 67, 98 74 C95 87, 82 95, 63 95 C44 95, 32 87, 29 74 Z"
+          fill="#7D2B48" opacity="0.44"/>
+  </g>
+
+  <!-- Flexible peptide tether linking nCas9 to deaminase dome -->
+  <g>
+    <path d="M35 55 C26 45, 28 31, 41 26"
+          fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M35 55 C26 45, 28 31, 41 26"
+          fill="none" stroke="url(#fs_studio_cytosine_base_editor__ncas9)" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="30" cy="44" r="2.2" fill="#FFDADB" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="33" cy="33" r="2.2" fill="#FFDADB" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Deaminase dome perched over exposed cytosine base -->
+  <g>
+    <path d="M40 36 C40 19, 52 13, 66 13 C80 13, 91 20, 91 36 C91 44, 85 48, 77 48 C73 48, 73 39, 65 39 C57 39, 57 48, 52 48 C45 48, 40 43, 40 36 Z"
+          fill="url(#fs_studio_cytosine_base_editor__deaminase)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Deep shaded catalytic cleft inside dome arch -->
+    <path d="M54 48 C55 39, 59 35, 65 35 C71 35, 75 39, 76 48 C71 50, 59 50, 54 48 Z"
+          fill="url(#fs_studio_cytosine_base_editor__cleft)"/>
+    <path d="M72 45 C82 44, 89 39, 89 30 C89 25, 86 20, 82 18 C85 26, 83 36, 74 42 Z"
+          fill="#2D256B" opacity="0.34"/>
+    <!-- Luminous glass-like upper-left glaze on dome -->
+    <path d="M45 31 C45 21, 54 16, 65 16 C70 16, 74 17, 77 19 C67 18, 56 20, 50 28 C48 31, 45 33, 45 31 Z"
+          fill="#EDE9FF" opacity="0.60"/>
+  </g>
+
+  <!-- Open DNA R-loop + guide RNA -->
+  <g>
+    <path d="M16 74 L16 84 M22 74 L22 84 M104 74 L104 84 M110 74 L110 84"
+          stroke="#D9E9FC" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M42 79 L42 87 M49 80 L49 88 M56 80 L56 88 M63 80 L63 88 M70 80 L70 88 M77 80 L77 88 M84 79 L84 87"
+          stroke="#BCF4E8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M12 84 C26 84, 44 89, 64 89 C84 89, 102 84, 116 84"
+          fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M12 84 C26 84, 44 89, 64 89 C84 89, 102 84, 116 84"
+          fill="none" stroke="url(#fs_studio_cytosine_base_editor__dna)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M38 78 C50 80, 76 80, 89 78"
+          fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M38 78 C50 80, 76 80, 89 78"
+          fill="none" stroke="url(#fs_studio_cytosine_base_editor__sgrna)" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Displaced top ssDNA loop arching upward -->
+    <path d="M12 74 C24 74, 31 72, 39 65 C48 57, 56 54, 65 54 C74 54, 82 57, 91 65 C99 72, 106 74, 116 74"
+          fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M12 74 C24 74, 31 72, 39 65 C48 57, 56 54, 65 54 C74 54, 82 57, 91 65 C99 72, 106 74, 116 74"
+          fill="none" stroke="url(#fs_studio_cytosine_base_editor__dna)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M51 56 L50 51 M79 56 L80 51"
+          stroke="#D9E9FC" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Single exposed amber cytosine base inset into shaded cleft -->
+  <g>
+    <path d="M65 54 L65 46" stroke="#243242" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M65 54 L65 46" stroke="#F4BA50" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M59 45 C59 40, 62 38, 65 38 C68 38, 71 40, 71 45 C71 48, 68 50, 65 50 C62 50, 59 48, 59 45 Z"
+          fill="url(#fs_studio_cytosine_base_editor__base)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="63.2" cy="41.8" rx="2.2" ry="1.3" fill="#FFF8DC" opacity="0.92"/>
+  </g>
+</svg>

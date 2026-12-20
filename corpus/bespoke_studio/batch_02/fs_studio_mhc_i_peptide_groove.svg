@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_mhc_i_peptide_groove__violet_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_mhc_i_peptide_groove__violet_lin" x1="25%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_mhc_i_peptide_groove__floor_lin" x1="30%" y1="10%" x2="70%" y2="95%">
+      <stop offset="0%" stop-color="#5B4EA6"/>
+      <stop offset="55%" stop-color="#3F3482"/>
+      <stop offset="100%" stop-color="#29205E"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_mhc_i_peptide_groove__b2m_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_mhc_i_peptide_groove__pep_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_mhc_i_peptide_groove__mem_top" x1="30%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_mhc_i_peptide_groove__mem_bot" x1="30%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#BFD6F2"/>
+      <stop offset="48%" stop-color="#708EB5"/>
+      <stop offset="100%" stop-color="#384E70"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Plasma Membrane Bilayer -->
+  <g>
+    <rect x="14" y="94" width="100" height="5" rx="2.5" fill="url(#fs_studio_mhc_i_peptide_groove__mem_top)" stroke="#243242" stroke-width="1.5"/>
+    <rect x="14" y="101.5" width="100" height="5" rx="2.5" fill="url(#fs_studio_mhc_i_peptide_groove__mem_bot)" stroke="#243242" stroke-width="1.5"/>
+    <rect x="16" y="98.8" width="96" height="2.9" fill="#425B82" opacity="0.26"/>
+    <path d="M18 95.5 L110 95.5" stroke="#F1FCFF" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- Anchored Heavy Chain Stalk (Alpha-3 transmembrane anchor) -->
+  <g>
+    <rect x="44" y="80" width="7.5" height="34" rx="3.75" fill="url(#fs_studio_mhc_i_peptide_groove__violet_lin)" stroke="#243242" stroke-width="1.6"/>
+    <path d="M46.2 83 L46.2 111" stroke="#E0D9FF" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- Alpha-3 Globular Domain (Left, anchored) -->
+  <g>
+    <path d="M36 62 C33 67 33 77 37.5 82 C42 86.5 52 86.5 56.5 82 C60 78 60 66 56.5 61 C52 56.5 40 56.5 36 62 Z" fill="url(#fs_studio_mhc_i_peptide_groove__violet_rad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56.5 66 C58.2 72 56.8 79 52.8 82.4 C49 85.4 42.5 85 38.8 81.8 C44 83.2 50.2 81.8 53.6 77.2 C55.6 74.2 56.2 70 56.5 66 Z" fill="#493E91" opacity="0.34"/>
+    <path d="M38.2 64 C40.2 60.2 46.2 58.8 51.2 60.4 C46.8 60.8 42.2 62.6 39.8 67.2 Z" fill="#FFFFFF" opacity="0.48"/>
+  </g>
+
+  <!-- Beta-2 Microglobulin (Right, non-covalent, NOT membrane-anchored) -->
+  <g>
+    <path d="M68 63 C64.5 68 64.5 78 69 82.5 C73.5 87 82.5 87 87 82.5 C90.8 78.2 90.8 68 87 63 C82.5 58 72.5 58 68 63 Z" fill="url(#fs_studio_mhc_i_peptide_groove__b2m_rad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M87.2 67.5 C88.6 73 87.2 79.4 83.4 82.6 C79.8 85.4 73.8 85 70.4 82 C75.2 83.2 81 81.8 84.4 77.4 C86.2 74.8 86.8 71 87.2 67.5 Z" fill="#166378" opacity="0.34"/>
+    <path d="M70.2 65.5 C72.2 62 77.6 60.8 82 62.2 C78 62.6 74 64.4 71.8 68.5 Z" fill="#FFFFFF" opacity="0.5"/>
+  </g>
+
+  <!-- MHC-I Closed Peptide-Binding Platform (Alpha-1 & Alpha-2) -->
+  <g>
+    <!-- Rear helical rail -->
+    <path d="M22 33 C22 23 36 18 64 18 C92 18 106 23 106 33 C106 40 96 42 64 42 C32 42 22 40 22 33 Z" fill="url(#fs_studio_mhc_i_peptide_groove__violet_lin)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Subtle helical coil ridges on rear rail -->
+    <path d="M42 20.5 L46 24.5 M56 19.2 L60 23.2 M70 19.2 L74 23.2 M84 20.5 L88 24.5" stroke="#493E91" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- Shaded Groove Floor (recessed pocket) -->
+    <path d="M29 34 C29 27 42 24 64 24 C86 24 99 27 99 34 C99 42 86 46 64 46 C42 46 29 42 29 34 Z" fill="url(#fs_studio_mhc_i_peptide_groove__floor_lin)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M44 26.5 L44 43.5 M54 25.5 L54 44.5 M64 25.2 L64 44.8 M74 25.5 L74 44.5 M84 26.5 L84 43.5" stroke="#243242" stroke-width="1.1" opacity="0.4"/>
+
+    <!-- Short Peptide (8-10 aa) nestled completely inside the closed groove -->
+    <g>
+      <ellipse cx="64" cy="39.5" rx="25" ry="4.5" fill="#1C1547" opacity="0.48"/>
+      <path d="M40 34 C44 29.5 50 29.5 54 33 C58 36.5 64 36.5 68 33 C72 29.5 78 29.5 82 33 C84.5 35.2 87 35 88.5 33.5" fill="none" stroke="#243242" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M40 34 C44 29.5 50 29.5 54 33 C58 36.5 64 36.5 68 33 C72 29.5 78 29.5 82 33 C84.5 35.2 87 35 88.5 33.5" fill="none" stroke="url(#fs_studio_mhc_i_peptide_groove__pep_rad)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Peptide specular glints -->
+      <path d="M42.5 31.8 C45.2 30.2 48.8 30.2 51.5 31.8" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+      <path d="M70.5 31.8 C73.2 30.2 76.8 30.2 79.5 31.8" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+    </g>
+
+    <!-- Front closed helical rail + beta-sheet underside cradle -->
+    <path d="M21 34 C21 48 34 61 64 61 C94 61 107 48 107 34 C107 29 102 27 98 30 C96 38 84 44 64 44 C44 44 32 38 30 30 C26 27 21 29 21 34 Z" fill="url(#fs_studio_mhc_i_peptide_groove__violet_rad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower-right cradle shadow crescent -->
+    <path d="M104.5 38 C102.5 49.5 89.5 59.2 64 59.2 C48 59.2 36 55.2 29 48.5 C38 53.5 50.5 55.8 66 55.5 C86 55 98.5 48.5 104.5 38 Z" fill="#493E91" opacity="0.34"/>
+    <!-- Subtle helical coil ridges on front rail -->
+    <path d="M41 44.5 L45 50.5 M55 45.5 L59 51.5 M69 45.5 L73 51.5 M83 44.5 L87 50.5" stroke="#493E91" stroke-width="1.3" stroke-linecap="round" opacity="0.38"/>
+    <!-- Brightened left & right closed capped ends -->
+    <path d="M23.5 32.5 C24.2 29.2 27.5 28.5 29.2 31.2 C29.8 34.2 28.2 37.5 25.5 37.5 C23.5 37.5 22.8 35 23.5 32.5 Z" fill="#FFFFFF" opacity="0.56"/>
+    <path d="M98.8 31.2 C100.5 28.5 103.8 29.2 104.5 32.5 C105.2 35 104.5 37.5 102.5 37.5 C99.8 37.5 98.2 34.2 98.8 31.2 Z" fill="#FFFFFF" opacity="0.52"/>
+    <!-- Front rail upper highlight -->
+    <path d="M36 45 C44 47.2 54 48 64 48 C74 48 84 47.2 92 45" fill="none" stroke="#E0D9FF" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+  </g>
+</svg>

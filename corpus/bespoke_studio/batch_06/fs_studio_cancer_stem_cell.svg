@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_cancer_stem_cell__csc_body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_cancer_stem_cell__csc_nuc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#CBBFFF"/>
+      <stop offset="48%" stop-color="#6A59C2"/>
+      <stop offset="100%" stop-color="#352B75"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_cancer_stem_cell__coral_body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_cancer_stem_cell__coral_nuc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F5B4C2"/>
+      <stop offset="48%" stop-color="#BD4F6D"/>
+      <stop offset="100%" stop-color="#782542"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_cancer_stem_cell__marker" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Diverging asymmetric division branches with crisp filled arrowheads -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left self-renewal branch -->
+    <path d="M55,58 C47,62 42,67 39,71" fill="none" stroke="#243242" stroke-width="4.2"/>
+    <path d="M55,58 C47,62 42,67 39,71" fill="none" stroke="#41C8BF" stroke-width="2.2"/>
+    <polygon points="36,75 35,67 43,72" fill="#41C8BF" stroke="#243242" stroke-width="1.3"/>
+
+    <!-- Right differentiation branch -->
+    <path d="M73,58 C82,62 88,68 91,73" fill="none" stroke="#243242" stroke-width="4.2"/>
+    <path d="M73,58 C82,62 88,68 91,73" fill="none" stroke="#EF858D" stroke-width="2.2"/>
+    <polygon points="94,77 86,74 94,69" fill="#EF858D" stroke="#243242" stroke-width="1.3"/>
+  </g>
+
+  <!-- Top large irregular Cancer Stem Cell progenitor -->
+  <g>
+    <g stroke="#243242" stroke-width="1.2" stroke-linecap="round">
+      <path d="M48,18 L45,13" stroke="#243242" stroke-width="1.6"/>
+      <circle cx="44" cy="13" r="2.6" fill="url(#fs_studio_cancer_stem_cell__marker)"/>
+      <path d="M81,20 L85,15" stroke="#243242" stroke-width="1.6"/>
+      <circle cx="86" cy="14" r="2.6" fill="url(#fs_studio_cancer_stem_cell__marker)"/>
+      <path d="M90,36 L96,35" stroke="#243242" stroke-width="1.6"/>
+      <circle cx="97" cy="35" r="2.5" fill="url(#fs_studio_cancer_stem_cell__marker)"/>
+      <path d="M38,34 L32,33" stroke="#243242" stroke-width="1.6"/>
+      <circle cx="31" cy="33" r="2.5" fill="url(#fs_studio_cancer_stem_cell__marker)"/>
+    </g>
+
+    <path d="M63,16
+             C73,15 83,19 88,26 C92,32 91,41 86,47
+             C81,53 72,56 63,55 C54,56 44,53 39,46
+             C34,39 36,29 42,23 C48,18 55,17 63,16 Z"
+          fill="url(#fs_studio_cancer_stem_cell__csc_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <path d="M45,49 C54,55 72,55 83,48 C88,44 90,37 89,31 C86,40 79,47 68,50 C59,52 51,51 45,49 Z" fill="#493E91" opacity="0.34"/>
+    <path d="M39,37 C39,28 45,22 55,19 C49,23 44,29 42,37 Z" fill="#E0D9FF" opacity="0.55"/>
+
+    <ellipse cx="63" cy="36" rx="15" ry="12" transform="rotate(-6 63 36)" fill="url(#fs_studio_cancer_stem_cell__csc_nuc)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M51,32 C54,27 61,25 68,27" fill="none" stroke="#E0D9FF" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+    <circle cx="66" cy="37" r="3.4" fill="#352B75" opacity="0.55"/>
+    <circle cx="65" cy="36" r="1.2" fill="#E0D9FF" opacity="0.5"/>
+  </g>
+
+  <!-- Left daughter: Self-renewed Cancer Stem Cell -->
+  <g>
+    <g stroke="#243242" stroke-width="1.2" stroke-linecap="round">
+      <path d="M18,86 L13,84" stroke="#243242" stroke-width="1.5"/>
+      <circle cx="13" cy="83" r="2.3" fill="url(#fs_studio_cancer_stem_cell__marker)"/>
+      <path d="M26,110 L23,114" stroke="#243242" stroke-width="1.5"/>
+      <circle cx="22" cy="115" r="2.3" fill="url(#fs_studio_cancer_stem_cell__marker)"/>
+    </g>
+
+    <path d="M35,78
+             C45,77 54,83 56,92 C58,101 52,110 43,113
+             C34,116 23,112 19,103 C15,94 18,84 27,80
+             C30,79 32,78 35,78 Z"
+          fill="url(#fs_studio_cancer_stem_cell__csc_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <path d="M24,107 C32,114 44,114 51,107 C55,103 56,96 55,90 C53,99 47,106 38,108 C32,109 28,109 24,107 Z" fill="#493E91" opacity="0.34"/>
+    <path d="M20,96 C19,88 24,82 32,80 C27,84 24,89 23,96 Z" fill="#E0D9FF" opacity="0.52"/>
+
+    <ellipse cx="37" cy="96" rx="11" ry="9.5" transform="rotate(-10 37 96)" fill="url(#fs_studio_cancer_stem_cell__csc_nuc)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M29,93 C31,89 36,88 41,89" fill="none" stroke="#E0D9FF" stroke-width="1.6" stroke-linecap="round" opacity="0.62"/>
+    <circle cx="39" cy="97" r="2.6" fill="#352B75" opacity="0.55"/>
+  </g>
+
+  <!-- Right daughter: Smaller differentiated coral tumor cell -->
+  <g>
+    <path d="M95,82
+             C104,82 111,88 112,96 C113,105 106,113 97,114
+             C88,115 80,109 79,100 C78,91 84,83 92,82
+             C93,82 94,82 95,82 Z"
+          fill="url(#fs_studio_cancer_stem_cell__coral_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <path d="M84,108 C91,114 102,114 108,107 C111,103 112,97 111,92 C109,100 103,106 95,108 C91,109 87,109 84,108 Z" fill="#A64161" opacity="0.38"/>
+    <path d="M82,98 C81,91 86,86 93,85 C88,88 85,92 84,98 Z" fill="#FFDADB" opacity="0.52"/>
+
+    <ellipse cx="96" cy="98" rx="7.8" ry="6.6" transform="rotate(10 96 98)" fill="url(#fs_studio_cancer_stem_cell__coral_nuc)" stroke="#243242" stroke-width="1.3"/>
+    <path d="M90,95 C92,93 96,92 99,93" fill="none" stroke="#FFDADB" stroke-width="1.3" stroke-linecap="round" opacity="0.48"/>
+  </g>
+</svg>

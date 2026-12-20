@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_myelinated_axon__axon_grad" x1="25%" y1="20%" x2="75%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_myelinated_axon__sheath_grad" x1="25%" y1="15%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_myelinated_axon__end_grad" cx="35%" cy="30%" r="72%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="52%" stop-color="#6B86AD"/>
+      <stop offset="100%" stop-color="#304566"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Continuous diagonal axon core (bottom-left to top-right) -->
+  <g transform="rotate(-37 64 64)">
+    <!-- Bare axon shaft -->
+    <rect x="4" y="59.5" width="120" height="9" rx="4.5" fill="url(#fs_studio_myelinated_axon__axon_grad)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Axon highlight stripe -->
+    <path d="M8 61.6 L120 61.6" stroke="#BCF4E8" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+    <!-- Axon shadow stripe -->
+    <path d="M8 66.5 L120 66.5" stroke="#166378" stroke-width="1.4" stroke-linecap="round" opacity="0.38"/>
+
+    <!-- Sleeve 3 (upper-right) -->
+    <g>
+      <path d="M84 52 C88 50.5 104 50.5 108 52 C112.5 53.6 114.5 58 114.5 64 C114.5 70 112.5 74.4 108 76 C104 77.5 88 77.5 84 76 Z" fill="url(#fs_studio_myelinated_axon__sheath_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- Lower shadow crescent -->
+      <path d="M86 71.5 C92 73 103 73 109.5 71 C111.8 70.2 113 68.5 113.5 66.5 C113.2 71 111.2 74.2 107.5 75.5 C103 76.8 89 76.8 85 75.2 Z" fill="#425B82" fill-opacity="0.34"/>
+      <!-- Upper ridge glaze -->
+      <path d="M87 54.5 C93 53.2 103 53.2 108.5 54.5 C109.5 54.8 109.2 56.2 107.5 56.2 C102 55.4 93 55.4 87.5 56.2 Z" fill="#D9E9FC" fill-opacity="0.55"/>
+      <!-- Concentric rolled end face -->
+      <ellipse cx="84.5" cy="64" rx="5.2" ry="12.2" fill="url(#fs_studio_myelinated_axon__end_grad)" stroke="#243242" stroke-width="1.6"/>
+      <ellipse cx="84.5" cy="64" rx="3.4" ry="8.6" fill="none" stroke="#243242" stroke-width="1.1" opacity="0.72"/>
+      <ellipse cx="84.5" cy="64" rx="1.8" ry="5.0" fill="#166378" stroke="#243242" stroke-width="1.1"/>
+      <!-- Re-emerge axon cleanly from concentric opening -->
+      <path d="M74 59.8 L84.5 59.8 C85.8 59.8 86.2 68.2 84.5 68.2 L74 68.2 Z" fill="url(#fs_studio_myelinated_axon__axon_grad)"/>
+      <path d="M74 59.8 L84.5 59.8 M74 68.2 L84.5 68.2" stroke="#243242" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M75 61.6 L83.8 61.6" stroke="#BCF4E8" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+    </g>
+
+    <!-- Node of Ranvier 2 glints (channels) -->
+    <circle cx="77.5" cy="59.4" r="1.2" fill="#F6B954" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="77.5" cy="68.6" r="1.2" fill="#F6B954" stroke="#243242" stroke-width="0.8"/>
+
+    <!-- Sleeve 2 (center) -->
+    <g>
+      <path d="M49 52 C53 50.5 69 50.5 73 52 C77.5 53.6 79.5 58 79.5 64 C79.5 70 77.5 74.4 73 76 C69 77.5 53 77.5 49 76 Z" fill="url(#fs_studio_myelinated_axon__sheath_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- Lower shadow crescent -->
+      <path d="M51 71.5 C57 73 68 73 74.5 71 C76.8 70.2 78 68.5 78.5 66.5 C78.2 71 76.2 74.2 72.5 75.5 C68 76.8 54 76.8 50 75.2 Z" fill="#425B82" fill-opacity="0.34"/>
+      <!-- Upper ridge glaze -->
+      <path d="M52 54.5 C58 53.2 68 53.2 73.5 54.5 C74.5 54.8 74.2 56.2 72.5 56.2 C67 55.4 58 55.4 52.5 56.2 Z" fill="#D9E9FC" fill-opacity="0.55"/>
+      <!-- Concentric rolled end face -->
+      <ellipse cx="49.5" cy="64" rx="5.2" ry="12.2" fill="url(#fs_studio_myelinated_axon__end_grad)" stroke="#243242" stroke-width="1.6"/>
+      <ellipse cx="49.5" cy="64" rx="3.4" ry="8.6" fill="none" stroke="#243242" stroke-width="1.1" opacity="0.72"/>
+      <ellipse cx="49.5" cy="64" rx="1.8" ry="5.0" fill="#166378" stroke="#243242" stroke-width="1.1"/>
+      <!-- Re-emerge axon cleanly from concentric opening -->
+      <path d="M39 59.8 L49.5 59.8 C50.8 59.8 51.2 68.2 49.5 68.2 L39 68.2 Z" fill="url(#fs_studio_myelinated_axon__axon_grad)"/>
+      <path d="M39 59.8 L49.5 59.8 M39 68.2 L49.5 68.2" stroke="#243242" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M40 61.6 L48.8 61.6" stroke="#BCF4E8" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+    </g>
+
+    <!-- Node of Ranvier 1 glints (channels) -->
+    <circle cx="42.5" cy="59.4" r="1.2" fill="#F6B954" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="42.5" cy="68.6" r="1.2" fill="#F6B954" stroke="#243242" stroke-width="0.8"/>
+
+    <!-- Sleeve 1 (lower-left) -->
+    <g>
+      <path d="M14 52 C18 50.5 34 50.5 38 52 C42.5 53.6 44.5 58 44.5 64 C44.5 70 42.5 74.4 38 76 C34 77.5 18 77.5 14 76 Z" fill="url(#fs_studio_myelinated_axon__sheath_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- Lower shadow crescent -->
+      <path d="M16 71.5 C22 73 33 73 39.5 71 C41.8 70.2 43 68.5 43.5 66.5 C43.2 71 41.2 74.2 37.5 75.5 C33 76.8 19 76.8 15 75.2 Z" fill="#425B82" fill-opacity="0.34"/>
+      <!-- Upper ridge glaze -->
+      <path d="M17 54.5 C23 53.2 33 53.2 38.5 54.5 C39.5 54.8 39.2 56.2 37.5 56.2 C32 55.4 23 55.4 17.5 56.2 Z" fill="#D9E9FC" fill-opacity="0.55"/>
+      <!-- Concentric rolled end face -->
+      <ellipse cx="14.5" cy="64" rx="5.2" ry="12.2" fill="url(#fs_studio_myelinated_axon__end_grad)" stroke="#243242" stroke-width="1.6"/>
+      <ellipse cx="14.5" cy="64" rx="3.4" ry="8.6" fill="none" stroke="#243242" stroke-width="1.1" opacity="0.72"/>
+      <ellipse cx="14.5" cy="64" rx="1.8" ry="5.0" fill="#166378" stroke="#243242" stroke-width="1.1"/>
+      <!-- Re-emerge axon cleanly from concentric opening -->
+      <path d="M4.5 59.8 L14.5 59.8 C15.8 59.8 16.2 68.2 14.5 68.2 L4.5 68.2 Z" fill="url(#fs_studio_myelinated_axon__axon_grad)"/>
+      <path d="M5 59.8 L14.5 59.8 M5 68.2 L14.5 68.2" stroke="#243242" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M6 61.6 L13.8 61.6" stroke="#BCF4E8" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      <!-- Cut face of left axon tip -->
+      <ellipse cx="4.8" cy="64" rx="2.0" ry="4.2" fill="#BCF4E8" stroke="#243242" stroke-width="1.4"/>
+    </g>
+  </g>
+</svg>

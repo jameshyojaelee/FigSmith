@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_intraperitoneal_dose__body_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#DAEAF5"/>
+      <stop offset="100%" stop-color="#8FAEC6"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_intraperitoneal_dose__cavity_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_intraperitoneal_dose__bolus_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="50%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_intraperitoneal_dose__barrel_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_intraperitoneal_dose__fluid_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ventral Rodent Torso -->
+  <g id="fs_studio_intraperitoneal_dose__rodent">
+    <!-- Short tail curving down-left -->
+    <path d="M 48 102 C 47 109, 41 114, 33 114 C 31 114, 30 111, 33 110 C 39 110, 43 106, 44 100 Z"
+          fill="#F2B4BC" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Ears (ventral view, peeking at upper sides of head) -->
+    <ellipse cx="35" cy="28" rx="6" ry="5" transform="rotate(-25 35 28)"
+             fill="#EF858D" stroke="#243242" stroke-width="1.5"/>
+    <ellipse cx="61" cy="28" rx="6" ry="5" transform="rotate(25 61 28)"
+             fill="#EF858D" stroke="#243242" stroke-width="1.5"/>
+
+    <!-- Hind paws -->
+    <ellipse cx="32" cy="99" rx="6.5" ry="4.2" transform="rotate(-25 32 99)"
+             fill="#FFDADB" stroke="#243242" stroke-width="1.5"/>
+    <ellipse cx="64" cy="99" rx="6.5" ry="4.2" transform="rotate(25 64 99)"
+             fill="#FFDADB" stroke="#243242" stroke-width="1.5"/>
+
+    <!-- Main ventral torso & head -->
+    <path d="M 48 14 C 54 14, 59 22, 60 32 C 62 39, 71 48, 72 64 C 73 83, 66 99, 55 103 C 51 104, 45 104, 41 103 C 30 99, 23 83, 24 64 C 25 48, 34 39, 36 32 C 37 22, 42 14, 48 14 Z"
+          fill="url(#fs_studio_intraperitoneal_dose__body_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lit left flank highlight -->
+    <path d="M 30 52 C 27 63, 27 79, 32 91 C 34 94, 36 92, 35 88 C 32 77, 32 63, 34 53 Z"
+          fill="#F1FCFF" fill-opacity="0.58"/>
+
+    <!-- Shaded right flank crescent -->
+    <path d="M 65 46 C 70 57, 71 76, 65 92 C 62 99, 55 103, 47 103 C 57 102, 66 95, 69 81 C 72 67, 70 53, 65 46 Z"
+          fill="#5686AA" fill-opacity="0.30"/>
+
+    <!-- Nose & subtle chin -->
+    <circle cx="48" cy="16" r="2.6" fill="#EF858D" stroke="#243242" stroke-width="1.3"/>
+    <path d="M 44 23 C 46 25, 50 25, 52 23"
+          fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Forepaws tucked at chest -->
+    <path d="M 27 48 C 31 45, 37 47, 39 51 C 37 54, 31 54, 27 52 Z"
+          fill="#FFDADB" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 69 48 C 65 45, 59 47, 57 51 C 59 54, 65 54, 69 52 Z"
+          fill="#FFDADB" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Translucent Abdominal / Peritoneal Cavity -->
+    <path d="M 48 54 C 58 54, 64 63, 64 75 C 64 87, 57 95, 48 95 C 39 95, 32 87, 32 75 C 32 63, 38 54, 48 54 Z"
+          fill="url(#fs_studio_intraperitoneal_dose__cavity_grad)" fill-opacity="0.88" stroke="#A64161" stroke-width="1.6"/>
+
+    <!-- Cavity inner shaded rim (lower-right depth) -->
+    <path d="M 61 62 C 64 71, 63 83, 56 91 C 51 95, 43 95, 38 92 C 45 94, 54 91, 59 84 C 63 77, 63 68, 61 62 Z"
+          fill="#A64161" fill-opacity="0.34"/>
+
+    <!-- Subtle soft peritoneal folds inside cavity -->
+    <path d="M 38 66 C 43 63, 51 64, 54 68 M 37 76 C 42 73, 49 74, 53 78 M 40 86 C 45 84, 50 85, 54 87"
+          fill="none" stroke="#A64161" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- Cavity upper-left specular glaze -->
+    <path d="M 36 65 C 38 59, 43 56, 49 56 C 45 58, 40 62, 38 67 Z"
+          fill="#FFDADB" fill-opacity="0.55"/>
+
+    <!-- Dose bolus glow at lower-right peritoneal quadrant -->
+    <circle cx="54" cy="80" r="6.8" fill="url(#fs_studio_intraperitoneal_dose__bolus_grad)" fill-opacity="0.78"/>
+    <circle cx="52.2" cy="78.2" r="2.0" fill="#E0D9FF" fill-opacity="0.75"/>
+  </g>
+
+  <!-- Adjacent Angled Syringe (Entering Lower-Right Quadrant) -->
+  <g id="fs_studio_intraperitoneal_dose__syringe">
+    <!-- Needle entering cavity -->
+    <path d="M 55.5 79.5 L 74.5 72"
+          fill="none" stroke="#243242" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 56.5 79.1 L 74 72.2"
+          fill="none" stroke="#E6F5FC" stroke-width="0.95" stroke-linecap="round"/>
+
+    <!-- Plunger flange & rod -->
+    <path d="M 109 49.5 L 114.5 62.5"
+          fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M 109 49.5 L 114.5 62.5"
+          fill="none" stroke="#B5DDEF" stroke-width="2.0" stroke-linecap="round"/>
+    <path d="M 111.5 56 L 101 60.5"
+          fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M 111.5 56 L 101 60.5"
+          fill="none" stroke="#D9E9FC" stroke-width="2.0" stroke-linecap="round"/>
+
+    <!-- Syringe Barrel -->
+    <path d="M 73.5 64.8 L 99 54 L 104.8 67.6 L 79.3 78.4 Z"
+          fill="url(#fs_studio_intraperitoneal_dose__barrel_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Indigo/Violet Fluid Column inside Barrel -->
+    <path d="M 74.6 65.6 L 88.2 59.8 L 93.2 71.5 L 79.6 77.3 Z"
+          fill="url(#fs_studio_intraperitoneal_dose__fluid_grad)"/>
+
+    <!-- Plunger Stopper -->
+    <path d="M 88 59.6 L 91.2 58.2 L 96.3 70.2 L 93.1 71.6 Z"
+          fill="#243242"/>
+
+    <!-- Barrel Highlight Glaze -->
+    <path d="M 75.5 66.2 L 98.5 56.5 L 99.6 59.2 L 76.6 68.9 Z"
+          fill="#F1FCFF" fill-opacity="0.55"/>
+
+    <!-- Barrel Lower Shadow -->
+    <path d="M 79 74.6 L 103 64.5 L 104 66.8 L 80 76.9 Z"
+          fill="#5686AA" fill-opacity="0.32"/>
+
+    <!-- Graduation ticks -->
+    <path d="M 81.5 72.5 L 83 76 M 86.8 70.3 L 88.3 73.8 M 92.1 68 L 93.6 71.5"
+          fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Barrel Finger Flange -->
+    <path d="M 97.6 50.8 L 106.2 70.8"
+          fill="none" stroke="#243242" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 98 51.6 L 105.8 70"
+          fill="none" stroke="#F1FCFF" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- Luer Hub -->
+    <path d="M 71.5 69.2 L 76.6 67.1 L 78.9 72.6 L 73.8 74.7 Z"
+          fill="#766BCD" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Split membrane lipid bilayer -->
+  <g id="membrane">
+    <rect x="16" y="38" width="28" height="28" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-role="membrane" data-stroke-role="contour"/>
+    <rect x="84" y="38" width="28" height="28" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-role="membrane" data-stroke-role="contour"/>
+    <line x1="18" y1="52" x2="42" y2="52" fill="none" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-role="detail" data-stroke-role="detail"/>
+    <line x1="86" y1="52" x2="110" y2="52" fill="none" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-role="detail" data-stroke-role="detail"/>
+  </g>
+
+  <!-- Tilted transmembrane bundles forming outward-facing cavity -->
+  <g id="tmd_bundles">
+    <path d="M 32 28 C 30 24, 36 20, 40 24 L 54 68 C 56 72, 50 76, 46 72 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="tmd" data-stroke-role="contour"/>
+    <path d="M 41 25 C 39 21, 45 18, 49 22 L 62 67 C 64 71, 58 74, 54 70 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="tmd" data-stroke-role="contour"/>
+    <path d="M 96 28 C 98 24, 92 20, 88 24 L 74 68 C 72 72, 78 76, 82 72 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="tmd" data-stroke-role="contour"/>
+    <path d="M 87 25 C 89 21, 83 18, 79 22 L 66 67 C 64 71, 70 74, 74 70 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="tmd" data-stroke-role="contour"/>
+  </g>
+
+  <!-- Substrate poised in outward-facing cavity -->
+  <g id="substrate">
+    <polygon points="64,21 71,28 64,35 57,28" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-role="substrate" data-stroke-role="contour"/>
+  </g>
+
+  <!-- Coupled nucleotide-binding domains (NBDs) below inner face -->
+  <g id="nbd_domains">
+    <rect x="36" y="75" width="26" height="32" rx="10" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="nbd" data-stroke-role="contour"/>
+    <rect x="66" y="75" width="26" height="32" rx="10" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="nbd" data-stroke-role="contour"/>
+    <!-- Internal domain lobe detail lines -->
+    <line x1="41" y1="91" x2="56" y2="91" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-role="detail" data-stroke-role="detail"/>
+    <line x1="72" y1="91" x2="87" y2="91" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-role="detail" data-stroke-role="detail"/>
+    <!-- Sandwiched ATP molecules at NBD dimer interface -->
+    <circle cx="64" cy="84" r="3.6" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-role="atp" data-stroke-role="contour"/>
+    <circle cx="64" cy="98" r="3.6" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-role="atp" data-stroke-role="contour"/>
+  </g>
+</svg>

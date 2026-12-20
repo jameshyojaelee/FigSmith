@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_gated_ion_channel__mem_core" x1="30%" y1="15%" x2="70%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gated_ion_channel__lipid" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_gated_ion_channel__chan_left" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gated_ion_channel__chan_right" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gated_ion_channel__bore_dark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E2D45"/>
+      <stop offset="50%" stop-color="#354C6E"/>
+      <stop offset="100%" stop-color="#1A273D"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gated_ion_channel__ion" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shared Horizontal Phospholipid Bilayer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="51" width="104" height="24" rx="4" fill="url(#fs_studio_gated_ion_channel__mem_core)" fill-opacity="0.28" stroke="none"/>
+    <path d="M 13 51 L 115 51 M 13 75 L 115 75" fill="none" stroke="#B26426" stroke-width="1.2" opacity="0.55"/>
+    <!-- Left edge lipids -->
+    <circle cx="15.5" cy="50" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <circle cx="15.5" cy="76" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <!-- Center divider lipids -->
+    <circle cx="57" cy="50" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <circle cx="64" cy="50" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <circle cx="57" cy="76" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <circle cx="64" cy="76" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <!-- Right edge lipids -->
+    <circle cx="112.5" cy="50" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+    <circle cx="112.5" cy="76" r="3.0" fill="url(#fs_studio_gated_ion_channel__lipid)" stroke-width="1.2"/>
+  </g>
+
+  <!-- LEFT: CLOSED (PINCHED) ION CHANNEL -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Narrow shaded vestibule cavity -->
+    <path d="M 29 38 L 43 38 L 38 66 L 34 66 Z" fill="url(#fs_studio_gated_ion_channel__bore_dark)" stroke="none"/>
+    <!-- Left subunit (inward pinched at base) -->
+    <path d="M 22 40 C 22 35, 29 34, 31 39 L 36 67 C 37 74, 36 86, 31 89 C 25 91, 20 86, 20 79 L 20 48 C 20 44, 21 42, 22 40 Z" fill="url(#fs_studio_gated_ion_channel__chan_left)" stroke-width="1.8"/>
+    <path d="M 24 44 L 24 80" fill="none" stroke="#D9E9FC" stroke-width="2.0" opacity="0.55"/>
+    <path d="M 32 72 C 34 79, 32 85, 27 87" fill="none" stroke="#425B82" stroke-width="2.0" opacity="0.35"/>
+
+    <!-- Right subunit (inward pinched at base, touching left subunit at gate) -->
+    <path d="M 50 40 C 50 35, 43 34, 41 39 L 36 67 C 35 74, 36 86, 41 89 C 47 91, 52 86, 52 79 L 52 48 C 52 44, 51 42, 50 40 Z" fill="url(#fs_studio_gated_ion_channel__chan_right)" stroke-width="1.8"/>
+    <path d="M 43 43 L 40 66" fill="none" stroke="#D9E9FC" stroke-width="1.8" opacity="0.48"/>
+    <path d="M 49 48 L 49 81 C 49 85, 46 88, 42 88" fill="none" stroke="#425B82" stroke-width="2.2" opacity="0.34"/>
+
+    <!-- Highlighted upper gate lips (closed) -->
+    <path d="M 25 38 C 27 36.5, 29 37, 30 39" fill="none" stroke="#D9E9FC" stroke-width="1.8" opacity="0.7"/>
+    <path d="M 42 39 C 43 37, 45 36.5, 47 38" fill="none" stroke="#D9E9FC" stroke-width="1.8" opacity="0.7"/>
+
+    <!-- Blocked ion waiting above closed gate -->
+    <circle cx="36" cy="25" r="4.6" fill="url(#fs_studio_gated_ion_channel__ion)" stroke-width="1.4"/>
+    <circle cx="34.5" cy="23.5" r="1.4" fill="#BCF4E8" opacity="0.85" stroke="none"/>
+  </g>
+
+  <!-- RIGHT: OPEN (SPLAYED) ION CHANNEL WITH VERTICAL ION TRAIL -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Deep darkened open central bore -->
+    <path d="M 79 38 L 101 38 L 104 88 L 76 88 Z" fill="url(#fs_studio_gated_ion_channel__bore_dark)" stroke="none"/>
+    <!-- Subtle inner bore highlight ribs -->
+    <path d="M 84 40 L 83 86 M 96 40 L 97 86" fill="none" stroke="#52CABC" stroke-width="1.0" opacity="0.25"/>
+
+    <!-- Left splayed subunit -->
+    <path d="M 76 37 C 81 35, 84 39, 83 45 L 80 62 L 75 86 C 73 91, 66 91, 64 85 C 63 80, 67 65, 68 52 C 69 43, 72 39, 76 37 Z" fill="url(#fs_studio_gated_ion_channel__chan_left)" stroke-width="1.8"/>
+    <path d="M 72 43 C 71 53, 69 70, 67 82" fill="none" stroke="#D9E9FC" stroke-width="2.0" opacity="0.6"/>
+    <path d="M 78 52 L 74 83" fill="none" stroke="#425B82" stroke-width="1.8" opacity="0.34"/>
+    <!-- Lit gate lip (left) -->
+    <path d="M 76 38.5 C 79 37.5, 81.5 39, 82 42" fill="none" stroke="#D9E9FC" stroke-width="2.0" opacity="0.82"/>
+
+    <!-- Right splayed subunit -->
+    <path d="M 104 37 C 99 35, 96 39, 97 45 L 100 62 L 105 86 C 107 91, 114 91, 116 85 C 117 80, 113 65, 112 52 C 111 43, 108 39, 104 37 Z" fill="url(#fs_studio_gated_ion_channel__chan_right)" stroke-width="1.8"/>
+    <path d="M 99 45 L 102 62 L 106 82" fill="none" stroke="#D9E9FC" stroke-width="1.7" opacity="0.52"/>
+    <path d="M 110 45 C 111 58, 113 73, 112 85" fill="none" stroke="#425B82" stroke-width="2.2" opacity="0.35"/>
+    <!-- Lit gate lip (right) -->
+    <path d="M 98 42 C 98.5 39, 101 37.5, 104 38.5" fill="none" stroke="#D9E9FC" stroke-width="2.0" opacity="0.82"/>
+
+    <!-- Vertical ion flux trail & directional flow arrow -->
+    <path d="M 90 25 L 90 109" fill="none" stroke="#52CABC" stroke-width="2.2" stroke-dasharray="3.5 3.5" opacity="0.78"/>
+    <path d="M 85.5 104.5 L 90 111.5 L 94.5 104.5" fill="none" stroke="#243242" stroke-width="2.2"/>
+    <path d="M 86.2 105 L 90 110.8 L 93.8 105" fill="none" stroke="#52CABC" stroke-width="1.4"/>
+
+    <!-- 4 Ions traversing the open bore -->
+    <circle cx="90" cy="21" r="4.6" fill="url(#fs_studio_gated_ion_channel__ion)" stroke-width="1.4"/>
+    <circle cx="88.5" cy="19.5" r="1.4" fill="#BCF4E8" opacity="0.85" stroke="none"/>
+
+    <circle cx="90" cy="46" r="4.6" fill="url(#fs_studio_gated_ion_channel__ion)" stroke-width="1.4"/>
+    <circle cx="88.5" cy="44.5" r="1.4" fill="#BCF4E8" opacity="0.85" stroke="none"/>
+
+    <circle cx="90" cy="68" r="4.6" fill="url(#fs_studio_gated_ion_channel__ion)" stroke-width="1.4"/>
+    <circle cx="88.5" cy="66.5" r="1.4" fill="#BCF4E8" opacity="0.85" stroke="none"/>
+
+    <circle cx="90" cy="92" r="4.6" fill="url(#fs_studio_gated_ion_channel__ion)" stroke-width="1.4"/>
+    <circle cx="88.5" cy="90.5" r="1.4" fill="#BCF4E8" opacity="0.85" stroke="none"/>
+  </g>
+</svg>

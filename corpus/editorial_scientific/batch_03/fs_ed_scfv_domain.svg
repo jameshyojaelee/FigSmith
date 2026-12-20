@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <path d="M 36 78 C 31 99 47 110 64 110 C 81 110 97 99 92 77" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="42.5" cy="99.5" r="2.7" fill="#3F648C" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="53" cy="108" r="2.7" fill="#3F648C" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="64" cy="110" r="2.7" fill="#3F648C" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="75" cy="108" r="2.7" fill="#3F648C" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="85.5" cy="99.5" r="2.7" fill="#3F648C" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 29.31 44.9 A 16.5 32 18 1 0 60.69 55.1 A 16.5 32 18 1 0 29.31 44.9 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 70.21 56.48 A 14.5 29 -18 1 0 97.79 47.52 A 14.5 29 -18 1 0 70.21 56.48 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <line x1="48.0" y1="33" x2="38.5" y2="67" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="54.0" y1="36" x2="44.5" y2="70" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="79.5" y1="36" x2="86.5" y2="66" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="85.5" y1="34" x2="92.5" y2="64" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 59 22 Q 64 27 70 24" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+</svg>

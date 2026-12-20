@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_zebrafish_larva__finfold" x1="25%" y1="20%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#B5DDEF" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_zebrafish_larva__body" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#CBE8F6"/>
+      <stop offset="100%" stop-color="#6B98B8"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_zebrafish_larva__yolk" cx="30%" cy="24%" r="76%" fx="30%" fy="24%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_zebrafish_larva__eye" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#4A6C88"/>
+      <stop offset="45%" stop-color="#1A2636"/>
+      <stop offset="100%" stop-color="#0E1520"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_zebrafish_larva__pec_bud" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#B5DDEF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#369FAD" stop-opacity="0.45"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sweeping transparent dorsal & ventral tail finfold -->
+  <g>
+    <path d="M 38 43 C 54 42, 74 49, 92 50 C 102 50.5, 111 45, 115 48 C 119 52, 116 62, 109 68 C 99 76, 83 76, 68 72 C 58 70, 50 67, 45 64 Z" fill="url(#fs_studio_zebrafish_larva__finfold)" stroke="#5686AA" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Delicate translucent finfold edge highlight -->
+    <path d="M 46 45 C 62 45, 81 51, 96 51.2 C 104 51.5, 110 47.8, 113 49.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.74"/>
+  </g>
+
+  <!-- Prominent glazed ventral yolk sac + tapered yolk extension -->
+  <g>
+    <path d="M 28 62 C 29 74, 38 83, 50 82 C 58 81.5, 65 76, 73 73 C 77 71.5, 79 69, 77 67 C 71 65.5, 64 64, 57 61 C 48 58, 36 57, 28 62 Z" fill="url(#fs_studio_zebrafish_larva__yolk)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Glossy amber glaze highlight on yolk -->
+    <ellipse cx="42" cy="67" rx="8" ry="4.2" transform="rotate(-14 42 67)" fill="#FFF7D6" opacity="0.68"/>
+    <circle cx="38.5" cy="65.5" r="1.8" fill="#FFFFFF" opacity="0.8"/>
+    <!-- Lower-right yolk shadow crescent -->
+    <path d="M 34 76 C 41 81, 52 81.5, 60 77.5 C 65 75, 71 72, 76 70 C 70 74.5, 61 79.5, 51 81.2 C 43 82.2, 37 79.5, 34 76 Z" fill="#8A4716" opacity="0.34"/>
+  </g>
+
+  <!-- Translucent larval head and curved tapering trunk axis -->
+  <g>
+    <path d="M 14 55 C 14 45, 22 39, 33 41 C 41 42.5, 48 47, 57 50.5 C 71 56, 86 60.5, 100 58.5 C 105 57.8, 109 55.5, 112 53.5 C 110 58.5, 104 63.5, 96 65.5 C 83 68.5, 68 65.5, 53 60.5 C 43 57.5, 36 60.5, 29 63.5 C 22 66.2, 14 62.5, 14 55 Z" fill="url(#fs_studio_zebrafish_larva__body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Upper-left translucent dome highlight -->
+    <path d="M 18 48 C 23 42.5, 32 42, 41 45.5 C 33 44.5, 25 45.5, 19 50 Z" fill="#FFFFFF" opacity="0.78"/>
+
+    <!-- Shaded segmented axial musculature (notochord + chevron somites) -->
+    <path d="M 41 51.5 C 56 56.5, 76 62.5, 96 61.5 C 102 61.2, 107 58.5, 110 55.5" fill="none" stroke="#5686AA" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+    <path d="M 42 50.5 C 57 55.5, 76 61.2, 96 60.2" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Chevron somite myomere lines -->
+    <g fill="none" stroke="#425B82" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.62">
+      <path d="M 52 50.5 L 55.5 54.5 L 51 58"/>
+      <path d="M 58.5 52.5 L 62 56.5 L 57.5 60"/>
+      <path d="M 65 54.8 L 68.5 58.8 L 64 62.2"/>
+      <path d="M 71.5 57 L 75 60.8 L 70.5 63.8"/>
+      <path d="M 78 58.8 L 81.5 62.2 L 77.5 64.8"/>
+      <path d="M 84.5 60 L 87.8 62.8 L 84.2 65.2"/>
+      <path d="M 91 60.2 L 94 62.5 L 91 64.5"/>
+      <path d="M 97.5 59.5 L 100 61.2 L 97.8 63"/>
+    </g>
+
+    <!-- Translucent brain vesicle & otolith hint -->
+    <ellipse cx="35.5" cy="48.5" rx="4.2" ry="2.8" transform="rotate(14 35.5 48.5)" fill="#F1FCFF" stroke="#5686AA" stroke-width="1.1" opacity="0.72"/>
+    <circle cx="37.2" cy="49.2" r="1.1" fill="#369FAD" opacity="0.85"/>
+
+    <!-- Subtle dorsal melanophore pigment dots -->
+    <g fill="#243242" opacity="0.65">
+      <circle cx="48" cy="48.5" r="1"/>
+      <circle cx="59" cy="52" r="1.05"/>
+      <circle cx="71" cy="56" r="1"/>
+      <circle cx="83" cy="58.5" r="0.95"/>
+      <circle cx="94" cy="59.2" r="0.85"/>
+    </g>
+
+    <!-- Lower-edge body shadow -->
+    <path d="M 46 57.5 C 62 62.5, 81 66.5, 96 64.5 C 102 63.5, 107 60, 110 56 C 106 61.5, 99 65.5, 90 66.2 C 77 67.2, 61 63.5, 46 57.5 Z" fill="#425B82" opacity="0.28"/>
+  </g>
+
+  <!-- Tiny translucent pectoral fin bud -->
+  <path d="M 41 56 C 46 56, 51 59.5, 51.5 63.5 C 47.5 64, 42.5 61.5, 40.5 58 Z" fill="url(#fs_studio_zebrafish_larva__pec_bud)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Prominent embryonic dark eye with metallic teal rim & bright glint -->
+  <circle cx="24" cy="52" r="5.6" fill="url(#fs_studio_zebrafish_larva__eye)" stroke="#243242" stroke-width="1.4"/>
+  <circle cx="24" cy="52" r="4.1" fill="none" stroke="#369FAD" stroke-width="1.1" opacity="0.62"/>
+  <circle cx="22.1" cy="50.1" r="1.7" fill="#FFFFFF"/>
+  <circle cx="25.8" cy="53.6" r="0.7" fill="#B5DDEF" opacity="0.8"/>
+</svg>

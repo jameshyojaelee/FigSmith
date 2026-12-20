@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_degranulating_mast_cell__body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_degranulating_mast_cell__cup" cx="40%" cy="35%" r="75%" fx="40%" fy="35%">
+      <stop offset="0%" stop-color="#8C3050"/>
+      <stop offset="60%" stop-color="#6B203B"/>
+      <stop offset="100%" stop-color="#4A1428"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_degranulating_mast_cell__nuc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F6B8C4"/>
+      <stop offset="48%" stop-color="#C45C78"/>
+      <stop offset="100%" stop-color="#7D2B48"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_degranulating_mast_cell__gran" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_degranulating_mast_cell__gran_deep" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D2C7FF"/>
+      <stop offset="48%" stop-color="#6357B8"/>
+      <stop offset="100%" stop-color="#3A2F7A"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Main mast cell body with three indented exocytic fusion cups on upper-right & right -->
+  <path d="M54,28
+           C60,28 64,34 62,39 C60,44 65,48 70,46 C74,44 77,39 81,42
+           C86,46 88,52 84,56 C80,60 82,66 88,66 C92,66 95,62 96,68
+           C97,75 94,82 88,83 C83,84 82,90 86,94 C88,96 86,101 81,104
+           C71,111 58,114 45,111 C31,108 19,97 15,83
+           C11,68 15,51 25,40 C33,31 44,28 54,28 Z"
+        fill="url(#fs_studio_degranulating_mast_cell__body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right inset shadow crescent -->
+  <path d="M26,100 C38,111 58,114 75,106 C82,103 86,98 85,94 C76,101 62,106 47,104 C38,103 31,101 26,100 Z" fill="#A64161" opacity="0.34"/>
+
+  <!-- Upper-left inner specular rim highlight -->
+  <path d="M18,74 C16,58 24,42 38,34 C44,31 50,30 55,31 C44,33 34,40 27,50 C22,58 20,66 18,74 Z" fill="#FFDADB" opacity="0.54"/>
+
+  <!-- Shaded exocytic fusion cups neatly recessed inside contours -->
+  <path d="M62,39 C60,44 65,48 70,46 C72,45 74,43 75,42 C72,48 66,51 61,48 C58,46 59,41 62,39 Z" fill="url(#fs_studio_degranulating_mast_cell__cup)" opacity="0.72"/>
+  <path d="M84,56 C80,60 82,66 88,66 C90,66 92,65 93,65 C91,70 85,72 80,68 C77,65 78,59 84,56 Z" fill="url(#fs_studio_degranulating_mast_cell__cup)" opacity="0.74"/>
+  <path d="M88,83 C83,84 82,90 85,94 C81,93 78,89 80,85 C81,82 85,81 88,83 Z" fill="url(#fs_studio_degranulating_mast_cell__cup)" opacity="0.7"/>
+
+  <!-- Central-left round mast cell nucleus (partially behind granules) -->
+  <ellipse cx="44" cy="70" rx="17" ry="15" transform="rotate(-12 44 70)" fill="url(#fs_studio_degranulating_mast_cell__nuc)" stroke="#243242" stroke-width="1.4"/>
+  <path d="M32,64 C35,58 43,56 50,58" fill="none" stroke="#FFDADB" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+  <path d="M34,80 C41,85 52,84 57,77 C51,81 42,82 34,80 Z" fill="#7D2B48" opacity="0.35"/>
+
+  <!-- Crowded intracellular purple granules -->
+  <g stroke="#243242" stroke-width="1.3">
+    <circle cx="32" cy="48" r="6.2" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="46" cy="41" r="5.8" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="57" cy="49" r="5.6" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="24" cy="62" r="5.5" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="25" cy="78" r="5.8" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="35" cy="92" r="6.0" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="50" cy="97" r="6.2" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="65" cy="94" r="5.6" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="72" cy="78" r="6.0" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="68" cy="62" r="5.8" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="55" cy="83" r="5.2" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="40" cy="57" r="4.8" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="56" cy="64" r="4.6" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+  </g>
+
+  <!-- Spilling granules emerging from the 3 fusion cups -->
+  <g stroke="#243242" stroke-width="1.3">
+    <circle cx="71" cy="36" r="5.4" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="81" cy="25" r="5.0" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="95" cy="20" r="4.2" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="68" cy="20" r="3.6" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+
+    <circle cx="92" cy="56" r="5.4" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="105" cy="48" r="4.8" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="112" cy="35" r="3.8" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="111" cy="62" r="4.0" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+
+    <circle cx="96" cy="86" r="5.0" fill="url(#fs_studio_degranulating_mast_cell__gran_deep)"/>
+    <circle cx="108" cy="95" r="4.2" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+    <circle cx="99" cy="105" r="3.4" fill="url(#fs_studio_degranulating_mast_cell__gran)"/>
+  </g>
+
+  <!-- Fine histamine mediator droplets -->
+  <g fill="#E0D9FF" stroke="#493E91" stroke-width="0.9">
+    <circle cx="88" cy="35" r="2.0"/>
+    <circle cx="105" cy="27" r="1.8"/>
+    <circle cx="114" cy="52" r="1.8"/>
+    <circle cx="104" cy="76" r="2.0"/>
+    <circle cx="113" cy="85" r="1.6"/>
+  </g>
+
+  <!-- Glazed specular highlights on granule tops -->
+  <g fill="#FFFFFF" opacity="0.68">
+    <circle cx="30.2" cy="46.2" r="1.8"/>
+    <circle cx="44.3" cy="39.3" r="1.6"/>
+    <circle cx="55.3" cy="47.3" r="1.6"/>
+    <circle cx="22.4" cy="60.4" r="1.5"/>
+    <circle cx="23.3" cy="76.3" r="1.6"/>
+    <circle cx="33.2" cy="90.2" r="1.7"/>
+    <circle cx="48.2" cy="95.2" r="1.8"/>
+    <circle cx="63.3" cy="92.3" r="1.6"/>
+    <circle cx="70.2" cy="76.2" r="1.7"/>
+    <circle cx="66.3" cy="60.3" r="1.6"/>
+    <circle cx="53.4" cy="81.4" r="1.4"/>
+    <circle cx="38.5" cy="55.5" r="1.3"/>
+    <circle cx="69.4" cy="34.4" r="1.6"/>
+    <circle cx="79.5" cy="23.5" r="1.5"/>
+    <circle cx="93.7" cy="18.7" r="1.3"/>
+    <circle cx="90.4" cy="54.4" r="1.6"/>
+    <circle cx="103.5" cy="46.5" r="1.4"/>
+    <circle cx="94.5" cy="84.5" r="1.5"/>
+    <circle cx="106.7" cy="93.7" r="1.3"/>
+  </g>
+</svg>

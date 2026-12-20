@@ -7,6 +7,76 @@
     "widthMm": 183
   },
   "attribution": {
+    "niaid_447": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_447",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 669B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Retro Virus by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "b954801d1b212de9f5873b973ee65f387652057f1a42c42ff9c032af82f66c78",
+      "sha256_raw": "0ffdebd0d7ac713f8e66be305e4caf18c3cb9191b02cc628db349cf9349cb611",
+      "sha256_verbatim": "b954801d1b212de9f5873b973ee65f387652057f1a42c42ff9c032af82f66c78",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/447",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "MESH:D014780",
+        "NCBITaxon:10239",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid"
+      ],
+      "title": "Retro Virus",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
     "niaid_484": {
       "author": "Ryan Kissinger",
       "id": "niaid_484",
@@ -73,6 +143,76 @@
       "title": "Schematic RNA Virus",
       "viewBox": [
         128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_763": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_763",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "rna by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 55.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 241.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "sha256_raw": "71fb0f6f3bffaf45de9a9ca9dbc21ab137570f2a9816e3de74db3029dd94a0f6",
+      "sha256_verbatim": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/763",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "genome",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "rna",
+      "viewBox": [
+        256,
         128
       ],
       "zero_attribution_eligible": true
@@ -231,126 +371,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_014580": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_014580",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 60B metadata, canonicalized to 256x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "Adenylated mRNA by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 127.5,
-          "y": 58.5
-        },
-        {
-          "name": "south",
-          "x": 127.5,
-          "y": 59.5
-        },
-        {
-          "name": "west",
-          "x": 9.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 249.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
-      "sha256_raw": "adb9a3c494ff1cfb832f9c65d2fb03de8540f2e12355b9ba53adea5b121d79a9",
-      "sha256_verbatim": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-014580",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "ASO",
-        "GO:0003723",
-        "MESH:D012313",
-        "R-HSA-9816359",
-        "RNA",
-        "RNA-seq",
-        "SO:0000356",
-        "cell_element",
-        "mRNA",
-        "mRNA-LNP",
-        "scRNA-seq",
-        "sgRNA",
-        "shRNA",
-        "siRNA",
-        "snRNA-seq"
-      ],
-      "title": "Adenylated mRNA",
-      "viewBox": [
-        256,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_014736": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_014736",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 128B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "Capsid of DENV-2 and ssRNA by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 5.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 122.5
-        },
-        {
-          "name": "west",
-          "x": 5.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 122.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "d9a75e8cffc41bc9dbff962b816cfb43b52ead68d7599bcc959fc80123eff2bd",
-      "sha256_raw": "81f76ce9fdeff3376e51b589d752bb9aaa5f4e9c1a5ede49fb7815e8778c2eac",
-      "sha256_verbatim": "d9a75e8cffc41bc9dbff962b816cfb43b52ead68d7599bcc959fc80123eff2bd",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-014736",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "AAV",
-        "LNP",
-        "MESH:D014780",
-        "NCBITaxon:10239",
-        "R-HSA-9839923",
-        "bacteriophage",
-        "capsid",
-        "cell_element",
-        "enveloped virus",
-        "pathogen",
-        "virion",
-        "virology",
-        "virus"
-      ],
-      "title": "Capsid of DENV-2 and ssRNA",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -486,9 +506,9 @@
     },
     "capsid": {
       "creditIds": [
-        "reactome_r_ico_014736"
+        "niaid_447"
       ],
-      "iconId": "reactome_r_ico_014736",
+      "iconId": "niaid_447",
       "id": "capsid",
       "locked": false,
       "name": "Uncoating Capsid + ssRNA",
@@ -554,9 +574,9 @@
     },
     "mrna": {
       "creditIds": [
-        "reactome_r_ico_014580"
+        "niaid_763"
       ],
-      "iconId": "reactome_r_ico_014580",
+      "iconId": "niaid_763",
       "id": "mrna",
       "locked": false,
       "name": "Viral mRNA Translation",
@@ -568,7 +588,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "studio",
+      "style": "original",
       "type": "icon",
       "visible": true,
       "widthMm": 20

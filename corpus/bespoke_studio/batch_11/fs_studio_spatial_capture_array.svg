@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_spatial_capture_array__slide_top" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_spatial_capture_array__slide_edge_l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_spatial_capture_array__slide_edge_r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5686AA"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_spatial_capture_array__array_well" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0D9FF" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#B5DDEF" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#493E91" stop-opacity="0.32"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_spatial_capture_array__spot_open" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_spatial_capture_array__spot_accent" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_spatial_capture_array__spot_deep" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#8979DC"/>
+      <stop offset="48%" stop-color="#493E91"/>
+      <stop offset="100%" stop-color="#28215B"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_spatial_capture_array__tissue_fill" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB" stop-opacity="0.78"/>
+      <stop offset="50%" stop-color="#EF858D" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#A64161" stop-opacity="0.66"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Oblique glass slide lower-left and lower-right thickness edges -->
+  <polygon points="13,61 64,98 64,106 13,69" fill="url(#fs_studio_spatial_capture_array__slide_edge_l)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="64,98 115,61 115,69 64,106" fill="url(#fs_studio_spatial_capture_array__slide_edge_r)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Oblique glass slide top diamond surface -->
+  <polygon points="64,25 115,61 64,98 13,61" fill="url(#fs_studio_spatial_capture_array__slide_top)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- Lit upper-left glass rim highlight -->
+  <path d="M 16 60.5 L 64 27 L 112 60.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle glass diagonal specular band -->
+  <polygon points="48,36 60,28 84,83 72,92" fill="#FFFFFF" fill-opacity="0.18"/>
+
+  <!-- Recessed capture area frame on slide -->
+  <polygon points="64,34 102,61 64,88 26,61" fill="url(#fs_studio_spatial_capture_array__array_well)" stroke="#493E91" stroke-width="1.3" stroke-opacity="0.75" stroke-linejoin="round"/>
+
+  <!-- Staggered rows of spatial capture spots (exposed spots in Indigo & Accent Teal) -->
+  <g stroke="#243242" stroke-width="0.9">
+    <!-- Row 1 (top) -->
+    <ellipse cx="64" cy="41.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_open)"/>
+    <!-- Row 2 -->
+    <ellipse cx="55.5" cy="47.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_accent)"/>
+    <ellipse cx="72.5" cy="47.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_open)"/>
+    <!-- Row 3 -->
+    <ellipse cx="47" cy="53.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_open)"/>
+    <ellipse cx="64" cy="53.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <ellipse cx="81" cy="53.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_accent)"/>
+    <!-- Row 4 (center wide) -->
+    <ellipse cx="38.5" cy="59.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_accent)"/>
+    <ellipse cx="55.5" cy="59.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <ellipse cx="72.5" cy="59.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <ellipse cx="89.5" cy="59.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_open)"/>
+    <!-- Row 5 -->
+    <ellipse cx="47" cy="65.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <ellipse cx="64" cy="65.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <ellipse cx="81" cy="65.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <!-- Row 6 -->
+    <ellipse cx="55.5" cy="71.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_deep)"/>
+    <ellipse cx="72.5" cy="71.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_open)"/>
+    <!-- Row 7 (bottom) -->
+    <ellipse cx="64" cy="77.5" rx="3.5" ry="2.2" fill="url(#fs_studio_spatial_capture_array__spot_accent)"/>
+  </g>
+
+  <!-- Soft contact shadow under translucent tissue island -->
+  <path d="M 43 63 C 39 57 44 50 53 48 C 58 47 61 44.5 67 45.5 C 75 47 83 51 87 57 C 90 62 85 69 78 72 C 72 74.5 67 72 62 74 C 55 76.5 47 72 43 63 Z" fill="#493E91" fill-opacity="0.28"/>
+
+  <!-- Translucent organic tissue island draped over capture array (distinct lobed biopsy contour) -->
+  <path d="M 42 60.5 C 38.5 54.5 43.5 47.5 52.5 46 C 57.5 45 61 42.5 67 43.5 C 75 45 83 49 86.5 55 C 89.5 60 84.5 66.5 77.5 69.5 C 71.5 72 67 69.5 61.5 71.5 C 54.5 74 46.5 69.5 42 60.5 Z" fill="url(#fs_studio_spatial_capture_array__tissue_fill)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Deepened spots visible through the translucent tissue island -->
+  <g fill="#2C1F66" fill-opacity="0.68">
+    <ellipse cx="64" cy="53.5" rx="3.3" ry="2.0"/>
+    <ellipse cx="55.5" cy="59.5" rx="3.3" ry="2.0"/>
+    <ellipse cx="72.5" cy="59.5" rx="3.3" ry="2.0"/>
+    <ellipse cx="64" cy="65.5" rx="3.3" ry="2.0"/>
+    <ellipse cx="47" cy="65.5" rx="2.6" ry="1.6"/>
+    <ellipse cx="81" cy="65.5" rx="2.6" ry="1.6"/>
+  </g>
+
+  <!-- Subtle internal histological lobule contours inside tissue island -->
+  <path d="M 50 53 C 57 49.5 66 50.5 73 54.5" fill="none" stroke="#A64161" stroke-width="1.15" stroke-opacity="0.58" stroke-linecap="round"/>
+  <path d="M 52 64 C 59 67.5 69 66.5 76 62" fill="none" stroke="#A64161" stroke-width="1.15" stroke-opacity="0.58" stroke-linecap="round"/>
+
+  <!-- Upper-left lit rim highlight on tissue island -->
+  <path d="M 44.5 56 C 45.5 50.5 51 47.5 60 46" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.72" stroke-linecap="round"/>
+</svg>

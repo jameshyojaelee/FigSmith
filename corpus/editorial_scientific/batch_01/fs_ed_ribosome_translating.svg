@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Translating ribosome (fs_ed_ribosome_translating) | Palette: slate_blue -->
+  <!-- Large ribosomal subunit (upper dome) -->
+  <path d="M 27 66 C 27 42 42 32 58 32 C 62 28 70 28 74 32 C 89 33 101 44 101 66 C 101 70 97 72 91 72 L 37 72 C 31 72 27 70 27 66 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Small ribosomal subunit (lower rounded body) -->
+  <path d="M 34 83 C 34 79 39 78 46 78 L 82 78 C 89 78 94 79 94 83 C 94 98 82 108 64 108 C 46 108 34 98 34 83 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Internal exit tunnel channel in large subunit -->
+  <path d="M 55 51 C 55 43 58 36 62 30" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="2.5 2.5" data-stroke-role="detail" />
+  <!-- Horizontal mRNA transcript sandwiched in the inter-subunit gap -->
+  <line x1="16" y1="75" x2="112" y2="75" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <!-- mRNA codon ticks outside ribosome -->
+  <line x1="21" y1="75" x2="21" y2="79" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="27" y1="75" x2="27" y2="79" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="101" y1="75" x2="101" y2="79" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="107" y1="75" x2="107" y2="79" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- P-site bent tRNA adapter (left) -->
+  <path d="M 50 53 C 50 50.5 52 49.5 55 49.5 L 60.5 49.5 C 62.5 49.5 62.5 55 60.5 55 L 56.5 55 L 56.5 74 L 50 74 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- A-site bent tRNA adapter (right) -->
+  <path d="M 68.5 53 C 68.5 50.5 70.5 49.5 73.5 49.5 L 79 49.5 C 81 49.5 81 55 79 55 L 75 55 L 75 74 L 68.5 74 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Polypeptide backbone connector above large subunit -->
+  <path d="M 62 29 C 65 22 73 18 88 19.5" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Nascent polypeptide bead chain extending above -->
+  <circle cx="62" cy="27.5" r="3.4" fill="#3F648C" stroke="#2B4663" stroke-width="1.3" data-stroke-role="contour" />
+  <circle cx="66.8" cy="21.8" r="3.4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.3" data-stroke-role="contour" />
+  <circle cx="74" cy="18.8" r="3.4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" data-stroke-role="contour" />
+  <circle cx="81.5" cy="18.5" r="3.4" fill="#3F648C" stroke="#2B4663" stroke-width="1.3" data-stroke-role="contour" />
+  <circle cx="89" cy="20.2" r="3.4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.3" data-stroke-role="contour" />
+  <!-- Subtle small subunit contour detail -->
+  <path d="M 48 97 C 56 101 72 101 80 97" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

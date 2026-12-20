@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_capillary_blood_collection__drop_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="44%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_capillary_blood_collection__blood_col_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFA5AE"/>
+      <stop offset="45%" stop-color="#E45C6C"/>
+      <stop offset="100%" stop-color="#9A3152"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_capillary_blood_collection__glass_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_capillary_blood_collection__band_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Blood Drop (Lower-Left) -->
+  <g id="fs_studio_capillary_blood_collection__blood_drop">
+    <path d="M 33 70 C 33 70, 50 86, 50 96 C 50 105.5, 42.4 113, 33 113 C 23.6 113, 16 105.5, 16 96 C 16 86, 33 70, 33 70 Z"
+          fill="url(#fs_studio_capillary_blood_collection__drop_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower-right deep shadow crescent -->
+    <path d="M 46.2 88.5 C 49.5 94, 48.5 104, 41 109.2 C 35.5 112.5, 27.5 112, 23 108.5 C 29.5 110.2, 38.5 108, 43.2 101.2 C 46 97, 46.8 92, 46.2 88.5 Z"
+          fill="#A64161" fill-opacity="0.38"/>
+    <!-- Upper-left glossy specular highlight -->
+    <path d="M 28.5 81 C 23.5 87, 21 93, 22.8 99.5 C 24 94.2, 26.8 88.5, 31 83.2 Z"
+          fill="#FFDADB" fill-opacity="0.78"/>
+    <ellipse cx="25.5" cy="94" rx="2.6" ry="4.4" transform="rotate(-16 25.5 94)"
+             fill="#FFF5F6" fill-opacity="0.65"/>
+  </g>
+
+  <!-- Fine Diagonal Glass Capillary Tube Meeting the Blood Drop -->
+  <g id="fs_studio_capillary_blood_collection__capillary">
+    <!-- Outer Translucent Glass Tube Body (from (41, 86) up-right to (109, 18)) -->
+    <path d="M 38.5 83.5 L 103.5 18.5 C 105.5 16.5, 111.5 22.5, 109.5 24.5 L 44.5 89.5 C 42.5 91.5, 36.5 85.5, 38.5 83.5 Z"
+          fill="url(#fs_studio_capillary_blood_collection__glass_grad)" fill-opacity="0.72" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Drawn-Up Red Blood Column Inside Lower Half of Tube -->
+    <path d="M 40.5 84.5 L 70.5 54.5 C 70.2 57.6, 72.4 59.8, 75.5 59.5 L 45.5 89.5 C 43.5 90.2, 39.8 86.5, 40.5 84.5 Z"
+          fill="url(#fs_studio_capillary_blood_collection__blood_col_grad)"/>
+
+    <!-- Blood column lower-right shadow -->
+    <path d="M 43.8 87.8 L 74.2 57.4 L 75.6 59.2 L 45.2 89.4 Z"
+          fill="#A64161" fill-opacity="0.34"/>
+
+    <!-- Shaded Concave Curved Meniscus at Top of Blood Column -->
+    <path d="M 70.4 54.4 C 69.8 57.8, 72.2 60.2, 75.6 59.6 C 73.6 58.6, 71.4 56.4, 70.4 54.4 Z"
+          fill="#A64161" stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 70.6 55.2 C 70.8 57.4, 72.6 59.2, 74.8 59.4"
+          fill="none" stroke="#FFDADB" stroke-width="1.0" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Indigo/Violet Heparinized Color Band Near Top of Tube -->
+    <path d="M 92.2 29.8 L 96.4 25.6 L 102.4 31.6 L 98.2 35.8 Z"
+          fill="url(#fs_studio_capillary_blood_collection__band_grad)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+
+    <!-- Crisp Glass Glaze Streaks Along Upper-Left Wall -->
+    <path d="M 43.5 81.5 L 102.5 22.5"
+          fill="none" stroke="#F1FCFF" stroke-width="2.1" stroke-linecap="round" opacity="0.82"/>
+    <path d="M 47.5 84.5 L 105.5 26.5"
+          fill="none" stroke="#5686AA" stroke-width="1.2" stroke-linecap="round" opacity="0.32"/>
+
+    <!-- Open Elliptical Bore at Upper-Right Tip -->
+    <ellipse cx="106.5" cy="21.5" rx="2.4" ry="4.6" transform="rotate(-45 106.5 21.5)"
+             fill="#D9E9FC" stroke="#243242" stroke-width="1.5"/>
+
+    <!-- Smooth Capillary Wicking Collar Where Tube Meets Blood Drop -->
+    <path d="M 38.2 83.2 C 39.6 86.2, 41.8 88.4, 44.8 89.8"
+          fill="none" stroke="#A64161" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 39.6 83.2 C 40.8 85.4, 42.6 87.2, 44.8 88.2"
+          fill="none" stroke="#FFDADB" stroke-width="1.0" stroke-linecap="round" opacity="0.85"/>
+  </g>
+</svg>

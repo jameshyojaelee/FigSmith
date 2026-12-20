@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_single_cell_suspension__cap_vol" x1="20%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="42%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_single_cell_suspension__tube_glass" x1="15%" y1="20%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#B5DDEF" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_single_cell_suspension__liquid_vol" x1="30%" y1="10%" x2="75%" y2="95%">
+      <stop offset="0%" stop-color="#D9F2FA" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#7EC4D9" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#336B8A" stop-opacity="0.92"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_single_cell_suspension__cell_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_single_cell_suspension__cell_sage" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_single_cell_suspension__nucleus_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Conical tube glass body -->
+  <path d="M 41 29 L 87 29 L 87 82 C 87 87 84 93 79 99 L 68.5 112.5 C 66.2 115.2 61.8 115.2 59.5 112.5 L 49 99 C 44 93 41 87 41 82 Z" fill="url(#fs_studio_single_cell_suspension__tube_glass)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Liquid suspension column inside conical tube (darkens toward tip) -->
+  <path d="M 43.2 46.5 C 50 49.5 78 49.5 84.8 46.5 L 84.8 81.5 C 84.8 86 82 91.5 77.5 97.2 L 67.5 110.2 C 65.8 112.2 62.2 112.2 60.5 110.2 L 50.5 97.2 C 46 91.5 43.2 86 43.2 81.5 Z" fill="url(#fs_studio_single_cell_suspension__liquid_vol)"/>
+
+  <!-- Darker liquid pool shadow near the conical tip -->
+  <path d="M 50.5 95 L 77.5 95 L 67.5 110.2 C 65.8 112.2 62.2 112.2 60.5 110.2 Z" fill="#166378" fill-opacity="0.34"/>
+
+  <!-- Concave meniscus top ellipse -->
+  <ellipse cx="64" cy="46.5" rx="20.8" ry="3.6" fill="#F1FCFF" fill-opacity="0.78" stroke="#369FAD" stroke-width="1.2"/>
+  <path d="M 44.5 47.2 C 52 50 76 50 83.5 47.2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85" stroke-linecap="round"/>
+
+  <!-- Dispersed separated nucleated single cells (7 distinct singlets) -->
+  <!-- Cell 1 (upper left) -->
+  <g>
+    <circle cx="53.5" cy="57.5" r="5.4" fill="url(#fs_studio_single_cell_suspension__cell_coral)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="54.2" cy="58" r="2.5" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="51.6" cy="55.4" r="1.1" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <!-- Cell 2 (upper right) -->
+  <g>
+    <circle cx="74" cy="58.5" r="5.2" fill="url(#fs_studio_single_cell_suspension__cell_sage)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="74.5" cy="59" r="2.4" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="72.2" cy="56.5" r="1.0" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <!-- Cell 3 (mid center) -->
+  <g>
+    <circle cx="64" cy="69" r="5.6" fill="url(#fs_studio_single_cell_suspension__cell_coral)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="64.6" cy="69.6" r="2.6" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="62" cy="66.8" r="1.1" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <!-- Cell 4 (mid-lower left) -->
+  <g>
+    <circle cx="51.5" cy="79.5" r="5.2" fill="url(#fs_studio_single_cell_suspension__cell_sage)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="52" cy="80" r="2.4" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="49.7" cy="77.5" r="1.0" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <!-- Cell 5 (mid-lower right) -->
+  <g>
+    <circle cx="76" cy="78.5" r="5.3" fill="url(#fs_studio_single_cell_suspension__cell_coral)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="76.5" cy="79.1" r="2.4" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="74.2" cy="76.5" r="1.0" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <!-- Cell 6 (lower center-right) -->
+  <g>
+    <circle cx="66" cy="91.5" r="5.1" fill="url(#fs_studio_single_cell_suspension__cell_coral)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="66.5" cy="92" r="2.3" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="64.2" cy="89.5" r="1.0" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <!-- Cell 7 (near tip) -->
+  <g>
+    <circle cx="62.5" cy="103.5" r="4.3" fill="url(#fs_studio_single_cell_suspension__cell_sage)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="63" cy="103.8" r="2.0" fill="url(#fs_studio_single_cell_suspension__nucleus_vol)" stroke="#243242" stroke-width="0.8"/>
+    <circle cx="61" cy="101.8" r="0.9" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+
+  <!-- Graduation tick marks along right wall -->
+  <g stroke="#243242" stroke-width="1.2" stroke-opacity="0.58" stroke-linecap="round">
+    <path d="M 79 41 L 85.5 41"/>
+    <path d="M 81.5 52 L 85.5 52"/>
+    <path d="M 79 63 L 85.5 63"/>
+    <path d="M 81.5 74 L 85.5 74"/>
+    <path d="M 78.5 85 L 84.5 85"/>
+  </g>
+
+  <!-- Bright lit left wall specular highlight & right shadow edge -->
+  <path d="M 44.5 32 L 44.5 81 C 44.5 86 47 91 51.5 97 L 59.5 107.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-opacity="0.68" stroke-linecap="round"/>
+  <path d="M 49 33 L 49 78" fill="none" stroke="#F1FCFF" stroke-width="1.2" stroke-opacity="0.45" stroke-linecap="round"/>
+  <path d="M 84.5 32 L 84.5 81.5 C 84.5 86 82 91.5 77 97.5 L 68 109.5" fill="none" stroke="#243242" stroke-width="1.5" stroke-opacity="0.22" stroke-linecap="round"/>
+
+  <!-- Tube collar lip -->
+  <rect x="38" y="25" width="52" height="5" rx="2.5" fill="#B5DDEF" stroke="#243242" stroke-width="1.5"/>
+
+  <!-- Ribbed screw cap -->
+  <rect x="39" y="13" width="50" height="13" rx="3.5" fill="url(#fs_studio_single_cell_suspension__cap_vol)" stroke="#243242" stroke-width="1.8"/>
+  <!-- Cap upper-left lit edge -->
+  <path d="M 42 15.2 L 84 15.2" fill="none" stroke="#BCF4E8" stroke-width="1.4" stroke-opacity="0.72" stroke-linecap="round"/>
+  <!-- Cap vertical grip ribs -->
+  <g stroke="#166378" stroke-width="1.3" stroke-opacity="0.65" stroke-linecap="round">
+    <path d="M 46 16 L 46 23.5"/>
+    <path d="M 52 16 L 52 23.5"/>
+    <path d="M 58 16 L 58 23.5"/>
+    <path d="M 64 16 L 64 23.5"/>
+    <path d="M 70 16 L 70 23.5"/>
+    <path d="M 76 16 L 76 23.5"/>
+    <path d="M 82 16 L 82 23.5"/>
+  </g>
+</svg>

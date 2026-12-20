@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <path d="M 17 50 C 17 28 28 20 42 22 C 50 23 53 31 53 41 L 53 48 C 42 49 36 55 36 64 C 36 73 42 79 53 80 L 53 87 C 53 97 50 105 42 106 C 28 108 17 100 17 78 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 25 41 C 23 55 23 73 25 87" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 32 32 C 38 32 43 35 45 41" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 111 44 C 111 31 101 25 90 27 C 80 29 75 36 75 46 L 75 50 L 88 55 L 92 64 L 88 73 L 75 78 L 75 82 C 75 92 80 99 90 101 C 101 103 111 97 111 84 C 108 75 108 53 111 44 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <path d="M 101 38 C 98 54 98 74 101 90" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polyline points="53,64 57.5,58 62.5,70 67.5,58 72,64 75,64" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <polygon points="53.5,64 49.75,70.5 42.25,70.5 38.5,64 42.25,57.5 49.75,57.5" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="46" cy="64" r="2.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <polygon points="74.2,64 79.59,56.58 88.31,59.42 88.31,68.58 79.59,71.42" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <circle cx="82" cy="64" r="2.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+</svg>

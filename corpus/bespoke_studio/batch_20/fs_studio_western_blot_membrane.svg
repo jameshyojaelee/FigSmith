@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_western_blot_membrane__sheet" x1="25%" y1="15%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#F6FAFF"/>
+      <stop offset="52%" stop-color="#DCE9F8"/>
+      <stop offset="100%" stop-color="#A8C0DE"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_blot_membrane__curl" x1="20%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#EEF5FD"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_blot_membrane__curl_shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#425B82" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#425B82" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_western_blot_membrane__band_strong" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#2F466B"/>
+      <stop offset="52%" stop-color="#4B6791" stop-opacity="0.92"/>
+      <stop offset="85%" stop-color="#849FC4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#849FC4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_western_blot_membrane__band_med" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#425B82" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#6F8BB3" stop-opacity="0.68"/>
+      <stop offset="88%" stop-color="#849FC4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#849FC4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_western_blot_membrane__band_faint" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#6480A8" stop-opacity="0.62"/>
+      <stop offset="60%" stop-color="#849FC4" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#849FC4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_western_blot_membrane__ladder_teal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BECE4"/>
+      <stop offset="50%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#25807D"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_western_blot_membrane__ladder_ref" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main PVDF / nitrocellulose membrane sheet with curled bottom-right corner -->
+  <g id="fs_studio_western_blot_membrane__sheet_group">
+    <path d="M 18 16 L 108 16 C 110.2 16 112 17.8 112 20 L 112 86 L 86 112 L 20 112 C 17.8 112 16 110.2 16 108 L 16 20 C 16 17.8 17.8 16 20 16 Z" fill="url(#fs_studio_western_blot_membrane__sheet)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Top-left crisp sheet edge highlight -->
+    <path d="M 18.5 106 L 18.5 20 C 18.5 19.2 19.2 18.5 20 18.5 L 106 18.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.68"/>
+    <!-- Subtle bottom-edge membrane thickness glaze -->
+    <path d="M 20 109.5 L 85 109.5" fill="none" stroke="#425B82" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
+
+    <!-- Subtle lane background tracks -->
+    <rect x="22" y="23" width="13" height="82" rx="2.5" fill="#849FC4" opacity="0.11"/>
+    <rect x="40" y="23" width="14" height="82" rx="2.5" fill="#849FC4" opacity="0.11"/>
+    <rect x="58" y="23" width="14" height="82" rx="2.5" fill="#849FC4" opacity="0.11"/>
+    <rect x="76" y="23" width="14" height="82" rx="2.5" fill="#849FC4" opacity="0.11"/>
+    <path d="M 94 25.5 C 94 24.1 95.1 23 96.5 23 L 105.5 23 C 106.9 23 108 24.1 108 25.5 L 108 84 L 94 98 Z" fill="#849FC4" opacity="0.11"/>
+
+    <!-- Top loading well notches -->
+    <rect x="23.5" y="21" width="10" height="3.2" rx="1.2" fill="#849FC4" stroke="#425B82" stroke-width="1"/>
+    <rect x="42" y="21" width="10" height="3.2" rx="1.2" fill="#849FC4" stroke="#425B82" stroke-width="1"/>
+    <rect x="60" y="21" width="10" height="3.2" rx="1.2" fill="#849FC4" stroke="#425B82" stroke-width="1"/>
+    <rect x="78" y="21" width="10" height="3.2" rx="1.2" fill="#849FC4" stroke="#425B82" stroke-width="1"/>
+    <rect x="96" y="21" width="10" height="3.2" rx="1.2" fill="#849FC4" stroke="#425B82" stroke-width="1"/>
+  </g>
+
+  <!-- Molecular weight ladder (Lane 1, regular spacing) -->
+  <g id="fs_studio_western_blot_membrane__ladder">
+    <rect x="23" y="29" width="11" height="3.8" rx="1.9" fill="url(#fs_studio_western_blot_membrane__ladder_teal)" stroke="#243242" stroke-width="1.0"/>
+    <rect x="23" y="39" width="11" height="3.8" rx="1.9" fill="url(#fs_studio_western_blot_membrane__ladder_teal)" stroke="#243242" stroke-width="1.0"/>
+    <rect x="23" y="49" width="11" height="4.4" rx="2.1" fill="url(#fs_studio_western_blot_membrane__ladder_ref)" stroke="#243242" stroke-width="1.0"/>
+    <rect x="23" y="60" width="11" height="3.8" rx="1.9" fill="url(#fs_studio_western_blot_membrane__ladder_teal)" stroke="#243242" stroke-width="1.0"/>
+    <rect x="23" y="71" width="11" height="3.8" rx="1.9" fill="url(#fs_studio_western_blot_membrane__ladder_teal)" stroke="#243242" stroke-width="1.0"/>
+    <rect x="23" y="82" width="11" height="4.2" rx="2.0" fill="url(#fs_studio_western_blot_membrane__ladder_teal)" stroke="#243242" stroke-width="1.0"/>
+    <rect x="23" y="93" width="11" height="3.6" rx="1.8" fill="url(#fs_studio_western_blot_membrane__ladder_teal)" stroke="#243242" stroke-width="1.0"/>
+  </g>
+
+  <!-- Feathered immunoblot protein bands (Lanes 2–5) -->
+  <g id="fs_studio_western_blot_membrane__bands">
+    <!-- Upper target protein row (~y=39) -->
+    <!-- Lane 2: medium-strong -->
+    <ellipse cx="47" cy="40" rx="7.2" ry="4.4" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="41.2" y="37.8" width="11.6" height="4.2" rx="2.1" fill="#3B547B" opacity="0.72"/>
+    <!-- Lane 3: very strong thick band -->
+    <ellipse cx="65" cy="40" rx="7.6" ry="5.6" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="58.6" y="37.2" width="12.8" height="5.6" rx="2.6" fill="#2B4063" opacity="0.82"/>
+    <!-- Lane 4: medium -->
+    <ellipse cx="83" cy="40" rx="6.8" ry="3.8" fill="url(#fs_studio_western_blot_membrane__band_med)"/>
+    <rect x="77.8" y="38.3" width="10.4" height="3.2" rx="1.6" fill="#4E6B94" opacity="0.58"/>
+    <!-- Lane 5: faint -->
+    <ellipse cx="101" cy="40" rx="6.2" ry="3.0" fill="url(#fs_studio_western_blot_membrane__band_faint)"/>
+
+    <!-- Middle target protein row (~y=61) -->
+    <!-- Lane 2: faint -->
+    <ellipse cx="47" cy="61" rx="6.4" ry="3.2" fill="url(#fs_studio_western_blot_membrane__band_faint)"/>
+    <!-- Lane 3: doublet (phospho-shift) -->
+    <ellipse cx="65" cy="57.8" rx="6.8" ry="3.2" fill="url(#fs_studio_western_blot_membrane__band_med)"/>
+    <ellipse cx="65" cy="63.2" rx="7.2" ry="4.2" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="59.2" y="61.2" width="11.6" height="3.8" rx="1.9" fill="#32496E" opacity="0.75"/>
+    <!-- Lane 4: strong -->
+    <ellipse cx="83" cy="62" rx="7.4" ry="4.8" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="77" y="59.7" width="12" height="4.4" rx="2.2" fill="#2D4366" opacity="0.80"/>
+    <!-- Lane 5: strong -->
+    <ellipse cx="101" cy="62" rx="7.2" ry="4.6" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="95.2" y="59.9" width="11.6" height="4.0" rx="2.0" fill="#32496E" opacity="0.76"/>
+
+    <!-- Lower loading control row (~y=83) -->
+    <ellipse cx="47" cy="83.5" rx="7.2" ry="4.2" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="41.2" y="81.6" width="11.6" height="3.8" rx="1.9" fill="#334B70" opacity="0.76"/>
+    <ellipse cx="65" cy="83.5" rx="7.2" ry="4.2" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="59.2" y="81.6" width="11.6" height="3.8" rx="1.9" fill="#334B70" opacity="0.76"/>
+    <ellipse cx="83" cy="83.5" rx="7.2" ry="4.2" fill="url(#fs_studio_western_blot_membrane__band_strong)"/>
+    <rect x="77.2" y="81.6" width="11.6" height="3.8" rx="1.9" fill="#334B70" opacity="0.76"/>
+  </g>
+
+  <!-- Curled bottom-right corner with cast shadow -->
+  <g id="fs_studio_western_blot_membrane__curled_corner">
+    <!-- Cast shadow beneath curl on sheet -->
+    <path d="M 86 112 L 80 107 C 81.5 96 86 85 92 81 L 112 86 Z" fill="url(#fs_studio_western_blot_membrane__curl_shadow)"/>
+    <!-- Curled flap -->
+    <path d="M 86 112 C 89.5 101 91 91.5 90.5 87.5 C 90.3 85.8 91.8 84.8 93.5 85.2 C 98 86.2 104 86.8 112 86 Z" fill="url(#fs_studio_western_blot_membrane__curl)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Curl ridge highlight -->
+    <path d="M 88.8 106.5 C 90.8 98.5 91.8 92 92 88.2" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+  </g>
+</svg>

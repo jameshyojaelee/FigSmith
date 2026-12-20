@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="epithelium">
+    <path d="M 18 108 L 18 88 C 18 83 41 83 41 88 L 41 108 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="29.5" cy="99" rx="5.0" ry="6.0" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 41 108 L 41 84.5 C 41 79.5 64 79.5 64 84.5 L 64 108 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="52.5" cy="95.5" rx="5.0" ry="6.0" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 64 108 L 64 84.5 C 64 79.5 87 79.5 87 84.5 L 87 108 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="75.5" cy="95.5" rx="5.0" ry="6.0" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 87 108 L 87 88 C 87 83 110 83 110 88 L 110 108 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <ellipse cx="98.5" cy="99" rx="5.0" ry="6.0" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="mucus-layer">
+    <path d="M 18 79.5 C 44 72 84 72 110 79.5 L 110 64.5 C 84 56 44 56 18 64.5 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 24 71.5 C 48 64.5 80 64.5 104 71.5" fill="none" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="microbiota">
+    <circle cx="25" cy="44.5" r="4.2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="32.5" cy="41" r="4.2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="96" cy="42.5" r="4.0" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="103.5" cy="46" r="4.0" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 50.8 41.6 C 55.1 36.4 62.2 34.9 68.2 37.9 C 71 39.3 71.2 43.1 68.2 44.1 C 62.9 41.6 57.2 42.8 53.4 47.3 C 50.2 47.5 48.8 44 50.8 41.6 Z" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 79.3 20 C 85.1 18.3 91.3 20.8 94.3 26.1 C 95.6 28.6 93.8 31.4 91.1 30.7 C 88.4 26.2 83.5 24.2 78.4 25.6 C 75.9 24.2 76.6 20.9 79.3 20 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 34.2 25.3 C 36.9 20.2 42.6 17.6 48.2 19.1 C 50.8 19.8 51.6 22.9 49.2 24.3 C 44.4 23.1 39.8 25.2 37.4 29.6 C 34.8 30.4 33 27.7 34.2 25.3 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M 55 24 C 58 18 63 18 65 23 C 67 28 72 28 74 22" fill="none" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <path d="M 73 46 C 76 41 80 42 82 47 C 84 52 89 52 91 47" fill="none" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+</svg>

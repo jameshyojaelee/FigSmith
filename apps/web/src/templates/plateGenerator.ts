@@ -2,7 +2,7 @@
 // and 8 publication multi-panel layout topologies. Every generated plate honors exact journal
 // millimeter geometry, badge case/pt, font floor (+1 pt warning margin), and continuous OKLab
 // microplate ramp metadata so Rust WASM Reviewer #2 passes at 0E · 0W · score 100.
-import { creditFor, iconById } from "../catalog/catalog";
+import { iconById } from "../catalog/catalog";
 import { mm3 } from "../scene/canonical";
 import {
   emptyDoc,
@@ -32,7 +32,8 @@ import type {
   SceneNode,
 } from "../scene/types";
 import { panelLetter } from "../audit/reviewer";
-import { syntheticWells } from "./templates";
+import { resolveShowcaseCredit, syntheticWells } from "./templates";
+import { SHOWCASE_CREDITS } from "./showcaseCredits";
 
 export type PlateLayoutId =
   | "grid-2x2"
@@ -171,7 +172,7 @@ export function computeLayoutBoxes(layout: PlateLayoutId, W: number, H: number, 
   }
 }
 
-const resolve = (id: Id) => creditFor(id);
+const resolve = (id: Id) => resolveShowcaseCredit(id);
 
 class PlateBuilder {
   doc: FigSmithDocV1;
@@ -187,8 +188,31 @@ class PlateBuilder {
   }
   icon(iconId: string, origin: Point, widthMm: number, parent: Id | null = null) {
     const icon = iconById(iconId);
-    if (!icon) return null;
-    return this.add(makeIcon(this.doc, icon, origin, widthMm), parent);
+    if (icon) return this.add(makeIcon(this.doc, icon, origin, widthMm), parent);
+    const c = SHOWCASE_CREDITS[iconId];
+    if (!c) return null;
+    const synthIcon = {
+      id: c.id,
+      title: c.title,
+      source: c.source,
+      sourceKey: c.id.startsWith("niaid_") ? "niaid_bioart" : "bioicons_servier",
+      source_url: c.source_url,
+      author: c.author,
+      spdx: c.spdx,
+      zero_attribution_eligible: c.zero_attribution_eligible,
+      normalization_tier: c.normalization_tier,
+      sha256_norm: c.sha256_norm,
+      bytes: 0,
+      viewBox: c.viewBox,
+      ports: c.ports,
+      category: null,
+      ontology: c.tags,
+      aliases: [],
+      publicTags: [],
+      modifications_history: c.modifications_history,
+      notice: c.notice,
+    };
+    return this.add(makeIcon(this.doc, synthIcon, origin, widthMm), parent);
   }
   text(origin: Point, runs: Run[], parent: Id | null, fontPt: number, align: "left" | "center" | "right" = "left") {
     return this.add(makeText(this.doc, origin, runs, fontPt, align), parent);
@@ -295,10 +319,10 @@ function populatePanelSlot(
       b.text([padX, titleY], [R(fitTitle("Dosing workflow", "Workflow"), ink, { bold: true })], panel.id, bodyPt);
       const syrW = mm3(Math.max(6, Math.min(12, contentW * 0.24, contentH * 0.45)));
       const mouseW = mm3(Math.max(10, Math.min(22, contentW * 0.42, contentH * 0.55)));
-      const syr = b.icon("healthicons_devices_syringe", [padX, mm3(midY - syrW * 0.5)], syrW, panel.id);
+      const syr = b.icon("niaid_505", [padX, mm3(midY - syrW * 0.5)], syrW, panel.id);
       const mouse = b.icon(
-        "bioicons_community_ben_murrell_mouse",
-        [mm3(fw - padX - mouseW), mm3(midY - mouseW * 0.35)],
+        "niaid_282",
+        [mm3(fw - padX - mouseW), mm3(midY - mouseW * 0.45)],
         mouseW,
         panel.id,
       );

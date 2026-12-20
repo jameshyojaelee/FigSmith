@@ -1,19 +1,92 @@
 // Scene → ordered world-mm display list (TypeScript engine; mirrors §5 `frame`).
-// Text is emitted as positioned runs because glyph outlines come from the Rust
-// core (harfrust + Arimo/STIX) once figsmith-wasm exposes `frame`.
-import { arrowHead, barHead, circle, dnaPaths, ellipse, labwarePaths, membranePaths, platePaths, polyline, rect, type LocalPath } from "../bio/primitives";
-import { apply, connectorEnds, hasPose, minScale, parentMap, poseMatrix, worldMatrix, mul, IDENTITY, textLines, type Mat, type ParentMap } from "../scene/geometry";
-import type { Cmd, ConnectorNode, FigSmithDocV1, Hex, Id, Paint, Point, SceneNode, Theme, Well } from "../scene/types";
+// Rich paints (linear/radial gradients, focal points, alpha, hatch patterns, clips,
+// soft drop shadows, flips, subtle chroma tint, all 9 SBGN connectors + badges) are
+// transformed once into world mm and lowered 1:1 by CanvasRenderer.ts and exportFigure.ts.
+import {
+  arrowHead,
+  barHead,
+  circle,
+  DEFAULT_DROP_SHADOW,
+  diamondHead,
+  dnaRenderOps,
+  ellipse,
+  labwarePaths,
+  membraneRenderOps,
+  necessaryBarHead,
+  openTriangleHead,
+  plateRenderOps,
+  polyline,
+  rect,
+  type LocalOp,
+  type LocalPath,
+  type RichPaint,
+  type ShadowSpec,
+} from "../bio/primitives";
+import { hexToOklab, oklabToHex } from "../color/color";
+import {
+  apply,
+  connectorEnds,
+  hasPose,
+  IDENTITY,
+  intersects,
+  localBox,
+  localFlipMatrix,
+  measureText,
+  minScale,
+  mul,
+  parentMap,
+  poseMatrix,
+  textLines,
+  worldBounds,
+  worldMatrix,
+  type Mat,
+  type ParentMap,
+} from "../scene/geometry";
 import { PT_TO_MM } from "../scene/registry";
+import type { Box, Cmd, ConnectorNode, FigSmithDocV1, Hex, Id, Paint, Point, SceneNode, Theme, Well } from "../scene/types";
 
-export type PathDraw = { op: "path"; id: Id; path: Cmd[]; fill: Hex | null; stroke: Hex | null; strokePt: number; dash?: number[]; ui?: boolean };
-export type SpriteDraw = { op: "sprite"; id: Id; key: string; iconId: Id; box: { x: number; y: number; w: number; h: number }; rotationDeg: number; recolor: RecolorSpec | null; media?: string };
+export type { RichPaint, ShadowSpec } from "../bio/primitives";
+
+export type PathDraw = {
+  op: "path";
+  id: Id;
+  path: Cmd[];
+  fill: Hex | null;
+  fillPaint?: RichPaint | null;
+  fillOpacity?: number;
+  stroke: Hex | null;
+  strokePt: number;
+  strokeOpacity?: number;
+  strokeCap?: "round" | "butt" | "square";
+  dash?: number[];
+  shadow?: ShadowSpec | null;
+  ui?: boolean;
+};
+
+export type SpriteDraw = {
+  op: "sprite";
+  id: Id;
+  key: string;
+  iconId: Id;
+  box: { x: number; y: number; w: number; h: number };
+  rotationDeg: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  recolor: RecolorSpec | null;
+  tintHex?: Hex | null;
+  tintAmount?: number;
+  shadow?: ShadowSpec | null;
+  media?: string;
+};
+
 export type TextRunDraw = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: Hex; math: boolean };
 export type TextDraw = { op: "text"; id: Id; at: Point; rotationDeg: number; scale: number; fontPt: number; align: "left" | "center" | "right"; lines: TextRunDraw[][] };
 export type PushDraw = {
   op: "push";
   opacity: number;
   clip: Point[] | null;
+  clipCmds?: Cmd[] | null;
+  shadow?: ShadowSpec | null;
   groupId?: string;
   groupName?: string;
   isLayer?: boolean;
@@ -33,6 +106,26 @@ export function resolvePaint(theme: Theme, p: Paint): Hex {
 
 const MATH_RE = /[Ͱ-Ͽ←-⇿∀-⋿±×÷∞≤≥µ]/;
 
+/**
+ * Optional 0–25% chroma-only Oklab tint for original shaded artwork (§3).
+ * Preserves original lightness, alpha, and gradient stop structure while gently shifting chroma.
+ */
+export function tintSvg(svg: string, tintHex: Hex, amount: number): string {
+  const amt = Math.max(0, Math.min(0.25, amount));
+  if (amt <= 1e-4) return svg;
+  const [, at, bt] = hexToOklab(tintHex.toUpperCase());
+  const blendHex = (raw: string): string => {
+    let h = raw.toUpperCase();
+    if (h.length === 4) h = `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}`;
+    if (h.length !== 7) return raw;
+    const [L0, a0, b0] = hexToOklab(h);
+    // Keep pure white highlights and dark ink outlines crisp
+    if (L0 > 0.96 || L0 < 0.22) return raw;
+    return oklabToHex([L0, a0 * (1 - amt) + at * amt, b0 * (1 - amt) + bt * amt]);
+  };
+  return svg.replace(/(fill|stop-color|stroke)\s*=\s*"(#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)"/g, (_, attr: string, hex: string) => `${attr}="${blendHex(hex)}"`);
+}
+
 function txPath(m: Mat, cmds: Cmd[]): Cmd[] {
   return cmds.map((c) => {
     if (c[0] === "Z") return c;
@@ -44,6 +137,22 @@ function txPath(m: Mat, cmds: Cmd[]): Cmd[] {
     return [c[0], p[0], p[1]];
   });
 }
+
+function txPaint(m: Mat, p: RichPaint | null | undefined, scale: number): RichPaint | null | undefined {
+  if (!p) return p;
+  if (p.kind === "linear") {
+    const a = apply(m, [p.x1, p.y1]);
+    const b = apply(m, [p.x2, p.y2]);
+    return { ...p, x1: a[0], y1: a[1], x2: b[0], y2: b[1] };
+  }
+  if (p.kind === "radial") {
+    const c = apply(m, [p.cx, p.cy]);
+    const f = apply(m, [p.fx ?? p.cx, p.fy ?? p.cy]);
+    return { ...p, cx: c[0], cy: c[1], r: p.r * scale, fx: f[0], fy: f[1] };
+  }
+  return { ...p, spacingMm: p.spacingMm * scale, strokePt: p.strokePt * scale };
+}
+
 function rotationOf(m: Mat): number {
   return (Math.atan2(m[1], m[0]) * 180) / Math.PI;
 }
@@ -56,16 +165,59 @@ export type Recolorer = (theme: Theme, overrides: Partial<Record<string, Hex>>) 
 export type DisplayOptions = {
   recolor: Recolorer;
   mediaFor: (sourceId: Id) => { sha256: string } | null;
+  renderStyle?: "studio" | "editorial";
 };
 
 export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): LocalDraw[] {
+  const flatEditorial = opts.renderStyle === "editorial";
   const out: LocalDraw[] = [];
   const pm = parentMap(doc);
   const theme = doc.theme;
   const paint = (p: Paint) => resolvePaint(theme, p);
 
+  const emitPath = (id: Id, m: Mat, p: LocalPath, scalePt: number) => {
+    out.push({
+      op: "path",
+      id,
+      path: txPath(m, p.path),
+      fill: p.fill,
+      fillPaint: txPaint(m, p.fillPaint, scalePt),
+      fillOpacity: p.fillOpacity,
+      stroke: p.stroke,
+      strokePt: p.strokePt * scalePt,
+      strokeOpacity: p.strokeOpacity,
+      strokeCap: p.strokeCap,
+      dash: p.dash?.map((d) => d * scalePt),
+      shadow: p.shadow,
+    });
+  };
+
   const emitPaths = (id: Id, m: Mat, paths: LocalPath[], scalePt: number) => {
-    for (const p of paths) out.push({ op: "path", id, path: txPath(m, p.path), fill: p.fill, stroke: p.stroke, strokePt: p.strokePt * scalePt, dash: p.dash?.map((d) => d * scalePt) });
+    for (const p of paths) emitPath(id, m, p, scalePt);
+  };
+
+  const emitOps = (id: Id, m: Mat, ops: LocalOp[], scalePt: number) => {
+    for (const op of ops) {
+      if (op.kind === "path") {
+        emitPath(id, m, op.path, scalePt);
+      } else if (op.kind === "clip") {
+        out.push({ op: "push", opacity: 1, clip: null, clipCmds: txPath(m, op.clipCmds) });
+        for (const p of op.paths) emitPath(id, m, p, scalePt);
+        out.push({ op: "pop" });
+      } else if (op.kind === "text") {
+        const t = op.text;
+        out.push({
+          op: "text",
+          id,
+          at: apply(m, t.at),
+          rotationDeg: rotationOf(m),
+          scale: scalePt,
+          fontPt: t.fontPt,
+          align: t.align ?? "left",
+          lines: [[{ text: t.text, bold: Boolean(t.bold), italic: Boolean(t.italic), baseline: "normal", ink: t.ink, math: MATH_RE.test(t.text) }]],
+        });
+      }
+    }
   };
 
   const drawNode = (id: Id, parent: Mat, inheritedVisible: boolean) => {
@@ -73,31 +225,61 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
     if (!n) return;
     const visible = inheritedVisible && n.visible;
     if (!visible) return;
-    const m = hasPose(n) ? mul(parent, poseMatrix(n)) : parent;
-    const s = scaleOf(m);
-    const needsPush = n.opacity < 1;
-    if (needsPush) out.push({ op: "push", opacity: n.opacity, clip: null });
+    const poseM = hasPose(n) ? mul(parent, poseMatrix(n)) : parent;
+    const flipM = hasPose(n) && (n.flipX || n.flipY) ? localFlipMatrix(localBox(doc, n), n.flipX, n.flipY) : IDENTITY;
+    const m = hasPose(n) && n.type !== "icon" && n.type !== "text" && n.type !== "group" ? mul(poseM, flipM) : poseM;
+    const s = scaleOf(poseM);
+    const nodeShadow = hasPose(n) && n.shadow ? DEFAULT_DROP_SHADOW : null;
+    const needsPush = n.opacity < 1 || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
+    if (needsPush) out.push({ op: "push", opacity: n.opacity, clip: null, shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null });
+
     switch (n.type) {
       case "icon": {
         const credit = doc.attribution[n.iconId];
         const vb = credit?.viewBox ?? [128, 128];
         const h = (n.widthMm * vb[1]) / vb[0];
-        const tl = apply(m, [0, 0]);
+        const tl = apply(poseM, [0, 0]);
         const isProtectedVerbatim = credit?.normalization_tier === "PreserveVerbatimSanitized" && credit?.source !== "Imported Vector SVG";
         const recolor = n.style === "studio" && !isProtectedVerbatim ? opts.recolor(theme, n.overrides) : null;
-        const key = `${credit?.sha256_norm ?? n.iconId}|${recolor ? Object.values(recolor).join("") : "orig"}`;
-        out.push({ op: "sprite", id, key, iconId: n.iconId, box: { x: tl[0], y: tl[1], w: n.widthMm * s, h: h * s }, rotationDeg: rotationOf(m), recolor });
+        const tintAmt = !isProtectedVerbatim && !recolor && n.tintHex && n.tintAmount && n.tintAmount > 0 ? Math.min(0.25, n.tintAmount) : 0;
+        const tintHex = tintAmt > 0 && n.tintHex ? n.tintHex : null;
+        const key = `${n.iconId}:${credit?.sha256_norm ?? "none"}|${recolor ? Object.values(recolor).join("") : "orig"}${tintHex ? `|t:${tintHex}:${tintAmt.toFixed(3)}` : ""}`;
+        out.push({
+          op: "sprite",
+          id,
+          key,
+          iconId: n.iconId,
+          box: { x: tl[0], y: tl[1], w: n.widthMm * s, h: h * s },
+          rotationDeg: rotationOf(poseM),
+          flipX: n.flipX || undefined,
+          flipY: n.flipY || undefined,
+          recolor,
+          tintHex,
+          tintAmount: tintAmt || undefined,
+          shadow: nodeShadow,
+        });
         break;
       }
       case "parametric_membrane":
-        emitPaths(id, m, membranePaths(n, paint(n.head), paint(n.tail)), s);
+        emitOps(id, m, membraneRenderOps(n, paint(n.head), paint(n.tail), flatEditorial), s);
         break;
       case "parametric_dna":
-        emitPaths(id, m, dnaPaths(n.spine, n.pitchMm, n.amplitudeMm, n.rungs, paint(n.strands[0]), paint(n.strands[1])), s);
+        emitOps(id, m, dnaRenderOps(n.spine, n.pitchMm, n.amplitudeMm, n.rungs, paint(n.strands[0]), paint(n.strands[1]), flatEditorial), s);
         break;
       case "microplate": {
         const fill = (w: Well) => (w.fill ? paint(w.fill) : theme.slots[0]);
-        emitPaths(id, m, platePaths(n.format, n.widthMm, n.wells.length ? n.wells : [], fill, theme.stroke), s);
+        emitOps(
+          id,
+          m,
+          plateRenderOps(n.format, n.widthMm, n.wells.length ? n.wells : [], fill, theme.stroke, {
+            colorEncoding: n.colorEncoding,
+            colorRamp: n.colorRamp,
+            showColorbar: n.showColorbar,
+            units: n.units,
+            flatEditorial,
+          }),
+          s,
+        );
         break;
       }
       case "labware": {
@@ -109,42 +291,77 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
       case "shape": {
-        const path = n.kind === "rect" ? rect(0, 0, n.widthMm, n.heightMm, n.radiusMm) : n.kind === "ellipse" ? ellipse(n.widthMm / 2, n.heightMm / 2, n.widthMm / 2, n.heightMm / 2) : polyline([[0, 0], [n.widthMm, n.heightMm]]);
-        out.push({ op: "path", id, path: txPath(m, path), fill: n.fill && n.kind !== "line" ? paint(n.fill) : null, stroke: n.stroke ? paint(n.stroke) : null, strokePt: n.strokePt * s });
+        const path =
+          n.kind === "rect"
+            ? rect(0, 0, n.widthMm, n.heightMm, n.radiusMm)
+            : n.kind === "ellipse"
+              ? ellipse(n.widthMm / 2, n.heightMm / 2, n.widthMm / 2, n.heightMm / 2)
+              : polyline([[0, 0], [n.widthMm, n.heightMm]]);
+        const dash =
+          n.strokeDash === "dashed"
+            ? [Math.max(3, n.strokePt * 4.5) * s, Math.max(2, n.strokePt * 2.8) * s]
+            : n.strokeDash === "dotted"
+              ? [Math.max(0.4, n.strokePt * 0.7) * s, Math.max(2, n.strokePt * 2.8) * s]
+              : undefined;
+        out.push({
+          op: "path",
+          id,
+          path: txPath(m, path),
+          fill: n.fill && n.kind !== "line" ? paint(n.fill) : null,
+          stroke: n.stroke && n.strokePt > 0 ? paint(n.stroke) : null,
+          strokePt: n.strokePt * s,
+          dash,
+          shadow: nodeShadow,
+        });
         break;
       }
       case "text": {
-        const lines = textLines(n).map((line) => line.map((r) => ({ text: r.text, bold: r.bold, italic: r.italic, baseline: r.baseline, ink: paint(r.ink as Paint), math: MATH_RE.test(r.text) })));
-        out.push({ op: "text", id, at: apply(m, [0, 0]), rotationDeg: rotationOf(m), scale: s, fontPt: n.fontPt, align: n.align, lines });
+        const lines = textLines(n).map((line) =>
+          line.map((r) => ({ text: r.text, bold: r.bold, italic: r.italic, baseline: r.baseline, ink: paint(r.ink as Paint), math: MATH_RE.test(r.text) })),
+        );
+        out.push({ op: "text", id, at: apply(poseM, [0, 0]), rotationDeg: rotationOf(poseM), scale: s, fontPt: n.fontPt, align: n.align, lines });
         break;
       }
       case "linked_panel": {
         const media = opts.mediaFor(n.sourceId);
-        const tl = apply(m, [0, 0]);
+        const tl = apply(poseM, [0, 0]);
         if (media) {
-          out.push({ op: "sprite", id, key: `media|${media.sha256}`, iconId: "", media: media.sha256, box: { x: tl[0], y: tl[1], w: n.widthMm * s, h: n.heightMm * s }, rotationDeg: rotationOf(m), recolor: null });
+          out.push({
+            op: "sprite",
+            id,
+            key: `media|${media.sha256}`,
+            iconId: "",
+            media: media.sha256,
+            box: { x: tl[0], y: tl[1], w: n.widthMm * s, h: n.heightMm * s },
+            rotationDeg: rotationOf(poseM),
+            flipX: n.flipX || undefined,
+            flipY: n.flipY || undefined,
+            recolor: null,
+            shadow: nodeShadow,
+          });
         } else {
           // Missing media: overlay-only placeholder (never exported, FIG-011 reports it).
           const hatch: Cmd[] = [];
           for (let x = -n.heightMm; x < n.widthMm; x += 3) hatch.push(["M", Math.max(0, x), Math.max(0, -x)], ["L", Math.min(n.widthMm, x + n.heightMm), Math.min(n.heightMm, n.widthMm - x)]);
-          out.push({ op: "path", id, path: txPath(m, rect(0, 0, n.widthMm, n.heightMm)), fill: "#F1F5F9", stroke: "#94A3B8", strokePt: 0.5, ui: true });
-          out.push({ op: "path", id, path: txPath(m, hatch), fill: null, stroke: "#CBD5E1", strokePt: 0.4, ui: true });
+          out.push({ op: "path", id, path: txPath(poseM, rect(0, 0, n.widthMm, n.heightMm)), fill: "#F1F5F9", stroke: "#94A3B8", strokePt: 0.5, ui: true });
+          out.push({ op: "path", id, path: txPath(poseM, hatch), fill: null, stroke: "#CBD5E1", strokePt: 0.4, ui: true });
         }
         break;
       }
       case "group": {
+        const gm = mul(poseM, flipM);
         if (n.panel) {
           const f = n.panel.frame;
           out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: `Panel ${n.panel.letter}`, isLayer: true });
-          out.push({ op: "push", opacity: 1, clip: [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map((p) => apply(m, p as Point)) });
-          n.children.forEach((c) => drawNode(c, m, visible));
+          out.push({ op: "push", opacity: 1, clip: [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map((p) => apply(poseM, p as Point)) });
+          n.children.forEach((c) => drawNode(c, gm, visible));
           out.push({ op: "pop" });
-          const at = apply(m, [f.x + n.panel.offsetMm[0], f.y + n.panel.offsetMm[1]]);
-          out.push({ op: "text", id, at, rotationDeg: rotationOf(m), scale: s, fontPt: n.panel.labelPt, align: "left", lines: [[{ text: n.panel.letter, bold: true, italic: false, baseline: "normal", ink: theme.stroke === "#E2E8F0" ? "#E2E8F0" : "#000000", math: false }]] });
+          const at = apply(poseM, [f.x + n.panel.offsetMm[0], f.y + n.panel.offsetMm[1]]);
+          out.push({ op: "text", id, at, rotationDeg: rotationOf(poseM), scale: s, fontPt: n.panel.labelPt, align: "left", lines: [[{ text: n.panel.letter, bold: true, italic: false, baseline: "normal", ink: theme.stroke === "#E2E8F0" ? "#E2E8F0" : "#000000", math: false }]] });
           out.push({ op: "pop" });
         } else {
           out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: n.name });
-          n.children.forEach((c) => drawNode(c, m, visible));
+          n.children.forEach((c) => drawNode(c, gm, visible));
           out.push({ op: "pop" });
         }
         break;
@@ -186,69 +403,371 @@ export function formatLength(lengthUm: number, unit: "nm" | "µm" | "mm"): strin
   return `${Number(v.toFixed(3))} ${unit}`;
 }
 
-const OUTWARD: Record<string, Point> = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+const OUTWARD: Record<string, Point> = {
+  N: [0, -1], north: [0, -1],
+  S: [0, 1], south: [0, 1],
+  E: [1, 0], east: [1, 0],
+  W: [-1, 0], west: [-1, 0],
+};
 
-export function connectorPath(doc: FigSmithDocV1, c: ConnectorNode, pm: ParentMap = parentMap(doc)): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } | null {
-  const ends = connectorEnds(doc, c, pm);
-  if (!ends) return null;
-  const raw = route(c, ends[0], ends[1]);
-  // Stand-off: connectors stop short of text labels so arrowheads and inhibition bars never touch glyphs.
-  const a = doc.nodes[c.from.nodeId]?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
-  const b = doc.nodes[c.to.nodeId]?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
-  return a === raw.a && b === raw.b ? raw : route(c, a, b);
-}
 const TEXT_STANDOFF_MM = 0.8;
+
+function norm(p: Point): Point {
+  const l = Math.hypot(p[0], p[1]) || 1;
+  return [p[0] / l, p[1] / l];
+}
+
 function toward(p: Point, q: Point, d: number): Point {
   const [ux, uy] = norm([q[0] - p[0], q[1] - p[1]]);
   return [p[0] + ux * d, p[1] + uy * d];
 }
-function route(c: ConnectorNode, a: Point, b: Point): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } {
-  if (c.route === "straight") return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
+
+function evalPathPoint(cmds: Cmd[], frac: number): { p: Point; tangent: Point } {
+  // Sample path into polyline segments and find point at `frac` of total arc length
+  const pts: Point[] = [];
+  let cur: Point = [0, 0];
+  for (const c of cmds) {
+    if (c[0] === "M") {
+      cur = [c[1], c[2]];
+      pts.push(cur);
+    } else if (c[0] === "L") {
+      cur = [c[1], c[2]];
+      pts.push(cur);
+    } else if (c[0] === "C") {
+      const p0 = cur, c1: Point = [c[1], c[2]], c2: Point = [c[3], c[4]], p3: Point = [c[5], c[6]];
+      for (let i = 1; i <= 32; i++) {
+        const t = i / 32, u = 1 - t;
+        pts.push([
+          u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0],
+          u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1],
+        ]);
+      }
+      cur = p3;
+    }
+  }
+  if (pts.length < 2) return { p: pts[0] ?? [0, 0], tangent: [1, 0] };
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = cum[cum.length - 1] || 1;
+  const target = Math.max(0, Math.min(total, frac * total));
+  let lo = 0, hi = cum.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] < target) lo = mid;
+    else hi = mid;
+  }
+  const seg = cum[hi] - cum[lo] || 1;
+  const f = (target - cum[lo]) / seg;
+  const a = pts[lo], b = pts[hi];
+  return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], tangent: norm([b[0] - a[0], b[1] - a[1]]) };
+}
+
+/** Exact De Casteljau trim of a single cubic or polyline shaft so caps never protrude past arrowheads/hollow tips. */
+function trimPathEnds(cmds: Cmd[], trimStartMm: number, trimEndMm: number): Cmd[] {
+  if (trimStartMm <= 0 && trimEndMm <= 0) return cmds;
+  // Single cubic segment: use exact De Casteljau subdivision
+  if (cmds.length === 2 && cmds[0][0] === "M" && cmds[1][0] === "C") {
+    const p0: Point = [cmds[0][1], cmds[0][2]];
+    const c1: Point = [cmds[1][1], cmds[1][2]];
+    const c2: Point = [cmds[1][3], cmds[1][4]];
+    const p3: Point = [cmds[1][5], cmds[1][6]];
+    const steps = 40;
+    const cum: number[] = [0];
+    let prev = p0;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      const q: Point = [
+        u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0],
+        u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1],
+      ];
+      cum.push(cum[i - 1] + Math.hypot(q[0] - prev[0], q[1] - prev[1]));
+      prev = q;
+    }
+    const L = cum[steps];
+    if (L <= trimStartMm + trimEndMm + 0.2) return cmds;
+    const tAt = (dist: number): number => {
+      let lo = 0, hi = steps;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (cum[mid] < dist) lo = mid;
+        else hi = mid;
+      }
+      const span = cum[hi] - cum[lo] || 1;
+      return (lo + (dist - cum[lo]) / span) / steps;
+    };
+    const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const splitCubic = (a: Point, b: Point, c: Point, d: Point, t: number) => {
+      const ab = lerp(a, b, t), bc = lerp(b, c, t), cd = lerp(c, d, t);
+      const abc = lerp(ab, bc, t), bcd = lerp(bc, cd, t);
+      const abcd = lerp(abc, bcd, t);
+      return { left: [a, ab, abc, abcd] as const, right: [abcd, bcd, cd, d] as const };
+    };
+    const t0 = trimStartMm > 0 ? tAt(trimStartMm) : 0;
+    const t1 = trimEndMm > 0 ? tAt(L - trimEndMm) : 1;
+    let [q0, q1, q2, q3] = [p0, c1, c2, p3];
+    if (t1 < 1) {
+      const s = splitCubic(q0, q1, q2, q3, t1);
+      [q0, q1, q2, q3] = [s.left[0], s.left[1], s.left[2], s.left[3]];
+    }
+    if (t0 > 0 && t1 > t0) {
+      const s = splitCubic(q0, q1, q2, q3, t0 / t1);
+      [q0, q1, q2, q3] = [s.right[0], s.right[1], s.right[2], s.right[3]];
+    }
+    return [["M", q0[0], q0[1]], ["C", q1[0], q1[1], q2[0], q2[1], q3[0], q3[1]]];
+  }
+  // Polyline segments
+  const pts: Point[] = [];
+  for (const c of cmds) if (c[0] === "M" || c[0] === "L") pts.push([c[1], c[2]]);
+  if (pts.length < 2) return cmds;
+  const out = pts.map((p) => [...p] as Point);
+  if (trimEndMm > 0) {
+    const a = out[out.length - 2], b = out[out.length - 1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len > trimEndMm + 0.15) out[out.length - 1] = toward(b, a, trimEndMm);
+  }
+  if (trimStartMm > 0) {
+    const a = out[0], b = out[1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len > trimStartMm + 0.15) out[0] = toward(a, b, trimStartMm);
+  }
+  return polyline(out);
+}
+
+/**
+ * Compute quadratic-to-cubic signaling curve:
+ *   Q = (A+B)/2 + 2·bendMm·unitNormal  →  C1 = A + 2/3(Q-A), C2 = B + 2/3(Q-B)
+ * Auto (`bendMm === undefined` on `"curve"`): graceful 12% chord arc toward free space,
+ * or port-tangent cubic when endpoints have orthogonal docked ports.
+ */
+function route(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  a: Point,
+  b: Point,
+): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const chord = Math.hypot(dx, dy) || 1;
+  const unitNormal: Point = [-dy / chord, dx / chord];
+
+  const quadToCubic = (bendMm: number) => {
+    const qx = (a[0] + b[0]) * 0.5 + 2 * bendMm * unitNormal[0];
+    const qy = (a[1] + b[1]) * 0.5 + 2 * bendMm * unitNormal[1];
+    const c1: Point = [a[0] + (2 / 3) * (qx - a[0]), a[1] + (2 / 3) * (qy - a[1])];
+    const c2: Point = [b[0] + (2 / 3) * (qx - b[0]), b[1] + (2 / 3) * (qy - b[1])];
+    return {
+      a,
+      b,
+      path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]] as Cmd[],
+      tangentFrom: c1,
+      tangentTo: c2,
+    };
+  };
+
+  if (c.route === "straight") {
+    if (c.bendMm && Math.abs(c.bendMm) > 1e-4) return quadToCubic(c.bendMm);
+    return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
+  }
   if (c.route === "orthogonal") {
     const mx = (a[0] + b[0]) / 2;
     return { a, b, path: polyline([a, [mx, a[1]], [mx, b[1]], b]), tangentFrom: [mx, a[1]], tangentTo: [mx, b[1]] };
   }
-  const d = Math.hypot(b[0] - a[0], b[1] - a[1]) / 3;
-  const dirA = OUTWARD[c.from.port] ?? norm([b[0] - a[0], b[1] - a[1]]);
-  const dirB = OUTWARD[c.to.port] ?? norm([a[0] - b[0], a[1] - b[1]]);
-  const c1: Point = [a[0] + dirA[0] * d, a[1] + dirA[1] * d];
-  const c2: Point = [b[0] + dirB[0] * d, b[1] + dirB[1] * d];
-  return { a, b, path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]], tangentFrom: c1, tangentTo: c2 };
+
+  // Curve route with explicit signed bendMm
+  if (c.bendMm !== undefined) {
+    if (Math.abs(c.bendMm) <= 1e-4) return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
+    return quadToCubic(c.bendMm);
+  }
+
+  // Auto curve: preserve port tangents when docked orthogonal ports differ in axis (e.g. S -> W)
+  const dirA = OUTWARD[c.from.port];
+  const dirB = OUTWARD[c.to.port];
+  if (dirA && dirB && Math.abs(dirA[0] * dirB[0] + dirA[1] * dirB[1]) < 0.25) {
+    const d = chord / 3;
+    const c1: Point = [a[0] + dirA[0] * d, a[1] + dirA[1] * d];
+    const c2: Point = [b[0] + dirB[0] * d, b[1] + dirB[1] * d];
+    return { a, b, path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]], tangentFrom: c1, tangentTo: c2 };
+  }
+
+  // Auto default: graceful 12% chord bend toward free space (away from artboard center)
+  const midX = (a[0] + b[0]) * 0.5;
+  const midY = (a[1] + b[1]) * 0.5;
+  const cx = doc.artboard.widthMm * 0.5;
+  const cy = doc.artboard.heightMm * 0.5;
+  const awayDot = (midX - cx) * unitNormal[0] + (midY - cy) * unitNormal[1];
+  const sign = awayDot >= 0 ? 1 : -1;
+  const autoBend = sign * Math.min(chord * 0.12, 10);
+  return quadToCubic(autoBend);
 }
-function norm(p: Point): Point {
-  const l = Math.hypot(p[0], p[1]) || 1;
-  return [p[0] / l, p[1] / l];
+
+export function connectorPath(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  pm: ParentMap = parentMap(doc),
+): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } | null {
+  const ends = connectorEnds(doc, c, pm);
+  if (!ends) return null;
+  const raw = route(doc, c, ends[0], ends[1]);
+  // 0.8 mm label stand-off so arrowheads and inhibition bars never collide with glyphs
+  const a = doc.nodes[c.from.nodeId]?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
+  const b = doc.nodes[c.to.nodeId]?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
+  return a === raw.a && b === raw.b ? raw : route(doc, c, a, b);
 }
 
 function drawConnector(doc: FigSmithDocV1, c: ConnectorNode, pm: ParentMap, paint: (p: Paint) => Hex, out: LocalDraw[]) {
   const geo = connectorPath(doc, c, pm);
   if (!geo) return;
   const ink = paint(c.stroke);
-  const head = Math.max(1.4, c.strokePt * PT_TO_MM * 5);
-  out.push({ op: "path", id: c.id, path: geo.path, fill: null, stroke: ink, strokePt: c.strokePt, dash: c.kind === "transport" ? [c.strokePt * 4, c.strokePt * 3] : undefined });
+  // Publication 2.2 × 1.5 mm tip scale (scales gently when strokePt > 0.85)
+  const tipLen = Math.max(2.1, Math.min(3.2, 2.2 * Math.max(1, c.strokePt / 0.75)));
+  const tipWid = tipLen * (1.5 / 2.2);
   const { a, b } = geo;
+  const beforeB = lastBefore(geo.path, b);
+  const afterA = firstAfter(geo.path, a);
+
+  let trimStart = 0;
+  let trimEnd = 0;
   switch (c.kind) {
     case "activation":
     case "transport":
-      out.push({ op: "path", id: c.id, path: arrowHead(b, lastBefore(geo.path, b), head), fill: ink, stroke: null, strokePt: 0 });
-      break;
-    case "inhibition":
-      out.push({ op: "path", id: c.id, path: barHead(b, lastBefore(geo.path, b), head), fill: null, stroke: ink, strokePt: c.strokePt * 1.6 });
-      break;
-    case "catalysis":
-      out.push({ op: "path", id: c.id, path: circle(b[0], b[1], head * 0.4), fill: "#FFFFFF", stroke: ink, strokePt: c.strokePt });
+      trimEnd = tipLen * 0.68;
       break;
     case "bidirectional":
-      out.push({ op: "path", id: c.id, path: arrowHead(b, lastBefore(geo.path, b), head), fill: ink, stroke: null, strokePt: 0 });
-      out.push({ op: "path", id: c.id, path: arrowHead(a, firstAfter(geo.path, a), head), fill: ink, stroke: null, strokePt: 0 });
+      trimStart = tipLen * 0.68;
+      trimEnd = tipLen * 0.68;
+      break;
+    case "inhibition":
+      trimEnd = Math.max(0.25, c.strokePt * PT_TO_MM * 0.9);
+      break;
+    case "catalysis":
+      trimEnd = tipLen * 0.78;
       break;
     case "binding":
+    case "modulation":
+      trimEnd = tipLen * 0.96;
+      break;
+    case "stimulation":
+    case "necessary_stimulation":
+      trimEnd = tipLen * 0.98;
       break;
   }
+
+  const shaft = trimPathEnds(geo.path, trimStart, trimEnd);
+  out.push({
+    op: "path",
+    id: c.id,
+    path: shaft,
+    fill: null,
+    stroke: ink,
+    strokePt: c.strokePt,
+    dash: c.kind === "transport" ? [Math.max(2.8, c.strokePt * 4.2), Math.max(2.0, c.strokePt * 3.0)] : undefined,
+  });
+
+  switch (c.kind) {
+    case "activation":
+    case "transport":
+      out.push({ op: "path", id: c.id, path: arrowHead(b, beforeB, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
+      break;
+    case "inhibition":
+      out.push({ op: "path", id: c.id, path: barHead(b, beforeB, tipLen), fill: null, stroke: ink, strokePt: Math.max(c.strokePt * 1.45, 0.95) });
+      break;
+    case "catalysis": {
+      const r = tipLen * 0.39;
+      const center = toward(b, beforeB, r);
+      out.push({ op: "path", id: c.id, path: circle(center[0], center[1], r), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+      break;
+    }
+    case "binding":
+      out.push({ op: "path", id: c.id, path: diamondHead(b, beforeB, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
+      break;
+    case "bidirectional":
+      out.push({ op: "path", id: c.id, path: arrowHead(b, beforeB, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
+      out.push({ op: "path", id: c.id, path: arrowHead(a, afterA, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
+      break;
+    case "stimulation":
+      out.push({ op: "path", id: c.id, path: openTriangleHead(b, beforeB, tipLen, tipWid), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+      break;
+    case "modulation":
+      out.push({ op: "path", id: c.id, path: diamondHead(b, beforeB, tipLen, tipWid), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+      break;
+    case "necessary_stimulation":
+      out.push({ op: "path", id: c.id, path: necessaryBarHead(b, beforeB, tipLen, tipWid * 1.25, 0.65), fill: null, stroke: ink, strokePt: Math.max(c.strokePt * 1.25, 0.75) });
+      out.push({ op: "path", id: c.id, path: openTriangleHead(b, beforeB, tipLen, tipWid), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+      break;
+  }
+
+  // Midpoint badge pill (+P, -P, Ub, Ac, etc.) with 1 mm horizontal padding & 0.5 mm white halo
+  if (c.badge && c.badge.trim().length > 0) {
+    const label = c.badge.trim();
+    const badgePt = 6.0;
+    const textW = measureText(label, badgePt, true, false);
+    const pw = Math.max(4.4, textW + 2.0); // 1 mm horizontal padding each side
+    const ph = 3.5;
+    const halo = 0.5;
+
+    // Slide slightly along curve if midpoint collides with an existing text node
+    const textBoxes: Box[] = [];
+    for (const node of Object.values(doc.nodes)) {
+      if (node.type === "text" && node.visible) {
+        const tb = worldBounds(doc, node.id, pm);
+        if (tb) textBoxes.push(tb);
+      }
+    }
+    const candidates = [0.5, 0.4, 0.6, 0.34, 0.66];
+    let bestPt = evalPathPoint(geo.path, 0.5).p;
+    for (const frac of candidates) {
+      const pt = evalPathPoint(geo.path, frac).p;
+      const box: Box = { x: pt[0] - pw / 2 - halo, y: pt[1] - ph / 2 - halo, w: pw + 2 * halo, h: ph + 2 * halo };
+      if (!textBoxes.some((tb) => intersects(box, tb))) {
+        bestPt = pt;
+        break;
+      }
+    }
+
+    const isPhospho = /^[+-]P$/i.test(label);
+    const pillFill = isPhospho ? "#FEF2F2" : "#F1F5F9";
+    const pillStroke = isPhospho ? "#B91C1C" : ink;
+    const pillInk = isPhospho ? "#991B1B" : "#1E293B";
+
+    // 0.5 mm white halo behind pill
+    out.push({
+      op: "path",
+      id: c.id,
+      path: rect(bestPt[0] - pw / 2 - halo, bestPt[1] - ph / 2 - halo, pw + 2 * halo, ph + 2 * halo, (ph + 2 * halo) / 2),
+      fill: doc.artboard.backgroundHex,
+      stroke: null,
+      strokePt: 0,
+    });
+    // Crisp pill capsule
+    out.push({
+      op: "path",
+      id: c.id,
+      path: rect(bestPt[0] - pw / 2, bestPt[1] - ph / 2, pw, ph, ph / 2),
+      fill: pillFill,
+      stroke: pillStroke,
+      strokePt: 0.55,
+    });
+    // Centered badge text
+    out.push({
+      op: "text",
+      id: c.id,
+      at: [bestPt[0], bestPt[1] + badgePt * PT_TO_MM * 0.34],
+      rotationDeg: 0,
+      scale: 1,
+      fontPt: badgePt,
+      align: "center",
+      lines: [[{ text: label, bold: true, italic: false, baseline: "normal", ink: pillInk, math: MATH_RE.test(label) }]],
+    });
+  }
 }
+
 function lastBefore(path: Cmd[], b: Point): Point {
   const last = path[path.length - 1];
-  if (last[0] === "C") return [last[3], last[4]];
+  if (last[0] === "C") {
+    const c2: Point = [last[3], last[4]];
+    if (Math.hypot(b[0] - c2[0], b[1] - c2[1]) > 1e-4) return c2;
+    const c1: Point = [last[1], last[2]];
+    if (Math.hypot(b[0] - c1[0], b[1] - c1[1]) > 1e-4) return c1;
+  }
   const prev = path[path.length - 2];
   if (prev && prev[0] !== "Z") {
     const p: Point = prev[0] === "C" ? [prev[5], prev[6]] : [prev[1], prev[2]];
@@ -256,10 +775,18 @@ function lastBefore(path: Cmd[], b: Point): Point {
   }
   return [b[0] - 1, b[1]];
 }
+
 function firstAfter(path: Cmd[], a: Point): Point {
   const n = path[1];
   if (!n || n[0] === "Z") return [a[0] + 1, a[1]];
-  return n[0] === "C" ? [n[1], n[2]] : [n[1], n[2]];
+  if (n[0] === "C") {
+    const c1: Point = [n[1], n[2]];
+    if (Math.hypot(c1[0] - a[0], c1[1] - a[1]) > 1e-4) return c1;
+    const c2: Point = [n[3], n[4]];
+    if (Math.hypot(c2[0] - a[0], c2[1] - a[1]) > 1e-4) return c2;
+    return [n[5], n[6]];
+  }
+  return [n[1], n[2]];
 }
 
 /** Effective print pt of a text node (nominal × accumulated minimum singular scale). */

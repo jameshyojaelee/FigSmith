@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_parasagittal_brain__cortex" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_parasagittal_brain__white_matter" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#FFF2F3"/>
+      <stop offset="55%" stop-color="#F7C2C8"/>
+      <stop offset="100%" stop-color="#C96D80"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_parasagittal_brain__cerebellum" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F7B8C0"/>
+      <stop offset="48%" stop-color="#D76779"/>
+      <stop offset="100%" stop-color="#8B3050"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_parasagittal_brain__brainstem" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#E5939B"/>
+      <stop offset="100%" stop-color="#9A415E"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_parasagittal_brain__hippocampus" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_parasagittal_brain__callosum" x1="25%" y1="20%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FFF5F6"/>
+      <stop offset="55%" stop-color="#F2CBD1"/>
+      <stop offset="100%" stop-color="#BA6C80"/>
+    </linearGradient>
+  </defs>
+
+  <!-- BRAINSTEM (pons & medulla) -->
+  <g id="fs_studio_parasagittal_brain__brainstem_group">
+    <path d="M56,74 C52,79 52,88 57,93 C59,97 60,105 62,113 C65,115 71,115 73,112 C73,103 73,94 77,86 C79,80 78,73 72,70 Z"
+          fill="url(#fs_studio_parasagittal_brain__brainstem)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Brainstem right-side shadow -->
+    <path d="M66,73 C67,83 68,97 69,113 C71,114 72,113 73,111 C73,102 73,93 77,85 C79,80 77,74 72,71 Z"
+          fill="#A64161" fill-opacity="0.30"/>
+    <!-- Pons anterior highlight -->
+    <path d="M56,78 C54,82 55,87 58,90 C57,85 57,81 59,78 Z"
+          fill="#FFDADB" fill-opacity="0.50"/>
+  </g>
+
+  <!-- POSTERIOR CEREBELLUM -->
+  <g id="fs_studio_parasagittal_brain__cerebellum_group">
+    <path d="M74,77 C79,71 91,68 101,72 C110,76 113,86 109,95 C104,104 91,108 80,104 C73,101 70,92 72,84 C72,81 73,79 74,77 Z"
+          fill="url(#fs_studio_parasagittal_brain__cerebellum)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Cerebellum lower-right shadow -->
+    <path d="M77,101 C88,106 102,103 108,94 C111,88 110,81 106,76 C105,87 96,98 77,101 Z"
+          fill="#A64161" fill-opacity="0.34"/>
+    <!-- Cerebellar folia arcs -->
+    <path d="M78,80 C87,77 98,77 106,81" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M76,86 C86,83 98,83 108,87" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M76,92 C86,89 97,90 106,94" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M79,98 C88,96 96,97 102,99" fill="none" stroke="#243242" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Folia top highlight -->
+    <path d="M80,76 C88,73 96,73 102,76" fill="none" stroke="#FFDADB" stroke-width="1.2" stroke-opacity="0.45" stroke-linecap="round"/>
+  </g>
+
+  <!-- CEREBRUM OUTER CORTICAL RIM (subtle gyral convolutions) -->
+  <g id="fs_studio_parasagittal_brain__cerebrum">
+    <path d="M15,58 C13,51 15,44 19,38 C21,31 28,24 36,21 C43,16 51,14 58,16 C66,14 75,15 81,19 C89,20 97,25 101,31 C108,36 112,43 112,51 C115,59 113,69 106,75 C100,80 88,81 78,76 C73,82 62,88 49,88 C42,88 37,86 34,84 C27,82 22,77 19,70 C16,66 15,62 15,58 Z"
+          fill="url(#fs_studio_parasagittal_brain__cortex)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lower-right cortical depth shadow -->
+    <path d="M28,80 C43,88 64,87 78,75 C86,79 96,80 104,76 C112,71 114,59 112,48 C110,64 97,75 80,72 C65,82 44,85 28,80 Z"
+          fill="#A64161" fill-opacity="0.28"/>
+
+    <!-- Upper-left gyral crown highlights -->
+    <path d="M21,49 C22,36 32,26 45,21 C57,17 70,17 81,21 C68,21 55,22 44,27 C33,32 25,40 21,49 Z"
+          fill="#FFDADB" fill-opacity="0.48"/>
+
+    <!-- Shaded sulci dipping from cortical rim -->
+    <path d="M36,21 C38,27 42,31 46,32" fill="none" stroke="#A64161" stroke-width="3.0" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M36,21 C38,27 42,31 46,32" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <path d="M58,16 C59,23 57,28 54,31" fill="none" stroke="#A64161" stroke-width="3.0" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M58,16 C59,23 57,28 54,31" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <path d="M80,19 C78,26 75,30 71,32" fill="none" stroke="#A64161" stroke-width="3.0" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M80,19 C78,26 75,30 71,32" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <path d="M101,31 C96,36 91,38 87,39" fill="none" stroke="#A64161" stroke-width="3.0" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M101,31 C96,36 91,38 87,39" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <path d="M112,51 C106,53 101,53 96,51" fill="none" stroke="#A64161" stroke-width="3.0" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M112,51 C106,53 101,53 96,51" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <path d="M17,55 C23,54 28,56 32,59" fill="none" stroke="#A64161" stroke-width="3.0" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M17,55 C23,54 28,56 32,59" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <path d="M35,84 C38,79 41,76 45,75" fill="none" stroke="#A64161" stroke-width="2.6" stroke-opacity="0.28" stroke-linecap="round"/>
+    <path d="M35,84 C38,79 41,76 45,75" fill="none" stroke="#243242" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- Inner Parasagittal Recessed Window / White Matter Core -->
+    <path d="M29,56 C29,43 40,32 58,31 C76,30 93,38 97,52 C100,62 93,71 81,72 C73,73 66,77 56,79 C41,81 29,71 29,56 Z"
+          fill="url(#fs_studio_parasagittal_brain__white_matter)" stroke="#A64161" stroke-width="1.3" stroke-opacity="0.65" stroke-linejoin="round"/>
+    <!-- Recessed inner rim shadow -->
+    <path d="M32,54 C33,42 44,34 60,33 C76,32 90,39 95,50 C88,41 75,36 60,37 C46,38 36,46 32,54 Z"
+          fill="#A64161" fill-opacity="0.22"/>
+
+    <!-- Corpus Callosum Arch -->
+    <path d="M39,52 C42,41 55,36 69,38 C80,39 87,45 88,51 C85,53 81,52 78,49 C73,45 64,43 56,45 C49,47 45,51 44,55 C41,56 38,55 39,52 Z"
+          fill="url(#fs_studio_parasagittal_brain__callosum)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43,49 C47,42 57,39 68,40 C75,41 80,44 83,47 C77,44 68,42 59,43 C51,44 46,47 43,49 Z"
+          fill="#FFFFFF" fill-opacity="0.45"/>
+  </g>
+
+  <!-- CURVED TEMPORAL HIPPOCAMPAL INSET (focal highlight in Violet/Indigo) -->
+  <g id="fs_studio_parasagittal_brain__hippocampus_group">
+    <!-- Subtle recess halo behind hippocampus -->
+    <path d="M46,66 C45,55 55,47 68,47 C80,47 88,55 86,65 C84,73 74,77 63,76 C53,75 46,72 46,66 Z"
+          fill="#493E91" fill-opacity="0.14"/>
+    <!-- Fornix + Hippocampus seahorse/C-curve fused with temporal bulb -->
+    <path d="M51,62 C50,55 57,49 67,49 C78,49 85,55 84,64 C83,71 75,76 65,76 C59,76 55,75 51,73 C47,71 47,65 51,63 C54,62 57,64 59,66 C61,68 63,69 66,69 C71,69 76,67 77,63 C78,58 73,54 66,54 C60,54 55,58 55,62 C55,64 51,64 51,62 Z"
+          fill="url(#fs_studio_parasagittal_brain__hippocampus)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Hippocampus internal highlight & shadow detail -->
+    <path d="M56,55 C61,51 69,50 76,53 C79,55 81,58 81,61 C79,56 74,53 67,53 C61,53 58,54 56,55 Z"
+          fill="#E0D9FF" fill-opacity="0.65"/>
+    <path d="M55,73 C64,76 76,74 81,68 C83,65 83,62 82,60 C80,67 72,73 55,73 Z"
+          fill="#493E91" fill-opacity="0.34"/>
+    <!-- Subtle CA field curve line -->
+    <path d="M62,72 C70,73 78,69 80,63" fill="none" stroke="#E0D9FF" stroke-width="1.0" stroke-opacity="0.6" stroke-linecap="round"/>
+    <circle cx="51.5" cy="67.5" r="1.7" fill="#E0D9FF" fill-opacity="0.65"/>
+  </g>
+</svg>

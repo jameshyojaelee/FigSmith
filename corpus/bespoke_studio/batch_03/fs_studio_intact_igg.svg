@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_intact_igg__hc_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_intact_igg__lc_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E4FCF7"/>
+      <stop offset="48%" stop-color="#6CD0CA"/>
+      <stop offset="100%" stop-color="#207B8E"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_intact_igg__bridge_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(0 -3)">
+    <!-- Recessed Fc seam shadow -->
+    <path d="M 61.5 64 L 66.5 64 L 66.5 113 L 61.5 113 Z" fill="#166378" opacity="0.28"/>
+
+    <!-- Inter-domain necks (CH2-CH3) -->
+    <rect x="54.2" y="85" width="4.2" height="8" rx="2" fill="#166378" stroke="#243242" stroke-width="1.2"/>
+    <rect x="69.6" y="85" width="4.2" height="8" rx="2" fill="#166378" stroke="#243242" stroke-width="1.2"/>
+
+    <!-- Hinge connector necks (heavy chain CH2 to CH1) -->
+    <path d="M 56.5 66 C 56.5 58, 53 54, 48.5 50" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M 56.5 66 C 56.5 58, 53 54, 48.5 50" fill="none" stroke="#38B6B1" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 71.5 66 C 71.5 58, 75 54, 79.5 50" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M 71.5 66 C 71.5 58, 75 54, 79.5 50" fill="none" stroke="#38B6B1" stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Hinge disulfide bridges -->
+    <rect x="57" y="57.5" width="14" height="3.2" rx="1.6" fill="url(#fs_studio_intact_igg__bridge_grad)" stroke="#243242" stroke-width="1.2"/>
+    <rect x="57" y="62.2" width="14" height="3.2" rx="1.6" fill="url(#fs_studio_intact_igg__bridge_grad)" stroke="#243242" stroke-width="1.2"/>
+
+    <!-- Fc Left Heavy Chain: CH2 & CH3 -->
+    <g>
+      <rect x="50.5" y="65" width="11.5" height="23.5" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 59.5 68.5 C 60.5 74, 60.5 81, 58.2 86 C 56.5 87.2, 54 87.2, 52.5 86.2 C 56.5 85.2, 58.8 80, 59.5 68.5 Z" fill="#166378" opacity="0.30"/>
+      <path d="M 53.3 69 C 53.3 73.5, 53.3 77.5, 53.8 81" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+
+      <rect x="50.5" y="90" width="11.5" height="24" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 59.5 93.5 C 60.5 99, 60.5 106, 58.2 111.5 C 56.5 112.7, 54 112.7, 52.5 111.7 C 56.5 110.7, 58.8 105, 59.5 93.5 Z" fill="#166378" opacity="0.32"/>
+      <path d="M 53.3 94 C 53.3 98.5, 53.3 102.5, 53.8 106" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.52"/>
+    </g>
+
+    <!-- Fc Right Heavy Chain: CH2 & CH3 -->
+    <g>
+      <rect x="66" y="65" width="11.5" height="23.5" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 75 68.5 C 76 74, 76 81, 73.7 86 C 72 87.2, 69.5 87.2, 68 86.2 C 72 85.2, 74.3 80, 75 68.5 Z" fill="#166378" opacity="0.34"/>
+      <path d="M 68.8 69 C 68.8 73.5, 68.8 77.5, 69.3 81" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.48"/>
+
+      <rect x="66" y="90" width="11.5" height="24" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 75 93.5 C 76 99, 76 106, 73.7 111.5 C 72 112.7, 69.5 112.7, 68 111.7 C 72 110.7, 74.3 105, 75 93.5 Z" fill="#166378" opacity="0.35"/>
+      <path d="M 68.8 94 C 68.8 98.5, 68.8 102.5, 69.3 106" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+    </g>
+
+    <!-- Left Fab Arm (rotated -42 deg around hinge pivot 56,58) -->
+    <g transform="rotate(-42 56 58)">
+      <rect x="44.5" y="13" width="4" height="41" rx="2" fill="#166378" opacity="0.22"/>
+      <rect x="42.5" y="45" width="7.5" height="3" rx="1.5" fill="url(#fs_studio_intact_igg__bridge_grad)" stroke="#243242" stroke-width="1.2"/>
+      <!-- Inter-domain necks -->
+      <rect x="52.2" y="30" width="4" height="6" rx="1.5" fill="#166378" stroke="#243242" stroke-width="1.1"/>
+      <rect x="37" y="30" width="4" height="6" rx="1.5" fill="#207B8E" stroke="#243242" stroke-width="1.1"/>
+      <!-- Heavy CH1 -->
+      <rect x="48.5" y="34" width="11.5" height="22" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 57.5 37.5 C 58.5 43, 58.5 49, 56.2 53.5 C 54.5 54.6, 52 54.6, 50.5 53.6 C 54.5 52.5, 56.8 48, 57.5 37.5 Z" fill="#166378" opacity="0.30"/>
+      <path d="M 51.3 38 C 51.3 42, 51.3 46, 51.8 49" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.52"/>
+      <!-- Heavy VH -->
+      <rect x="48.5" y="10.5" width="11.5" height="22" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 57.5 14 C 58.5 19.5, 58.5 25.5, 56.2 30 C 54.5 31.1, 52 31.1, 50.5 30.1 C 54.5 29, 56.8 24.5, 57.5 14 Z" fill="#166378" opacity="0.28"/>
+      <path d="M 51.3 14.5 C 51.3 18.5, 51.3 22.5, 51.8 25.5" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.58"/>
+      <path d="M 51.2 12.2 C 53 11.2, 55.8 11.2, 57.2 12.2" fill="none" stroke="#F6B954" stroke-width="1.6" stroke-linecap="round"/>
+
+      <!-- Light CL -->
+      <rect x="33.5" y="34" width="11" height="22" rx="5.2" fill="url(#fs_studio_intact_igg__lc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 42 37.5 C 43 43, 43 49, 40.8 53.5 C 39.2 54.6, 36.8 54.6, 35.5 53.6 C 39.2 52.5, 41.3 48, 42 37.5 Z" fill="#166378" opacity="0.26"/>
+      <path d="M 36.3 38 C 36.3 42, 36.3 46, 36.8 49" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/>
+      <!-- Light VL -->
+      <rect x="33.5" y="10.5" width="11" height="22" rx="5.2" fill="url(#fs_studio_intact_igg__lc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 42 14 C 43 19.5, 43 25.5, 40.8 30 C 39.2 31.1, 36.8 31.1, 35.5 30.1 C 39.2 29, 41.3 24.5, 42 14 Z" fill="#166378" opacity="0.25"/>
+      <path d="M 36.3 14.5 C 36.3 18.5, 36.3 22.5, 36.8 25.5" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity="0.60"/>
+      <path d="M 36.2 12.2 C 38 11.2, 40.5 11.2, 42 12.2" fill="none" stroke="#F6B954" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Right Fab Arm (rotated +42 deg around hinge pivot 72,58) -->
+    <g transform="rotate(42 72 58)">
+      <rect x="79.5" y="13" width="4" height="41" rx="2" fill="#166378" opacity="0.24"/>
+      <rect x="78" y="45" width="7.5" height="3" rx="1.5" fill="url(#fs_studio_intact_igg__bridge_grad)" stroke="#243242" stroke-width="1.2"/>
+      <!-- Inter-domain necks -->
+      <rect x="71.8" y="30" width="4" height="6" rx="1.5" fill="#166378" stroke="#243242" stroke-width="1.1"/>
+      <rect x="87" y="30" width="4" height="6" rx="1.5" fill="#207B8E" stroke="#243242" stroke-width="1.1"/>
+      <!-- Heavy CH1 -->
+      <rect x="68" y="34" width="11.5" height="22" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 77 37.5 C 78 43, 78 49, 75.7 53.5 C 74 54.6, 71.5 54.6, 70 53.6 C 74 52.5, 76.3 48, 77 37.5 Z" fill="#166378" opacity="0.32"/>
+      <path d="M 70.8 38 C 70.8 42, 70.8 46, 71.3 49" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.50"/>
+      <!-- Heavy VH -->
+      <rect x="68" y="10.5" width="11.5" height="22" rx="5.5" fill="url(#fs_studio_intact_igg__hc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 77 14 C 78 19.5, 78 25.5, 75.7 30 C 74 31.1, 71.5 31.1, 70 30.1 C 74 29, 76.3 24.5, 77 14 Z" fill="#166378" opacity="0.30"/>
+      <path d="M 70.8 14.5 C 70.8 18.5, 70.8 22.5, 71.3 25.5" fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" opacity="0.54"/>
+      <path d="M 70.8 12.2 C 72.5 11.2, 75.2 11.2, 76.8 12.2" fill="none" stroke="#F6B954" stroke-width="1.6" stroke-linecap="round"/>
+
+      <!-- Light CL -->
+      <rect x="83.5" y="34" width="11" height="22" rx="5.2" fill="url(#fs_studio_intact_igg__lc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 92 37.5 C 93 43, 93 49, 90.8 53.5 C 89.2 54.6, 86.8 54.6, 85.5 53.6 C 89.2 52.5, 91.3 48, 92 37.5 Z" fill="#166378" opacity="0.28"/>
+      <path d="M 86.3 38 C 86.3 42, 86.3 46, 86.8 49" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity="0.50"/>
+      <!-- Light VL -->
+      <rect x="83.5" y="10.5" width="11" height="22" rx="5.2" fill="url(#fs_studio_intact_igg__lc_rad)" stroke="#243242" stroke-width="1.8"/>
+      <path d="M 92 14 C 93 19.5, 93 25.5, 90.8 30 C 89.2 31.1, 86.8 31.1, 85.5 30.1 C 89.2 29, 91.3 24.5, 92 14 Z" fill="#166378" opacity="0.28"/>
+      <path d="M 86.3 14.5 C 86.3 18.5, 86.3 22.5, 86.8 25.5" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity="0.54"/>
+      <path d="M 86.2 12.2 C 88 11.2, 90.5 11.2, 92 12.2" fill="none" stroke="#F6B954" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

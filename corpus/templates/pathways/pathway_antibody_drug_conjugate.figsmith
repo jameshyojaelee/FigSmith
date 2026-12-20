@@ -103,25 +103,25 @@
       ],
       "zero_attribution_eligible": false
     },
-    "healthicons_medications_pill_1": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_medications_pill_1",
+    "bioicons_servier_servier_drug_capsule_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_drug_capsule_1",
       "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "Pill 1 by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "drug capsule 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 5.5
+          "x": 127.5,
+          "y": 15.5
         },
         {
           "name": "south",
-          "x": 63.5,
-          "y": 122.5
+          "x": 127.5,
+          "y": 112.5
         },
         {
           "name": "west",
@@ -130,28 +130,23 @@
         },
         {
           "name": "east",
-          "x": 122.5,
+          "x": 250.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
-      "sha256_raw": "cd71c3b246ccd2d63d47ba0eb62a4684eec0b6220199726ad8263d86cef1ec9b",
-      "sha256_verbatim": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/medications/pill-1.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "d2c9f4ec75d334e510e088c1769005dfdda18e8afcc6b5bbd90685c227618f6b",
+      "sha256_raw": "bf7295587ab9b7ccc71baa3de01bb3f2177830c175ec90eff9767200655087d5",
+      "sha256_verbatim": "d2c9f4ec75d334e510e088c1769005dfdda18e8afcc6b5bbd90685c227618f6b",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/drug-capsule-1.svg",
+      "spdx": "CC-BY-3.0",
       "tags": [
         "CHEBI:23888",
-        "Drug",
+        "Human_physiology",
         "IC50",
         "LNP",
         "MESH:D004364",
-        "Medication",
-        "Meds",
-        "Pharmacy",
-        "Pill",
-        "Round",
-        "Tablet",
+        "Servier",
         "compound",
         "drug",
         "pharmacology",
@@ -159,12 +154,74 @@
         "therapeutic",
         "vaccine"
       ],
-      "title": "Pill 1",
+      "title": "drug capsule 1",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_emptycell_vacuole_pink_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_emptycell_vacuole_pink_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "emptycell vacuole pink 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 64.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 64.5
+        }
+      ],
+      "sha256_norm": "60cf194560dcfde8bb8bf4be277f259a967e0ccca2ed52d6d3defab36e540089",
+      "sha256_raw": "38ee8deb588bd85f80f6b3bf878e0df6de29194028485a83c9b39da6d5943ba6",
+      "sha256_verbatim": "60cf194560dcfde8bb8bf4be277f259a967e0ccca2ed52d6d3defab36e540089",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Cell_membrane/Servier/emptycell-vacuole-pink-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cell_membrane",
+        "ER",
+        "EV",
+        "GO:0005764",
+        "GO:0005783",
+        "GO:0005794",
+        "GO:0005840",
+        "Golgi",
+        "MESH:D015388",
+        "Servier",
+        "autophagy",
+        "endosome",
+        "exosome",
+        "lysosome",
+        "organelle",
+        "ribosome"
+      ],
+      "title": "emptycell vacuole pink 1",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": true
+      "zero_attribution_eligible": false
     },
     "niaid_760": {
       "author": "Ryan Kissinger",
@@ -250,57 +307,6 @@
         256
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012455": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012455",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Autophagosome by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 120.5
-        },
-        {
-          "name": "west",
-          "x": 7.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 120.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
-      "sha256_raw": "f48f7420e52afd9bd56c431c804bac6a6f29f62ba84943b26d0414223938439e",
-      "sha256_verbatim": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012455",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "R-HSA-1852241",
-        "R-HSA-5653656",
-        "R-HSA-9612973",
-        "R-HSA-9663891",
-        "cell_element"
-      ],
-      "title": "Autophagosome",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -532,9 +538,9 @@
     },
     "lyso": {
       "creditIds": [
-        "reactome_r_ico_012455"
+        "bioicons_servier_servier_emptycell_vacuole_pink_1"
       ],
-      "iconId": "reactome_r_ico_012455",
+      "iconId": "bioicons_servier_servier_emptycell_vacuole_pink_1",
       "id": "lyso",
       "locked": false,
       "name": "Lysosomal Linker Cleavage",
@@ -574,9 +580,9 @@
     },
     "payload": {
       "creditIds": [
-        "healthicons_medications_pill_1"
+        "bioicons_servier_servier_drug_capsule_1"
       ],
-      "iconId": "healthicons_medications_pill_1",
+      "iconId": "bioicons_servier_servier_drug_capsule_1",
       "id": "payload",
       "locked": false,
       "name": "Cytotoxic Payload",

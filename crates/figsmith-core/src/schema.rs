@@ -35,6 +35,16 @@ where
     Option::<T>::deserialize(d)
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
+/// `#RRGGBB` in either case (used for optional V2 tint overrides).
+fn is_valid_tint_hex(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 7 && b[0] == b'#' && b[1..].iter().all(|c| c.is_ascii_hexdigit())
+}
+
 // ---------------------------------------------------------------------------------------------
 // Validated string newtypes
 // ---------------------------------------------------------------------------------------------
@@ -274,11 +284,15 @@ literal_enum!(
         Transport = "transport",
         Binding = "binding",
         Bidirectional = "bidirectional",
+        Stimulation = "stimulation",
+        Modulation = "modulation",
+        NecessaryStimulation = "necessary_stimulation",
     }
 );
 literal_enum!(Route { Straight = "straight", Orthogonal = "orthogonal", Curve = "curve" });
 literal_enum!(TextAlign { Left = "left", Center = "center", Right = "right" });
 literal_enum!(ShapeKind { Rect = "rect", Ellipse = "ellipse", Line = "line" });
+literal_enum!(StrokeDash { Solid = "solid", Dashed = "dashed", Dotted = "dotted" });
 literal_enum!(ScaleUnit { Nm = "nm", Um = "\u{b5}m", Mm = "mm" });
 literal_enum!(Corner { Tl = "tl", Tr = "tr", Bl = "bl", Br = "br" });
 literal_enum!(
@@ -794,6 +808,12 @@ macro_rules! node_struct {
             pub origin_mm: Point,
             pub rotation_deg: f64,
             pub scale: f64,
+            #[serde(default, skip_serializing_if = "is_false")]
+            pub flip_x: bool,
+            #[serde(default, skip_serializing_if = "is_false")]
+            pub flip_y: bool,
+            #[serde(default, skip_serializing_if = "is_false")]
+            pub shadow: bool,
             $($(#[$fm])* pub $f: $t,)*
         }
     };
@@ -820,6 +840,10 @@ node_struct!(
         width_mm: f64,
         style: IconStyle,
         overrides: BTreeMap<PaintSlot, HexColor>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tint_hex: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tint_amount: Option<f64>,
     }
 );
 node_struct!(
@@ -871,6 +895,10 @@ node_struct!(
         color_encoding: Option<MicroplateColorEncoding>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         color_ramp: Option<ColorRamp>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        show_colorbar: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        units: Option<String>,
     }
 );
 node_struct!(
@@ -894,6 +922,10 @@ node_struct!(
         route: Route,
         stroke: Paint,
         stroke_pt: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bend_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        badge: Option<String>,
     }
 );
 node_struct!(
@@ -916,6 +948,8 @@ node_struct!(
         #[serde(deserialize_with = "nullable")]
         stroke: Option<Paint>,
         stroke_pt: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke_dash: Option<StrokeDash>,
     }
 );
 node_struct!(
@@ -1070,6 +1104,24 @@ impl SceneNode {
     }
     pub fn set_pose(&mut self, p: Pose) -> bool {
         each_posed!(self, n => { n.origin_mm = p.origin_mm; n.rotation_deg = p.rotation_deg; n.scale = p.scale; true }, false)
+    }
+    pub fn flip_x(&self) -> bool {
+        each_posed!(self, n => n.flip_x, false)
+    }
+    pub fn flip_y(&self) -> bool {
+        each_posed!(self, n => n.flip_y, false)
+    }
+    pub fn shadow(&self) -> bool {
+        each_posed!(self, n => n.shadow, false)
+    }
+    pub fn set_flip_x(&mut self, v: bool) -> bool {
+        each_posed!(self, n => { n.flip_x = v; true }, false)
+    }
+    pub fn set_flip_y(&mut self, v: bool) -> bool {
+        each_posed!(self, n => { n.flip_y = v; true }, false)
+    }
+    pub fn set_shadow(&mut self, v: bool) -> bool {
+        each_posed!(self, n => { n.shadow = v; true }, false)
     }
     /// Connectors and scale bars derive geometry and have no pose.
     pub fn is_derived(&self) -> bool {
@@ -1533,6 +1585,17 @@ impl<'a> V<'a> {
         match n {
             SceneNode::Icon(x) => {
                 self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+                if let Some(hex) = &x.tint_hex {
+                    if !is_valid_tint_hex(hex) {
+                        return Err(fail(format!("{p}/tintHex")));
+                    }
+                }
+                if let Some(amt) = x.tint_amount {
+                    self.finite(&format!("{p}/tintAmount"), amt)?;
+                    if !(0.0..=0.25).contains(&amt) {
+                        return Err(fail(format!("{p}/tintAmount")));
+                    }
+                }
             }
             SceneNode::Membrane(x) => {
                 let len = self.spine(&format!("{p}/spine"), &x.spine)?;
@@ -1633,6 +1696,11 @@ impl<'a> V<'a> {
                         self.other(&format!("{p}/colorRamp/max"), mx)?;
                     }
                 }
+                if let Some(units) = &x.units {
+                    if units.chars().count() > 64 || units.chars().any(|c| c.is_control()) {
+                        return Err(fail(format!("{p}/units")));
+                    }
+                }
                 if let Some(sid) = &x.source_id {
                     if sid != key {
                         return Err(fail(format!("{p}/sourceId")));
@@ -1656,6 +1724,17 @@ impl<'a> V<'a> {
             }
             SceneNode::Connector(x) => {
                 self.pt(&format!("{p}/strokePt"), x.stroke_pt)?;
+                if let Some(bend) = x.bend_mm {
+                    self.finite(&format!("{p}/bendMm"), bend)?;
+                    if !(-120.0..=120.0).contains(&bend) {
+                        return Err(fail(format!("{p}/bendMm")));
+                    }
+                }
+                if let Some(badge) = &x.badge {
+                    if badge.chars().count() > 24 || badge.chars().any(|c| c.is_control()) {
+                        return Err(fail(format!("{p}/badge")));
+                    }
+                }
                 if x.from.node_id == x.to.node_id && x.from.port == x.to.port {
                     return Err(fail(format!("{p}/to")));
                 }

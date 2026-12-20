@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_argonaute_risc_complex__ago_paz" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_argonaute_risc_complex__ago_piwi" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#C8BEFA"/>
+      <stop offset="48%" stop-color="#7665C9"/>
+      <stop offset="100%" stop-color="#3E327D"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_argonaute_risc_complex__cradle_groove" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#493E91"/>
+      <stop offset="55%" stop-color="#302669"/>
+      <stop offset="100%" stop-color="#1C1642"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_argonaute_risc_complex__guide_teal" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_argonaute_risc_complex__target_coral" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_argonaute_risc_complex__seed_anchor" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Recessed oblique binding channel between PAZ and MID/PIWI lobes -->
+  <path d="M 26 52 C 38 40, 74 42, 92 52 C 98 62, 94 78, 82 84 C 62 90, 36 82, 26 70 Z" fill="url(#fs_studio_argonaute_risc_complex__cradle_groove)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Lower Broad Cradle Lobe (MID–PIWI lobe, wider on the right, distinct asymmetric C-cradle) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 26 68 C 22 80, 32 98, 56 105 C 82 112, 108 100, 111 78 C 113 67, 106 60, 98 64 C 90 68, 86 76, 70 78 C 52 80, 36 74, 30 67 C 28 65, 27 66, 26 68 Z" fill="url(#fs_studio_argonaute_risc_complex__ago_piwi)"/>
+    <!-- Lower-right inset shadow crescent -->
+    <path d="M 48 101 C 74 111, 100 101, 109 82 C 102 99, 76 111, 48 101 Z" fill="#2A205C" opacity="0.36" stroke="none"/>
+    <!-- Glazed outer protein lip on lower cradle -->
+    <path d="M 34 83 C 46 95, 68 101, 88 96" fill="none" stroke="#E0D9FF" stroke-width="2" opacity="0.36"/>
+  </g>
+
+  <!-- Upper Compact Hood Lobe (PAZ–N lobe, shifted left, leaving right open for target exit kink!) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 19 52 C 16 34, 30 17, 52 17 C 70 17, 84 26, 87 39 C 88 45, 83 49, 76 47 C 66 44, 52 44, 40 48 C 31 51, 26 56, 22 56 C 20 56, 19 54, 19 52 Z" fill="url(#fs_studio_argonaute_risc_complex__ago_paz)"/>
+    <!-- Glazed outer protein lip highlight -->
+    <path d="M 26 38 C 31 25, 46 20, 65 22" fill="none" stroke="#E0D9FF" stroke-width="2.6" opacity="0.68"/>
+    <!-- PAZ/N hinge contour -->
+    <path d="M 52 21 C 49 28, 50 36, 54 43" fill="none" stroke="#493E91" stroke-width="1.4" opacity="0.52"/>
+  </g>
+
+  <!-- Recessed paired base rungs between guide miRNA and target mRNA -->
+  <g stroke="#BCF4E8" stroke-width="1.5" stroke-linecap="round" opacity="0.92">
+    <path d="M 42 58 L 42 68"/>
+    <path d="M 50 58 L 50 68"/>
+    <path d="M 58 58 L 58 68"/>
+    <path d="M 66 58 L 66 68"/>
+    <path d="M 74 59 L 74 69"/>
+    <path d="M 82 60 L 82 69"/>
+  </g>
+
+  <!-- Short Guide miRNA (teal) nestled inside the recessed cradle -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 35 68 C 50 69, 72 70, 90 69" stroke="#243242" stroke-width="5.8"/>
+    <path d="M 35 68 C 50 69, 72 70, 90 69" stroke="url(#fs_studio_argonaute_risc_complex__guide_teal)" stroke-width="3.2"/>
+    <path d="M 39 67 C 54 68, 72 69, 86 68" stroke="#BCF4E8" stroke-width="1.2" opacity="0.78"/>
+  </g>
+  <!-- 5' phosphate anchor bead in MID pocket -->
+  <circle cx="91" cy="69" r="4" fill="url(#fs_studio_argonaute_risc_complex__seed_anchor)" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Longer Kinked Target mRNA (coral/rose) entering left, pairing in groove, kinking sharply up-right -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 12 76 C 20 75, 25 60, 37 57 C 52 54, 70 55, 86 58 C 94 59, 98 38, 114 26" stroke="#243242" stroke-width="6"/>
+    <path d="M 12 76 C 20 75, 25 60, 37 57 C 52 54, 70 55, 86 58 C 94 59, 98 38, 114 26" stroke="url(#fs_studio_argonaute_risc_complex__target_coral)" stroke-width="3.4"/>
+    <!-- Highlight glaze along target strand -->
+    <path d="M 39 56 C 53 53, 70 54, 84 57" stroke="#FFDADB" stroke-width="1.2" opacity="0.72"/>
+    <!-- Unpaired target ticks on flanking overhangs -->
+    <path d="M 18 74 L 20 79 M 25 66 L 28 70 M 99 44 L 103 47 M 106 34 L 110 38" stroke="#EF858D" stroke-width="1.4"/>
+  </g>
+</svg>

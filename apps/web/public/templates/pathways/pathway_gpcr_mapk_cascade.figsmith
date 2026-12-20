@@ -7,6 +7,149 @@
     "widthMm": 174
   },
   "attribution": {
+    "bioicons_servier_servier_protein_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_protein_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 1282B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "protein 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 249.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "63ad532060702d198f181c3d9923fa8df5886042a3b90432ca8bee429bbfd4e4",
+      "sha256_raw": "812024bd97121d60d168be00d4a8f263a259be9111b80198dca399175ed24370",
+      "sha256_verbatim": "63ad532060702d198f181c3d9923fa8df5886042a3b90432ca8bee429bbfd4e4",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Intracellular_components/Servier/protein-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cas9",
+        "Cryo-EM",
+        "GO:0003674",
+        "Intracellular_components",
+        "MESH:D011506",
+        "Servier",
+        "cytokine",
+        "enzyme",
+        "kinase",
+        "protein",
+        "proteomics",
+        "signaling"
+      ],
+      "title": "protein 1",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
     "niaid_762": {
       "author": "Ryan Kissinger",
       "id": "niaid_762",
@@ -231,131 +374,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012404": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012404",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "ADRA2A,C by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 16.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 102.5
-        },
-        {
-          "name": "west",
-          "x": 14.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 113.5,
-          "y": 63.5
-        },
-        {
-          "name": "extracellular",
-          "x": 69.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 79.5,
-          "y": 121.5
-        }
-      ],
-      "sha256_norm": "4db3d2f5f7995b7dd71da1794b7fef4230d7862de7d6d82564eb2243654b5107",
-      "sha256_raw": "c9598682efcd0abaccb8d561abcad09e3a9d900c7e6d558f9cc36859c9458e2a",
-      "sha256_verbatim": "4db3d2f5f7995b7dd71da1794b7fef4230d7862de7d6d82564eb2243654b5107",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012404",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-76002",
-        "RTK",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
-      ],
-      "title": "ADRA2A,C",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_012427": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012427",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Antigen 01 by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 6.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 121.5
-        },
-        {
-          "name": "west",
-          "x": 6.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 121.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
-      "sha256_raw": "ae937fcdbade1d3f3c7f80eaea23d41e8691193aa82450313113d3b5be07c108",
-      "sha256_verbatim": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012427",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "R-HSA-1280218",
-        "R-HSA-9938026",
-        "cell_element"
-      ],
-      "title": "Antigen 01",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -611,9 +629,9 @@
     },
     "gpcr": {
       "creditIds": [
-        "reactome_r_ico_012404"
+        "niaid_651"
       ],
-      "iconId": "reactome_r_ico_012404",
+      "iconId": "niaid_651",
       "id": "gpcr",
       "locked": false,
       "name": "7-TM GPCR (ADRA2)",
@@ -632,9 +650,9 @@
     },
     "ligand": {
       "creditIds": [
-        "reactome_r_ico_012427"
+        "bioicons_servier_servier_protein_1"
       ],
-      "iconId": "reactome_r_ico_012427",
+      "iconId": "bioicons_servier_servier_protein_1",
       "id": "ligand",
       "locked": false,
       "name": "Agonist Ligand",

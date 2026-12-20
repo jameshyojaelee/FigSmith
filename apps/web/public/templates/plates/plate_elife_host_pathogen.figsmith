@@ -7,6 +7,63 @@
     "widthMm": 180
   },
   "attribution": {
+    "bioicons_servier_servier_dendritic_cell_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_dendritic_cell_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "dendritic cell 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 19.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 117.5
+        },
+        {
+          "name": "west",
+          "x": 15.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f23d69aed4981e8990433ab76381b80f25373162c52defb832f3bbe56118538",
+      "sha256_raw": "bb30e0e4ac687422314c18706397a73405abaacdf7ecd56146214f7f7df8e2a2",
+      "sha256_verbatim": "7f23d69aed4981e8990433ab76381b80f25373162c52defb832f3bbe56118538",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/dendritic-cell-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "APC",
+        "Blood_Immunology",
+        "CL:0000451",
+        "DC",
+        "MESH:D003713",
+        "Servier",
+        "antigen presenting cell",
+        "cDC1",
+        "cDC2",
+        "dendritic cell",
+        "pDC"
+      ],
+      "title": "dendritic cell 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
     "niaid_945": {
       "author": "Ryan Kissinger",
       "id": "niaid_945",
@@ -161,66 +218,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012618": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012618",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 25B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "Dendritic cell by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 26.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 98.5
-        },
-        {
-          "name": "west",
-          "x": 54.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 113.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "a2369e23c48f3dbe3b74487ef230e5ef2dfdaf751fba322b8441ee210ef4e7f8",
-      "sha256_raw": "4423fe0d555617bdb3a4fdc80970be3be42e00ebaf4116174d8fda0ad55bc7ef",
-      "sha256_verbatim": "a2369e23c48f3dbe3b74487ef230e5ef2dfdaf751fba322b8441ee210ef4e7f8",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012618",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "APC",
-        "CL:0000451",
-        "DC",
-        "MESH:D003713",
-        "R-HSA-168256",
-        "R-HSA-5260271",
-        "R-HSA-9658195",
-        "R-HSA-9994572",
-        "antigen presenting cell",
-        "cDC1",
-        "cDC2",
-        "cell_type",
-        "dendritic cell",
-        "pDC"
-      ],
-      "title": "Dendritic cell",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": [
@@ -290,12 +287,12 @@
     },
     "a_dc": {
       "creditIds": [
-        "reactome_r_ico_012618"
+        "bioicons_servier_servier_dendritic_cell_1"
       ],
-      "iconId": "reactome_r_ico_012618",
+      "iconId": "bioicons_servier_servier_dendritic_cell_1",
       "id": "a_dc",
       "locked": false,
-      "name": "Dendritic cell",
+      "name": "dendritic cell 1",
       "opacity": 1,
       "originMm": [
         62,

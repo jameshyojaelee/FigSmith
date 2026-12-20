@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Plasmid vector (fs_ed_plasmid_vector) | Palette: slate_blue -->
+  <!-- Sector 1: Backbone (tint, 165 deg clockwise to 285 deg) -->
+  <path d="M 22.5 75.1 A 43 43 0 0 1 75.1 22.5 L 71.5 36.0 A 29 29 0 0 0 36.0 71.5 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Sector 3: Selection marker (shade, 52 deg clockwise to 165 deg) -->
+  <path d="M 90.5 97.9 A 43 43 0 0 1 22.5 75.1 L 36.0 71.5 A 29 29 0 0 0 81.9 86.9 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Sector 2: Insert tapered smoothly into a directional clockwise point (base, 285 deg to 52 deg) -->
+  <path d="M 75.1 22.5 A 43 43 0 0 1 102.6 82.9 L 87.3 93.4 L 89.9 77.2 A 29 29 0 0 0 71.5 36.0 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Origin of replication (ori) marked opposite the insert at 225 deg -->
+  <circle cx="38.5" cy="38.5" r="7.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" data-stroke-role="contour" />
+  <circle cx="38.5" cy="38.5" r="2.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.1" data-stroke-role="detail" />
+  <!-- Restriction site radial ticks flanking the insert and marker -->
+  <line x1="76.0" y1="19.1" x2="77.2" y2="15.2" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19.1" y1="76.0" x2="15.2" y2="77.2" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Inner circular double-strand guideline -->
+  <circle cx="64" cy="64" r="23.5" fill="none" stroke="#2B4663" stroke-width="0.95" stroke-dasharray="3.5 3.5" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Subtle directional chevron inside insert -->
+  <path d="M 83 29 L 88 33 L 84 38" fill="none" stroke="#DCE7F3" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

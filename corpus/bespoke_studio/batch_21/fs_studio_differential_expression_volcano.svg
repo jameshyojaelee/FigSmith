@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Axis bevel gradient -->
+    <linearGradient id="fs_studio_differential_expression_volcano__axis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="45%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Upregulated Coral/Rose beads -->
+    <radialGradient id="fs_studio_differential_expression_volcano__coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+
+    <!-- Downregulated Violet/Indigo accent beads -->
+    <radialGradient id="fs_studio_differential_expression_volcano__indigo" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#3E3484"/>
+    </radialGradient>
+
+    <!-- Non-significant lightened central cloud beads -->
+    <radialGradient id="fs_studio_differential_expression_volcano__neutral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#6B8BAE"/>
+    </radialGradient>
+
+    <!-- Soft plume washes -->
+    <radialGradient id="fs_studio_differential_expression_volcano__cloud_wash" cx="50%" cy="65%" r="55%">
+      <stop offset="0%" stop-color="#B5DDEF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#849FC4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_differential_expression_volcano__wing_right" cx="55%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#EF858D" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#EF858D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_differential_expression_volcano__wing_left" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#766BCD" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#766BCD" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle plume glows -->
+  <g id="fs_studio_differential_expression_volcano__plumes">
+    <ellipse cx="64" cy="92" rx="22" ry="14" fill="url(#fs_studio_differential_expression_volcano__cloud_wash)"/>
+    <ellipse cx="96" cy="48" rx="18" ry="24" fill="url(#fs_studio_differential_expression_volcano__wing_right)"/>
+    <ellipse cx="34" cy="50" rx="16" ry="22" fill="url(#fs_studio_differential_expression_volcano__wing_left)"/>
+  </g>
+
+  <!-- Dashed threshold paths (FDR horizontal + fold-change verticals) -->
+  <g id="fs_studio_differential_expression_volcano__thresholds" fill="none" stroke-linecap="round">
+    <path d="M 22 73 L 111 73" stroke="#758FAE" stroke-width="1.5" stroke-dasharray="4 3.5"/>
+    <path d="M 48 20 L 48 104" stroke="#758FAE" stroke-width="1.5" stroke-dasharray="4 3.5"/>
+    <path d="M 80 20 L 80 104" stroke="#758FAE" stroke-width="1.5" stroke-dasharray="4 3.5"/>
+  </g>
+
+  <!-- L-shaped Axes -->
+  <g id="fs_studio_differential_expression_volcano__axes">
+    <path d="M 18 20 L 18 108 L 109 108" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 18 20 L 18 108 L 109 108" fill="none" stroke="url(#fs_studio_differential_expression_volcano__axis)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 17.3 21 L 17.3 107.3 L 108 107.3" fill="none" stroke="#F1FCFF" stroke-opacity="0.45" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Arrowheads -->
+    <path d="M 18 13 L 22.8 22.2 L 18 20.2 L 13.2 22.2 Z" fill="url(#fs_studio_differential_expression_volcano__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M 116 108 L 106.8 103.2 L 108.8 108 L 106.8 112.8 Z" fill="url(#fs_studio_differential_expression_volcano__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Central low dense non-significant cloud -->
+  <g id="fs_studio_differential_expression_volcano__center_dots" stroke="#425B82" stroke-width="1.1">
+    <circle cx="54" cy="100" r="2.9" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="61" cy="101" r="3.0" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="68" cy="101" r="3.0" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="75" cy="99" r="2.9" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="51" cy="93" r="3.0" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="58" cy="94" r="3.2" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="65" cy="95" r="3.3" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="72" cy="93" r="3.2" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="78" cy="91" r="2.9" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="44" cy="87" r="2.8" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="54" cy="86" r="3.1" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="62" cy="87" r="3.2" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="69" cy="85" r="3.1" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="76" cy="84" r="3.0" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="84" cy="85" r="2.8" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="58" cy="79" r="3.0" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="66" cy="78" r="3.0" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <circle cx="73" cy="78" r="2.9" fill="url(#fs_studio_differential_expression_volcano__neutral)"/>
+    <!-- Subtle inner highlights -->
+    <circle cx="64.0" cy="93.8" r="0.9" fill="#FFFFFF" stroke="none"/>
+    <circle cx="57.0" cy="92.8" r="0.9" fill="#FFFFFF" stroke="none"/>
+    <circle cx="61.0" cy="85.8" r="0.9" fill="#FFFFFF" stroke="none"/>
+  </g>
+
+  <!-- Left wing: Downregulated genes (Accent Indigo/Violet) -->
+  <g id="fs_studio_differential_expression_volcano__left_wing" stroke="#2D2466" stroke-width="1.2">
+    <circle cx="44" cy="68" r="3.2" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="37" cy="64" r="3.4" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="43" cy="56" r="3.6" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="31" cy="54" r="3.7" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="38" cy="46" r="3.8" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="25" cy="43" r="4.0" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="34" cy="35" r="4.1" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="25" cy="29" r="4.2" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <circle cx="31" cy="23" r="4.0" fill="url(#fs_studio_differential_expression_volcano__indigo)"/>
+    <!-- Glints -->
+    <circle cx="23.6" cy="27.6" r="1.2" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="29.7" cy="21.7" r="1.1" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="32.7" cy="33.7" r="1.1" fill="#E0D9FF" stroke="none"/>
+    <circle cx="23.8" cy="41.8" r="1.1" fill="#E0D9FF" stroke="none"/>
+    <circle cx="29.8" cy="52.8" r="1.0" fill="#E0D9FF" stroke="none"/>
+    <circle cx="41.8" cy="54.8" r="1.0" fill="#E0D9FF" stroke="none"/>
+  </g>
+
+  <!-- Right wing: Upregulated genes (Focal Coral/Rose) -->
+  <g id="fs_studio_differential_expression_volcano__right_wing" stroke="#6E263D" stroke-width="1.2">
+    <circle cx="85" cy="65" r="3.5" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="93" cy="61" r="3.6" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="87" cy="54" r="3.7" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="97" cy="50" r="3.9" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="90" cy="43" r="3.8" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="103" cy="40" r="4.1" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="95" cy="32" r="4.2" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="107" cy="29" r="4.4" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <circle cx="101" cy="21" r="4.3" fill="url(#fs_studio_differential_expression_volcano__coral)"/>
+    <!-- Glints -->
+    <circle cx="99.6" cy="19.6" r="1.2" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="105.6" cy="27.5" r="1.2" fill="#FFFFFF" fill-opacity="0.85" stroke="none"/>
+    <circle cx="93.7" cy="30.7" r="1.1" fill="#FFDADB" stroke="none"/>
+    <circle cx="101.7" cy="38.7" r="1.1" fill="#FFDADB" stroke="none"/>
+    <circle cx="95.8" cy="48.8" r="1.0" fill="#FFDADB" stroke="none"/>
+    <circle cx="85.8" cy="52.8" r="1.0" fill="#FFDADB" stroke="none"/>
+  </g>
+</svg>

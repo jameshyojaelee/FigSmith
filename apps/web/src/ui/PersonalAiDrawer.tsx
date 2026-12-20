@@ -1,7 +1,5 @@
-// Personal AI Copilot & MCP Hub (docs/UI_CRAFT_REDESIGN.md §2).
-// Swaps cleanly into the right dock track (>= 1080 px) or renders as a single center-row sheet (< 1080 px),
-// NEVER overlapping zoom controls or stage. Uses custom Picker (no native <select>).
-import { Check, ClipboardCopy, Send, Shield, Sparkles, Terminal, X } from "lucide-react";
+// Personal AI Copilot & MCP Hub — Pixelogy monochrome obsidian craft (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §2).
+import { Check, ClipboardCopy, Send, Shield, Terminal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   copyText,
@@ -159,7 +157,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}×${d.artboard.heightMm} mm) | Privacy: ${privacyTier}`,
       `Nodes currently on canvas: ${Object.keys(d.nodes).length}`,
       `Request: ${text}`,
-      `Instructions: Use FigSmith's 28 vetted-vector MCP tools (skills/figsmith-figure-harness/SKILL.md) and run_reviewer_audit before export.`,
+      `Instructions: Use FigSmith's 28 vetted-vector MCP tools and run_reviewer_audit before export.`,
     ].join("\n");
     setOutput(brief);
     await copyText(brief);
@@ -173,17 +171,12 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   ];
 
   const badgeLabel = !env.isTauri ? "Copy brief only" : mcpConnected ? "MCP connected" : "MCP disconnected";
-  const badgeTitle = !env.isTauri
-    ? "Browser Web Studio copies a grounded semantic brief for your local agent CLI"
-    : mcpConnected && runtime
-      ? `Verified Desktop MCP bridge at ${runtime.mcpHttpUrl}`
-      : "Desktop MCP bridge not verified — falling back to Copy Brief";
 
   return (
     <aside
       className={mode === "dock" ? "dock right ai-dock" : "center-sheet ai-dock"}
       role={mode === "sheet" ? "dialog" : "complementary"}
-      aria-label="Personal AI Copilot"
+      aria-label="Copilot"
       data-testid="personal-ai-drawer"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -195,23 +188,19 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       }}
     >
       <div className="ai-header">
-        <Sparkles size={15} style={{ color: "var(--action-ink)", flex: "none" }} />
-        <b className="grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          Personal AI &amp; MCP
-        </b>
-        <span className={`pill ${mcpConnected ? "live" : ""}`} data-testid="mcp-bridge-badge" title={badgeTitle}>
+        <Terminal size={15} />
+        <strong className="grow truncate">Copilot &amp; MCP</strong>
+        <span className={`tag ${mcpConnected ? "green" : ""}`} data-testid="mcp-bridge-badge">
           {badgeLabel}
         </span>
-        <button type="button" className="btn icon sm" aria-label="Close Personal AI" onClick={closeDrawer}>
+        <button type="button" className="icon sm" aria-label="Close Copilot" onClick={closeDrawer}>
           <X size={14} />
         </button>
       </div>
 
-      <div className="dock-body">
-        <div className="section">
-          <span className="label" style={{ display: "block", marginBottom: 4 }}>
-            Provider
-          </span>
+      <div className="dock-body scroll">
+        <section className="insp-section">
+          <h4 style={{ marginBottom: 6 }}>Provider</h4>
           <Picker
             id="ai-provider-select"
             ariaLabel="Personal AI provider"
@@ -220,18 +209,17 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             onChange={setSelectedProvider}
           />
 
-          <h4 style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 12 }}>
-            <Shield size={13} style={{ color: "var(--action-ink)" }} />
-            Privacy Shield (R-18)
+          <h4 style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 14, marginBottom: 6 }}>
+            <Shield size={12} /> Privacy Shield (R-18)
           </h4>
-          <div className="seg ai-tier-seg" role="radiogroup" aria-label="Privacy Shield tier">
+          <div className="segment" role="radiogroup" aria-label="Privacy Shield tier">
             {tiers.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="radio"
                 aria-checked={privacyTier === t.id}
-                aria-pressed={privacyTier === t.id}
+                className={privacyTier === t.id ? "active" : ""}
                 title={t.desc}
                 onClick={() => void A.updatePrivacyTier(t.id)}
               >
@@ -239,17 +227,15 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               </button>
             ))}
           </div>
-          <div className="hint" style={{ marginTop: 4 }}>
-            {tiers.find((t) => t.id === privacyTier)?.desc}
-          </div>
+          <small style={{ marginTop: 4 }}>{tiers.find((t) => t.id === privacyTier)?.desc}</small>
 
           {cloudBlockedByAirgap && (
-            <div className="hint" style={{ color: "var(--error-ink)", marginTop: 8 }}>
-              <code>PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED</code>: Air-Gapped mode allows local <b>Ollama</b> only.
-            </div>
+            <small className="danger" style={{ marginTop: 8 }}>
+              <code>PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED</code>: Air-Gapped mode allows local Ollama only.
+            </small>
           )}
 
-          <label className="label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 12, marginBottom: 4 }}>
+          <label className="field-label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 14, marginBottom: 6 }}>
             Figure prompt
           </label>
           <textarea
@@ -257,7 +243,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             aria-label="Personal AI figure prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder={`Describe a figure edit for ${snap.doc.journalPreset} (e.g. "Add GPCR docked on curved bilayer, connect to MAPK cascade, audit with Reviewer #2")…`}
+            placeholder={`Describe an edit for ${snap.doc.journalPreset} (e.g. "Dock GPCR on curved bilayer, add +P signaling arrow, run Reviewer #2")…`}
             rows={4}
             className="ai-textarea"
             onKeyDown={(e) => {
@@ -274,13 +260,13 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               }
             }}
           />
-          <div className="row" style={{ marginTop: 8 }}>
-            <span className="hint grow">
+          <div className="row" style={{ marginTop: 10 }}>
+            <small className="grow mono">
               {activeProvider?.displayName} · {snap.doc.journalPreset}
-            </span>
+            </small>
             <button
               type="button"
-              className="btn primary sm"
+              className="primary sm"
               disabled={running || !prompt.trim() || cloudBlockedByAirgap}
               onClick={() => void handleRunPrompt()}
             >
@@ -288,47 +274,22 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               {running ? "Running…" : mcpConnected ? "Run Copilot" : "Copy Brief"}
             </button>
           </div>
-          {output && (
-            <pre className="ai-output">{output}</pre>
-          )}
-        </div>
+          {output && <pre className="ai-output">{output}</pre>}
+        </section>
 
-        <div className="section">
-          <details data-testid="ai-setup-disclosure">
-            <summary
-              style={{
-                cursor: "pointer",
-                fontSize: 12,
-                fontWeight: 600,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                userSelect: "none",
-              }}
-            >
-              <Terminal size={13} style={{ color: "var(--muted)" }} />
-              CLI &amp; MCP host setup (Claude, Codex, Cursor, Ollama)
-            </summary>
-            <div className="hint" style={{ marginTop: 6 }}>
-              Bring your own Claude, Codex, Gemini, Cursor, or local Ollama — $0 extra API keys, 28 vetted-vector MCP tools.
-            </div>
-            <div className="card" style={{ marginTop: 8, padding: "6px 8px", display: "flex", alignItems: "center", gap: 6 }}>
-              <code
-                style={{
-                  flex: 1,
-                  fontSize: 11,
-                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-                title={INSTALL_CMD}
-              >
+        <section className="insp-section">
+          <details className="qc-details" data-testid="ai-setup-disclosure">
+            <summary>CLI &amp; MCP host setup (Claude, Codex, Cursor, Ollama)</summary>
+            <small style={{ marginBottom: 8 }}>
+              Bring your own local agent CLI — zero extra API keys, 28 vetted-vector MCP tools.
+            </small>
+            <div className="card" style={{ padding: "6px 8px", display: "flex", alignItems: "center", gap: 6 }}>
+              <code className="grow truncate" title={INSTALL_CMD}>
                 {INSTALL_CMD}
               </code>
               <button
                 type="button"
-                className="btn sm outline"
+                className="secondary xs"
                 onClick={() => void copySnippet("install-all", INSTALL_CMD, "install-agent command")}
               >
                 {copiedId === "install-all" ? <Check size={12} /> : <ClipboardCopy size={12} />}
@@ -340,22 +301,20 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                 <button
                   key={p.id}
                   type="button"
-                  className="brush"
-                  style={{ marginTop: 0, padding: "6px 8px", gap: 6 }}
+                  className="secondary"
+                  style={{ flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "7px 9px" }}
                   title={`${p.path} — ${p.snippet}`}
                   onClick={() => void copySnippet(p.id, p.snippet, `${p.name} setup`)}
                 >
-                  <div className="grow" style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 600 }}>{p.name}</div>
-                    <div className="hint" style={{ fontSize: 10, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {copiedId === p.id ? "Copied!" : p.path}
-                    </div>
-                  </div>
+                  <strong style={{ fontSize: 12 }}>{p.name}</strong>
+                  <small className="mono truncate" style={{ width: "100%" }}>
+                    {copiedId === p.id ? "Copied!" : p.path}
+                  </small>
                 </button>
               ))}
             </div>
           </details>
-        </div>
+        </section>
       </div>
     </aside>
   );

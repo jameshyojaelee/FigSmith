@@ -7,6 +7,226 @@
     "widthMm": 121
   },
   "attribution": {
+    "bioicons_servier_servier_calciumsensing_receptor": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_calciumsensing_receptor",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "calciumsensing receptor by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 90.5
+        },
+        {
+          "name": "west",
+          "x": 28.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 41.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 71.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 41.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 81.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "ed4694b08b4c0a4829ad57ec1d63c3ad27dfb42aeeb90f192ac9a2ca7b1feded",
+      "sha256_raw": "8f1caa07fe014fa19967e02b60b0d3955446237b9aa188b87b644dfdfe9900f5",
+      "sha256_verbatim": "ed4694b08b4c0a4829ad57ec1d63c3ad27dfb42aeeb90f192ac9a2ca7b1feded",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Receptors_channels/Servier/calciumsensing-receptor.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "RTK",
+        "Receptors_channels",
+        "Servier",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "calciumsensing receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_exchanger_protein_green": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_exchanger_protein_green",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "exchanger protein green by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 25.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "2e542d5f2de71adbaf3de5bd227f7825980d8ae790fc8c848f1d5e74af48936a",
+      "sha256_raw": "1b052cdce461f384d493dea13dee88a8d2add0048e743fc70b7faa7c317285b9",
+      "sha256_verbatim": "2e542d5f2de71adbaf3de5bd227f7825980d8ae790fc8c848f1d5e74af48936a",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Receptors_channels/Servier/exchanger-protein-green.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cas9",
+        "Cryo-EM",
+        "GO:0003674",
+        "MESH:D011506",
+        "Receptors_channels",
+        "Servier",
+        "cytokine",
+        "enzyme",
+        "kinase",
+        "protein",
+        "proteomics",
+        "signaling"
+      ],
+      "title": "exchanger protein green",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_424": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_424",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 234B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Pyramidal Neuron by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 87.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 228.5
+        },
+        {
+          "name": "west",
+          "x": 72.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "a7ae04774da1c89afa1a7b9f36f0e63e67b1e61ab75ca88df4de8d46b778faa3",
+      "sha256_raw": "484111390e0e2f03eda50db603a54c6954c92645a957b74eca9392039ef63e77",
+      "sha256_verbatim": "a7ae04774da1c89afa1a7b9f36f0e63e67b1e61ab75ca88df4de8d46b778faa3",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/424",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CL:0000540",
+        "CNS",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "GO:0045202",
+        "HDR",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "MESH:D004247",
+        "MESH:D009474",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "UBERON:0000062",
+        "anatomy",
+        "axon",
+        "dendrite",
+        "dsDNA"
+      ],
+      "title": "Pyramidal Neuron",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
     "niaid_765": {
       "author": "Ryan Kissinger",
       "id": "niaid_765",
@@ -76,219 +296,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012419": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012419",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "AMPARs by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 12.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 115.5
-        },
-        {
-          "name": "west",
-          "x": 47.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 80.5,
-          "y": 63.5
-        },
-        {
-          "name": "extracellular",
-          "x": 30.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 30.5,
-          "y": 121.5
-        }
-      ],
-      "sha256_norm": "70c06d9f9f1b4ceff4fabb008c95ad3fd913e2b23483e172a182fb1d1e08198a",
-      "sha256_raw": "dbc9dcd36c6daf9b5a3f06e67147fbdbc0da9d1f222462f97f224c70e3c2b593",
-      "sha256_verbatim": "70c06d9f9f1b4ceff4fabb008c95ad3fd913e2b23483e172a182fb1d1e08198a",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012419",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-112315",
-        "RTK",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
-      ],
-      "title": "AMPARs",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_012502": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012502",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "Calcium channel by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 12.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 115.5
-        },
-        {
-          "name": "west",
-          "x": 47.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 80.5,
-          "y": 63.5
-        },
-        {
-          "name": "extracellular",
-          "x": 30.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 30.5,
-          "y": 121.5
-        }
-      ],
-      "sha256_norm": "593cdcdd4e14682ec3eb4a09297f5cd7bb3a03e449375e922b1de37f18794594",
-      "sha256_raw": "434f7a6dac00b67c2149ba76b0c92138a26275f220b8d9f58d22eaf3267a8472",
-      "sha256_verbatim": "593cdcdd4e14682ec3eb4a09297f5cd7bb3a03e449375e922b1de37f18794594",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012502",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-112315",
-        "R-HSA-112316",
-        "R-HSA-388396",
-        "R-HSA-397014",
-        "RTK",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
-      ],
-      "title": "Calcium channel",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "scidraw_187d35e0_pyramidal_neuron": {
-      "author": "Federico Claudi",
-      "id": "scidraw_187d35e0_pyramidal_neuron",
-      "modifications_history": [
-        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.3925905)",
-        "FigSmith v1.0: stripped 650B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Pyramidal Neuron by Federico Claudi (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 6.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 105.5
-        },
-        {
-          "name": "west",
-          "x": 54.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 55.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "cd8502dddd72897f293ce04fe1ad8501e3082b75787329b005f08946ce431806",
-      "sha256_raw": "ec4ebdef4ce7f36d49e9285ddba946e1a79ed8234318d799633f1984de9e2d99",
-      "sha256_verbatim": "cd8502dddd72897f293ce04fe1ad8501e3082b75787329b005f08946ce431806",
-      "source": "scidraw",
-      "source_url": "https://scidraw.io/files/neuron_3.svg",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "CL:0000540",
-        "CNS",
-        "GO:0045202",
-        "MESH:D009474",
-        "axon",
-        "cell",
-        "dendrite",
-        "doi:10.5281/zenodo.3925905",
-        "nerve cell",
-        "neuron",
-        "neuroscience",
-        "synapse"
-      ],
-      "title": "Pyramidal Neuron",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -317,9 +324,9 @@
   "nodes": {
     "ampa": {
       "creditIds": [
-        "reactome_r_ico_012419"
+        "bioicons_servier_servier_exchanger_protein_green"
       ],
-      "iconId": "reactome_r_ico_012419",
+      "iconId": "bioicons_servier_servier_exchanger_protein_green",
       "id": "ampa",
       "locked": false,
       "name": "AMPA Receptor",
@@ -401,9 +408,9 @@
     },
     "ca_ch": {
       "creditIds": [
-        "reactome_r_ico_012502"
+        "bioicons_servier_servier_calciumsensing_receptor"
       ],
-      "iconId": "reactome_r_ico_012502",
+      "iconId": "bioicons_servier_servier_calciumsensing_receptor",
       "id": "ca_ch",
       "locked": false,
       "name": "Voltage-Gated Ca2+ Channel",
@@ -415,7 +422,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "studio",
+      "style": "original",
       "type": "icon",
       "visible": true,
       "widthMm": 14
@@ -526,9 +533,9 @@
     },
     "pre_n": {
       "creditIds": [
-        "scidraw_187d35e0_pyramidal_neuron"
+        "niaid_424"
       ],
-      "iconId": "scidraw_187d35e0_pyramidal_neuron",
+      "iconId": "niaid_424",
       "id": "pre_n",
       "locked": false,
       "name": "Presynaptic Terminal",
@@ -540,7 +547,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "studio",
+      "style": "original",
       "type": "icon",
       "visible": true,
       "widthMm": 20

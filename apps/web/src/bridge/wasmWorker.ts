@@ -49,7 +49,18 @@ const FONT_FILES = [
   "STIXTwoMath-Regular.ttf",
 ] as const;
 
-const PACK_CACHE_NAME = "pack-core-hero-v2.fspack";
+const PACK_CACHE_NAME = "pack-core-hero-v5.fspack";
+
+async function probeRemotePackLength(url: string): Promise<number | null> {
+  try {
+    const resp = await fetch(url, { method: "HEAD", cache: "no-cache" });
+    if (!resp.ok) return null;
+    const len = Number(resp.headers.get("content-length"));
+    return Number.isFinite(len) && len > 0 ? len : null;
+  } catch {
+    return null;
+  }
+}
 
 let session: WasmSession | null = null;
 let rpcSeq = 1;
@@ -63,6 +74,7 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 
 /** Ruling R-12: Worker-only OPFS (createSyncAccessHandle) -> IndexedDB -> network fetch. */
 async function readOrFetchPack(url: string): Promise<{ bytes: Uint8Array; tier: "opfs" | "indexeddb" | "memory" }> {
+  const remoteLen = await probeRemotePackLength(url);
   // 1. Try OPFS sync access handle (Dedicated Worker only)
   try {
     const root = await navigator.storage?.getDirectory?.();
@@ -83,7 +95,7 @@ async function readOrFetchPack(url: string): Promise<{ bytes: Uint8Array; tier: 
       if (syncHandle) {
         try {
           const size = syncHandle.getSize();
-          if (size > 100_000) {
+          if (size > 100_000 && (remoteLen === null || size === remoteLen)) {
             const buf = new Uint8Array(size);
             syncHandle.read(buf, { at: 0 });
             return { bytes: buf, tier: "opfs" };
@@ -123,7 +135,7 @@ async function readOrFetchPack(url: string): Promise<{ bytes: Uint8Array; tier: 
           resolve(undefined);
         }
       });
-      if (cached && cached.byteLength > 100_000) {
+      if (cached && cached.byteLength > 100_000 && (remoteLen === null || cached.byteLength === remoteLen)) {
         return { bytes: new Uint8Array(cached), tier: "indexeddb" };
       }
       const resp = await fetch(url);

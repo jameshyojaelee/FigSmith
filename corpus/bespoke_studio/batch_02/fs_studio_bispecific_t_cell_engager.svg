@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_bispecific_t_cell_engager__teal_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_bispecific_t_cell_engager__teal_deep" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#9DEAE0"/>
+      <stop offset="48%" stop-color="#2BA19D"/>
+      <stop offset="100%" stop-color="#125064"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_bispecific_t_cell_engager__gold_rad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_bispecific_t_cell_engager__gold_deep" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE5A0"/>
+      <stop offset="48%" stop-color="#E5A23C"/>
+      <stop offset="100%" stop-color="#9A531E"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_bispecific_t_cell_engager__left_cell" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_bispecific_t_cell_engager__right_cell" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left Opposed Cell Membrane Arc (T Cell, smooth rounded-cap bilayer ribbon) -->
+  <g>
+    <path d="M14 21 C16.5 18.5 20.5 19.5 22 23 C28 36 30 50 30 64 C30 78 28 92 22 105 C20.5 108.5 16.5 109.5 14 107 C11.5 104.5 12 100 13.8 96.5 C18.5 87 20.2 76 20.2 64 C20.2 52 18.5 41 13.8 31.5 C12 28 11.5 23.5 14 21 Z" fill="url(#fs_studio_bispecific_t_cell_engager__left_cell)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Inner arc highlight -->
+    <path d="M16.5 25 C22 36.5 24 50 24 64 C24 78 22 91.5 16.5 103" fill="none" stroke="#F1FCFF" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+    <!-- Left receptor docking cradle (CD3) -->
+    <path d="M29 50 L36.5 50 C38.5 50 39.2 53 37.5 56 C36 58.6 36 61.4 37.5 64 C39.2 67 38.5 70 36.5 70 L29 70 Z" fill="url(#fs_studio_bispecific_t_cell_engager__left_cell)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Deepened left contact seam shadow -->
+    <path d="M35.5 51.5 C38 55 38 65 35.5 68.5" fill="none" stroke="#166378" stroke-width="2.8" stroke-linecap="round" opacity="0.48"/>
+  </g>
+
+  <!-- Right Opposed Cell Membrane Arc (Target Cell, smooth rounded-cap bilayer ribbon) -->
+  <g>
+    <path d="M114 21 C111.5 18.5 107.5 19.5 106 23 C100 36 98 50 98 64 C98 78 100 92 106 105 C107.5 108.5 111.5 109.5 114 107 C116.5 104.5 116 100 114.2 96.5 C109.5 87 107.8 76 107.8 64 C107.8 52 109.5 41 114.2 31.5 C116 28 116.5 23.5 114 21 Z" fill="url(#fs_studio_bispecific_t_cell_engager__right_cell)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Inner arc highlight -->
+    <path d="M111.5 25 C106 36.5 104 50 104 64 C104 78 106 91.5 111.5 103" fill="none" stroke="#FFDADB" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+    <!-- Right target antigen docking cradle -->
+    <path d="M99 58 L91.5 58 C89.5 58 88.8 61 90.5 64 C92 66.6 92 69.4 90.5 72 C88.8 75 89.5 78 91.5 78 L99 78 Z" fill="url(#fs_studio_bispecific_t_cell_engager__right_cell)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Deepened right contact seam shadow -->
+    <path d="M92.5 59.5 C90 63 90 73 92.5 76.5" fill="none" stroke="#A64161" stroke-width="2.8" stroke-linecap="round" opacity="0.48"/>
+  </g>
+
+  <!-- Short Central Bend Linker joining the two tandem paired-domain heads -->
+  <g>
+    <path d="M56 58 C63.5 58 64.5 70 72 70" fill="none" stroke="#243242" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M56 58 C63.5 58 64.5 70 72 70" fill="none" stroke="url(#fs_studio_bispecific_t_cell_engager__teal_rad)" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M57.2 57.2 C62.8 57.2 64.6 67 70.8 69" fill="none" stroke="#BCF4E8" stroke-width="1.2" stroke-linecap="round" opacity="0.62"/>
+  </g>
+
+  <!-- Left Paired-Domain Head (Anti-CD3 scFv, Ocean Teal) -->
+  <g>
+    <!-- Intra-scFv linker loop -->
+    <path d="M55 44 C61 48 61 70 55 74" fill="none" stroke="#243242" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M55 44 C61 48 61 70 55 74" fill="none" stroke="#BCF4E8" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- Upper Left Domain (VH) -->
+    <path d="M37 47 C37 41.5 42.5 39.5 49.5 40.5 C55.5 41.5 59 45.5 59 50.5 C59 55.8 55 59 48.5 59 C41.5 59 37 55 37 47 Z" fill="url(#fs_studio_bispecific_t_cell_engager__teal_rad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57.2 48.8 C57.8 53.8 54.4 57.5 48.2 57.6 C43.5 57.6 40 55.5 38.6 52.8 C43 55 49.2 55.2 53.6 52.8 C55.6 51.6 56.6 50.4 57.2 48.8 Z" fill="#166378" opacity="0.34"/>
+    <path d="M39.8 46.2 C41.4 42.8 47 41.8 52.2 43.2 C48.2 43.6 44 45 41.5 48.2 C40.5 49.6 39.2 47.8 39.8 46.2 Z" fill="#FFFFFF" opacity="0.54"/>
+
+    <!-- Lower Left Domain (VL) -->
+    <path d="M37 69 C37 62 41.5 59 48.5 59 C55 59 59 62.2 59 67.5 C59 72.5 55.5 76.5 49.5 77.5 C42.5 78.5 37 75.5 37 69 Z" fill="url(#fs_studio_bispecific_t_cell_engager__teal_deep)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57.2 66.8 C57.8 71.8 54.4 75.4 48.4 75.8 C43.5 76 40 74.2 38.6 71.4 C43.2 73.4 49.2 73.4 53.6 71 C55.6 69.8 56.6 68.4 57.2 66.8 Z" fill="#166378" opacity="0.34"/>
+    <path d="M39.8 65.5 C41.4 62.4 46.8 61.2 51.8 62.2 C47.8 62.8 43.8 64 41.5 67.2 C40.5 68.6 39.2 67 39.8 65.5 Z" fill="#FFFFFF" opacity="0.48"/>
+  </g>
+
+  <!-- Right Paired-Domain Head (Anti-Tumor scFv, Warm Amber/Gold) -->
+  <g>
+    <!-- Intra-scFv linker loop -->
+    <path d="M73 54 C67 58 67 80 73 84" fill="none" stroke="#243242" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M73 54 C67 58 67 80 73 84" fill="none" stroke="#FFF0B9" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- Upper Right Domain (VH) -->
+    <path d="M91 57 C91 51.5 85.5 49.5 78.5 50.5 C72.5 51.5 69 55.5 69 60.5 C69 65.8 73 69 79.5 69 C86.5 69 91 65 91 57 Z" fill="url(#fs_studio_bispecific_t_cell_engager__gold_rad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89.5 59.2 C89.4 64.2 85.5 67.5 79.2 67.6 C74.8 67.6 71.4 65.8 70.2 63.2 C74.5 65.2 80.8 65.2 85.2 62.8 C87.4 61.6 88.8 60.5 89.5 59.2 Z" fill="#B26426" opacity="0.34"/>
+    <path d="M71.5 56.2 C73 52.8 78.5 51.8 83.8 53.2 C79.8 53.6 75.6 55 73.2 58.2 C72.2 59.6 70.8 57.8 71.5 56.2 Z" fill="#FFFFFF" opacity="0.54"/>
+
+    <!-- Lower Right Domain (VL) -->
+    <path d="M91 79 C91 72 86.5 69 79.5 69 C73 69 69 72.2 69 77.5 C69 82.5 72.5 86.5 78.5 87.5 C85.5 88.5 91 85.5 91 79 Z" fill="url(#fs_studio_bispecific_t_cell_engager__gold_deep)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89.5 76.8 C89.4 82 85.4 85.4 79.4 85.6 C74.8 85.8 71.4 84 70.2 81.4 C74.6 83.2 80.8 83.2 85.2 80.8 C87.4 79.6 88.8 78.2 89.5 76.8 Z" fill="#B26426" opacity="0.34"/>
+    <path d="M71.5 75.2 C73 72.2 78.4 71.2 83.6 72.4 C79.6 72.8 75.5 74 73.2 77.2 C72.2 78.6 70.8 76.8 71.5 75.2 Z" fill="#FFFFFF" opacity="0.48"/>
+  </g>
+</svg>

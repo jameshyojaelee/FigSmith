@@ -7,96 +7,70 @@
     "widthMm": 174
   },
   "attribution": {
-    "bioicons_community_derek_croote_flow_cytometer_cell_sorter": {
-      "author": "Derek-Croote",
-      "id": "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+    "niaid_160": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_160",
       "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 1485B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "flow cytometer cell sorter by Derek-Croote (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "Flow Cytometer by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 8.5
+          "x": 61.5,
+          "y": 12.5
         },
         {
           "name": "south",
-          "x": 63.5,
-          "y": 116.5
+          "x": 61.5,
+          "y": 110.5
         },
         {
           "name": "west",
-          "x": 15.5,
-          "y": 63.5
+          "x": 8.5,
+          "y": 62.5
         },
         {
           "name": "east",
-          "x": 112.5,
-          "y": 63.5
+          "x": 114.5,
+          "y": 62.5
         }
       ],
-      "sha256_norm": "6b19c8afbff87c99a1cfce0b65b5f097e8ff59410ad9b41e643e49f3d7dc1784",
-      "sha256_raw": "43936e2266c829c09315089546050fcc017c9f0b2c2f9fc63997142bec4eff63",
-      "sha256_verbatim": "6b19c8afbff87c99a1cfce0b65b5f097e8ff59410ad9b41e643e49f3d7dc1784",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Lab_apparatus/Derek-Croote/flow-cytometer-cell-sorter.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "56c2777e73ca920bf82130040b7e81e074d0106478f59d52781b1bd79cd24a54",
+      "sha256_raw": "4502161f73ca889ed133f9bf61fcc0349a2f73c7d13674a574f3219d952b50e5",
+      "sha256_verbatim": "56c2777e73ca920bf82130040b7e81e074d0106478f59d52781b1bd79cd24a54",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/160",
+      "spdx": "US-Gov-PD",
       "tags": [
-        "Derek-Croote",
-        "Lab_apparatus"
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "Cells",
+        "ChIP-seq",
+        "Cytometer",
+        "Cytometry",
+        "DNA",
+        "Equipment",
+        "Flow",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "Machine",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "dsDNA",
+        "equipment",
+        "lab equipment",
+        "plasmid",
+        "qPCR"
       ],
-      "title": "flow cytometer cell sorter",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
-    "bioicons_community_marcel_tisch_sequence_histogram": {
-      "author": "Marcel Tisch",
-      "id": "bioicons_community_marcel_tisch_sequence_histogram",
-      "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "sequence histogram by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 46.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 95.5
-        },
-        {
-          "name": "west",
-          "x": 6.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 104.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "2fb83e56b2c9b26ecce2fcdb7cc3bba5b4a5efc80e314add8a496ca457751930",
-      "sha256_raw": "70f1d3c46ebcf9f977f744dd0fb90066bf50238fe121949ddd395adb4ac3ff5b",
-      "sha256_verbatim": "2fb83e56b2c9b26ecce2fcdb7cc3bba5b4a5efc80e314add8a496ca457751930",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Genetics/Marcel_Tisch/sequence_histogram.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "Genetics",
-        "Marcel Tisch"
-      ],
-      "title": "sequence histogram",
+      "title": "Flow Cytometer",
       "viewBox": [
         128,
         128
@@ -167,6 +141,63 @@
         "histology"
       ],
       "title": "Human Lungs",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_718": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_718",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 270B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Heatmap Graph by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "60d5bed8f0a3759f3925a4e846f6a4b515ce2f3763c14d207aa23cc9cd8ae06b",
+      "sha256_raw": "616b0dd49fe9a59be3dc732940b990e411f302e17f0195d21ec6707528c7f9f8",
+      "sha256_verbatim": "60d5bed8f0a3759f3925a4e846f6a4b515ce2f3763c14d207aa23cc9cd8ae06b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/718",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "Data Visualization",
+        "axis",
+        "data",
+        "graph",
+        "heat",
+        "heatmap",
+        "hierarchical",
+        "map",
+        "plot",
+        "points",
+        "visualization"
+      ],
+      "title": "Heatmap Graph",
       "viewBox": [
         128,
         128
@@ -357,9 +388,9 @@
     },
     "facs": {
       "creditIds": [
-        "bioicons_community_derek_croote_flow_cytometer_cell_sorter"
+        "niaid_160"
       ],
-      "iconId": "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+      "iconId": "niaid_160",
       "id": "facs",
       "locked": false,
       "name": "FACS Cell Sorter",
@@ -378,9 +409,9 @@
     },
     "hist": {
       "creditIds": [
-        "bioicons_community_marcel_tisch_sequence_histogram"
+        "niaid_718"
       ],
-      "iconId": "bioicons_community_marcel_tisch_sequence_histogram",
+      "iconId": "niaid_718",
       "id": "hist",
       "locked": false,
       "name": "Transcriptome Clusters",

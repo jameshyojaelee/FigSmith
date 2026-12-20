@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_gap_junction_connexons__mem" x1="25%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gap_junction_connexons__cx_front" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="46%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gap_junction_connexons__cx_back" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#76D2CB"/>
+      <stop offset="48%" stop-color="#22868D"/>
+      <stop offset="100%" stop-color="#0E4454"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_gap_junction_connexons__pore" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B2A36"/>
+      <stop offset="50%" stop-color="#1C586B"/>
+      <stop offset="100%" stop-color="#0B2A36"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_gap_junction_connexons__signal" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Upper Plasma Membrane Bilayer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 12 29 C 28 25, 100 25, 116 29 L 116 43 C 100 39, 28 39, 12 43 Z" fill="url(#fs_studio_gap_junction_connexons__mem)" fill-opacity="0.75" stroke-width="1.6"/>
+    <path d="M 13 36 C 28 32, 100 32, 115 36" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.55"/>
+    <path d="M 15 30.5 C 30 27.5, 98 27.5, 113 30.5" fill="none" stroke="#D9E9FC" stroke-width="1.6" opacity="0.62"/>
+  </g>
+
+  <!-- Lower Plasma Membrane Bilayer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 12 85 C 28 81, 100 81, 116 85 L 116 99 C 100 95, 28 95, 12 99 Z" fill="url(#fs_studio_gap_junction_connexons__mem)" fill-opacity="0.75" stroke-width="1.6"/>
+    <path d="M 13 92 C 28 88, 100 88, 115 92" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.55"/>
+    <path d="M 15 86.5 C 30 83.5, 98 83.5, 113 86.5" fill="none" stroke="#D9E9FC" stroke-width="1.6" opacity="0.62"/>
+  </g>
+
+  <!-- LOWER CONNEXON (Mirrored 6-part Hemichannel, y=64..113) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 2 Far-Back Connexin Subunits (lower, behind pore) -->
+    <path d="M 48 65 L 63 65 L 63 108 C 58 111, 51 110, 48 107 Z" fill="url(#fs_studio_gap_junction_connexons__cx_back)" stroke-width="1.4"/>
+    <path d="M 65 65 L 80 65 L 80 107 C 77 110, 70 111, 65 108 Z" fill="url(#fs_studio_gap_junction_connexons__cx_back)" stroke-width="1.4"/>
+
+    <!-- Continuous Shaded Central Pore (lower half) -->
+    <path d="M 56 64 L 72 64 L 72 110 C 68 113, 60 113, 56 110 Z" fill="url(#fs_studio_gap_junction_connexons__pore)" stroke="none"/>
+
+    <!-- 2 Outer-Lateral Connexin Subunits (lower) -->
+    <path d="M 35 66 C 37 63, 45 63, 48 66 L 48 106 C 45 110, 38 110, 35 106 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.7"/>
+    <path d="M 39 70 L 39 104" fill="none" stroke="#BCF4E8" stroke-width="1.8" opacity="0.55"/>
+
+    <path d="M 80 66 C 83 63, 91 63, 93 66 L 93 106 C 90 110, 83 110, 80 106 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.7"/>
+    <path d="M 89 70 L 89 104" fill="none" stroke="#166378" stroke-width="2.0" opacity="0.36"/>
+
+    <!-- 2 Front-Flanking Beveled Connexin Subunits (lower, framing the continuous dark pore) -->
+    <path d="M 44 67 C 47 64, 54 64, 57 67 L 57 110 C 54 114, 47 114, 44 110 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.8"/>
+    <path d="M 48 71 L 48 108" fill="none" stroke="#BCF4E8" stroke-width="2.1" opacity="0.62"/>
+    <path d="M 54 71 L 54 108" fill="none" stroke="#166378" stroke-width="1.8" opacity="0.34"/>
+
+    <path d="M 71 67 C 74 64, 81 64, 84 67 L 84 110 C 81 114, 74 114, 71 110 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.8"/>
+    <path d="M 75 71 L 75 108" fill="none" stroke="#BCF4E8" stroke-width="1.8" opacity="0.52"/>
+    <path d="M 81 71 L 81 108" fill="none" stroke="#166378" stroke-width="2.1" opacity="0.36"/>
+  </g>
+
+  <!-- UPPER CONNEXON (Mirrored 6-part Hemichannel, y=15..64) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 2 Far-Back Connexin Subunits (upper, forming back of 6-part rosette) -->
+    <path d="M 48 18 C 51 14, 59 14, 63 18 L 63 63 L 48 63 Z" fill="url(#fs_studio_gap_junction_connexons__cx_back)" stroke-width="1.5"/>
+    <path d="M 65 18 C 69 14, 77 14, 80 18 L 80 63 L 65 63 Z" fill="url(#fs_studio_gap_junction_connexons__cx_back)" stroke-width="1.5"/>
+
+    <!-- Continuous Shaded Central Pore (upper half) -->
+    <path d="M 56 19 C 60 16, 68 16, 72 19 L 72 64 L 56 64 Z" fill="url(#fs_studio_gap_junction_connexons__pore)" stroke="none"/>
+
+    <!-- 2 Outer-Lateral Connexin Subunits (upper) -->
+    <path d="M 35 22 C 38 18, 45 18, 48 22 L 48 62 C 45 65, 37 65, 35 62 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.7"/>
+    <path d="M 39 25 L 39 59" fill="none" stroke="#BCF4E8" stroke-width="1.8" opacity="0.55"/>
+
+    <path d="M 80 22 C 83 18, 90 18, 93 22 L 93 62 C 91 65, 83 65, 80 62 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.7"/>
+    <path d="M 89 25 L 89 59" fill="none" stroke="#166378" stroke-width="2.0" opacity="0.36"/>
+
+    <!-- 2 Front-Flanking Beveled Connexin Subunits (upper, framing the continuous dark pore) -->
+    <path d="M 44 20 C 47 16, 54 16, 57 20 L 57 62 C 54 65, 47 65, 44 62 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.8"/>
+    <path d="M 48 24 L 48 59" fill="none" stroke="#BCF4E8" stroke-width="2.1" opacity="0.62"/>
+    <path d="M 54 24 L 54 59" fill="none" stroke="#166378" stroke-width="1.8" opacity="0.34"/>
+
+    <path d="M 71 20 C 74 16, 81 16, 84 20 L 84 62 C 81 65, 74 65, 71 62 Z" fill="url(#fs_studio_gap_junction_connexons__cx_front)" stroke-width="1.8"/>
+    <path d="M 75 24 L 75 59" fill="none" stroke="#BCF4E8" stroke-width="1.8" opacity="0.52"/>
+    <path d="M 81 24 L 81 59" fill="none" stroke="#166378" stroke-width="2.1" opacity="0.36"/>
+  </g>
+
+  <!-- Crisp Intercellular Docking Seam Collar (y=64, parted over continuous central pore) -->
+  <path d="M 35 64 L 57 64 M 71 64 L 93 64" fill="none" stroke="#142230" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 37 62.3 L 55 62.3 M 73 62.3 L 91 62.3" fill="none" stroke="#BCF4E8" stroke-width="1.2" opacity="0.65" stroke-linecap="round"/>
+
+  <!-- Coupling Ions / Second Messengers Traversing the Continuous Pore -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 64 25 L 64 103" fill="none" stroke="#F6B954" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.72"/>
+    <circle cx="64" cy="36" r="3.8" fill="url(#fs_studio_gap_junction_connexons__signal)" stroke-width="1.3"/>
+    <circle cx="62.8" cy="34.8" r="1.2" fill="#FFF0B9" stroke="none"/>
+
+    <circle cx="64" cy="64" r="3.8" fill="url(#fs_studio_gap_junction_connexons__signal)" stroke-width="1.3"/>
+    <circle cx="62.8" cy="62.8" r="1.2" fill="#FFF0B9" stroke="none"/>
+
+    <circle cx="64" cy="92" r="3.8" fill="url(#fs_studio_gap_junction_connexons__signal)" stroke-width="1.3"/>
+    <circle cx="62.8" cy="90.8" r="1.2" fill="#FFF0B9" stroke="none"/>
+  </g>
+</svg>

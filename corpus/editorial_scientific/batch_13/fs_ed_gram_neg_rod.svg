@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="flagellum-pili">
+    <path d="M 76 64 C 82 64 83.5 52.5 90.5 52.5 C 97.5 52.5 98.5 74.5 105.5 74 C 109.5 73.5 111 68 112 63" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="36" y1="46" x2="35" y2="40" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="46" y1="46" x2="46" y2="39.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="56" y1="46" x2="56.5" y2="40" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="65" y1="47.5" x2="68" y2="42" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="36" y1="82" x2="35" y2="88" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="46" y1="82" x2="46" y2="88.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="56" y1="82" x2="56.5" y2="88" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="65" y1="80.5" x2="68" y2="86" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="26" y1="51" x2="21.5" y2="46.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="21" y1="58.5" x2="16" y2="56.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="21" y1="69.5" x2="16" y2="71.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="26" y1="77" x2="21.5" y2="81.5" fill="none" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="envelope">
+    <rect x="20" y="46" width="56" height="36" rx="18" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <rect x="25.5" y="51.5" width="45" height="25" rx="12.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="76.5" cy="64" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="nucleoid">
+    <path d="M 39 62 C 36 56.5 45 55.5 48 60.5 C 50.5 64.5 42 70.5 47.5 71.5 C 53 72.5 55.5 65 52.5 61 C 49.5 57 59 56 62 60.5 C 64.5 64.5 57.5 70.5 62.5 70.5 C 66 70.5 66.5 65 64 63" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="32.5" cy="65.5" r="2.8" fill="none" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

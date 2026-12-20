@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_eosinophil__body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_eosinophil__nuc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#C8BFFF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#423685"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_eosinophil__gran" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B25126"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_eosinophil__gran_gold" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF4C8"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded eosinophil cell body with subtle organic ruffling -->
+  <path d="M64,15
+           C79,15 92,21 101,31 C110,41 114,54 113,68
+           C112,82 105,95 94,104 C83,112 69,115 55,113
+           C41,111 28,103 21,91 C14,79 13,64 17,50
+           C21,36 31,24 44,19 C50,16 57,15 64,15 Z"
+        fill="url(#fs_studio_eosinophil__body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right inset shadow crescent -->
+  <path d="M27,97 C39,110 60,115 79,109 C96,104 108,89 111,71 C106,86 94,98 78,103 C60,109 41,106 27,97 Z" fill="#A64161" opacity="0.34"/>
+
+  <!-- Upper-left specular inner rim -->
+  <path d="M18,64 C18,46 28,30 44,22 C52,18 61,17 69,18 C57,20 45,25 36,34 C26,43 21,54 18,64 Z" fill="#FFDADB" opacity="0.52"/>
+
+  <!-- Background eosinophilic oval granules (behind/around nucleus) -->
+  <g stroke="#243242" stroke-width="1.2">
+    <ellipse cx="64" cy="27" rx="5.5" ry="3.8" transform="rotate(-12 64 27)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="81" cy="30" rx="5.2" ry="3.6" transform="rotate(24 81 30)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="46" cy="29" rx="5.2" ry="3.6" transform="rotate(-28 46 29)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="32" cy="40" rx="5.4" ry="3.7" transform="rotate(-48 32 40)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="95" cy="41" rx="5.5" ry="3.8" transform="rotate(42 95 41)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="25" cy="58" rx="5.2" ry="3.6" transform="rotate(-82 25 58)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="102" cy="59" rx="5.4" ry="3.7" transform="rotate(78 102 59)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="28" cy="78" rx="5.5" ry="3.8" transform="rotate(48 28 78)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="98" cy="80" rx="5.2" ry="3.6" transform="rotate(-52 98 80)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="42" cy="95" rx="5.4" ry="3.7" transform="rotate(22 42 95)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="62" cy="100" rx="5.6" ry="3.8" transform="rotate(-6 62 100)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="82" cy="96" rx="5.2" ry="3.6" transform="rotate(-28 82 96)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="64" cy="84" rx="5.0" ry="3.4" transform="rotate(14 64 84)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="64" cy="44" rx="4.8" ry="3.4" transform="rotate(-18 64 44)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+  </g>
+
+  <!-- Iconic bilobed nucleus joined by a slender shaded chromatin bridge -->
+  <g>
+    <!-- Soft shadow cast under nuclear bridge & lobes -->
+    <path d="M38,68 C40,78 52,82 59,74 C62,70 67,70 70,74 C76,82 90,80 94,69 C91,77 79,79 72,72 C68,68 62,68 58,72 C51,78 41,76 38,68 Z" fill="#6B203B" opacity="0.32"/>
+
+    <!-- Bilobed nucleus silhouette (left lobe + thin neck + right lobe) -->
+    <path d="M43,43
+             C52,41 59,49 58,59 C58,62 61,63 64,63 C67,63 70,62 70,59
+             C70,49 77,42 86,44 C95,46 99,56 97,67 C95,77 86,84 77,81
+             C71,79 69,73 68,70 C67,68 61,68 60,70 C59,74 56,80 49,81
+             C40,83 32,76 31,65 C30,54 35,45 43,43 Z"
+          fill="url(#fs_studio_eosinophil__nuc)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Shaded chromatin neck bridge -->
+    <path d="M58,62 C61,64 67,64 70,62 L70,69 C67,67 61,67 58,69 Z" fill="#423685" opacity="0.55"/>
+
+    <!-- Lower-right inset shadows inside each lobe -->
+    <path d="M35,71 C39,79 49,81 55,75 C57,72 58,69 58,66 C55,73 46,77 35,71 Z" fill="#423685" opacity="0.38"/>
+    <path d="M74,76 C80,81 90,79 94,71 C96,67 96,62 95,58 C93,67 86,76 74,76 Z" fill="#423685" opacity="0.38"/>
+
+    <!-- Upper-left specular highlights on both lobes -->
+    <path d="M35,58 C35,50 40,46 47,46 C42,49 39,54 38,60 Z" fill="#E0D9FF" opacity="0.55"/>
+    <path d="M74,56 C75,49 80,46 86,47 C81,49 78,53 77,58 Z" fill="#E0D9FF" opacity="0.5"/>
+  </g>
+
+  <!-- Foreground oval eosinophilic granules slightly overlapping lobe edges -->
+  <g stroke="#243242" stroke-width="1.2">
+    <ellipse cx="49" cy="86" rx="5.4" ry="3.7" transform="rotate(-16 49 86)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="77" cy="86" rx="5.2" ry="3.6" transform="rotate(18 77 86)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="36" cy="54" rx="4.8" ry="3.3" transform="rotate(30 36 54)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+    <ellipse cx="92" cy="68" rx="4.8" ry="3.3" transform="rotate(-26 92 68)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="53" cy="38" rx="4.6" ry="3.2" transform="rotate(20 53 38)" fill="url(#fs_studio_eosinophil__gran)"/>
+    <ellipse cx="75" cy="39" rx="4.6" ry="3.2" transform="rotate(-24 75 39)" fill="url(#fs_studio_eosinophil__gran_gold)"/>
+  </g>
+
+  <!-- Bright crystalloid core highlights inside oval granules -->
+  <g fill="#FFF9E0" opacity="0.82">
+    <ellipse cx="63.5" cy="26.5" rx="2.4" ry="1.0" transform="rotate(-12 63.5 26.5)"/>
+    <ellipse cx="80.5" cy="29.5" rx="2.2" ry="0.9" transform="rotate(24 80.5 29.5)"/>
+    <ellipse cx="45.5" cy="28.5" rx="2.2" ry="0.9" transform="rotate(-28 45.5 28.5)"/>
+    <ellipse cx="31.5" cy="39.5" rx="2.3" ry="1.0" transform="rotate(-48 31.5 39.5)"/>
+    <ellipse cx="94.5" cy="40.5" rx="2.3" ry="1.0" transform="rotate(42 94.5 40.5)"/>
+    <ellipse cx="24.6" cy="57.5" rx="2.1" ry="0.9" transform="rotate(-82 24.6 57.5)"/>
+    <ellipse cx="101.5" cy="58.5" rx="2.2" ry="0.9" transform="rotate(78 101.5 58.5)"/>
+    <ellipse cx="27.5" cy="77.5" rx="2.3" ry="1.0" transform="rotate(48 27.5 77.5)"/>
+    <ellipse cx="97.5" cy="79.5" rx="2.1" ry="0.9" transform="rotate(-52 97.5 79.5)"/>
+    <ellipse cx="41.5" cy="94.5" rx="2.2" ry="0.9" transform="rotate(22 41.5 94.5)"/>
+    <ellipse cx="61.5" cy="99.5" rx="2.4" ry="1.0" transform="rotate(-6 61.5 99.5)"/>
+    <ellipse cx="81.5" cy="95.5" rx="2.2" ry="0.9" transform="rotate(-28 81.5 95.5)"/>
+    <ellipse cx="48.5" cy="85.5" rx="2.3" ry="1.0" transform="rotate(-16 48.5 85.5)"/>
+    <ellipse cx="76.5" cy="85.5" rx="2.2" ry="0.9" transform="rotate(18 76.5 85.5)"/>
+    <ellipse cx="35.5" cy="53.5" rx="2.0" ry="0.9" transform="rotate(30 35.5 53.5)"/>
+    <ellipse cx="91.5" cy="67.5" rx="2.0" ry="0.9" transform="rotate(-26 91.5 67.5)"/>
+    <ellipse cx="63.5" cy="83.5" rx="2.1" ry="0.9" transform="rotate(14 63.5 83.5)"/>
+    <ellipse cx="63.5" cy="43.5" rx="2.0" ry="0.9" transform="rotate(-18 63.5 43.5)"/>
+  </g>
+</svg>

@@ -1,15 +1,12 @@
-// Virtualized row-based icon grid shared by LeftDock sidebar (3 cols, 96 px pitch)
-// and LibraryDialog (6 cols, 148 px pitch) — docs/UI_CRAFT_REDESIGN.md §4.
-// Fixed row pitch, 3 overscan rows each side, pinned focused row, batched 24-item WASM SVG hydration,
-// Arrow/Home/End keyboard navigation, hover/focus 264 px AssetPreview, and place-once button activation.
+// Virtualized row-based icon grid shared by LeftDock (2 cols, 114×90 stage)
+// and LibraryDialog (6 cols, 116 px stage) — docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §5.
+// Clean neutral stages (#1C1E24 dark / #F4F5F7 light), zero white backplates, neutral hover rim.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   iconSvgUrl,
   LICENSE_LABEL,
-  needsLightWell,
   requestIconSvgs,
   useSvgHydrationVersion,
-  ZERO_ATTRIBUTION,
   type CatalogIcon,
 } from "../catalog/catalog";
 import { AssetPreview, type PreviewAnchor } from "./AssetPreview";
@@ -31,12 +28,6 @@ type VirtualizedIconGridProps = {
 
 const OVERSCAN = 3;
 
-function licenseDotClass(spdx: CatalogIcon["spdx"]): string {
-  if (ZERO_ATTRIBUTION.has(spdx)) return "zero";
-  if (spdx === "CC-BY-3.0") return "by3";
-  return "other";
-}
-
 export function VirtualizedIconGrid({
   items,
   columns,
@@ -47,7 +38,7 @@ export function VirtualizedIconGrid({
   focusedId,
   onFocusChange,
   onPlace,
-  ariaLabel = "Icon results",
+  ariaLabel = "Medical illustrations",
   testId = "icon-grid",
   enableDrag = true,
 }: VirtualizedIconGridProps) {
@@ -61,7 +52,6 @@ export function VirtualizedIconGrid({
   const hoverCloseTimer = useRef<number>(0);
   const overPreviewRef = useRef(false);
 
-  // Recalculate row pitch on font scaling / resize
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -83,7 +73,6 @@ export function VirtualizedIconGrid({
     };
   }, []);
 
-  // Dismiss preview on Escape globally
   useEffect(() => {
     if (!preview) return;
     const onKey = (e: KeyboardEvent) => {
@@ -113,7 +102,6 @@ export function VirtualizedIconGrid({
   const visibleRowIndices = useMemo(() => {
     const rows: number[] = [];
     for (let r = startRow; r <= endRow; r++) rows.push(r);
-    // Pin focused row so keyboard focus is never dropped during virtualization
     if (focusedRow >= 0 && focusedRow < totalRows && !rows.includes(focusedRow)) {
       rows.push(focusedRow);
       rows.sort((a, b) => a - b);
@@ -121,7 +109,6 @@ export function VirtualizedIconGrid({
     return rows;
   }, [startRow, endRow, focusedRow, totalRows]);
 
-  // Batch-hydrate real SVGs for visible + overscan items via Rust WASM
   const visibleIdsKey = useMemo(() => {
     const ids: string[] = [];
     for (const r of visibleRowIndices) {
@@ -183,7 +170,6 @@ export function VirtualizedIconGrid({
           setScrollTop(nextScroll);
         }
       }
-      // Focus recycled node after virtualized row mounts
       requestAnimationFrame(() => {
         const node = scrollRef.current?.querySelector<HTMLButtonElement>(`[data-icon-index="${clamped}"]`);
         node?.focus({ preventScroll: true });
@@ -193,7 +179,6 @@ export function VirtualizedIconGrid({
   );
 
   const handleTileKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    // Native button activation handles Enter and Space (place once — NO duplicate Enter handler!).
     switch (e.key) {
       case "ArrowRight":
         e.preventDefault();
@@ -239,7 +224,7 @@ export function VirtualizedIconGrid({
         className="vgrid-spacer"
         role="listbox"
         aria-label={ariaLabel}
-        style={{ height: totalHeight + 8, position: "relative" }}
+        style={{ height: totalHeight + 12, position: "relative" }}
       >
         {visibleRowIndices.map((rowIdx) => {
           const start = rowIdx * cols;
@@ -263,9 +248,7 @@ export function VirtualizedIconGrid({
               {rowItems.map((icon, colOffset) => {
                 const idx = start + colOffset;
                 const src = iconSvgUrl(icon.id);
-                const lightWell = needsLightWell(icon);
                 const isFocused = focusedId === icon.id || (focusedId === null && idx === 0);
-                const dotCls = licenseDotClass(icon.spdx);
                 return (
                   <button
                     key={icon.id}
@@ -298,20 +281,12 @@ export function VirtualizedIconGrid({
                     }}
                     onKeyDown={(e) => handleTileKeyDown(e, idx)}
                   >
-                    <span
-                      className={`icon-well ${lightWell ? "light-well" : ""}`}
-                      style={{ height: scaledWellH }}
-                    >
+                    <span className="icon-well" style={{ height: scaledWellH }}>
                       {src ? (
                         <img src={src} alt="" decoding="async" draggable={false} />
                       ) : (
-                        <span className="asset-shimmer" aria-hidden />
+                        <span className="asset-shimmer" aria-hidden="true" />
                       )}
-                      <span
-                        className={`license-dot ${dotCls}`}
-                        aria-hidden
-                        title={LICENSE_LABEL[icon.spdx]}
-                      />
                     </span>
                     <span className="icon-caption">{icon.title}</span>
                   </button>

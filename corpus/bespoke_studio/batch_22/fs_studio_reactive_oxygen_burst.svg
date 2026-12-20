@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_reactive_oxygen_burst__burst_outer" cx="46%" cy="44%" r="58%" fx="44%" fy="42%">
+      <stop offset="0%" stop-color="#FFF2DC"/>
+      <stop offset="36%" stop-color="#FFC7BC"/>
+      <stop offset="72%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_reactive_oxygen_burst__burst_inner" cx="46%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="#FFF8EC" stop-opacity="0.88"/>
+      <stop offset="58%" stop-color="#FFDADB" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#EF858D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_reactive_oxygen_burst__oxygen" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFE8E9"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_reactive_oxygen_burst__electron" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E6E0FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#3E3484"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Uneven pointed reactive oxygen starburst -->
+  <polygon points="64,12 73,34 94,18 89,40 115,37 98,55 116,69 95,74 108,96 86,89 88,113 71,95 59,116 54,93 33,108 40,86 15,89 32,71 12,56 35,51 22,29 44,38 44,16 58,34" fill="url(#fs_studio_reactive_oxygen_burst__burst_outer)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- Lower-right depth bevel on outer starburst rays -->
+  <path d="M 116 69 L 95 74 L 108 96 L 86 89 L 88 113 L 71 95 L 59 116 L 68 91 L 84 103 L 82 84 L 100 90 L 90 71 Z" fill="#7D2A47" fill-opacity="0.32"/>
+
+  <!-- Inner luminous pale-peach core burst -->
+  <polygon points="64,26 71,41 86,32 82,47 99,48 87,59 98,71 84,74 88,89 74,83 71,97 62,85 50,95 50,81 35,84 42,71 29,63 43,56 36,42 50,46 52,30 61,42" fill="url(#fs_studio_reactive_oxygen_burst__burst_inner)"/>
+
+  <!-- Upper-left lit ray edge highlights -->
+  <path d="M 63 17 L 58 34 M 45 20 L 45 37 M 26 32 L 38 47 M 17 56 L 34 52" fill="none" stroke="#FFF9EE" stroke-opacity="0.65" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Bond collar between oxygen pair -->
+  <path d="M 52 67 L 74 63" fill="none" stroke="#243242" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 52 67 L 74 63" fill="none" stroke="#D16474" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Oxygen Atom 1 (left) -->
+  <g>
+    <circle cx="51" cy="67" r="14" fill="url(#fs_studio_reactive_oxygen_burst__oxygen)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M 61 57 A 13.5 13.5 0 0 1 41 77 A 12 12 0 0 0 61 57 Z" fill="#7A2845" fill-opacity="0.36"/>
+    <path d="M 39.6 65 A 11.6 11.6 0 0 1 53 55 A 13.5 13.5 0 0 0 39.6 65 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+    <ellipse cx="45.6" cy="61" rx="4.2" ry="2.4" transform="rotate(-34 45.6 61)" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+
+  <!-- Oxygen Atom 2 (right) -->
+  <g>
+    <circle cx="74" cy="63" r="14" fill="url(#fs_studio_reactive_oxygen_burst__oxygen)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M 84 53 A 13.5 13.5 0 0 1 64 73 A 12 12 0 0 0 84 53 Z" fill="#7A2845" fill-opacity="0.36"/>
+    <path d="M 62.6 61 A 11.6 11.6 0 0 1 76 51 A 13.5 13.5 0 0 0 62.6 61 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+    <ellipse cx="68.6" cy="57" rx="4.2" ry="2.4" transform="rotate(-34 68.6 57)" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+
+  <!-- Lone radical electron dot with luminous halo & subtle spin arc -->
+  <circle cx="90" cy="46" r="8.6" fill="#E6E0FF" fill-opacity="0.55"/>
+  <path d="M 83 41 A 10.5 10.5 0 0 1 98 53" fill="none" stroke="#493E91" stroke-opacity="0.82" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="90" cy="46" r="5.8" fill="url(#fs_studio_reactive_oxygen_burst__electron)" stroke="#243242" stroke-width="1.6"/>
+  <ellipse cx="88" cy="44" rx="2" ry="1.2" transform="rotate(-32 88 44)" fill="#FFFFFF" fill-opacity="0.88"/>
+</svg>

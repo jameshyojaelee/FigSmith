@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Back row: left profile (narrow shoulders, tint) -->
+  <path d="M 17 78 V 62 C 17 53 23 48 31 48 C 39 48 45 53 45 62 V 78 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="31" cy="36" r="8.2" fill="#E2E8F0" stroke="#334155" stroke-width="1.3"/>
+  <!-- Back row: right profile (medium shoulders, tint) -->
+  <path d="M 81 78 V 61 C 81 52 88 47 97 47 C 106 47 112 52 112 61 V 78 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="96.5" cy="35.5" r="8.4" fill="#E2E8F0" stroke="#334155" stroke-width="1.3"/>
+  <!-- Back row: center profile (broad shoulders, shade) -->
+  <path d="M 46 80 V 59 C 46 49 54 44 64 44 C 74 44 82 49 82 59 V 80 Z" fill="#64748B" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="64" cy="31.5" r="9.0" fill="#64748B" stroke="#334155" stroke-width="1.3"/>
+  <!-- Front row: left profile (broad shoulders, base) -->
+  <path d="M 22 106 V 86 C 22 75 31 69 42 69 C 53 69 61 75 61 86 V 106 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="41.5" cy="56" r="9.8" fill="#94A3B8" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 35 70 L 41.5 76 L 48 70" fill="none" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Front row: right profile (slightly narrower shoulders, separated by narrow gap at x=61..67) -->
+  <path d="M 67 106 V 87 C 67 76 75 70 85 70 C 95 70 103 76 103 87 V 106 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="85" cy="57" r="9.4" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 79 71 L 85 77 L 91 71" fill="none" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ground baseline -->
+  <line x1="18" y1="106" x2="108" y2="106" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/>
+</svg>

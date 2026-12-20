@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="adenine-purine">
+    <!-- Exocyclic amine stub -->
+    <line x1="25" y1="40" x2="25" y2="35" fill="none" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="25" cy="34" r="2.2" fill="#9E742B" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- 6-membered pyrimidine hexagon -->
+    <polygon points="25,40 34,45.5 34,56.5 25,62 16,56.5 16,45.5" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Conjugated double-bond detail lines -->
+    <line x1="19.5" y1="47.5" x2="19.5" y2="54.5" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="25" y1="58" x2="31" y2="54.5" fill="none" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Fused 5-membered imidazole pentagon -->
+    <polygon points="34,45.5 44,43 49,51 44,59 34,56.5" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  </g>
+  <g id="ribose-sugar">
+    <!-- Glycosidic bond -->
+    <line x1="44" y1="59" x2="48" y2="68" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Hydroxyl stubs below C2'/C3' -->
+    <line x1="48" y1="86" x2="46" y2="92" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <line x1="62" y1="86" x2="64" y2="92" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <!-- Ribose furanose pentagon -->
+    <polygon points="55,64 66,72 62,86 48,86 44,72" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Ring oxygen marker at apex -->
+    <circle cx="55" cy="64" r="2.2" fill="#9E742B" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+  <g id="triphosphate-arc">
+    <!-- Ester and phosphoanhydride links -->
+    <line x1="65" y1="71" x2="73" y2="60" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="80" y1="55" x2="86" y2="52.5" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <line x1="96" y1="53.5" x2="101" y2="57.5" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <!-- Alpha phosphate -->
+    <circle cx="75" cy="58" r="6.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="75" cy="58" r="1.9" fill="#9E742B" stroke="none"/>
+    <!-- Beta phosphate -->
+    <circle cx="91" cy="51" r="6.5" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="91" cy="51" r="1.9" fill="#F4EAD2" stroke="none"/>
+    <!-- Gamma phosphate (terminal high-energy) -->
+    <circle cx="105.5" cy="60.5" r="7.0" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+    <circle cx="105.5" cy="60.5" r="2.1" fill="#F4EAD2" stroke="none"/>
+  </g>
+</svg>

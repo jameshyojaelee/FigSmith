@@ -1,0 +1,2841 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 108,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "bioicons_servier_servier_heart": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_heart",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "heart by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 114.5
+        },
+        {
+          "name": "west",
+          "x": 28.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 95.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "f461832017558c6515d3d0bdda268d0917eaee78ee683e7f1992ea0cef5b79fa",
+      "sha256_raw": "bbf28577e8ab5fde3afdf987ea4417f125f3e1bcadb6aa84fd6125f07d2c6aa2",
+      "sha256_verbatim": "f461832017558c6515d3d0bdda268d0917eaee78ee683e7f1992ea0cef5b79fa",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/heart.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "H&E",
+        "Human_physiology",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "Servier",
+        "UBERON:0000062",
+        "anatomy"
+      ],
+      "title": "heart",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_liver": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_liver",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "liver by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64.5,
+          "y": 18.5
+        },
+        {
+          "name": "south",
+          "x": 64.5,
+          "y": 85.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 105.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "de1a29a62e141fa193fb0efd4d9eb6b9f265c21e48de6933972fcf84862bf756",
+      "sha256_raw": "954233ef7f988c7bdc0e816bd42ed36493a51d8acaa548fb1e209b0770fe68d9",
+      "sha256_verbatim": "de1a29a62e141fa193fb0efd4d9eb6b9f265c21e48de6933972fcf84862bf756",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/liver.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "H&E",
+        "Human_physiology",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "Servier",
+        "UBERON:0000062",
+        "anatomy"
+      ],
+      "title": "liver",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_369": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_369",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 38B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Mouse Brain by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 123.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 123.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 201.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "b0dae8a61a94552743d1710a77ae6f0e40c1479edbf541fd5533f278136d73f4",
+      "sha256_raw": "fc2ee20ba09b119c1654dae89576bb48f68de7d86736da684a27ba34b8ca5bcc",
+      "sha256_verbatim": "b0dae8a61a94552743d1710a77ae6f0e40c1479edbf541fd5533f278136d73f4",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/369",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "BALB/c",
+        "C57BL/6",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA"
+      ],
+      "title": "Mouse Brain",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "aav_gene_therapy_biodistribution",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "AAV Gene Therapy Biodistribution",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#F4F7FA",
+      "heightMm": 41,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cutaway Compartment",
+      "opacity": 1,
+      "originMm": [
+        4,
+        11
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 100
+    },
+    "a_cap_core": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.8,
+      "id": "a_cap_core",
+      "kind": "rect",
+      "locked": false,
+      "name": "Packaged Genome Core",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        30.6
+      ],
+      "radiusMm": 0.9,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "a_cap_fill": {
+      "creditIds": [],
+      "fill": "#56B4E9",
+      "heightMm": 12.8,
+      "id": "a_cap_fill",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Capsid Interior Glow",
+      "opacity": 0.26,
+      "originMm": [
+        14.1,
+        25.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.8
+    },
+    "a_cap_hex_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_hex_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Outer Edge 0",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        23.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 30,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.8
+    },
+    "a_cap_hex_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_hex_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Outer Edge 1",
+      "opacity": 1,
+      "originMm": [
+        27.255,
+        27.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.8
+    },
+    "a_cap_hex_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_hex_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Outer Edge 2",
+      "opacity": 1,
+      "originMm": [
+        27.255,
+        35.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 150,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.8
+    },
+    "a_cap_hex_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_hex_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Outer Edge 3",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        39.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -150,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.8
+    },
+    "a_cap_hex_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_hex_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Outer Edge 4",
+      "opacity": 1,
+      "originMm": [
+        13.745,
+        35.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -90,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.8
+    },
+    "a_cap_hex_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_hex_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Outer Edge 5",
+      "opacity": 1,
+      "originMm": [
+        13.745,
+        27.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -30,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.95,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.8
+    },
+    "a_cap_in_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_in_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Inner Edge 0",
+      "opacity": 1,
+      "originMm": [
+        24.051,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 120,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.101
+    },
+    "a_cap_in_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_in_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Inner Edge 1",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        35.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -120,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.101
+    },
+    "a_cap_in_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_in_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Inner Edge 2",
+      "opacity": 1,
+      "originMm": [
+        16.949,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.101
+    },
+    "a_cap_rib_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 0",
+      "opacity": 0.75,
+      "originMm": [
+        24.051,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -121.696,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.758
+    },
+    "a_cap_rib_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 1",
+      "opacity": 0.75,
+      "originMm": [
+        24.051,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -30,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.7
+    },
+    "a_cap_rib_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 2",
+      "opacity": 0.75,
+      "originMm": [
+        24.051,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 61.696,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.758
+    },
+    "a_cap_rib_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 3",
+      "opacity": 0.75,
+      "originMm": [
+        20.5,
+        35.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -1.696,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.758
+    },
+    "a_cap_rib_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 4",
+      "opacity": 0.75,
+      "originMm": [
+        20.5,
+        35.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.7
+    },
+    "a_cap_rib_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 5",
+      "opacity": 0.75,
+      "originMm": [
+        20.5,
+        35.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -178.304,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.758
+    },
+    "a_cap_rib_6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_6",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 6",
+      "opacity": 0.75,
+      "originMm": [
+        16.949,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 118.304,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.758
+    },
+    "a_cap_rib_7": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_7",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 7",
+      "opacity": 0.75,
+      "originMm": [
+        16.949,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -150,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.7
+    },
+    "a_cap_rib_8": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cap_rib_8",
+      "kind": "line",
+      "locked": false,
+      "name": "Capsid Rib 8",
+      "opacity": 0.75,
+      "originMm": [
+        16.949,
+        29.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -58.304,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.758
+    },
+    "a_capsid": {
+      "children": [
+        "a_cap_fill",
+        "a_cap_rib_0",
+        "a_cap_rib_1",
+        "a_cap_rib_2",
+        "a_cap_rib_3",
+        "a_cap_rib_4",
+        "a_cap_rib_5",
+        "a_cap_rib_6",
+        "a_cap_rib_7",
+        "a_cap_rib_8",
+        "a_cap_in_0",
+        "a_cap_in_1",
+        "a_cap_in_2",
+        "a_cap_hex_0",
+        "a_cap_hex_1",
+        "a_cap_hex_2",
+        "a_cap_hex_3",
+        "a_cap_hex_4",
+        "a_cap_hex_5",
+        "a_cap_core"
+      ],
+      "creditIds": [],
+      "id": "a_capsid",
+      "locked": false,
+      "name": "AAV capsid",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_capsid_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_capsid_lbl",
+      "locked": false,
+      "name": "AAV capsid label",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "AAV capsid"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_cass_bb": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cass_bb",
+      "kind": "line",
+      "locked": false,
+      "name": "Cassette Backbone",
+      "opacity": 1,
+      "originMm": [
+        79.2,
+        31.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 17.2
+    },
+    "a_cass_litr": {
+      "creditIds": [],
+      "fill": "#D55E00",
+      "heightMm": 3.8,
+      "id": "a_cass_litr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Left ITR",
+      "opacity": 1,
+      "originMm": [
+        79.2,
+        29.6
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.7
+    },
+    "a_cass_orf": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 5.2,
+      "id": "a_cass_orf",
+      "kind": "rect",
+      "locked": false,
+      "name": "Reporter ORF",
+      "opacity": 1,
+      "originMm": [
+        85.5,
+        28.9
+      ],
+      "radiusMm": 0.7,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.7
+    },
+    "a_cass_pa": {
+      "creditIds": [],
+      "fill": "#CC79A7",
+      "heightMm": 3.8,
+      "id": "a_cass_pa",
+      "kind": "rect",
+      "locked": false,
+      "name": "PolyA",
+      "opacity": 1,
+      "originMm": [
+        92,
+        29.6
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "a_cass_prom": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 4.4,
+      "id": "a_cass_prom",
+      "kind": "rect",
+      "locked": false,
+      "name": "Promoter",
+      "opacity": 1,
+      "originMm": [
+        81.6,
+        29.3
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.1
+    },
+    "a_cass_ritr": {
+      "creditIds": [],
+      "fill": "#D55E00",
+      "heightMm": 3.8,
+      "id": "a_cass_ritr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Right ITR",
+      "opacity": 1,
+      "originMm": [
+        94.7,
+        29.6
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.7
+    },
+    "a_cass_tss_a1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cass_tss_a1",
+      "kind": "line",
+      "locked": false,
+      "name": "TSS Head 1",
+      "opacity": 1,
+      "originMm": [
+        85.15,
+        26.15
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 37.405,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.07
+    },
+    "a_cass_tss_a2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cass_tss_a2",
+      "kind": "line",
+      "locked": false,
+      "name": "TSS Head 2",
+      "opacity": 1,
+      "originMm": [
+        85.15,
+        27.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -37.405,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.07
+    },
+    "a_cass_tss_h": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cass_tss_h",
+      "kind": "line",
+      "locked": false,
+      "name": "TSS Arm",
+      "opacity": 1,
+      "originMm": [
+        83.15,
+        26.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.85
+    },
+    "a_cass_tss_v": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_cass_tss_v",
+      "kind": "line",
+      "locked": false,
+      "name": "TSS Stem",
+      "opacity": 1,
+      "originMm": [
+        83.15,
+        29.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.5
+    },
+    "a_cassette": {
+      "children": [
+        "a_cass_bb",
+        "a_cass_litr",
+        "a_cass_prom",
+        "a_cass_tss_v",
+        "a_cass_tss_h",
+        "a_cass_tss_a1",
+        "a_cass_tss_a2",
+        "a_cass_orf",
+        "a_cass_pa",
+        "a_cass_ritr"
+      ],
+      "creditIds": [],
+      "id": "a_cassette",
+      "locked": false,
+      "name": "Expression unit",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_cassette_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_cassette_lbl",
+      "locked": false,
+      "name": "Expression unit label",
+      "opacity": 1,
+      "originMm": [
+        87.8,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Expression unit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_comp_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_comp_lbl",
+      "locked": false,
+      "name": "Cutaway Label",
+      "opacity": 1,
+      "originMm": [
+        7,
+        14.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Cutaway view"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_conn_1": {
+      "bendMm": -2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_capsid",
+        "port": "east"
+      },
+      "id": "a_conn_1",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Capsid to ssDNA",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_ssdna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_2": {
+      "bendMm": 2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ssdna",
+        "port": "east"
+      },
+      "id": "a_conn_2",
+      "kind": "modulation",
+      "locked": false,
+      "name": "ssDNA to Expression unit",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.65,
+      "to": {
+        "nodeId": "a_cassette",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_ss_backbone": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_backbone",
+      "kind": "line",
+      "locked": false,
+      "name": "ssDNA Backbone",
+      "opacity": 1,
+      "originMm": [
+        49,
+        31.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "a_ss_litr_bar": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_litr_bar",
+      "kind": "line",
+      "locked": false,
+      "name": "Left ITR Bar",
+      "opacity": 1,
+      "originMm": [
+        47.2,
+        27.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.4
+    },
+    "a_ss_litr_bot": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 2,
+      "id": "a_ss_litr_bot",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Left ITR Bottom Loop",
+      "opacity": 1,
+      "originMm": [
+        46.1,
+        35.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_litr_bot_f": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 2,
+      "id": "a_ss_litr_bot_f",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Left ITR Bottom Fill",
+      "opacity": 0.28,
+      "originMm": [
+        46.1,
+        35.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_litr_stem": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_litr_stem",
+      "kind": "line",
+      "locked": false,
+      "name": "Left ITR Stem",
+      "opacity": 1,
+      "originMm": [
+        47.2,
+        31.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_litr_top": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 2,
+      "id": "a_ss_litr_top",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Left ITR Top Loop",
+      "opacity": 1,
+      "originMm": [
+        46.1,
+        25.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_litr_top_f": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 2,
+      "id": "a_ss_litr_top_f",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Left ITR Top Fill",
+      "opacity": 0.28,
+      "originMm": [
+        46.1,
+        25.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_nt_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_nt_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Nucleotide Tick 0",
+      "opacity": 1,
+      "originMm": [
+        50.3,
+        31.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_nt_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_nt_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Nucleotide Tick 1",
+      "opacity": 1,
+      "originMm": [
+        51.8,
+        31.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_nt_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_nt_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Nucleotide Tick 2",
+      "opacity": 1,
+      "originMm": [
+        53.3,
+        31.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_nt_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_nt_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Nucleotide Tick 3",
+      "opacity": 1,
+      "originMm": [
+        54.8,
+        31.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_nt_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_nt_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Nucleotide Tick 4",
+      "opacity": 1,
+      "originMm": [
+        56.3,
+        31.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_nt_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_nt_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Nucleotide Tick 5",
+      "opacity": 1,
+      "originMm": [
+        57.8,
+        31.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_ritr_bar": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_ritr_bar",
+      "kind": "line",
+      "locked": false,
+      "name": "Right ITR Bar",
+      "opacity": 1,
+      "originMm": [
+        60.8,
+        27.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.4
+    },
+    "a_ss_ritr_bot": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 2,
+      "id": "a_ss_ritr_bot",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Right ITR Bottom Loop",
+      "opacity": 1,
+      "originMm": [
+        59.7,
+        35.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_ritr_bot_f": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 2,
+      "id": "a_ss_ritr_bot_f",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Right ITR Bottom Fill",
+      "opacity": 0.28,
+      "originMm": [
+        59.7,
+        35.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_ritr_stem": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_ss_ritr_stem",
+      "kind": "line",
+      "locked": false,
+      "name": "Right ITR Stem",
+      "opacity": 1,
+      "originMm": [
+        59,
+        31.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "a_ss_ritr_top": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 2,
+      "id": "a_ss_ritr_top",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Right ITR Top Loop",
+      "opacity": 1,
+      "originMm": [
+        59.7,
+        25.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ss_ritr_top_f": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 2,
+      "id": "a_ss_ritr_top_f",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Right ITR Top Fill",
+      "opacity": 0.28,
+      "originMm": [
+        59.7,
+        25.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "a_ssdna": {
+      "children": [
+        "a_ss_backbone",
+        "a_ss_nt_0",
+        "a_ss_nt_1",
+        "a_ss_nt_2",
+        "a_ss_nt_3",
+        "a_ss_nt_4",
+        "a_ss_nt_5",
+        "a_ss_litr_stem",
+        "a_ss_litr_bar",
+        "a_ss_litr_top_f",
+        "a_ss_litr_top",
+        "a_ss_litr_bot_f",
+        "a_ss_litr_bot",
+        "a_ss_ritr_stem",
+        "a_ss_ritr_bar",
+        "a_ss_ritr_top_f",
+        "a_ss_ritr_top",
+        "a_ss_ritr_bot_f",
+        "a_ss_ritr_bot"
+      ],
+      "creditIds": [],
+      "id": "a_ssdna",
+      "locked": false,
+      "name": "Single strand",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_ssdna_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ssdna_lbl",
+      "locked": false,
+      "name": "Single strand label",
+      "opacity": 1,
+      "originMm": [
+        54,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Single strand"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Panel A Title",
+      "opacity": 1,
+      "originMm": [
+        10.2,
+        7.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Vector architecture"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": "#F4F7FA",
+      "heightMm": 41,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Illustrative Sites Compartment",
+      "opacity": 1,
+      "originMm": [
+        4,
+        63
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 100
+    },
+    "b_brain": {
+      "creditIds": [
+        "niaid_369"
+      ],
+      "iconId": "niaid_369",
+      "id": "b_brain",
+      "locked": false,
+      "name": "Brain",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        77.75
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 21
+    },
+    "b_brain_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_brain_lbl",
+      "locked": false,
+      "name": "Brain label",
+      "opacity": 1,
+      "originMm": [
+        87,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Brain"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_comp_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_comp_lbl",
+      "locked": false,
+      "name": "Illustrative Sites Label",
+      "opacity": 1,
+      "originMm": [
+        7,
+        66.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Illustrative sites"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_heart": {
+      "creditIds": [
+        "bioicons_servier_servier_heart"
+      ],
+      "iconId": "bioicons_servier_servier_heart",
+      "id": "b_heart",
+      "locked": false,
+      "name": "Heart",
+      "opacity": 1,
+      "originMm": [
+        45,
+        74
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_heart_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_heart_lbl",
+      "locked": false,
+      "name": "Heart label",
+      "opacity": 1,
+      "originMm": [
+        54,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Heart"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_liver": {
+      "creditIds": [
+        "bioicons_servier_servier_liver"
+      ],
+      "iconId": "bioicons_servier_servier_liver",
+      "id": "b_liver",
+      "locked": false,
+      "name": "Liver",
+      "opacity": 1,
+      "originMm": [
+        12,
+        74
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_liver_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_liver_lbl",
+      "locked": false,
+      "name": "Liver label",
+      "opacity": 1,
+      "originMm": [
+        21,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Liver"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Panel C Title",
+      "opacity": 1,
+      "originMm": [
+        10.2,
+        59.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Tissue readouts"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_grid_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline 100",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 41
+    },
+    "c_grid_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline 25",
+      "opacity": 1,
+      "originMm": [
+        124,
+        72.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 41
+    },
+    "c_grid_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline 50",
+      "opacity": 1,
+      "originMm": [
+        124,
+        55.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 41
+    },
+    "c_grid_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Gridline 75",
+      "opacity": 1,
+      "originMm": [
+        124,
+        38.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E2E8F0",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 41
+    },
+    "c_mean_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mean_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Mean Liver",
+      "opacity": 1,
+      "originMm": [
+        127.233,
+        55.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.9,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.2
+    },
+    "c_mean_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mean_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Mean Heart",
+      "opacity": 1,
+      "originMm": [
+        140.9,
+        70.91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.9,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.2
+    },
+    "c_mean_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_mean_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Mean Brain",
+      "opacity": 1,
+      "originMm": [
+        154.567,
+        80.513
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.9,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.2
+    },
+    "c_pt_0_0": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_0_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Liver Obs 1",
+      "opacity": 1,
+      "originMm": [
+        128.033,
+        59.39
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_0_1": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_0_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Liver Obs 2",
+      "opacity": 1,
+      "originMm": [
+        130.033,
+        49.34
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_0_2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_0_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Liver Obs 3",
+      "opacity": 1,
+      "originMm": [
+        132.033,
+        55.37
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_1_0": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_1_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Heart Obs 1",
+      "opacity": 1,
+      "originMm": [
+        141.7,
+        74.13
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_1_1": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_1_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Heart Obs 2",
+      "opacity": 1,
+      "originMm": [
+        143.7,
+        66.09
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_1_2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_1_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Heart Obs 3",
+      "opacity": 1,
+      "originMm": [
+        145.7,
+        70.11
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_2_0": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_2_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Brain Obs 1",
+      "opacity": 1,
+      "originMm": [
+        155.367,
+        79.49
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_2_1": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_2_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Brain Obs 2",
+      "opacity": 1,
+      "originMm": [
+        157.367,
+        82.84
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_pt_2_2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.6,
+      "id": "c_pt_2_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Brain Obs 3",
+      "opacity": 1,
+      "originMm": [
+        159.367,
+        76.81
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_subtitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_subtitle",
+      "locked": false,
+      "name": "Synthetic Subtitle",
+      "opacity": 1,
+      "originMm": [
+        114.2,
+        14.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Panel B Title",
+      "opacity": 1,
+      "originMm": [
+        114.2,
+        7.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Reporter expression"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X Axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        89
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 41
+    },
+    "c_xlbl_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_0",
+      "locked": false,
+      "name": "X Label Liver",
+      "opacity": 1,
+      "originMm": [
+        130.833,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Liver"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_1",
+      "locked": false,
+      "name": "X Label Heart",
+      "opacity": 1,
+      "originMm": [
+        144.5,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Heart"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_2",
+      "locked": false,
+      "name": "X Label Brain",
+      "opacity": 1,
+      "originMm": [
+        158.167,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Brain"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xtick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "X Tick Liver",
+      "opacity": 1,
+      "originMm": [
+        130.833,
+        89
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_xtick_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_1",
+      "kind": "line",
+      "locked": false,
+      "name": "X Tick Heart",
+      "opacity": 1,
+      "originMm": [
+        144.5,
+        89
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_xtick_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_2",
+      "kind": "line",
+      "locked": false,
+      "name": "X Tick Brain",
+      "opacity": 1,
+      "originMm": [
+        158.167,
+        89
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_xtitle": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xtitle",
+      "locked": false,
+      "name": "X Axis Title",
+      "opacity": 1,
+      "originMm": [
+        144.5,
+        100.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Tissue"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 67
+    },
+    "c_ylbl_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_0",
+      "locked": false,
+      "name": "Y Label 0",
+      "opacity": 1,
+      "originMm": [
+        122,
+        89.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_100",
+      "locked": false,
+      "name": "Y Label 100",
+      "opacity": 1,
+      "originMm": [
+        122,
+        22.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_25": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_25",
+      "locked": false,
+      "name": "Y Label 25",
+      "opacity": 1,
+      "originMm": [
+        122,
+        73.05
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "25"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_50",
+      "locked": false,
+      "name": "Y Label 50",
+      "opacity": 1,
+      "originMm": [
+        122,
+        56.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_75": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_75",
+      "locked": false,
+      "name": "Y Label 75",
+      "opacity": 1,
+      "originMm": [
+        122,
+        39.55
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "75"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ytick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Tick 0",
+      "opacity": 1,
+      "originMm": [
+        123,
+        89
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_ytick_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Tick 100",
+      "opacity": 1,
+      "originMm": [
+        123,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_ytick_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Tick 25",
+      "opacity": 1,
+      "originMm": [
+        123,
+        72.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_ytick_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Tick 50",
+      "opacity": 1,
+      "originMm": [
+        123,
+        55.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_ytick_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Tick 75",
+      "opacity": 1,
+      "originMm": [
+        123,
+        38.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "c_ytitle": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ytitle",
+      "locked": false,
+      "name": "Y Axis Title",
+      "opacity": 1,
+      "originMm": [
+        112.5,
+        55.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Signal (a.u.)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_comp_lbl",
+        "a_capsid",
+        "a_capsid_lbl",
+        "a_ssdna",
+        "a_ssdna_lbl",
+        "a_cassette",
+        "a_cassette_lbl",
+        "a_conn_1",
+        "a_conn_2"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 48,
+          "w": 100,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          0,
+          3.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "c_title",
+        "c_subtitle",
+        "c_grid_25",
+        "c_grid_50",
+        "c_grid_75",
+        "c_grid_100",
+        "c_yaxis",
+        "c_xaxis",
+        "c_ytick_0",
+        "c_ylbl_0",
+        "c_ytick_25",
+        "c_ylbl_25",
+        "c_ytick_50",
+        "c_ylbl_50",
+        "c_ytick_75",
+        "c_ylbl_75",
+        "c_ytick_100",
+        "c_ylbl_100",
+        "c_ytitle",
+        "c_xtick_0",
+        "c_xlbl_0",
+        "c_mean_0",
+        "c_pt_0_0",
+        "c_pt_0_1",
+        "c_pt_0_2",
+        "c_xtick_1",
+        "c_xlbl_1",
+        "c_mean_1",
+        "c_pt_1_0",
+        "c_pt_1_1",
+        "c_pt_1_2",
+        "c_xtick_2",
+        "c_xlbl_2",
+        "c_mean_2",
+        "c_pt_2_0",
+        "c_pt_2_1",
+        "c_pt_2_2",
+        "c_xtitle"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 100,
+          "w": 62,
+          "x": 108,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          0,
+          3.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_comp_lbl",
+        "b_liver",
+        "b_liver_lbl",
+        "b_heart",
+        "b_heart_lbl",
+        "b_brain",
+        "b_brain_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 48,
+          "w": 100,
+          "x": 4,
+          "y": 56
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          0,
+          3.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "AAV Gene Therapy Vector Design, Tropism & Tissue Expression"
+}

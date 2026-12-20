@@ -7,6 +7,176 @@
     "widthMm": 183
   },
   "attribution": {
+    "niaid_342": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_342",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 324B metadata, canonicalized to 128x256 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "MHC Class ICD8 TCR Complex by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 11.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 124.5
+        },
+        {
+          "name": "west",
+          "x": 35.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 103.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 68.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 69.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 93.5,
+          "y": 249.5
+        }
+      ],
+      "sha256_norm": "993589fc7ce7bac141b008acf5e43e4c615d011ec79ae82ff76bd6fb1dab018a",
+      "sha256_raw": "69d9e114d5061514a1b878aa485a0a0fd9ff2b0a6ab34dae5f2283ca072db58d",
+      "sha256_verbatim": "993589fc7ce7bac141b008acf5e43e4c615d011ec79ae82ff76bd6fb1dab018a",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/342",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MESH:D013601",
+        "NHEJ",
+        "RT-qPCR"
+      ],
+      "title": "MHC Class ICD8 TCR Complex",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_438": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_438",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 141B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 31.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 58.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 69.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 39.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "99780df9ea1573ecab5646ca9100116a52439c46c09f7333254392ae09340fc9",
+      "sha256_raw": "0021c9cb9f511b4e0a16dd1d0c4a667d9fce06356c5016e7e40efbb498d480c0",
+      "sha256_verbatim": "99780df9ea1573ecab5646ca9100116a52439c46c09f7333254392ae09340fc9",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/438",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
     "niaid_765": {
       "author": "Ryan Kissinger",
       "id": "niaid_765",
@@ -231,176 +401,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012594": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012594",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 49B metadata, canonicalized to 128x256 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "Cytokine receptor by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 23.5
-        },
-        {
-          "name": "west",
-          "x": 42.5,
-          "y": 127.5
-        },
-        {
-          "name": "east",
-          "x": 85.5,
-          "y": 127.5
-        },
-        {
-          "name": "extracellular",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 58.5,
-          "y": 127.5
-        },
-        {
-          "name": "intracellular",
-          "x": 52.5,
-          "y": 248.5
-        }
-      ],
-      "sha256_norm": "2166826835f0d702c85998f9d592e48685876e4e744be8643f52b69a04b013c8",
-      "sha256_raw": "207f10255b7958ba7e0d7696848c9930d1882c56c28409bfd797f56631bf70ab",
-      "sha256_verbatim": "2166826835f0d702c85998f9d592e48685876e4e744be8643f52b69a04b013c8",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012594",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "Cas9",
-        "Cryo-EM",
-        "GO:0003674",
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011506",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-1280215",
-        "R-HSA-168256",
-        "R-HSA-5260271",
-        "RTK",
-        "TCR",
-        "cytokine",
-        "enzyme",
-        "ion channel",
-        "kinase",
-        "protein",
-        "proteomics",
-        "receptor"
-      ],
-      "title": "Cytokine receptor",
-      "viewBox": [
-        128,
-        256
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_014832": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_014832",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "CD8 by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 24.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 231.5
-        },
-        {
-          "name": "west",
-          "x": 10.5,
-          "y": 127.5
-        },
-        {
-          "name": "east",
-          "x": 117.5,
-          "y": 127.5
-        },
-        {
-          "name": "extracellular",
-          "x": 44.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 127.5
-        },
-        {
-          "name": "intracellular",
-          "x": 44.5,
-          "y": 249.5
-        }
-      ],
-      "sha256_norm": "3e2589df5254827cf0f523191d8bf147f3f5d83089d989d427b5f6394a7b6448",
-      "sha256_raw": "2f0049d2de3a63a8a6d1dbd34d84a468c70942a43dd610b3a697bcbad21fda67",
-      "sha256_verbatim": "3e2589df5254827cf0f523191d8bf147f3f5d83089d989d427b5f6394a7b6448",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-014832",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MESH:D013601",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-9945266",
-        "RTK",
-        "T cell",
-        "T lymphocyte",
-        "TCR",
-        "TIL",
-        "Th1",
-        "Th17",
-        "Treg"
-      ],
-      "title": "CD8",
-      "viewBox": [
-        128,
-        256
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -540,9 +540,9 @@
     },
     "cd8": {
       "creditIds": [
-        "reactome_r_ico_014832"
+        "niaid_342"
       ],
-      "iconId": "reactome_r_ico_014832",
+      "iconId": "niaid_342",
       "id": "cd8",
       "locked": false,
       "name": "CD8 Coreceptor",
@@ -561,9 +561,9 @@
     },
     "cyto_rec": {
       "creditIds": [
-        "reactome_r_ico_012594"
+        "niaid_438"
       ],
-      "iconId": "reactome_r_ico_012594",
+      "iconId": "niaid_438",
       "id": "cyto_rec",
       "locked": false,
       "name": "Cytokine Receptor",
@@ -575,7 +575,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "studio",
+      "style": "original",
       "type": "icon",
       "visible": true,
       "widthMm": 16

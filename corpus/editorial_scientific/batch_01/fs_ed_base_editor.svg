@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Base editor (fs_ed_base_editor) | Palette: slate_blue -->
+  <!-- Flexible linker connecting nickase to deaminase -->
+  <path d="M 39 50 C 39 39 43 32 49 31" fill="none" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Left shoulder of Cas9 nickase cradle -->
+  <path d="M 27 65 C 27 49 36 45 45 48 C 49 50 47 59 38 64 L 27 65 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Right shoulder of Cas9 nickase cradle -->
+  <path d="M 101 65 C 101 49 92 45 83 48 C 79 50 81 59 90 64 L 101 65 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Lower Cas9 nickase body cradling the open DNA loop -->
+  <path d="M 30 78 C 42 82 53 83 64 83 C 75 83 86 82 98 78 C 96 96 83 107 64 107 C 45 107 32 96 30 78 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Compact deaminase domain seated above the open DNA loop -->
+  <rect x="48" y="19" width="32" height="19" rx="9.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" data-stroke-role="contour" />
+  <!-- Deaminase catalytic pocket notch -->
+  <path d="M 59 38 L 64 33.5 L 69 38" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <!-- Left dsDNA base-pair rungs -->
+  <line x1="21" y1="67" x2="21" y2="75" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="28" y1="67" x2="28" y2="75" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Right dsDNA base-pair rungs -->
+  <line x1="100" y1="67" x2="100" y2="75" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="107" y1="67" x2="107" y2="75" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Upper DNA strand opening into exposed ssDNA loop -->
+  <path d="M 16 67 L 35 67 C 44 67 49 52 64 52 C 79 52 84 67 93 67 L 112 67" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Lower target DNA strand -->
+  <path d="M 16 75 L 36 75 C 46 75 54 78 64 78 C 74 78 82 75 92 75 L 112 75" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- sgRNA guide paired with target strand -->
+  <path d="M 43 71 C 53 73 75 73 85 71" fill="none" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <!-- Guide-target pairing rungs -->
+  <line x1="48" y1="72" x2="48" y2="77" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="73" x2="56" y2="78" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="73" x2="64" y2="78" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="73" x2="72" y2="78" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="72" x2="80" y2="77" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Flanking exposed base ticks -->
+  <line x1="53" y1="54" x2="51" y2="49" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="54" x2="77" y2="49" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <!-- Target exposed base marked with a crisp square beneath the deaminase -->
+  <rect x="60" y="43.5" width="8" height="8" rx="1.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.3" data-stroke-role="contour" />
+  <!-- Subtle NUC domain crease -->
+  <path d="M 48 96 C 57 99 71 99 80 96" fill="none" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

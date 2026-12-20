@@ -103,6 +103,68 @@
       ],
       "zero_attribution_eligible": false
     },
+    "bioicons_servier_servier_t_lymphocyte": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_t_lymphocyte",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "t lymphocyte by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "324a07e98f0678f4019a07e2f4f6aa125792b90d6087872bf097e367586ae783",
+      "sha256_raw": "45d8313b71bc0520304dd58495ac64f5492b48a7485739c9bee5f818b88de7aa",
+      "sha256_verbatim": "324a07e98f0678f4019a07e2f4f6aa125792b90d6087872bf097e367586ae783",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/t-lymphocyte.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Blood_Immunology",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "MESH:D013601",
+        "Servier",
+        "T cell",
+        "T lymphocyte",
+        "TIL",
+        "Th1",
+        "Th17",
+        "Treg",
+        "killer T cell"
+      ],
+      "title": "t lymphocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
     "niaid_891": {
       "author": "Ryan Kissinger",
       "id": "niaid_891",
@@ -187,69 +249,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012595": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012595",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Cytotoxic T Lymphocyte by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 6.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 120.5
-        },
-        {
-          "name": "west",
-          "x": 12.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 116.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "49dec825321b0b56a320135116b2e972de4e0b91fce7a91449e965a1f6ab3bfb",
-      "sha256_raw": "48d297f76d2694e0e6d3cf1de58172502d1f4e891fa96d83f2e5c87150d05387",
-      "sha256_verbatim": "49dec825321b0b56a320135116b2e972de4e0b91fce7a91449e965a1f6ab3bfb",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012595",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "MESH:D013601",
-        "R-HSA-1280218",
-        "R-HSA-9675151",
-        "T cell",
-        "T lymphocyte",
-        "TIL",
-        "Th1",
-        "Th17",
-        "Treg",
-        "cell_type",
-        "killer T cell"
-      ],
-      "title": "Cytotoxic T Lymphocyte",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -341,9 +340,9 @@
     },
     "ctl": {
       "creditIds": [
-        "reactome_r_ico_012595"
+        "bioicons_servier_servier_t_lymphocyte"
       ],
-      "iconId": "reactome_r_ico_012595",
+      "iconId": "bioicons_servier_servier_t_lymphocyte",
       "id": "ctl",
       "locked": false,
       "name": "Activated CD8+ CTL",

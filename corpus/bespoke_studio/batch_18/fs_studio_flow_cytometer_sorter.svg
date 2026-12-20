@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__nozzle_glass" x1="15%" y1="20%" x2="90%" y2="80%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="35%" stop-color="#BCF4E8"/>
+      <stop offset="72%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__teal_body" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__laser_beam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#F6B954"/>
+      <stop offset="60%" stop-color="#FFF0B9"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_flow_cytometer_sorter__flash" cx="50%" cy="50%" r="50%" fx="45%" fy="45%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="42%" stop-color="#FFF0B9"/>
+      <stop offset="78%" stop-color="#F6B954" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#F6B954" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_flow_cytometer_sorter__amber_drop" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_flow_cytometer_sorter__coral_drop" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_flow_cytometer_sorter__teal_drop" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__plate_metal" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="50%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__tube_inner" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#166378"/>
+      <stop offset="55%" stop-color="#243242"/>
+      <stop offset="100%" stop-color="#182430"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__tube_glass" x1="12%" y1="20%" x2="90%" y2="80%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.72"/>
+      <stop offset="35%" stop-color="#B5DDEF" stop-opacity="0.32"/>
+      <stop offset="75%" stop-color="#5686AA" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__amber_pool" x1="25%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="45%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_flow_cytometer_sorter__coral_pool" x1="25%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="45%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Laser emitter module (left) -->
+  <g id="fs_studio_flow_cytometer_sorter__laser_unit">
+    <rect x="13" y="45" width="23" height="14" rx="2.5" fill="url(#fs_studio_flow_cytometer_sorter__teal_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 15.5 56.5 L 15.5 47.5 L 33.5 47.5" fill="none" stroke="#BCF4E8" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 16 57 L 34 57 L 34 48" fill="none" stroke="#166378" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <!-- Laser nozzle tip -->
+    <rect x="36" y="48.5" width="6" height="7" rx="1.2" fill="url(#fs_studio_flow_cytometer_sorter__plate_metal)" stroke="#243242" stroke-width="1.4"/>
+    <!-- Amber power indicator -->
+    <circle cx="21" cy="52" r="2.2" fill="#F6B954" stroke="#243242" stroke-width="1.1"/>
+  </g>
+
+  <!-- Fluorescence detector lens (right) -->
+  <g id="fs_studio_flow_cytometer_sorter__detector">
+    <path d="M 88 47.5 Q 84.5 52 88 56.5 L 93 56.5 L 93 47.5 Z" fill="url(#fs_studio_flow_cytometer_sorter__nozzle_glass)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="93" y="45.5" width="19" height="13" rx="2.5" fill="url(#fs_studio_flow_cytometer_sorter__teal_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 95.5 48 L 109.5 48" stroke="#BCF4E8" stroke-width="1.3" stroke-linecap="round" opacity="0.6"/>
+    <!-- Scatter rays into detector -->
+    <path d="M 70 50 L 84 48.5" stroke="#BCF4E8" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>
+    <path d="M 70 54 L 84 55.5" stroke="#F6B954" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>
+  </g>
+
+  <!-- Electrostatic deflection plates -->
+  <g id="fs_studio_flow_cytometer_sorter__plates">
+    <!-- Left plate -->
+    <rect x="42" y="64" width="6.5" height="17" rx="2" fill="url(#fs_studio_flow_cytometer_sorter__plate_metal)" stroke="#243242" stroke-width="1.5"/>
+    <rect x="47.2" y="66" width="1.5" height="13" rx="0.7" fill="#F6B954"/>
+    <!-- Right plate -->
+    <rect x="79.5" y="64" width="6.5" height="17" rx="2" fill="url(#fs_studio_flow_cytometer_sorter__plate_metal)" stroke="#243242" stroke-width="1.5"/>
+    <rect x="79.3" y="66" width="1.5" height="13" rx="0.7" fill="#EF858D"/>
+  </g>
+
+  <!-- Sample stream & laser crossing -->
+  <g id="fs_studio_flow_cytometer_sorter__stream">
+    <!-- Vertical stream from nozzle to breakoff -->
+    <path d="M 64 16 L 64 62" stroke="#38B6B1" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 63.3 16 L 63.3 61" stroke="#BCF4E8" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+    <!-- Laser beam -->
+    <polygon points="42,50.3 64,51.2 64,52.8 42,53.7" fill="url(#fs_studio_flow_cytometer_sorter__laser_beam)"/>
+    <path d="M 42 52 L 64 52" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    <!-- Interrogation glow flash -->
+    <circle cx="64" cy="52" r="8" fill="url(#fs_studio_flow_cytometer_sorter__flash)"/>
+    <!-- Cells inside stream -->
+    <circle cx="64" cy="24" r="2.6" fill="url(#fs_studio_flow_cytometer_sorter__amber_drop)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="64" cy="34" r="2.6" fill="url(#fs_studio_flow_cytometer_sorter__coral_drop)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="64" cy="52" r="3" fill="url(#fs_studio_flow_cytometer_sorter__amber_drop)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="63" cy="51" r="0.9" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Glazed quartz flow nozzle (drawn over upper stream for glass depth) -->
+  <g id="fs_studio_flow_cytometer_sorter__nozzle">
+    <!-- Top rim flange -->
+    <rect x="46" y="12" width="36" height="5.5" rx="2.5" fill="url(#fs_studio_flow_cytometer_sorter__teal_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tapered glass nozzle body -->
+    <path d="M 49 17.5 L 79 17.5 L 79 25 C 79 31 70 36 68 41.5 L 60 41.5 C 58 36 49 31 49 25 Z" fill="url(#fs_studio_flow_cytometer_sorter__nozzle_glass)" fill-opacity="0.58" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Inner fluid meniscus -->
+    <path d="M 50.5 22 Q 64 24.5 77.5 22" fill="none" stroke="#BCF4E8" stroke-width="1.2" opacity="0.8"/>
+    <!-- Nozzle specular glass glaze -->
+    <path d="M 52.5 19.5 L 55.5 19.5 L 55.5 25 C 55.5 29.5 60.5 34 62 39.5 L 60.2 39.5 C 58.2 34 52.5 29.5 52.5 25 Z" fill="#F1FCFF" opacity="0.65"/>
+    <!-- Lower-right glass shadow -->
+    <path d="M 75.5 19.5 L 77.5 19.5 L 77.5 25 C 77.5 30 70 35 67.5 40 L 66 40 C 68.5 35 75.5 29.5 75.5 25 Z" fill="#166378" opacity="0.34"/>
+  </g>
+
+  <!-- Deflected droplet trajectories -->
+  <g id="fs_studio_flow_cytometer_sorter__droplets">
+    <!-- Subtle trajectory guides -->
+    <path d="M 64 62 Q 52 72 37 86" fill="none" stroke="#F6B954" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.5 3" opacity="0.7"/>
+    <path d="M 64 62 Q 76 72 91 86" fill="none" stroke="#EF858D" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.5 3" opacity="0.7"/>
+
+    <!-- Left-deflected amber droplets -->
+    <circle cx="56" cy="69" r="3.4" fill="url(#fs_studio_flow_cytometer_sorter__amber_drop)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="54.8" cy="67.8" r="1" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="46" cy="78" r="3.4" fill="url(#fs_studio_flow_cytometer_sorter__amber_drop)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="44.8" cy="76.8" r="1" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="37" cy="87" r="3.2" fill="url(#fs_studio_flow_cytometer_sorter__amber_drop)" stroke="#243242" stroke-width="1.3"/>
+
+    <!-- Right-deflected coral droplets -->
+    <circle cx="72" cy="69" r="3.4" fill="url(#fs_studio_flow_cytometer_sorter__coral_drop)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="70.8" cy="67.8" r="1" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="82" cy="78" r="3.4" fill="url(#fs_studio_flow_cytometer_sorter__coral_drop)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="80.8" cy="76.8" r="1" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="91" cy="87" r="3.2" fill="url(#fs_studio_flow_cytometer_sorter__coral_drop)" stroke="#243242" stroke-width="1.3"/>
+
+    <!-- Center uncharged droplet -->
+    <circle cx="64" cy="74" r="2.8" fill="url(#fs_studio_flow_cytometer_sorter__teal_drop)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="64" cy="84" r="2.4" fill="url(#fs_studio_flow_cytometer_sorter__teal_drop)" stroke="#243242" stroke-width="1.2" opacity="0.85"/>
+  </g>
+
+  <!-- Left collection tube (Amber sorted population) -->
+  <g id="fs_studio_flow_cytometer_sorter__tube_left">
+    <!-- Tube shaded interior -->
+    <path d="M 24 89 L 46 89 L 46 105 A 11 11 0 0 1 24 105 Z" fill="url(#fs_studio_flow_cytometer_sorter__tube_inner)"/>
+    <!-- Collected amber liquid -->
+    <path d="M 25.5 101 L 44.5 101 L 44.5 105 A 9.5 9.5 0 0 1 25.5 105 Z" fill="url(#fs_studio_flow_cytometer_sorter__amber_pool)"/>
+    <ellipse cx="35" cy="101" rx="9.5" ry="2.2" fill="#FFF0B9"/>
+    <!-- Glass tube front glaze -->
+    <path d="M 24 89 L 46 89 L 46 105 A 11 11 0 0 1 24 105 Z" fill="url(#fs_studio_flow_cytometer_sorter__tube_glass)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Flared top rim -->
+    <ellipse cx="35" cy="89" rx="12.5" ry="3.2" fill="#BCF4E8" stroke="#243242" stroke-width="1.6"/>
+    <ellipse cx="35" cy="89" rx="9.8" ry="1.9" fill="#166378"/>
+    <!-- Left vertical glass highlight -->
+    <path d="M 27.5 93 L 27.5 105.5" stroke="#F1FCFF" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+  </g>
+
+  <!-- Right collection tube (Coral sorted population) -->
+  <g id="fs_studio_flow_cytometer_sorter__tube_right">
+    <!-- Tube shaded interior -->
+    <path d="M 82 89 L 104 89 L 104 105 A 11 11 0 0 1 82 105 Z" fill="url(#fs_studio_flow_cytometer_sorter__tube_inner)"/>
+    <!-- Collected coral liquid -->
+    <path d="M 83.5 101 L 102.5 101 L 102.5 105 A 9.5 9.5 0 0 1 83.5 105 Z" fill="url(#fs_studio_flow_cytometer_sorter__coral_pool)"/>
+    <ellipse cx="93" cy="101" rx="9.5" ry="2.2" fill="#FFDADB"/>
+    <!-- Glass tube front glaze -->
+    <path d="M 82 89 L 104 89 L 104 105 A 11 11 0 0 1 82 105 Z" fill="url(#fs_studio_flow_cytometer_sorter__tube_glass)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Flared top rim -->
+    <ellipse cx="93" cy="89" rx="12.5" ry="3.2" fill="#BCF4E8" stroke="#243242" stroke-width="1.6"/>
+    <ellipse cx="93" cy="89" rx="9.8" ry="1.9" fill="#166378"/>
+    <!-- Left vertical glass highlight -->
+    <path d="M 85.5 93 L 85.5 105.5" stroke="#F1FCFF" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+  </g>
+</svg>

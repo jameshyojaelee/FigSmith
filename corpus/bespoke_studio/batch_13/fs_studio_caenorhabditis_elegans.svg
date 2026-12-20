@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_caenorhabditis_elegans__cuticle" x1="25%" y1="18%" x2="82%" y2="92%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_caenorhabditis_elegans__pharynx" cx="30%" cy="25%" r="76%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_caenorhabditis_elegans__gut" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#8FD8B8"/>
+      <stop offset="50%" stop-color="#48A68F"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_caenorhabditis_elegans__egg" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#D9E9FC"/>
+      <stop offset="100%" stop-color="#849FC4"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Tapered S-curved translucent nematode cuticle -->
+  <g>
+    <path d="M 16 38 C 21 27, 40 18, 63 18 C 85 18, 102 27, 101 42 C 100 56, 81 64, 62 70 C 47 75, 39 81, 41 88 C 43 96, 58 100, 77 98 C 94 96, 106 89, 114.5 81.5 C 115.8 80.4, 116.8 81.6, 115.5 83.8 C 107.5 95, 93 106, 73 109 C 50 112, 29 104, 26 90 C 23 76, 36 65, 56 59 C 73 54, 85 48, 85 41 C 85 33, 75 29, 61 29 C 44 29, 29 34, 20.5 41.5 C 17.5 43.2, 14.8 40.8, 16 38 Z" fill="url(#fs_studio_caenorhabditis_elegans__cuticle)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Inner-bend shadow crescents (concave sides of the S) -->
+    <path d="M 27 38 C 36 32, 48 29, 61 29 C 74 29, 84 33, 85 41 C 85 45, 81 49, 75 52 C 83 49, 89 45, 89 40 C 89 31, 77 25.5, 61 25.5 C 46 25.5, 34 30, 27 38 Z" fill="#3B6285" opacity="0.34"/>
+    <path d="M 38 89 C 37 80, 45 73, 62 68 C 75 64, 88 58, 95 50 C 89 60, 76 67, 61 72 C 47 76.5, 41 82, 42 88.5 C 44 96, 57 100, 76 98.5 C 57 102.5, 40 98.5, 38 89 Z" fill="#3B6285" opacity="0.32"/>
+
+    <!-- Lit outer-curve specular highlight ribbons -->
+    <path d="M 22 33 C 30 24.5, 45 20.5, 63 20.5 C 80 20.5, 93 26.5, 97 36" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+    <path d="M 31 86 C 28.5 76, 39 67.5, 57 62" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 34 99 C 44 106.5, 60 108.5, 78 105.5 C 91 103.5, 102 96.5, 109 89.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.52"/>
+  </g>
+
+  <!-- Thin continuous intestinal tract running from terminal bulb to posterior rectum -->
+  <g>
+    <path d="M 55 24 C 74 22.5, 92 29, 92.5 41.5 C 93 52, 76 59, 59 64.5 C 42 70, 33 78, 34.5 89 C 36 100, 53 105.5, 73 103 C 85 101.5, 95 96.5, 102 91" fill="none" stroke="url(#fs_studio_caenorhabditis_elegans__gut)" stroke-width="4.2" stroke-linecap="round" opacity="0.72"/>
+    <!-- Intestinal lumen highlight line -->
+    <path d="M 56 23.8 C 74 22.5, 91.5 29, 92 41 C 92.5 51.5, 76 58.5, 59 64 C 42 69.5, 33.5 77.5, 35 88.5 C 36.5 99, 53 104.5, 72.5 102" fill="none" stroke="#D5F5D9" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+  </g>
+
+  <!-- Subtle mid-body translucent embryonic eggs inside uterus -->
+  <g stroke="#425B82" stroke-width="1.0" opacity="0.75">
+    <ellipse cx="64" cy="64.5" rx="3.4" ry="2.2" transform="rotate(-18 64 64.5)" fill="url(#fs_studio_caenorhabditis_elegans__egg)"/>
+    <ellipse cx="55.5" cy="67.8" rx="3.4" ry="2.2" transform="rotate(-22 55.5 67.8)" fill="url(#fs_studio_caenorhabditis_elegans__egg)"/>
+    <ellipse cx="47.5" cy="71.8" rx="3.2" ry="2.1" transform="rotate(-28 47.5 71.8)" fill="url(#fs_studio_caenorhabditis_elegans__egg)"/>
+  </g>
+
+  <!-- Characteristic C. elegans two-bulb pharynx (procorpus -> anterior bulb -> isthmus -> terminal bulb) -->
+  <g stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Buccal tube & procorpus -->
+    <path d="M 20.5 36.8 C 24 33, 28 30.2, 32.5 28.2" fill="none" stroke="#166378" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Anterior bulb (metacorpus) -->
+    <ellipse cx="36" cy="27" rx="4.2" ry="3.2" transform="rotate(-22 36 27)" fill="url(#fs_studio_caenorhabditis_elegans__pharynx)"/>
+    <!-- Narrow isthmus -->
+    <path d="M 40.2 25.5 C 43 24.5, 45.8 24, 48.2 23.8" fill="none" stroke="#166378" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- Prominent terminal pharyngeal bulb -->
+    <ellipse cx="52.8" cy="23.8" rx="5.1" ry="4.1" transform="rotate(-6 52.8 23.8)" fill="url(#fs_studio_caenorhabditis_elegans__pharynx)"/>
+    <!-- Internal grinder chevron inside terminal bulb -->
+    <path d="M 51.5 22.3 L 54.2 23.8 L 51.5 25.3" fill="none" stroke="#F1FCFF" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Tiny specular glints on pharyngeal bulbs -->
+    <circle cx="34.8" cy="25.8" r="1" fill="#F1FCFF" stroke="none" opacity="0.8"/>
+    <circle cx="51" cy="22.1" r="1.2" fill="#F1FCFF" stroke="none" opacity="0.82"/>
+  </g>
+</svg>

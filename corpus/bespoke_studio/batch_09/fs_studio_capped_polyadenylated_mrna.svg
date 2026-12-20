@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_capped_polyadenylated_mrna__cds_violet" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_capped_polyadenylated_mrna__utr_strand" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#C8BEFA"/>
+      <stop offset="50%" stop-color="#7665C9"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_capped_polyadenylated_mrna__cap_top" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="55%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#D4862F"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_capped_polyadenylated_mrna__cap_side" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F4BA50"/>
+      <stop offset="55%" stop-color="#C9782A"/>
+      <stop offset="100%" stop-color="#8F4B18"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_capped_polyadenylated_mrna__polya_bead" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wavy 5' UTR strand leading from faceted cap to thick coding segment -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 35 34 C 42 40, 34 52, 42 56" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 35 34 C 42 40, 34 52, 42 56" stroke="url(#fs_studio_capped_polyadenylated_mrna__utr_strand)" stroke-width="3.4"/>
+    <!-- Wavy 3' UTR strand leading from thick coding segment to poly(A) tail -->
+    <path d="M 94 64 C 102 68, 98 79, 86 83 C 74 87, 56 86, 52 96" stroke="#243242" stroke-width="6.2"/>
+    <path d="M 94 64 C 102 68, 98 79, 86 83 C 74 87, 56 86, 52 96" stroke="url(#fs_studio_capped_polyadenylated_mrna__utr_strand)" stroke-width="3.4"/>
+  </g>
+
+  <!-- Thick Coding Segment (CDS) as a sculpted wavy volumetric ribbon -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 38 46 C 54 37, 72 45, 92 54 C 98 57, 100 64, 96 69 C 93 73, 87 74, 81 71 C 64 64, 50 58, 38 64 C 33 67, 29 61, 31 54 C 32 50, 35 48, 38 46 Z" fill="url(#fs_studio_capped_polyadenylated_mrna__cds_violet)"/>
+    <!-- Upper-left specular highlight along CDS -->
+    <path d="M 41 50 C 55 43, 71 49, 90 57" fill="none" stroke="#E0D9FF" stroke-width="2.6" opacity="0.68"/>
+    <!-- Lower-right inset shadow along CDS -->
+    <path d="M 42 62 C 56 57, 72 64, 91 71 C 78 69, 58 63, 42 62 Z" fill="#493E91" opacity="0.36" stroke="none"/>
+    <!-- Subtle codon segment notches on CDS -->
+    <path d="M 52 46 L 49 58 M 65 49 L 62 61 M 78 54 L 75 66" fill="none" stroke="#493E91" stroke-width="1.5" opacity="0.65"/>
+  </g>
+
+  <!-- 5' m7G Faceted Cap (jewel-like hexagonal prism with crisp bevels) -->
+  <g stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="26,15 39,22 39,37 26,44 13,37 13,22" fill="url(#fs_studio_capped_polyadenylated_mrna__cap_side)"/>
+    <polygon points="26,15 39,22 26,30 13,22" fill="url(#fs_studio_capped_polyadenylated_mrna__cap_top)"/>
+    <polygon points="13,22 26,30 26,44 13,37" fill="#F4BA50"/>
+    <polygon points="26,30 39,22 39,37 26,44" fill="#B26426" opacity="0.72"/>
+    <path d="M 18 22 L 26 17.5 L 33 21.5" fill="none" stroke="#FFF0B9" stroke-width="2" opacity="0.88"/>
+  </g>
+
+  <!-- Connecting spine under Poly(A) tail beads -->
+  <path d="M 50 96 C 62 105, 88 106, 108 98" fill="none" stroke="#243242" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M 50 96 C 62 105, 88 106, 108 98" fill="none" stroke="#166378" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Repeated Poly(A) Tail Beads (6 volumetric teal pearls with shaded lower edges) -->
+  <g stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="49" cy="96" r="7.4" fill="url(#fs_studio_capped_polyadenylated_mrna__polya_bead)"/>
+    <path d="M 44 100 C 48 103, 54 102, 56 97 C 54 101, 48 104, 44 100 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <path d="M 44 92 C 46 90, 49 90, 51 91" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.72"/>
+
+    <circle cx="61" cy="101" r="7.4" fill="url(#fs_studio_capped_polyadenylated_mrna__polya_bead)"/>
+    <path d="M 56 105 C 60 108, 66 107, 68 102 C 66 106, 60 109, 56 105 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <path d="M 56 97 C 58 95, 61 95, 63 96" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.72"/>
+
+    <circle cx="73" cy="103" r="7.4" fill="url(#fs_studio_capped_polyadenylated_mrna__polya_bead)"/>
+    <path d="M 68 107 C 72 110, 78 109, 80 104 C 78 108, 72 111, 68 107 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <path d="M 68 99 C 70 97, 73 97, 75 98" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.72"/>
+
+    <circle cx="85" cy="103" r="7.4" fill="url(#fs_studio_capped_polyadenylated_mrna__polya_bead)"/>
+    <path d="M 80 107 C 84 110, 90 109, 92 104 C 90 108, 84 111, 80 107 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <path d="M 80 99 C 82 97, 85 97, 87 98" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.72"/>
+
+    <circle cx="97" cy="101" r="7.4" fill="url(#fs_studio_capped_polyadenylated_mrna__polya_bead)"/>
+    <path d="M 92 105 C 96 108, 102 107, 104 102 C 102 106, 96 109, 92 105 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <path d="M 92 97 C 94 95, 97 95, 99 96" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.72"/>
+
+    <circle cx="109" cy="97" r="7.0" fill="url(#fs_studio_capped_polyadenylated_mrna__polya_bead)"/>
+    <path d="M 104 101 C 108 104, 114 103, 115 98 C 114 102, 108 104, 104 101 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <path d="M 104 93 C 106 91, 109 91, 111 92" fill="none" stroke="#BCF4E8" stroke-width="1.5" opacity="0.72"/>
+  </g>
+</svg>

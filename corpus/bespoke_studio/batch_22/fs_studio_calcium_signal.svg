@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_calcium_signal__main_orb" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_calcium_signal__sat_orb" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D1FAF1"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#14586B"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_calcium_signal__plus" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF5C4"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#BA6C24"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_calcium_signal__halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#BCF4E8" stop-opacity="0.5"/>
+      <stop offset="65%" stop-color="#38B6B1" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38B6B1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle ion flux glow & radiating wave arcs -->
+  <circle cx="64" cy="46" r="35" fill="url(#fs_studio_calcium_signal__halo)"/>
+  <path d="M 33 76 A 38 38 0 0 0 95 76" fill="none" stroke="#38B6B1" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 24 85 A 48 48 0 0 0 104 85" fill="none" stroke="#38B6B1" stroke-opacity="0.42" stroke-width="1.3" stroke-linecap="round"/>
+
+  <!-- Subtle radiating trajectory rays to satellite ions -->
+  <path d="M 41 68 L 29 79 M 51 75 L 44 90 M 64 76 L 64 95 M 77 75 L 84 90 M 87 68 L 99 79" fill="none" stroke="#38B6B1" stroke-opacity="0.58" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="3 4"/>
+
+  <!-- Large floating Ca2+ sphere -->
+  <g>
+    <circle cx="64" cy="46" r="27" fill="url(#fs_studio_calcium_signal__main_orb)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Lower-right inset shadow crescent -->
+    <path d="M 83 27 A 26.5 26.5 0 0 1 45 65 A 24 24 0 0 0 83 27 Z" fill="#0D4354" fill-opacity="0.35"/>
+    <!-- Lit upper-left crescent -->
+    <path d="M 41.5 43 A 23 23 0 0 1 67.5 22.8 A 26 26 0 0 0 41.5 43 Z" fill="#E8FFF9" fill-opacity="0.54"/>
+    <!-- Glossy specular glaze -->
+    <ellipse cx="52" cy="32.5" rx="7.2" ry="4" transform="rotate(-34 52 32.5)" fill="#FFFFFF" fill-opacity="0.74"/>
+    <circle cx="46.5" cy="37" r="1.8" fill="#FFFFFF" fill-opacity="0.82"/>
+
+    <!-- Two small raised plus marks (+ +) with drop-offset shadow for 3D relief -->
+    <!-- Plus 1 shadow -->
+    <path d="M 54.5 43.2 L 54.5 54.8 M 48.7 49 L 60.3 49" fill="none" stroke="#0C3F4F" stroke-opacity="0.48" stroke-width="4.4" stroke-linecap="round"/>
+    <!-- Plus 1 body -->
+    <path d="M 53.5 42.2 L 53.5 53.8 M 47.7 48 L 59.3 48" fill="none" stroke="#243242" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M 53.5 42.2 L 53.5 53.8 M 47.7 48 L 59.3 48" fill="none" stroke="url(#fs_studio_calcium_signal__plus)" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Plus 2 shadow -->
+    <path d="M 75.5 43.2 L 75.5 54.8 M 69.7 49 L 81.3 49" fill="none" stroke="#0C3F4F" stroke-opacity="0.48" stroke-width="4.4" stroke-linecap="round"/>
+    <!-- Plus 2 body -->
+    <path d="M 74.5 42.2 L 74.5 53.8 M 68.7 48 L 80.3 48" fill="none" stroke="#243242" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M 74.5 42.2 L 74.5 53.8 M 68.7 48 L 80.3 48" fill="none" stroke="url(#fs_studio_calcium_signal__plus)" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Radiating Satellite Ions (with shaded bases) -->
+  <!-- Far left satellite -->
+  <g>
+    <circle cx="23" cy="83" r="7.2" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 16.5 85.2 A 6.8 6.8 0 0 0 29.5 85.2 A 6.4 6.4 0 0 1 16.5 85.2 Z" fill="#0B3B4A" fill-opacity="0.44"/>
+    <ellipse cx="20.6" cy="80.2" rx="2.4" ry="1.4" transform="rotate(-30 20.6 80.2)" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+  <!-- Mid-left satellite -->
+  <g>
+    <circle cx="41" cy="97" r="8.5" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 33.4 99.6 A 8 8 0 0 0 48.6 99.6 A 7.6 7.6 0 0 1 33.4 99.6 Z" fill="#0B3B4A" fill-opacity="0.44"/>
+    <ellipse cx="38.2" cy="93.8" rx="2.8" ry="1.6" transform="rotate(-30 38.2 93.8)" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+  <!-- Center-bottom satellite -->
+  <g>
+    <circle cx="64" cy="104" r="9.5" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.6"/>
+    <path d="M 55.4 106.8 A 9 9 0 0 0 72.6 106.8 A 8.4 8.4 0 0 1 55.4 106.8 Z" fill="#0B3B4A" fill-opacity="0.45"/>
+    <ellipse cx="60.8" cy="100.4" rx="3.2" ry="1.8" transform="rotate(-30 60.8 100.4)" fill="#FFFFFF" fill-opacity="0.74"/>
+  </g>
+  <!-- Mid-right satellite -->
+  <g>
+    <circle cx="87" cy="97" r="8.5" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 79.4 99.6 A 8 8 0 0 0 94.6 99.6 A 7.6 7.6 0 0 1 79.4 99.6 Z" fill="#0B3B4A" fill-opacity="0.44"/>
+    <ellipse cx="84.2" cy="93.8" rx="2.8" ry="1.6" transform="rotate(-30 84.2 93.8)" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+  <!-- Far right satellite -->
+  <g>
+    <circle cx="105" cy="83" r="7.2" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.5"/>
+    <path d="M 98.5 85.2 A 6.8 6.8 0 0 0 111.5 85.2 A 6.4 6.4 0 0 1 98.5 85.2 Z" fill="#0B3B4A" fill-opacity="0.44"/>
+    <ellipse cx="102.6" cy="80.2" rx="2.4" ry="1.4" transform="rotate(-30 102.6 80.2)" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+
+  <!-- Two small upper flank micro-ions -->
+  <g>
+    <circle cx="22" cy="56" r="4.6" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="20.5" cy="54.5" r="1.3" fill="#FFFFFF" fill-opacity="0.75"/>
+  </g>
+  <g>
+    <circle cx="106" cy="56" r="4.6" fill="url(#fs_studio_calcium_signal__sat_orb)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="104.5" cy="54.5" r="1.3" fill="#FFFFFF" fill-opacity="0.75"/>
+  </g>
+</svg>

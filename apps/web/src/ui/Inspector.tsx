@@ -1,95 +1,130 @@
-// Right contextual Inspector (docs/UI_CRAFT_REDESIGN.md §5):
-// Hairline-separated sections, custom Picker (zero native <select>), bespoke Journal Preset picker
-// with badge pill, anchored Theme Recolor popover with 6 live swatches, Build Plate action,
-// SelectionBar inspector fallback row, and circular 40×40 SVG Reviewer #2 score ring.
+// Design-first 320 px Right Inspector (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §3).
+// Sticky 3-tab bar: Design | Canvas | Layers.
+// Zero Reviewer #2, Credits, or promotional bloat here (those live in ReviewerSheet).
 import {
-  AlertCircle,
-  AlertTriangle,
+  AlignCenter,
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
+  AlignHorizontalSpaceAround,
+  AlignLeft,
+  AlignRight,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  AlignVerticalSpaceAround,
+  ArrowDown,
+  ArrowDownToLine,
+  ArrowUp,
+  ArrowUpToLine,
+  Bold,
   Check,
-  CheckCircle2,
   ChevronDown,
-  ClipboardCopy,
-  Info,
+  ChevronRight,
+  Copy,
+  Dna,
+  Eye,
+  EyeOff,
+  FlipHorizontal2,
+  FlipVertical2,
+  Folder,
+  Grid3x3,
+  Group,
+  Image,
+  Italic,
   LayoutGrid,
-  Wrench,
+  Link2,
+  Lock,
+  MoveUpRight,
+  RotateCcw,
+  Shapes,
+  Type,
+  Ungroup,
+  Unlink2,
+  Unlock,
+  Waves,
 } from "lucide-react";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { drawerRows, gateLabel } from "../audit/presentation";
-import { PLATE_GRID, wellLabel } from "../bio/primitives";
+import {
+  arrowHead,
+  barHead,
+  circle,
+  diamondHead,
+  necessaryBarHead,
+  openTriangleHead,
+  PLATE_GRID,
+  polyline,
+  wellLabel,
+  type LocalPath,
+} from "../bio/primitives";
 import { assets } from "../bridge/assets";
-import { engine, useWasmStatus, wasmRuntime } from "../bridge/engine";
-import { iconById } from "../catalog/catalog";
+import { iconById, iconSvgUrl } from "../catalog/catalog";
+import { hexToOklab, oklabToHex } from "../color/color";
 import { mm3, roundAway } from "../scene/canonical";
-import { hasPose, minScale, parentMap, worldBounds, worldMatrix } from "../scene/geometry";
-import { JOURNAL_SPECS, PALETTE_LABEL, PALETTES, PLATE_PRESETS, PRESET_LABEL } from "../scene/registry";
-import type { ConnectorKind, Id, LabwareKind, Palette, PlateFormat, Preset, Report, SceneNode, Well } from "../scene/types";
+import { hasPose, localBox, minScale, parentMap, worldBounds, worldMatrix } from "../scene/geometry";
+import { JOURNAL_SPECS, PALETTE_LABEL, PALETTES, PRESET_LABEL } from "../scene/registry";
+import type {
+  ConnectorKind,
+  ConnectorNode,
+  Hex,
+  IconNode,
+  Id,
+  LabwareKind,
+  MicroplateNode,
+  Paint,
+  Palette,
+  ParametricDnaNode,
+  ParametricMembraneNode,
+  PlateFormat,
+  Preset,
+  SceneNode,
+  ShapeNode,
+  StrokeDash,
+  TextNode,
+  Well,
+} from "../scene/types";
 import * as A from "../state/actions";
-import { docStore, studio, useDoc, useStudio } from "../state/studio";
-import { Credits } from "./Credits";
-import { LicensePill } from "./LeftDock";
+import { docStore, studio, useDoc, useStudio, type InspectorTab, type Proof } from "../state/studio";
+import { PathPreview } from "./PathPreview";
 import { Picker, type PickerOption } from "./Picker";
 import { formatJournalBadge } from "./PlateBuilderDialog";
-import { SelectionActionsRow } from "./SelectionBar";
+import { LicenseTag } from "./ReviewerSheet";
 
-function useReportState(): { report: Report; fromRust: boolean } {
-  const snap = useDoc();
-  const target = useStudio((s) => s.target);
-  const wasm = useWasmStatus();
-  const syncReport = useMemo(
-    () => engine.audit(docStore.doc, snap.rev, target, { hasMedia: (s) => assets.has(s) }),
-    [snap.rev, snap.doc, target],
-  );
-  const [rustAudit, setRustAudit] = useState<{ key: string; report: Report } | null>(null);
-  const auditKey = `${snap.doc.documentId}:${snap.rev}:${target.format}:${target.dpi ?? "null"}`;
+export { useReport, useReportState } from "./ReviewerSheet";
 
-  useEffect(() => {
-    if (wasm.status !== "ready") return;
-    let cancelled = false;
-    void wasmRuntime
-      .audit(docStore.doc, target)
-      .then((rep) => {
-        if (!cancelled) {
-          setRustAudit({ key: auditKey, report: { ...rep, rev: snap.rev } });
-        }
-      })
-      .catch(() => {
-        // Keep synchronous TS report on edge cases
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [auditKey, wasm.status, snap.doc, snap.rev, target]);
-
-  const fromRust = Boolean(rustAudit && rustAudit.key === auditKey);
-  return { report: fromRust ? rustAudit!.report : syncReport, fromRust };
-}
-
-export function useReport(): Report {
-  return useReportState().report;
-}
-
-export function Inspector({ bodyRef }: { bodyRef?: React.RefObject<HTMLDivElement | null> }) {
-  const d = useDoc().doc;
-  const selection = useStudio((s) => s.selection);
-  const nodes = selection.map((id) => d.nodes[id]).filter(Boolean) as SceneNode[];
-  const n = nodes.length === 1 ? nodes[0] : null;
+// ---------------- Shared Controls ----------------
+function ToggleSwitch({
+  label,
+  checked,
+  onChange,
+  disabled = false,
+  testId,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+  testId?: string;
+}) {
   return (
-    <div className="dock right" style={{ height: "100%" }} aria-label="Inspector">
-      <div ref={bodyRef} className="dock-body">
-        {nodes.length > 0 && <Transform nodes={nodes} />}
-        {nodes.length > 0 && <SelectionActionsRow />}
-        {nodes.length === 0 && <DocumentPanel />}
-        {n && <Contextual node={n} />}
-        {nodes.length > 1 && <MultiPanel ids={selection} />}
-        <ReviewerDrawer />
-        <Credits />
-      </div>
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      data-testid={testId}
+      className="toggle-switch"
+      onClick={() => onChange(!checked)}
+    >
+      <span>{label}</span>
+      <span className="switch-track">
+        <i />
+      </span>
+    </button>
   );
 }
 
-// ---------- numeric field with units (Enter commits, Escape restores, arrows nudge) ----------
 export function NumField({
   label,
   value,
@@ -99,7 +134,7 @@ export function NumField({
   min,
   max,
   disabled,
-  places = 3,
+  places = 2,
 }: {
   label: string;
   value: number | "Mixed";
@@ -121,7 +156,7 @@ export function NumField({
     if (m[2] === "pt" && unit === "mm") v = (v * 25.4) / 72;
     if (min !== undefined) v = Math.max(min, v);
     if (max !== undefined) v = Math.min(max, v);
-    onCommit(roundAway(v, places));
+    onCommit(roundAway(v, Math.max(places, 3)));
   };
   return (
     <label className="field" title={label}>
@@ -145,28 +180,256 @@ export function NumField({
           }
         }}
       />
-      <span className="u">{unit}</span>
+      {unit && <span className="u">{unit}</span>}
     </label>
   );
 }
 
-function Transform({ nodes }: { nodes: SceneNode[] }) {
+function RangeRow({
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number, commit: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="range-row">
+      <span className="range-label">{label}</span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value), false)}
+        onPointerUp={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}
+        onKeyUp={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}
+      />
+      <output className="mono">
+        {value.toFixed(step < 0.01 ? 3 : step < 1 ? 1 : 0)}
+        {unit}
+      </output>
+    </div>
+  );
+}
+
+// ---------------- Main 320 px Inspector Shell ----------------
+export function Inspector({ bodyRef }: { bodyRef?: React.RefObject<HTMLDivElement | null> }) {
+  const tab = useStudio((s) => s.inspectorTab);
+  const d = useDoc().doc;
+  const selection = useStudio((s) => s.selection);
+  const nodes = selection.map((id) => d.nodes[id]).filter(Boolean) as SceneNode[];
+
+  const tabs: { id: InspectorTab; label: string }[] = [
+    { id: "design", label: "Design" },
+    { id: "canvas", label: "Canvas" },
+    { id: "layers", label: "Layers" },
+  ];
+
+  return (
+    <aside className="dock right inspector" aria-label="Inspector" data-testid="inspector">
+      <div className="tabs sticky-tabs" role="tablist" aria-label="Inspector tabs">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            className={tab === t.id ? "active" : ""}
+            data-testid={`inspector-tab-${t.id}`}
+            onClick={() => studio.set({ inspectorTab: t.id })}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div ref={bodyRef} className="dock-body scroll">
+        {tab === "design" && <DesignTab nodes={nodes} />}
+        {tab === "canvas" && <CanvasTab />}
+        {tab === "layers" && <LayersTab />}
+      </div>
+    </aside>
+  );
+}
+
+// =========================================================================================
+// TAB 1: DESIGN (Contextual to selection)
+// =========================================================================================
+function DesignTab({ nodes }: { nodes: SceneNode[] }) {
+  if (nodes.length === 0) {
+    return (
+      <section className="insp-section">
+        <h3>Selection</h3>
+        <small>Select any object, connector, membrane, or label on the artboard to edit its design properties.</small>
+        <button
+          type="button"
+          className="secondary"
+          style={{ width: "100%", marginTop: 10 }}
+          onClick={() => studio.set({ inspectorTab: "canvas" })}
+        >
+          Open Canvas settings
+        </button>
+      </section>
+    );
+  }
+
+  const single = nodes.length === 1 ? nodes[0] : null;
+  const hasPosed = nodes.some(hasPose);
+
+  return (
+    <>
+      {hasPosed && <TransformSection nodes={nodes} />}
+      {single && <ContextualDesign node={single} />}
+      {hasPosed && <ArrangeSection nodes={nodes} />}
+    </>
+  );
+}
+
+function TransformSection({ nodes }: { nodes: SceneNode[] }) {
   const d = docStore.doc;
-  const pm = parentMap(d);
   const posed = nodes.filter(hasPose);
+  const [aspectLocked, setAspectLocked] = useState(true);
+  if (!posed.length) return null;
+
+  const single = posed.length === 1 ? posed[0] : null;
+  const locked = nodes.some((n) => n.locked);
+  const hidden = nodes.every((n) => !n.visible);
+  const isIconOnly = posed.every((n) => n.type === "icon");
+  const isLinkedPanel = single?.type === "linked_panel";
+  const forceAspectLock = isIconOnly || isLinkedPanel;
+  const effectiveAspectLock = forceAspectLock || aspectLocked;
+
   const same = <T,>(f: (n: (typeof posed)[0]) => T): T | "Mixed" =>
     posed.every((n) => f(n) === f(posed[0])) ? f(posed[0]) : "Mixed";
+
+  const dimsOf = (n: (typeof posed)[0]): [number, number] => {
+    const b = localBox(d, n);
+    return [b.w, b.h];
+  };
+  const sameW = posed.every((n) => Math.abs(dimsOf(n)[0] - dimsOf(posed[0])[0]) < 1e-3) ? dimsOf(posed[0])[0] : "Mixed";
+  const sameH = posed.every((n) => Math.abs(dimsOf(n)[1] - dimsOf(posed[0])[1]) < 1e-3) ? dimsOf(posed[0])[1] : "Mixed";
+
+  const canResize = single !== null && ["icon", "shape", "labware", "microplate", "linked_panel", "group"].includes(single.type) && !(single.type === "group" && !single.panel);
+  const canFlip = posed.every((n) => n.type !== "text");
+
   const set = (label: string, f: (n: (typeof posed)[0], v: number) => SceneNode) => (v: number) =>
     A.commit(
       posed.filter((n) => !n.locked).map((n) => ({ op: "put" as const, node: f(n, v) })),
       label,
     );
-  const b = nodes.length === 1 ? worldBounds(d, nodes[0].id, pm) : null;
-  const locked = nodes.some((n) => n.locked);
-  if (!posed.length) return null;
+
+  const resizeSingle = (axis: "w" | "h", nextVal: number) => {
+    if (!single || single.locked) return;
+    const [curW, curH] = dimsOf(single);
+    const ratio = curW > 0 ? curH / curW : 1;
+    const targetW = axis === "w" ? nextVal : effectiveAspectLock ? nextVal / (ratio || 1) : curW;
+    const targetH = axis === "h" ? nextVal : effectiveAspectLock ? nextVal * ratio : curH;
+    switch (single.type) {
+      case "icon": {
+        const cat = iconById(single.iconId);
+        const w = axis === "w" ? nextVal : cat ? (nextVal * cat.viewBox[0]) / cat.viewBox[1] : nextVal;
+        A.updateNode({ ...single, widthMm: mm3(Math.max(1, w)) }, "Resize");
+        return;
+      }
+      case "microplate":
+        A.updateNode({ ...single, widthMm: mm3(Math.max(5, targetW)) }, "Resize plate");
+        return;
+      case "shape":
+        A.updateNode(
+          {
+            ...single,
+            widthMm: mm3(Math.max(single.kind === "line" ? 0 : 0.5, targetW)),
+            heightMm: mm3(Math.max(single.kind === "line" ? 0 : 0.5, targetH)),
+          },
+          "Resize shape",
+        );
+        return;
+      case "labware":
+        A.updateNode({ ...single, widthMm: mm3(Math.max(1, targetW)), heightMm: mm3(Math.max(1, targetH)) }, "Resize labware");
+        return;
+      case "linked_panel":
+        A.updateNode({ ...single, widthMm: mm3(Math.max(1, targetW)), heightMm: mm3(Math.max(1, targetH)) }, "Resize panel");
+        return;
+      case "group":
+        if (single.panel) {
+          A.updateNode(
+            { ...single, panel: { ...single.panel, frame: { ...single.panel.frame, w: mm3(Math.max(5, targetW)), h: mm3(Math.max(5, targetH)) } } },
+            "Resize frame",
+          );
+        }
+        return;
+    }
+  };
+
+  const toggleFlip = (axis: "flipX" | "flipY") => {
+    if (!canFlip || locked) return;
+    const allOn = posed.every((n) => Boolean(n[axis]));
+    A.commit(
+      posed.filter((n) => !n.locked).map((n) => ({ op: "put" as const, node: { ...n, [axis]: !allOn } })),
+      axis === "flipX" ? "Flip horizontal" : "Flip vertical",
+    );
+  };
+
+  const toggleShadow = (on: boolean) => {
+    A.commit(
+      posed.filter((n) => !n.locked).map((n) => ({ op: "put" as const, node: { ...n, shadow: on } })),
+      on ? "Enable drop shadow" : "Disable drop shadow",
+    );
+  };
+  const allShadow = posed.every((n) => Boolean(n.shadow));
+  const anyFlipX = posed.some((n) => Boolean(n.flipX));
+  const anyFlipY = posed.some((n) => Boolean(n.flipY));
+
   return (
-    <div className="section">
-      <h3>Transform {locked && <span className="pill">locked</span>}</h3>
+    <section className="insp-section" data-testid="design-transform">
+      <div className="row" style={{ marginBottom: 8 }}>
+        <h3>Transform</h3>
+        <div className="row" style={{ gap: 3 }}>
+          <button
+            type="button"
+            className={`icon sm ${hidden ? "active" : ""}`}
+            title={hidden ? "Show selection" : "Hide selection"}
+            aria-label={hidden ? "Show" : "Hide"}
+            onClick={() =>
+              A.commit(
+                nodes.map((n) => ({ op: "put" as const, node: { ...n, visible: hidden } })),
+                hidden ? "Show" : "Hide",
+              )
+            }
+          >
+            {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+          </button>
+          <button
+            type="button"
+            className={`icon sm ${locked ? "active" : ""}`}
+            title={locked ? "Unlock selection" : "Lock selection"}
+            aria-label={locked ? "Unlock" : "Lock"}
+            onClick={() =>
+              A.commit(
+                nodes.map((n) => ({ op: "put" as const, node: { ...n, locked: !locked } })),
+                locked ? "Unlock" : "Lock",
+              )
+            }
+          >
+            {locked ? <Lock size={14} /> : <Unlock size={14} />}
+          </button>
+        </div>
+      </div>
+
       <div className="grid2">
         <NumField
           label="X"
@@ -182,8 +445,46 @@ function Transform({ nodes }: { nodes: SceneNode[] }) {
           onCommit={set("Move Y", (n, v) => ({ ...n, originMm: [n.originMm[0], mm3(v)] }))}
           disabled={locked}
         />
+      </div>
+
+      <div className="wh-row">
         <NumField
-          label="∠"
+          label="W"
+          unit="mm"
+          value={sameW}
+          min={0.5}
+          disabled={locked || !canResize}
+          onCommit={(v) => resizeSingle("w", v)}
+        />
+        <button
+          type="button"
+          className={`icon sm ${effectiveAspectLock ? "active" : ""}`}
+          disabled={forceAspectLock || !canResize}
+          title={
+            forceAspectLock
+              ? "Proportions are locked for medical illustrations & linked panels"
+              : effectiveAspectLock
+                ? "Aspect ratio locked"
+                : "Aspect ratio unlocked"
+          }
+          aria-label="Lock aspect ratio"
+          onClick={() => setAspectLocked((v) => !v)}
+        >
+          {effectiveAspectLock ? <Link2 size={13} /> : <Unlink2 size={13} />}
+        </button>
+        <NumField
+          label="H"
+          unit="mm"
+          value={sameH}
+          min={0.5}
+          disabled={locked || !canResize}
+          onCommit={(v) => resizeSingle("h", v)}
+        />
+      </div>
+
+      <div className="grid2" style={{ marginTop: 8 }}>
+        <NumField
+          label="Rot"
           unit="°"
           value={same((n) => n.rotationDeg)}
           onCommit={set("Rotate", (n, v) => ({
@@ -194,7 +495,7 @@ function Transform({ nodes }: { nodes: SceneNode[] }) {
           disabled={locked}
         />
         <NumField
-          label="Opacity"
+          label="Opac"
           unit="%"
           value={same((n) => Math.round(n.opacity * 100))}
           onCommit={set("Opacity", (n, v) => ({ ...n, opacity: Math.max(0, Math.min(1, v / 100)) }))}
@@ -205,129 +506,1286 @@ function Transform({ nodes }: { nodes: SceneNode[] }) {
           disabled={locked}
         />
       </div>
-      {b && (
-        <div className="hint" style={{ marginTop: 6 }}>
-          World bounds {b.w.toFixed(2)} × {b.h.toFixed(2)} mm at ({b.x.toFixed(2)}, {b.y.toFixed(2)})
-        </div>
-      )}
-      <div className="row" style={{ marginTop: 8 }}>
+
+      <div className="row" style={{ marginTop: 8, gap: 6 }}>
         <button
           type="button"
-          className="btn sm outline"
-          onClick={() => A.commit(nodes.map((n) => ({ op: "put" as const, node: { ...n, locked: !locked } })), locked ? "Unlock" : "Lock")}
+          className={`secondary sm grow ${anyFlipX ? "active" : ""}`}
+          disabled={locked || !canFlip}
+          title={!canFlip ? "Flip is disabled for live text labels" : "Flip horizontal"}
+          data-testid="design-flip-h"
+          onClick={() => toggleFlip("flipX")}
         >
-          {locked ? "Unlock" : "Lock"}
+          <FlipHorizontal2 size={13} /> Flip H
         </button>
-        <button type="button" className="btn sm outline" onClick={A.duplicateSelection}>
-          Duplicate
-        </button>
-        <button type="button" className="btn sm outline" onClick={A.deleteSelection} disabled={locked}>
-          Delete
-        </button>
-      </div>
-      <div className="row" style={{ marginTop: 6, gap: 4 }}>
-        <button type="button" className="btn sm outline grow" disabled={locked} title="Bring to Front (⌘⇧])" onClick={() => void A.arrangeSelection("front")}>
-          Front
-        </button>
-        <button type="button" className="btn sm outline grow" disabled={locked} title="Bring Forward (⌘])" onClick={() => void A.arrangeSelection("forward")}>
-          Fwd
-        </button>
-        <button type="button" className="btn sm outline grow" disabled={locked} title="Send Backward (⌘[)" onClick={() => void A.arrangeSelection("backward")}>
-          Back
-        </button>
-        <button type="button" className="btn sm outline grow" disabled={locked} title="Send to Back (⌘⇧[)" onClick={() => void A.arrangeSelection("back")}>
-          Bottom
+        <button
+          type="button"
+          className={`secondary sm grow ${anyFlipY ? "active" : ""}`}
+          disabled={locked || !canFlip}
+          title={!canFlip ? "Flip is disabled for live text labels" : "Flip vertical"}
+          data-testid="design-flip-v"
+          onClick={() => toggleFlip("flipY")}
+        >
+          <FlipVertical2 size={13} /> Flip V
         </button>
       </div>
-    </div>
+
+      {posed.some((n) => n.type !== "text") && (
+        <div style={{ marginTop: 8 }}>
+          <ToggleSwitch
+            label="Soft drop shadow"
+            checked={allShadow}
+            disabled={locked}
+            testId="design-shadow-toggle"
+            onChange={toggleShadow}
+          />
+        </div>
+      )}
+    </section>
   );
 }
 
-function MultiPanel({ ids }: { ids: Id[] }) {
+// ---------------- Contextual Node Panels ----------------
+const DOCK_SIDE_OPTIONS: PickerOption<"left" | "right">[] = [
+  { value: "left", label: "Outside" },
+  { value: "right", label: "Inside" },
+];
+const LABWARE_OPTIONS: PickerOption<LabwareKind>[] = (["tube", "flask", "beaker", "syringe", "dish"] as LabwareKind[]).map(
+  (k) => ({ value: k, label: k.charAt(0).toUpperCase() + k.slice(1) }),
+);
+const PLATE_FORMAT_OPTIONS: PickerOption<PlateFormat>[] = (Object.keys(PLATE_GRID) as unknown as PlateFormat[]).map(
+  (f) => ({ value: Number(f) as PlateFormat, label: `${f}-well (${PLATE_GRID[Number(f) as PlateFormat].join("×")})` }),
+);
+const WELL_STATUS_OPTIONS: PickerOption<Well["status"]>[] = [
+  { value: "ok", label: "ok" },
+  { value: "missing", label: "missing" },
+  { value: "overflow", label: "overflow" },
+  { value: "undetermined", label: "undetermined" },
+];
+
+const SCIENTIFIC_SYMBOLS_ROW1 = ["α", "β", "γ", "δ", "Δ", "µ", "±", "≥", "≤"] as const;
+const SCIENTIFIC_SYMBOLS_ROW2 = ["→", "⇌", "⊣", "°C", "CO₂", "IC₅₀"] as const;
+
+const SBGN_KINDS: { id: ConnectorKind; label: string }[] = [
+  { id: "activation", label: "Activation" },
+  { id: "inhibition", label: "Inhibition" },
+  { id: "catalysis", label: "Catalysis" },
+  { id: "transport", label: "Transport" },
+  { id: "binding", label: "Binding" },
+  { id: "bidirectional", label: "Bidirectional" },
+  { id: "stimulation", label: "Stimulation" },
+  { id: "modulation", label: "Modulation" },
+  { id: "necessary_stimulation", label: "Nec. stim." },
+];
+
+const CONNECTOR_BADGES = ["", "+P", "-P", "Ub", "Ac"] as const;
+
+const MEMBRANE_SWATCHES: { hex: Hex; name: string }[] = [
+  { hex: "#4B93B2", name: "Ocean bilayer" },
+  { hex: "#5B8CD6", name: "Cobalt" },
+  { hex: "#5EB386", name: "Sage" },
+  { hex: "#D97706", name: "Amber" },
+  { hex: "#8B7ACC", name: "Violet" },
+  { hex: "#64748B", name: "Slate" },
+];
+
+const PLATE_COLORMAPS: { id: string; label: string; low: Hex; high: Hex }[] = [
+  { id: "cobalt", label: "Cobalt Blue", low: "#EFF6FF", high: "#1D4ED8" },
+  { id: "teal", label: "Deep Teal", low: "#F0FDFA", high: "#0F766E" },
+  { id: "amber", label: "Warm Amber", low: "#FFFBEB", high: "#B45309" },
+  { id: "plum", label: "Plum Magenta", low: "#FAF5FF", high: "#7E22CE" },
+  { id: "slate", label: "Monochrome Slate", low: "#F8FAFC", high: "#1E293B" },
+];
+
+function sbgnPreviewPaths(k: ConnectorKind, stroke: string): LocalPath[] {
+  const a: [number, number] = [4, 10];
+  const b: [number, number] = [44, 10];
+  const line: LocalPath = {
+    path: polyline([a, b]),
+    fill: null,
+    stroke,
+    strokePt: 2.2,
+    dash: k === "transport" ? [3, 2] : undefined,
+  };
+  switch (k) {
+    case "inhibition":
+      return [line, { path: barHead(b, a, 7), fill: null, stroke, strokePt: 3 }];
+    case "catalysis":
+      return [line, { path: circle(41.5, 10, 2.8), fill: "#FFFFFF", stroke, strokePt: 2 }];
+    case "binding":
+      return [line, { path: diamondHead(b, a, 7.5, 5), fill: stroke, stroke: null, strokePt: 0 }];
+    case "bidirectional":
+      return [
+        line,
+        { path: arrowHead(b, a, 6.5, 4.5), fill: stroke, stroke: null, strokePt: 0 },
+        { path: arrowHead(a, b, 6.5, 4.5), fill: stroke, stroke: null, strokePt: 0 },
+      ];
+    case "stimulation":
+      return [line, { path: openTriangleHead(b, a, 6.8, 5), fill: "#FFFFFF", stroke, strokePt: 2 }];
+    case "modulation":
+      return [line, { path: diamondHead(b, a, 7.5, 5), fill: "#FFFFFF", stroke, strokePt: 2 }];
+    case "necessary_stimulation":
+      return [
+        line,
+        { path: necessaryBarHead(b, a, 6.8, 6.5, 0.7), fill: null, stroke, strokePt: 2.4 },
+        { path: openTriangleHead(b, a, 6.8, 5), fill: "#FFFFFF", stroke, strokePt: 2 },
+      ];
+    default:
+      return [line, { path: arrowHead(b, a, 6.8, 4.8), fill: stroke, stroke: null, strokePt: 0 }];
+  }
+}
+
+function ContextualDesign({ node }: { node: SceneNode }) {
+  switch (node.type) {
+    case "icon":
+      return <IconDesign node={node} />;
+    case "shape":
+      return <ShapeDesign node={node} />;
+    case "text":
+      return <TypographyDesign node={node} />;
+    case "connector":
+      return <ConnectorDesign node={node} />;
+    case "parametric_membrane":
+      return <MembraneDesign node={node} />;
+    case "parametric_dna":
+      return <DnaDesign node={node} />;
+    case "microplate":
+      return <MicroplateDesign node={node} />;
+    case "labware":
+      return <LabwareDesign node={node} />;
+    case "linked_panel":
+      return <LinkedPanelDesign node={node} />;
+    case "group":
+      return <GroupDesign node={node} />;
+    default:
+      return null;
+  }
+}
+
+function IconDesign({ node }: { node: IconNode }) {
+  const d = docStore.doc;
+  const credit = d.attribution[node.iconId];
+  const isProtectedVerbatim = A.isProtectedVerbatimIcon(d, node);
+  const tintPct = Math.round((node.tintAmount ?? 0) * 100);
+  const tintHex = node.tintHex ?? d.theme.slots[0];
+
+  const put = (next: IconNode, label = "Edit illustration") => A.updateNode(next, label);
+  const preview = (next: IconNode) => A.previewNode(next);
+
   return (
-    <div className="section">
-      <h3>{ids.length} objects</h3>
-      <div className="grid3">
-        {(["left", "center-x", "right", "top", "center-y", "bottom"] as const).map((a) => (
-          <button key={a} type="button" className="btn sm outline" onClick={() => void A.alignSelection(a)}>
-            {a.replace("-x", " ↔").replace("-y", " ↕")}
+    <section className="insp-section" data-testid="design-illustration">
+      <h3>Illustration</h3>
+      <div className="row" style={{ marginBottom: 4 }}>
+        <strong className="truncate grow" style={{ fontSize: 12.5 }}>
+          {credit?.title ?? node.name}
+        </strong>
+        {credit && <LicenseTag spdx={credit.spdx} />}
+      </div>
+      <small>
+        {credit?.author ?? "—"} · {credit?.source ?? "—"}
+      </small>
+
+      <h4 style={{ marginTop: 12, marginBottom: 6 }}>Artwork style</h4>
+      <div className="segment" role="group" aria-label="Illustration style">
+        <button
+          type="button"
+          className={node.style === "original" ? "active" : ""}
+          onClick={() => put({ ...node, style: "original" }, "Original Shaded Artwork")}
+        >
+          Original Shaded
+        </button>
+        <button
+          type="button"
+          className={node.style === "studio" ? "active" : ""}
+          disabled={isProtectedVerbatim}
+          title={isProtectedVerbatim ? "Protected artwork cannot be recolored" : undefined}
+          onClick={() => put({ ...node, style: "studio" }, "Studio Harmonized")}
+        >
+          Harmonized
+        </button>
+      </div>
+
+      {!isProtectedVerbatim && node.style === "original" && (
+        <div style={{ marginTop: 12 }}>
+          <div className="row" style={{ marginBottom: 6 }}>
+            <h4>Soft tint (0–20%)</h4>
+            <button
+              type="button"
+              className="secondary xs"
+              disabled={tintPct === 0 && Object.keys(node.overrides).length === 0}
+              onClick={() => {
+                const { tintHex: _h, tintAmount: _a, ...rest } = node;
+                void _h;
+                void _a;
+                put({ ...rest, style: "original", overrides: {} }, "Reset artwork tint");
+              }}
+            >
+              <RotateCcw size={11} /> Reset
+            </button>
+          </div>
+          <div className="swatch-strip">
+            {d.theme.slots.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                className={`swatch-btn ${tintHex.toUpperCase() === hex.toUpperCase() && tintPct > 0 ? "active" : ""}`}
+                style={{ background: hex }}
+                aria-label={`Tint ${hex}`}
+                onClick={() =>
+                  put({ ...node, tintHex: hex, tintAmount: node.tintAmount && node.tintAmount > 0 ? node.tintAmount : 0.12 }, "Tint artwork")
+                }
+              />
+            ))}
+            <input
+              type="color"
+              className="hex-color-input"
+              aria-label="Custom tint color"
+              value={tintHex.toLowerCase()}
+              onChange={(e) =>
+                put(
+                  { ...node, tintHex: e.target.value.toUpperCase(), tintAmount: node.tintAmount && node.tintAmount > 0 ? node.tintAmount : 0.12 },
+                  "Tint color",
+                )
+              }
+            />
+          </div>
+          <RangeRow
+            label="Tint"
+            value={tintPct}
+            min={0}
+            max={20}
+            step={1}
+            unit="%"
+            onChange={(v, commit) => {
+              const next: IconNode =
+                v <= 0
+                  ? { ...node, tintAmount: undefined, tintHex: undefined }
+                  : { ...node, tintHex, tintAmount: roundAway(v / 100, 3) };
+              if (commit) put(next, "Adjust tint");
+              else preview(next);
+            }}
+          />
+        </div>
+      )}
+
+      {!isProtectedVerbatim && node.style === "studio" && (
+        <div className="row" style={{ marginTop: 10 }}>
+          <span className="muted grow">Primary slot</span>
+          <input
+            type="color"
+            className="hex-color-input"
+            aria-label="Primary color override"
+            value={(node.overrides.slot1 ?? d.theme.slots[0]).toLowerCase()}
+            onChange={(e) => put({ ...node, overrides: { ...node.overrides, slot1: e.target.value.toUpperCase() } }, "Recolor icon")}
+          />
+          <button
+            type="button"
+            className="secondary xs"
+            onClick={() => put({ ...node, style: "original", overrides: {}, tintAmount: undefined, tintHex: undefined }, "Reset to original")}
+          >
+            Reset
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ShapeDesign({ node }: { node: ShapeNode }) {
+  const d = docStore.doc;
+  const fillHex = node.fill && node.fill.startsWith("#") ? node.fill : d.theme.slots[0];
+  const strokeHex = node.stroke && node.stroke.startsWith("#") ? node.stroke : d.theme.stroke;
+  const put = (next: ShapeNode, label = "Edit appearance") => A.updateNode(next, label);
+  const dash: StrokeDash = node.strokeDash ?? "solid";
+
+  return (
+    <section className="insp-section" data-testid="design-appearance">
+      <h3>Appearance</h3>
+
+      {node.kind !== "line" && (
+        <>
+          <div className="row" style={{ marginBottom: 6 }}>
+            <h4>Fill</h4>
+            <button
+              type="button"
+              className={`secondary xs ${node.fill === null ? "active" : ""}`}
+              onClick={() => put({ ...node, fill: null }, "No fill")}
+            >
+              None
+            </button>
+          </div>
+          <div className="swatch-strip">
+            {d.theme.slots.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                className={`swatch-btn ${node.fill?.toUpperCase() === hex.toUpperCase() ? "active" : ""}`}
+                style={{ background: hex }}
+                aria-label={`Fill ${hex}`}
+                onClick={() => put({ ...node, fill: hex }, "Shape fill")}
+              />
+            ))}
+            <input
+              type="color"
+              className="hex-color-input"
+              aria-label="Shape fill color"
+              value={fillHex.toLowerCase()}
+              onChange={(e) => put({ ...node, fill: e.target.value.toUpperCase() }, "Shape fill")}
+            />
+          </div>
+        </>
+      )}
+
+      <div className="row" style={{ marginTop: 12, marginBottom: 6 }}>
+        <h4>Stroke</h4>
+        <button
+          type="button"
+          className={`secondary xs ${node.stroke === null ? "active" : ""}`}
+          onClick={() => put({ ...node, stroke: null }, "No stroke")}
+        >
+          None
+        </button>
+      </div>
+      <div className="swatch-strip">
+        {["#233044", "#1E5B8A", "#B91C1C", "#0F766E", "#6D28D9", "#64748B"].map((hex) => (
+          <button
+            key={hex}
+            type="button"
+            className={`swatch-btn ${strokeHex.toUpperCase() === hex.toUpperCase() && node.stroke !== null ? "active" : ""}`}
+            style={{ background: hex }}
+            aria-label={`Stroke ${hex}`}
+            onClick={() => put({ ...node, stroke: hex, strokePt: Math.max(0.5, node.strokePt) }, "Shape stroke")}
+          />
+        ))}
+        <input
+          type="color"
+          className="hex-color-input"
+          aria-label="Shape stroke color"
+          value={strokeHex.toLowerCase()}
+          onChange={(e) => put({ ...node, stroke: e.target.value.toUpperCase(), strokePt: Math.max(0.5, node.strokePt) }, "Shape stroke")}
+        />
+      </div>
+
+      {node.stroke !== null && (
+        <>
+          <div className="grid2" style={{ marginTop: 8 }}>
+            <NumField
+              label="Width"
+              unit="pt"
+              value={node.strokePt}
+              min={0.1}
+              step={0.25}
+              onCommit={(v) => put({ ...node, strokePt: v }, "Stroke width")}
+            />
+            {node.kind === "rect" ? (
+              <NumField
+                label="Radius"
+                unit="mm"
+                value={node.radiusMm}
+                min={0}
+                max={mm3(Math.min(node.widthMm / 2, node.heightMm / 2))}
+                step={0.25}
+                onCommit={(v) => put({ ...node, radiusMm: mm3(v) }, "Corner radius")}
+              />
+            ) : (
+              <div />
+            )}
+          </div>
+          <div className="segment" style={{ marginTop: 8 }} role="group" aria-label="Stroke dash">
+            {(["solid", "dashed", "dotted"] as StrokeDash[]).map((s) => (
+              <button
+                key={s}
+                type="button"
+                className={dash === s ? "active" : ""}
+                data-testid={`stroke-dash-${s}`}
+                onClick={() => put({ ...node, strokeDash: s === "solid" ? undefined : s }, `Stroke ${s}`)}
+              >
+                {s[0].toUpperCase() + s.slice(1)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function TypographyDesign({ node }: { node: TextNode }) {
+  const d = docStore.doc;
+  const eff = node.fontPt * minScale(worldMatrix(d, node.id));
+  const spec = JOURNAL_SPECS[d.journalPreset];
+  const allBold = node.runs.length > 0 && node.runs.every((r) => r.bold);
+  const allItalic = node.runs.length > 0 && node.runs.every((r) => r.italic);
+  const primaryInk = node.runs[0]?.ink;
+  const inkHex = primaryInk && primaryInk.startsWith("#") ? primaryInk : d.theme.stroke;
+  const usesMath = node.runs.some((r) => /[Ͱ-Ͽ←-⋿±×÷∞≤≥µ]/.test(r.text));
+
+  const put = (next: TextNode, label = "Edit text") => A.updateNode(next, label);
+
+  const toggleBold = () => put({ ...node, runs: node.runs.map((r) => ({ ...r, bold: !allBold })) }, allBold ? "Unbold" : "Bold");
+  const toggleItalic = () => put({ ...node, runs: node.runs.map((r) => ({ ...r, italic: !allItalic })) }, allItalic ? "Unitalic" : "Italic");
+  const setInk = (ink: Paint) => put({ ...node, runs: node.runs.map((r) => ({ ...r, ink })) }, "Text color");
+
+  const handleSymbolClick = (sym: string) => {
+    // If inline TextEditor is active, insert cleanly at caret and keep focus!
+    const activeEditor = document.querySelector<HTMLElement>(".text-editor");
+    if (activeEditor && studio.get().editingText === node.id) {
+      activeEditor.focus();
+      if (sym === "CO₂") {
+        document.execCommand("insertHTML", false, "CO<sub>2</sub>");
+      } else if (sym === "IC₅₀") {
+        document.execCommand("insertHTML", false, "IC<sub>50</sub>");
+      } else {
+        document.execCommand("insertText", false, sym);
+      }
+      return;
+    }
+    A.insertScientificSymbol(node.id, sym);
+  };
+
+  return (
+    <section className="insp-section" data-testid="design-typography">
+      <div className="row" style={{ marginBottom: 8 }}>
+        <h3>Typography</h3>
+        <span className="tag mono">{usesMath ? "Arimo + STIX" : "Arimo"}</span>
+      </div>
+
+      <div className="grid2">
+        <NumField
+          label="Size"
+          unit="pt"
+          value={node.fontPt}
+          min={1}
+          step={0.5}
+          onCommit={(v) => put({ ...node, fontPt: v }, "Font size")}
+        />
+        <div className="row" style={{ gap: 4 }}>
+          <button
+            type="button"
+            className={`secondary sm grow ${allBold ? "active" : ""}`}
+            aria-pressed={allBold}
+            aria-label="Bold"
+            title="Bold"
+            onClick={toggleBold}
+          >
+            <Bold size={13} />
+          </button>
+          <button
+            type="button"
+            className={`secondary sm grow ${allItalic ? "active" : ""}`}
+            aria-pressed={allItalic}
+            aria-label="Italic"
+            title="Italic"
+            onClick={toggleItalic}
+          >
+            <Italic size={13} />
+          </button>
+        </div>
+      </div>
+
+      <div className="segment" style={{ marginTop: 8 }} role="group" aria-label="Text alignment">
+        {(
+          [
+            ["left", AlignLeft, "Align left"],
+            ["center", AlignCenter, "Align center"],
+            ["right", AlignRight, "Align right"],
+          ] as const
+        ).map(([align, Icon, label]) => (
+          <button
+            key={align}
+            type="button"
+            className={node.align === align ? "active" : ""}
+            aria-label={label}
+            title={label}
+            onClick={() => put({ ...node, align }, "Align text")}
+          >
+            <Icon size={14} />
           </button>
         ))}
       </div>
-      <div className="grid2" style={{ marginTop: 8 }}>
-        <button type="button" className="btn sm outline" onClick={() => void A.alignSelection("distribute-h")}>
-          Distribute ↔
-        </button>
-        <button type="button" className="btn sm outline" onClick={() => void A.alignSelection("distribute-v")}>
-          Distribute ↕
-        </button>
+
+      <h4 style={{ marginTop: 12, marginBottom: 6 }}>Ink</h4>
+      <div className="swatch-strip">
+        {["#233044", "#000000", "#475569", "#1E5B8A", "#991B1B", "#4C1D95"].map((hex) => (
+          <button
+            key={hex}
+            type="button"
+            className={`swatch-btn ${inkHex.toUpperCase() === hex.toUpperCase() ? "active" : ""}`}
+            style={{ background: hex }}
+            aria-label={`Ink ${hex}`}
+            onClick={() => setInk(hex)}
+          />
+        ))}
+        <input
+          type="color"
+          className="hex-color-input"
+          aria-label="Text ink color"
+          value={inkHex.toLowerCase()}
+          onChange={(e) => setInk(e.target.value.toUpperCase())}
+        />
       </div>
-      <div className="row" style={{ marginTop: 8 }}>
-        <button type="button" className="btn sm outline grow" title="Group Selection (⌘G)" onClick={() => void A.groupSelection()}>
-          Group
-        </button>
+
+      {/* 2-row 1-click Scientific Symbol Strip (§3) */}
+      <h4 style={{ marginTop: 12, marginBottom: 6 }}>Scientific symbols</h4>
+      <div className="symbol-strip" data-testid="scientific-symbol-strip">
+        <div className="symbol-row">
+          {SCIENTIFIC_SYMBOLS_ROW1.map((sym) => (
+            <button
+              key={sym}
+              type="button"
+              className="symbol-btn"
+              title={`Insert ${sym}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => handleSymbolClick(sym)}
+            >
+              {sym}
+            </button>
+          ))}
+        </div>
+        <div className="symbol-row">
+          {SCIENTIFIC_SYMBOLS_ROW2.map((sym) => (
+            <button
+              key={sym}
+              type="button"
+              className="symbol-btn wide"
+              title={`Insert ${sym}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => handleSymbolClick(sym)}
+            >
+              {sym}
+            </button>
+          ))}
+        </div>
       </div>
-      <DockAction ids={ids} />
-    </div>
+
+      <small style={{ marginTop: 8, color: eff < spec.minFontPt ? "var(--red)" : undefined }}>
+        Print {eff.toFixed(1)} pt · floor {spec.minFontPt} pt ({d.journalPreset})
+      </small>
+      <button
+        type="button"
+        className="secondary sm"
+        style={{ width: "100%", marginTop: 8 }}
+        onClick={() => studio.set({ editingText: node.id })}
+      >
+        Edit text inline (double-click)
+      </button>
+    </section>
   );
 }
 
-function DockAction({ ids }: { ids: Id[] }) {
+function ConnectorDesign({ node }: { node: ConnectorNode }) {
   const d = docStore.doc;
-  const mem = ids.map((i) => d.nodes[i]).find((n) => n?.type === "parametric_membrane") as
-    | Extract<SceneNode, { type: "parametric_membrane" }>
-    | undefined;
-  const icon = ids.map((i) => d.nodes[i]).find((n) => n?.type === "icon") as
-    | Extract<SceneNode, { type: "icon" }>
-    | undefined;
-  if (!mem || !icon) return null;
-  const hasPort = d.attribution[icon.iconId]?.ports.some((p) => p.name === "membrane_mid");
-  const pm = parentMap(d);
-  const sameParent = pm.get(mem.id)?.parent === pm.get(icon.id)?.parent;
-  const reason = !hasPort
-    ? "Icon has no membrane_mid port"
-    : !sameParent
-      ? "Icon and membrane must share a parent"
-      : mem.docks.some((x) => x.iconId === icon.id)
-        ? "Already docked"
-        : null;
+  const strokeHex = node.stroke.startsWith("#") ? node.stroke : d.theme.stroke;
+  const put = (next: ConnectorNode, label = "Edit connector") => A.updateNode(next, label);
+  const preview = (next: ConnectorNode) => A.previewNode(next);
+
+  const bendVal = node.bendMm ?? 0;
+  const isAutoBend = node.bendMm === undefined;
+  const curBadge = node.badge ?? "";
+
   return (
-    <button
-      type="button"
-      className="btn primary sm"
-      style={{ marginTop: 8, width: "100%" }}
-      disabled={!!reason}
-      title={reason ?? undefined}
-      onClick={() => {
-        const docks = [...mem.docks, { iconId: icon.id, t: 0.5, gapMm: 3, side: "left" as const }].sort(
-          (a, b) => a.t - b.t || (a.iconId < b.iconId ? -1 : 1),
-        );
-        A.updateNode({ ...mem, docks }, "Dock receptor");
-      }}
-    >
-      Dock receptor on membrane{reason ? ` · ${reason}` : ""}
-    </button>
+    <section className="insp-section" data-testid="design-connector">
+      <h3>Connector</h3>
+      <small className="mono" style={{ marginBottom: 10 }}>
+        {d.nodes[node.from.nodeId]?.name}.{node.from.port} → {d.nodes[node.to.nodeId]?.name}.{node.to.port}
+      </small>
+
+      <h4 style={{ marginBottom: 6 }}>Route</h4>
+      <div className="segment" role="group" aria-label="Connector route">
+        {(
+          [
+            ["straight", "Straight"],
+            ["curve", "Curved"],
+            ["orthogonal", "Elbow"],
+          ] as const
+        ).map(([r, label]) => (
+          <button
+            key={r}
+            type="button"
+            className={node.route === r ? "active" : ""}
+            data-testid={`connector-route-${r}`}
+            onClick={() => put({ ...node, route: r }, `Route: ${label}`)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="row" style={{ marginTop: 10 }}>
+        <h4>Curve bend</h4>
+        <button
+          type="button"
+          className={`secondary xs ${isAutoBend ? "active" : ""}`}
+          data-testid="connector-bend-auto"
+          onClick={() => {
+            const { bendMm: _b, ...rest } = node;
+            void _b;
+            put({ ...rest, route: "curve" }, "Auto bend");
+          }}
+        >
+          Auto
+        </button>
+      </div>
+      <RangeRow
+        label="Bend"
+        value={bendVal}
+        min={-25}
+        max={25}
+        step={0.5}
+        unit="mm"
+        onChange={(v, commit) => {
+          const next: ConnectorNode = { ...node, route: "curve", bendMm: mm3(v) };
+          if (commit) put(next, "Bend connector");
+          else preview(next);
+        }}
+      />
+
+      <h4 style={{ marginTop: 12, marginBottom: 6 }}>SBGN arrowhead (9)</h4>
+      <div className="sbgn-grid" data-testid="sbgn-grid">
+        {SBGN_KINDS.map((k) => {
+          const hollowFill = node.kind === k.id ? "var(--panel)" : "var(--lift)";
+          const paths = sbgnPreviewPaths(k.id, "currentColor").map((p) => ({
+            ...p,
+            fill: p.fill && p.fill.toUpperCase() === "#FFFFFF" ? hollowFill : p.fill,
+          }));
+          return (
+            <button
+              key={k.id}
+              type="button"
+              className={`sbgn-tile ${node.kind === k.id ? "active" : ""}`}
+              aria-pressed={node.kind === k.id}
+              data-testid={`sbgn-${k.id}`}
+              onClick={() => put({ ...node, kind: k.id }, `Arrow: ${k.label}`)}
+            >
+              <PathPreview paths={paths} viewBox={[0, 3, 48, 14]} width={44} height={14} />
+              <span>{k.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <h4 style={{ marginTop: 12, marginBottom: 6 }}>Midpoint badge</h4>
+      <div className="segment" role="group" aria-label="Connector badge" data-testid="connector-badges">
+        {CONNECTOR_BADGES.map((b) => (
+          <button
+            key={b || "none"}
+            type="button"
+            className={curBadge === b ? "active" : ""}
+            onClick={() => {
+              if (!b) {
+                const { badge: _x, ...rest } = node;
+                void _x;
+                put(rest, "Clear badge");
+              } else {
+                put({ ...node, badge: b }, `Badge: ${b}`);
+              }
+            }}
+          >
+            {b || "None"}
+          </button>
+        ))}
+      </div>
+
+      <div className="row" style={{ marginTop: 10, gap: 8 }}>
+        <div className="grow">
+          <NumField
+            label="Width"
+            unit="pt"
+            value={node.strokePt}
+            min={0.2}
+            step={0.1}
+            onCommit={(v) => put({ ...node, strokePt: v }, "Connector width")}
+          />
+        </div>
+        <input
+          type="color"
+          className="hex-color-input"
+          aria-label="Connector stroke color"
+          value={strokeHex.toLowerCase()}
+          onChange={(e) => put({ ...node, stroke: e.target.value.toUpperCase() }, "Connector color")}
+        />
+      </div>
+    </section>
   );
 }
 
-// ---------- Document (nothing selected): Journal Specs, Paper, Theme, Output, Build Plate ----------
-const INSPECTOR_PRESETS: Preset[] = [
-  ...PLATE_PRESETS,
+function MembraneDesign({ node }: { node: ParametricMembraneNode }) {
+  const d = docStore.doc;
+  const put = (next: ParametricMembraneNode, label = "Edit membrane") => A.updateNode(next, label);
+  const preview = (next: ParametricMembraneNode) => A.previewNode(next);
+
+  const curHeadHex = node.head.startsWith("#") ? node.head : d.theme.slots[0];
+
+  return (
+    <section className="insp-section" data-testid="design-membrane">
+      <h3>Lipid bilayer</h3>
+      <RangeRow
+        label="Curvature"
+        value={node.spine.start[1]}
+        min={-20}
+        max={20}
+        step={0.5}
+        unit="mm"
+        onChange={(v, commit) => {
+          const seg = node.spine.segments[0];
+          const w = seg.end[0];
+          const sp = {
+            ...node.spine,
+            start: [0, mm3(v)] as [number, number],
+            segments: [
+              {
+                c1: [mm3(w / 3), mm3(-v / 3)] as [number, number],
+                c2: [mm3((2 * w) / 3), mm3(-v / 3)] as [number, number],
+                end: [w, mm3(v)] as [number, number],
+              },
+              ...node.spine.segments.slice(1),
+            ],
+          };
+          (commit ? put : preview)({ ...node, spine: sp });
+        }}
+      />
+      <RangeRow
+        label="Head scale"
+        value={node.headRadiusMm}
+        min={0.2}
+        max={Math.min(2, node.thicknessMm / 2, node.spacingMm / 2)}
+        step={0.05}
+        unit="mm"
+        onChange={(v, commit) => (commit ? put : preview)({ ...node, headRadiusMm: mm3(v) })}
+      />
+      <RangeRow
+        label="Thickness"
+        value={node.thicknessMm}
+        min={Math.max(1.5, node.headRadiusMm * 2.5)}
+        max={12}
+        step={0.2}
+        unit="mm"
+        onChange={(v, commit) => (commit ? put : preview)({ ...node, thicknessMm: mm3(v) })}
+      />
+      <RangeRow
+        label="Spacing"
+        value={node.spacingMm}
+        min={Math.max(0.4, node.headRadiusMm * 2)}
+        max={5}
+        step={0.1}
+        unit="mm"
+        onChange={(v, commit) => (commit ? put : preview)({ ...node, spacingMm: mm3(v) })}
+      />
+
+      <h4 style={{ marginTop: 10, marginBottom: 6 }}>Head shading palette</h4>
+      <div className="swatch-strip">
+        {MEMBRANE_SWATCHES.map((s) => (
+          <button
+            key={s.hex}
+            type="button"
+            className={`swatch-btn ${curHeadHex.toUpperCase() === s.hex.toUpperCase() ? "active" : ""}`}
+            style={{ background: s.hex }}
+            title={s.name}
+            aria-label={s.name}
+            onClick={() => put({ ...node, head: s.hex }, "Membrane shading")}
+          />
+        ))}
+        <input
+          type="color"
+          className="hex-color-input"
+          aria-label="Custom bilayer head color"
+          value={curHeadHex.toLowerCase()}
+          onChange={(e) => put({ ...node, head: e.target.value.toUpperCase() }, "Membrane shading")}
+        />
+      </div>
+
+      <h4 style={{ marginTop: 12, marginBottom: 6 }}>Docked receptors ({node.docks.length})</h4>
+      {node.docks.length === 0 ? (
+        <small>Select this bilayer and an icon with a membrane_mid port to dock.</small>
+      ) : (
+        node.docks.map((k, i) => (
+          <div key={k.iconId} className="inspector-subrow">
+            <div className="row">
+              <strong className="truncate grow" style={{ fontSize: 12 }}>
+                {d.nodes[k.iconId]?.name}
+              </strong>
+              <div style={{ width: 90 }}>
+                <Picker
+                  ariaLabel="Dock side"
+                  value={k.side}
+                  options={DOCK_SIDE_OPTIONS}
+                  onChange={(side) =>
+                    put({ ...node, docks: node.docks.map((x, j) => (j === i ? { ...x, side } : x)) }, "Dock side")
+                  }
+                />
+              </div>
+              <button
+                type="button"
+                className="secondary xs"
+                onClick={() => put({ ...node, docks: node.docks.filter((_, j) => j !== i) }, "Detach receptor")}
+              >
+                Detach
+              </button>
+            </div>
+            <RangeRow
+              label="Position"
+              value={k.t}
+              min={0}
+              max={1}
+              step={0.01}
+              unit=""
+              onChange={(v, commit) =>
+                (commit ? put : preview)({
+                  ...node,
+                  docks: node.docks.map((x, j) => (j === i ? { ...x, t: v } : x)).sort((a, b) => a.t - b.t),
+                })
+              }
+            />
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
+function DnaDesign({ node }: { node: ParametricDnaNode }) {
+  const put = (next: ParametricDnaNode, label = "Edit B-DNA") => A.updateNode(next, label);
+  const preview = (next: ParametricDnaNode) => A.previewNode(next);
+  const length = Math.max(5, node.spine.segments[0]?.end[0] ?? 40);
+  const turns = roundAway(length / Math.max(1, node.pitchMm), 2);
+
+  return (
+    <section className="insp-section" data-testid="design-dna">
+      <h3>B-DNA double helix</h3>
+      <RangeRow
+        label="Pitch"
+        value={node.pitchMm}
+        min={4}
+        max={40}
+        step={0.5}
+        unit="mm"
+        onChange={(v, commit) => (commit ? put : preview)({ ...node, pitchMm: mm3(v) })}
+      />
+      <RangeRow
+        label="Amplitude"
+        value={node.amplitudeMm}
+        min={0.5}
+        max={8}
+        step={0.1}
+        unit="mm"
+        onChange={(v, commit) => (commit ? put : preview)({ ...node, amplitudeMm: mm3(v) })}
+      />
+      <div className="grid2" style={{ marginTop: 8 }}>
+        <NumField
+          label="Turns"
+          unit=""
+          value={turns}
+          min={0.5}
+          max={20}
+          step={0.25}
+          onCommit={(nextTurns) => {
+            const nextPitch = mm3(Math.max(2, Math.min(40, length / Math.max(0.25, nextTurns))));
+            put({ ...node, pitchMm: nextPitch }, "B-DNA turns");
+          }}
+        />
+        <NumField
+          label="Len"
+          unit="mm"
+          value={length}
+          min={5}
+          max={200}
+          step={1}
+          onCommit={(v) =>
+            put(
+              {
+                ...node,
+                spine: { ...node.spine, segments: [{ c1: [mm3(v / 3), 0], c2: [mm3((2 * v) / 3), 0], end: [mm3(v), 0] }] },
+              },
+              "B-DNA length",
+            )
+          }
+        />
+      </div>
+      <div style={{ marginTop: 8 }}>
+        <ToggleSwitch label="Base-pair rungs" checked={node.rungs} onChange={(rungs) => put({ ...node, rungs }, "B-DNA rungs")} />
+      </div>
+      <small style={{ marginTop: 6 }}>B-form geometry: +130° minor groove · 10.5 bp/turn</small>
+    </section>
+  );
+}
+
+function MicroplateDesign({ node }: { node: MicroplateNode }) {
+  const [coord, setCoord] = useState("A1");
+  const okCount = node.wells.filter((x) => x.status === "ok").length;
+
+  const idx = (() => {
+    const m = /^([A-Pa-p])(\d{1,2})$/.exec(coord.trim());
+    if (!m) return -1;
+    const [rows, cols] = PLATE_GRID[node.format];
+    const r = m[1].toUpperCase().charCodeAt(0) - 65;
+    const c = Number(m[2]) - 1;
+    return r < rows && c < cols ? r * cols + c : -1;
+  })();
+  const w: Well | undefined = node.wells[idx];
+
+  const recolorWellsWithRamp = (low: Hex, high: Hex, minV: number, maxV: number): Well[] => {
+    const lo = hexToOklab(low);
+    const hi = hexToOklab(high);
+    const span = maxV - minV || 1;
+    return node.wells.map((well) => {
+      if (well.status !== "ok" || well.value === null) return well;
+      const t = Math.max(0, Math.min(1, (well.value - minV) / span));
+      return {
+        ...well,
+        fill: oklabToHex([lo[0] + (hi[0] - lo[0]) * t, lo[1] + (hi[1] - lo[1]) * t, lo[2] + (hi[2] - lo[2]) * t]),
+      };
+    });
+  };
+
+  const handleFormatChange = (nextFormat: PlateFormat) => {
+    if (nextFormat === node.format) return;
+    if (okCount > 0 && typeof window !== "undefined" && typeof window.confirm === "function") {
+      if (!window.confirm(`Change plate from ${node.format}-well to ${nextFormat}-well? Existing ${okCount} well values will be cleared.`)) {
+        return;
+      }
+    }
+    A.updateNode(
+      {
+        ...node,
+        format: nextFormat,
+        wells: Array.from({ length: nextFormat }, () => ({ value: null, status: "missing" as const, fill: null })),
+      },
+      `Change plate to ${nextFormat}-well`,
+    );
+  };
+
+  const setWell = (patch: Partial<Well>) => {
+    const wells = node.wells.length
+      ? [...node.wells]
+      : Array.from({ length: node.format }, () => ({ value: null, status: "missing" as const, fill: null }));
+    const cur = wells[idx];
+    const nw = { ...cur, ...patch } as Well;
+    if (nw.status !== "ok") nw.value = null;
+    if (nw.status === "ok" && nw.value === null) nw.value = 0;
+    wells[idx] = nw;
+    A.updateNode({ ...node, wells }, `Well ${wellLabel(idx, node.format)}`);
+  };
+
+  const ramp = node.colorRamp ?? { low: "#EFF6FF", high: "#1D4ED8", min: 0, max: 100 };
+
+  return (
+    <section className="insp-section" data-testid="design-plate">
+      <h3>Microplate</h3>
+      <div className="stack" style={{ gap: 8 }}>
+        <Picker
+          ariaLabel="Plate format"
+          value={node.format}
+          options={PLATE_FORMAT_OPTIONS}
+          onChange={handleFormatChange}
+        />
+
+        <div className="grid2">
+          <NumField
+            label="Min"
+            unit=""
+            value={ramp.min ?? 0}
+            onCommit={(min) =>
+              A.updateNode(
+                {
+                  ...node,
+                  colorEncoding: "continuous",
+                  colorRamp: { ...ramp, min },
+                  wells: recolorWellsWithRamp(ramp.low, ramp.high, min, ramp.max ?? 100),
+                },
+                "Plate scale min",
+              )
+            }
+          />
+          <NumField
+            label="Max"
+            unit=""
+            value={ramp.max ?? 100}
+            onCommit={(max) =>
+              A.updateNode(
+                {
+                  ...node,
+                  colorEncoding: "continuous",
+                  colorRamp: { ...ramp, max },
+                  wells: recolorWellsWithRamp(ramp.low, ramp.high, ramp.min ?? 0, max),
+                },
+                "Plate scale max",
+              )
+            }
+          />
+        </div>
+
+        <label className="field">
+          <span className="k">Units</span>
+          <input
+            value={node.units ?? ""}
+            placeholder="e.g. Viab. (%)"
+            aria-label="Colorbar units"
+            onChange={(e) => A.updateNode({ ...node, units: e.target.value }, "Plate units")}
+          />
+        </label>
+
+        <ToggleSwitch
+          label="Show colorbar"
+          checked={Boolean(node.showColorbar)}
+          testId="plate-colorbar-toggle"
+          onChange={(showColorbar) => A.updateNode({ ...node, showColorbar }, showColorbar ? "Show colorbar" : "Hide colorbar")}
+        />
+
+        <div>
+          <h4 style={{ marginBottom: 6 }}>Colormap</h4>
+          <div className="swatch-strip">
+            {PLATE_COLORMAPS.map((cm) => (
+              <button
+                key={cm.id}
+                type="button"
+                className={`swatch-btn ${ramp.high.toUpperCase() === cm.high.toUpperCase() ? "active" : ""}`}
+                style={{ background: `linear-gradient(135deg, ${cm.low}, ${cm.high})` }}
+                title={cm.label}
+                aria-label={cm.label}
+                onClick={() =>
+                  A.updateNode(
+                    {
+                      ...node,
+                      colorEncoding: "continuous",
+                      colorRamp: { ...ramp, low: cm.low, high: cm.high },
+                      wells: recolorWellsWithRamp(cm.low, cm.high, ramp.min ?? 0, ramp.max ?? 100),
+                    },
+                    `Colormap: ${cm.label}`,
+                  )
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        <small className="mono">
+          {okCount}/{node.format} populated · {node.sourceId ? "bound snapshot" : "editable"}
+        </small>
+
+        <div className="grid2">
+          <label className="field">
+            <span className="k">Well</span>
+            <input value={coord} onChange={(e) => setCoord(e.target.value)} aria-label="Well coordinate" />
+          </label>
+          <Picker
+            ariaLabel="Well status"
+            disabled={idx < 0 || !!node.sourceId}
+            value={w?.status ?? "missing"}
+            options={WELL_STATUS_OPTIONS}
+            onChange={(status) => setWell({ status })}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LabwareDesign({ node }: { node: Extract<SceneNode, { type: "labware" }> }) {
+  const put = (next: Extract<SceneNode, { type: "labware" }>, label = "Edit labware") => A.updateNode(next, label);
+  const preview = (next: Extract<SceneNode, { type: "labware" }>) => A.previewNode(next);
+  return (
+    <section className="insp-section">
+      <h3>Labware</h3>
+      <Picker ariaLabel="Labware kind" value={node.kind} options={LABWARE_OPTIONS} onChange={(kind) => put({ ...node, kind }, "Labware kind")} />
+      <RangeRow
+        label={node.kind === "syringe" ? "Plunger" : "Fill"}
+        value={Math.round(node.fraction * 100)}
+        min={0}
+        max={100}
+        step={1}
+        unit="%"
+        onChange={(v, commit) => (commit ? put : preview)({ ...node, fraction: v / 100 })}
+      />
+    </section>
+  );
+}
+
+function LinkedPanelDesign({ node }: { node: Extract<SceneNode, { type: "linked_panel" }> }) {
+  const d = docStore.doc;
+  const src = d.provenance[node.sourceId];
+  const ev = src?.history.at(-1);
+  const s = minScale(worldMatrix(d, node.id));
+  const px = ev?.media.nativePx;
+  const dpi = px ? [(px[0] * 25.4) / (node.widthMm * s), (px[1] * 25.4) / (node.heightMm * s)] : null;
+  const cached = ev ? assets.has(ev.media.sha256) : false;
+  return (
+    <section className="insp-section">
+      <h3>Linked panel</h3>
+      <small>
+        {src?.selector.app} · {src?.selector.kind} · {src?.selector.file}
+      </small>
+      <div className="row" style={{ marginTop: 6, flexWrap: "wrap", justifyContent: "flex-start" }}>
+        <span className={`tag ${cached ? "green" : "danger"}`}>{cached ? "Cached" : "Missing"}</span>
+        <span className="tag mono">{dpi ? `${dpi[0].toFixed(0)} DPI` : "—"}</span>
+      </div>
+      <button
+        type="button"
+        className="secondary sm"
+        style={{ width: "100%", marginTop: 10 }}
+        disabled={!ev?.media.umPerPx}
+        title={ev?.media.umPerPx ? undefined : "Missing calibration disables bar creation"}
+        onClick={() => A.addBrush("scalebar")}
+      >
+        Add 50 µm scale bar
+      </button>
+    </section>
+  );
+}
+
+function GroupDesign({ node }: { node: Extract<SceneNode, { type: "group" }> }) {
+  const put = (next: Extract<SceneNode, { type: "group" }>, label = "Edit panel") => A.updateNode(next, label);
+  if (!node.panel) {
+    return (
+      <section className="insp-section">
+        <h3>Group</h3>
+        <small>{node.children.length} objects · exports as a named SVG group</small>
+      </section>
+    );
+  }
+  return (
+    <section className="insp-section">
+      <h3>Panel {node.panel.letter}</h3>
+      <div className="grid2">
+        <label className="field">
+          <span className="k">Letter</span>
+          <input
+            value={node.panel.letter}
+            aria-label="Panel letter"
+            onChange={(e) => put({ ...node, panel: { ...node.panel!, letter: e.target.value.slice(0, 3) } }, "Panel letter")}
+          />
+        </label>
+        <NumField
+          label="Label"
+          unit="pt"
+          value={node.panel.labelPt}
+          min={4}
+          step={0.5}
+          onCommit={(v) => put({ ...node, panel: { ...node.panel!, labelPt: v } }, "Panel label size")}
+        />
+      </div>
+      <small style={{ marginTop: 6 }}>{node.children.length} clipped children</small>
+      <button type="button" className="secondary sm" style={{ width: "100%", marginTop: 8 }} onClick={() => void A.linkLocalImage(null)}>
+        Link PNG into panel…
+      </button>
+    </section>
+  );
+}
+
+// ---------------- Arrange Section (8 Align/Distribute + Group/Ungroup + Z-Order) ----------------
+function ArrangeSection({ nodes }: { nodes: SceneNode[] }) {
+  const locked = nodes.some((n) => n.locked);
+  const canDistribute = nodes.filter((n) => hasPose(n) && !n.locked).length >= 3;
+  const hasGroup = nodes.some((n) => n.type === "group" && n.panel === null && !n.locked);
+  const canGroup = nodes.filter((n) => !n.locked && !(n.type === "group" && n.panel !== null)).length >= 2;
+
+  return (
+    <section className="insp-section" data-testid="design-arrange">
+      <h3>Arrange</h3>
+      <div className="arrange-grid">
+        {(
+          [
+            ["left", AlignStartVertical, "Align left"],
+            ["center-x", AlignCenterVertical, "Align center horizontally"],
+            ["right", AlignEndVertical, "Align right"],
+            ["top", AlignStartHorizontal, "Align top"],
+            ["center-y", AlignCenterHorizontal, "Align middle vertically"],
+            ["bottom", AlignEndHorizontal, "Align bottom"],
+            ["distribute-h", AlignHorizontalSpaceAround, "Distribute horizontally (≥3)"],
+            ["distribute-v", AlignVerticalSpaceAround, "Distribute vertically (≥3)"],
+          ] as const
+        ).map(([act, Icon, title]) => {
+          const isDist = act.startsWith("distribute");
+          return (
+            <button
+              key={act}
+              type="button"
+              className="secondary icon-cell"
+              disabled={locked || (isDist && !canDistribute)}
+              title={title}
+              aria-label={title}
+              onClick={() => void A.alignSelection(act)}
+            >
+              <Icon size={14} />
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid2" style={{ marginTop: 8 }}>
+        <button
+          type="button"
+          className="secondary sm"
+          disabled={!canGroup}
+          title="Group Selection (⌘G)"
+          onClick={() => void A.groupSelection()}
+        >
+          <Group size={13} /> Group
+        </button>
+        <button
+          type="button"
+          className="secondary sm"
+          disabled={!hasGroup}
+          title="Ungroup Selection (⌘⇧G)"
+          onClick={() => void A.ungroupSelection()}
+        >
+          <Ungroup size={13} /> Ungroup
+        </button>
+      </div>
+
+      <div className="arrange-z-row" style={{ marginTop: 8 }}>
+        <button type="button" className="secondary xs grow" disabled={locked} title="Send to Back (⌘⇧[)" onClick={() => void A.arrangeSelection("back")}>
+          <ArrowDownToLine size={12} /> Back
+        </button>
+        <button type="button" className="secondary xs grow" disabled={locked} title="Send Backward (⌘[)" onClick={() => void A.arrangeSelection("backward")}>
+          <ArrowDown size={12} /> Bwd
+        </button>
+        <button type="button" className="secondary xs grow" disabled={locked} title="Bring Forward (⌘])" onClick={() => void A.arrangeSelection("forward")}>
+          <ArrowUp size={12} /> Fwd
+        </button>
+        <button type="button" className="secondary xs grow" disabled={locked} title="Bring to Front (⌘⇧])" onClick={() => void A.arrangeSelection("front")}>
+          <ArrowUpToLine size={12} /> Front
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// =========================================================================================
+// TAB 2: CANVAS (All 16 Journal Presets, Build Plate, Paper, Color Harmony, Grid/Snap, CVD)
+// =========================================================================================
+const ALL_16_PRESETS: Preset[] = [
+  "nature-2col",
+  "nature-1col",
+  "science-3col",
+  "science-2col",
+  "science-1col",
+  "science-compact-1col",
+  "cell-2col",
+  "cell-1col",
   "cell-graphical-abstract",
   "elsevier-graphical-abstract",
+  "pnas",
+  "elife",
+  "plos-pace",
+  "nih-r01",
+  "biorxiv",
   "poster-48x36",
 ];
 
-function DocumentPanel() {
+function CanvasTab() {
   const d = useDoc().doc;
   const target = useStudio((s) => s.target);
+  const showGrid = useStudio((s) => s.showGrid);
+  const snapEnabled = useStudio((s) => s.snapEnabled);
+  const proof = useStudio((s) => s.proof);
+  const renderStyle = useStudio((s) => s.renderStyle);
   const spec = JOURNAL_SPECS[d.journalPreset];
   const [pending, setPending] = useState<Preset | null>(null);
   const next = pending ? JOURNAL_SPECS[pending] : null;
 
   const presetOptions = useMemo<PickerOption<Preset>[]>(
     () =>
-      INSPECTOR_PRESETS.map((p) => {
+      ALL_16_PRESETS.map((p) => {
         const s = JOURNAL_SPECS[p];
         const compactLabel = PRESET_LABEL[p]
           .replace(" · 2 column ", " · 2 col · ")
@@ -339,7 +1797,7 @@ function DocumentPanel() {
           label: compactLabel,
           searchText: `${PRESET_LABEL[p]} ${p}`,
           badge: formatJournalBadge(p),
-          subtitle: `min ${s.minFontPt} pt · safe ≤ ${s.safeHeightMm} mm`,
+          subtitle: `${s.widthMm} mm · min ${s.minFontPt} pt · safe ≤ ${s.safeHeightMm} mm`,
         };
       }),
     [],
@@ -347,34 +1805,26 @@ function DocumentPanel() {
 
   return (
     <>
-      <div className="section">
-        <h3>Journal specs</h3>
+      <section className="insp-section" data-testid="canvas-journal-section">
+        <h3>Journal preset</h3>
         <Picker
           ariaLabel="Journal preset"
           triggerTestId="journal-preset-picker"
           listTestId="journal-preset-listbox"
           value={pending ?? d.journalPreset}
           options={presetOptions}
-          onChange={(p) => {
-            if (p === d.journalPreset) setPending(null);
-            else setPending(p);
-          }}
+          onChange={(p) => setPending(p === d.journalPreset ? null : p)}
         />
         {next && pending !== d.journalPreset && (
           <div className="inspector-preview-strip" data-testid="preset-preview-panel">
-            <div className="hint" style={{ fontWeight: 600 }}>
-              Preview before applying
-            </div>
-            <div style={{ fontSize: 12, marginTop: 4 }}>
-              Width {spec.widthMm} → <b>{next.widthMm} mm</b> · max height {next.maxHeightMm} mm
-            </div>
-            <div style={{ fontSize: 12 }}>
-              Labels {formatJournalBadge(d.journalPreset)} → <b>{formatJournalBadge(pending!)}</b> · min {next.minFontPt} pt
-            </div>
-            <div className="row" style={{ marginTop: 8 }}>
+            <small style={{ fontWeight: 600, color: "var(--text)" }}>Preview reflow</small>
+            <small className="mono" style={{ marginTop: 3 }}>
+              {spec.widthMm} → {next.widthMm} mm · {formatJournalBadge(d.journalPreset)} → {formatJournalBadge(pending!)}
+            </small>
+            <div className="row" style={{ marginTop: 8, gap: 6 }}>
               <button
                 type="button"
-                className="btn sm primary"
+                className="primary sm grow"
                 onClick={() => {
                   if (pending) A.setPreset(pending);
                   setPending(null);
@@ -382,12 +1832,13 @@ function DocumentPanel() {
               >
                 Apply
               </button>
-              <button type="button" className="btn sm outline" onClick={() => setPending(null)}>
+              <button type="button" className="secondary sm" onClick={() => setPending(null)}>
                 Cancel
               </button>
             </div>
           </div>
         )}
+
         <div className="grid2" style={{ marginTop: 8 }}>
           <NumField label="W" unit="mm" value={d.artboard.widthMm} onCommit={() => undefined} disabled />
           <NumField
@@ -399,102 +1850,137 @@ function DocumentPanel() {
             disabled={spec.targetPx !== null || d.journalPreset === "poster-48x36"}
           />
         </div>
-        <div className="hint" style={{ marginTop: 6 }}>
-          Type ≥ {spec.minFontPt} pt (body {spec.bodyPt}) · badges {formatJournalBadge(d.journalPreset)} · {spec.minDpi}/
-          {spec.targetDpi}
-          {spec.maxDpi ? `/${spec.maxDpi}` : ""} DPI{spec.targetPx ? ` · exact ${spec.targetPx[0]}×${spec.targetPx[1]} px` : ""} ·
-          safe ≤ {spec.safeHeightMm} mm
-        </div>
+        <small className="mono" style={{ marginTop: 6 }}>
+          Type ≥ {spec.minFontPt} pt · {formatJournalBadge(d.journalPreset)} · {spec.targetDpi} DPI
+        </small>
 
-        <h4>Artboard paper</h4>
-        <div className="seg" role="group" aria-label="Artboard paper" style={{ width: "100%" }}>
+        <button
+          type="button"
+          className="secondary"
+          data-testid="inspector-build-plate-btn"
+          style={{ width: "100%", marginTop: 10 }}
+          onClick={() => studio.set({ plateBuilderOpen: true })}
+        >
+          <LayoutGrid size={14} />
+          Build Journal Plate…
+        </button>
+      </section>
+
+      <section className="insp-section">
+        <h3>Artboard paper</h3>
+        <div className="segment" role="group" aria-label="Artboard paper">
           <button
             type="button"
-            style={{ flex: 1, justifyContent: "center" }}
-            aria-pressed={d.artboard.backgroundHex === "#FFFFFF"}
+            className={d.artboard.backgroundHex === "#FFFFFF" ? "active" : ""}
             onClick={() => A.setArtboardBackground("#FFFFFF")}
           >
-            <span className="swatch" style={{ background: "#FFFFFF" }} />
+            <span className="swatch-mini" style={{ background: "#FFFFFF" }} />
             Print White
           </button>
           <button
             type="button"
-            style={{ flex: 1, justifyContent: "center" }}
-            aria-pressed={d.artboard.backgroundHex === "#0F172A"}
+            className={d.artboard.backgroundHex === "#0F172A" ? "active" : ""}
             onClick={() => A.setArtboardBackground("#0F172A")}
           >
-            <span className="swatch" style={{ background: "#0F172A" }} />
+            <span className="swatch-mini" style={{ background: "#111214" }} />
             Dark Slide
           </button>
         </div>
         {d.journalPreset === "plos-pace" && d.artboard.backgroundHex !== "#FFFFFF" && (
-          <div className="hint" style={{ color: "var(--review-ink)", marginTop: 6 }}>
-            PLOS requires white paper.
-          </div>
+          <small className="amber" style={{ marginTop: 6 }}>
+            PLOS PACE requires Print White paper.
+          </small>
         )}
-      </div>
 
-      <ThemePanel />
+        <h4 style={{ marginTop: 10, marginBottom: 6 }}>Primitive style</h4>
+        <div className="segment" role="group" aria-label="Primitive rendering style" data-testid="canvas-render-style">
+          <button
+            type="button"
+            className={renderStyle === "editorial" ? "active" : ""}
+            onClick={() => studio.set({ renderStyle: "editorial" })}
+          >
+            Editorial Flat
+          </button>
+          <button
+            type="button"
+            className={renderStyle === "studio" ? "active" : ""}
+            onClick={() => studio.set({ renderStyle: "studio" })}
+          >
+            Studio 3D
+          </button>
+        </div>
+      </section>
 
-      <div className="section">
+      <ColorHarmonySection />
+
+      <section className="insp-section">
+        <h3>Guides &amp; Proof</h3>
+        <ToggleSwitch label="1 mm artboard grid" checked={showGrid} testId="canvas-grid-toggle" onChange={(v) => studio.set({ showGrid: v })} />
+        <ToggleSwitch label="Snap to objects & edges" checked={snapEnabled} testId="canvas-snap-toggle" onChange={(v) => studio.set({ snapEnabled: v })} />
+
+        <h4 style={{ marginTop: 10, marginBottom: 6 }}>CVD soft-proof (view only)</h4>
+        <div className="segment" role="group" aria-label="CVD soft proof" data-testid="canvas-cvd-proof">
+          {(
+            [
+              ["off", "Off"],
+              ["protanopia", "Protan"],
+              ["deuteranopia", "Deutan"],
+              ["grayscale", "Gray"],
+            ] as [Proof, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={proof === id ? "active" : ""}
+              onClick={() => studio.set({ proof: id })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="insp-section">
         <h3>Output target</h3>
-        <div className="row" style={{ marginTop: 0, gap: 6 }}>
-          <div className="seg grow" role="group" aria-label="Output format">
-            {(["svg", "pdf", "png", "tiff"] as const).map((fmt) => (
+        <div className="segment" role="group" aria-label="Output format">
+          {(["svg", "pdf", "png", "tiff"] as const).map((fmt) => (
+            <button
+              key={fmt}
+              type="button"
+              className={target.format === fmt ? "active" : ""}
+              onClick={() =>
+                studio.set({
+                  target: { format: fmt, dpi: fmt === "png" || fmt === "tiff" ? (target.dpi ?? 300) : null },
+                })
+              }
+            >
+              {fmt.toUpperCase()}
+            </button>
+          ))}
+        </div>
+        {(target.format === "png" || target.format === "tiff") && (
+          <div className="segment" style={{ marginTop: 8 }} role="group" aria-label="Raster DPI">
+            {([300, 600] as const).map((dpi) => (
               <button
-                key={fmt}
+                key={dpi}
                 type="button"
-                style={{ flex: 1, justifyContent: "center" }}
-                aria-pressed={target.format === fmt}
-                onClick={() =>
-                  studio.set({
-                    target: {
-                      format: fmt,
-                      dpi: fmt === "png" || fmt === "tiff" ? (target.dpi ?? 300) : null,
-                    },
-                  })
-                }
+                className={target.dpi === dpi ? "active" : ""}
+                onClick={() => studio.set({ target: { format: target.format, dpi } })}
               >
-                {fmt.toUpperCase()}
+                {dpi} DPI
               </button>
             ))}
           </div>
-          {(target.format === "png" || target.format === "tiff") && (
-            <div className="seg" role="group" aria-label="Raster DPI">
-              {([300, 600] as const).map((dpi) => (
-                <button
-                  key={dpi}
-                  type="button"
-                  aria-pressed={target.dpi === dpi}
-                  onClick={() => studio.set({ target: { format: target.format, dpi } })}
-                >
-                  {dpi}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="hint" style={{ marginTop: 6 }}>
-          Preflight audits this exact target{target.dpi ? ` at ${target.dpi} DPI` : ""}.
-        </div>
-
-        <button
-          type="button"
-          className="btn outline"
-          data-testid="inspector-build-plate-btn"
-          style={{ width: "100%", marginTop: 10, justifyContent: "center" }}
-          onClick={() => studio.set({ plateBuilderOpen: true })}
-        >
-          <LayoutGrid size={14} strokeWidth={1.75} />
-          Build Journal Plate…
-        </button>
-      </div>
+        )}
+        <small style={{ marginTop: 6 }}>
+          Reviewer #2 audits this exact target{target.dpi ? ` at ${target.dpi} DPI` : ""}.
+        </small>
+      </section>
     </>
   );
 }
 
-// ---------- Theme Recolor Anchored Frosted Popover (6 live swatches, hover previews, clean reset) ----------
-function ThemePanel() {
+function ColorHarmonySection() {
   const d = useDoc().doc;
   const selection = useStudio((s) => s.selection);
   const [open, setOpen] = useState(false);
@@ -511,10 +1997,6 @@ function ThemePanel() {
     "dark-presentation",
     ...palettes.filter((p) => !["editorial", "nature-pastel", "okabe-ito", "monochrome", "dark-presentation"].includes(p)),
   ];
-  const icons = Object.values(d.nodes).filter((n) => n.type === "icon");
-  const protectedCount = icons.filter(
-    (n) => n.type === "icon" && d.attribution[n.iconId]?.normalization_tier === "PreserveVerbatimSanitized",
-  ).length;
 
   const closePopover = (restoreFocus = false) => {
     A.previewTheme(null);
@@ -532,7 +2014,7 @@ function ThemePanel() {
       const vh = window.innerHeight;
       const margin = 12;
       const width = Math.min(Math.max(rect.width, 280), vw - margin * 2);
-      const popH = popRef.current?.offsetHeight ?? 320;
+      const popH = popRef.current?.offsetHeight ?? 300;
       const spaceBelow = vh - rect.bottom - margin - 4;
       const openAbove = spaceBelow < popH && rect.top - margin > spaceBelow;
       const left = Math.max(margin, Math.min(rect.right - width, vw - margin - width));
@@ -573,12 +2055,11 @@ function ThemePanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Clear preview on unmount
   useEffect(() => () => A.previewTheme(null), []);
 
   return (
-    <div className="section">
-      <h3>Theme recolor</h3>
+    <section className="insp-section">
+      <h3>Color harmony</h3>
       <button
         ref={triggerRef}
         type="button"
@@ -586,35 +2067,33 @@ function ThemePanel() {
         data-testid="theme-picker-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Selected theme: ${PALETTE_LABEL[d.theme.paletteId]}`}
+        aria-label={`Color harmony: ${PALETTE_LABEL[d.theme.paletteId]}`}
         onClick={() => (open ? closePopover(false) : setOpen(true))}
       >
         <span className="picker-trigger-content">
-          <span className="picker-swatches" aria-hidden>
+          <span className="picker-swatches" aria-hidden="true">
             {d.theme.slots.map((c, i) => (
-              <span key={i} className="swatch" style={{ background: c }} />
+              <span key={i} className="swatch-mini" style={{ background: c }} />
             ))}
           </span>
           <span className="picker-trigger-label">{PALETTE_LABEL[d.theme.paletteId]}</span>
         </span>
-        <ChevronDown size={14} className={`picker-chevron ${open ? "open" : ""}`} aria-hidden />
+        <ChevronDown size={14} className={`picker-chevron ${open ? "open" : ""}`} aria-hidden="true" />
       </button>
 
       {open &&
         createPortal(
           <div
             ref={popRef}
-            className="picker-listbox glass theme-popover"
+            className="picker-listbox"
             role="listbox"
-            aria-label="Theme palettes"
+            aria-label="Color harmonies"
             data-picker-open="true"
             data-testid="theme-picker-list"
             style={{ position: "fixed", left: pos.left, top: pos.top, width: pos.width, zIndex: 96 }}
             onMouseLeave={() => A.previewTheme(null)}
           >
-            <div className="hint" style={{ padding: "4px 8px 6px" }}>
-              Hover to live-preview · click to commit (1 undo step)
-            </div>
+            <small style={{ padding: "4px 8px 6px" }}>Hover to preview · click to apply</small>
             {order.map((p) => {
               const selected = d.theme.paletteId === p;
               return (
@@ -634,13 +2113,13 @@ function ThemePanel() {
                     requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
                   }}
                 >
-                  <span className="picker-option-check" aria-hidden>
+                  <span className="picker-option-check" aria-hidden="true">
                     {selected ? <Check size={14} /> : null}
                   </span>
                   <span className="picker-option-main">
-                    <span className="picker-swatches" aria-hidden>
+                    <span className="picker-swatches" aria-hidden="true">
                       {PALETTES[p].slots.map((c, i) => (
-                        <span key={i} className="swatch" style={{ background: c }} />
+                        <span key={i} className="swatch-mini" style={{ background: c }} />
                       ))}
                     </span>
                     <span className="picker-option-label">{PALETTE_LABEL[p]}</span>
@@ -661,846 +2140,229 @@ function ThemePanel() {
                 setOpen(false);
               }}
             >
-              <span className="picker-option-check" aria-hidden />
+              <span className="picker-option-check" aria-hidden="true" />
               <span className="picker-option-main">
-                <span
-                  className="swatch"
-                  style={{ background: "linear-gradient(135deg,#e11d48,#f59e0b,#10b981,#3b82f6)" }}
-                />
-                <span className="picker-option-label">
-                  Original Artist ({selection.length ? "selection" : "all icons"})
-                </span>
+                <span className="picker-option-label">Restore Original Shaded Artwork</span>
               </span>
             </button>
-            <div className="hint" style={{ padding: "6px 8px 4px" }}>
-              {icons.length} icons · {protectedCount} preserved verbatim
-            </div>
           </div>,
           document.body,
         )}
-    </div>
+    </section>
   );
 }
 
-// ---------- Contextual middle (zero native <select> elements) ----------
-const DOCK_SIDE_OPTIONS: PickerOption<"left" | "right">[] = [
-  { value: "left", label: "Outside" },
-  { value: "right", label: "Inside" },
-];
-const LABWARE_OPTIONS: PickerOption<LabwareKind>[] = (["tube", "flask", "beaker", "syringe", "dish"] as LabwareKind[]).map(
-  (k) => ({ value: k, label: k.charAt(0).toUpperCase() + k.slice(1) }),
-);
-const ALIGN_OPTIONS: PickerOption<"left" | "center" | "right">[] = [
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
-const PLATE_FORMAT_OPTIONS: PickerOption<PlateFormat>[] = (Object.keys(PLATE_GRID) as unknown as PlateFormat[]).map(
-  (f) => ({ value: Number(f) as PlateFormat, label: `${f}-well` }),
-);
-const WELL_STATUS_OPTIONS: PickerOption<Well["status"]>[] = [
-  { value: "ok", label: "ok" },
-  { value: "missing", label: "missing" },
-  { value: "overflow", label: "overflow" },
-  { value: "undetermined", label: "undetermined" },
-];
-
-function Contextual({ node }: { node: SceneNode }) {
-  const d = docStore.doc;
-  const put = (n: SceneNode, label = "Edit") => A.updateNode(n, label);
-  const preview = (n: SceneNode) => A.previewNode(n);
-  const Slider = ({
-    label,
-    value,
-    min,
-    max,
-    step,
-    unit,
-    onChange,
-  }: {
-    label: string;
-    value: number;
-    min: number;
-    max: number;
-    step: number;
-    unit: string;
-    onChange: (v: number, commit: boolean) => void;
-  }) => (
-    <div style={{ marginTop: 8 }}>
-      <div className="row" style={{ marginTop: 0 }}>
-        <span className="label grow">{label}</span>
-        <span style={{ fontSize: 12 }}>
-          {value.toFixed(step < 0.01 ? 3 : step < 1 ? 1 : 0)} {unit}
-        </span>
-      </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value), false)}
-        onPointerUp={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}
-        onKeyUp={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}
-      />
-    </div>
-  );
-
+// =========================================================================================
+// TAB 3: LAYERS (Frontmost-first, 32 px rows, 16 px nesting, disclosure, rename, dup, reorder)
+// =========================================================================================
+function LayerThumb({ node }: { node: SceneNode }) {
+  if (node.type === "icon") {
+    const url = iconSvgUrl(node.iconId);
+    if (url) return <img src={url} alt="" className="layer-thumb-img" draggable={false} />;
+    return <Image size={13} className="muted" />;
+  }
   switch (node.type) {
-    case "icon": {
-      const credit = d.attribution[node.iconId];
-      const cat = iconById(node.iconId);
-      const isProtectedVerbatim = A.isProtectedVerbatimIcon(d, node);
-      return (
-        <div className="section">
-          <h3>Icon</h3>
-          <div style={{ fontWeight: 600 }}>{credit?.title}</div>
-          <div className="hint">
-            {credit?.author} · {credit?.source}
-          </div>
-          <div className="row" style={{ marginTop: 6, flexWrap: "wrap", gap: 4 }}>
-            {credit && <LicensePill spdx={credit.spdx} />}
-            <span className="pill">{credit?.normalization_tier}</span>
-          </div>
-          <div className="grid2" style={{ marginTop: 8 }}>
-            <NumField label="W" unit="mm" value={node.widthMm} min={0.5} onCommit={(v) => put({ ...node, widthMm: mm3(v) }, "Resize")} />
-            <NumField
-              label="H"
-              unit="mm"
-              value={cat ? (node.widthMm * cat.viewBox[1]) / cat.viewBox[0] : node.widthMm}
-              onCommit={(v) => cat && put({ ...node, widthMm: mm3((v * cat.viewBox[0]) / cat.viewBox[1]) }, "Resize")}
-            />
-          </div>
-          <div className="hint" style={{ marginTop: 4 }}>
-            Aspect locked · ports {credit?.ports.map((p) => p.name).join(", ")}
-          </div>
-          <h4>Style</h4>
-          <div className="seg" role="group" aria-label="Icon style" style={{ width: "100%" }}>
-            <button
-              type="button"
-              style={{ flex: 1, justifyContent: "center" }}
-              aria-pressed={node.style === "studio"}
-              onClick={() => put({ ...node, style: "studio" }, "Studio Harmonized")}
-              disabled={isProtectedVerbatim}
-            >
-              Studio Harmonized
-            </button>
-            <button
-              type="button"
-              style={{ flex: 1, justifyContent: "center" }}
-              aria-pressed={node.style === "original"}
-              onClick={() => put({ ...node, style: "original" }, "Original Artist Style")}
-            >
-              Original Artist
-            </button>
-          </div>
-          {isProtectedVerbatim && (
-            <div className="hint" style={{ marginTop: 4 }}>
-              Verbatim-preserved asset: colors are protected from recolor.
-            </div>
-          )}
-          {node.style === "studio" && !isProtectedVerbatim && (
-            <div className="row" style={{ marginTop: 8 }}>
-              <span className="label grow">Primary override</span>
-              <input
-                type="color"
-                aria-label="Primary color override"
-                value={(node.overrides.slot1 ?? d.theme.slots[0]).toLowerCase()}
-                onChange={(e) => put({ ...node, overrides: { ...node.overrides, slot1: e.target.value.toUpperCase() } }, "Recolor icon")}
-              />
-              {node.overrides.slot1 && (
-                <button
-                  type="button"
-                  className="btn sm"
-                  onClick={() => {
-                    const o = { ...node.overrides };
-                    delete o.slot1;
-                    put({ ...node, overrides: o }, "Reset color");
-                  }}
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      );
-    }
     case "parametric_membrane":
-      return (
-        <div className="section">
-          <h3>Lipid bilayer</h3>
-          <Slider
-            label="Thickness"
-            value={node.thicknessMm}
-            min={Math.max(0.5, node.headRadiusMm * 2)}
-            max={12}
-            step={0.1}
-            unit="mm"
-            onChange={(v, c) => (c ? put : preview)({ ...node, thicknessMm: mm3(v) })}
-          />
-          <Slider
-            label="Head radius"
-            value={node.headRadiusMm}
-            min={0.1}
-            max={Math.min(2, node.thicknessMm / 2, node.spacingMm / 2)}
-            step={0.1}
-            unit="mm"
-            onChange={(v, c) => (c ? put : preview)({ ...node, headRadiusMm: mm3(v) })}
-          />
-          <Slider
-            label="Spacing"
-            value={node.spacingMm}
-            min={Math.max(0.2, node.headRadiusMm * 2)}
-            max={6}
-            step={0.1}
-            unit="mm"
-            onChange={(v, c) => (c ? put : preview)({ ...node, spacingMm: mm3(v) })}
-          />
-          <Slider
-            label="Curvature (sag)"
-            value={node.spine.start[1]}
-            min={-20}
-            max={20}
-            step={0.5}
-            unit="mm"
-            onChange={(v, c) => {
-              const seg = node.spine.segments[0];
-              const w = seg.end[0];
-              const sp = {
-                ...node.spine,
-                start: [0, mm3(v)] as [number, number],
-                segments: [
-                  {
-                    c1: [mm3(w / 3), mm3(-v / 3)] as [number, number],
-                    c2: [mm3((2 * w) / 3), mm3(-v / 3)] as [number, number],
-                    end: [w, mm3(v)] as [number, number],
-                  },
-                  ...node.spine.segments.slice(1),
-                ],
-              };
-              (c ? put : preview)({ ...node, spine: sp });
-            }}
-          />
-          <h4>Docked receptors ({node.docks.length})</h4>
-          {node.docks.length === 0 && (
-            <div className="hint">Select this membrane and an icon with a membrane_mid port, then “Dock receptor”.</div>
-          )}
-          {node.docks.map((k, i) => (
-            <div key={k.iconId} className="inspector-subrow">
-              <div className="row" style={{ marginTop: 0 }}>
-                <b className="grow" style={{ fontSize: 12 }}>
-                  {d.nodes[k.iconId]?.name}
-                </b>
-                <div style={{ width: 96 }}>
-                  <Picker
-                    ariaLabel="Dock side"
-                    value={k.side}
-                    options={DOCK_SIDE_OPTIONS}
-                    onChange={(side) =>
-                      put(
-                        { ...node, docks: node.docks.map((x, j) => (j === i ? { ...x, side } : x)) },
-                        "Dock side",
-                      )
-                    }
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="btn sm"
-                  onClick={() => put({ ...node, docks: node.docks.filter((_, j) => j !== i) }, "Undock")}
-                >
-                  Detach
-                </button>
-              </div>
-              <Slider
-                label="Position t"
-                value={k.t}
-                min={0}
-                max={1}
-                step={0.001}
-                unit=""
-                onChange={(v, c) =>
-                  (c ? put : preview)({
-                    ...node,
-                    docks: node.docks.map((x, j) => (j === i ? { ...x, t: v } : x)).sort((a, b) => a.t - b.t),
-                  })
-                }
-              />
-              <Slider
-                label="Gap"
-                value={k.gapMm}
-                min={0.1}
-                max={20}
-                step={0.1}
-                unit="mm"
-                onChange={(v, c) =>
-                  (c ? put : preview)({
-                    ...node,
-                    docks: node.docks.map((x, j) => (j === i ? { ...x, gapMm: mm3(v) } : x)),
-                  })
-                }
-              />
-            </div>
-          ))}
-        </div>
-      );
+      return <Waves size={13} className="muted" />;
     case "parametric_dna":
-      return (
-        <div className="section">
-          <h3>B-DNA helix</h3>
-          <Slider label="Pitch (1 turn)" value={node.pitchMm} min={1} max={40} step={0.1} unit="mm" onChange={(v, c) => (c ? put : preview)({ ...node, pitchMm: mm3(v) })} />
-          <Slider label="Amplitude" value={node.amplitudeMm} min={0.1} max={10} step={0.1} unit="mm" onChange={(v, c) => (c ? put : preview)({ ...node, amplitudeMm: mm3(v) })} />
-          <Slider
-            label="Length"
-            value={node.spine.segments[0].end[0]}
-            min={5}
-            max={200}
-            step={0.5}
-            unit="mm"
-            onChange={(v, c) =>
-              (c ? put : preview)({
-                ...node,
-                spine: { ...node.spine, segments: [{ c1: [mm3(v / 3), 0], c2: [mm3((2 * v) / 3), 0], end: [mm3(v), 0] }] },
-              })
-            }
-          />
-          <label className="check" style={{ marginTop: 8 }}>
-            <input type="checkbox" checked={node.rungs} onChange={(e) => put({ ...node, rungs: e.target.checked }, "Rungs")} /> Base-pair rungs
-          </label>
-          <div className="hint" style={{ marginTop: 6 }}>
-            Fixed B-form constants: second strand +130° (minor groove), 10.5 bp per turn.
-          </div>
-        </div>
-      );
+      return <Dna size={13} className="muted" />;
     case "microplate":
-      return <PlatePanel node={node} />;
-    case "labware":
-      return (
-        <div className="section">
-          <h3>Labware</h3>
-          <Picker
-            ariaLabel="Labware kind"
-            value={node.kind}
-            options={LABWARE_OPTIONS}
-            onChange={(kind) => put({ ...node, kind }, "Labware kind")}
-          />
-          <Slider
-            label={node.kind === "syringe" ? "Plunger travel" : "Fill"}
-            value={Math.round(node.fraction * 100)}
-            min={0}
-            max={100}
-            step={1}
-            unit="%"
-            onChange={(v, c) => (c ? put : preview)({ ...node, fraction: v / 100 })}
-          />
-          <div className="grid2" style={{ marginTop: 8 }}>
-            <NumField label="W" unit="mm" value={node.widthMm} min={1} onCommit={(v) => put({ ...node, widthMm: mm3(v) })} />
-            <NumField label="H" unit="mm" value={node.heightMm} min={1} onCommit={(v) => put({ ...node, heightMm: mm3(v) })} />
-          </div>
-        </div>
-      );
+      return <Grid3x3 size={13} className="muted" />;
     case "connector":
-      return (
-        <div className="section">
-          <h3>Connector</h3>
-          <div className="hint">
-            {d.nodes[node.from.nodeId]?.name}.{node.from.port} → {d.nodes[node.to.nodeId]?.name}.{node.to.port}
-          </div>
-          <h4>Tip (deliberate choice)</h4>
-          <div className="grid2">
-            {(["activation", "inhibition", "catalysis", "transport", "binding", "bidirectional"] as ConnectorKind[]).map((k) => (
-              <button key={k} type="button" className="btn sm outline" aria-pressed={node.kind === k} onClick={() => put({ ...node, kind: k }, `Tip: ${k}`)}>
-                {k}
-              </button>
-            ))}
-          </div>
-          <h4>Route</h4>
-          <div className="seg" role="group" aria-label="Route" style={{ width: "100%" }}>
-            {(["straight", "orthogonal", "curve"] as const).map((r) => (
-              <button key={r} type="button" style={{ flex: 1, justifyContent: "center" }} aria-pressed={node.route === r} onClick={() => put({ ...node, route: r }, "Route")}>
-                {r}
-              </button>
-            ))}
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <NumField label="Width" unit="pt" value={node.strokePt} min={0.1} step={0.25} onCommit={(v) => put({ ...node, strokePt: v }, "Stroke")} />
-          </div>
-        </div>
-      );
-    case "text": {
-      const eff = node.fontPt * minScale(worldMatrix(d, node.id));
-      const spec = JOURNAL_SPECS[d.journalPreset];
-      return (
-        <div className="section">
-          <h3>Text</h3>
-          <div className="grid2">
-            <NumField label="Size" unit="pt" value={node.fontPt} min={1} step={0.5} onCommit={(v) => put({ ...node, fontPt: v }, "Font size")} />
-            <Picker
-              ariaLabel="Align"
-              value={node.align}
-              options={ALIGN_OPTIONS}
-              onChange={(align) => put({ ...node, align }, "Align")}
-            />
-          </div>
-          <div className="hint" style={{ marginTop: 6, color: eff < spec.minFontPt ? "var(--error-ink)" : undefined }}>
-            Effective {eff.toFixed(2)} pt at print · journal floor {spec.minFontPt} pt · Arimo
-            {node.runs.some((r) => /[Ͱ-Ͽ←-⋿]/.test(r.text)) ? " + STIX Two Math" : ""}
-          </div>
-          <button type="button" className="btn sm outline" style={{ marginTop: 8 }} onClick={() => studio.set({ editingText: node.id })}>
-            Edit text (double-click)
-          </button>
-        </div>
-      );
-    }
-    case "shape": {
-      const fillHex = node.fill && node.fill.startsWith("#") ? node.fill : d.theme.slots[0];
-      const strokeHex = node.stroke && node.stroke.startsWith("#") ? node.stroke : d.theme.stroke;
-      return (
-        <div className="section">
-          <h3>Vector shape ({node.kind})</h3>
-          <div className="grid2">
-            <NumField label="W" unit="mm" value={node.widthMm} min={node.kind === "line" ? 0 : 0.5} onCommit={(v) => put({ ...node, widthMm: mm3(v) }, "Resize shape")} />
-            <NumField label="H" unit="mm" value={node.heightMm} min={node.kind === "line" ? 0 : 0.5} onCommit={(v) => put({ ...node, heightMm: mm3(v) }, "Resize shape")} />
-          </div>
-          {node.kind === "rect" && (
-            <div style={{ marginTop: 8 }}>
-              <NumField
-                label="Radius"
-                unit="mm"
-                value={node.radiusMm}
-                min={0}
-                max={mm3(Math.min(node.widthMm / 2, node.heightMm / 2))}
-                step={0.25}
-                onCommit={(v) => put({ ...node, radiusMm: mm3(v) }, "Corner radius")}
-              />
-            </div>
-          )}
-          {node.kind !== "line" && (
-            <div className="row" style={{ marginTop: 8 }}>
-              <label className="check grow">
-                <input
-                  type="checkbox"
-                  checked={node.fill !== null}
-                  onChange={(e) => put({ ...node, fill: e.target.checked ? fillHex : null }, "Shape fill")}
-                />
-                <span>Fill</span>
-              </label>
-              {node.fill !== null && (
-                <input
-                  type="color"
-                  aria-label="Shape fill color"
-                  value={fillHex.toLowerCase()}
-                  onChange={(e) => put({ ...node, fill: e.target.value.toUpperCase() }, "Shape fill color")}
-                />
-              )}
-            </div>
-          )}
-          <div className="row" style={{ marginTop: 8 }}>
-            <label className="check grow">
-              <input
-                type="checkbox"
-                checked={node.stroke !== null}
-                onChange={(e) => put({ ...node, stroke: e.target.checked ? "stroke" : null }, "Shape stroke")}
-              />
-              <span>Stroke</span>
-            </label>
-            {node.stroke !== null && (
-              <input
-                type="color"
-                aria-label="Shape stroke color"
-                value={strokeHex.toLowerCase()}
-                onChange={(e) => put({ ...node, stroke: e.target.value.toUpperCase() }, "Shape stroke color")}
-              />
-            )}
-          </div>
-          {node.stroke !== null && (
-            <div style={{ marginTop: 8 }}>
-              <NumField label="Width" unit="pt" value={node.strokePt} min={0.1} step={0.25} onCommit={(v) => put({ ...node, strokePt: v }, "Stroke width")} />
-            </div>
-          )}
-        </div>
-      );
-    }
-    case "linked_panel":
-      return <LinkedPanel node={node} />;
+      return <MoveUpRight size={13} className="muted" />;
+    case "text":
+      return <Type size={13} className="muted" />;
     case "group":
-      return node.panel ? (
-        <div className="section">
-          <h3>Panel {node.panel.letter}</h3>
-          <div className="grid2">
-            <NumField
-              label="W"
-              unit="mm"
-              value={node.panel.frame.w}
-              min={5}
-              onCommit={(v) => put({ ...node, panel: { ...node.panel!, frame: { ...node.panel!.frame, w: mm3(v) } } }, "Frame width")}
-            />
-            <NumField
-              label="H"
-              unit="mm"
-              value={node.panel.frame.h}
-              min={5}
-              onCommit={(v) => put({ ...node, panel: { ...node.panel!, frame: { ...node.panel!.frame, h: mm3(v) } } }, "Frame height")}
-            />
-            <label className="field">
-              <span className="k">Letter</span>
-              <input
-                value={node.panel.letter}
-                aria-label="Panel letter"
-                onChange={(e) => put({ ...node, panel: { ...node.panel!, letter: e.target.value.slice(0, 3) } }, "Letter")}
-              />
-            </label>
-            <NumField
-              label="Label"
-              unit="pt"
-              value={node.panel.labelPt}
-              min={4}
-              step={0.5}
-              onCommit={(v) => put({ ...node, panel: { ...node.panel!, labelPt: v } }, "Label size")}
-            />
-          </div>
-          <div className="hint" style={{ marginTop: 6 }}>
-            {node.children.length} children clipped to frame · badge painted last at +{node.panel.offsetMm.join(", ")} mm
-          </div>
-          <div className="row" style={{ marginTop: 8 }}>
-            <button type="button" className="btn sm outline" onClick={() => void A.linkLocalImage(null)}>
-              Link PNG into panel…
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="section">
-          <h3>Group</h3>
-          <div className="hint">{node.children.length} grouped objects · moves &amp; exports as a named SVG group</div>
-          <div className="row" style={{ marginTop: 8 }}>
-            <button type="button" className="btn sm outline" title="Ungroup Selection (⌘⇧G)" onClick={() => void A.ungroupSelection()}>
-              Ungroup
-            </button>
-          </div>
-        </div>
-      );
+      return node.panel ? <LayoutGrid size={13} className="muted" /> : <Folder size={13} className="muted" />;
     default:
-      return null;
+      return <Shapes size={13} className="muted" />;
   }
 }
 
-function PlatePanel({ node }: { node: Extract<SceneNode, { type: "microplate" }> }) {
-  const [coord, setCoord] = useState("A1");
-  const idx = (() => {
-    const m = /^([A-Pa-p])(\d{1,2})$/.exec(coord.trim());
-    if (!m) return -1;
-    const [rows, cols] = PLATE_GRID[node.format];
-    const r = m[1].toUpperCase().charCodeAt(0) - 65,
-      c = Number(m[2]) - 1;
-    return r < rows && c < cols ? r * cols + c : -1;
-  })();
-  const w: Well | undefined = node.wells[idx];
-  const setWell = (patch: Partial<Well>) => {
-    const wells = node.wells.length
-      ? [...node.wells]
-      : Array.from({ length: node.format }, () => ({ value: null, status: "missing" as const, fill: null }));
-    const cur = wells[idx];
-    const nw = { ...cur, ...patch } as Well;
-    if (nw.status !== "ok") nw.value = null;
-    if (nw.status === "ok" && nw.value === null) nw.value = 0;
-    wells[idx] = nw;
-    A.updateNode({ ...node, wells }, `Well ${wellLabel(idx, node.format)}`);
-  };
-  const okCount = node.wells.filter((x) => x.status === "ok").length;
-  return (
-    <div className="section">
-      <h3>Microplate</h3>
-      <div className="grid2">
-        <Picker
-          ariaLabel="Format"
-          value={node.format}
-          options={PLATE_FORMAT_OPTIONS}
-          onChange={(f) =>
-            A.updateNode(
-              { ...node, format: f, wells: Array.from({ length: f }, () => ({ value: null, status: "missing" as const, fill: null })) },
-              "Plate format",
-            )
-          }
-        />
-        <NumField label="W" unit="mm" value={node.widthMm} min={5} onCommit={(v) => A.updateNode({ ...node, widthMm: mm3(v) }, "Plate width")} />
-      </div>
-      <div className="hint" style={{ marginTop: 6 }}>
-        {okCount}/{node.format} wells with values · {node.sourceId ? "bound to SigCurve snapshot" : "unbound (manual values)"}
-      </div>
-      <h4>Well</h4>
-      <div className="grid2">
-        <label className="field">
-          <span className="k">Well</span>
-          <input value={coord} onChange={(e) => setCoord(e.target.value)} aria-label="Well coordinate" />
-        </label>
-        <Picker
-          ariaLabel="Well status"
-          disabled={idx < 0 || !!node.sourceId}
-          value={w?.status ?? "missing"}
-          options={WELL_STATUS_OPTIONS}
-          onChange={(status) => setWell({ status })}
-        />
-      </div>
-      {idx >= 0 && w?.status === "ok" && !node.sourceId && (
-        <div className="grid2" style={{ marginTop: 8 }}>
-          <NumField label="Value" unit="" value={w.value ?? 0} step={0.01} places={6} onCommit={(v) => setWell({ value: v })} />
-          <input
-            type="color"
-            aria-label="Well fill"
-            value={(w.fill && w.fill.startsWith("#") ? w.fill : docStore.doc.theme.slots[0]).toLowerCase()}
-            onChange={(e) => setWell({ fill: e.target.value.toUpperCase() })}
-          />
-        </div>
-      )}
-      {idx < 0 && (
-        <div className="hint" style={{ color: "var(--review-ink)" }}>
-          Enter a coordinate like A1 within {PLATE_GRID[node.format].join("×")}.
-        </div>
-      )}
-    </div>
-  );
-}
-
-function LinkedPanel({ node }: { node: Extract<SceneNode, { type: "linked_panel" }> }) {
-  const d = docStore.doc;
-  const src = d.provenance[node.sourceId];
-  const ev = src?.history.at(-1);
-  const s = minScale(worldMatrix(d, node.id));
-  const px = ev?.media.nativePx;
-  const dpi = px ? [(px[0] * 25.4) / (node.widthMm * s), (px[1] * 25.4) / (node.heightMm * s)] : null;
-  const cached = ev ? assets.has(ev.media.sha256) : false;
-  return (
-    <div className="section">
-      <h3>Linked panel</h3>
-      <div className="hint">
-        {src?.selector.app} · {src?.selector.kind} · {src?.selector.file}
-      </div>
-      <div className="row" style={{ marginTop: 6, flexWrap: "wrap", gap: 4 }}>
-        <span className={`pill ${cached ? "live" : "err"}`}>{cached ? "Cached" : "Missing"}</span>
-        <span className="pill">{ev?.media.mime}</span>
-        <span className="pill">audit {ev?.audit === null ? "unavailable" : `${ev?.audit?.length ?? 0} findings`}</span>
-      </div>
-      <div style={{ fontSize: 12, marginTop: 8, lineHeight: "18px" }}>
-        <div>Native {px ? `${px[0]} × ${px[1]} px` : "—"}</div>
-        <div>Effective {dpi ? `${dpi[0].toFixed(0)} × ${dpi[1].toFixed(0)} DPI` : "—"} at print</div>
-        <div>Calibration {ev?.media.umPerPx ? `${ev.media.umPerPx} µm/px` : "none (bar creation disabled)"}</div>
-        <div className="hint" style={{ wordBreak: "break-all" }}>
-          sha256 {ev?.media.sha256}
-        </div>
-      </div>
-      <div className="grid2" style={{ marginTop: 8 }}>
-        <NumField
-          label="W"
-          unit="mm"
-          value={node.widthMm}
-          min={1}
-          onCommit={(v) => px && A.updateNode({ ...node, widthMm: mm3(v), heightMm: mm3((v * px[1]) / px[0]) }, "Resize panel")}
-        />
-        <NumField
-          label="H"
-          unit="mm"
-          value={node.heightMm}
-          min={1}
-          onCommit={(v) => px && A.updateNode({ ...node, heightMm: mm3(v), widthMm: mm3((v * px[0]) / px[1]) }, "Resize panel")}
-        />
-      </div>
-      <button
-        type="button"
-        className="btn sm outline"
-        style={{ marginTop: 8 }}
-        disabled={!ev?.media.umPerPx}
-        title={ev?.media.umPerPx ? undefined : "Missing calibration disables bar creation"}
-        onClick={() => A.addBrush("scalebar")}
-      >
-        Add 50 µm scale bar
-      </button>
-    </div>
-  );
-}
-
-// ---------- Reviewer #2 with 40×40 Circular SVG Score Ring ----------
-function ScoreRing({ report }: { report: Report }) {
-  const score = report.score;
-  const isPerfectPass = score === 100 && report.status === "pass";
-  const dashOffset = score === null ? 100 : Math.max(0, Math.min(100, 100 - score));
-  const arcStroke =
-    score === null
-      ? "transparent"
-      : isPerfectPass
-        ? "var(--accent)"
-        : report.status === "blocked"
-          ? "var(--error-ink)"
-          : "var(--review-ink)";
-
-  return (
-    <svg
-      width={40}
-      height={40}
-      viewBox="0 0 40 40"
-      className="score-ring"
-      data-testid="reviewer-score-ring"
-      role="img"
-      aria-label={score === null ? "Score unavailable — some checks incomplete" : `Preflight score ${score} out of 100`}
-    >
-      <circle cx={20} cy={20} r={17} fill="none" stroke="var(--line)" strokeWidth={3} />
-      {score !== null && (
-        <circle
-          cx={20}
-          cy={20}
-          r={17}
-          fill="none"
-          stroke={arcStroke}
-          strokeWidth={3}
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray={100}
-          strokeDashoffset={dashOffset}
-          transform="rotate(-90 20 20)"
-        />
-      )}
-      <text
-        x={20}
-        y={20}
-        dy="0.35em"
-        textAnchor="middle"
-        fontSize={13}
-        fontWeight={600}
-        fill={score === null ? "var(--muted)" : "var(--ink)"}
-        style={{ fontFamily: "var(--ui)", fontVariantNumeric: "tabular-nums" }}
-      >
-        {score === null ? "—" : score}
-      </text>
-    </svg>
-  );
-}
-
-export function ReviewerDrawer() {
-  const { report, fromRust } = useReportState();
+function LayersTab() {
   const d = useDoc().doc;
-  const rows = drawerRows(d, report);
-  const [open, setOpen] = useState(true);
-  const icon = (sev: string) =>
-    sev === "error" ? (
-      <AlertCircle size={14} className="sev-error" aria-label="Error" />
-    ) : sev === "warning" ? (
-      <AlertTriangle size={14} className="sev-warning" aria-label="Warning" />
-    ) : sev === "incomplete" ? (
-      <AlertTriangle size={14} className="sev-incomplete" aria-label="Incomplete" />
-    ) : (
-      <Info size={14} className="sev-info" aria-label="Info" />
-    );
+  const selection = useStudio((s) => s.selection);
+  const [collapsed, setCollapsed] = useState<Set<Id>>(() => new Set());
+  const [renamingId, setRenamingId] = useState<Id | null>(null);
+  const [renameVal, setRenameVal] = useState("");
+  const [dragId, setDragId] = useState<Id | null>(null);
 
-  return (
-    <div className="section" aria-label="Reviewer #2 live preflight" data-testid="reviewer">
-      <h3>
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ink)" }}
-          aria-expanded={open}
+  const toggleCollapse = (id: Id) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const commitRename = (n: SceneNode) => {
+    const trimmed = renameVal.trim();
+    setRenamingId(null);
+    if (trimmed && trimmed !== n.name) {
+      A.commit([{ op: "put", node: { ...n, name: trimmed } }], "Rename layer");
+    }
+  };
+
+  const renderNodeRow = (id: Id, depth: number, idxInVisual: number, siblingCount: number): React.ReactNode => {
+    const n = d.nodes[id];
+    if (!n) return null;
+    const isSel = selection.includes(id);
+    const isGroup = n.type === "group";
+    const isCollapsed = isGroup && collapsed.has(id);
+    const displayLabel = n.type === "group" && n.panel ? `Panel ${n.panel.letter}` : n.name;
+
+    return (
+      <div key={id}>
+        <div
+          className={`layer-row ${isSel ? "active" : ""} ${!n.visible ? "is-hidden" : ""}`}
+          style={{ paddingLeft: 10 + depth * 16 }}
+          draggable
+          data-testid={`layer-row-${id}`}
+          onDragStart={(e) => {
+            setDragId(id);
+            e.dataTransfer.effectAllowed = "move";
+          }}
+          onDragOver={(e) => {
+            if (dragId && dragId !== id) e.preventDefault();
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (dragId && dragId !== id) A.reorderNodeWithinParent(dragId, id);
+            setDragId(null);
+          }}
+          onDragEnd={() => setDragId(null)}
         >
-          Reviewer #2 · Live preflight
-        </button>
-        <span className="grow" />
-        {fromRust && (
-          <span className="pill live" title="Shaped with bundled Arimo + STIX Two Math in Rust WASM">
-            Rust
-          </span>
-        )}
-      </h3>
-
-      {/* Circular 40×40 score ring + gate status + target/DPI/rev */}
-      <div className="gate reviewer-summary" role="status" title="Score describes evaluated checks only">
-        <ScoreRing report={report} />
-        <div className="grow" style={{ minWidth: 0 }}>
-          <div className="reviewer-gate-line">
-            {report.status === "pass" ? (
-              <CheckCircle2 size={14} style={{ color: "var(--action-ink)", flex: "none" }} />
-            ) : report.status === "blocked" ? (
-              <AlertCircle size={14} className="sev-error" style={{ flex: "none" }} />
-            ) : (
-              <AlertTriangle size={14} className="sev-warning" style={{ flex: "none" }} />
-            )}
-            <span>{gateLabel(report)}</span>
-          </div>
-          <div className="hint" style={{ fontSize: 11, marginTop: 2 }}>
-            {report.target.format.toUpperCase()}
-            {report.target.dpi ? ` ${report.target.dpi} DPI` : ""} · rev {report.rev} ·{" "}
-            {report.score === null ? "score —" : `score ${report.score}`}
-          </div>
-        </div>
-      </div>
-
-      {open && (
-        <div style={{ marginTop: 8 }}>
-          {rows.map((r) => (
-            <div
-              key={r.key}
-              className="finding"
-              role="button"
-              tabIndex={0}
-              onClick={() => r.focus && A.focusFinding(r.focus.nodeIds, r.focus.boundsMm)}
-              onKeyDown={(e) => e.key === "Enter" && r.focus && A.focusFinding(r.focus.nodeIds, r.focus.boundsMm)}
+          {isGroup ? (
+            <button
+              type="button"
+              className="icon xs"
+              aria-label={isCollapsed ? "Expand group" : "Collapse group"}
+              onClick={() => toggleCollapse(id)}
             >
-              {icon(r.severity)}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 600 }}>
-                  {r.rule} · {r.code}
-                </div>
-                <div className="meta" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {r.title} · {r.object}
-                </div>
-                <div className="meta">
-                  {r.observed}
-                  {r.threshold !== "—" ? ` (limit ${r.threshold})` : ""}
-                </div>
-              </div>
-              {r.fixId ? (
+              {isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+            </button>
+          ) : (
+            <span className="layer-disclosure-spacer" aria-hidden="true" />
+          )}
+
+          <span className="layer-thumb" aria-hidden="true">
+            <LayerThumb node={n} />
+          </span>
+
+          {renamingId === id ? (
+            <input
+              autoFocus
+              className="layer-rename-input grow"
+              value={renameVal}
+              aria-label="Rename layer"
+              onChange={(e) => setRenameVal(e.target.value)}
+              onBlur={() => commitRename(n)}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") commitRename(n);
+                if (e.key === "Escape") setRenamingId(null);
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              className="layer-name-btn grow"
+              title={`${displayLabel} (${n.type}) — double-click to rename`}
+              onClick={(e) => {
+                const next = e.shiftKey
+                  ? selection.includes(id)
+                    ? selection.filter((x) => x !== id)
+                    : [...selection, id]
+                  : [id];
+                studio.set({ selection: next, inspectorTab: "layers" });
+              }}
+              onDoubleClick={() => {
+                setRenamingId(id);
+                setRenameVal(n.name);
+              }}
+            >
+              <span className="truncate">{displayLabel}</span>
+            </button>
+          )}
+
+          <div className="layer-actions">
+            {isSel && (
+              <>
                 <button
                   type="button"
-                  className="btn sm outline"
-                  title={r.fixLabel ?? undefined}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const f = [...report.errors, ...report.warnings, ...report.info].find((x) => x.fix?.id === r.fixId);
-                    if (f) A.applyFix(report, f);
-                  }}
+                  className="icon xs"
+                  disabled={idxInVisual === 0}
+                  title="Bring forward"
+                  aria-label="Bring forward"
+                  onClick={() => A.moveNodeVisualOrder(id, -1)}
                 >
-                  <Wrench size={12} /> Fix
+                  <ArrowUp size={12} />
                 </button>
-              ) : (
-                <span />
-              )}
-            </div>
-          ))}
-          <details style={{ marginTop: 8 }}>
-            <summary className="hint" style={{ cursor: "pointer" }}>
-              All {report.checks.length} checks (score covers evaluated checks only)
-            </summary>
-            <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "2px 8px", fontSize: 12, marginTop: 4 }}>
-              {report.checks.map((c) => (
-                <Fragment key={c.rule}>
-                  <span>{c.rule}</span>
-                  <span className={c.status === "incomplete" ? "sev-incomplete" : "hint"}>
-                    {c.status}
-                    {c.reason ? ` · ${c.reason}` : ""}
-                  </span>
-                </Fragment>
-              ))}
-            </div>
-          </details>
-          <button
-            type="button"
-            className="btn sm outline"
-            style={{ marginTop: 8 }}
-            onClick={() => void A.copyCredits("ledger")}
-          >
-            <ClipboardCopy size={12} /> Copy report credits
-          </button>
+                <button
+                  type="button"
+                  className="icon xs"
+                  disabled={idxInVisual >= siblingCount - 1}
+                  title="Send backward"
+                  aria-label="Send backward"
+                  onClick={() => A.moveNodeVisualOrder(id, 1)}
+                >
+                  <ArrowDown size={12} />
+                </button>
+                <button
+                  type="button"
+                  className="icon xs"
+                  title="Duplicate"
+                  aria-label="Duplicate layer"
+                  onClick={() => A.duplicateNodeById(id)}
+                >
+                  <Copy size={12} />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="icon xs"
+              aria-label={n.visible ? "Hide" : "Show"}
+              title={n.visible ? "Hide" : "Show"}
+              onClick={() => A.commit([{ op: "put", node: { ...n, visible: !n.visible } }], n.visible ? "Hide" : "Show")}
+            >
+              {n.visible ? <Eye size={13} /> : <EyeOff size={13} />}
+            </button>
+            <button
+              type="button"
+              className="icon xs"
+              aria-label={n.locked ? "Unlock" : "Lock"}
+              title={n.locked ? "Unlock" : "Lock"}
+              onClick={() => A.commit([{ op: "put", node: { ...n, locked: !n.locked } }], n.locked ? "Unlock" : "Lock")}
+            >
+              {n.locked ? <Lock size={13} /> : <Unlock size={13} />}
+            </button>
+          </div>
         </div>
-      )}
+        {isGroup &&
+          !isCollapsed &&
+          [...n.children].reverse().map((cid, ci, arr) => renderNodeRow(cid, depth + 1, ci, arr.length))}
+      </div>
+    );
+  };
+
+  return (
+    <div data-testid="layers-tree">
+      {[...d.layers].reverse().map((l) => {
+        const frontFirst = [...l.roots].reverse();
+        return (
+          <div key={l.id} className="layer-group">
+            <div className="layer-group-head">
+              <h4>{l.name}</h4>
+              <span className="mono muted" style={{ fontSize: 10 }}>
+                {l.roots.length} · front → back
+              </span>
+            </div>
+            {frontFirst.map((rid, ri) => renderNodeRow(rid, 0, ri, frontFirst.length))}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1512,7 +2374,7 @@ export function selectedSummary(): string {
   let b = null as ReturnType<typeof worldBounds>;
   for (const id of ids) {
     const x = worldBounds(d, id, pm);
-    if (x)
+    if (x) {
       b = b
         ? {
             x: Math.min(b.x, x.x),
@@ -1521,6 +2383,7 @@ export function selectedSummary(): string {
             h: Math.max(b.y + b.h, x.y + x.h) - Math.min(b.y, x.y),
           }
         : x;
+    }
   }
   return b ? `${b.w.toFixed(1)} × ${b.h.toFixed(1)} mm` : "—";
 }

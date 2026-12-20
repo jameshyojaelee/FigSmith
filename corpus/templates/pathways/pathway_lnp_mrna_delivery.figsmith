@@ -7,15 +7,15 @@
     "widthMm": 183
   },
   "attribution": {
-    "bioicons_community_cl_ber_gomes_phospholipid": {
-      "author": "Cléber-Gomes",
-      "id": "bioicons_community_cl_ber_gomes_phospholipid",
+    "bioicons_servier_servier_emptycell_vacuole_pink_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_emptycell_vacuole_pink_1",
       "modifications_history": [
         "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 1192B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "Phospholipid by Cléber-Gomes (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "emptycell vacuole pink 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
@@ -25,42 +25,307 @@
         {
           "name": "south",
           "x": 63.5,
-          "y": 96.5
+          "y": 121.5
         },
         {
           "name": "west",
-          "x": 39.5,
+          "x": 5.5,
+          "y": 64.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 64.5
+        }
+      ],
+      "sha256_norm": "60cf194560dcfde8bb8bf4be277f259a967e0ccca2ed52d6d3defab36e540089",
+      "sha256_raw": "38ee8deb588bd85f80f6b3bf878e0df6de29194028485a83c9b39da6d5943ba6",
+      "sha256_verbatim": "60cf194560dcfde8bb8bf4be277f259a967e0ccca2ed52d6d3defab36e540089",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Cell_membrane/Servier/emptycell-vacuole-pink-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cell_membrane",
+        "ER",
+        "EV",
+        "GO:0005764",
+        "GO:0005783",
+        "GO:0005794",
+        "GO:0005840",
+        "Golgi",
+        "MESH:D015388",
+        "Servier",
+        "autophagy",
+        "endosome",
+        "exosome",
+        "lysosome",
+        "organelle",
+        "ribosome"
+      ],
+      "title": "emptycell vacuole pink 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_lipid_yellowblue": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_lipid_yellowblue",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "lipid yellowblue by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 161.5
+        },
+        {
+          "name": "west",
+          "x": 54.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 69.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "244d9e5f050b6f941d418efb7057fea620d9013841471750c40230a0903a8941",
+      "sha256_raw": "32bd4f19224c4b6cff0ca977cbfb06f91cb70ddd80fcdeee7121aba5bc2c4b99",
+      "sha256_verbatim": "244d9e5f050b6f941d418efb7057fea620d9013841471750c40230a0903a8941",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Cell_membrane/Servier/lipid-yellowblue.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cell_membrane",
+        "Servier"
+      ],
+      "title": "lipid yellowblue",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_protein_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_protein_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 1282B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "protein 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 249.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "63ad532060702d198f181c3d9923fa8df5886042a3b90432ca8bee429bbfd4e4",
+      "sha256_raw": "812024bd97121d60d168be00d4a8f263a259be9111b80198dca399175ed24370",
+      "sha256_verbatim": "63ad532060702d198f181c3d9923fa8df5886042a3b90432ca8bee429bbfd4e4",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Intracellular_components/Servier/protein-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Cas9",
+        "Cryo-EM",
+        "GO:0003674",
+        "Intracellular_components",
+        "MESH:D011506",
+        "Servier",
+        "cytokine",
+        "enzyme",
+        "kinase",
+        "protein",
+        "proteomics",
+        "signaling"
+      ],
+      "title": "protein 1",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_700": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_700",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 228B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Toll-like Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 13.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 97.5
+        },
+        {
+          "name": "west",
+          "x": 55.5,
+          "y": 62.5
+        },
+        {
+          "name": "east",
+          "x": 72.5,
+          "y": 62.5
+        },
+        {
+          "name": "extracellular",
+          "x": 54.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 62.5
+        },
+        {
+          "name": "intracellular",
+          "x": 60.5,
+          "y": 119.5
+        }
+      ],
+      "sha256_norm": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
+      "sha256_raw": "c772a98cbcd24eb0c6e5ed4fd2e1c3b7af789ddd4d33b743cc024cc15f7a1b8a",
+      "sha256_verbatim": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/700",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "APC",
+        "CL:0000451",
+        "DC",
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "Immunity",
+        "MESH:D003713",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "RTK",
+        "TCR",
+        "TRL",
+        "antigen presenting cell",
+        "cDC1",
+        "cDC2",
+        "dendritic cell",
+        "dendritic cells",
+        "ion channel",
+        "macrophages",
+        "pDC"
+      ],
+      "title": "Toll-like Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_763": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_763",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "rna by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 55.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
           "y": 63.5
         },
         {
           "name": "east",
-          "x": 62.5,
+          "x": 241.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "5cae08cfbf2aa2c362b1867fa2f932adb7f17226f596b97225a98cff35c9bfee",
-      "sha256_raw": "c634a7c477737c1f70736a303203a17847a31c9320fddcfcb622c3dd1442e848",
-      "sha256_verbatim": "5cae08cfbf2aa2c362b1867fa2f932adb7f17226f596b97225a98cff35c9bfee",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Cell_membrane/Cl%C3%A9ber-Gomes/Phospholipid.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "sha256_raw": "71fb0f6f3bffaf45de9a9ca9dbc21ab137570f2a9816e3de74db3029dd94a0f6",
+      "sha256_verbatim": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/763",
+      "spdx": "US-Gov-PD",
       "tags": [
-        "CHEBI:18059",
-        "Cell_membrane",
-        "Cléber-Gomes",
-        "GO:0005886",
-        "LNP",
-        "MESH:D002462",
-        "lipid bilayer",
-        "lipid nanoparticle",
-        "liposome",
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "genome",
+        "mRNA",
         "mRNA-LNP",
-        "phospholipid",
-        "plasma membrane"
+        "plasmid",
+        "qPCR"
       ],
-      "title": "Phospholipid",
+      "title": "rna",
       "viewBox": [
-        128,
+        256,
         128
       ],
       "zero_attribution_eligible": true
@@ -149,243 +414,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "reactome_r_ico_012427": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012427",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Antigen 01 by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 6.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 121.5
-        },
-        {
-          "name": "west",
-          "x": 6.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 121.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
-      "sha256_raw": "ae937fcdbade1d3f3c7f80eaea23d41e8691193aa82450313113d3b5be07c108",
-      "sha256_verbatim": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012427",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "R-HSA-1280218",
-        "R-HSA-9938026",
-        "cell_element"
-      ],
-      "title": "Antigen 01",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_012445": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012445",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Aquaporin by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 6.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 106.5
-        },
-        {
-          "name": "west",
-          "x": 11.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 116.5,
-          "y": 63.5
-        },
-        {
-          "name": "extracellular",
-          "x": 63.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 96.5,
-          "y": 121.5
-        }
-      ],
-      "sha256_norm": "50206522d818e91563b96a1709002fc5e737119586785682c45cf6757043c750",
-      "sha256_raw": "5dbaeb9205cd00dc9ce8906fe63431f99ef22d5d18bc8915e7cce612c6dd2ab4",
-      "sha256_verbatim": "50206522d818e91563b96a1709002fc5e737119586785682c45cf6757043c750",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012445",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "R-HSA-382551",
-        "RTK",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
-      ],
-      "title": "Aquaporin",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_012455": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_012455",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizePreserveShading",
-      "notice": "Autophagosome by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 120.5
-        },
-        {
-          "name": "west",
-          "x": 7.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 120.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
-      "sha256_raw": "f48f7420e52afd9bd56c431c804bac6a6f29f62ba84943b26d0414223938439e",
-      "sha256_verbatim": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-012455",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "R-HSA-1852241",
-        "R-HSA-5653656",
-        "R-HSA-9612973",
-        "R-HSA-9663891",
-        "cell_element"
-      ],
-      "title": "Autophagosome",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
-    },
-    "reactome_r_ico_014580": {
-      "author": "Reactome Icon Library (Cristoffer Sevilla)",
-      "id": "reactome_r_ico_014580",
-      "modifications_history": [
-        "Ingested verbatim from Reactome Icon Library v99",
-        "FigSmith v1.0: stripped 60B metadata, canonicalized to 256x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "Adenylated mRNA by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 127.5,
-          "y": 58.5
-        },
-        {
-          "name": "south",
-          "x": 127.5,
-          "y": 59.5
-        },
-        {
-          "name": "west",
-          "x": 9.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 249.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
-      "sha256_raw": "adb9a3c494ff1cfb832f9c65d2fb03de8540f2e12355b9ba53adea5b121d79a9",
-      "sha256_verbatim": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
-      "source": "reactome",
-      "source_url": "https://reactome.org/icon-lib/R-ICO-014580",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "ASO",
-        "GO:0003723",
-        "MESH:D012313",
-        "R-HSA-9816359",
-        "RNA",
-        "RNA-seq",
-        "SO:0000356",
-        "cell_element",
-        "mRNA",
-        "mRNA-LNP",
-        "scRNA-seq",
-        "sgRNA",
-        "shRNA",
-        "siRNA",
-        "snRNA-seq"
-      ],
-      "title": "Adenylated mRNA",
-      "viewBox": [
-        256,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -418,9 +446,9 @@
   "nodes": {
     "ag_prot": {
       "creditIds": [
-        "reactome_r_ico_012427"
+        "bioicons_servier_servier_protein_1"
       ],
-      "iconId": "reactome_r_ico_012427",
+      "iconId": "bioicons_servier_servier_protein_1",
       "id": "ag_prot",
       "locked": false,
       "name": "Translated Protein Antigen",
@@ -544,9 +572,9 @@
     },
     "endo": {
       "creditIds": [
-        "reactome_r_ico_012455"
+        "bioicons_servier_servier_emptycell_vacuole_pink_1"
       ],
-      "iconId": "reactome_r_ico_012455",
+      "iconId": "bioicons_servier_servier_emptycell_vacuole_pink_1",
       "id": "endo",
       "locked": false,
       "name": "Acidified Endosome (pH 5.5)",
@@ -591,9 +619,9 @@
     },
     "ldlr": {
       "creditIds": [
-        "reactome_r_ico_012445"
+        "niaid_700"
       ],
-      "iconId": "reactome_r_ico_012445",
+      "iconId": "niaid_700",
       "id": "ldlr",
       "locked": false,
       "name": "Endocytic Receptor",
@@ -612,9 +640,9 @@
     },
     "lipid": {
       "creditIds": [
-        "bioicons_community_cl_ber_gomes_phospholipid"
+        "bioicons_servier_servier_lipid_yellowblue"
       ],
-      "iconId": "bioicons_community_cl_ber_gomes_phospholipid",
+      "iconId": "bioicons_servier_servier_lipid_yellowblue",
       "id": "lipid",
       "locked": false,
       "name": "Ionizable Lipid",
@@ -626,7 +654,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 14
@@ -654,9 +682,9 @@
     },
     "mrna_in": {
       "creditIds": [
-        "reactome_r_ico_014580"
+        "niaid_763"
       ],
-      "iconId": "reactome_r_ico_014580",
+      "iconId": "niaid_763",
       "id": "mrna_in",
       "locked": false,
       "name": "Modified mRNA Cargo",
@@ -668,7 +696,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "studio",
+      "style": "original",
       "type": "icon",
       "visible": true,
       "widthMm": 18

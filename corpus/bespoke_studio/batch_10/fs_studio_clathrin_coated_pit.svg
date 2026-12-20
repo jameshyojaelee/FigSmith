@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_clathrin_coated_pit__mem_outer" x1="25%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_clathrin_coated_pit__lumen" cx="35%" cy="25%" r="75%" fx="35%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="55%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_clathrin_coated_pit__coat_strut" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_clathrin_coated_pit__vertex" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="45%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_clathrin_coated_pit__cargo" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shaded Invaginating Pit Lumen Interior -->
+  <path d="M 43 32 C 46 38, 44 45, 39 54 C 33 65, 36 86, 51 94 C 60 99, 68 99, 77 94 C 92 86, 95 65, 89 54 C 84 45, 82 38, 85 32 Z" fill="url(#fs_studio_clathrin_coated_pit__lumen)" fill-opacity="0.55" stroke="none"/>
+
+  <!-- Invaginating Plasma Membrane Bilayer Cup -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 13 24 L 39 24 C 46 24, 51 29, 49 38 C 47 46, 42 52, 41 63 C 40 79, 50 91, 64 91 C 78 91, 88 79, 87 63 C 86 52, 81 46, 79 38 C 77 29, 82 24, 89 24 L 115 24 L 115 34 L 91 34 C 89 34, 88 35, 89 39 C 91 46, 97 53, 97 64 C 97 86, 82 101, 64 101 C 46 101, 31 86, 31 64 C 31 53, 37 46, 39 39 C 40 35, 39 34, 37 34 L 13 34 Z" fill="url(#fs_studio_clathrin_coated_pit__mem_outer)" stroke-width="1.8"/>
+
+    <!-- Bilayer mid-seam line -->
+    <path d="M 14 29 L 38 29 C 43 29, 45 32, 44 38 C 42 46, 36 53, 36 64 C 36 82, 48 96, 64 96 C 80 96, 92 82, 92 64 C 92 53, 86 46, 84 38 C 83 32, 85 29, 90 29 L 114 29" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.55"/>
+
+    <!-- Shaded folded neck creases -->
+    <path d="M 38 35 C 41 37, 41 42, 39 46 C 43 44, 45 39, 44 34 Z" fill="#2A3E5C" opacity="0.42" stroke="none"/>
+    <path d="M 90 35 C 87 37, 87 42, 89 46 C 85 44, 83 39, 84 34 Z" fill="#2A3E5C" opacity="0.42" stroke="none"/>
+
+    <!-- Lower-right membrane shadow crescent -->
+    <path d="M 93 64 C 94 82, 81 97, 64 99 C 56 99, 49 97, 45 94 C 57 98, 83 93, 93 64 Z" fill="#425B82" opacity="0.34" stroke="none"/>
+
+    <!-- Upper-left membrane shoulder highlights -->
+    <path d="M 16 26.5 L 38 26.5 M 90 26.5 L 112 26.5" fill="none" stroke="#D9E9FC" stroke-width="1.8" opacity="0.65"/>
+    <path d="M 34 62 C 34 74, 41 85, 50 90" fill="none" stroke="#D9E9FC" stroke-width="1.8" opacity="0.45"/>
+  </g>
+
+  <!-- Cargo Receptors & Bound Cargo Spheres inside Pit -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Stalks -->
+    <path d="M 46 72 L 52 68 M 64 90 L 64 81 M 82 72 L 76 68" fill="none" stroke="#243242" stroke-width="1.5"/>
+    <!-- Cargo beads -->
+    <circle cx="54.5" cy="65.5" r="4.6" fill="url(#fs_studio_clathrin_coated_pit__cargo)" stroke-width="1.4"/>
+    <circle cx="53" cy="64" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="64" cy="76.5" r="4.8" fill="url(#fs_studio_clathrin_coated_pit__cargo)" stroke-width="1.4"/>
+    <circle cx="62.5" cy="75" r="1.5" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="73.5" cy="65.5" r="4.6" fill="url(#fs_studio_clathrin_coated_pit__cargo)" stroke-width="1.4"/>
+    <circle cx="72" cy="64" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="64" cy="54" r="4.2" fill="url(#fs_studio_clathrin_coated_pit__cargo)" stroke-width="1.3"/>
+    <circle cx="62.7" cy="52.7" r="1.3" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+  </g>
+
+  <!-- Polygonal Cytosolic Clathrin Lattice (Outer Triskelion Cage) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer dark contour of clathrin lattice struts -->
+    <path d="M 24 49 L 18 67 L 24 88 L 41 105 L 64 114 L 87 105 L 104 88 L 110 67 L 104 49" fill="none" stroke="#243242" stroke-width="4.4"/>
+    <path d="M 24 49 L 33 56 M 18 67 L 31 72 M 24 88 L 38 87 M 41 105 L 50 97 M 64 114 L 64 101 M 87 105 L 78 97 M 104 88 L 90 87 M 110 67 L 97 72 M 104 49 L 95 56" fill="none" stroke="#243242" stroke-width="4.0"/>
+    <path d="M 33 56 L 31 72 L 38 87 L 50 97 L 64 101 L 78 97 L 90 87 L 97 72 L 95 56" fill="none" stroke="#243242" stroke-width="3.6"/>
+
+    <!-- Teal volumetric fill of clathrin lattice struts -->
+    <path d="M 24 49 L 18 67 L 24 88 L 41 105 L 64 114 L 87 105 L 104 88 L 110 67 L 104 49" fill="none" stroke="url(#fs_studio_clathrin_coated_pit__coat_strut)" stroke-width="2.2"/>
+    <path d="M 24 49 L 33 56 M 18 67 L 31 72 M 24 88 L 38 87 M 41 105 L 50 97 M 64 114 L 64 101 M 87 105 L 78 97 M 104 88 L 90 87 M 110 67 L 97 72 M 104 49 L 95 56" fill="none" stroke="url(#fs_studio_clathrin_coated_pit__coat_strut)" stroke-width="2.0"/>
+    <path d="M 33 56 L 31 72 L 38 87 L 50 97 L 64 101 L 78 97 L 90 87 L 97 72 L 95 56" fill="none" stroke="url(#fs_studio_clathrin_coated_pit__coat_strut)" stroke-width="1.8"/>
+
+    <!-- Glinting Clathrin Triskelion Vertices -->
+    <circle cx="24" cy="49" r="3.4" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="18" cy="67" r="3.9" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="24" cy="88" r="3.9" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="41" cy="105" r="4.1" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="64" cy="114" r="4.3" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="87" cy="105" r="4.1" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="104" cy="88" r="3.9" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="110" cy="67" r="3.9" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="104" cy="49" r="3.4" fill="url(#fs_studio_clathrin_coated_pit__vertex)" stroke="#243242" stroke-width="1.3"/>
+
+    <!-- Specular glints on vertices -->
+    <circle cx="17" cy="66" r="1.2" fill="#F1FCFF" stroke="none"/>
+    <circle cx="23" cy="87" r="1.2" fill="#F1FCFF" stroke="none"/>
+    <circle cx="40" cy="104" r="1.3" fill="#F1FCFF" stroke="none"/>
+    <circle cx="63" cy="113" r="1.4" fill="#F1FCFF" stroke="none"/>
+    <circle cx="86" cy="104" r="1.3" fill="#F1FCFF" stroke="none"/>
+    <circle cx="103" cy="87" r="1.2" fill="#F1FCFF" stroke="none"/>
+    <circle cx="109" cy="66" r="1.2" fill="#F1FCFF" stroke="none"/>
+  </g>
+</svg>

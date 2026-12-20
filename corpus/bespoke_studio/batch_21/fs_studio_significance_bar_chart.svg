@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Axis bevel gradient -->
+    <linearGradient id="fs_studio_significance_bar_chart__axis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="45%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Bar 1: Soft Slate-Blue (Control) -->
+    <linearGradient id="fs_studio_significance_bar_chart__bar1" x1="10%" y1="10%" x2="95%" y2="85%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="45%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Bar 2: Ocean Teal (Focal primary) -->
+    <linearGradient id="fs_studio_significance_bar_chart__bar2" x1="10%" y1="10%" x2="95%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="45%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+
+    <!-- Bar 3: Warm Amber/Gold Accent -->
+    <linearGradient id="fs_studio_significance_bar_chart__bar3" x1="10%" y1="10%" x2="95%" y2="85%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="45%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+
+    <!-- Significance stars -->
+    <radialGradient id="fs_studio_significance_bar_chart__star" cx="30%" cy="25%" r="78%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Three volumetric bars standing on baseline y=106 -->
+  <g id="fs_studio_significance_bar_chart__bars">
+    <!-- Bar 1 (short, x=28..48, y=78..106) -->
+    <path d="M 28 106 L 28 80.5 C 28 79.1 29.1 78 30.5 78 L 45.5 78 C 46.9 78 48 79.1 48 80.5 L 48 106 Z" fill="url(#fs_studio_significance_bar_chart__bar1)"/>
+    <!-- Right face shade -->
+    <path d="M 43 78 L 45.5 78 C 46.9 78 48 79.1 48 80.5 L 48 106 L 43 106 Z" fill="#243242" fill-opacity="0.24"/>
+    <!-- Lit upper & left edge -->
+    <path d="M 29.8 104.5 L 29.8 80.5 C 29.8 79.9 30.2 79.6 30.8 79.6 L 45.2 79.6" fill="none" stroke="#F1FCFF" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M 28 106 L 28 80.5 C 28 79.1 29.1 78 30.5 78 L 45.5 78 C 46.9 78 48 79.1 48 80.5 L 48 106 Z" fill="none" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+
+    <!-- Bar 2 (medium, x=56..76, y=60..106) -->
+    <path d="M 56 106 L 56 62.5 C 56 61.1 57.1 60 58.5 60 L 73.5 60 C 74.9 60 76 61.1 76 62.5 L 76 106 Z" fill="url(#fs_studio_significance_bar_chart__bar2)"/>
+    <!-- Right face shade -->
+    <path d="M 71 60 L 73.5 60 C 74.9 60 76 61.1 76 62.5 L 76 106 L 71 106 Z" fill="#0F4657" fill-opacity="0.28"/>
+    <!-- Lit upper & left edge -->
+    <path d="M 57.8 104.5 L 57.8 62.5 C 57.8 61.9 58.2 61.6 58.8 61.6 L 73.2 61.6" fill="none" stroke="#BCF4E8" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M 56 106 L 56 62.5 C 56 61.1 57.1 60 58.5 60 L 73.5 60 C 74.9 60 76 61.1 76 62.5 L 76 106 Z" fill="none" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+
+    <!-- Bar 3 (tall, x=84..104, y=42..106) -->
+    <path d="M 84 106 L 84 44.5 C 84 43.1 85.1 42 86.5 42 L 101.5 42 C 102.9 42 104 43.1 104 44.5 L 104 106 Z" fill="url(#fs_studio_significance_bar_chart__bar3)"/>
+    <!-- Right face shade -->
+    <path d="M 99 42 L 101.5 42 C 102.9 42 104 43.1 104 44.5 L 104 106 L 99 106 Z" fill="#7A4216" fill-opacity="0.26"/>
+    <!-- Lit upper & left edge -->
+    <path d="M 85.8 104.5 L 85.8 44.5 C 85.8 43.9 86.2 43.6 86.8 43.6 L 101.2 43.6" fill="none" stroke="#FFF0B9" stroke-opacity="0.7" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M 84 106 L 84 44.5 C 84 43.1 85.1 42 86.5 42 L 101.5 42 C 102.9 42 104 43.1 104 44.5 L 104 106 Z" fill="none" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Capped Error Bars (high-contrast dual stroke for light & dark backgrounds) -->
+  <g id="fs_studio_significance_bar_chart__errors" fill="none" stroke-linecap="round">
+    <!-- Bar 1 error -->
+    <path d="M 38 71 L 38 85 M 33.5 71 L 42.5 71 M 33.5 85 L 42.5 85" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 38 71 L 38 85 M 33.5 71 L 42.5 71 M 33.5 85 L 42.5 85" stroke="#D9E9FC" stroke-width="1.4"/>
+    <!-- Bar 2 error -->
+    <path d="M 66 52 L 66 68 M 61.5 52 L 70.5 52 M 61.5 68 L 70.5 68" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 66 52 L 66 68 M 61.5 52 L 70.5 52 M 61.5 68 L 70.5 68" stroke="#D9E9FC" stroke-width="1.4"/>
+    <!-- Bar 3 error -->
+    <path d="M 94 34 L 94 50 M 89.5 34 L 98.5 34 M 89.5 50 L 98.5 50" stroke="#243242" stroke-width="3.4"/>
+    <path d="M 94 34 L 94 50 M 89.5 34 L 98.5 34 M 89.5 50 L 98.5 50" stroke="#D9E9FC" stroke-width="1.4"/>
+  </g>
+
+  <!-- Significance Bracket spanning Bar 1 to Bar 3 -->
+  <g id="fs_studio_significance_bar_chart__bracket" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 38 32 L 38 26 L 94 26 L 94 31" stroke="#243242" stroke-width="3.6"/>
+    <path d="M 38 32 L 38 26 L 94 26 L 94 31" stroke="#B5DDEF" stroke-width="1.6"/>
+  </g>
+
+  <!-- Two 5-pointed path stars (**) above bracket -->
+  <g id="fs_studio_significance_bar_chart__stars" stroke="#243242" stroke-width="1.2" stroke-linejoin="round">
+    <!-- Left star centered at (59, 17.5) -->
+    <path d="M 59 11.2 L 60.7 15.1 L 65.0 15.5 L 61.7 18.3 L 62.7 22.4 L 59 20.2 L 55.3 22.4 L 56.3 18.3 L 53.0 15.5 L 57.3 15.1 Z" fill="url(#fs_studio_significance_bar_chart__star)"/>
+    <!-- Right star centered at (73, 17.5) -->
+    <path d="M 73 11.2 L 74.7 15.1 L 79.0 15.5 L 75.7 18.3 L 76.7 22.4 L 73 20.2 L 69.3 22.4 L 70.3 18.3 L 67.0 15.5 L 71.3 15.1 Z" fill="url(#fs_studio_significance_bar_chart__star)"/>
+  </g>
+
+  <!-- Baseline & Y-axis -->
+  <g id="fs_studio_significance_bar_chart__axes">
+    <path d="M 18 22 L 18 106 L 112 106" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 18 22 L 18 106 L 112 106" fill="none" stroke="url(#fs_studio_significance_bar_chart__axis)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 17.3 23 L 17.3 105.3 L 111 105.3" fill="none" stroke="#F1FCFF" stroke-opacity="0.45" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Top arrowhead -->
+    <path d="M 18 15 L 22.8 24.2 L 18 22.2 L 13.2 24.2 Z" fill="url(#fs_studio_significance_bar_chart__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+</svg>

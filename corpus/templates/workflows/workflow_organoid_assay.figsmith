@@ -7,53 +7,110 @@
     "widthMm": 183
   },
   "attribution": {
-    "bioicons_community_divakar_badal_inverted_microscope": {
-      "author": "Divakar-Badal",
-      "id": "bioicons_community_divakar_badal_inverted_microscope",
+    "bioicons_servier_servier_microscope": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_microscope",
       "modifications_history": [
         "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 13515B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
       "normalization_tier": "CompositeMultiSlot",
-      "notice": "inverted microscope by Divakar-Badal (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "microscope by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
           "x": 63.5,
-          "y": 10.5
+          "y": 33.5
         },
         {
           "name": "south",
           "x": 63.5,
-          "y": 117.5
+          "y": 122.5
         },
         {
           "name": "west",
-          "x": 5.5,
+          "x": 35.5,
           "y": 64.5
         },
         {
           "name": "east",
-          "x": 118.5,
+          "x": 85.5,
           "y": 64.5
         }
       ],
-      "sha256_norm": "a848fe57d7f450cce2edcec7a2ad918810f3369902a7d15d130a8ae2847ba6d7",
-      "sha256_raw": "6b1831d3219fa03257458cae5afec11461e600f8c39d35fc564a1d4b117b378d",
-      "sha256_verbatim": "a848fe57d7f450cce2edcec7a2ad918810f3369902a7d15d130a8ae2847ba6d7",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Microbiology/Divakar-Badal/inverted_microscope.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "ac12717c6b546af7e5a8e5455c6632730e40f51bfa7225bdade8264a2de8ae50",
+      "sha256_raw": "2ed0c8dfa7ebdbb3eef88adeadac0499a23583ca04bad4cba0ed7cd3ba24098a",
+      "sha256_verbatim": "ac12717c6b546af7e5a8e5455c6632730e40f51bfa7225bdade8264a2de8ae50",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Lab_apparatus/Servier/microscope.svg",
+      "spdx": "CC-BY-3.0",
       "tags": [
-        "Divakar-Badal",
-        "Microbiology"
+        "Lab_apparatus",
+        "Servier"
       ],
-      "title": "inverted microscope",
+      "title": "microscope",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": true
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_petri_dish_with_colony_red": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_petri_dish_with_colony_red",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "petri dish with colony red by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 118.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "45e22e15caacf84e97050541829c97df180436e6d89694da27ac104c170273bf",
+      "sha256_raw": "58b63a675465cb80b46a079f7aa82e5a1dd7375966d10515e120a439c1e93463",
+      "sha256_verbatim": "45e22e15caacf84e97050541829c97df180436e6d89694da27ac104c170273bf",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Microbiology/Servier/petri-dish-with-colony-red.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "96-well",
+        "EFO:0000001",
+        "MESH:D002478",
+        "Microbiology",
+        "Servier",
+        "agar plate",
+        "beaker",
+        "cell culture",
+        "flask",
+        "organoid",
+        "petri dish"
+      ],
+      "title": "petri dish with colony red",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
     },
     "niaid_665": {
       "author": "Aislinn Cohen",
@@ -113,63 +170,6 @@
         128
       ],
       "zero_attribution_eligible": true
-    },
-    "scidraw_26b79ad6_petri_dish": {
-      "author": "Diogo Losch De Oliveira",
-      "id": "scidraw_26b79ad6_petri_dish",
-      "modifications_history": [
-        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.6808886)",
-        "FigSmith v1.0: stripped 1681B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Petri Dish by Diogo Losch De Oliveira (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 20.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 107.5
-        },
-        {
-          "name": "west",
-          "x": 3.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 124.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "6cee0e19056bd9c5a48e70fe8852c69f6a5ae53f77b39f6c09b412aad0abda69",
-      "sha256_raw": "331b3ac90205811903a1552602cba1f4d1d1b5f72fa94f26409c86fee5765fea",
-      "sha256_verbatim": "6cee0e19056bd9c5a48e70fe8852c69f6a5ae53f77b39f6c09b412aad0abda69",
-      "source": "scidraw",
-      "source_url": "https://scidraw.io/files/petri_dish_color.svg",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "96-well",
-        "EFO:0000001",
-        "MESH:D002478",
-        "agar plate",
-        "beaker",
-        "cell culture",
-        "doi:10.5281/zenodo.6808886",
-        "flask",
-        "organoid",
-        "other",
-        "petri dish"
-      ],
-      "title": "Petri Dish",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -261,9 +261,9 @@
     },
     "dish": {
       "creditIds": [
-        "scidraw_26b79ad6_petri_dish"
+        "bioicons_servier_servier_petri_dish_with_colony_red"
       ],
-      "iconId": "scidraw_26b79ad6_petri_dish",
+      "iconId": "bioicons_servier_servier_petri_dish_with_colony_red",
       "id": "dish",
       "locked": false,
       "name": "Matrigel Seeding",
@@ -275,7 +275,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 20
@@ -443,9 +443,9 @@
     },
     "scope": {
       "creditIds": [
-        "bioicons_community_divakar_badal_inverted_microscope"
+        "bioicons_servier_servier_microscope"
       ],
-      "iconId": "bioicons_community_divakar_badal_inverted_microscope",
+      "iconId": "bioicons_servier_servier_microscope",
       "id": "scope",
       "locked": false,
       "name": "High-Content Confocal",

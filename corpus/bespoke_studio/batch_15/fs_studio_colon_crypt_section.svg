@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_colon_crypt_section__lamina" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#F29EA5"/>
+      <stop offset="100%" stop-color="#C65C74"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_colon_crypt_section__epithelium" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_colon_crypt_section__lumen" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#766BCD" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#A64161" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#5A213A" stop-opacity="0.72"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_colon_crypt_section__goblet" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#BCF4E8"/>
+      <stop offset="100%" stop-color="#38B6B1"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_colon_crypt_section__submucosa" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFE6E7"/>
+      <stop offset="50%" stop-color="#EBA3AB"/>
+      <stop offset="100%" stop-color="#B0576E"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_colon_crypt_section__muscle" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E78893"/>
+      <stop offset="48%" stop-color="#B94B68"/>
+      <stop offset="100%" stop-color="#742742"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_colon_crypt_section__nucleus" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#C8BFFF"/>
+      <stop offset="50%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#43388A"/>
+    </radialGradient>
+  </defs>
+
+  <!-- MAIN TISSUE SECTION BLOCK (Lamina propria + Submucosa + Smooth Muscle) -->
+  <g id="fs_studio_colon_crypt_section__tissue_base">
+    <!-- Outer tissue silhouette (flat mucosal top with 3 crypts, smooth muscle base) -->
+    <path d="M18,24 L110,24 C112.2,24 114,25.8 114,28 L114,105 C114,108.9 110.9,112 107,112 L21,112 C17.1,112 14,108.9 14,105 L14,28 C14,25.8 15.8,24 18,24 Z"
+          fill="url(#fs_studio_colon_crypt_section__lamina)" stroke="#243242" stroke-width="1.8"/>
+
+    <!-- Submucosa band -->
+    <path d="M14.9,85 L113.1,85 L113.1,96 L14.9,96 Z" fill="url(#fs_studio_colon_crypt_section__submucosa)"/>
+    <path d="M15,85 C35,83 55,87 75,85 C92,83 104,86 113,85" fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Muscularis mucosae thin wavy line -->
+    <path d="M15,88.5 C35,86.5 55,90.5 75,88.5 C92,86.5 104,89.5 113,88.5" fill="none" stroke="#A64161" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round"/>
+
+    <!-- Smooth muscle bands (Muscularis externa) at bottom -->
+    <path d="M14.9,96 L113.1,96 L113.1,105 C113.1,108.5 110.2,111.1 106.8,111.1 L21.2,111.1 C17.8,111.1 14.9,108.5 14.9,105 Z"
+          fill="url(#fs_studio_colon_crypt_section__muscle)"/>
+    <path d="M15,96 L113,96" fill="none" stroke="#243242" stroke-width="1.5"/>
+    <!-- Smooth muscle fiber striations -->
+    <path d="M22,101 C36,99.5 52,102.5 66,101 C80,99.5 94,102 106,101" fill="none" stroke="#FFDADB" stroke-width="1.1" stroke-opacity="0.35" stroke-linecap="round"/>
+    <path d="M20,106 C36,104.5 54,107.5 72,106 C86,104.5 98,107 108,106" fill="none" stroke="#243242" stroke-width="1.1" stroke-opacity="0.45" stroke-linecap="round"/>
+    <!-- Bottom-right block shadow glaze -->
+    <path d="M17,108 L108,108 C110,108 112,106 112,103 L112,97 L107,97 L107,105 L17,108 Z" fill="#5A213A" fill-opacity="0.30"/>
+  </g>
+
+  <!-- THREE PARALLEL BLIND COLON CRYPTS (x=34, 64, 94) -->
+  <g id="fs_studio_colon_crypt_section__crypts">
+    <!-- Epithelial lining of flat surface + 3 deep U-shaped open crypts -->
+    <path d="M18,24 L27,24 C28.5,24 29,25 29,27 L29,66 C29,72 39,72 39,66 L39,27 C39,25 39.5,24 41,24 L57,24 C58.5,24 59,25 59,27 L59,66 C59,72 69,72 69,66 L69,27 C69,25 69.5,24 71,24 L87,24 C88.5,24 89,25 89,27 L89,66 C89,72 99,72 99,66 L99,27 C99,25 99.5,24 101,24 L110,24 C112.2,24 114,25.8 114,28 L114,34 L108,34 L108,69 C108,82 80,82 80,69 L80,34 L78,34 L78,69 C78,82 50,82 50,69 L50,34 L48,34 L48,69 C48,82 20,82 20,69 L20,34 L14,34 L14,28 C14,25.8 15.8,24 18,24 Z"
+          fill="url(#fs_studio_colon_crypt_section__epithelium)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Shaded crypt gland bases (deep U-cup shadows) -->
+    <path d="M21,67 C21,79 47,79 47,67 L43,67 C43,75 25,75 25,67 Z" fill="#A64161" fill-opacity="0.42"/>
+    <path d="M51,67 C51,79 77,79 77,67 L73,67 C73,75 55,75 55,67 Z" fill="#A64161" fill-opacity="0.42"/>
+    <path d="M81,67 C81,79 107,79 107,67 L103,67 C103,75 85,75 85,67 Z" fill="#A64161" fill-opacity="0.42"/>
+
+    <!-- Open Crypt Lumen Interiors (recessed blind cavities, unstroked top opening) -->
+    <path d="M29.6,24 L38.4,24 L38.4,66 C38.4,71.4 29.6,71.4 29.6,66 Z" fill="url(#fs_studio_colon_crypt_section__lumen)"/>
+    <path d="M59.6,24 L68.4,24 L68.4,66 C68.4,71.4 59.6,71.4 59.6,66 Z" fill="url(#fs_studio_colon_crypt_section__lumen)"/>
+    <path d="M89.6,24 L98.4,24 L98.4,66 C98.4,71.4 89.6,71.4 89.6,66 Z" fill="url(#fs_studio_colon_crypt_section__lumen)"/>
+
+    <!-- Flat mucosal surface highlight ridge -->
+    <path d="M17,26.2 L26.5,26.2 M41.5,26.2 L56.5,26.2 M71.5,26.2 L86.5,26.2 M101.5,26.2 L111,26.2"
+          fill="none" stroke="#FFDADB" stroke-width="2.0" stroke-opacity="0.65" stroke-linecap="round"/>
+
+    <!-- Outer clean border redraw -->
+    <path d="M14,34 L14,105 C14,108.9 17.1,112 21,112 L107,112 C110.9,112 114,108.9 114,105 L114,34"
+          fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- LUMINOUS GOBLET CELL MUCIN CUPS lining each crypt -->
+  <g id="fs_studio_colon_crypt_section__goblet_cells">
+    <!-- Crypt 1 goblet cups -->
+    <ellipse cx="26.5" cy="39" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="26.5" cy="50" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="27.0" cy="61" rx="3.2" ry="2.2" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="41.5" cy="43" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="41.5" cy="54" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="41.0" cy="64" rx="3.1" ry="2.1" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Crypt 2 goblet cups -->
+    <ellipse cx="56.5" cy="38" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="56.5" cy="49" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="57.0" cy="60" rx="3.2" ry="2.2" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="71.5" cy="42" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="71.5" cy="53" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="71.0" cy="64" rx="3.1" ry="2.1" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Crypt 3 goblet cups -->
+    <ellipse cx="86.5" cy="39" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="86.5" cy="50" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="87.0" cy="61" rx="3.2" ry="2.2" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="101.5" cy="43" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="101.5" cy="54" rx="3.4" ry="2.3" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="101.0" cy="64" rx="3.1" ry="2.1" fill="url(#fs_studio_colon_crypt_section__goblet)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Basal stem-cell nuclei at crypt bases (violet accent) -->
+    <circle cx="30" cy="74.5" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+    <circle cx="34" cy="75.8" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+    <circle cx="38" cy="74.5" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+
+    <circle cx="60" cy="74.5" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+    <circle cx="64" cy="75.8" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+    <circle cx="68" cy="74.5" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+
+    <circle cx="90" cy="74.5" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+    <circle cx="94" cy="75.8" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+    <circle cx="98" cy="74.5" r="2.0" fill="url(#fs_studio_colon_crypt_section__nucleus)"/>
+  </g>
+</svg>

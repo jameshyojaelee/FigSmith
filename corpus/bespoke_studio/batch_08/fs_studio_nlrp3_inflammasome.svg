@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_nlrp3_inflammasome__hook_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nlrp3_inflammasome__hub_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D0C5FC"/>
+      <stop offset="50%" stop-color="#7060C4"/>
+      <stop offset="100%" stop-color="#372D75"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nlrp3_inflammasome__asc_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#C8FAF4"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#1B7477"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle dark shadow under overlapping inner spokes -->
+  <circle cx="60" cy="66" r="23" fill="#2E2363" opacity="0.34"/>
+
+  <!-- 10 sculptural hooked LRR sensor subunits arranged in a wheel around (60,66) -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(60,66) rotate(0)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#F0ECFF" stroke-width="1.3" opacity="0.55"/>
+    </g>
+    <g transform="translate(60,66) rotate(36)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#F0ECFF" stroke-width="1.2" opacity="0.45"/>
+    </g>
+    <g transform="translate(60,66) rotate(72)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#F0ECFF" stroke-width="1.2" opacity="0.4"/>
+    </g>
+    <g transform="translate(60,66) rotate(108)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#F0ECFF" stroke-width="1.2" opacity="0.45"/>
+    </g>
+    <g transform="translate(60,66) rotate(144)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#F0ECFF" stroke-width="1.3" opacity="0.5"/>
+    </g>
+    <g transform="translate(60,66) rotate(180)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.58"/>
+    </g>
+    <g transform="translate(60,66) rotate(216)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.64"/>
+    </g>
+    <g transform="translate(60,66) rotate(252)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.64"/>
+    </g>
+    <g transform="translate(60,66) rotate(288)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.58"/>
+    </g>
+    <g transform="translate(60,66) rotate(324)">
+      <path d="M 14,-7 C 26,-10 39,-6 45,5 C 47,10 43,16 37,14 C 33,12 31,6 24,3 C 19,1 15,3 12,6 Z" fill="url(#fs_studio_nlrp3_inflammasome__hook_grad)"/>
+      <path d="M 19,-5 C 28,-6 36,-3 41,4" fill="none" stroke="#F0ECFF" stroke-width="1.3" opacity="0.5"/>
+    </g>
+  </g>
+
+  <!-- Central NACHT oligomerization hub ring -->
+  <circle cx="60" cy="66" r="18.5" fill="url(#fs_studio_nlrp3_inflammasome__hub_grad)" stroke="#243242" stroke-width="1.8"/>
+  <path d="M 48,79 C 56,85 70,84 76,74 C 78,70 78,65 77,61 C 76,72 67,80 56,80 C 53,80 50,80 48,79 Z" fill="#2A205C" opacity="0.36"/>
+  <path d="M 45,62 C 47,54 54,50 62,50" fill="none" stroke="#EFEAFF" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  <!-- Inner PYD core ring -->
+  <circle cx="60" cy="66" r="8.5" fill="#3B317A" stroke="#243242" stroke-width="1.4"/>
+
+  <!-- Emerging short ASC adaptor helical filament (compact, balanced) -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 57,62 C 60,56 68,53 73,56 C 77,59 74,67 68,69 C 62,71 56,67 57,62 Z"
+          fill="url(#fs_studio_nlrp3_inflammasome__asc_grad)"/>
+    <path d="M 67,52 C 71,46 80,43 85,46 C 89,49 86,57 80,59 C 74,61 66,57 67,52 Z"
+          fill="url(#fs_studio_nlrp3_inflammasome__asc_grad)"/>
+    <path d="M 78,42 C 82,36 91,33 96,36 C 100,39 97,47 91,49 C 85,51 77,47 78,42 Z"
+          fill="url(#fs_studio_nlrp3_inflammasome__asc_grad)"/>
+    <circle cx="99" cy="31" r="6.8" fill="url(#fs_studio_nlrp3_inflammasome__asc_grad)"/>
+  </g>
+
+  <!-- Crisp specular glints on ASC adaptor filament -->
+  <g fill="#FFFFFF" opacity="0.68">
+    <circle cx="64" cy="58" r="1.7"/>
+    <circle cx="74" cy="48" r="1.7"/>
+    <circle cx="85" cy="38" r="1.7"/>
+    <circle cx="97" cy="28.5" r="2.0"/>
+  </g>
+</svg>

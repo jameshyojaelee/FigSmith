@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_mounted_cryosection__slide_face" x1="20%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_mounted_cryosection__slide_edge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#849FC4"/>
+      <stop offset="50%" stop-color="#5686AA"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_mounted_cryosection__frosted_tab" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E4F3FA"/>
+      <stop offset="100%" stop-color="#B5DDEF"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_mounted_cryosection__tissue_pale" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF4F4"/>
+      <stop offset="50%" stop-color="#FFDADB"/>
+      <stop offset="100%" stop-color="#EF858D"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_mounted_cryosection__fold_underside" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Long diagonal microscope slide thickness bevels (bottom-left and bottom-right) -->
+  <polygon points="12,75 40,103 40,109 12,81" fill="#849FC4" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="40,103 116,53 116,59 40,109" fill="url(#fs_studio_mounted_cryosection__slide_edge)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Long diagonal microscope slide top glass face -->
+  <polygon points="12,75 88,25 116,53 40,103" fill="url(#fs_studio_mounted_cryosection__slide_face)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- Frosted glass label zone at lower-left end of slide -->
+  <polygon points="14,74.5 32,62.6 58,88.6 40,100.5" fill="url(#fs_studio_mounted_cryosection__frosted_tab)" stroke="#5686AA" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Subtle frosted label etching lines -->
+  <path d="M 23 74 L 34 66.8 M 28 79 L 42 69.8 M 33 84 L 46 75.5" fill="none" stroke="#849FC4" stroke-width="1.2" stroke-opacity="0.65" stroke-linecap="round"/>
+
+  <!-- Lit upper-left glass rim glaze -->
+  <path d="M 15 74.5 L 88 27 L 113.5 52.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.82" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle diagonal glass specular reflection bands -->
+  <polygon points="56,48 68,40 94,66 82,74" fill="#FFFFFF" fill-opacity="0.22"/>
+  <polygon points="75,35 81,31 107,57 101,61" fill="#FFFFFF" fill-opacity="0.16"/>
+
+  <!-- Pale frozen OCT mounting medium halo around cryosection -->
+  <path d="M 48 63 C 45 55 52 46 63 44 C 74 42 84 47 87 55 C 90 63 85 74 74 78 C 63 82 51 73 48 63 Z" fill="#F1FCFF" fill-opacity="0.48" stroke="#B5DDEF" stroke-width="1.0" stroke-opacity="0.75"/>
+
+  <!-- Soft contact shadow beneath tissue slice -->
+  <path d="M 52 67 C 48.5 61 52 53 59 50 C 64 48 67 45.5 73 47 C 78 48.2 82 51 84.5 55 L 77.5 71 C 71 75 63.5 74 59 75 C 54.5 76 53.5 71 52 67 Z" fill="#425B82" fill-opacity="0.22"/>
+
+  <!-- Thin irregular pale cryosection tissue slice (organic biopsy profile with corner folded back) -->
+  <path d="M 50.5 64.5 C 47.5 58.5 51 50.5 58 47.5 C 63 45.5 66.5 43.5 72.5 45 C 77.5 46.2 81.5 49 84 53 L 71 56.5 L 77.5 70 C 71 74 63.5 72.5 59 73.5 C 54.5 74.5 52.5 68.5 50.5 64.5 Z" fill="url(#fs_studio_mounted_cryosection__tissue_pale)" stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle internal histological architecture lines inside pale cryosection -->
+  <path d="M 55.5 59.5 C 58 53 64 50 71 50.5" fill="none" stroke="#EF858D" stroke-width="1.15" stroke-opacity="0.62" stroke-linecap="round"/>
+  <path d="M 56.5 66 C 61 69 67.5 69.5 72.5 66.8" fill="none" stroke="#EF858D" stroke-width="1.15" stroke-opacity="0.58" stroke-linecap="round"/>
+  <ellipse cx="62.5" cy="59.5" rx="3.4" ry="2.2" transform="rotate(-22 62.5 59.5)" fill="#E0D9FF" fill-opacity="0.58" stroke="#8979DC" stroke-width="0.9" stroke-opacity="0.65"/>
+
+  <!-- Shadow cast onto the tissue slice by the folded corner -->
+  <path d="M 70.2 56.8 L 83.6 53.2 L 77.2 69.4 L 67.5 63.2 Z" fill="#A64161" fill-opacity="0.36"/>
+
+  <!-- Folded corner flap curling back over the tissue slice -->
+  <path d="M 84 53 C 81.5 58.5 79.5 65 77.5 70 C 73.8 64.8 71.8 60.2 71 56.5 C 75.2 55.8 79.8 54.5 84 53 Z" fill="url(#fs_studio_mounted_cryosection__fold_underside)" stroke="#243242" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lit crease highlight along the fold line -->
+  <path d="M 71.5 56.8 L 77.3 69" fill="none" stroke="#FFF4F4" stroke-width="1.5" stroke-opacity="0.9" stroke-linecap="round"/>
+  <!-- Upper-left delicate tissue edge highlight -->
+  <path d="M 52 59 C 53 53 58 48.5 66 47" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.82" stroke-linecap="round"/>
+</svg>

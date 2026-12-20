@@ -7,43 +7,43 @@
     "widthMm": 183
   },
   "attribution": {
-    "bioicons_community_marcel_tisch_crispr_plasmid": {
-      "author": "Marcel Tisch",
-      "id": "bioicons_community_marcel_tisch_crispr_plasmid",
+    "bioicons_servier_servier_plasmid": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_plasmid",
       "modifications_history": [
         "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
-      "normalization_tier": "PreserveVerbatimSanitized",
-      "notice": "CRISPR plasmid by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "normalization_tier": "HarmonizeFull",
+      "notice": "plasmid by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
           "x": 63.5,
-          "y": 7.5
+          "y": 6.5
         },
         {
           "name": "south",
           "x": 63.5,
-          "y": 121.5
+          "y": 119.5
         },
         {
           "name": "west",
-          "x": 6.5,
+          "x": 11.5,
           "y": 63.5
         },
         {
           "name": "east",
-          "x": 121.5,
+          "x": 117.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "6749fb8eeb0e891736f9fb106664e08e6d48d340cfaccb45ba91e645585daa18",
-      "sha256_raw": "4e220fa0e98491b2e6455859721819dc770a06a9f5e7840a5c8801d171044168",
-      "sha256_verbatim": "6749fb8eeb0e891736f9fb106664e08e6d48d340cfaccb45ba91e645585daa18",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Genetics/Marcel_Tisch/CRISPR_plasmid.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "c17d6a448b4a1fa88362c72c53a1ce26a490ee2ceb46f1381a43364ad19a5698",
+      "sha256_raw": "beff4a1c1b7b8d1105d8e6df74d1f9a5a546f71373d4acd862d55b2b2a24b32a",
+      "sha256_verbatim": "c17d6a448b4a1fa88362c72c53a1ce26a490ee2ceb46f1381a43364ad19a5698",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
+      "spdx": "CC-BY-3.0",
       "tags": [
         "ATAC-seq",
         "B-DNA",
@@ -52,30 +52,23 @@
         "ChIP-seq",
         "DNA",
         "GO:0005694",
-        "GO:0006302",
-        "Genetics",
         "HDR",
-        "MESH:D000072222",
         "MESH:D004247",
-        "Marcel Tisch",
         "NHEJ",
-        "RNP",
+        "Nucleic_acids",
         "RT-qPCR",
         "SO:0000352",
-        "SO:0001459",
-        "SpCas9",
-        "base editing",
-        "dCas9",
+        "Servier",
         "dsDNA",
-        "gRNA",
-        "plasmid"
+        "plasmid",
+        "qPCR"
       ],
-      "title": "CRISPR plasmid",
+      "title": "plasmid",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": true
+      "zero_attribution_eligible": false
     },
     "niaid_763": {
       "author": "Ryan Kissinger",
@@ -567,9 +560,9 @@
     },
     "plasmid": {
       "creditIds": [
-        "bioicons_community_marcel_tisch_crispr_plasmid"
+        "bioicons_servier_servier_plasmid"
       ],
-      "iconId": "bioicons_community_marcel_tisch_crispr_plasmid",
+      "iconId": "bioicons_servier_servier_plasmid",
       "id": "plasmid",
       "locked": false,
       "name": "CRISPR Plasmid",

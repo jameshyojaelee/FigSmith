@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Outer blot membrane rectangle -->
+  <rect x="20" y="18" width="88" height="92" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Four framed lanes -->
+  <rect x="26" y="24" width="16" height="80" rx="1.5" fill="#FFFFFF" stroke="none" data-role="well"/>
+  <rect x="46" y="24" width="16" height="80" rx="1.5" fill="#FFFFFF" stroke="none" data-role="well"/>
+  <rect x="66" y="24" width="16" height="80" rx="1.5" fill="#FFFFFF" stroke="none" data-role="well"/>
+  <rect x="86" y="24" width="16" height="80" rx="1.5" fill="#FFFFFF" stroke="none" data-role="well"/>
+  <!-- Stepped molecular-weight ladder in lane 1 -->
+  <rect x="29" y="29" width="10" height="2.4" rx="1.2" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="29" y="38" width="10" height="2.4" rx="1.2" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="29" y="49" width="10" height="2.4" rx="1.2" fill="#64748B" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="29" y="62" width="10" height="2.4" rx="1.2" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="29" y="75" width="10" height="2.4" rx="1.2" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="29" y="90" width="10" height="2.4" rx="1.2" fill="#64748B" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Upper target protein bands (variable width and intensity across lanes 2-4) -->
+  <rect x="50" y="45" width="8" height="3.2" rx="1.6" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="68" y="44" width="12" height="5" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="87" y="43" width="14" height="6.5" rx="2.4" fill="#334155" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Mid secondary isoform bands -->
+  <rect x="49" y="65" width="10" height="3" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="68" y="64.5" width="12" height="3.8" rx="1.6" fill="#64748B" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="88" y="64" width="12" height="4.4" rx="1.8" fill="#64748B" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Divider above common loading-control row -->
+  <line x1="25" y1="82" x2="103" y2="82" stroke="#334155" stroke-width="0.9" stroke-dasharray="2.5 2.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Common lower loading-control row -->
+  <rect x="48" y="89" width="12" height="4.4" rx="1.8" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="68" y="89" width="12" height="4.4" rx="1.8" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <rect x="88" y="89" width="12" height="4.4" rx="1.8" fill="#64748B" stroke="#334155" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+</svg>

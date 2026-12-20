@@ -1,6 +1,6 @@
-// Hybrid Tri-Layer tactile workbench stage (docs/UI_CRAFT_REDESIGN.md §3).
-// Layer order: workbench dots -> pointer-transparent paper-shadow rect -> paint -> proof ->
-// edge scale ticks + guides/handles -> interactive HUD (CanvasToolDock + SelectionBar outside stage listeners).
+// V2 Clean Unobstructed Artboard Well Stage (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §1–§4).
+// CanvasToolDock & floating SelectionBar are retired: ONLY selection handles, active snap guides,
+// ports, and empty-panel drop target frames appear on top of the paper.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
@@ -15,9 +15,7 @@ import type { Box, Edit, Id, Point, SceneNode } from "../scene/types";
 import { commit, importExternalSvg, mediaFor, placeIcon } from "../state/actions";
 import { docStore, studio, toast, useDoc, useStudio } from "../state/studio";
 import { useViewport, viewport } from "../state/viewport";
-import { CanvasToolDock } from "./CanvasToolDock";
 import { hitTest, movedNode, nearestPort, panelAt, snap, toLocal, worldOutline, type Guide } from "./interaction";
-import { SelectionBar } from "./SelectionBar";
 import { TextEditor } from "./TextEditor";
 
 type Drag =
@@ -39,6 +37,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const tool = useStudio((s) => s.tool);
   const selection = useStudio((s) => s.selection);
   const showGrid = useStudio((s) => s.showGrid);
+  const snapEnabled = useStudio((s) => s.snapEnabled);
   const proof = useStudio((s) => s.proof);
   const showOriginal = useStudio((s) => s.showOriginal);
   const editingText = useStudio((s) => s.editingText);
@@ -54,14 +53,14 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const [frameTick, setFrameTick] = useState(0);
   const k = BASE_PX_PER_MM * camera.zoom;
 
-  // Sync usable-rect insets (80 px bottom for CanvasToolDock, 264 px left when floating library opens, 44 px top when Proof is active)
+  // Clean unobstructed well insets (zero bottom dock occlusion; only proof pill or floating library drawer).
   useEffect(() => {
     viewport.setInsets(
       {
         left: floatingLibraryInset,
         right: 0,
-        top: proof !== "off" ? 44 : 0,
-        bottom: 80,
+        top: proof !== "off" ? 42 : 0,
+        bottom: 0,
       },
       { widthMm: doc.artboard.widthMm, heightMm: doc.artboard.heightMm },
     );
@@ -73,14 +72,17 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     rendererRef.current = r;
     setTextMeasurer(canvasMeasurer());
     r.onFrame = () => setFrameTick((t) => (t + 1) % 1e9);
+    let mounted = false;
     const ro = new ResizeObserver(() => {
-      const el = host.current!;
-      const w = el.clientWidth,
-        h = el.clientHeight;
+      const el = host.current;
+      if (!el) return;
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w <= 0 || h <= 0) return;
       r.resize(w, h, window.devicePixelRatio || 1);
-      const first = viewport.get().cssW === 800 && viewport.get().cssH === 600;
       viewport.set({ cssW: w, cssH: h });
-      if (first || viewport.get().fitMode) {
+      if (!mounted || viewport.get().fitMode) {
+        mounted = true;
         viewport.fit(docStore.doc.artboard.widthMm, docStore.doc.artboard.heightMm);
       }
     });
@@ -91,6 +93,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       doc: () => docStore.doc,
       rev: () => docStore.rev,
       sel: () => studio.get().selection,
+      studio,
       wasm: wasmRuntime,
     };
     return () => {
@@ -100,17 +103,17 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     };
   }, []);
 
-  // Display list follows the view (preview or committed) and local media availability.
   const [assetTick, setAssetTick] = useState(0);
   useEffect(() => {
     const off = assets.subscribe(() => setAssetTick((t) => t + 1));
     return () => void off();
   }, []);
+  const renderStyle = useStudio((s) => s.renderStyle);
   useEffect(() => {
     const r = rendererRef.current;
     if (!r) return;
-    r.setScene(engine.frame(doc, mediaFor), doc.artboard);
-  }, [doc, assetTick]);
+    r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard);
+  }, [doc, assetTick, renderStyle]);
   useEffect(() => {
     rendererRef.current?.setCamera(camera, viewport.get().interacting);
   }, [camera]);
@@ -125,8 +128,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
 
   // --- Proof composite (paper bounds only; excluded from file/undo/export) ---
   useEffect(() => {
-    const pc = proofRef.current,
-      r = rendererRef.current;
+    const pc = proofRef.current;
+    const r = rendererRef.current;
     if (!pc || !r) return;
     const ctx = pc.getContext("2d")!;
     pc.width = canvasRef.current!.width;
@@ -157,7 +160,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     }
   }, [proof, showOriginal, frameTick]);
 
-  // --- Gestures: wheel + WebKit GestureEvent, de-duplicated (non-passive) ---
+  // --- Wheel & pinch gestures (non-passive) ---
   useEffect(() => {
     const el = host.current!;
     let gesture: { startZoom: number } | null = null;
@@ -216,7 +219,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     };
   }, []);
 
-  // Space-drag pans; paste SVG markup/files directly from Illustrator, Artcraft, or Inkscape clipboard.
+  // Space-pan + SVG clipboard paste
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.code === "Space" && !isTyping(e) && !document.querySelector('[data-modal-open="true"], [data-picker-open="true"]')) {
@@ -275,7 +278,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     if (tool === "membrane" || tool === "dna" || tool === "frame") return setDrag({ kind: "draw", tool, start: p, now: p });
     if (tool === "text") {
       const parent = panelAt(d, p);
-      const node = makeText(d, toLocal(d, parent, p), [{ text: "Label", bold: false, italic: false, baseline: "normal", ink: "#000000" }]);
+      const node = makeText(d, toLocal(d, parent, p), [{ text: "Label", bold: false, italic: false, baseline: "normal", ink: "#233044" }]);
       if (commit(insertEdits(d, node, parent), "Add text")) studio.set({ selection: [node.id], editingText: node.id, tool: "select" });
       return;
     }
@@ -331,7 +334,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           if (b) box = box ? union(box, b) : b;
         }
         let g: Guide[] = [];
-        if (box && !(e.metaKey || e.ctrlKey)) {
+        if (box && snapEnabled && !(e.metaKey || e.ctrlKey)) {
           const s = snap(d, { ...box, x: box.x + dw[0], y: box.y + dw[1] }, new Set(ids), 4 / k, pm);
           dw = [dw[0] + s.dx, dw[1] + s.dy];
           g = s.guides;
@@ -345,8 +348,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       case "resize": {
         const n = d.nodes[drag.id];
         if (!n || !hasPose(n)) return;
-        const dx = p[0] - drag.start[0],
-          dy = p[1] - drag.start[1];
+        const dx = p[0] - drag.start[0];
+        const dy = p[1] - drag.start[1];
         const w = Math.max(1, drag.box.w + (drag.corner === 1 || drag.corner === 2 ? dx : -dx));
         const h = Math.max(1, drag.box.h + (drag.corner >= 2 ? dy : -dy));
         docStore.preview([{ op: "put", node: resized(n, w, h, drag.box) }]);
@@ -407,8 +410,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         const target = hitTest(d, p, 4 / k);
         if (target && target !== drag.from && hasPose(d.nodes[target])) {
           const pm = parentMap(d);
-          const pa = pm.get(drag.from)?.parent ?? null,
-            pb = pm.get(target)?.parent ?? null;
+          const pa = pm.get(drag.from)?.parent ?? null;
+          const pb = pm.get(target)?.parent ?? null;
           if (pa !== pb) toast("Connector endpoints must share a parent (same panel or page).", "warn");
           else {
             const port = nearestPort(d, target, p)!;
@@ -417,8 +420,9 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               { nodeId: drag.from, port: drag.fromPort },
               { nodeId: target, port: port.name },
               studio.get().connectorKind,
+              "curve",
             );
-            if (commit(insertEdits(d, node, pa), "Connect")) studio.set({ selection: [node.id] });
+            if (commit(insertEdits(d, node, pa), "Connect")) studio.set({ selection: [node.id], tool: "select" });
           }
         }
         break;
@@ -434,8 +438,11 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           const count = Object.values(d.nodes).filter((n) => n.type === "group" && n.panel).length;
           const letter = spec.labelCase === "upper" ? String.fromCharCode(65 + count) : String.fromCharCode(97 + count);
           node = makePanel(d, o, wide ? b.w : 60, wide ? Math.max(10, b.h) : 45, letter);
-        } else if (drag.tool === "membrane") node = makeMembrane(d, [o[0], mm3(o[1] - 6)], wide ? mm3(b.w) : 80, 6);
-        else node = makeDna(d, o, wide ? mm3(b.w) : 50);
+        } else if (drag.tool === "membrane") {
+          node = makeMembrane(d, [o[0], mm3(o[1] - 6)], wide ? mm3(b.w) : 80, 6);
+        } else {
+          node = makeDna(d, o, wide ? mm3(b.w) : 50);
+        }
         if (commit(insertEdits(d, node, parent), `Add ${drag.tool}`)) studio.set({ selection: [node.id], tool: "select" });
         break;
       }
@@ -444,7 +451,6 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     setGuides([]);
   };
 
-  // --- DnD from the library or external .svg files ---
   const onDragOver = (e: React.DragEvent) => {
     const hasIcon = e.dataTransfer.types.includes("application/x-figsmith-icon");
     const hasFiles = e.dataTransfer.types.includes("Files");
@@ -463,8 +469,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       e.preventDefault();
       const icon = iconById(id);
       if (!icon) return;
-      const w = 16,
-        h = (w * icon.viewBox[1]) / icon.viewBox[0];
+      const w = 16;
+      const h = (w * icon.viewBox[1]) / icon.viewBox[0];
       placeIcon(icon, { origin: toLocal(d, parent, [p[0] - w / 2, p[1] - h / 2]), parent });
       return;
     }
@@ -482,7 +488,6 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     }
   };
 
-  // --- Overlay geometry ---
   const pm = useMemo(() => parentMap(doc), [doc]);
   const selOutlines = selection.map((id) => ({ id, pts: worldOutline(doc, id, pm) })).filter((x) => x.pts);
   const single = selection.length === 1 ? doc.nodes[selection[0]] : undefined;
@@ -511,17 +516,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           : "crosshair";
   const editing = editingText ? doc.nodes[editingText] : undefined;
 
-  // Projected paper shadow rectangle (including bleed)
   const ab = doc.artboard;
   const [pLeft, pTop] = toScreen([-ab.bleedMm, -ab.bleedMm]);
   const [pRight, pBottom] = toScreen([ab.widthMm + ab.bleedMm, ab.heightMm + ab.bleedMm]);
   const [zeroX, zeroY] = toScreen([0, 0]);
   const [endX, endY] = toScreen([ab.widthMm, ab.heightMm]);
 
-  // Architectural edge scale ticks (1 / 5 / 10 mm anchored to document zero, hidden below 6 px spacing)
   const edgeTicks = useMemo(() => {
-    const W = ab.widthMm,
-      H = ab.heightMm;
+    const W = ab.widthMm;
+    const H = ab.heightMm;
     const show1 = k * 1 >= 6;
     const show5 = k * 5 >= 6;
     const step = show1 ? 1 : show5 ? 5 : 10;
@@ -536,20 +539,20 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       const rx = Math.round(x);
       const sx = zeroX + x * k;
       if (sx < -12 || sx > cssW + 12) continue;
-      const len = rx % 10 === 0 ? 8 : rx % 5 === 0 ? 5 : 3;
+      const len = rx % 10 === 0 ? 7 : rx % 5 === 0 ? 4.5 : 2.5;
       dPath += `M${sx.toFixed(1)} ${(pTop - 2).toFixed(1)}v-${len}`;
       if (showXLabels && rx % majorStep === 0 && rx > 0 && rx < W - 2 && sx > 16 && sx < cssW - 16) {
-        labels.push({ x: sx, y: pTop - 12, text: String(rx), axis: "x" });
+        labels.push({ x: sx, y: pTop - 11, text: String(rx), axis: "x" });
       }
     }
     for (let y = 0; y <= H + 0.001; y += step) {
       const ry = Math.round(y);
       const sy = zeroY + y * k;
       if (sy < -12 || sy > cssH + 12) continue;
-      const len = ry % 10 === 0 ? 8 : ry % 5 === 0 ? 5 : 3;
+      const len = ry % 10 === 0 ? 7 : ry % 5 === 0 ? 4.5 : 2.5;
       dPath += `M${(pLeft - 2).toFixed(1)} ${sy.toFixed(1)}h-${len}`;
       if (showYLabels && ry % majorStep === 0 && ry > 0 && ry < H - 2 && sy > 12 && sy < cssH - 12) {
-        labels.push({ x: pLeft - 12, y: sy + 3, text: String(ry), axis: "y" });
+        labels.push({ x: pLeft - 11, y: sy + 3, text: String(ry), axis: "y" });
       }
     }
     return { dPath, labels };
@@ -561,7 +564,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     <div className="stage-shell">
       <div
         ref={host}
-        className="stage workbench"
+        className="stage"
         tabIndex={0}
         aria-label="Figure canvas"
         data-testid="stage"
@@ -574,10 +577,9 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         onDragLeave={() => setDropPanel(null)}
         onDrop={onDrop}
       >
-        {/* Pointer-transparent multi-layer paper elevation shadow underneath the opaque paint canvas */}
         <div
           className="paper-shadow"
-          aria-hidden
+          aria-hidden="true"
           style={{
             left: pLeft,
             top: pTop,
@@ -586,11 +588,11 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           }}
         />
         <canvas ref={canvasRef} className="paint" />
-        <canvas ref={proofRef} className="proof" aria-hidden />
-        <svg className="overlay" aria-hidden style={{ pointerEvents: "none" }}>
-          {/* Edge scale ticks outside paper (top & left, 1/5/10 mm anchored to document zero; never exported) */}
+        <canvas ref={proofRef} className="proof" aria-hidden="true" />
+        <svg className="overlay" aria-hidden="true" style={{ pointerEvents: "none" }}>
+          {/* Edge scale ticks outside paper */}
           <g className="edge-rulers" data-testid="edge-rulers">
-            <path d={edgeTicks.dPath} stroke="var(--muted)" strokeOpacity={0.48} strokeWidth={1} fill="none" />
+            <path d={edgeTicks.dPath} stroke="var(--muted)" strokeOpacity={0.38} strokeWidth={1} fill="none" />
             {edgeTicks.labels.map((lb, idx) => (
               <text
                 key={idx}
@@ -599,19 +601,19 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                 textAnchor={lb.axis === "x" ? "middle" : "end"}
                 fontSize={9}
                 fill="var(--muted)"
-                fillOpacity={0.62}
-                style={{ fontFamily: "var(--ui)", fontVariantNumeric: "tabular-nums" }}
+                fillOpacity={0.55}
+                style={{ fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums" }}
               >
                 {lb.text}
               </text>
             ))}
           </g>
 
-          {/* Optional in-paper millimeter grid (default OFF) */}
+          {/* Optional in-paper millimeter grid */}
           {showGrid &&
             (() => {
-              const W = ab.widthMm,
-                H = ab.heightMm;
+              const W = ab.widthMm;
+              const H = ab.heightMm;
               const lines = (step: number, skipMultiple?: number) => {
                 let dd = "";
                 for (let x = step; x < W; x += step) {
@@ -627,65 +629,77 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                 return dd;
               };
               return (
-                <g aria-hidden data-testid="artboard-grid">
-                  {k * 1 >= 6 && <path d={lines(1, 5)} stroke="#64748B" strokeOpacity={0.04} strokeWidth={0.5} fill="none" />}
-                  {k * 5 >= 10 && <path d={lines(5, 10)} stroke="#64748B" strokeOpacity={0.07} strokeWidth={0.5} fill="none" />}
-                  <path d={lines(10)} stroke="#64748B" strokeOpacity={0.12} strokeWidth={0.75} fill="none" />
+                <g aria-hidden="true" data-testid="artboard-grid">
+                  {k * 1 >= 6 && <path d={lines(1, 5)} stroke="#64748B" strokeOpacity={0.05} strokeWidth={0.5} fill="none" />}
+                  {k * 5 >= 10 && <path d={lines(5, 10)} stroke="#64748B" strokeOpacity={0.08} strokeWidth={0.5} fill="none" />}
+                  <path d={lines(10)} stroke="#64748B" strokeOpacity={0.14} strokeWidth={0.75} fill="none" />
                 </g>
               );
             })()}
 
-          {/* Panel frame guides (overlay only, never exported) */}
+          {/* §4: Only empty active drop target panel frames get dashed outlines in Stage */}
           {Object.values(doc.nodes).map((n) => {
             if (n.type !== "group" || !n.panel) return null;
+            const empty = n.children.length === 0;
+            if (!empty && !selection.includes(n.id)) return null;
             const pts = worldOutline(doc, n.id, pm);
             if (!pts) return null;
-            const empty = n.children.length === 0;
             const [cx, cy] = toScreen([(pts[0][0] + pts[2][0]) / 2, (pts[0][1] + pts[2][1]) / 2]);
             return (
               <g key={`frame-${n.id}`}>
-                <polygon points={poly(pts)} fill="none" stroke="#94A3B8" strokeWidth={1} strokeDasharray="3 4" opacity={0.55} />
+                <polygon
+                  points={poly(pts)}
+                  fill="none"
+                  stroke="#94A3B8"
+                  strokeWidth={1}
+                  strokeDasharray={empty ? "3 4" : undefined}
+                  opacity={empty ? 0.55 : 0.4}
+                />
                 {empty && k > 1.2 && (
                   <text
                     x={cx}
                     y={cy}
                     textAnchor="middle"
-                    fontSize={12}
+                    fontSize={11}
                     fill="#64748B"
                     style={{ fontFamily: "var(--ui)" }}
                   >
-                    Drop an icon or link a BioSuite panel
+                    Drop an illustration or link a panel
                   </text>
                 )}
               </g>
             );
           })}
+
           {dropPanel &&
             (() => {
               const pts = worldOutline(doc, dropPanel, pm);
               return pts ? (
                 <polygon
                   points={poly(pts)}
-                  fill="rgba(52,211,153,0.10)"
-                  stroke="var(--accent)"
-                  strokeWidth={2}
+                  fill="rgba(56,189,248,0.08)"
+                  stroke="var(--focus)"
+                  strokeWidth={1.5}
                   strokeDasharray="6 4"
                 />
               ) : null;
             })()}
+
           {hover &&
             !selection.includes(hover) &&
             tool === "select" &&
             (() => {
               const pts = worldOutline(doc, hover, pm);
-              return pts ? <polygon points={poly(pts)} fill="none" stroke="var(--live-ink)" strokeWidth={1} opacity={0.7} /> : null;
+              return pts ? <polygon points={poly(pts)} fill="none" stroke="var(--focus)" strokeWidth={1} opacity={0.6} /> : null;
             })()}
+
           {selOutlines.map(({ id, pts }) => (
             <g key={id}>
-              <polygon points={poly(pts!)} fill="none" stroke="#FFFFFF" strokeWidth={3} opacity={0.9} />
-              <polygon points={poly(pts!)} fill="none" stroke="#10B981" strokeWidth={1.25} />
+              <polygon points={poly(pts!)} fill="none" stroke="#FFFFFF" strokeWidth={2.5} opacity={0.85} />
+              <polygon points={poly(pts!)} fill="none" stroke="var(--focus)" strokeWidth={1.25} />
             </g>
           ))}
+
           {guides.map((g, i) =>
             g.axis === "x" ? (
               <g key={i}>
@@ -694,15 +708,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y1={toScreen([g.at, g.from])[1]}
                   x2={toScreen([g.at, g.to])[0]}
                   y2={toScreen([g.at, g.to])[1]}
-                  stroke="#0B1220"
-                  strokeWidth={3}
+                  stroke="#09090B"
+                  strokeWidth={2.5}
                 />
                 <line
                   x1={toScreen([g.at, g.from])[0]}
                   y1={toScreen([g.at, g.from])[1]}
                   x2={toScreen([g.at, g.to])[0]}
                   y2={toScreen([g.at, g.to])[1]}
-                  stroke="#22D3EE"
+                  stroke="var(--focus)"
                   strokeWidth={1}
                 />
               </g>
@@ -713,20 +727,21 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y1={toScreen([g.from, g.at])[1]}
                   x2={toScreen([g.to, g.at])[0]}
                   y2={toScreen([g.to, g.at])[1]}
-                  stroke="#0B1220"
-                  strokeWidth={3}
+                  stroke="#09090B"
+                  strokeWidth={2.5}
                 />
                 <line
                   x1={toScreen([g.from, g.at])[0]}
                   y1={toScreen([g.from, g.at])[1]}
                   x2={toScreen([g.to, g.at])[0]}
                   y2={toScreen([g.to, g.at])[1]}
-                  stroke="#22D3EE"
+                  stroke="var(--focus)"
                   strokeWidth={1}
                 />
               </g>
             ),
           )}
+
           {portNodes.flatMap((id) =>
             nodePorts(doc, id, pm).map((p) => {
               const [x, y] = toScreen(p.point);
@@ -734,29 +749,31 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               return (
                 <rect
                   key={id + p.name}
-                  x={x - 4}
-                  y={y - 4}
-                  width={8}
-                  height={8}
-                  rx={mid ? 4 : 1.5}
-                  fill={mid ? "#F59E0B" : "#22D3EE"}
-                  stroke="#0B1220"
+                  x={x - 3.5}
+                  y={y - 3.5}
+                  width={7}
+                  height={7}
+                  rx={mid ? 3.5 : 1.5}
+                  fill={mid ? "#EDB664" : "#38BDF8"}
+                  stroke="#09090B"
                   strokeWidth={1}
                 />
               );
             }),
           )}
+
           {drag?.kind === "connect" && (
             <line
               x1={toScreen(drag.start)[0]}
               y1={toScreen(drag.start)[1]}
               x2={toScreen(drag.now)[0]}
               y2={toScreen(drag.now)[1]}
-              stroke="#22D3EE"
+              stroke="var(--focus)"
               strokeWidth={1.5}
               strokeDasharray="5 4"
             />
           )}
+
           {(drag?.kind === "marquee" || drag?.kind === "draw") &&
             (() => {
               const b = normBox(drag.start, drag.now);
@@ -767,12 +784,13 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y={y}
                   width={b.w * k}
                   height={b.h * k}
-                  fill="rgba(103,232,249,0.08)"
-                  stroke="#22D3EE"
+                  fill="rgba(56,189,248,0.08)"
+                  stroke="var(--focus)"
                   strokeDasharray="4 3"
                 />
               );
             })()}
+
           {focusBox &&
             (() => {
               const [x, y] = toScreen([focusBox.x, focusBox.y]);
@@ -782,9 +800,9 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y={y - 6}
                   width={focusBox.w * k + 12}
                   height={focusBox.h * k + 12}
-                  rx={6}
+                  rx={4}
                   fill="none"
-                  stroke="#F43F5E"
+                  stroke="var(--red)"
                   strokeWidth={2}
                   strokeDasharray="6 3"
                 />
@@ -792,7 +810,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
             })()}
         </svg>
 
-        {/* Resize & rotate DOM handles */}
+        {/* Resize & rotate handles */}
         {singleBox &&
           resizable &&
           !drag &&
@@ -809,12 +827,12 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                 aria-label="Resize handle"
                 style={{
                   position: "absolute",
-                  left: x - 5,
-                  top: y - 5,
-                  width: 10,
-                  height: 10,
-                  background: "#fff",
-                  border: "1.5px solid #10B981",
+                  left: x - 4.5,
+                  top: y - 4.5,
+                  width: 9,
+                  height: 9,
+                  background: "#FFFFFF",
+                  border: "1.5px solid var(--focus)",
                   borderRadius: 2,
                   cursor: c % 2 === 0 ? "nwse-resize" : "nesw-resize",
                   zIndex: 3,
@@ -840,13 +858,13 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                 aria-label="Rotate handle"
                 style={{
                   position: "absolute",
-                  left: x - 6,
-                  top: y - 30,
-                  width: 12,
-                  height: 12,
+                  left: x - 5,
+                  top: y - 24,
+                  width: 10,
+                  height: 10,
                   borderRadius: 99,
-                  background: "#10B981",
-                  border: "2px solid #fff",
+                  background: "var(--focus)",
+                  border: "2px solid #FFFFFF",
                   cursor: "grab",
                   zIndex: 3,
                 }}
@@ -872,10 +890,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         {editing?.type === "text" && <TextEditor node={editing} toScreen={toScreen} pxPerMm={k} />}
       </div>
 
-      {/* Interactive HUD mounted OUTSIDE stage gesture listeners so clicks/wheel/drags never edit the canvas */}
       {proof !== "off" && <ProofLabel />}
-      <SelectionBar dragging={drag !== null} />
-      <CanvasToolDock />
     </div>
   );
 }
@@ -890,20 +905,19 @@ function ProofLabel() {
     cmyk: "CMYK Soft-Proof · estimate",
   };
   return (
-    <div className="proof-label glass" onPointerDown={(e) => e.stopPropagation()}>
-      <b>Proof: {names[proof]}</b>
-      {proof === "cmyk" && <span className="hint">High RGB chroma. No printer profile applied.</span>}
+    <div className="proof-label" onPointerDown={(e) => e.stopPropagation()}>
+      <strong>Proof: {names[proof]}</strong>
       <button
         type="button"
-        className="btn sm outline"
+        className="secondary xs"
         onPointerDown={() => studio.set({ showOriginal: true })}
         onPointerUp={() => studio.set({ showOriginal: false })}
         onPointerLeave={() => studio.set({ showOriginal: false })}
       >
-        Show original
+        Hold original
       </button>
-      <button type="button" className="btn sm" onClick={() => studio.set({ proof: "off" })}>
-        Exit proof
+      <button type="button" className="secondary xs" onClick={() => studio.set({ proof: "off" })}>
+        Exit
       </button>
     </div>
   );
@@ -917,8 +931,8 @@ function hitsParent(d: typeof docStore.doc, parent: Id, b: Box) {
   return !!pb && pb.x >= b.x && pb.y >= b.y && pb.x + pb.w <= b.x + b.w && pb.y + pb.h <= b.y + b.h;
 }
 function resized(n: SceneNode, w: number, h: number, box: Box): SceneNode {
-  const sx = w / (box.w || 1),
-    sy = h / (box.h || 1);
+  const sx = w / (box.w || 1);
+  const sy = h / (box.h || 1);
   switch (n.type) {
     case "icon":
       return { ...n, widthMm: mm3(Math.max(1, n.widthMm * Math.max(sx, sy))) };

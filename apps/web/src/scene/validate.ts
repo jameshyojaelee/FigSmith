@@ -18,8 +18,10 @@ const fail = (msg: string, p: string): never => {
 
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
 const HEX_RE = /^#[0-9A-F]{6}$/;
+const TINT_HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const HASH_RE = /^[0-9a-f]{64}$/;
 const PAINT_RE = /^(#[0-9A-F]{6}|slot[1-6]|stroke)$/;
+const CTRL_RE = /[\x00-\x1F\x7F]/;
 const MAX_ABS = 100000;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -35,6 +37,14 @@ const id: Spec = (v, p) => {
 };
 const hex: Spec = (v, p) => {
   if (typeof v !== "string" || !HEX_RE.test(v)) fail("invalid #RRGGBB color", p);
+};
+const tintHex: Spec = (v, p) => {
+  if (typeof v !== "string" || !TINT_HEX_RE.test(v)) fail("invalid tint #RRGGBB color", p);
+};
+const cleanStr = (maxChars: number): Spec => (v, p) => {
+  if (typeof v !== "string") fail("expected string", p);
+  const s = v as string;
+  if ([...s].length > maxChars || CTRL_RE.test(s)) fail("invalid string value", p);
 };
 const hash: Spec = (v, p) => {
   if (typeof v !== "string" || !HASH_RE.test(v)) fail("invalid sha256", p);
@@ -105,7 +115,8 @@ const point = tuple(mm, mm);
 const box = obj({ x: mm, y: mm, w: mmNonNeg, h: mmNonNeg });
 const size = tuple(int(1), int(1));
 const base = { id, name: str, visible: bool, locked: bool, opacity: unit, creditIds: (v: unknown, p: string) => { arr(id)(v, p); uniqueSorted(v, p); } };
-const pose = { originMm: point, rotationDeg: deg, scale: num({ min: 0.000001, max: 10000, minExclusive: false }) };
+const pose = { originMm: point, rotationDeg: deg, scale: num({ min: 0.000001, max: 10000, minExclusive: false }), flipX: bool, flipY: bool, shadow: bool };
+const POSE_OPT = ["flipX", "flipY", "shadow"];
 const spine = obj({
   start: point,
   segments: arr(obj({ c1: point, c2: point, end: point }), 1, 256),
@@ -125,17 +136,29 @@ const well = obj({ value: nullable(num({ min: -1e9, max: 1e9 })), status: lit("o
 const colorRamp = obj({ low: hex, high: hex, min: num({ min: -1e9, max: 1e9 }), max: num({ min: -1e9, max: 1e9 }) }, ["min", "max"]);
 
 const NODE_SPECS: Record<SceneNode["type"], Spec> = {
-  icon: obj({ ...base, ...pose, type: lit("icon"), iconId: id, widthMm: mmPos, style: lit("studio", "original"), overrides }),
-  parametric_membrane: obj({
-    ...base, ...pose, type: lit("parametric_membrane"), spine,
-    thicknessMm: num({ min: 0.5, max: 12, places: 3 }), headRadiusMm: num({ min: 0.1, max: 2, places: 3 }), spacingMm: num({ min: 0.2, max: 6, places: 3 }),
-    head: paint, tail: paint,
-    docks: arr(obj({ iconId: id, t: unit, gapMm: num({ min: 0.1, max: 20, places: 3 }), side: lit("left", "right") })),
-  }),
-  parametric_dna: obj({
-    ...base, ...pose, type: lit("parametric_dna"), spine, pitchMm: num({ min: 1, max: 40, places: 3 }), amplitudeMm: num({ min: 0.1, max: 10, places: 3 }),
-    phaseDeg: lit(130), bpPerTurn: lit(10.5), rungs: bool, strands: tuple(paint, paint),
-  }),
+  icon: obj(
+    {
+      ...base, ...pose, type: lit("icon"), iconId: id, widthMm: mmPos, style: lit("studio", "original"), overrides,
+      tintHex, tintAmount: num({ min: 0, max: 0.25 }),
+    },
+    [...POSE_OPT, "tintHex", "tintAmount"],
+  ),
+  parametric_membrane: obj(
+    {
+      ...base, ...pose, type: lit("parametric_membrane"), spine,
+      thicknessMm: num({ min: 0.5, max: 12, places: 3 }), headRadiusMm: num({ min: 0.1, max: 2, places: 3 }), spacingMm: num({ min: 0.2, max: 6, places: 3 }),
+      head: paint, tail: paint,
+      docks: arr(obj({ iconId: id, t: unit, gapMm: num({ min: 0.1, max: 20, places: 3 }), side: lit("left", "right") })),
+    },
+    POSE_OPT,
+  ),
+  parametric_dna: obj(
+    {
+      ...base, ...pose, type: lit("parametric_dna"), spine, pitchMm: num({ min: 1, max: 40, places: 3 }), amplitudeMm: num({ min: 0.1, max: 10, places: 3 }),
+      phaseDeg: lit(130), bpPerTurn: lit(10.5), rungs: bool, strands: tuple(paint, paint),
+    },
+    POSE_OPT,
+  ),
   microplate: obj(
     {
       ...base,
@@ -147,19 +170,37 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       sourceId: nullable(id),
       colorEncoding: lit("categorical", "continuous"),
       colorRamp,
+      showColorbar: bool,
+      units: cleanStr(64),
     },
-    ["colorEncoding", "colorRamp"],
+    [...POSE_OPT, "colorEncoding", "colorRamp", "showColorbar", "units"],
   ),
-  labware: obj({ ...base, ...pose, type: lit("labware"), kind: lit("tube", "flask", "beaker", "syringe", "dish"), widthMm: mmPos, heightMm: mmPos, fraction: unit, liquid: paint }),
-  connector: obj({
-    ...base, type: lit("connector"), from: endpoint, to: endpoint,
-    kind: lit("activation", "inhibition", "catalysis", "transport", "binding", "bidirectional"),
-    route: lit("straight", "orthogonal", "curve"), stroke: paint, strokePt: pt,
-  }),
-  text: obj({ ...base, ...pose, type: lit("text"), runs: arr(run, 1, 256), fontPt: pt, align: lit("left", "center", "right") }),
-  shape: obj({ ...base, ...pose, type: lit("shape"), kind: lit("rect", "ellipse", "line"), widthMm: mmNonNeg, heightMm: mmNonNeg, radiusMm: mmNonNeg, fill: nullable(paint), stroke: nullable(paint), strokePt: pt }),
-  linked_panel: obj({ ...base, ...pose, type: lit("linked_panel"), sourceId: id, widthMm: mmPos, heightMm: mmPos }),
-  group: obj({ ...base, ...pose, type: lit("group"), children: arr(id), panel: nullable(obj({ frame: box, letter: str, labelPt: pt, offsetMm: point })) }),
+  labware: obj(
+    { ...base, ...pose, type: lit("labware"), kind: lit("tube", "flask", "beaker", "syringe", "dish"), widthMm: mmPos, heightMm: mmPos, fraction: unit, liquid: paint },
+    POSE_OPT,
+  ),
+  connector: obj(
+    {
+      ...base, type: lit("connector"), from: endpoint, to: endpoint,
+      kind: lit("activation", "inhibition", "catalysis", "transport", "binding", "bidirectional", "stimulation", "modulation", "necessary_stimulation"),
+      route: lit("straight", "orthogonal", "curve"), stroke: paint, strokePt: pt,
+      bendMm: num({ min: -120, max: 120, places: 6 }),
+      badge: cleanStr(24),
+    },
+    ["bendMm", "badge"],
+  ),
+  text: obj({ ...base, ...pose, type: lit("text"), runs: arr(run, 1, 256), fontPt: pt, align: lit("left", "center", "right") }, POSE_OPT),
+  shape: obj(
+    {
+      ...base, ...pose, type: lit("shape"), kind: lit("rect", "ellipse", "line"),
+      widthMm: mmNonNeg, heightMm: mmNonNeg, radiusMm: mmNonNeg,
+      fill: nullable(paint), stroke: nullable(paint), strokePt: num({ min: 0, max: 10000, places: 3 }),
+      strokeDash: lit("solid", "dashed", "dotted"),
+    },
+    [...POSE_OPT, "strokeDash"],
+  ),
+  linked_panel: obj({ ...base, ...pose, type: lit("linked_panel"), sourceId: id, widthMm: mmPos, heightMm: mmPos }, POSE_OPT),
+  group: obj({ ...base, ...pose, type: lit("group"), children: arr(id), panel: nullable(obj({ frame: box, letter: str, labelPt: pt, offsetMm: point })) }, POSE_OPT),
   scale_bar: obj({
     ...base, type: lit("scale_bar"), panelId: id, lengthUm: num({ min: 0.000001, max: 1e9, minExclusive: false }), unit: lit("nm", "µm", "mm"),
     corner: lit("tl", "tr", "bl", "br"), insetMm: point, ink: paint, strokePt: pt, fontPt: pt,
@@ -241,7 +282,7 @@ export function checkSemantics(doc: FigSmithDocV1): void {
     }
     if (n.type === "connector") {
       for (const e of [n.from, n.to]) if (!(e.nodeId in doc.nodes)) fail("connector endpoint dangling", `${p}`);
-      if (n.from.nodeId === n.to.nodeId) fail("connector endpoints must be distinct", p);
+      if (n.from.nodeId === n.to.nodeId && n.from.port === n.to.port) fail("connector endpoints must be distinct", p);
     }
     if (n.type === "scale_bar" && !(n.panelId in doc.nodes)) fail("scale bar panel dangling", `${p}/panelId`);
     if (n.type === "linked_panel" && !(n.sourceId in doc.provenance)) fail("linked panel source missing", `${p}/sourceId`);
@@ -267,10 +308,16 @@ export function checkSemantics(doc: FigSmithDocV1): void {
       });
     }
     if (n.type === "shape") {
-      if (n.fill === null && n.stroke === null) fail("shape requires a visible fill or stroke", p);
+      const visibleStroke = n.stroke !== null && n.strokePt > 0;
+      if (n.kind === "line") {
+        if (!visibleStroke) fail("line requires a visible stroke", `${p}/stroke`);
+        if (n.widthMm === 0 && n.heightMm === 0) fail("line cannot have zero length", `${p}/widthMm`);
+      } else {
+        if (n.fill === null && !visibleStroke) fail("shape requires a visible fill or stroke", p);
+        if (n.widthMm === 0 || n.heightMm === 0) fail("only lines may have a zero dimension", p);
+      }
       if (n.kind !== "rect" && n.radiusMm !== 0) fail("radius only for rectangles", `${p}/radiusMm`);
       if (n.radiusMm > Math.min(n.widthMm, n.heightMm) / 2 + 1e-9) fail("radius exceeds half the shorter side", `${p}/radiusMm`);
-      if (n.kind !== "line" && (n.widthMm === 0 || n.heightMm === 0)) fail("only lines may have a zero dimension", p);
     }
     if (n.type === "text" && !n.runs.some((r) => r.text.length > 0)) fail("text needs a nonempty run", `${p}/runs`);
   }

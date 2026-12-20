@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_mitotic_tumor_cell__cortex" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_mitotic_tumor_cell__cyto" cx="35%" cy="30%" r="75%" fx="35%" fy="30%">
+      <stop offset="0%" stop-color="#FFECEC"/>
+      <stop offset="55%" stop-color="#F5A8B0"/>
+      <stop offset="100%" stop-color="#C9607A"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_mitotic_tumor_cell__chrom" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#766BCD"/>
+      <stop offset="100%" stop-color="#423685"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_mitotic_tumor_cell__pole" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Irregular lobulated tumor cell cortex (pleomorphic mitotic rounding) -->
+  <path d="M58,15
+           C69,13 80,17 87,25 C95,25 104,31 108,40
+           C115,49 116,62 111,72 C113,82 108,94 98,101
+           C90,108 78,113 67,111 C57,115 44,113 35,106
+           C25,101 18,92 17,81 C12,72 13,59 19,49
+           C18,38 25,27 35,23 C42,16 50,15 58,15 Z"
+        fill="url(#fs_studio_mitotic_tumor_cell__cortex)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Soft unstroked inner cytoplasmic glaze (no artificial hard oval) -->
+  <ellipse cx="64" cy="64" rx="38" ry="34" transform="rotate(-14 64 64)" fill="url(#fs_studio_mitotic_tumor_cell__cyto)" opacity="0.62"/>
+
+  <!-- Lower-right inset shadow crescent & cortical cleft shades -->
+  <path d="M27,99 C38,111 56,115 73,110 C91,106 107,94 111,75 C106,89 94,100 79,104 C61,109 42,107 27,99 Z" fill="#A64161" opacity="0.38"/>
+  <path d="M84,26 C87,29 88,33 87,36 C86,32 85,29 84,26 Z" fill="#A64161" opacity="0.35"/>
+  <path d="M107,72 C104,74 101,75 98,74 C102,73 105,72 107,72 Z" fill="#A64161" opacity="0.35"/>
+
+  <!-- Raised cortical ridges / upper-left specular highlights -->
+  <path d="M21,52 C21,40 28,29 39,24 C45,20 53,18 61,18 C49,20 38,26 31,35 C26,41 23,47 21,52 Z" fill="#FFDADB" opacity="0.62"/>
+  <path d="M16,74 C15,65 17,57 22,51 C19,59 19,68 23,77 Z" fill="#FFDADB" opacity="0.48"/>
+  <path d="M74,19 C83,20 90,25 96,31 C89,27 82,23 74,19 Z" fill="#FFDADB" opacity="0.44"/>
+
+  <!-- Shaded plane beneath the condensed chromosome plate -->
+  <ellipse cx="66" cy="66" rx="16" ry="27" transform="rotate(22 66 66)" fill="#8C3050" opacity="0.3"/>
+
+  <!-- Asymmetric mitotic spindle fibers -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M30,50 C42,39 54,37 66,43" stroke="#FFF0B9" stroke-width="1.5" opacity="0.88"/>
+    <path d="M30,50 C43,46 53,48 63,53" stroke="#FFF0B9" stroke-width="1.4" opacity="0.82"/>
+    <path d="M30,50 C42,54 51,59 59,64" stroke="#F4BA50" stroke-width="1.4" opacity="0.82"/>
+    <path d="M30,50 C39,62 46,72 56,78" stroke="#F4BA50" stroke-width="1.4" opacity="0.8"/>
+    <path d="M30,50 C34,68 42,82 52,88" stroke="#FFF0B9" stroke-width="1.2" opacity="0.7"/>
+
+    <path d="M98,76 C92,58 82,45 70,43" stroke="#FFF0B9" stroke-width="1.4" opacity="0.82"/>
+    <path d="M98,76 C88,63 79,56 68,54" stroke="#F4BA50" stroke-width="1.4" opacity="0.82"/>
+    <path d="M98,76 C86,70 76,66 64,65" stroke="#FFF0B9" stroke-width="1.4" opacity="0.84"/>
+    <path d="M98,76 C85,78 73,80 61,79" stroke="#F4BA50" stroke-width="1.4" opacity="0.8"/>
+    <path d="M98,76 C84,86 70,90 56,88" stroke="#FFF0B9" stroke-width="1.2" opacity="0.68"/>
+
+    <!-- Astral rays at both poles -->
+    <path d="M30,50 L21,42 M30,50 L20,54 M30,50 L26,62 M30,50 L36,38" stroke="#FFF0B9" stroke-width="1.1" opacity="0.72"/>
+    <path d="M98,76 L106,68 M98,76 L108,78 M98,76 L102,88 M98,76 L92,88" stroke="#FFF0B9" stroke-width="1.1" opacity="0.72"/>
+  </g>
+
+  <!-- Asymmetric centrosome poles -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="30" cy="50" r="5.2" fill="url(#fs_studio_mitotic_tumor_cell__pole)"/>
+    <circle cx="34" cy="46" r="2.6" fill="url(#fs_studio_mitotic_tumor_cell__pole)"/>
+    <circle cx="98" cy="76" r="4.0" fill="url(#fs_studio_mitotic_tumor_cell__pole)"/>
+  </g>
+
+  <!-- Condensed X-shaped mitotic chromosomes along slightly disordered plate -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Chromosome 1 (top, crisp single X-shape) -->
+    <path d="M60,36 C64,38 67,41 69,44 C72,40 76,38 79,40 C80,42 76,45 72,46 C76,48 78,51 77,53 C74,54 70,51 68,48 C65,51 61,53 58,51 C57,49 61,46 65,45 C61,43 58,39 60,36 Z" fill="url(#fs_studio_mitotic_tumor_cell__chrom)"/>
+
+    <!-- Chromosome 2 (upper-mid) -->
+    <path d="M55,49 C59,51 62,54 64,57 C67,53 71,51 75,52 C76,54 73,57 68,59 C72,61 75,64 74,66 C71,67 67,64 64,61 C61,64 57,66 54,64 C53,62 57,59 60,58 C56,56 53,52 55,49 Z" fill="url(#fs_studio_mitotic_tumor_cell__chrom)"/>
+
+    <!-- Chromosome 3 (center-lower) -->
+    <path d="M51,62 C55,63 59,66 61,69 C64,65 69,64 72,65 C73,68 70,70 65,71 C69,74 71,77 69,79 C66,80 63,76 60,73 C57,76 53,78 50,76 C49,73 53,71 57,70 C53,68 49,65 51,62 Z" fill="url(#fs_studio_mitotic_tumor_cell__chrom)"/>
+
+    <!-- Chromosome 4 (lower, slightly misaligned tumor atypia) -->
+    <path d="M47,77 C51,78 54,81 56,84 C59,80 64,79 67,81 C68,83 64,86 60,86 C64,89 65,92 63,94 C60,95 57,91 55,88 C52,91 48,92 46,90 C45,87 49,85 52,85 C48,83 45,80 47,77 Z" fill="url(#fs_studio_mitotic_tumor_cell__chrom)"/>
+
+    <!-- Lagging/stray chromatid motif (mitotic atypia) -->
+    <path d="M77,58 C80,60 82,64 81,68 C79,69 77,66 76,63 C75,60 75,57 77,58 Z" fill="url(#fs_studio_mitotic_tumor_cell__chrom)"/>
+  </g>
+
+  <!-- Kinetochore bright glints -->
+  <g fill="#FFF0B9" stroke="#243242" stroke-width="0.7">
+    <circle cx="68.5" cy="46" r="1.8"/>
+    <circle cx="64.5" cy="59" r="1.9"/>
+    <circle cx="61" cy="71" r="1.9"/>
+    <circle cx="56" cy="86" r="1.8"/>
+  </g>
+</svg>

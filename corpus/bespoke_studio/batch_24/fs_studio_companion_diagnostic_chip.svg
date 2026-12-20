@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Chip top polymer/glass cover -->
+    <linearGradient id="fs_studio_companion_diagnostic_chip__cover" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <!-- Chip 3D lower bevel edge -->
+    <linearGradient id="fs_studio_companion_diagnostic_chip__edge" x1="20%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#288E92"/>
+      <stop offset="55%" stop-color="#166378"/>
+      <stop offset="100%" stop-color="#0E3F4F"/>
+    </linearGradient>
+    <!-- Recessed readout chamber -->
+    <linearGradient id="fs_studio_companion_diagnostic_chip__readout" x1="20%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#103E4E"/>
+      <stop offset="50%" stop-color="#1B5A6E"/>
+      <stop offset="100%" stop-color="#2C7F91"/>
+    </linearGradient>
+    <!-- Sample inlet droplet (gold accent) -->
+    <radialGradient id="fs_studio_companion_diagnostic_chip__inlet_drop" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <!-- Control spot (bright teal) -->
+    <radialGradient id="fs_studio_companion_diagnostic_chip__spot_ctrl" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E6FFF9"/>
+      <stop offset="48%" stop-color="#52D6CC"/>
+      <stop offset="100%" stop-color="#1A7A7E"/>
+    </radialGradient>
+    <!-- Positive biomarker spot (radiant gold) -->
+    <radialGradient id="fs_studio_companion_diagnostic_chip__spot_gold" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF7D4"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <!-- Secondary positive biomarker spot (coral) -->
+    <radialGradient id="fs_studio_companion_diagnostic_chip__spot_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <!-- Negative / baseline spot (slate) -->
+    <radialGradient id="fs_studio_companion_diagnostic_chip__spot_neg" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#A6BEDB"/>
+      <stop offset="50%" stop-color="#5E7B9E"/>
+      <stop offset="100%" stop-color="#324662"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ==================== MICROFLUIDIC DIAGNOSTIC CHIP BODY ==================== -->
+  <g id="fs_studio_companion_diagnostic_chip__body">
+    <!-- 3D bottom thickness slab -->
+    <rect x="13" y="34" width="102" height="68" rx="10"
+          fill="url(#fs_studio_companion_diagnostic_chip__edge)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Gold edge contact pins along bottom-left edge -->
+    <rect x="26" y="98" width="5" height="6" rx="1" fill="#F6B954" stroke="#243242" stroke-width="1.1"/>
+    <rect x="34" y="98" width="5" height="6" rx="1" fill="#F6B954" stroke="#243242" stroke-width="1.1"/>
+    <rect x="42" y="98" width="5" height="6" rx="1" fill="#F6B954" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Top bevelled translucent cover slab -->
+    <rect x="13" y="26" width="102" height="68" rx="10"
+          fill="url(#fs_studio_companion_diagnostic_chip__cover)" stroke="#243242" stroke-width="1.8"/>
+
+    <!-- Inner frosted microfluidic substrate plate -->
+    <rect x="17" y="30" width="94" height="60" rx="7"
+          fill="#E9FBF8" fill-opacity="0.22" stroke="#BCF4E8" stroke-width="1.1" stroke-opacity="0.5"/>
+
+    <!-- Lower-right body shadow crescent -->
+    <path d="M113 42 L113 84 C113 89.5 108.5 93 103 93 L38 93 C68 90 98 82 108 66 C111 60 112.5 51 113 42 Z"
+          fill="#166378" fill-opacity="0.28"/>
+
+    <!-- Crisp cover-edge diagonal specular glint -->
+    <polygon points="22,28 42,28 24,52 15,52 15,35" fill="#FFFFFF" fill-opacity="0.34"/>
+    <path d="M21 28 L52 28" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.78"/>
+  </g>
+
+  <!-- ==================== SAMPLE INLET & BRANCHING CHANNELS ==================== -->
+  <g id="fs_studio_companion_diagnostic_chip__fluidics">
+    <!-- Etched recessed branching channel grooves (1 -> 2 -> 4) -->
+    <path d="M34 60 L44 60 C47 60 48 58 48 55 L48 49 C48 46 50 45 53 45 L62 45 M44 60 C47 60 48 62 48 65 L48 71 C48 74 50 75 53 75 L62 75 M53 45 L53 40 C53 38 55 37 57 37 L63 37 M53 45 L53 50 C53 52 55 53 57 53 L63 53 M53 75 L53 69 C53 67 55 66 57 66 L63 66 M53 75 L53 81 C53 83 55 84 57 84 L63 84"
+          fill="none" stroke="#103E4E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Luminous fluid inside branching channels -->
+    <path d="M34 60 L44 60 C47 60 48 58 48 55 L48 49 C48 46 50 45 53 45 L62 45 M44 60 C47 60 48 62 48 65 L48 71 C48 74 50 75 53 75 L62 75 M53 45 L53 40 C53 38 55 37 57 37 L63 37 M53 45 L53 50 C53 52 55 53 57 53 L63 53 M53 75 L53 69 C53 67 55 66 57 66 L63 66 M53 75 L53 81 C53 83 55 84 57 84 L63 84"
+          fill="none" stroke="#BCF4E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Gold sample front advancing into primary trunk -->
+    <path d="M34 60 L44 60 C47 60 48 58 48 55 L48 51 M44 60 C47 60 48 62 48 65 L48 69"
+          fill="none" stroke="#F6B954" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Circular sample inlet port (beveled funnel well) -->
+    <circle cx="28" cy="60" r="10" fill="#166378" stroke="#243242" stroke-width="1.6"/>
+    <circle cx="28" cy="60" r="7.2" fill="#0E3847" stroke="#BCF4E8" stroke-width="1.0" stroke-opacity="0.55"/>
+    <!-- Glossy gold sample droplet seated in inlet -->
+    <circle cx="28" cy="60" r="5.4" fill="url(#fs_studio_companion_diagnostic_chip__inlet_drop)" stroke="#243242" stroke-width="1.2"/>
+    <ellipse cx="26.2" cy="58.2" rx="1.8" ry="1.2" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+
+  <!-- ==================== RECESSED READOUT ARRAY (TEST & CONTROL SPOTS) ==================== -->
+  <g id="fs_studio_companion_diagnostic_chip__readout_array">
+    <!-- Recessed chamber shadow well -->
+    <rect x="61" y="33" width="42" height="54" rx="5.5"
+          fill="url(#fs_studio_companion_diagnostic_chip__readout)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Deep upper-left recessed bevel shadow -->
+    <path d="M62.5 84 L62.5 38.5 C62.5 35.8 64.5 34.5 67 34.5 L100 34.5"
+          fill="none" stroke="#092530" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.7"/>
+    <!-- Lit lower-right recessed inner rim -->
+    <path d="M66 85.8 L98 85.8 C100.5 85.8 101.8 84 101.8 81.5 L101.8 39"
+          fill="none" stroke="#BCF4E8" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.5"/>
+
+    <!-- Row 1 (Control row: 3 bright Ocean Teal spots) -->
+    <circle cx="71" cy="43" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_ctrl)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="82" cy="43" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_ctrl)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="93" cy="43" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_ctrl)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Row 2 (Biomarker panel A: Gold positive, Negative, Coral positive) -->
+    <circle cx="71" cy="54.5" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_gold)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="82" cy="54.5" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_neg)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="93" cy="54.5" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_coral)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Row 3 (Biomarker panel B: Negative, Gold positive, Gold positive) -->
+    <circle cx="71" cy="66" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_neg)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="82" cy="66" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_gold)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="93" cy="66" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_gold)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Row 4 (Biomarker panel C: Coral positive, Negative, Negative) -->
+    <circle cx="71" cy="77.5" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_coral)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="82" cy="77.5" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_neg)" stroke="#243242" stroke-width="1.1"/>
+    <circle cx="93" cy="77.5" r="4.0" fill="url(#fs_studio_companion_diagnostic_chip__spot_neg)" stroke="#243242" stroke-width="1.1"/>
+
+    <!-- Tiny upper-left specular glints on active spots -->
+    <circle cx="69.7" cy="41.7" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="80.7" cy="41.7" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="91.7" cy="41.7" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="69.7" cy="53.2" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="91.7" cy="53.2" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="80.7" cy="64.7" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="91.7" cy="64.7" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+    <circle cx="69.7" cy="76.2" r="0.9" fill="#FFFFFF" fill-opacity="0.85"/>
+
+    <!-- Outlet vent port on far right -->
+    <circle cx="109" cy="60" r="2.6" fill="#0E3847" stroke="#243242" stroke-width="1.2"/>
+  </g>
+</svg>

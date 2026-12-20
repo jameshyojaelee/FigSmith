@@ -98,6 +98,8 @@ export function encodeCanonical(value: unknown): string {
   return encodeValue(value, 0, "") + "\n";
 }
 
+const OMIT_WHEN_FALSE = new Set(["flipX", "flipY", "shadow"]);
+
 function encodeValue(v: unknown, depth: number, pointer: string): string {
   if (v === null) return "null";
   if (typeof v === "boolean") return v ? "true" : "false";
@@ -110,13 +112,19 @@ function encodeValue(v: unknown, depth: number, pointer: string): string {
     return "[\n" + v.map((x, i) => pad + encodeValue(x, depth + 1, `${pointer}/${i}`)).join(",\n") + "\n" + end + "]";
   }
   if (typeof v === "object") {
-    const keys = Object.keys(v as object).filter((k) => (v as Record<string, unknown>)[k] !== undefined);
+    const rec = v as Record<string, unknown>;
+    const keys = Object.keys(rec).filter((k) => {
+      const val = rec[k];
+      if (val === undefined) return false;
+      if (val === false && OMIT_WHEN_FALSE.has(k)) return false;
+      return true;
+    });
     if (keys.length === 0) return "{}";
     keys.sort(compareUtf8);
     return (
       "{\n" +
       keys
-        .map((k) => pad + encodeString(k, pointer) + ": " + encodeValue((v as Record<string, unknown>)[k], depth + 1, `${pointer}/${escapePointer(k)}`))
+        .map((k) => pad + encodeString(k, pointer) + ": " + encodeValue(rec[k], depth + 1, `${pointer}/${escapePointer(k)}`))
         .join(",\n") +
       "\n" + end + "}"
     );

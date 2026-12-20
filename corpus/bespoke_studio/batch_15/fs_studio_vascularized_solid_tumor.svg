@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_vascularized_solid_tumor__mass_recess" cx="50%" cy="50%" r="55%" fx="50%" fy="50%">
+      <stop offset="0%" stop-color="#6A2346"/>
+      <stop offset="65%" stop-color="#A64161"/>
+      <stop offset="100%" stop-color="#D97383"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_vascularized_solid_tumor__cell_coral" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_vascularized_solid_tumor__cell_violet" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_vascularized_solid_tumor__cell_deep" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F2B1BA"/>
+      <stop offset="48%" stop-color="#C85D78"/>
+      <stop offset="100%" stop-color="#762747"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_vascularized_solid_tumor__vessel" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="45%" stop-color="#E86575"/>
+      <stop offset="100%" stop-color="#962B4A"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_vascularized_solid_tumor__stroma" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="50%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_vascularized_solid_tumor__immune" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- SPARSE PERIPHERAL STROMAL CELLS (CAFs / Fibroblasts & Infiltrating Immune Cells) -->
+  <g id="fs_studio_vascularized_solid_tumor__stroma_cells">
+    <!-- Elongated fibroblast upper-left -->
+    <path d="M14,40 C19,31 28,23 39,19 C35,24 31,29 27,34 C22,38 17,41 14,40 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__stroma)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+    <ellipse cx="26" cy="29" rx="3.0" ry="1.4" transform="rotate(-38 26 29)" fill="#425B82"/>
+
+    <!-- Elongated fibroblast bottom-right -->
+    <path d="M84,111 C95,107 105,99 112,89 C108,95 103,101 97,106 C91,110 86,112 84,111 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__stroma)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+    <ellipse cx="98" cy="101" rx="3.2" ry="1.4" transform="rotate(-38 98 101)" fill="#425B82"/>
+
+    <!-- Elongated fibroblast lower-left -->
+    <path d="M19,93 C25,102 35,109 47,113 C40,108 34,104 28,99 C24,96 21,94 19,93 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__stroma)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+    <ellipse cx="32" cy="103" rx="3.0" ry="1.3" transform="rotate(34 32 103)" fill="#425B82"/>
+
+    <!-- Sparse infiltrating immune cells (teal) -->
+    <circle cx="96" cy="24" r="5.5" fill="url(#fs_studio_vascularized_solid_tumor__immune)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="96.6" cy="24.6" r="2.8" fill="#166378" fill-opacity="0.7"/>
+    <circle cx="20" cy="70" r="5.2" fill="url(#fs_studio_vascularized_solid_tumor__immune)" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="20.6" cy="70.6" r="2.6" fill="#166378" fill-opacity="0.7"/>
+  </g>
+
+  <!-- RECESSED CENTRAL TUMOR MASS BASE -->
+  <g id="fs_studio_vascularized_solid_tumor__recessed_core">
+    <path d="M35,36 C47,23 72,22 87,32 C102,42 106,66 97,83 C88,99 64,106 45,98 C28,90 23,51 35,36 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__mass_recess)" stroke="#243242" stroke-width="1.6"/>
+  </g>
+
+  <!-- CROWDED TUMOR NESTS (pleomorphic overlapping tumor cells with enlarged dark nuclei) -->
+  <g id="fs_studio_vascularized_solid_tumor__tumor_nests">
+    <!-- Outer ring tumor cells -->
+    <path d="M40,35 C42,24 55,21 63,28 C68,33 65,44 56,46 C46,48 39,42 40,35 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_coral)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="53" cy="35" rx="5.2" ry="4.0" transform="rotate(-10 53 35)" fill="#766BCD" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M62,27 C70,21 84,25 87,35 C89,43 81,50 72,49 C64,48 58,34 62,27 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_violet)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="75" cy="36" rx="5.4" ry="4.4" transform="rotate(15 75 36)" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M27,50 C26,39 37,32 47,37 C54,41 53,53 45,58 C36,63 28,58 27,50 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_violet)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="39" cy="47" rx="5.0" ry="4.2" transform="rotate(-20 39 47)" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M82,42 C91,37 103,44 103,55 C103,64 93,70 85,66 C77,62 76,47 82,42 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_coral)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="92" cy="54" rx="5.2" ry="4.4" transform="rotate(12 92 54)" fill="#766BCD" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M27,71 C24,62 33,53 43,56 C51,59 53,71 46,79 C39,86 30,80 27,71 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_coral)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="38" cy="69" rx="5.0" ry="4.2" transform="rotate(15 38 69)" fill="#766BCD" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M80,68 C89,63 101,69 99,80 C97,90 86,94 78,89 C71,84 73,72 80,68 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_violet)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="88" cy="79" rx="5.2" ry="4.2" transform="rotate(-15 88 79)" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M39,85 C39,76 51,72 60,78 C66,82 65,95 56,99 C47,102 39,94 39,85 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_violet)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="52" cy="87" rx="5.2" ry="4.2" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M60,84 C66,76 79,78 82,88 C85,97 75,104 66,101 C58,98 56,90 60,84 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_coral)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="71" cy="91" rx="5.0" ry="4.0" transform="rotate(-10 71 91)" fill="#766BCD" stroke="#243242" stroke-width="1.0"/>
+
+    <!-- Recessed central crowded tumor nest cells (deeper shading) -->
+    <path d="M49,54 C52,44 66,43 73,50 C79,56 75,68 65,70 C55,72 47,63 49,54 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_deep)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="62" cy="57" rx="5.8" ry="4.6" transform="rotate(-8 62 57)" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+
+    <path d="M47,69 C53,63 66,64 71,72 C75,79 67,86 58,85 C49,84 43,75 47,69 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_deep)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="59" cy="75" rx="5.0" ry="3.8" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+
+    <!-- Subtle central mass recess shadow glaze -->
+    <circle cx="64" cy="64" r="19" fill="#493E91" fill-opacity="0.18"/>
+  </g>
+
+  <!-- IRREGULAR BRANCHING ANGIOGENIC VESSELS weaving through tumor nests -->
+  <g id="fs_studio_vascularized_solid_tumor__angiogenic_vessels">
+    <!-- Outer dark contour stroke of irregular branching capillary tree -->
+    <path d="M13,89 C23,82 32,76 42,67 C50,60 56,51 67,46 C78,41 91,37 114,31 M42,67 C48,69 55,71 62,74 C70,77 78,76 88,71 C97,67 106,66 114,68 M67,46 C69,37 68,28 65,16 M55,55 C48,48 41,42 30,34 M74,75 C77,85 81,95 86,105 M56,72 C51,81 48,91 44,104"
+          fill="none" stroke="#243242" stroke-width="7.0" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Volumetric coral-crimson vessel body -->
+    <path d="M13,89 C23,82 32,76 42,67 C50,60 56,51 67,46 C78,41 91,37 114,31 M42,67 C48,69 55,71 62,74 C70,77 78,76 88,71 C97,67 106,66 114,68 M67,46 C69,37 68,28 65,16 M55,55 C48,48 41,42 30,34 M74,75 C77,85 81,95 86,105 M56,72 C51,81 48,91 44,104"
+          fill="none" stroke="url(#fs_studio_vascularized_solid_tumor__vessel)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Fine tortuous angiogenic sprout tips -->
+    <path d="M88,40 C93,46 98,50 105,51 M36,72 C31,64 26,57 22,52"
+          fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M88,40 C93,46 98,50 105,51 M36,72 C31,64 26,57 22,52"
+          fill="none" stroke="url(#fs_studio_vascularized_solid_tumor__vessel)" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Highlighted tubular vessel ridges (upper-left specular glint) -->
+    <path d="M15,87 C24,80 33,74 42,66 C50,59 56,50 67,45 C78,40 91,36 111,30.5 M44,66.5 C50,68.5 56,70.5 63,73 C71,76 78,75 88,70 C96,66 105,65 112,67 M66,44 C68,36 67,27 64,18 M54,54 C47,47 41,41 32,35 M73.5,76 C76.5,85 80,94 85,103"
+          fill="none" stroke="#FFDADB" stroke-width="1.3" stroke-opacity="0.78" stroke-linecap="round"/>
+
+    <!-- Foreground overlapping tumor cells so vessels genuinely weave THROUGH crowded nests -->
+    <path d="M74,47 C80,43 90,47 90,56 C90,63 82,67 75,64 C69,61 69,51 74,47 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_coral)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="81" cy="56" rx="4.4" ry="3.6" transform="rotate(10 81 56)" fill="#766BCD" stroke="#243242" stroke-width="1.0"/>
+    <path d="M76,51 C79,48 84,48 87,51 C83,50 79,50 76,51 Z" fill="#FFDADB" fill-opacity="0.55"/>
+
+    <path d="M35,59 C40,54 49,56 51,64 C52,71 45,76 38,74 C32,72 31,63 35,59 Z"
+          fill="url(#fs_studio_vascularized_solid_tumor__cell_violet)" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="42" cy="66" rx="4.2" ry="3.5" transform="rotate(-12 42 66)" fill="#493E91" stroke="#243242" stroke-width="1.0"/>
+    <path d="M37,61 C40,58 45,58 47,61 C44,60 40,60 37,61 Z" fill="#E0D9FF" fill-opacity="0.55"/>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_trimethyllysine_tag__methyl" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_trimethyllysine_tag__nitrogen" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#6DD6CF"/>
+      <stop offset="48%" stop-color="#268782"/>
+      <stop offset="100%" stop-color="#113C4A"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_trimethyllysine_tag__chain" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="50%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_trimethyllysine_tag__spoke" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D5CCFF"/>
+      <stop offset="50%" stop-color="#7665C7"/>
+      <stop offset="100%" stop-color="#362C70"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Curved peptide substrate anchor arc at bottom -->
+  <path d="M 32 108 C 48 100 80 100 96 108 C 98 109.5 97 114 92 115 C 78 108 50 108 36 115 C 31 114 30 109.5 32 108 Z" fill="url(#fs_studio_trimethyllysine_tag__chain)" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M 37 108 C 51 102 77 102 91 108" fill="none" stroke="#F1FCFF" stroke-opacity="0.58" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Lysine aliphatic zig-zag side chain -->
+  <path d="M 64 104 L 56 93 L 69 82 L 59 71 L 64 59" fill="none" stroke="#243242" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 64 104 L 56 93 L 69 82 L 59 71 L 64 59" fill="none" stroke="url(#fs_studio_trimethyllysine_tag__chain)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 63 102 L 56 93 L 68 82 L 59 71 L 63.5 60.5" fill="none" stroke="#F1FCFF" stroke-opacity="0.58" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Three fanned bonds from central nitrogen (64,59) to three equal methyl knobs -->
+  <path d="M 64 59 L 29 44" fill="none" stroke="#243242" stroke-width="6.6" stroke-linecap="round"/>
+  <path d="M 64 59 L 29 44" fill="none" stroke="url(#fs_studio_trimethyllysine_tag__spoke)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 55 54.5 L 36 46.5" fill="none" stroke="#E8E2FF" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+
+  <path d="M 64 59 L 64 27" fill="none" stroke="#243242" stroke-width="6.6" stroke-linecap="round"/>
+  <path d="M 64 59 L 64 27" fill="none" stroke="url(#fs_studio_trimethyllysine_tag__spoke)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 62.6 51 L 62.6 34" fill="none" stroke="#E8E2FF" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+
+  <path d="M 64 59 L 99 44" fill="none" stroke="#243242" stroke-width="6.6" stroke-linecap="round"/>
+  <path d="M 64 59 L 99 44" fill="none" stroke="url(#fs_studio_trimethyllysine_tag__spoke)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 73 54.5 L 92 46.5" fill="none" stroke="#E8E2FF" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+
+  <!-- Darkened central junction shadow collar -->
+  <circle cx="64" cy="59" r="13.2" fill="#20194A" fill-opacity="0.42"/>
+
+  <!-- Central Quaternary Nitrogen Node -->
+  <circle cx="64" cy="59" r="10.4" fill="url(#fs_studio_trimethyllysine_tag__nitrogen)" stroke="#243242" stroke-width="1.8"/>
+  <path d="M 71.8 51.8 A 10 10 0 0 1 56.2 66.2 A 8.8 8.8 0 0 0 71.8 51.8 Z" fill="#0B2731" fill-opacity="0.52"/>
+  <ellipse cx="60.4" cy="55.2" rx="3.2" ry="1.8" transform="rotate(-32 60.4 55.2)" fill="#D9FFF9" fill-opacity="0.72"/>
+
+  <!-- Methyl Knob 1 (Left) -->
+  <g>
+    <circle cx="29" cy="44" r="15" fill="url(#fs_studio_trimethyllysine_tag__methyl)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M 39.8 33.4 A 14.5 14.5 0 0 1 18.2 54.6 A 13 13 0 0 0 39.8 33.4 Z" fill="#2F256E" fill-opacity="0.34"/>
+    <path d="M 16.8 42 A 12.5 12.5 0 0 1 30.8 31.2 A 14.5 14.5 0 0 0 16.8 42 Z" fill="#F4F0FF" fill-opacity="0.56"/>
+    <ellipse cx="23.2" cy="37.5" rx="4.4" ry="2.5" transform="rotate(-34 23.2 37.5)" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+
+  <!-- Methyl Knob 2 (Top) -->
+  <g>
+    <circle cx="64" cy="27" r="15" fill="url(#fs_studio_trimethyllysine_tag__methyl)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M 74.8 16.4 A 14.5 14.5 0 0 1 53.2 37.6 A 13 13 0 0 0 74.8 16.4 Z" fill="#2F256E" fill-opacity="0.34"/>
+    <path d="M 51.8 25 A 12.5 12.5 0 0 1 65.8 14.2 A 14.5 14.5 0 0 0 51.8 25 Z" fill="#F4F0FF" fill-opacity="0.56"/>
+    <ellipse cx="58.2" cy="20.5" rx="4.4" ry="2.5" transform="rotate(-34 58.2 20.5)" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+
+  <!-- Methyl Knob 3 (Right) -->
+  <g>
+    <circle cx="99" cy="44" r="15" fill="url(#fs_studio_trimethyllysine_tag__methyl)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M 109.8 33.4 A 14.5 14.5 0 0 1 88.2 54.6 A 13 13 0 0 0 109.8 33.4 Z" fill="#2F256E" fill-opacity="0.34"/>
+    <path d="M 86.8 42 A 12.5 12.5 0 0 1 100.8 31.2 A 14.5 14.5 0 0 0 86.8 42 Z" fill="#F4F0FF" fill-opacity="0.56"/>
+    <ellipse cx="93.2" cy="37.5" rx="4.4" ry="2.5" transform="rotate(-34 93.2 37.5)" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+</svg>

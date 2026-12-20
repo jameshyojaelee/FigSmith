@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_claudin_tight_junction__mem_left" x1="10%" y1="15%" x2="95%" y2="85%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_claudin_tight_junction__mem_right" x1="15%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_claudin_tight_junction__claudin" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_claudin_tight_junction__plaque" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle Deepened Paracellular Sealed Seam Backdrop -->
+  <path d="M 55 15 L 73 15 L 73 113 L 55 113 Z" fill="#1E2C42" fill-opacity="0.22" stroke="none"/>
+
+  <!-- Cytosolic ZO-1 Scaffolding Bars (far left & far right) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="21" width="7" height="86" rx="3.5" fill="url(#fs_studio_claudin_tight_junction__plaque)" stroke-width="1.5"/>
+    <path d="M 15.5 25 L 15.5 103" fill="none" stroke="#FFF0B9" stroke-width="1.4" opacity="0.6"/>
+
+    <rect x="108" y="21" width="7" height="86" rx="3.5" fill="url(#fs_studio_claudin_tight_junction__plaque)" stroke-width="1.5"/>
+    <path d="M 110.5 25 L 110.5 103" fill="none" stroke="#FFF0B9" stroke-width="1.4" opacity="0.6"/>
+  </g>
+
+  <!-- Left Vertical Plasma Membrane Band (curving toward kissing points) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24 14 L 41 14 C 41 24, 49 26, 49 34 C 49 42, 41 44, 41 51 C 41 58, 49 58, 49 64 C 49 70, 41 70, 41 77 C 41 84, 49 86, 49 94 C 49 102, 41 104, 41 114 L 24 114 C 24 104, 32 102, 32 94 C 32 86, 24 84, 24 77 C 24 70, 32 70, 32 64 C 32 58, 24 58, 24 51 C 24 44, 32 42, 32 34 C 32 26, 24 24, 24 14 Z" fill="url(#fs_studio_claudin_tight_junction__mem_left)" stroke-width="1.8"/>
+    <!-- Left membrane mid-bilayer seam -->
+    <path d="M 32.5 16 C 32.5 25, 40.5 27, 40.5 34 C 40.5 41, 32.5 44, 32.5 51 C 32.5 58, 40.5 59, 40.5 64 C 40.5 69, 32.5 70, 32.5 77 C 32.5 84, 40.5 87, 40.5 94 C 40.5 101, 32.5 104, 32.5 112" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.55"/>
+    <!-- Upper-left highlight edge -->
+    <path d="M 27 17 C 27 25, 34 27, 34 34 M 27 51 C 27 57, 34 58, 34 64 M 27 78 C 27 85, 34 87, 34 94" fill="none" stroke="#D9E9FC" stroke-width="1.8" opacity="0.6"/>
+  </g>
+
+  <!-- Right Vertical Plasma Membrane Band (mirrored) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 104 14 L 87 14 C 87 24, 79 26, 79 34 C 79 42, 87 44, 87 51 C 87 58, 79 58, 79 64 C 79 70, 87 70, 87 77 C 87 84, 79 86, 79 94 C 79 102, 87 104, 87 114 L 104 114 C 104 104, 96 102, 96 94 C 96 86, 104 84, 104 77 C 104 70, 96 70, 96 64 C 96 58, 104 58, 104 51 C 104 44, 96 42, 96 34 C 96 26, 104 24, 104 14 Z" fill="url(#fs_studio_claudin_tight_junction__mem_right)" stroke-width="1.8"/>
+    <!-- Right membrane mid-bilayer seam -->
+    <path d="M 95.5 16 C 95.5 25, 87.5 27, 87.5 34 C 87.5 41, 95.5 44, 95.5 51 C 95.5 58, 87.5 59, 87.5 64 C 87.5 69, 95.5 70, 95.5 77 C 95.5 84, 87.5 87, 87.5 94 C 87.5 101, 95.5 104, 95.5 112" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.55"/>
+    <!-- Left-facing lit edge -->
+    <path d="M 89 17 C 89 24, 82 27, 82 34 M 89 51 C 89 57, 82 59, 82 64 M 89 78 C 89 85, 82 87, 82 94" fill="none" stroke="#D9E9FC" stroke-width="1.7" opacity="0.55"/>
+  </g>
+
+  <!-- 3 Interlocking Claudin Extracellular Loop Kissing Complexes (y=34, 64, 94) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Complex 1 (Top, y=34) -->
+    <rect x="27" y="27" width="23" height="14" rx="5" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.5"/>
+    <rect x="78" y="27" width="23" height="14" rx="5" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.5"/>
+    <!-- Interlocking S-clasped extracellular loops -->
+    <path d="M 48 28 C 56 25, 67 26, 68 32 C 68 35, 62 35, 60 34 C 58 36, 54 39, 48 39 Z" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.6"/>
+    <path d="M 80 39 C 72 42, 61 41, 60 35 C 60 32, 66 32, 68 33 C 70 31, 74 28, 80 28 Z" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.6"/>
+    <!-- Highlight ridges & deepened interlocking seam -->
+    <path d="M 31 30 L 45 30 M 51 29 C 56 27.5, 62 28, 65 30 M 82 30 L 97 30" fill="none" stroke="#BCF4E8" stroke-width="1.6" opacity="0.75"/>
+    <path d="M 60 35 C 62 33, 66 33, 68 32" fill="none" stroke="#163042" stroke-width="2.0" opacity="0.9"/>
+
+    <!-- Complex 2 (Middle, y=64) -->
+    <rect x="27" y="57" width="23" height="14" rx="5" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.5"/>
+    <rect x="78" y="57" width="23" height="14" rx="5" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.5"/>
+    <path d="M 48 58 C 56 55, 67 56, 68 62 C 68 65, 62 65, 60 64 C 58 66, 54 69, 48 69 Z" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.6"/>
+    <path d="M 80 69 C 72 72, 61 71, 60 65 C 60 62, 66 62, 68 63 C 70 61, 74 58, 80 58 Z" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.6"/>
+    <path d="M 31 60 L 45 60 M 51 59 C 56 57.5, 62 58, 65 60 M 82 60 L 97 60" fill="none" stroke="#BCF4E8" stroke-width="1.6" opacity="0.75"/>
+    <path d="M 60 65 C 62 63, 66 63, 68 62" fill="none" stroke="#163042" stroke-width="2.0" opacity="0.9"/>
+
+    <!-- Complex 3 (Bottom, y=94) -->
+    <rect x="27" y="87" width="23" height="14" rx="5" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.5"/>
+    <rect x="78" y="87" width="23" height="14" rx="5" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.5"/>
+    <path d="M 48 88 C 56 85, 67 86, 68 92 C 68 95, 62 95, 60 94 C 58 96, 54 99, 48 99 Z" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.6"/>
+    <path d="M 80 99 C 72 102, 61 101, 60 95 C 60 92, 66 92, 68 93 C 70 91, 74 88, 80 88 Z" fill="url(#fs_studio_claudin_tight_junction__claudin)" stroke-width="1.6"/>
+    <path d="M 31 90 L 45 90 M 51 89 C 56 87.5, 62 88, 65 90 M 82 90 L 97 90" fill="none" stroke="#BCF4E8" stroke-width="1.6" opacity="0.75"/>
+    <path d="M 60 95 C 62 93, 66 93, 68 92" fill="none" stroke="#163042" stroke-width="2.0" opacity="0.9"/>
+
+    <!-- Cytosolic tether links from claudin anchors to ZO-1 bars -->
+    <path d="M 20 34 L 27 34 M 20 64 L 27 64 M 20 94 L 27 94 M 101 34 L 108 34 M 101 64 L 108 64 M 101 94 L 108 94" fill="none" stroke="#243242" stroke-width="2.0"/>
+  </g>
+</svg>

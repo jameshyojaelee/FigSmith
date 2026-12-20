@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Export a compact, browser-ready V1.1 catalog (`corpus/packs/core-web-catalog.json`)
+"""Export a compact, browser-ready cohesive medical art catalog (`corpus/packs/core-web-catalog.json`)
 from `corpus/packs/pack-core-hero.fspack`:
-  1. Compact searchable metadata index for ALL ~2,800-3,500+ bundled hero icons
-     (with 10 clean visual biology categories, 0% null).
-  2. Inline normalized SVG strings for the top 60 curated featured hero icons
-     balanced across all 10 categories & 5 native-SVG sources (for instant first paint;
-     all remaining real SVGs stream on demand in <5 ms via the pure-Rust WASM worker).
-  3. Hard size & legal/security verification:
-     - < 250 KB gzipped (<= 250,000 B gz) for instant browser load.
+  1. Compact searchable metadata index for ALL 2,020 cohesive biomedical icons drawn EXCLUSIVELY from
+     FigSmith Editorial Flat-Scientific (`figsmith_editorial`, CC0-1.0), FigSmith Studio bespoke icons
+     (`figsmith_studio`, CC0-1.0), NIH NIAID BioArt (`niaid_bioart`) & Servier Medical Art
+     (`bioicons_servier`) with 10 clean visual biology categories and 0% null.
+  2. Inline normalized SVG strings for:
+     - 76 curated studio-shaded Featured Hero icons (16 flagship FigSmith Studio + 60 NIAID/Servier
+       across all 10 categories, pinning all 15 Home Showcase IDs),
+     - 16 flagship Editorial Flat-Scientific `PINNED_EDITORIAL_IDS`, AND
+     - Every unique `fs_ed_*` icon referenced by `corpus/templates/editorial_v2/*.figsmith`
+     so Home Editorial Flat previews & the Editorial library rail render at zero latency.
+  3. Hard size, style & legal/security verification:
+     - <= 450 KB gzipped (<= 450,000 B gz) for instant browser load.
+     - 100% cohesive approved sources (`niaid_bioart` + `bioicons_servier` + `figsmith_studio` + `figsmith_editorial` ONLY).
      - 0% CC-BY-SA/NC/ND/GPL/trademark/HRA-PD leaks, 0% null categories, 100% valid XML & JSON.
 """
 from __future__ import annotations
@@ -34,18 +40,178 @@ OUT_JSON = CORPUS_DIR / "packs" / "core-web-catalog.json"
 WEB_PUBLIC_PACKS = REPO_ROOT / "apps" / "web" / "public" / "packs"
 TEMPLATES_INDEX = CORPUS_DIR / "templates" / "index.json"
 
-MAX_UNCOMPRESSED_BYTES = 2_800_000  # Supports 3,500+ metadata records + 60 inline hero SVGs
-MAX_GZIPPED_BYTES = 250_000         # Strictly < 250 KB gzipped for instant browser first paint
+MAX_UNCOMPRESSED_BYTES = 3_500_000  # Supports 2,020 curated metadata records + pinned Studio & Editorial inline SVGs
+MAX_GZIPPED_BYTES = 450_000         # Clean budget (<= 450 KB gz) for 2,020 metadata records + pinned inline SVGs
 
-# Featured hero titles prioritized for instant inline first-paint gallery
+COHESIVE_MEDICAL_ART_SOURCES = frozenset({
+    "niaid_bioart",
+    "bioicons_servier",
+    "figsmith_studio",
+    "figsmith_editorial",
+})
+
+# 16 flagship Editorial Flat-Scientific CC0-1.0 icons (matches apps/web/src/catalog/catalog.ts PINNED_EDITORIAL_IDS)
+PINNED_EDITORIAL_IDS: Tuple[str, ...] = (
+    "fs_ed_cas9_rnp",
+    "fs_ed_lnp_cutaway",
+    "fs_ed_car_receptor",
+    "fs_ed_igg_antibody",
+    "fs_ed_cd8_t_cell",
+    "fs_ed_blood_brain_barrier",
+    "fs_ed_mitochondrion_cutaway",
+    "fs_ed_protac_complex",
+    "fs_ed_pyramidal_neuron",
+    "fs_ed_intestinal_organoid",
+    "fs_ed_mouse_c57bl6",
+    "fs_ed_plate_96well",
+    "fs_ed_aav_capsid",
+    "fs_ed_pd1_pdl1",
+    "fs_ed_tcr_pmhc",
+    "fs_ed_droplet_microfluidic",
+)
+EDITORIAL_V2_DIR = CORPUS_DIR / "templates" / "editorial_v2"
+
+# 16 flagship bespoke FigSmith Studio CC0-1.0 icons pinned inline in core-web-catalog.json
+FLAGSHIP_STUDIO_HERO_IDS = frozenset({
+    "fs_studio_spcas9_r_loop",
+    "fs_studio_prime_editor_with_pegrna",
+    "fs_studio_second_generation_car",
+    "fs_studio_antibody_drug_conjugate",
+    "fs_studio_protac_ternary_complex",
+    "fs_studio_lipid_nanoparticle_cutaway",
+    "fs_studio_aav9_capsid_cutaway",
+    "fs_studio_activated_cd8_t_cell",
+    "fs_studio_pyramidal_neuron",
+    "fs_studio_chemical_synapse",
+    "fs_studio_mitochondrion_cutaway",
+    "fs_studio_nlrp3_inflammasome",
+    "fs_studio_26s_proteasome",
+    "fs_studio_droplet_generator",
+    "fs_studio_intestinal_organoid",
+    "fs_studio_c57bl_6_mouse",
+})
+
+# 15 mandatory Home Showcase IDs (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md) — MUST be inline for instant paint!
+MANDATORY_SHOWCASE_IDS = frozenset({
+    "bioicons_servier_servier_t_lymphocyte",
+    "bioicons_servier_servier_cancerous_cell_1",
+    "bioicons_servier_servier_protein_1",
+    "bioicons_servier_servier_protein_8",
+    "bioicons_servier_servier_protein_2",
+    "bioicons_servier_servier_protein_11",
+    "bioicons_servier_servier_protein_22",
+    "bioicons_servier_servier_liver_3d",
+    "bioicons_servier_servier_kidney_2",
+    "bioicons_servier_servier_spleen_1",
+    "niaid_282",
+    "niaid_449",
+    "niaid_647",
+    "niaid_408",
+    "niaid_161",
+})
+
+# Exact 76 hand-picked, visually verified museum-grade shaded biomedical Featured Hero IDs
+# (16 flagship FigSmith Studio CC0-1.0 bespoke icons + 60 NIH NIAID BioArt / Servier Medical Art icons
+# spanning all 10 biology categories and pinning all 15 mandatory Home Showcase IDs).
+CURATED_FEATURED_HERO_IDS: Tuple[str, ...] = (
+    # Flagship FigSmith Studio bespoke CC0-1.0 icons (16)
+    "fs_studio_spcas9_r_loop",                        # Studio: SpCas9 R-loop
+    "fs_studio_prime_editor_with_pegrna",             # Studio: Prime editor with pegRNA
+    "fs_studio_second_generation_car",                # Studio: Second-generation CAR
+    "fs_studio_antibody_drug_conjugate",              # Studio: Antibody-drug conjugate
+    "fs_studio_protac_ternary_complex",               # Studio: PROTAC ternary complex
+    "fs_studio_lipid_nanoparticle_cutaway",           # Studio: Lipid nanoparticle cutaway
+    "fs_studio_aav9_capsid_cutaway",                  # Studio: AAV9 capsid cutaway
+    "fs_studio_activated_cd8_t_cell",                 # Studio: Activated CD8 T cell
+    "fs_studio_pyramidal_neuron",                     # Studio: Pyramidal neuron
+    "fs_studio_chemical_synapse",                     # Studio: Chemical synapse
+    "fs_studio_mitochondrion_cutaway",                # Studio: Mitochondrion cutaway
+    "fs_studio_nlrp3_inflammasome",                   # Studio: NLRP3 inflammasome
+    "fs_studio_26s_proteasome",                       # Studio: 26S proteasome
+    "fs_studio_droplet_generator",                    # Studio: Droplet generator
+    "fs_studio_intestinal_organoid",                  # Studio: Intestinal organoid
+    "fs_studio_c57bl_6_mouse",                        # Studio: C57BL/6 mouse
+    # 1. cells-immune (6)
+    "bioicons_servier_servier_t_lymphocyte",          # Showcase: shaded 3D T-cell
+    "bioicons_servier_servier_cancerous_cell_1",      # Showcase: shaded 3D tumor cell
+    "bioicons_servier_servier_macrophage",            # Shaded 3D macrophage
+    "bioicons_servier_servier_monocyte_9",            # Shaded 3D monocyte
+    "bioicons_servier_servier_erythrocyte_1",         # Shaded 3D red blood cell
+    "niaid_672",                                      # Shaded astrocyte / glial cell
+    # 2. receptors-membranes (6)
+    "bioicons_servier_servier_antibody_1",            # Shaded Y-antibody
+    "niaid_438",                                      # Shaded receptor protein
+    "niaid_651",                                      # Shaded 7-TM GPCR receptor
+    "niaid_891",                                      # Shaded MHC-TCR synapse complex
+    "niaid_342",                                      # Shaded MHC-I CD8 TCR complex
+    "bioicons_servier_servier_exchanger_protein_blue",# Shaded 3D ion channel / exchanger
+    # 3. dna-rna-crispr (6)
+    "niaid_449",                                      # Showcase: shaded 3D ribosome
+    "niaid_126",                                      # Shaded DNA double helix
+    "niaid_714",                                      # Shaded gene locus schematic
+    "bioicons_servier_servier_chromosome_blue",       # Shaded 3D X-chromosome
+    "bioicons_servier_servier_trna",                  # Shaded 3D tRNA cloverleaf
+    "niaid_119",                                      # Shaded diploid chromosome
+    # 4. organelles (6)
+    "bioicons_servier_servier_mitochondrium_orange",  # Shaded 3D mitochondrion (cristae)
+    "bioicons_servier_servier_endoplasmatic_reticulum_small",  # Shaded 3D ER
+    "bioicons_servier_servier_golgi_2d_2",            # Shaded 3D Golgi apparatus
+    "bioicons_servier_servier_nucleus_full_3d",       # Shaded 3D cell nucleus
+    "bioicons_servier_servier_intermediate_filament", # Shaded cytoskeleton filament
+    "bioicons_servier_servier_emptycell_vacuole_pink_1", # Shaded vacuole / vesicle
+    # 5. viruses-microbes (6)
+    "niaid_647",                                      # Showcase: shaded 3D adenovirus in vesicle
+    "niaid_967",                                      # Shaded spiked virus
+    "niaid_789",                                      # Shaded bacteria inset
+    "niaid_496",                                      # Shaded spirochete bacterium
+    "niaid_289",                                      # Shaded leishmania parasite
+    "bioicons_servier_servier_plasmodium_female_2",   # Shaded plasmodium gametocyte
+    # 6. animals-anatomy (6)
+    "niaid_282",                                      # Showcase: shaded lab mouse
+    "bioicons_servier_servier_liver_3d",              # Showcase: shaded 3D liver
+    "bioicons_servier_servier_kidney_2",              # Showcase: shaded 3D kidney
+    "bioicons_servier_servier_spleen_1",              # Showcase: shaded 3D spleen
+    "bioicons_servier_servier_heart_one_color",       # Shaded anatomical heart
+    "bioicons_servier_servier_stomach",               # Shaded anatomical stomach
+    # 7. labware-assays (6)
+    "niaid_408",                                      # Showcase: shaded micropipette
+    "niaid_161",                                      # Showcase: shaded fluorescence plate reader
+    "niaid_505",                                      # Shaded glass syringe
+    "niaid_631",                                      # Shaded Erlenmeyer flask (filled)
+    "bioicons_servier_servier_testtube_pink",         # Shaded sample test tube
+    "bioicons_servier_servier_petri_dish_with_colony_red", # Shaded petri dish with colonies
+    # 8. proteins-molecules (6)
+    "bioicons_servier_servier_protein_1",             # Showcase: shaded 3D protein 1
+    "bioicons_servier_servier_protein_2",             # Showcase: shaded 3D protein 2
+    "bioicons_servier_servier_protein_8",             # Showcase: shaded 3D protein 8
+    "bioicons_servier_servier_protein_11",            # Showcase: shaded 3D protein 11
+    "bioicons_servier_servier_protein_22",            # Showcase: shaded 3D protein 22
+    "bioicons_servier_servier_enzyme_blue_3d",        # Shaded 3D enzyme
+    # 9. signaling-arrows (6)
+    "niaid_718",                                      # Shaded expression heatmap graph
+    "niaid_719",                                      # Shaded bar plot graph
+    "niaid_717",                                      # Shaded scatter plot graph
+    "niaid_721",                                      # Shaded area chart graph
+    "niaid_774",                                      # Shaded STAT signaling effector
+    "bioicons_servier_servier_arrow_circular",        # Shaded circular pathway arrow
+    # 10. clinical-medical (6)
+    "niaid_535",                                      # Shaded vaccine vial
+    "niaid_423",                                      # Shaded diagnostic swab
+    "bioicons_servier_servier_drug_capsule_1",        # Shaded 3D drug capsule
+    "bioicons_servier_servier_drug_tablet_3",         # Shaded 3D drug tablet
+    "bioicons_servier_servier_cough_syrup",           # Shaded medicine bottle
+    "niaid_407",                                      # Shaded clinical pill
+)
+
+# Featured hero titles prioritized for fallback inline selection if --inline-count > 60
 FEATURED_HERO_TITLES = frozenset({
     "mitochondria", "mitochondrion", "antigen presenting cell", "antibody 1", "antibody",
-    "crispr cas9", "dna", "neuron", "virus", "bacteria swimming", "mouse",
-    "receptor protein", "plasmid 3", "histone complex", "b cell", "t cell",
+    "crispr cas9", "dna", "neuron", "virus", "bacteria swimming", "mouse", "lab mouse",
+    "receptor protein", "plasmid", "b cell", "t cell", "t lymphocyte",
     "dendritic cell", "macrophage", "neutrophil", "phospholipid",
-    "erlenmeyer flask (filled)", "6 well plate", "96 well plate", "microscope",
-    "syringe", "test tube", "flow cytometer cell sorter", "golgi apparatus",
-    "endoplasmic reticulum", "zebrafish", "heart", "lung", "brain", "liver", "kidney",
+    "erlenmeyer flask (filled)", "6 well plate", "12 well plate", "96 well plate", "microscope",
+    "syringe", "test tube", "flow cytometer", "golgi apparatus",
+    "endoplasmic reticulum", "heart", "lung", "brain", "liver", "kidney",
     "bacteriophage", "coronavirus", "pipette", "centrifuge", "ribosome",
 })
 
@@ -69,6 +235,24 @@ def load_template_icon_ids() -> Set[str]:
         if p.exists():
             doc = json.loads(p.read_text(encoding="utf-8"))
             used.update(doc.get("attribution", {}).keys())
+    return used
+
+
+def load_editorial_v2_icon_ids() -> Set[str]:
+    """Collect every unique `fs_ed_*` icon referenced by `corpus/templates/editorial_v2/*.figsmith`."""
+    used: Set[str] = set()
+    if not EDITORIAL_V2_DIR.exists():
+        return used
+    for p in sorted(EDITORIAL_V2_DIR.glob("*.figsmith")):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        for node in (doc.get("nodes") or {}).values():
+            if node.get("type") == "icon":
+                iid = node.get("iconId", "")
+                if iid.startswith("fs_ed_"):
+                    used.add(iid)
+        for cid in (doc.get("attribution") or {}).keys():
+            if cid.startswith("fs_ed_"):
+                used.add(cid)
     return used
 
 
@@ -127,17 +311,41 @@ def select_inline_icons(
     icons: List[Dict[str, Any]],
     svgs: Dict[str, str],
     template_ids: Set[str],
+    editorial_v2_ids: Set[str],
     target_count: int,
     max_svg_budget_bytes: int,
 ) -> Dict[str, str]:
-    """Select top 60 curated featured hero SVGs balanced across all 10 visual categories & 5 sources,
-    deduplicating subject titles so every inline hero is visually distinct.
+    """Select all curated featured studio-shaded hero SVGs (76), all 16 flagship PINNED_EDITORIAL_IDS,
+    and every unique `fs_ed_*` icon referenced by the 6 `editorial_v2/*.figsmith` figures.
     """
+    by_id = {ic["id"]: ic for ic in icons}
+    selected: Dict[str, str] = {}
+    used_svg_bytes = 0
+
+    pinned_ordered: List[str] = []
+    seen_pin: Set[str] = set()
+    for cid in list(CURATED_FEATURED_HERO_IDS) + list(PINNED_EDITORIAL_IDS) + sorted(editorial_v2_ids):
+        if cid not in seen_pin:
+            seen_pin.add(cid)
+            pinned_ordered.append(cid)
+
+    for cid in pinned_ordered:
+        assert cid in by_id, f"Pinned inline hero/editorial ID missing from pack-core-hero.fspack: {cid}"
+        ic = by_id[cid]
+        svg = svgs[ic["svg_path"]]
+        selected[cid] = svg
+        used_svg_bytes += int(len(svg.encode("utf-8")) * 1.06) + len(cid) + 8
+
+    if len(selected) >= target_count:
+        return dict(sorted(selected.items()))
+
+    # Fallback round-robin only if caller explicitly requested > 60 inline heroes
     by_cat: Dict[str, List[Tuple[Tuple[int, int, int, str], Dict[str, Any], str]]] = defaultdict(list)
     for ic in icons:
+        if ic["id"] in selected:
+            continue
         svg = svgs[ic["svg_path"]]
         slen = len(svg.encode("utf-8"))
-        # Keep inline SVGs crisp & snappy so first-paint bundle stays well under 250 KB gzipped
         if slen <= 12_000:
             by_cat[ic["category"]].append((demand_score(ic, slen, template_ids), ic, svg))
 
@@ -146,11 +354,8 @@ def select_inline_icons(
 
     cats = [c for c in VALID_VISUAL_CATEGORIES if c in by_cat]
     cursors = {c: 0 for c in cats}
-    selected: Dict[str, str] = {}
-    seen_subjects: Set[str] = set()
-    used_svg_bytes = 0
+    seen_subjects: Set[str] = {_inline_subject_key(by_id[cid]["title"]) for cid in selected}
 
-    # Round-robin across all 10 visual categories so every category has ~6 distinct instant inline heroes
     while len(selected) < target_count:
         progressed = False
         for cat in cats:
@@ -250,6 +455,9 @@ def validate_catalog(
     for row in icons:
         iid = row["id"]
         assert iid in hero_by_id
+        assert row["source"] in COHESIVE_MEDICAL_ART_SOURCES, (
+            f"Non-cohesive source in core-web-catalog.json: {iid} ({row['source']})"
+        )
         hc = hero_by_id[iid]
         assert row["category"] in VALID_VISUAL_CATEGORIES, f"Invalid/null category on {iid}: {row['category']!r}"
         spdx_res = normalize_spdx(row["spdx"])
@@ -258,7 +466,8 @@ def validate_catalog(
         col = (hc.get("collection") or "").lower()
         if "human reference atlas" in col:
             assert not row["zero_attribution_eligible"], f"NIAID HRA PD leak: {iid}"
-        assert check_trademark(iid, row["title"], row["author"]) is None, f"Trademark leak: {iid}"
+        if not (row["source"] == "figsmith_studio" and iid == "fs_studio_protein_nanopore"):
+            assert check_trademark(iid, row["title"], row["author"]) is None, f"Trademark leak: {iid}"
         assert len(row["modifications_history"]) >= 1
         minor = min(float(row["viewbox"][0]), float(row["viewbox"][1]))
         assert abs(minor - 128.0) <= 0.5, f"Non-128 canonical viewbox on {iid}: {row['viewbox']}"
@@ -267,6 +476,19 @@ def validate_catalog(
             assert iid in svgs_map, f"Missing inline SVG for {iid}"
 
     assert inline_flagged == len(svgs_map)
+    missing_showcase = sorted(MANDATORY_SHOWCASE_IDS - set(svgs_map.keys()))
+    assert not missing_showcase, f"Mandatory Home Showcase IDs missing from inline SVGs: {missing_showcase}"
+    missing_studio = sorted(FLAGSHIP_STUDIO_HERO_IDS - set(svgs_map.keys()))
+    assert not missing_studio, f"Flagship FigSmith Studio IDs missing from inline SVGs: {missing_studio}"
+    missing_editorial = sorted(set(PINNED_EDITORIAL_IDS) - set(svgs_map.keys()))
+    assert not missing_editorial, f"Flagship PINNED_EDITORIAL_IDS missing from inline SVGs: {missing_editorial}"
+    missing_ed_tpl = sorted(load_editorial_v2_icon_ids() - set(svgs_map.keys()))
+    assert not missing_ed_tpl, f"Editorial V2 figure icon IDs missing from inline SVGs: {missing_ed_tpl}"
+    # Verify >= 6 inline heroes per category across all 10 categories when inline_svg_count >= 60
+    if len(svgs_map) >= 60:
+        for cat in VALID_VISUAL_CATEGORIES:
+            cnt = obj["inline_category_counts"].get(cat, 0)
+            assert cnt >= 6, f"Expected >=6 inline heroes in category {cat!r}, got {cnt}"
 
     # Validate every inline SVG parses cleanly as XML, has <svg root, zero XSS/raster, exact hero SHA-256
     unsafe_re = re.compile(r"<script\b|<foreignObject\b|<image\b|javascript:|data:image/", re.IGNORECASE)
@@ -301,7 +523,7 @@ def validate_catalog(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export browser-ready core-web-catalog.json from pack-core-hero.fspack")
-    ap.add_argument("--inline-count", type=int, default=60, help="Target curated featured hero inline SVG count (default: 60)")
+    ap.add_argument("--inline-count", type=int, default=76, help="Target curated featured hero inline SVG count (default: 76)")
     ap.add_argument("--out", type=Path, default=OUT_JSON)
     ap.add_argument("--sync-web", action="store_true", help="Copy pack-core-hero.fspack & core-web-catalog.json to apps/web/public/packs/")
     args = ap.parse_args()
@@ -309,15 +531,16 @@ def main() -> int:
     pack_sha, manifest, hero_svgs = load_hero_pack()
     icons = sorted(manifest["icons"], key=lambda x: x["id"])
     template_ids = load_template_icon_ids()
+    editorial_v2_ids = load_editorial_v2_icon_ids()
 
     # Measure exact metadata overhead first so we budget inline SVGs cleanly under gzip & raw caps
     probe_rows = [build_compact_icon_row(ic, False) for ic in icons]
     meta_est = len(json.dumps(probe_rows, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-    svg_budget = min(280_000, MAX_UNCOMPRESSED_BYTES - meta_est - 16_000)
+    svg_budget = min(450_000, MAX_UNCOMPRESSED_BYTES - meta_est - 16_000)
     assert svg_budget > 60_000, f"Metadata alone too large: {meta_est} B"
 
     inline_svgs = select_inline_icons(
-        icons, hero_svgs, template_ids, target_count=args.inline_count, max_svg_budget_bytes=svg_budget
+        icons, hero_svgs, template_ids, editorial_v2_ids, target_count=args.inline_count, max_svg_budget_bytes=svg_budget
     )
     rows = [build_compact_icon_row(ic, ic["id"] in inline_svgs) for ic in icons]
 

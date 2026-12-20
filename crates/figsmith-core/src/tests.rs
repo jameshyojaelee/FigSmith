@@ -90,6 +90,9 @@ fn text(i: &str, x: f64, y: f64, pt: f64, s: &str) -> SceneNode {
         origin_mm: [x, y],
         rotation_deg: 0.0,
         scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
         runs: vec![Run {
             text: s.into(),
             bold: false,
@@ -123,6 +126,9 @@ fn shape(
         origin_mm: [x, y],
         rotation_deg: 0.0,
         scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
         kind: ShapeKind::Rect,
         width_mm: w,
         height_mm: h,
@@ -130,6 +136,7 @@ fn shape(
         fill: fill.map(paint),
         stroke: stroke.map(paint),
         stroke_pt: spt,
+        stroke_dash: None,
     })
 }
 
@@ -178,10 +185,15 @@ fn icon(i: &str, credit_id: &str, x: f64, y: f64, w: f64) -> SceneNode {
         origin_mm: [x, y],
         rotation_deg: 0.0,
         scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
         icon_id: id(credit_id),
         width_mm: w,
         style: IconStyle::Studio,
         overrides: BTreeMap::new(),
+        tint_hex: None,
+        tint_amount: None,
     })
 }
 
@@ -202,6 +214,9 @@ fn panel_node(i: &str, x: f64, y: f64, w: f64, h: f64) -> SceneNode {
         origin_mm: [x, y],
         rotation_deg: 0.0,
         scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
         source_id: id(i),
         width_mm: w,
         height_mm: h,
@@ -327,6 +342,9 @@ fn group(i: &str, x: f64, y: f64, children: &[&str], panel: Option<Panel>) -> Sc
         origin_mm: [x, y],
         rotation_deg: 0.0,
         scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
         children: children.iter().map(|c| id(c)).collect(),
         panel,
     })
@@ -372,6 +390,8 @@ fn connector(i: &str, from: (&str, &str), to: (&str, &str), route: Route) -> Sce
         route,
         stroke: paint("stroke"),
         stroke_pt: 1.0,
+        bend_mm: None,
+        badge: None,
     })
 }
 
@@ -397,6 +417,9 @@ fn all_types_doc() -> FigSmithDocV1 {
             origin_mm: [5.0, 30.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             spine: Spine {
                 start: [0.0, 0.0],
                 segments: vec![Segment {
@@ -431,6 +454,9 @@ fn all_types_doc() -> FigSmithDocV1 {
             origin_mm: [50.0, 10.0],
             rotation_deg: 15.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             spine: Spine {
                 start: [0.0, 0.0],
                 segments: vec![Segment {
@@ -460,6 +486,9 @@ fn all_types_doc() -> FigSmithDocV1 {
             origin_mm: [90.0, 10.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             format: 6,
             width_mm: 40.0,
             wells: (0..6)
@@ -472,6 +501,8 @@ fn all_types_doc() -> FigSmithDocV1 {
             source_id: None,
             color_encoding: None,
             color_ramp: None,
+            show_colorbar: None,
+            units: None,
         }),
     );
     add(
@@ -486,6 +517,9 @@ fn all_types_doc() -> FigSmithDocV1 {
             origin_mm: [40.0, 40.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             kind: LabwareKind::Tube,
             width_mm: 6.0,
             height_mm: 20.0,
@@ -2623,6 +2657,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [10.0, 20.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             spine: Spine {
                 start: [0.0, 0.0],
                 segments: vec![Segment {
@@ -2652,6 +2689,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [10.0, 55.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             spine: Spine {
                 start: [0.0, 0.0],
                 segments: vec![Segment {
@@ -2692,6 +2732,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [95.0, 20.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             format: 96,
             width_mm: 72.0,
             wells: cont_wells,
@@ -2703,6 +2746,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
                 min: Some(0.0),
                 max: Some(1.0),
             }),
+            show_colorbar: None,
+            units: None,
         }),
     );
     let r_starter = run(&starter);
@@ -2758,6 +2803,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [5.0, 5.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             children: vec![id("leg_a")],
             panel: Some(Panel {
                 frame: BoxMm {
@@ -2784,6 +2832,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [95.0, 5.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             children: vec![id("leg_b")],
             panel: Some(Panel {
                 frame: BoxMm {
@@ -2825,6 +2876,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [20.0, 35.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             format: 6,
             width_mm: 40.0,
             wells: rg_wells,
@@ -2836,6 +2890,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
                 min: Some(0.0),
                 max: Some(1.0),
             }),
+            show_colorbar: None,
+            units: None,
         }),
     );
     let r_rg = run(&rg_plate);
@@ -2869,6 +2925,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             origin_mm: [20.0, 35.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
             format: 6,
             width_mm: 40.0,
             wells: fake_wells,
@@ -2880,9 +2939,273 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
                 min: Some(0.0),
                 max: Some(1.0),
             }),
+            show_colorbar: None,
+            units: None,
         }),
     );
     let r_fake = run(&fake_cont);
     assert!(has(&r_fake, Rule::Fig004, "COLOR_PAIR"));
     assert_eq!(r_fake.status, GateStatus::Blocked);
+}
+
+// ---------------------------------------------------------------------------------------------
+// V2 Pixelology Craft backward-compatible design properties
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn v2_defaults_emit_zero_json_noise_and_roundtrip_legacy_files_byte_for_byte() {
+    // 1. Legacy §9 empty fixture round-trips byte-for-byte.
+    let empty = decode_plain(EMPTY_FIXTURE.as_bytes()).unwrap();
+    let empty_out = String::from_utf8(encode_plain(&empty).unwrap()).unwrap();
+    assert_eq!(empty_out, EMPTY_FIXTURE);
+
+    // 2. All 11 node types with default V2 fields emit ZERO V2 keys in canonical JSON.
+    let doc = all_types_doc();
+    let encoded = String::from_utf8(encode_plain(&doc).unwrap()).unwrap();
+    for forbidden in [
+        "\"flipX\"",
+        "\"flipY\"",
+        "\"shadow\"",
+        "\"strokeDash\"",
+        "\"tintHex\"",
+        "\"tintAmount\"",
+        "\"bendMm\"",
+        "\"badge\"",
+        "\"showColorbar\"",
+        "\"units\"",
+    ] {
+        assert!(
+            !encoded.contains(forbidden),
+            "default V2 key {forbidden} leaked into canonical JSON"
+        );
+    }
+    let decoded = decode_plain(encoded.as_bytes()).unwrap();
+    assert_eq!(decoded, doc);
+    assert_eq!(encode_plain(&decoded).unwrap(), encoded.as_bytes());
+
+    // 3. Real existing .figsmith templates in corpus/templates round-trip byte-for-byte!
+    let tpl_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/templates");
+    if tpl_dir.is_dir() {
+        let mut checked = 0usize;
+        for entry in std::fs::read_dir(&tpl_dir).unwrap() {
+            let sub = entry.unwrap().path();
+            if !sub.is_dir() {
+                continue;
+            }
+            for file in std::fs::read_dir(&sub).unwrap() {
+                let path = file.unwrap().path();
+                if path.extension().and_then(|e| e.to_str()) == Some("figsmith") {
+                    let raw = std::fs::read(&path).unwrap();
+                    let parsed = decode_plain(&raw)
+                        .unwrap_or_else(|e| panic!("failed to decode {}: {e:?}", path.display()));
+                    let reencoded = encode_plain(&parsed).unwrap();
+                    assert_eq!(
+                        reencoded,
+                        raw,
+                        "legacy template {} changed on round-trip",
+                        path.display()
+                    );
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 0, "expected at least one .figsmith template");
+    }
+}
+
+#[test]
+fn v2_posed_flip_and_shadow_roundtrip_and_lock_guard() {
+    let mut doc = all_types_doc();
+    let posed_ids = [
+        "ic1", "mem1", "dna1", "plate1", "tube1", "t1", "s1", "p1", "g1",
+    ];
+    for nid in posed_ids {
+        let node = doc.nodes.get_mut(nid).unwrap();
+        assert!(!node.flip_x() && !node.flip_y() && !node.shadow());
+        assert!(node.set_flip_x(true));
+        assert!(node.set_flip_y(true));
+        assert!(node.set_shadow(true));
+        assert!(node.flip_x() && node.flip_y() && node.shadow());
+    }
+    // Non-posed nodes ignore flip/shadow setters and return false.
+    assert!(!doc.nodes.get_mut("c1").unwrap().set_flip_x(true));
+    assert!(!doc.nodes.get_mut("bar1").unwrap().set_shadow(true));
+
+    let bytes = encode_plain(&doc).unwrap();
+    let json_text = std::str::from_utf8(&bytes).unwrap();
+    assert!(json_text.contains("\"flipX\": true"));
+    assert!(json_text.contains("\"flipY\": true"));
+    assert!(json_text.contains("\"shadow\": true"));
+
+    let back = decode_plain(&bytes).unwrap();
+    assert_eq!(back, doc);
+    for nid in posed_ids {
+        let node = &back.nodes[nid];
+        assert!(node.flip_x() && node.flip_y() && node.shadow());
+    }
+
+    // Flipping a group that contains a locked child must be rejected with Locked.
+    let mut d2 = doc_for(Preset::Nature2Col);
+    let mut child = text("child", 2.0, 5.0, 7.0, "Locked");
+    child.set_locked(true);
+    d2.nodes.insert(id("child"), child);
+    add(&mut d2, group("grp", 10.0, 10.0, &["child"], None));
+    let mut sess = Session::open(d2).unwrap();
+    let mut grp_flipped = sess.document().nodes["grp"].clone();
+    grp_flipped.set_flip_x(true);
+    let err = sess
+        .apply(0, &[Edit::Put { node: grp_flipped }])
+        .unwrap_err();
+    assert_eq!(err.code, FailureCode::Locked);
+}
+
+#[test]
+fn v2_shape_icon_connector_and_microplate_fields_roundtrip_and_validate() {
+    let mut doc = all_types_doc();
+
+    // ShapeNode::stroke_dash
+    if let Some(SceneNode::Shape(s)) = doc.nodes.get_mut("s1") {
+        s.stroke_dash = Some(StrokeDash::Dashed);
+    }
+    // IconNode::tint_hex & tint_amount
+    if let Some(SceneNode::Icon(ic)) = doc.nodes.get_mut("ic1") {
+        ic.tint_hex = Some("#4B93B2".into());
+        ic.tint_amount = Some(0.2);
+    }
+    // ConnectorNode::kind (new SBGN variants), bend_mm & badge
+    if let Some(SceneNode::Connector(c)) = doc.nodes.get_mut("c1") {
+        c.kind = ConnectorKind::NecessaryStimulation;
+        c.route = Route::Curve;
+        c.bend_mm = Some(12.5);
+        c.badge = Some("+P".into());
+    }
+    // MicroplateNode::show_colorbar & units
+    if let Some(SceneNode::Microplate(m)) = doc.nodes.get_mut("plate1") {
+        m.show_colorbar = Some(true);
+        m.units = Some("% viability".into());
+    }
+
+    let bytes = encode_plain(&doc).unwrap();
+    let text = std::str::from_utf8(&bytes).unwrap();
+    assert!(text.contains("\"strokeDash\": \"dashed\""));
+    assert!(text.contains("\"tintHex\": \"#4B93B2\""));
+    assert!(text.contains("\"tintAmount\": 0.2"));
+    assert!(text.contains("\"kind\": \"necessary_stimulation\""));
+    assert!(text.contains("\"bendMm\": 12.5"));
+    assert!(text.contains("\"badge\": \"+P\""));
+    assert!(text.contains("\"showColorbar\": true"));
+    assert!(text.contains("\"units\": \"% viability\""));
+    assert_eq!(decode_plain(&bytes).unwrap(), doc);
+
+    // Check all 3 StrokeDash values and all 9 ConnectorKind variants serialize & parse cleanly.
+    for (dash, wire) in [
+        (StrokeDash::Solid, "solid"),
+        (StrokeDash::Dashed, "dashed"),
+        (StrokeDash::Dotted, "dotted"),
+    ] {
+        assert_eq!(dash.as_str(), wire);
+        assert_eq!(StrokeDash::parse(wire), Some(dash));
+    }
+    assert_eq!(ConnectorKind::ALL.len(), 9);
+    for (kind, wire) in [
+        (ConnectorKind::Stimulation, "stimulation"),
+        (ConnectorKind::Modulation, "modulation"),
+        (ConnectorKind::NecessaryStimulation, "necessary_stimulation"),
+    ] {
+        assert_eq!(kind.as_str(), wire);
+        assert_eq!(ConnectorKind::parse(wire), Some(kind));
+        let mut d = doc.clone();
+        if let Some(SceneNode::Connector(c)) = d.nodes.get_mut("c1") {
+            c.kind = kind;
+        }
+        let enc = encode_plain(&d).unwrap();
+        assert_eq!(decode_plain(&enc).unwrap(), d);
+    }
+
+    // Curved connector bend_mm modifies the computed cubic control points relative to Auto (None).
+    let tree = SceneTree::build(&doc).unwrap();
+    let g_bent = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+    let mut doc_auto = doc.clone();
+    if let Some(SceneNode::Connector(c)) = doc_auto.nodes.get_mut("c1") {
+        c.bend_mm = None;
+    }
+    let g_auto = SceneGeometry::build(
+        &doc_auto,
+        &SceneTree::build(&doc_auto).unwrap(),
+        &HeuristicTextMetrics::default(),
+    );
+    assert_eq!(g_bent.routes["c1"].len(), 4);
+    assert_ne!(g_bent.routes["c1"], g_auto.routes["c1"]);
+
+    // Negative validation cases:
+    // 1. Invalid tintHex
+    for bad_hex in ["red", "#FFF", "4B93B2", "#GGGGGG", ""] {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Icon(ic)) = d.nodes.get_mut("ic1") {
+            ic.tint_hex = Some(bad_hex.into());
+        }
+        let err = validate(&d).unwrap_err();
+        assert_eq!(err.pointer, "/nodes/ic1/tintHex");
+    }
+    // 2. Invalid tintAmount (outside 0.0..=0.25 or non-finite)
+    for bad_amt in [-0.01, 0.251, 1.0, f64::NAN, f64::INFINITY] {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Icon(ic)) = d.nodes.get_mut("ic1") {
+            ic.tint_amount = Some(bad_amt);
+        }
+        let err = validate(&d).unwrap_err();
+        assert_eq!(err.pointer, "/nodes/ic1/tintAmount");
+    }
+    // Boundary tintAmount 0.0 and 0.25 are valid.
+    for ok_amt in [0.0, 0.25] {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Icon(ic)) = d.nodes.get_mut("ic1") {
+            ic.tint_amount = Some(ok_amt);
+        }
+        assert!(validate(&d).is_ok());
+    }
+    // 3. Invalid bendMm (outside -120.0..=120.0 or non-finite)
+    for bad_bend in [-120.1, 120.1, f64::NAN, f64::NEG_INFINITY] {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Connector(c)) = d.nodes.get_mut("c1") {
+            c.bend_mm = Some(bad_bend);
+        }
+        let err = validate(&d).unwrap_err();
+        assert_eq!(err.pointer, "/nodes/c1/bendMm");
+    }
+    for ok_bend in [-120.0, 0.0, 120.0] {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Connector(c)) = d.nodes.get_mut("c1") {
+            c.bend_mm = Some(ok_bend);
+        }
+        assert!(validate(&d).is_ok());
+    }
+    // 4. Invalid badge (>24 chars or control char)
+    for bad_badge in ["1234567890123456789012345", "+P\nline2"] {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Connector(c)) = d.nodes.get_mut("c1") {
+            c.badge = Some(bad_badge.into());
+        }
+        let err = validate(&d).unwrap_err();
+        assert_eq!(err.pointer, "/nodes/c1/badge");
+    }
+    // Exact 24-char badge is valid.
+    {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Connector(c)) = d.nodes.get_mut("c1") {
+            c.badge = Some("123456789012345678901234".into());
+        }
+        assert!(validate(&d).is_ok());
+    }
+    // 5. Invalid microplate units (>64 chars or control char)
+    {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Microplate(m)) = d.nodes.get_mut("plate1") {
+            m.units = Some("x".repeat(65));
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/plate1/units");
+    }
+    // 6. Invalid strokeDash literal in JSON rejected by strict closed decoder.
+    let bad_dash = text.replacen("\"strokeDash\": \"dashed\"", "\"strokeDash\": \"wavy\"", 1);
+    assert!(decode_plain(bad_dash.as_bytes()).is_err());
 }

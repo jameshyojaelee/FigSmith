@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_biofilm_matrix__sub_top" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="55%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#56739C"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_biofilm_matrix__sub_front" x1="20%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#7B96BC"/>
+      <stop offset="50%" stop-color="#56739C"/>
+      <stop offset="100%" stop-color="#354A6B"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_biofilm_matrix__gel" cx="32%" cy="24%" r="76%" fx="32%" fy="24%">
+      <stop offset="0%" stop-color="#D5F5D9" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#65B991" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#28715D" stop-opacity="0.94"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_biofilm_matrix__rod_coral" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFE2CF"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B65532"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_biofilm_matrix__rod_deep" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#8CD2B2"/>
+      <stop offset="50%" stop-color="#3F8E72"/>
+      <stop offset="100%" stop-color="#1E5445"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_biofilm_matrix__coccus_amber" cx="30%" cy="25%" r="78%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_biofilm_matrix__coccus_deep" cx="30%" cy="25%" r="78%">
+      <stop offset="0%" stop-color="#9BE2C3"/>
+      <stop offset="50%" stop-color="#3B8B6F"/>
+      <stop offset="100%" stop-color="#1D5444"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Thin 3/4 substrate slab -->
+  <g>
+    <!-- Top face of substrate -->
+    <polygon points="12,96 24,86 116,86 106,96" fill="url(#fs_studio_biofilm_matrix__sub_top)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Front bevel face -->
+    <polygon points="12,96 106,96 106,107 12,107" fill="url(#fs_studio_biofilm_matrix__sub_front)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Right side bevel face -->
+    <polygon points="106,96 116,86 116,97 106,107" fill="#3C5376" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Subtle top rim highlight -->
+    <path d="M16 94.5 L104 94.5" fill="none" stroke="#EEF6FF" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+    <!-- Soft gel-substrate adhesion shadow -->
+    <ellipse cx="62" cy="92.2" rx="43" ry="2.8" fill="#1F324D" fill-opacity="0.34"/>
+  </g>
+
+  <!-- Scalloped EPS gel matrix body (back/main volume) -->
+  <path d="M18 92 C16 74, 21 56, 33 49 C37 32, 50 22, 65 23 C78 24, 86 33, 89 44 C101 46, 111 58, 110 75 C109 84, 106 90, 102 93 C84 95, 36 95, 18 92 Z" fill="url(#fs_studio_biofilm_matrix__gel)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Shaded deeper pockets & internal gel valleys -->
+  <path d="M88 46 C97 49, 106 59, 106 75 C105 84, 102 89, 98 91 C74 93, 44 93, 24 90 C36 86, 56 84, 74 79 C87 75, 92 61, 88 46 Z" fill="#28715D" fill-opacity="0.34"/>
+  <path d="M35 51 C40 58, 43 66, 42 75" fill="none" stroke="#28715D" stroke-width="1.4" stroke-opacity="0.45" stroke-linecap="round"/>
+  <path d="M87 45 C83 54, 81 62, 83 71" fill="none" stroke="#28715D" stroke-width="1.4" stroke-opacity="0.45" stroke-linecap="round"/>
+
+  <!-- Deeper embedded colonies (shaded lower-contrast rods & cocci) -->
+  <g opacity="0.88">
+    <!-- Deep rod 1 (left lower) -->
+    <rect x="24" y="75" width="21" height="8.5" rx="4.25" transform="rotate(-14 34.5 79.25)" fill="url(#fs_studio_biofilm_matrix__rod_deep)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Deep rod 2 (right lower) -->
+    <rect x="76" y="74" width="22" height="8.5" rx="4.25" transform="rotate(16 87 78.25)" fill="url(#fs_studio_biofilm_matrix__rod_deep)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Deep cocci cluster (center-lower) -->
+    <circle cx="55" cy="82" r="5.2" fill="url(#fs_studio_biofilm_matrix__coccus_deep)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="64.5" cy="83.5" r="5.0" fill="url(#fs_studio_biofilm_matrix__coccus_deep)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="72" cy="79" r="4.6" fill="url(#fs_studio_biofilm_matrix__coccus_deep)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Deep coccus upper-right -->
+    <circle cx="94" cy="65" r="4.8" fill="url(#fs_studio_biofilm_matrix__coccus_deep)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Foreground embedded microbes (bright stacked rods and cocci) -->
+  <g>
+    <!-- Foreground rod 1 (upper central dome) -->
+    <g transform="rotate(-20 62 41)">
+      <rect x="48" y="36" width="28" height="10.5" rx="5.25" fill="url(#fs_studio_biofilm_matrix__rod_coral)" stroke="#243242" stroke-width="1.5"/>
+      <path d="M52 39 L70 39" fill="none" stroke="#FFF2E6" stroke-width="1.6" stroke-opacity="0.6" stroke-linecap="round"/>
+    </g>
+    <!-- Foreground rod 2 (mid-left) -->
+    <g transform="rotate(24 38 64)">
+      <rect x="25" y="59" width="26" height="10" rx="5" fill="url(#fs_studio_biofilm_matrix__rod_coral)" stroke="#243242" stroke-width="1.5"/>
+      <path d="M29 61.8 L45 61.8" fill="none" stroke="#FFF2E6" stroke-width="1.5" stroke-opacity="0.6" stroke-linecap="round"/>
+    </g>
+    <!-- Foreground rod 3 (mid-right) -->
+    <g transform="rotate(-28 83 62)">
+      <rect x="70" y="57" width="26" height="10" rx="5" fill="url(#fs_studio_biofilm_matrix__rod_coral)" stroke="#243242" stroke-width="1.5"/>
+      <path d="M74 59.8 L90 59.8" fill="none" stroke="#FFF2E6" stroke-width="1.5" stroke-opacity="0.6" stroke-linecap="round"/>
+    </g>
+    <!-- Foreground cocci cluster (center-mid) -->
+    <g>
+      <circle cx="56" cy="62" r="6.2" fill="url(#fs_studio_biofilm_matrix__coccus_amber)" stroke="#243242" stroke-width="1.4"/>
+      <ellipse cx="53.8" cy="59.6" rx="2.1" ry="1.3" transform="rotate(-30 53.8 59.6)" fill="#FFFFFF" fill-opacity="0.65"/>
+      <circle cx="65.5" cy="67" r="6.0" fill="url(#fs_studio_biofilm_matrix__coccus_amber)" stroke="#243242" stroke-width="1.4"/>
+      <ellipse cx="63.4" cy="64.8" rx="2.0" ry="1.2" transform="rotate(-30 63.4 64.8)" fill="#FFFFFF" fill-opacity="0.65"/>
+      <circle cx="53" cy="72" r="5.4" fill="url(#fs_studio_biofilm_matrix__coccus_amber)" stroke="#243242" stroke-width="1.4"/>
+      <ellipse cx="51.2" cy="70.0" rx="1.8" ry="1.1" transform="rotate(-30 51.2 70.0)" fill="#FFFFFF" fill-opacity="0.65"/>
+    </g>
+    <!-- Upper-right small coccus pair -->
+    <g>
+      <circle cx="77" cy="44" r="5.2" fill="url(#fs_studio_biofilm_matrix__coccus_amber)" stroke="#243242" stroke-width="1.4"/>
+      <ellipse cx="75.2" cy="42.1" rx="1.7" ry="1.0" transform="rotate(-30 75.2 42.1)" fill="#FFFFFF" fill-opacity="0.65"/>
+    </g>
+  </g>
+
+  <!-- Glossy EPS gel ridge glazes & translucent outer meniscus over microbes -->
+  <g>
+    <!-- Central dome top ridge glaze -->
+    <path d="M42 38 C46 29, 55 25, 66 26 C72 26.5, 76 29, 79 32 C72 30, 65 29.5, 58 31 C51 32.5, 46 35, 42 38 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+    <!-- Left lobe ridge glaze -->
+    <path d="M22 70 C22 60, 27 53, 35 51 C31 56, 27 62, 25 71 Z" fill="#D5F5D9" fill-opacity="0.55"/>
+    <!-- Right lobe ridge glaze -->
+    <path d="M90 48 C96 49, 102 55, 105 63 C100 57, 95 53, 89 51 Z" fill="#D5F5D9" fill-opacity="0.48"/>
+    <!-- Subtle inner lit edge along upper-left contour for dark tile contrast -->
+    <path d="M20 79 C19 65, 24 54, 34 49 C39 34, 51 25, 65 25" fill="none" stroke="#D5F5D9" stroke-width="1.2" stroke-opacity="0.6" stroke-linecap="round"/>
+  </g>
+</svg>

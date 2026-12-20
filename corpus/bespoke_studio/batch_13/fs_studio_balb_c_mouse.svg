@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_balb_c_mouse__fur_body" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="52%" stop-color="#F1FCFF"/>
+      <stop offset="100%" stop-color="#B5DDEF"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_balb_c_mouse__fur_haunch" cx="28%" cy="24%" r="76%" fx="28%" fy="24%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#D7EEF9"/>
+      <stop offset="100%" stop-color="#8EBBD4"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_balb_c_mouse__ear_outer" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF5F6"/>
+      <stop offset="50%" stop-color="#FFDADB"/>
+      <stop offset="100%" stop-color="#E59AA5"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_balb_c_mouse__ear_inner" cx="32%" cy="26%" r="76%" fx="32%" fy="26%">
+      <stop offset="0%" stop-color="#FFE6E7"/>
+      <stop offset="50%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#B8536E"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_balb_c_mouse__tail" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#B8536E"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_balb_c_mouse__paw" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="52%" stop-color="#F09AA2"/>
+      <stop offset="100%" stop-color="#B85A72"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_balb_c_mouse__ruby_eye" cx="30%" cy="25%" r="76%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FF9CA6"/>
+      <stop offset="45%" stop-color="#D83F5E"/>
+      <stop offset="100%" stop-color="#7B1C38"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Slender curled pink tail looping gracefully up and around right -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 92 77 C 106 78, 115 70, 115 58 C 115 47, 108 40, 100 41 C 94 42, 91 48, 95 52 C 97.5 54.5, 101.5 53, 101 50 C 100.7 48.2, 98.5 47.8, 97.5 48.8 C 96 47.2, 97.5 44.5, 100.5 44.5 C 106 44.5, 111 50, 110.5 58 C 110 67.5, 102 73, 91 72 Z" fill="url(#fs_studio_balb_c_mouse__tail)"/>
+  </g>
+  <path d="M 94 74.5 C 104 74.5, 112 68, 112.5 58 C 113 50, 108 43.5, 102 42.8" fill="none" stroke="#FFF2F3" stroke-width="1.1" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Far translucent ear -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 38 44 C 35 34, 42 27, 49 30 C 54 32, 55 39, 51 46 Z" fill="url(#fs_studio_balb_c_mouse__ear_outer)"/>
+    <path d="M 40.5 42 C 39 36.5, 43 32, 47.5 33.5 C 50.5 34.5, 51 38.8, 48.5 43 Z" fill="url(#fs_studio_balb_c_mouse__ear_inner)" stroke="none" opacity="0.72"/>
+  </g>
+
+  <!-- Far forepaw and hindpaw -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 35 79 C 31 82, 26 84, 24.5 86.5 C 24 88, 27.5 88.8, 32 87.8 L 41 84.5 Z" fill="url(#fs_studio_balb_c_mouse__paw)"/>
+    <path d="M 62 84 C 58 87, 52 88.5, 50.5 90.5 C 50 92.2, 54 93, 60 91.8 L 71 88 Z" fill="url(#fs_studio_balb_c_mouse__paw)"/>
+  </g>
+
+  <!-- Pearl-coated albino body -->
+  <g>
+    <path d="M 16 64 C 20 56, 29 48, 41 44 C 53 36, 68 35, 81 42 C 93 48, 98 61, 96 74 C 94 83, 85 88, 72 89 C 60 90, 48 87, 39 83 C 29 79, 20 73, 16 68 C 14.8 66.8, 15 65.2, 16 64 Z" fill="url(#fs_studio_balb_c_mouse__fur_body)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Pure white upper-left pearl sheen -->
+    <path d="M 44 45 C 56 38, 70 38, 81 44 C 71 42, 57 43, 46 49 Z" fill="#FFFFFF" opacity="0.8"/>
+
+    <!-- Cool ice belly & lower haunch shadow crescent -->
+    <path d="M 24 73 C 36 80, 54 85, 72 85.5 C 85 85.8, 93 79, 94.5 68 C 95.5 79, 87 88, 72 88.5 C 56 89, 39 84, 24 73 Z" fill="#5686AA" opacity="0.28"/>
+
+    <!-- Subtle pink rim glints along lower cheek and chest -->
+    <path d="M 21 69 C 26 74, 34 78, 43 81" fill="none" stroke="#EF858D" stroke-width="1.6" stroke-linecap="round" opacity="0.34"/>
+    <path d="M 85 47 C 92 53, 95 62, 94 71" fill="none" stroke="#FFDADB" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- Near rounded haunch -->
+  <g>
+    <path d="M 68 59 C 77 56, 89 61, 91.5 72 C 93.5 80, 87 87, 75 88 C 66 89, 60 84, 62 76 C 63 69, 65 63, 68 59 Z" fill="url(#fs_studio_balb_c_mouse__fur_haunch)"/>
+    <path d="M 67 84 C 77 87, 88 83, 90.5 73 C 91.5 81, 84 88, 73 88 C 69 88, 66 86, 67 84 Z" fill="#5686AA" opacity="0.28"/>
+    <path d="M 68 60 C 64 66, 62 74, 63 81 C 64.5 85.5, 70 88, 78 87.5" fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Near hind foot and forepaw -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 70 86 C 63 88.5, 57 90, 54.5 92.5 C 54 94.5, 58 95.2, 64 94.5 C 70 93.8, 77 91.2, 81 88 Z" fill="url(#fs_studio_balb_c_mouse__paw)"/>
+    <path d="M 43 81.5 C 39 84.5, 34 86.5, 32.5 89 C 32 90.8, 35.5 91.5, 40 90.5 C 44.5 89.5, 48.5 86.5, 49.5 83.5 Z" fill="url(#fs_studio_balb_c_mouse__paw)"/>
+  </g>
+
+  <!-- Near large translucent pink ear -->
+  <g>
+    <path d="M 43 48 C 40 37, 46 28, 56 29.5 C 64.5 31, 66 41.5, 60 49.5 C 55.5 55, 46.5 53.5, 43 48 Z" fill="url(#fs_studio_balb_c_mouse__ear_outer)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 46.5 47 C 44.5 39.5, 49 33, 55.5 34 C 60.5 34.8, 61.5 42, 57.5 47.5 C 54.5 51, 48.5 50.5, 46.5 47 Z" fill="url(#fs_studio_balb_c_mouse__ear_inner)" opacity="0.82"/>
+    <path d="M 47 46 C 46 40.5, 49.5 35.5, 54.5 36" fill="none" stroke="#FFF4F5" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+    <path d="M 51 44.5 C 53.5 42.5, 56.5 43, 57.5 46" fill="none" stroke="#A64161" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Pink nose, ruby albino eye, fine whiskers -->
+  <ellipse cx="16.8" cy="65.8" rx="3.1" ry="2.3" transform="rotate(-22 16.8 65.8)" fill="url(#fs_studio_balb_c_mouse__ear_inner)" stroke="#243242" stroke-width="1.3"/>
+  <circle cx="16.2" cy="65" r="0.9" fill="#FFFFFF" opacity="0.85"/>
+
+  <circle cx="32" cy="56" r="3.7" fill="url(#fs_studio_balb_c_mouse__ruby_eye)" stroke="#243242" stroke-width="1.2"/>
+  <circle cx="30.8" cy="54.7" r="1.3" fill="#FFFFFF"/>
+  <circle cx="33.3" cy="57.2" r="0.6" fill="#FFDADB" opacity="0.85"/>
+
+  <g fill="none" stroke="#5686AA" stroke-width="1.2" stroke-linecap="round" opacity="0.72">
+    <path d="M 20.5 66.5 C 15.5 64.5, 12.5 63.8, 10.5 64.2"/>
+    <path d="M 21.5 69 C 16.5 69, 13 70, 10.8 71.5"/>
+    <path d="M 23.5 71.2 C 18.8 73.2, 15.2 75.5, 13 78"/>
+  </g>
+</svg>

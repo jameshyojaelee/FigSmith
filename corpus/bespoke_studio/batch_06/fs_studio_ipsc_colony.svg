@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_ipsc_colony__dome" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_ipsc_colony__cell_lit" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D7FAF2"/>
+      <stop offset="50%" stop-color="#58CBC5"/>
+      <stop offset="100%" stop-color="#228696"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_ipsc_colony__cell_mid" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_ipsc_colony__cell_dark" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#89DBD4"/>
+      <stop offset="50%" stop-color="#299499"/>
+      <stop offset="100%" stop-color="#124E61"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_ipsc_colony__nuc" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#9BE5DE"/>
+      <stop offset="48%" stop-color="#237D8F"/>
+      <stop offset="100%" stop-color="#0F4254"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_ipsc_colony__nucleolus" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="55%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Tightly packed rounded colony base silhouette -->
+  <path d="M64,16
+           C80,16 95,23 104,35 C112,45 114,58 112,71
+           C110,85 102,98 89,106 C77,113 61,115 47,111
+           C33,107 22,96 17,82 C13,68 15,52 22,39
+           C30,26 46,16 64,16 Z"
+        fill="url(#fs_studio_ipsc_colony__dome)"/>
+
+  <!-- Tightly tiled cells whose outer edges seamlessly hug the curved colony border -->
+  <g stroke="#164B5E" stroke-width="1.4" stroke-linejoin="round">
+    <!-- Top-left peripheral cell -->
+    <path d="M22,39 C30,26 43,18 57,17 L60,38 L41,46 L22,39 Z" fill="url(#fs_studio_ipsc_colony__cell_lit)"/>
+    <!-- Top-right peripheral cell -->
+    <path d="M57,17 C70,15 80,18 87,22 L90,37 L72,46 L60,38 L57,17 Z" fill="url(#fs_studio_ipsc_colony__cell_lit)"/>
+    <!-- Far-right upper peripheral cell -->
+    <path d="M87,22 C96,26 101,31 104,35 C110,43 113,50 113,58 L92,60 L90,37 L87,22 Z" fill="url(#fs_studio_ipsc_colony__cell_mid)"/>
+    <!-- Left-upper peripheral cell -->
+    <path d="M22,39 L41,46 L44,68 L17,76 C14,63 16,50 22,39 Z" fill="url(#fs_studio_ipsc_colony__cell_lit)"/>
+    <!-- Center-left domed cell -->
+    <polygon points="41,46 60,38 72,46 70,69 44,68" fill="url(#fs_studio_ipsc_colony__cell_lit)"/>
+    <!-- Center-right domed cell -->
+    <polygon points="72,46 90,37 92,60 88,78 70,69" fill="url(#fs_studio_ipsc_colony__cell_mid)"/>
+    <!-- Far-right lower peripheral cell -->
+    <path d="M92,60 L113,58 C113,65 113,68 112,71 C111,81 107,90 100,97 L88,78 L92,60 Z" fill="url(#fs_studio_ipsc_colony__cell_dark)"/>
+    <!-- Lower-left peripheral cell -->
+    <path d="M17,76 L44,68 L48,90 L38,107 C28,101 20,92 17,82 C16,80 17,78 17,76 Z" fill="url(#fs_studio_ipsc_colony__cell_mid)"/>
+    <!-- Lower-center peripheral cell -->
+    <path d="M44,68 L70,69 L75,92 L64,113 C58,113 52,112 47,111 C44,110 41,109 38,107 L48,90 L44,68 Z" fill="url(#fs_studio_ipsc_colony__cell_mid)"/>
+    <!-- Lower-right peripheral cell -->
+    <path d="M70,69 L88,78 L100,97 C97,100 93,103 89,106 C81,110 73,113 64,113 L75,92 L70,69 Z" fill="url(#fs_studio_ipsc_colony__cell_dark)"/>
+  </g>
+
+  <!-- Large pluripotent nuclei (very high nucleus-to-cytoplasm ratio) -->
+  <g stroke="#133D4D" stroke-width="1.2">
+    <ellipse cx="44" cy="33" rx="9.5" ry="7.8" transform="rotate(-18 44 33)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="73" cy="31" rx="9.8" ry="7.8" transform="rotate(14 73 31)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="99" cy="45" rx="8.2" ry="9.2" transform="rotate(-16 99 45)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="29" cy="57" rx="8.6" ry="9.5" transform="rotate(10 29 57)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="56" cy="54" rx="10.8" ry="10.2" transform="rotate(-8 56 54)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="81" cy="58" rx="9.6" ry="9.8" transform="rotate(12 81 58)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="100" cy="75" rx="8.0" ry="8.8" transform="rotate(18 100 75)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="33" cy="86" rx="9.0" ry="8.4" transform="rotate(-20 33 86)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="59" cy="89" rx="10.4" ry="9.6" transform="rotate(6 59 89)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+    <ellipse cx="83" cy="93" rx="9.0" ry="8.4" transform="rotate(-14 83 93)" fill="url(#fs_studio_ipsc_colony__nuc)"/>
+  </g>
+
+  <!-- Prominent golden-amber nucleoli inside pluripotent nuclei -->
+  <g stroke="#133D4D" stroke-width="0.8">
+    <circle cx="46" cy="34" r="2.2" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+    <circle cx="75" cy="32" r="2.2" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+    <circle cx="58" cy="55" r="2.6" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+    <circle cx="82" cy="59" r="2.4" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+    <circle cx="31" cy="58" r="2.1" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+    <circle cx="61" cy="90" r="2.4" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+    <circle cx="84" cy="94" r="2.1" fill="url(#fs_studio_ipsc_colony__nucleolus)"/>
+  </g>
+
+  <!-- Specular highlights on nuclear domes -->
+  <g fill="#BCF4E8" opacity="0.58">
+    <ellipse cx="41" cy="30" rx="3.2" ry="1.6" transform="rotate(-22 41 30)"/>
+    <ellipse cx="70" cy="28" rx="3.2" ry="1.6" transform="rotate(-10 70 28)"/>
+    <ellipse cx="52" cy="50" rx="4.0" ry="2.0" transform="rotate(-24 52 50)"/>
+    <ellipse cx="77" cy="54" rx="3.4" ry="1.7" transform="rotate(-18 77 54)"/>
+    <ellipse cx="26" cy="53" rx="3.0" ry="1.6" transform="rotate(-24 26 53)"/>
+    <ellipse cx="55" cy="85" rx="3.4" ry="1.7" transform="rotate(-20 55 85)"/>
+    <ellipse cx="30" cy="83" rx="2.8" ry="1.4" transform="rotate(-24 30 83)"/>
+    <ellipse cx="80" cy="90" rx="2.6" ry="1.3" transform="rotate(-20 80 90)"/>
+    <ellipse cx="96" cy="41" rx="2.6" ry="1.3" transform="rotate(-20 96 41)"/>
+    <ellipse cx="97" cy="71" rx="2.4" ry="1.2" transform="rotate(-20 97 71)"/>
+  </g>
+
+  <!-- Domed colony overall upper-left sheen & lower-right peripheral shadow -->
+  <path d="M22,58 C23,36 40,20 64,19 C50,23 37,33 29,46 C26,50 24,54 22,58 Z" fill="#BCF4E8" opacity="0.4"/>
+  <path d="M28,97 C41,111 63,115 83,108 C100,101 111,85 112,66 C108,82 97,95 81,102 C63,109 43,107 28,97 Z" fill="#124E61" opacity="0.34"/>
+
+  <!-- Crisp outer colony contour -->
+  <path d="M64,16
+           C80,16 95,23 104,35 C112,45 114,58 112,71
+           C110,85 102,98 89,106 C77,113 61,115 47,111
+           C33,107 22,96 17,82 C13,68 15,52 22,39
+           C30,26 46,16 64,16 Z"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

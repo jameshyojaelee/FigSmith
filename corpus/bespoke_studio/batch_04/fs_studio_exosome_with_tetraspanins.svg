@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_exosome_with_tetraspanins__outer" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D5F5D9"/>
+      <stop offset="48%" stop-color="#65B991"/>
+      <stop offset="100%" stop-color="#28715D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_exosome_with_tetraspanins__lumen" cx="32%" cy="26%" r="76%" fx="32%" fy="26%">
+      <stop offset="0%" stop-color="#EDFCEB"/>
+      <stop offset="52%" stop-color="#AEE0C2"/>
+      <stop offset="100%" stop-color="#4A9477"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_exosome_with_tetraspanins__tetra" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFE0CE"/>
+      <stop offset="48%" stop-color="#F39B73"/>
+      <stop offset="100%" stop-color="#B8523A"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_exosome_with_tetraspanins__cargo_amber" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_exosome_with_tetraspanins__mirna" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="50%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer bilayer sphere -->
+  <circle cx="64" cy="64" r="39" fill="url(#fs_studio_exosome_with_tetraspanins__outer)"
+          stroke="#243242" stroke-width="1.8"/>
+
+  <!-- Lower-right outer leaflet shadow crescent -->
+  <path d="M 35 89 A 36 36 0 0 0 92 41 A 38 38 0 0 1 35 89 Z"
+        fill="#194B3E" fill-opacity="0.32"/>
+
+  <!-- Lit upper-left inner rim on outer bilayer -->
+  <path d="M 29 62 A 35 35 0 0 1 62 29"
+        fill="none" stroke="#E9FCEB" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.7"/>
+
+  <!-- Inner leaflet & translucent aqueous lumen -->
+  <circle cx="64" cy="64" r="31.5" fill="url(#fs_studio_exosome_with_tetraspanins__lumen)"
+          stroke="#243242" stroke-width="1.4"/>
+
+  <!-- Far leaflet shaded through the lumen (depth crescent) -->
+  <path d="M 42 86 A 29 29 0 0 0 88 45 C 83 68 65 82 42 86 Z"
+        fill="#28715D" fill-opacity="0.32"/>
+  <path d="M 38 56 C 46 41 64 36 80 41 C 67 43 49 52 40 67 C 37 64 37 59 38 56 Z"
+        fill="#FFFFFF" fill-opacity="0.36"/>
+
+  <!-- Sparse exosome cargo inside the lumen -->
+  <!-- Short wavy miRNA strand -->
+  <path d="M 48 64 C 53 56 59 69 65 62 C 70 56 75 64 79 60"
+        fill="none" stroke="#243242" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M 48 64 C 53 56 59 69 65 62 C 70 56 75 64 79 60"
+        fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__mirna)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 50 61 C 54 57 57 62 61 63"
+        fill="none" stroke="#E0D9FF" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.85"/>
+
+  <!-- Cytosolic protein cargo beads (sparse & well-spaced) -->
+  <g stroke="#243242" stroke-width="1.2">
+    <circle cx="56" cy="49" r="4.2" fill="url(#fs_studio_exosome_with_tetraspanins__cargo_amber)"/>
+    <circle cx="72" cy="75" r="4.6" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)"/>
+    <circle cx="53" cy="77" r="3.4" fill="url(#fs_studio_exosome_with_tetraspanins__cargo_amber)"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.65">
+    <circle cx="54.6" cy="47.5" r="1.1"/>
+    <circle cx="70.5" cy="73.3" r="1.2"/>
+    <circle cx="51.9" cy="75.8" r="0.9"/>
+  </g>
+
+  <!-- Four 4-pass Tetraspanin proteins (CD63 / CD81) embedded through the bilayer with small & large extracellular loops + intracellular loop -->
+  <!-- Tetraspanin 1: Upper-Left (-45 deg) -->
+  <g transform="rotate(-45 64 64)" stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.5"/>
+    <!-- Small extracellular loop (SEL) -->
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="#243242" stroke-width="4.0"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.1"/>
+    <!-- Large extracellular loop (LEL) -->
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="#243242" stroke-width="4.4"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.5"/>
+    <!-- Highlight on outer loops -->
+    <path d="M 66.8 18 C 67.4 13.5 69.8 13.5 70.3 17" fill="none" stroke="#FFF0E6" stroke-width="0.9" stroke-opacity="0.85"/>
+    <!-- 4 transmembrane helices crossing the bilayer -->
+    <rect x="56.2" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="60.4" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="64.6" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="68.8" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+  </g>
+
+  <!-- Tetraspanin 2: Upper-Right (+45 deg) -->
+  <g transform="rotate(45 64 64)" stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.5"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="#243242" stroke-width="4.0"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.1"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="#243242" stroke-width="4.4"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.5"/>
+    <path d="M 66.8 18 C 67.4 13.5 69.8 13.5 70.3 17" fill="none" stroke="#FFF0E6" stroke-width="0.9" stroke-opacity="0.85"/>
+    <rect x="56.2" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="60.4" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="64.6" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="68.8" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+  </g>
+
+  <!-- Tetraspanin 3: Lower-Right (+135 deg) -->
+  <g transform="rotate(135 64 64)" stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.5"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="#243242" stroke-width="4.0"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.1"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="#243242" stroke-width="4.4"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.5"/>
+    <path d="M 66.8 18 C 67.4 13.5 69.8 13.5 70.3 17" fill="none" stroke="#FFF0E6" stroke-width="0.9" stroke-opacity="0.72"/>
+    <rect x="56.2" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="60.4" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="64.6" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="68.8" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+  </g>
+
+  <!-- Tetraspanin 4: Lower-Left (-135 deg) -->
+  <g transform="rotate(-135 64 64)" stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 61.7 33.5 C 61.7 37.5 65.9 37.5 65.9 33.5" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.5"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="#243242" stroke-width="4.0"/>
+    <path d="M 57.5 25 C 57.5 18 62.5 18 62.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.1"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="#243242" stroke-width="4.4"/>
+    <path d="M 65.5 25 C 65.5 11.5 71.5 11.5 71.5 25" fill="none" stroke="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="2.5"/>
+    <path d="M 66.8 18 C 67.4 13.5 69.8 13.5 70.3 17" fill="none" stroke="#FFF0E6" stroke-width="0.9" stroke-opacity="0.72"/>
+    <rect x="56.2" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="60.4" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="64.6" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+    <rect x="68.8" y="23.5" width="2.6" height="10.5" rx="1.2" fill="url(#fs_studio_exosome_with_tetraspanins__tetra)" stroke-width="1.1"/>
+  </g>
+</svg>

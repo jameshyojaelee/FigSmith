@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Inner well cavity -->
+  <rect x="30" y="24" width="68" height="74" fill="#FFFFFF" stroke="none" data-role="well"/>
+  <!-- Assay liquid volume -->
+  <rect x="30" y="38" width="68" height="60" fill="#F4EAD2" stroke="none"/>
+  <line x1="30" y1="38" x2="98" y2="38" stroke="#73531D" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Straight-sided well cross-section with flat floor and flanges -->
+  <path d="M18 24 H30 V98 H98 V24 H110 V32 H104 V104 H24 V32 H18 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Left sandwich complex: Y-shaped capture antibody -->
+  <path d="M49 98 V85 M49 85 L41 77 M49 85 L57 77" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Left round antigen -->
+  <circle cx="49" cy="73" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Left detection antibody -->
+  <path d="M42 67 L49 60 L56 67 M49 60 V49" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Left enzyme reporter cap -->
+  <circle cx="49" cy="46" r="4.2" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Right sandwich complex: Y-shaped capture antibody -->
+  <path d="M79 98 V85 M79 85 L71 77 M79 85 L87 77" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Right round antigen -->
+  <circle cx="79" cy="73" r="6.2" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Right detection antibody -->
+  <path d="M72 67 L79 60 L86 67 M79 60 V49" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Right enzyme reporter cap -->
+  <circle cx="79" cy="46" r="4.2" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Chromogenic product dots -->
+  <circle cx="38" cy="48" r="1.8" fill="#9E742B" stroke="none"/>
+  <circle cx="64" cy="45" r="1.8" fill="#9E742B" stroke="none"/>
+  <circle cx="90" cy="48" r="1.8" fill="#9E742B" stroke="none"/>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_benchtop_sequencer__hood_top" x1="18%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#F1FCFF"/>
+      <stop offset="100%" stop-color="#B5DDEF"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_benchtop_sequencer__body_front" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_benchtop_sequencer__body_side" x1="20%" y1="15%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#B5DDEF"/>
+      <stop offset="52%" stop-color="#5686AA"/>
+      <stop offset="100%" stop-color="#385B78"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_benchtop_sequencer__cavity" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#192431"/>
+      <stop offset="55%" stop-color="#243242"/>
+      <stop offset="100%" stop-color="#38526E"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_benchtop_sequencer__screen" x1="15%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#425B82"/>
+      <stop offset="50%" stop-color="#243242"/>
+      <stop offset="100%" stop-color="#182330"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_benchtop_sequencer__tray_top" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#6A9BC0"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_benchtop_sequencer__accent_bar" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#369FAD"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main Sequencer Chassis -->
+  <g id="fs_studio_benchtop_sequencer__chassis">
+    <!-- Subtle rubber feet -->
+    <rect x="24" y="102" width="12" height="4.5" rx="1.5" fill="#243242" stroke="#5686AA" stroke-width="0.9"/>
+    <rect x="86" y="102" width="12" height="4.5" rx="1.5" fill="#243242" stroke="#5686AA" stroke-width="0.9"/>
+    <rect x="102" y="94" width="9" height="4.5" rx="1.5" fill="#243242" stroke="#5686AA" stroke-width="0.9"/>
+
+    <!-- Right shadowed side wall (3/4 view) -->
+    <path d="M 102 42 L 114 31 L 114 93 L 102 104 Z" fill="url(#fs_studio_benchtop_sequencer__body_side)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Side vent louvers -->
+    <path d="M 106 76 L 111 71.5 M 106 81 L 111 76.5 M 106 86 L 111 81.5" stroke="#243242" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Lower front chassis face -->
+    <path d="M 18 52 L 102 52 L 102 104 L 18 104 Z" fill="url(#fs_studio_benchtop_sequencer__body_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lower-right inset shadow on front face -->
+    <path d="M 22 101.5 L 99.5 101.5 L 99.5 56 L 97 58 L 97 99 L 24 99 Z" fill="#5686AA" opacity="0.28"/>
+
+    <!-- Angled compact hood / lid -->
+    <path d="M 18 52 C 18 42 23 32 33 25 L 97 21 C 107 21 114 25 114 31 L 102 42 L 102 52 Z" fill="url(#fs_studio_benchtop_sequencer__hood_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Hood front lip bevel -->
+    <path d="M 18 52 L 102 52 L 102 42 L 24 42 C 20 42 18 46 18 52 Z" fill="url(#fs_studio_benchtop_sequencer__body_front)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Lit upper lid edge highlight -->
+    <path d="M 24 41.5 C 26 35 30 30 36 26.8 L 95 23.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+    <path d="M 25 44 L 99 44" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Signature teal LED status bar under hood lip -->
+    <rect x="24" y="49.5" width="72" height="3.2" rx="1.6" fill="url(#fs_studio_benchtop_sequencer__accent_bar)" stroke="#243242" stroke-width="1.1"/>
+  </g>
+
+  <!-- Small Blank Display (right side of front panel) -->
+  <g id="fs_studio_benchtop_sequencer__display">
+    <!-- Outer bezel -->
+    <rect x="70" y="59" width="27" height="23" rx="2.8" fill="#5686AA" stroke="#243242" stroke-width="1.5"/>
+    <!-- Blank glossy dark screen -->
+    <rect x="72" y="61" width="23" height="19" rx="1.8" fill="url(#fs_studio_benchtop_sequencer__screen)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Unstroked diagonal glass reflection glaze -->
+    <polygon points="73.5,62.5 84,62.5 76,78.5 73.5,78.5" fill="#F1FCFF" opacity="0.18"/>
+    <polygon points="86.5,62.5 89.5,62.5 81.5,78.5 78.5,78.5" fill="#F1FCFF" opacity="0.11"/>
+    <!-- Small circular power button below display -->
+    <circle cx="83.5" cy="90" r="3.2" fill="#F1FCFF" stroke="#243242" stroke-width="1.3"/>
+    <circle cx="83.5" cy="90" r="1.4" fill="#369FAD"/>
+  </g>
+
+  <!-- Shaded Cartridge Tray Cavity (left side of front panel) -->
+  <g id="fs_studio_benchtop_sequencer__cavity_group">
+    <rect x="23" y="60" width="42" height="33" rx="2.5" fill="url(#fs_studio_benchtop_sequencer__cavity)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Top interior overhang shadow -->
+    <rect x="24.5" y="61.5" width="39" height="6" rx="1" fill="#111A24" opacity="0.65"/>
+    <!-- Internal guide rails inside cavity -->
+    <path d="M 27 68 L 27 78 M 61 68 L 61 78" stroke="#5686AA" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- Protruding Cartridge & Flowcell Tray -->
+  <g id="fs_studio_benchtop_sequencer__tray">
+    <!-- Tray top deck protruding forward-left -->
+    <path d="M 12 88 L 54 88 L 64 76 L 24 76 Z" fill="url(#fs_studio_benchtop_sequencer__tray_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tray front lip -->
+    <path d="M 12 88 L 54 88 L 54 96 L 12 96 Z" fill="url(#fs_studio_benchtop_sequencer__body_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tray right edge -->
+    <path d="M 54 88 L 64 76 L 64 84 L 54 96 Z" fill="url(#fs_studio_benchtop_sequencer__body_side)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tray pull handle recess -->
+    <rect x="26" y="90.5" width="14" height="2.8" rx="1.4" fill="#369FAD" stroke="#243242" stroke-width="1.1"/>
+    <!-- Lit top edge of tray -->
+    <path d="M 15 86.5 L 52 86.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Reagent cartridge wells seated in tray -->
+    <ellipse cx="28" cy="80.5" rx="3.4" ry="1.8" fill="#369FAD" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="37" cy="80.5" rx="3.4" ry="1.8" fill="#369FAD" stroke="#243242" stroke-width="1.1"/>
+    <ellipse cx="46" cy="80.5" rx="3.4" ry="1.8" fill="#5686AA" stroke="#243242" stroke-width="1.1"/>
+    <!-- Flowcell glass strip in front of reagent wells -->
+    <path d="M 21 84.5 L 51 84.5 L 53.5 82 L 23.5 82 Z" fill="#F1FCFF" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M 25 83.2 L 49 83.2" stroke="#369FAD" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+</svg>

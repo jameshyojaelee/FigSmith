@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g id="tumor-cell">
+    <!-- Pleomorphic malignant cell body with uneven bulges and short peripheral protrusions -->
+    <path d="M56 17 C65 15 73 22 80 19 C88 16 96 22 96 30 C96 36 106 36 110 43 C114 50 107 58 109 66 C111 74 114 82 106 89 C100 94 94 91 90 100 C86 109 78 112 70 109 C62 106 58 104 49 110 C41 114 33 108 31 100 C29 93 20 93 17 85 C14 78 21 71 19 63 C17 55 15 45 21 39 C26 33 32 34 35 25 C39 17 48 18 56 17 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Subtle crowded cytoplasmic arcs -->
+    <path d="M27 56 C25 65 27 74 32 81" fill="none" stroke="#A14D3A" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <path d="M97 47 C101 55 101 66 98 75" fill="none" stroke="#A14D3A" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Peripheral cytoplasmic vesicles -->
+    <circle cx="32" cy="40" r="2.4" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="96" cy="36" r="2.1" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="87" cy="94" r="2.3" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="38" cy="95" r="2.0" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Oversized angular/indented malignant nucleus (high N:C ratio) -->
+    <path d="M51 35 L76 34 C82 34 87 38 89 44 L92 61 C93 67 90 73 85 77 L77 88 C73 92 67 93 61 91 L44 89 C38 88 35 83 35 77 L38 64 L34 51 C34 45 38 40 44 37 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+
+    <!-- Marginal heterochromatin clumps -->
+    <path d="M40 46 C44 43 49 41 54 41 C51 45 46 47 41 49 Z" fill="#A14D3A" stroke="none"/>
+    <path d="M84 48 C87 53 88 59 87 65 C84 61 83 55 84 48 Z" fill="#A14D3A" stroke="none"/>
+    <path d="M46 84 C52 86 59 87 65 86 C60 83 52 82 46 84 Z" fill="#A14D3A" stroke="none"/>
+
+    <!-- Nuclear envelope indentation / cleft -->
+    <path d="M38 64 C43 63 47 65 50 68" fill="none" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+
+    <!-- Two unequal prominent nucleoli -->
+    <ellipse cx="57" cy="57" rx="8.2" ry="7.0" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+    <circle cx="74" cy="70" r="4.8" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  </g>
+</svg>

@@ -1,0 +1,3432 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 106,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "niaid_448": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_448",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 363B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Ribosome by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 66.5,
+          "y": 49.5
+        },
+        {
+          "name": "south",
+          "x": 66.5,
+          "y": 100.5
+        },
+        {
+          "name": "west",
+          "x": 20.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "44e255e6b420100babbbc34572614d4f929115fa338bacaf4d66ada55d5cf5ce",
+      "sha256_raw": "6072e4668cfcf2f7dbe09220a43aa774d8eb00c2571e648a91322794db530973",
+      "sha256_verbatim": "44e255e6b420100babbbc34572614d4f929115fa338bacaf4d66ada55d5cf5ce",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/448",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "DNA",
+        "GO:0005694",
+        "MESH:D004247",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "plasmid"
+      ],
+      "title": "Ribosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_918": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_918",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Protein Squiggle by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 26.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 55.5
+        },
+        {
+          "name": "west",
+          "x": 67.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 84.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "33cfcba24a54965dfef265c7735e4b49ae5bc17c9f5f68970174854076f84aa9",
+      "sha256_raw": "67f75fc5c5edf1cda5cbe6b273ab774e7c9fa5869989a257d4f20771c1891fd4",
+      "sha256_verbatim": "33cfcba24a54965dfef265c7735e4b49ae5bc17c9f5f68970174854076f84aa9",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/918",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "MESH:D004247",
+        "SO:0000352",
+        "dsDNA",
+        "plasmid"
+      ],
+      "title": "Protein Squiggle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "mrna_lnp_endosomal_escape",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "mRNA-LNP Delivery & Translation",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_comp_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_comp_lbl",
+      "locked": false,
+      "name": "Text: Cell surface",
+      "opacity": 1,
+      "originMm": [
+        7,
+        15.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": true,
+          "text": "Cell surface"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_conn_1": {
+      "badge": "Endocytosis",
+      "bendMm": -2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_lnp_grp",
+        "port": "east"
+      },
+      "id": "a_conn_1",
+      "kind": "transport",
+      "locked": false,
+      "name": "LNP to Uptake",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#111827",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "a_uptake_grp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_conn_2": {
+      "badge": "Maturation",
+      "bendMm": 2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_uptake_grp",
+        "port": "east"
+      },
+      "id": "a_conn_2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Uptake to Endosome",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#111827",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "a_endo_grp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_endo_grp": {
+      "children": [
+        "a_endo_outer",
+        "a_endo_inner",
+        "a_endo_lnp",
+        "a_endo_rna_s0",
+        "a_endo_rna_s1",
+        "a_endo_rna_s2",
+        "a_endo_rna_s3",
+        "a_endo_rna_s4",
+        "a_endo_h_0",
+        "a_endo_h_1",
+        "a_endo_h_2"
+      ],
+      "creditIds": [],
+      "id": "a_endo_grp",
+      "locked": false,
+      "name": "Endosome",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_endo_h_0": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "a_endo_h_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Proton cue 0",
+      "opacity": 1,
+      "originMm": [
+        81.15,
+        26.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "a_endo_h_1": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "a_endo_h_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Proton cue 1",
+      "opacity": 1,
+      "originMm": [
+        91.25,
+        26.95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "a_endo_h_2": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "a_endo_h_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Proton cue 2",
+      "opacity": 1,
+      "originMm": [
+        90.95,
+        34.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "a_endo_inner": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 14.2,
+      "id": "a_endo_inner",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Endosome inner leaflet",
+      "opacity": 1,
+      "originMm": [
+        79.9,
+        23.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14.2
+    },
+    "a_endo_lnp": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 8.4,
+      "id": "a_endo_lnp",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Internalized LNP",
+      "opacity": 1,
+      "originMm": [
+        82.8,
+        26.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.4
+    },
+    "a_endo_outer": {
+      "creditIds": [],
+      "fill": "#F4E2BE",
+      "heightMm": 17,
+      "id": "a_endo_outer",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Endosome outer membrane",
+      "opacity": 1,
+      "originMm": [
+        78.5,
+        22.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 17
+    },
+    "a_endo_ph": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_endo_ph",
+      "locked": false,
+      "name": "Text: pH ~5.5",
+      "opacity": 1,
+      "originMm": [
+        87,
+        19.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": true,
+          "text": "pH ~5.5"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_endo_rna_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_endo_rna_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "a_endo_rna seg 0",
+      "opacity": 1,
+      "originMm": [
+        84.7,
+        30
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -32.905,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.025
+    },
+    "a_endo_rna_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_endo_rna_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "a_endo_rna seg 1",
+      "opacity": 1,
+      "originMm": [
+        86.4,
+        28.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 59.744,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.778
+    },
+    "a_endo_rna_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_endo_rna_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "a_endo_rna seg 2",
+      "opacity": 1,
+      "originMm": [
+        87.8,
+        31.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -36.254,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.86
+    },
+    "a_endo_rna_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_endo_rna_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "a_endo_rna seg 3",
+      "opacity": 1,
+      "originMm": [
+        89.3,
+        30.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 118.887,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.312
+    },
+    "a_endo_rna_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_endo_rna_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "a_endo_rna seg 4",
+      "opacity": 1,
+      "originMm": [
+        87.7,
+        33.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -163.072,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.404
+    },
+    "a_lbl_1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_1",
+      "locked": false,
+      "name": "Text: RNA in lipid",
+      "opacity": 1,
+      "originMm": [
+        21,
+        47.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "RNA in lipid"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_2",
+      "locked": false,
+      "name": "Text: Uptake",
+      "opacity": 1,
+      "originMm": [
+        54,
+        47.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Uptake"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_3",
+      "locked": false,
+      "name": "Text: Endosome",
+      "opacity": 1,
+      "originMm": [
+        87,
+        47.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Endosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_letter": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_letter",
+      "locked": false,
+      "name": "Text: a",
+      "opacity": 1,
+      "originMm": [
+        4,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "a"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lnp_cap": {
+      "creditIds": [],
+      "fill": "#CC79A7",
+      "heightMm": 1.5,
+      "id": "a_lnp_cap",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "mRNA 5' cap",
+      "opacity": 1,
+      "originMm": [
+        16.05,
+        28.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.5
+    },
+    "a_lnp_grp": {
+      "children": [
+        "a_lnp_outer",
+        "a_lnp_inner",
+        "a_lnp_head_0",
+        "a_lnp_head_1",
+        "a_lnp_head_2",
+        "a_lnp_head_3",
+        "a_lnp_head_4",
+        "a_lnp_head_5",
+        "a_lnp_head_6",
+        "a_lnp_head_7",
+        "a_lnp_head_8",
+        "a_lnp_head_9",
+        "a_lnp_head_10",
+        "a_lnp_head_11",
+        "a_lnp_rna_s0",
+        "a_lnp_rna_s1",
+        "a_lnp_rna_s2",
+        "a_lnp_rna_s3",
+        "a_lnp_rna_s4",
+        "a_lnp_rna_s5",
+        "a_lnp_rna_s6",
+        "a_lnp_cap"
+      ],
+      "creditIds": [],
+      "id": "a_lnp_grp",
+      "locked": false,
+      "name": "RNA in lipid",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_lnp_head_0": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 0",
+      "opacity": 1,
+      "originMm": [
+        28.8,
+        30.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_1": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 1",
+      "opacity": 1,
+      "originMm": [
+        27.661,
+        34.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_10": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_10",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 10",
+      "opacity": 1,
+      "originMm": [
+        24.55,
+        22.939
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_11": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_11",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 11",
+      "opacity": 1,
+      "originMm": [
+        27.661,
+        26.05
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 2",
+      "opacity": 1,
+      "originMm": [
+        24.55,
+        37.661
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_3": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 3",
+      "opacity": 1,
+      "originMm": [
+        20.3,
+        38.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_4": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 4",
+      "opacity": 1,
+      "originMm": [
+        16.05,
+        37.661
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_5": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 5",
+      "opacity": 1,
+      "originMm": [
+        12.939,
+        34.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_6": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 6",
+      "opacity": 1,
+      "originMm": [
+        11.8,
+        30.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_7": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_7",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 7",
+      "opacity": 1,
+      "originMm": [
+        12.939,
+        26.05
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_8": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_8",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 8",
+      "opacity": 1,
+      "originMm": [
+        16.05,
+        22.939
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_head_9": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.4,
+      "id": "a_lnp_head_9",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Lipid head 9",
+      "opacity": 1,
+      "originMm": [
+        20.3,
+        21.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.4
+    },
+    "a_lnp_inner": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 12.4,
+      "id": "a_lnp_inner",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP inner lipid ring",
+      "opacity": 1,
+      "originMm": [
+        14.8,
+        24.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokeDash": "dashed",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.4
+    },
+    "a_lnp_outer": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 17,
+      "id": "a_lnp_outer",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP outer lipid shell",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        22.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 17
+    },
+    "a_lnp_rna_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 0",
+      "opacity": 1,
+      "originMm": [
+        16.8,
+        29
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -36.027,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.72
+    },
+    "a_lnp_rna_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 1",
+      "opacity": 1,
+      "originMm": [
+        19,
+        27.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 63.435,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.354
+    },
+    "a_lnp_rna_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 2",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        30.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -48.504,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.471
+    },
+    "a_lnp_rna_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 3",
+      "opacity": 1,
+      "originMm": [
+        22.8,
+        27.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 54.462,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.441
+    },
+    "a_lnp_rna_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 4",
+      "opacity": 1,
+      "originMm": [
+        24.8,
+        30.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 126.87,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "a_lnp_rna_s5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s5",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 5",
+      "opacity": 1,
+      "originMm": [
+        22.4,
+        33.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -154.983,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.311
+    },
+    "a_lnp_rna_s6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_lnp_rna_s6",
+      "kind": "line",
+      "locked": false,
+      "name": "a_lnp_rna seg 6",
+      "opacity": 1,
+      "originMm": [
+        19.4,
+        32.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 138.013,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.05,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.691
+    },
+    "a_pm": {
+      "creditIds": [],
+      "docks": [],
+      "head": "#0072B2",
+      "headRadiusMm": 0.55,
+      "id": "a_pm",
+      "locked": false,
+      "name": "Invaginating plasma membrane",
+      "opacity": 1,
+      "originMm": [
+        45,
+        31.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.25,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              5.5,
+              6.2
+            ],
+            "c2": [
+              12.5,
+              6.2
+            ],
+            "end": [
+              18,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "#111827",
+      "thicknessMm": 3.8,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Text: Particle internalization",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Particle internalization"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_up_lnp": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 7.2,
+      "id": "a_up_lnp",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Endocytosed LNP",
+      "opacity": 1,
+      "originMm": [
+        50.4,
+        24
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.2
+    },
+    "a_up_rna_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_up_rna_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "a_up_rna seg 0",
+      "opacity": 1,
+      "originMm": [
+        52,
+        26.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -32.005,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.887
+    },
+    "a_up_rna_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_up_rna_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "a_up_rna seg 1",
+      "opacity": 1,
+      "originMm": [
+        53.6,
+        25.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 61.39,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.506
+    },
+    "a_up_rna_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_up_rna_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "a_up_rna seg 2",
+      "opacity": 1,
+      "originMm": [
+        54.8,
+        28
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -39.806,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.562
+    },
+    "a_up_rna_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_up_rna_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "a_up_rna seg 3",
+      "opacity": 1,
+      "originMm": [
+        56,
+        27
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 120.256,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.778
+    },
+    "a_up_rna_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_up_rna_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "a_up_rna seg 4",
+      "opacity": 1,
+      "originMm": [
+        54.6,
+        29.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -163.301,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.088
+    },
+    "a_uptake_grp": {
+      "children": [
+        "a_pm",
+        "a_up_lnp",
+        "a_up_rna_s0",
+        "a_up_rna_s1",
+        "a_up_rna_s2",
+        "a_up_rna_s3",
+        "a_up_rna_s4"
+      ],
+      "creditIds": [],
+      "id": "a_uptake_grp",
+      "locked": false,
+      "name": "Uptake",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "a_zone": {
+      "creditIds": [],
+      "fill": "#B2DCF2",
+      "heightMm": 40,
+      "id": "a_zone",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cell surface zone",
+      "opacity": 1,
+      "originMm": [
+        4,
+        11
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#70AED0",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 100
+    },
+    "b_antigen": {
+      "creditIds": [
+        "niaid_918"
+      ],
+      "iconId": "niaid_918",
+      "id": "b_antigen",
+      "locked": false,
+      "name": "Antigen",
+      "opacity": 1,
+      "originMm": [
+        78,
+        74.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_comp_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_comp_lbl",
+      "locked": false,
+      "name": "Text: Cytosol",
+      "opacity": 1,
+      "originMm": [
+        7,
+        66.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": true,
+          "text": "Cytosol"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_conn_1": {
+      "badge": "Escape",
+      "bendMm": -2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_escape_grp",
+        "port": "east"
+      },
+      "id": "b_conn_1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Escape to Ribosome",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#111827",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "b_ribosome",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_conn_2": {
+      "badge": "Translation",
+      "bendMm": 2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ribosome",
+        "port": "east"
+      },
+      "id": "b_conn_2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Ribosome to Antigen",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#111827",
+      "strokePt": 0.7,
+      "to": {
+        "nodeId": "b_antigen",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_esc_cap": {
+      "creditIds": [],
+      "fill": "#CC79A7",
+      "heightMm": 1.5,
+      "id": "b_esc_cap",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Escaped mRNA 5' cap",
+      "opacity": 1,
+      "originMm": [
+        29.25,
+        81.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.5
+    },
+    "b_esc_gap": {
+      "creditIds": [],
+      "fill": "#F4E2BE",
+      "heightMm": 6.4,
+      "id": "b_esc_gap",
+      "kind": "rect",
+      "locked": false,
+      "name": "Endosome discontinuity",
+      "opacity": 1,
+      "originMm": [
+        24.3,
+        78.8
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "b_esc_inner": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 12,
+      "id": "b_esc_inner",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Disrupted endosome lumen",
+      "opacity": 1,
+      "originMm": [
+        13.5,
+        76
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#56B4E9",
+      "strokeDash": "dotted",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_esc_lip_0": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "b_esc_lip_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Fusion lipid 0",
+      "opacity": 1,
+      "originMm": [
+        24.65,
+        77.85
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "b_esc_lip_1": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "b_esc_lip_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Fusion lipid 1",
+      "opacity": 1,
+      "originMm": [
+        24.65,
+        84.85
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "b_esc_lip_2": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "b_esc_lip_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Fusion lipid 2",
+      "opacity": 1,
+      "originMm": [
+        25.95,
+        79.05
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "b_esc_lip_3": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.3,
+      "id": "b_esc_lip_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Fusion lipid 3",
+      "opacity": 1,
+      "originMm": [
+        25.95,
+        83.65
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.3
+    },
+    "b_esc_outer": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 15,
+      "id": "b_esc_outer",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Disrupted endosome",
+      "opacity": 1,
+      "originMm": [
+        12,
+        74.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokeDash": "dashed",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_esc_rna_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_esc_rna_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "b_esc_rna seg 0",
+      "opacity": 1,
+      "originMm": [
+        15.9,
+        83.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -56.725,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.828
+    },
+    "b_esc_rna_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_esc_rna_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "b_esc_rna seg 1",
+      "opacity": 1,
+      "originMm": [
+        18,
+        80.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 48.504,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.471
+    },
+    "b_esc_rna_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_esc_rna_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "b_esc_rna seg 2",
+      "opacity": 1,
+      "originMm": [
+        20.3,
+        83.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -39.806,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.124
+    },
+    "b_esc_rna_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_esc_rna_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "b_esc_rna seg 3",
+      "opacity": 1,
+      "originMm": [
+        22.7,
+        81.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 28.301,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.953
+    },
+    "b_esc_rna_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_esc_rna_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "b_esc_rna seg 4",
+      "opacity": 1,
+      "originMm": [
+        25.3,
+        82.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -32.005,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.83
+    },
+    "b_esc_rna_s5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_esc_rna_s5",
+      "kind": "line",
+      "locked": false,
+      "name": "b_esc_rna seg 5",
+      "opacity": 1,
+      "originMm": [
+        27.7,
+        81.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 25.56,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.55
+    },
+    "b_escape_grp": {
+      "children": [
+        "b_esc_outer",
+        "b_esc_inner",
+        "b_esc_gap",
+        "b_esc_lip_0",
+        "b_esc_lip_1",
+        "b_esc_lip_2",
+        "b_esc_lip_3",
+        "b_esc_rna_s0",
+        "b_esc_rna_s1",
+        "b_esc_rna_s2",
+        "b_esc_rna_s3",
+        "b_esc_rna_s4",
+        "b_esc_rna_s5",
+        "b_esc_cap"
+      ],
+      "creditIds": [],
+      "id": "b_escape_grp",
+      "locked": false,
+      "name": "RNA release",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "b_lbl_1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_1",
+      "locked": false,
+      "name": "Text: RNA release",
+      "opacity": 1,
+      "originMm": [
+        21,
+        98.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "RNA release"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_2",
+      "locked": false,
+      "name": "Text: Ribosome",
+      "opacity": 1,
+      "originMm": [
+        54,
+        98.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Ribosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_3",
+      "locked": false,
+      "name": "Text: Antigen",
+      "opacity": 1,
+      "originMm": [
+        87,
+        98.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Antigen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_letter": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_letter",
+      "locked": false,
+      "name": "Text: b",
+      "opacity": 1,
+      "originMm": [
+        4,
+        59
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "b"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ribosome": {
+      "creditIds": [
+        "niaid_448"
+      ],
+      "iconId": "niaid_448",
+      "id": "b_ribosome",
+      "locked": false,
+      "name": "Ribosome",
+      "opacity": 1,
+      "originMm": [
+        45,
+        73
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Text: Release and translation",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        59
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Release and translation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_zone": {
+      "creditIds": [],
+      "fill": "#F4E2BE",
+      "heightMm": 40,
+      "id": "b_zone",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cytosol zone",
+      "opacity": 1,
+      "originMm": [
+        4,
+        62
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D2B686",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 100
+    },
+    "c_grid_y_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid y=100",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "c_grid_y_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid y=25",
+      "opacity": 1,
+      "originMm": [
+        124,
+        70.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "c_grid_y_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid y=50",
+      "opacity": 1,
+      "originMm": [
+        124,
+        54.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "c_grid_y_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_grid_y_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid y=75",
+      "opacity": 1,
+      "originMm": [
+        124,
+        38.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "c_leg_d1": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.8,
+      "id": "c_leg_d1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Legend LNP dot",
+      "opacity": 1,
+      "originMm": [
+        154.1,
+        24.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_leg_d2": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.6,
+      "id": "c_leg_d2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Legend ctrl dot",
+      "opacity": 1,
+      "originMm": [
+        154.2,
+        29.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.6
+    },
+    "c_leg_l1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_leg_l1",
+      "kind": "line",
+      "locked": false,
+      "name": "Legend LNP line",
+      "opacity": 1,
+      "originMm": [
+        152.5,
+        25.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.2,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5
+    },
+    "c_leg_l2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_leg_l2",
+      "kind": "line",
+      "locked": false,
+      "name": "Legend ctrl line",
+      "opacity": 1,
+      "originMm": [
+        152.5,
+        30.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokeDash": "dashed",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5
+    },
+    "c_leg_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_leg_t1",
+      "locked": false,
+      "name": "Text: LNP-mRNA",
+      "opacity": 1,
+      "originMm": [
+        158.8,
+        26
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "LNP-mRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_leg_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_leg_t2",
+      "locked": false,
+      "name": "Text: No escape",
+      "opacity": 1,
+      "originMm": [
+        158.8,
+        31
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "No escape"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_letter": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_letter",
+      "locked": false,
+      "name": "Text: c",
+      "opacity": 1,
+      "originMm": [
+        108,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "c"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1_line_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s1_line_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s1_line seg 0",
+      "opacity": 1,
+      "originMm": [
+        124,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -65.398,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 30.026
+    },
+    "c_s1_line_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s1_line_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s1_line seg 1",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        59.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -66.392,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 31.212
+    },
+    "c_s1_line_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s1_line_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s1_line seg 2",
+      "opacity": 1,
+      "originMm": [
+        149,
+        31.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 48.842,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 18.993
+    },
+    "c_s1_line_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s1_line_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s1_line seg 3",
+      "opacity": 1,
+      "originMm": [
+        161.5,
+        45.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 52.431,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 20.502
+    },
+    "c_s1_pt_0": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2,
+      "id": "c_s1_pt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP-mRNA pt 0",
+      "opacity": 1,
+      "originMm": [
+        123,
+        86
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "c_s1_pt_1": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2,
+      "id": "c_s1_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP-mRNA pt 1",
+      "opacity": 1,
+      "originMm": [
+        135.5,
+        58.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "c_s1_pt_2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2,
+      "id": "c_s1_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP-mRNA pt 2",
+      "opacity": 1,
+      "originMm": [
+        148,
+        30.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "c_s1_pt_3": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2,
+      "id": "c_s1_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP-mRNA pt 3",
+      "opacity": 1,
+      "originMm": [
+        160.5,
+        44.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "c_s1_pt_4": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2,
+      "id": "c_s1_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "LNP-mRNA pt 4",
+      "opacity": 1,
+      "originMm": [
+        173,
+        60.65
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "c_s2_line_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s2_line_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s2_line seg 0",
+      "opacity": 1,
+      "originMm": [
+        124,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -20.002,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokeDash": "dashed",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 13.302
+    },
+    "c_s2_line_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s2_line_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s2_line seg 1",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        82.45
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -17.328,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokeDash": "dashed",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 13.094
+    },
+    "c_s2_line_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s2_line_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s2_line seg 2",
+      "opacity": 1,
+      "originMm": [
+        149,
+        78.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 8.867,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokeDash": "dashed",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.651
+    },
+    "c_s2_line_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_s2_line_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "c_s2_line seg 3",
+      "opacity": 1,
+      "originMm": [
+        161.5,
+        80.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 11.75,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokeDash": "dashed",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.768
+    },
+    "c_s2_pt_0": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.8,
+      "id": "c_s2_pt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "No escape pt 0",
+      "opacity": 1,
+      "originMm": [
+        123.1,
+        86.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_s2_pt_1": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.8,
+      "id": "c_s2_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "No escape pt 1",
+      "opacity": 1,
+      "originMm": [
+        135.6,
+        81.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_s2_pt_2": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.8,
+      "id": "c_s2_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "No escape pt 2",
+      "opacity": 1,
+      "originMm": [
+        148.1,
+        77.65
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_s2_pt_3": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.8,
+      "id": "c_s2_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "No escape pt 3",
+      "opacity": 1,
+      "originMm": [
+        160.6,
+        79.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_s2_pt_4": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1.8,
+      "id": "c_s2_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "No escape pt 4",
+      "opacity": 1,
+      "originMm": [
+        173.1,
+        82.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "c_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_sub",
+      "locked": false,
+      "name": "Text: Synthetic",
+      "opacity": 1,
+      "originMm": [
+        114.5,
+        14.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Synthetic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Text: Reporter kinetics",
+      "opacity": 1,
+      "originMm": [
+        114.5,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Reporter kinetics"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "c_xlbl_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_0",
+      "locked": false,
+      "name": "Text: 0",
+      "opacity": 1,
+      "originMm": [
+        124,
+        91.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_12": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_12",
+      "locked": false,
+      "name": "Text: 12",
+      "opacity": 1,
+      "originMm": [
+        149,
+        91.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "12"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_18": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_18",
+      "locked": false,
+      "name": "Text: 18",
+      "opacity": 1,
+      "originMm": [
+        161.5,
+        91.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "18"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_24": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_24",
+      "locked": false,
+      "name": "Text: 24",
+      "opacity": 1,
+      "originMm": [
+        174,
+        91.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "24"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlbl_6": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlbl_6",
+      "locked": false,
+      "name": "Text: 6",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        91.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "6"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xtick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 0",
+      "opacity": 1,
+      "originMm": [
+        124,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtick_12": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_12",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 12",
+      "opacity": 1,
+      "originMm": [
+        149,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtick_18": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_18",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 18",
+      "opacity": 1,
+      "originMm": [
+        161.5,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtick_24": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_24",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 24",
+      "opacity": 1,
+      "originMm": [
+        174,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtick_6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xtick_6",
+      "kind": "line",
+      "locked": false,
+      "name": "X tick 6",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_xtitle": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xtitle",
+      "locked": false,
+      "name": "Text: Time (h)",
+      "opacity": 1,
+      "originMm": [
+        149,
+        98.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Time (h)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 65
+    },
+    "c_ylbl_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_0",
+      "locked": false,
+      "name": "Text: 0",
+      "opacity": 1,
+      "originMm": [
+        122,
+        87.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_100",
+      "locked": false,
+      "name": "Text: 100",
+      "opacity": 1,
+      "originMm": [
+        122,
+        22.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_25": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_25",
+      "locked": false,
+      "name": "Text: 25",
+      "opacity": 1,
+      "originMm": [
+        122,
+        71.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "25"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_50",
+      "locked": false,
+      "name": "Text: 50",
+      "opacity": 1,
+      "originMm": [
+        122,
+        55.35
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ylbl_75": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ylbl_75",
+      "locked": false,
+      "name": "Text: 75",
+      "opacity": 1,
+      "originMm": [
+        122,
+        39.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "75"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ytick_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 0",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        87
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_100",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 100",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        22
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_25": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_25",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 25",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        70.75
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_50",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 50",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        54.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytick_75": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_ytick_75",
+      "kind": "line",
+      "locked": false,
+      "name": "Y tick 75",
+      "opacity": 1,
+      "originMm": [
+        122.8,
+        38.25
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.2
+    },
+    "c_ytitle": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ytitle",
+      "locked": false,
+      "name": "Text: Signal (a.u.)",
+      "opacity": 1,
+      "originMm": [
+        112,
+        54.5
+      ],
+      "rotationDeg": -90,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Signal (a.u.)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_zone",
+        "a_letter",
+        "a_title",
+        "a_comp_lbl",
+        "a_lnp_grp",
+        "a_uptake_grp",
+        "a_endo_grp",
+        "a_endo_ph",
+        "a_lbl_1",
+        "a_lbl_2",
+        "a_lbl_3",
+        "a_conn_1",
+        "a_conn_2"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_zone",
+        "b_letter",
+        "b_title",
+        "b_comp_lbl",
+        "b_escape_grp",
+        "b_ribosome",
+        "b_antigen",
+        "b_lbl_1",
+        "b_lbl_2",
+        "b_lbl_3",
+        "b_conn_1",
+        "b_conn_2"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_letter",
+        "c_title",
+        "c_sub",
+        "c_grid_y_25",
+        "c_grid_y_50",
+        "c_grid_y_75",
+        "c_grid_y_100",
+        "c_xaxis",
+        "c_yaxis",
+        "c_xtick_0",
+        "c_xlbl_0",
+        "c_xtick_6",
+        "c_xlbl_6",
+        "c_xtick_12",
+        "c_xlbl_12",
+        "c_xtick_18",
+        "c_xlbl_18",
+        "c_xtick_24",
+        "c_xlbl_24",
+        "c_ytick_0",
+        "c_ylbl_0",
+        "c_ytick_25",
+        "c_ylbl_25",
+        "c_ytick_50",
+        "c_ylbl_50",
+        "c_ytick_75",
+        "c_ylbl_75",
+        "c_ytick_100",
+        "c_ylbl_100",
+        "c_xtitle",
+        "c_ytitle",
+        "c_s2_line_s0",
+        "c_s2_line_s1",
+        "c_s2_line_s2",
+        "c_s2_line_s3",
+        "c_s2_pt_0",
+        "c_s2_pt_1",
+        "c_s2_pt_2",
+        "c_s2_pt_3",
+        "c_s2_pt_4",
+        "c_s1_line_s0",
+        "c_s1_line_s1",
+        "c_s1_line_s2",
+        "c_s1_line_s3",
+        "c_s1_pt_0",
+        "c_s1_pt_1",
+        "c_s1_pt_2",
+        "c_s1_pt_3",
+        "c_s1_pt_4",
+        "c_leg_l1",
+        "c_leg_d1",
+        "c_leg_t1",
+        "c_leg_l2",
+        "c_leg_d2",
+        "c_leg_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": null,
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "mRNA-LNP Vaccine Delivery, Endosomal Escape & Translation"
+}

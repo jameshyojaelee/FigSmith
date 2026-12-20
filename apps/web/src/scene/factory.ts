@@ -6,7 +6,7 @@ import { iconHeight, parentMap } from "./geometry";
 import { JOURNAL_SPECS, artboardFor, themeFor } from "./registry";
 import type {
   ColorEncoding, ColorRamp, ConnectorKind, ConnectorNode, Edit, FigSmithDocV1, GroupNode, IconNode, Id, LabwareKind, LabwareNode, MicroplateNode,
-  ParametricDnaNode, ParametricMembraneNode, PlateFormat, Point, Preset, Run, SceneNode, ShapeNode, Spine, TextNode, Well,
+  Paint, ParametricDnaNode, ParametricMembraneNode, PlateFormat, Point, Preset, Run, SceneNode, ShapeNode, Spine, TextNode, Well,
 } from "./types";
 import type { CatalogIcon } from "../catalog/catalog";
 
@@ -47,7 +47,7 @@ export function insertEdits(doc: FigSmithDocV1, node: SceneNode, parentId: Id | 
 
 export function makeIcon(doc: FigSmithDocV1, icon: CatalogIcon, origin: Point, widthMm = 18): IconNode {
   const id = uniqueId(doc, "icon");
-  return { ...base(id, [icon.id]), ...pose(origin), type: "icon", iconId: icon.id, widthMm, style: "studio", overrides: {} };
+  return { ...base(id, [icon.id]), ...pose(origin), type: "icon", iconId: icon.id, widthMm, style: "original", overrides: {} };
 }
 export function iconSize(icon: CatalogIcon, widthMm: number): [number, number] {
   return [widthMm, iconHeight(widthMm, icon)];
@@ -62,11 +62,11 @@ export function lineSpine(width: number): Spine {
 
 export function makeMembrane(doc: FigSmithDocV1, origin: Point, widthMm = 80, sagMm = 8): ParametricMembraneNode {
   const id = uniqueId(doc, "membrane");
-  return { ...base(id), ...pose(origin), type: "parametric_membrane", spine: arcSpine(widthMm, sagMm), thicknessMm: 4, headRadiusMm: 0.5, spacingMm: 1.2, head: "slot1", tail: "#CBD5E1", docks: [] };
+  return { ...base(id), ...pose(origin), type: "parametric_membrane", spine: arcSpine(widthMm, sagMm), thicknessMm: 5, headRadiusMm: 0.55, spacingMm: 1.3, head: "slot1", tail: "#CBD5E1", docks: [] };
 }
 export function makeDna(doc: FigSmithDocV1, origin: Point, lengthMm = 50): ParametricDnaNode {
   const id = uniqueId(doc, "dna");
-  return { ...base(id), ...pose(origin), type: "parametric_dna", spine: lineSpine(lengthMm), pitchMm: 10, amplitudeMm: 2.4, phaseDeg: 130, bpPerTurn: 10.5, rungs: true, strands: ["slot2", "slot3"] };
+  return { ...base(id), ...pose(origin), type: "parametric_dna", spine: lineSpine(lengthMm), pitchMm: 16, amplitudeMm: 3.2, phaseDeg: 130, bpPerTurn: 10.5, rungs: true, strands: ["slot2", "slot3"] };
 }
 export function makePlate(
   doc: FigSmithDocV1,
@@ -74,7 +74,7 @@ export function makePlate(
   format: PlateFormat = 96,
   widthMm = 42,
   wells?: Well[],
-  opts?: { colorEncoding?: ColorEncoding; colorRamp?: ColorRamp },
+  opts?: { colorEncoding?: ColorEncoding; colorRamp?: ColorRamp; showColorbar?: boolean; units?: string },
 ): MicroplateNode {
   const id = uniqueId(doc, "plate");
   const node: MicroplateNode = {
@@ -88,6 +88,8 @@ export function makePlate(
   };
   if (opts?.colorEncoding && opts.colorEncoding !== "categorical") node.colorEncoding = opts.colorEncoding;
   if (opts?.colorRamp) node.colorRamp = opts.colorRamp;
+  if (opts?.showColorbar !== undefined) node.showColorbar = opts.showColorbar;
+  if (opts?.units !== undefined) node.units = opts.units;
   return node;
 }
 export function makeLabware(doc: FigSmithDocV1, origin: Point, kind: LabwareKind = "tube"): LabwareNode {
@@ -104,9 +106,28 @@ export function makeShape(doc: FigSmithDocV1, origin: Point, kind: ShapeNode["ki
   const id = uniqueId(doc, kind);
   return { ...base(id), ...pose(origin), type: "shape", kind, widthMm: w, heightMm: h, radiusMm: kind === "rect" ? Math.min(1.5, w / 2, h / 2) : 0, fill: kind === "line" ? null : "#F1F5F9", stroke: "stroke", strokePt: 0.75 };
 }
-export function makeConnector(doc: FigSmithDocV1, from: { nodeId: Id; port: Id }, to: { nodeId: Id; port: Id }, kind: ConnectorKind = "activation", route: ConnectorNode["route"] = "straight"): ConnectorNode {
+export function makeConnector(
+  doc: FigSmithDocV1,
+  from: { nodeId: Id; port: Id },
+  to: { nodeId: Id; port: Id },
+  kind: ConnectorKind = "activation",
+  route: ConnectorNode["route"] = "straight",
+  opts?: { bendMm?: number; badge?: string; strokePt?: number; stroke?: Paint },
+): ConnectorNode {
   const id = uniqueId(doc, "connector");
-  return { ...base(id), type: "connector", from, to, kind, route, stroke: "stroke", strokePt: 0.75 };
+  const node: ConnectorNode = {
+    ...base(id),
+    type: "connector",
+    from,
+    to,
+    kind,
+    route,
+    stroke: opts?.stroke ?? "stroke",
+    strokePt: opts?.strokePt ?? 0.65,
+  };
+  if (opts?.bendMm !== undefined) node.bendMm = opts.bendMm;
+  if (opts?.badge !== undefined && opts.badge.length > 0) node.badge = opts.badge;
+  return node;
 }
 export function makePanel(doc: FigSmithDocV1, origin: Point, w: number, h: number, letter: string): GroupNode {
   const id = uniqueId(doc, "panel");

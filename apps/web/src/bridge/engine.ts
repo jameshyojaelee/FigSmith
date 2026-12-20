@@ -47,7 +47,7 @@ export type WasmRuntimeState = {
 export interface FigSmithEngine {
   readonly kind: "typescript" | "wasm-worker";
   info(): Promise<EngineInfo>;
-  frame(doc: FigSmithDocV1, mediaFor: (sourceId: Id) => { sha256: string } | null): LocalDraw[];
+  frame(doc: FigSmithDocV1, mediaFor: (sourceId: Id) => { sha256: string } | null, renderStyle?: "studio" | "editorial"): LocalDraw[];
   search(query: string, zeroOnly: boolean, limit: number): Hit[];
   audit(doc: FigSmithDocV1, rev: number, target: Target, ctx: AuditContext): Report;
   save(doc: FigSmithDocV1): string;
@@ -333,8 +333,8 @@ export class TypeScriptEngine implements FigSmithEngine {
       wasm,
     };
   }
-  frame(doc: FigSmithDocV1, mediaFor: (sourceId: Id) => { sha256: string } | null): LocalDraw[] {
-    return buildDisplayList(doc, { recolor: recolorSpec, mediaFor });
+  frame(doc: FigSmithDocV1, mediaFor: (sourceId: Id) => { sha256: string } | null, renderStyle?: "studio" | "editorial"): LocalDraw[] {
+    return buildDisplayList(doc, { recolor: recolorSpec, mediaFor, renderStyle });
   }
   search(query: string, zeroOnly: boolean, limit: number): Hit[] {
     return searchIcons(query, { zeroOnly, limit }).map((s) => toHit(s.icon));

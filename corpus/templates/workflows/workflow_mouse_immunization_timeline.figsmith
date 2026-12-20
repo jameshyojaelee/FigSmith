@@ -7,62 +7,6 @@
     "widthMm": 183
   },
   "attribution": {
-    "bioicons_community_marcel_tisch_blood_sample_tube": {
-      "author": "Marcel Tisch",
-      "id": "bioicons_community_marcel_tisch_blood_sample_tube",
-      "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "blood sample tube by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 78.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 169.5
-        },
-        {
-          "name": "west",
-          "x": 44.5,
-          "y": 127.5
-        },
-        {
-          "name": "east",
-          "x": 79.5,
-          "y": 127.5
-        }
-      ],
-      "sha256_norm": "1109e4a9a70b027f0373fefc18f457298e97bf716e022c12751757faa902fa05",
-      "sha256_raw": "5f34965209758c8821d190aa7c0fabee2f3f4c31f8ec8f3b318aed1b770cf025",
-      "sha256_verbatim": "1109e4a9a70b027f0373fefc18f457298e97bf716e022c12751757faa902fa05",
-      "source": "bioicons_community",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Blood_Immunology/Marcel_Tisch/blood_sample_tube.svg",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "Blood_Immunology",
-        "EFO:0000001",
-        "MESH:D004864",
-        "Marcel Tisch",
-        "centrifuge",
-        "conical tube",
-        "microcentrifuge tube",
-        "sample prep",
-        "sample tube",
-        "wet-lab"
-      ],
-      "title": "blood sample tube",
-      "viewBox": [
-        128,
-        256
-      ],
-      "zero_attribution_eligible": true
-    },
     "bioicons_servier_servier_antibody_1": {
       "author": "Servier",
       "id": "bioicons_servier_servier_antibody_1",
@@ -111,62 +55,194 @@
       ],
       "zero_attribution_eligible": false
     },
-    "healthicons_devices_syringe": {
-      "author": "Health Icons (Resolve to Save Lives)",
-      "id": "healthicons_devices_syringe",
+    "bioicons_servier_servier_testtube_pink": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_testtube_pink",
       "modifications_history": [
-        "Ingested verbatim from Health Icons (CC0-1.0)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Syringe by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "testtube pink by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
       "ports": [
         {
           "name": "north",
           "x": 63.5,
-          "y": 35.5
+          "y": 5.5
         },
         {
           "name": "south",
           "x": 63.5,
-          "y": 91.5
+          "y": 249.5
         },
         {
           "name": "west",
-          "x": 35.5,
+          "x": 45.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 82.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "3bc71edf29681e2a42cee62e788fcf44188dd1898fb4a185413eb2432772a08e",
+      "sha256_raw": "700b4e856c2195e0914fb2f4a46c6a645e814d50a725bbdb434c3767a9350e10",
+      "sha256_verbatim": "3bc71edf29681e2a42cee62e788fcf44188dd1898fb4a185413eb2432772a08e",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Chemistry/Servier/testtube-pink.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Chemistry",
+        "EFO:0000001",
+        "MESH:D004864",
+        "Servier",
+        "centrifuge",
+        "conical tube",
+        "microcentrifuge tube",
+        "sample prep",
+        "sample tube",
+        "wet-lab"
+      ],
+      "title": "testtube pink",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_282": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_282",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 766B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Lab Mouse by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 99.5
+        },
+        {
+          "name": "west",
+          "x": 8.5,
           "y": 63.5
         },
         {
           "name": "east",
-          "x": 91.5,
+          "x": 79.5,
           "y": 63.5
         }
       ],
-      "sha256_norm": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
-      "sha256_raw": "36f7fd6177008be5eb919389e9be6e4805f9c1ee3d7d634c61d2fa174aa9e1c5",
-      "sha256_verbatim": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
-      "source": "healthicons",
-      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/syringe.svg",
-      "spdx": "CC0-1.0",
+      "sha256_norm": "54d55ff883805b36ea2426e6cf28d63a9d51a47e0ac4f8e996bf0fff40b53ab2",
+      "sha256_raw": "e605cd78d7bdf5fdda2407cd1ec8965ae6c4218a1b35713f9d267629ba701ceb",
+      "sha256_verbatim": "54d55ff883805b36ea2426e6cf28d63a9d51a47e0ac4f8e996bf0fff40b53ab2",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/282",
+      "spdx": "US-Gov-PD",
       "tags": [
-        "Blood",
-        "Diagnostic",
-        "EFO:0000001",
-        "IP",
-        "Injection",
+        "ATAC-seq",
+        "B-DNA",
+        "BALB/c",
+        "C57BL/6",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "Immunity",
         "Lab",
-        "Liquid",
+        "MESH:D004247",
+        "MESH:D051379",
+        "NCBITaxon:10090",
+        "NHEJ",
+        "PDX",
+        "RT-qPCR",
+        "SO:0000352",
+        "biology",
+        "dsDNA",
+        "mice",
+        "mouse",
+        "murine"
+      ],
+      "title": "Lab Mouse",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_505": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_505",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 1298B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Syringe by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 67.5,
+          "y": 58.5
+        },
+        {
+          "name": "south",
+          "x": 67.5,
+          "y": 75.5
+        },
+        {
+          "name": "west",
+          "x": 52.5,
+          "y": 65.5
+        },
+        {
+          "name": "east",
+          "x": 79.5,
+          "y": 65.5
+        }
+      ],
+      "sha256_norm": "817a240d5e4234d2f9b454e15ddd4fffe4ccea5e094bb8023377860d91093a06",
+      "sha256_raw": "0ed1cbac641c80e7d8948e3012ffe09ff954c72d8850ad55c5c58a7dd0f1d281",
+      "sha256_verbatim": "817a240d5e4234d2f9b454e15ddd4fffe4ccea5e094bb8023377860d91093a06",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/505",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EFO:0000001",
+        "GO:0005694",
+        "HDR",
+        "IP",
+        "MESH:D004247",
         "MESH:D013594",
-        "Needle",
-        "Science",
-        "Treatment",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
         "dosing",
+        "dsDNA",
+        "equipment",
         "injection",
+        "lab equipment",
+        "liquid",
         "liquid handling",
         "micropipette",
-        "pipette",
-        "syringe",
-        "tail-vein IV"
+        "multicolor"
       ],
       "title": "Syringe",
       "viewBox": [
@@ -244,63 +320,6 @@
         256
       ],
       "zero_attribution_eligible": true
-    },
-    "scidraw_2c0b8260_c57_mouse": {
-      "author": "Long Li",
-      "id": "scidraw_2c0b8260_c57_mouse",
-      "modifications_history": [
-        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.5496316)",
-        "FigSmith v1.0: stripped 206B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "C57 Mouse by Long Li (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 127.5,
-          "y": 9.5
-        },
-        {
-          "name": "south",
-          "x": 127.5,
-          "y": 93.5
-        },
-        {
-          "name": "west",
-          "x": 6.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 245.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "3873f1ab7dc15f1467b2bf89a3efe7bab53d17dd00f6cd1a51e13a201fda64b7",
-      "sha256_raw": "88ebe04321f50601f54ee0f816c7b3a2633dcad417bf58df1d810412dc2b6c7a",
-      "sha256_verbatim": "3873f1ab7dc15f1467b2bf89a3efe7bab53d17dd00f6cd1a51e13a201fda64b7",
-      "source": "scidraw",
-      "source_url": "https://scidraw.io/files/C57.svg",
-      "spdx": "CC-BY-4.0",
-      "tags": [
-        "BALB/c",
-        "C57BL/6",
-        "MESH:D051379",
-        "NCBITaxon:10090",
-        "PDX",
-        "doi:10.5281/zenodo.5496316",
-        "mice",
-        "mouse",
-        "murine",
-        "preclinical",
-        "xenograft"
-      ],
-      "title": "C57 Mouse",
-      "viewBox": [
-        256,
-        128
-      ],
-      "zero_attribution_eligible": false
     }
   },
   "captionPanelRefs": null,
@@ -353,9 +372,9 @@
     },
     "blood": {
       "creditIds": [
-        "bioicons_community_marcel_tisch_blood_sample_tube"
+        "bioicons_servier_servier_testtube_pink"
       ],
-      "iconId": "bioicons_community_marcel_tisch_blood_sample_tube",
+      "iconId": "bioicons_servier_servier_testtube_pink",
       "id": "blood",
       "locked": false,
       "name": "Day 28 Serum Bleed",
@@ -458,9 +477,9 @@
     },
     "mouse": {
       "creditIds": [
-        "scidraw_2c0b8260_c57_mouse"
+        "niaid_282"
       ],
-      "iconId": "scidraw_2c0b8260_c57_mouse",
+      "iconId": "niaid_282",
       "id": "mouse",
       "locked": false,
       "name": "C57BL/6 Cohort",
@@ -479,9 +498,9 @@
     },
     "syr": {
       "creditIds": [
-        "healthicons_devices_syringe"
+        "niaid_505"
       ],
-      "iconId": "healthicons_devices_syringe",
+      "iconId": "niaid_505",
       "id": "syr",
       "locked": false,
       "name": "Day 14 Boost",
@@ -493,7 +512,7 @@
       "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "style": "original",
+      "style": "studio",
       "type": "icon",
       "visible": true,
       "widthMm": 16

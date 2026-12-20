@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_ebola_filament__tube_grad" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_ebola_filament__core_bg" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#1E5F6E"/>
+      <stop offset="55%" stop-color="#144450"/>
+      <stop offset="100%" stop-color="#0C2C36"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_ebola_filament__helix_grad" x1="20%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#1B6678"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_ebola_filament__stud_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="50%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Glycoprotein (GP) Studs firmly anchored along Outer & Inner Shepherd's Crook Contour -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="url(#fs_studio_ebola_filament__stud_grad)">
+    <!-- Outer top bend studs -->
+    <circle cx="34" cy="23.5" r="3.2"/>
+    <circle cx="48.5" cy="16.2" r="3.2"/>
+    <circle cx="64.5" cy="16.2" r="3.2"/>
+    <circle cx="79" cy="23" r="3.2"/>
+    <!-- Left crook curl outer studs -->
+    <circle cx="22.5" cy="36" r="3.2"/>
+    <circle cx="18.5" cy="51.5" r="3.2"/>
+    <circle cx="24.5" cy="65.5" r="3.2"/>
+    <circle cx="38.5" cy="72" r="3.1"/>
+    <!-- Inner curl studs (anchored right on inner tube wall) -->
+    <circle cx="42" cy="37" r="2.7"/>
+    <circle cx="57" cy="34.5" r="2.7"/>
+    <circle cx="67" cy="44" r="2.7"/>
+    <!-- Right descending stem outer studs -->
+    <circle cx="87.5" cy="37.5" r="3.2"/>
+    <circle cx="87.2" cy="54" r="3.2"/>
+    <circle cx="91.2" cy="70.5" r="3.2"/>
+    <circle cx="100.5" cy="85" r="3.2"/>
+    <circle cx="110.5" cy="98" r="3.2"/>
+    <!-- Inner descending stem studs (anchored right on inner tube wall) -->
+    <circle cx="67.5" cy="59" r="3.0"/>
+    <circle cx="69.5" cy="75" r="3.0"/>
+    <circle cx="77.5" cy="90" r="3.1"/>
+    <circle cx="89" cy="103.5" r="3.1"/>
+    <circle cx="101.5" cy="111.2" r="3.1"/>
+  </g>
+
+  <!-- Main Uniformly Thick Shepherd's Crook Filament Body -->
+  <path d="M44,52.5
+           C39.5,52.5 36.5,48.5 37.5,43.5
+           C39,36.5 47.5,33.5 56,34.5
+           C64.5,35.5 68.5,41 68.5,48.5
+           C68.5,59 68,69 73.5,81
+           C78.5,91.8 87.5,101 97.5,109
+           C102,112.5 108,111 110.5,106.5
+           C113,102 111.5,96 107.2,92.5
+           C99.5,86.2 93.2,79 89.8,71
+           C86.2,62.5 87.5,53.5 87.2,44.5
+           C86.8,28.5 74.5,17 57,16.5
+           C37.5,16 21.5,29.5 19.5,47.5
+           C17.8,62.5 29,72.5 43.5,71.5
+           C49.2,71 52.5,66.5 52,61.5
+           C51.5,56.5 48.2,52.5 44,52.5 Z"
+        fill="url(#fs_studio_ebola_filament__tube_grad)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Highlight Ribbon along Outer Upper-Left Bend -->
+  <path d="M23.5,47 C25.2,32 38.5,20.5 56.5,20.5 C70,20.5 80.5,28.5 82.8,41 C78,30.5 68,24.5 56.2,24.5 C40.5,24.5 28.5,34.5 26.5,48.5 C25.8,53.5 27,58.5 29.8,62.5 C25.2,58.8 22.8,53.2 23.5,47 Z"
+        fill="#FFFFFF" fill-opacity="0.52"/>
+  <path d="M84,57 C83.8,65 86.2,73.5 91.5,81.5 C95.8,88 101.5,93.5 107,97.5 C102.5,95.5 96,90 91,83.5 C85.5,76 82.5,66.5 84,57 Z"
+        fill="#FFFFFF" fill-opacity="0.34"/>
+
+  <!-- Deep Shadow along Curl Interior & Lower Edge of Tube -->
+  <path d="M37.5,43.5 C39,36.5 47.5,33.5 56,34.5 C64.5,35.5 68.5,41 68.5,48.5 C68.5,56 68.2,63 70.5,71 C65.8,63.5 64.5,55.5 64.5,48 C64.5,41.8 61,38.2 55.2,37.8 C47.8,37.2 41.8,40.2 40.5,45.8 C39.5,50 42.5,53 46.5,54.5 C40.5,54.2 36.2,49.5 37.5,43.5 Z"
+        fill="#8A4514" fill-opacity="0.36"/>
+  <path d="M26,64.5 C31.5,69.5 38.5,71.2 45.5,70.2 C49.2,69.6 51.5,66.8 51.5,63.2 C48.5,66.2 44.2,67.5 38.5,67.2 C33.5,66.8 29,65.8 26,64.5 Z"
+        fill="#8A4514" fill-opacity="0.32"/>
+  <path d="M74,80.5 C79,91 87.8,100 97.5,108 C101.5,111.2 106.8,110.2 109.5,106.5 C105.2,107.8 100.8,106.2 96.5,102.5 C87.8,95.2 80.5,87 76.2,78.5 Z"
+        fill="#8A4514" fill-opacity="0.34"/>
+
+  <!-- Short Exposed Helical Nucleocapsid Core Window -->
+  <path d="M70.5,54.5 C70.5,64 72.2,72.5 77,81.8 C80.5,82.8 87.2,80.5 89.2,76 C85.5,68.2 84.5,60.5 84.5,52.8 C80.2,51.2 73.5,52 70.5,54.5 Z"
+        fill="url(#fs_studio_ebola_filament__core_bg)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Coiled Helical Core inside the Cutaway Window (clean stacked helical turns) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72.5,56.5 C76.5,54 81.5,55 83.2,57.8 C84.5,59.8 75.5,62 72.8,64.2 C70.8,65.8 81.5,63.5 84,66.5 C85.8,68.8 76.5,71 74.5,73.5 C73,75.5 83.2,73.2 86.2,76"
+          fill="none" stroke="#0C2C36" stroke-width="5.4"/>
+    <path d="M72.5,56.5 C76.5,54 81.5,55 83.2,57.8 C84.5,59.8 75.5,62 72.8,64.2 C70.8,65.8 81.5,63.5 84,66.5 C85.8,68.8 76.5,71 74.5,73.5 C73,75.5 83.2,73.2 86.2,76"
+          fill="none" stroke="url(#fs_studio_ebola_filament__helix_grad)" stroke-width="3.6"/>
+    <path d="M72.5,56.5 C76.5,54 81.5,55 83.2,57.8 C84.5,59.8 75.5,62 72.8,64.2 C70.8,65.8 81.5,63.5 84,66.5 C85.8,68.8 76.5,71 74.5,73.5 C73,75.5 83.2,73.2 86.2,76"
+          fill="none" stroke="#BCF4E8" stroke-width="1.1" stroke-opacity="0.85"/>
+  </g>
+
+  <!-- Crisp beveled rim highlight at top & bottom of cutaway window -->
+  <path d="M71.5,54.8 C75,52.8 80.5,52.5 84,53.5" fill="none" stroke="#FFF0B9" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.78"/>
+  <path d="M77.5,81.2 C81.5,81.8 86.5,79.8 88.5,76.2" fill="none" stroke="#FFF0B9" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.68"/>
+</svg>

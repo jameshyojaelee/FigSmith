@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Plot interior -->
+  <rect x="15" y="15" width="98" height="98" rx="4" fill="#FFFFFF" stroke="none"/>
+  <!-- Matte stepped survival gap ribbon between upper and lower staircases -->
+  <polygon points="22,28 42,28 42,38 64,38 64,48 86,48 86,58 106,58 106,92 92,92 92,78 70,78 70,62 50,62 50,45 32,45 32,28" fill="#D6ECE8" stroke="none"/>
+  <!-- Open orthogonal axes -->
+  <path d="M 22 18 L 22 106 L 110 106" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Axis tick marks -->
+  <line x1="18" y1="28" x2="22" y2="28" stroke="#24534C" stroke-width="1.1" stroke-linecap="round"/>
+  <line x1="18" y1="67" x2="22" y2="67" stroke="#24534C" stroke-width="1.1" stroke-linecap="round"/>
+  <line x1="50" y1="106" x2="50" y2="110" stroke="#24534C" stroke-width="1.1" stroke-linecap="round"/>
+  <line x1="78" y1="106" x2="78" y2="110" stroke="#24534C" stroke-width="1.1" stroke-linecap="round"/>
+  <line x1="106" y1="106" x2="106" y2="110" stroke="#24534C" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- Upper Kaplan-Meier staircase (solid dark sage_teal) -->
+  <path d="M 22 28 H 42 V 38 H 64 V 48 H 86 V 58 H 106" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Upper curve censor ticks on horizontal runs -->
+  <line x1="33" y1="25" x2="33" y2="31" stroke="#24534C" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="54" y1="35" x2="54" y2="41" stroke="#24534C" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="76" y1="45" x2="76" y2="51" stroke="#24534C" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="97" y1="55" x2="97" y2="61" stroke="#24534C" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Lower Kaplan-Meier staircase (dashed base sage_teal, alternating drops) -->
+  <path d="M 22 28 H 32 V 45 H 50 V 62 H 70 V 78 H 92 V 92 H 106" fill="none" stroke="#4E9A8F" stroke-width="1.5" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lower curve censor ticks on horizontal runs -->
+  <line x1="41" y1="42" x2="41" y2="48" stroke="#36766D" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="60" y1="59" x2="60" y2="65" stroke="#36766D" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="81" y1="75" x2="81" y2="81" stroke="#36766D" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="100" y1="89" x2="100" y2="95" stroke="#36766D" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Shared upper-left origin marker -->
+  <circle cx="22" cy="28" r="2.4" fill="#24534C" stroke="none"/>
+</svg>

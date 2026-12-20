@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_nuclear_pore_complex__block_front" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nuclear_pore_complex__block_back" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#B9D2EE"/>
+      <stop offset="48%" stop-color="#6B86AE"/>
+      <stop offset="100%" stop-color="#354A6D"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_nuclear_pore_complex__bore_grad" cx="50%" cy="42%" r="65%" fx="50%" fy="42%">
+      <stop offset="0%" stop-color="#3A7C88"/>
+      <stop offset="45%" stop-color="#253957"/>
+      <stop offset="100%" stop-color="#141F32"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_nuclear_pore_complex__filament_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#C6FBF5"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#23757C"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_nuclear_pore_complex__basket_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#C7DDF6"/>
+      <stop offset="50%" stop-color="#7591B8"/>
+      <stop offset="100%" stop-color="#374D70"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_nuclear_pore_complex__ring_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="50%" stop-color="#7B97BC"/>
+      <stop offset="100%" stop-color="#3B5175"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Back nuclear basket struts (receded inside basket) -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 38,67 L 48,104 L 52,104 L 44,67 Z" fill="#3D5478"/>
+    <path d="M 55,64 L 57,102 L 61,102 L 60,64 Z" fill="#324666"/>
+    <path d="M 68,64 L 67,102 L 71,102 L 73,64 Z" fill="#324666"/>
+    <path d="M 84,67 L 76,104 L 80,104 L 90,67 Z" fill="#3D5478"/>
+  </g>
+
+  <!-- Terminal nuclear basket ring (bottom) -->
+  <ellipse cx="64" cy="107" rx="19.5" ry="6.2" fill="none" stroke="#243242" stroke-width="5.2"/>
+  <ellipse cx="64" cy="107" rx="19.5" ry="6.2" fill="none" stroke="url(#fs_studio_nuclear_pore_complex__ring_grad)" stroke-width="2.8"/>
+  <path d="M 47,105 C 52,102 58,101 66,101" fill="none" stroke="#E6F2FF" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Back cytoplasmic filaments (upper rear) -->
+  <g stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 47,42 C 43,30 38,21 32,16 C 34,15 37,16 39,19 C 43,25 48,33 51,41 Z" fill="#36888A"/>
+    <path d="M 62,39 C 61,27 62,18 65,13 C 68,13 69,16 68,20 C 67,26 66,33 66,39 Z" fill="#36888A"/>
+    <path d="M 77,41 C 81,30 86,21 93,16 C 95,17 95,20 93,23 C 89,28 84,35 81,42 Z" fill="#36888A"/>
+  </g>
+
+  <!-- Deeply shaded central cylindrical bore -->
+  <ellipse cx="64" cy="57" rx="35" ry="16" fill="url(#fs_studio_nuclear_pore_complex__bore_grad)" stroke="#243242" stroke-width="1.5"/>
+  <!-- Recessed dark inner channel ring -->
+  <ellipse cx="64" cy="59" rx="22" ry="9.5" fill="#131E30" opacity="0.65"/>
+  <!-- Subtle FG-nucleoporin central mesh glint -->
+  <ellipse cx="64" cy="59" rx="11" ry="4.5" fill="#52CABC" opacity="0.28"/>
+  <path d="M 55,59 C 59,57 65,57 71,59" fill="none" stroke="#9DF3EA" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- Back 3 radial spoke-ring blocks -->
+  <path d="M 27,46 C 31,40 40,36 49,37 L 52,48 C 44,49 37,51 33,55 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_back)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 52,36 C 60,34 68,34 76,36 L 74,47 C 68,46 60,46 54,47 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_back)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 79,37 C 88,36 97,40 101,46 L 95,55 C 91,51 84,49 76,48 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_back)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Front nuclear basket struts (joining smoothly into terminal ring) -->
+  <g stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24,65 L 44,106 L 49,107 L 31,67 Z" fill="url(#fs_studio_nuclear_pore_complex__basket_grad)"/>
+    <path d="M 42,72 L 54,109 L 59,110 L 49,74 Z" fill="url(#fs_studio_nuclear_pore_complex__basket_grad)"/>
+    <path d="M 79,74 L 69,110 L 74,109 L 86,72 Z" fill="url(#fs_studio_nuclear_pore_complex__basket_grad)"/>
+    <path d="M 97,67 L 79,107 L 84,106 L 104,65 Z" fill="url(#fs_studio_nuclear_pore_complex__basket_grad)"/>
+  </g>
+
+  <!-- Mid-side radial blocks (9:00 and 3:00) -->
+  <path d="M 15,56 C 15,49 22,45 31,46 L 35,58 C 28,59 24,62 23,67 L 17,64 C 15,61 15,59 15,56 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 18,54 C 20,50 24,48 29,48" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+
+  <path d="M 113,56 C 113,49 106,45 97,46 L 93,58 C 100,59 104,62 105,67 L 111,64 C 113,61 113,59 113,56 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 110,62 L 105,66 L 97,60 C 103,60 108,60 110,62 Z" fill="#253856" opacity="0.34"/>
+
+  <!-- Front 3 radial spoke-ring blocks (plump, bright upper-left highlight) -->
+  <path d="M 23,67 C 27,60 36,59 45,62 L 47,76 C 37,76 28,73 23,67 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 27,65 C 31,62 36,62 42,64" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.62"/>
+  <path d="M 28,71 C 33,74 40,75 46,75 L 45,72 C 39,73 32,72 28,71 Z" fill="#253856" opacity="0.32"/>
+
+  <path d="M 50,63 C 59,64 69,64 78,63 L 79,77 C 69,79 59,79 49,77 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 53,65 C 60,66 68,66 75,65" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.62"/>
+  <path d="M 51,75 C 60,77 69,77 78,75 L 78,72 C 69,74 60,74 51,72 Z" fill="#253856" opacity="0.34"/>
+
+  <path d="M 105,67 C 101,60 92,59 83,62 L 81,76 C 91,76 100,73 105,67 Z"
+        fill="url(#fs_studio_nuclear_pore_complex__block_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 86,64 C 91,62 96,62 101,65" fill="none" stroke="#D9E9FC" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+  <path d="M 82,75 C 90,75 97,73 103,68 L 100,67 C 95,70 89,72 82,73 Z" fill="#253856" opacity="0.34"/>
+
+  <!-- Foreground cytoplasmic filaments -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24,52 C 19,39 18,27 24,18 C 26,16 29,17 28,21 C 24,29 24,38 29,50 Z"
+          fill="url(#fs_studio_nuclear_pore_complex__filament_grad)"/>
+    <path d="M 37,62 C 34,47 35,33 43,23 C 45,20 48,22 47,25 C 41,34 39,46 42,62 Z"
+          fill="url(#fs_studio_nuclear_pore_complex__filament_grad)"/>
+    <path d="M 86,62 C 89,47 88,33 81,23 C 79,20 82,19 84,22 C 92,32 94,46 91,62 Z"
+          fill="url(#fs_studio_nuclear_pore_complex__filament_grad)"/>
+    <path d="M 103,52 C 108,39 109,27 103,18 C 101,16 98,17 99,21 C 103,29 103,38 98,50 Z"
+          fill="url(#fs_studio_nuclear_pore_complex__filament_grad)"/>
+  </g>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Axis bevel gradient -->
+    <linearGradient id="fs_studio_flow_density_gate__axis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="45%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+
+    <!-- Outer teal contour gradient -->
+    <radialGradient id="fs_studio_flow_density_gate__shell_outer" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#BCF4E8" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#38B6B1" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#166378" stop-opacity="0.58"/>
+    </radialGradient>
+
+    <!-- Mid teal contour gradient -->
+    <radialGradient id="fs_studio_flow_density_gate__shell_mid" cx="32%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#6DD8CE"/>
+      <stop offset="50%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+
+    <!-- Deep teal core -->
+    <radialGradient id="fs_studio_flow_density_gate__core_deep" cx="30%" cy="25%" r="78%">
+      <stop offset="0%" stop-color="#288E99"/>
+      <stop offset="55%" stop-color="#166378"/>
+      <stop offset="100%" stop-color="#0E3F52"/>
+    </radialGradient>
+
+    <!-- High-density pseudocolor hotspot (Amber/Coral) -->
+    <radialGradient id="fs_studio_flow_density_gate__hotspot" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="45%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#C9632B"/>
+    </radialGradient>
+
+    <!-- Gate vertex handle -->
+    <radialGradient id="fs_studio_flow_density_gate__handle" cx="30%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="55%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle diagonal peripheral FACS scatter events -->
+  <g id="fs_studio_flow_density_gate__scatter" fill="#38B6B1" fill-opacity="0.72">
+    <circle cx="28" cy="76" r="1.4"/>
+    <circle cx="33" cy="69" r="1.2"/>
+    <circle cx="57" cy="97" r="1.4"/>
+    <circle cx="63" cy="74" r="1.5"/>
+    <circle cx="53" cy="65" r="1.4"/>
+    <circle cx="59" cy="68" r="1.2"/>
+    <circle cx="69" cy="78" r="1.3"/>
+    <circle cx="106" cy="40" r="1.4"/>
+    <circle cx="96" cy="24" r="1.3"/>
+    <circle cx="71" cy="29" r="1.3"/>
+    <circle cx="101" cy="64" r="1.4"/>
+  </g>
+
+  <!-- Lower-left density island (3 nested irregular organic contours) -->
+  <g id="fs_studio_flow_density_gate__island_low" stroke-linejoin="round">
+    <path d="M 29 88 C 27 77, 36 69, 46 70 C 56 71, 63 79, 59 89 C 55 98, 43 101, 35 97 C 31 95, 30 92, 29 88 Z" fill="url(#fs_studio_flow_density_gate__shell_outer)" stroke="#166378" stroke-width="1.3"/>
+    <path d="M 35 87 C 34 79, 41 74, 48 75 C 55 76, 56 85, 52 91 C 48 96, 36 94, 35 87 Z" fill="url(#fs_studio_flow_density_gate__shell_mid)" stroke="#166378" stroke-width="1.2"/>
+    <path d="M 40 86 C 40 81, 45 78, 49 80 C 52 82, 52 87, 48 90 C 44 92, 40 90, 40 86 Z" fill="url(#fs_studio_flow_density_gate__core_deep)" stroke="#0E3F52" stroke-width="1.0"/>
+    <!-- Left-shoulder glaze -->
+    <path d="M 32.5 85 C 33 77, 39 72.5, 46 72.5" fill="none" stroke="#BCF4E8" stroke-opacity="0.7" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Upper-right target density island (4 nested irregular organic contours) -->
+  <g id="fs_studio_flow_density_gate__island_high" stroke-linejoin="round">
+    <path d="M 65 54 C 62 43, 70 31, 82 28 C 94 25, 105 33, 104 45 C 103 55, 95 62, 85 64 C 75 66, 67 62, 65 54 Z" fill="url(#fs_studio_flow_density_gate__shell_outer)" stroke="#166378" stroke-width="1.4"/>
+    <path d="M 71 52 C 69 43, 77 33, 87 33 C 96 33, 101 42, 97 50 C 93 58, 74 60, 71 52 Z" fill="url(#fs_studio_flow_density_gate__shell_mid)" stroke="#166378" stroke-width="1.2"/>
+    <path d="M 76 49 C 75 43, 81 37, 88 38 C 94 39, 96 46, 92 51 C 88 56, 77 55, 76 49 Z" fill="url(#fs_studio_flow_density_gate__core_deep)" stroke="#0E3F52" stroke-width="1.1"/>
+    <!-- Deepened glowing pseudocolor core -->
+    <path d="M 80 47 C 80 43, 84 40, 88 41 C 91 42, 92 46, 89 49 C 86 52, 80 51, 80 47 Z" fill="url(#fs_studio_flow_density_gate__hotspot)" stroke="#7A3C15" stroke-width="1.0"/>
+    <circle cx="84.5" cy="44.2" r="1.5" fill="#FFFFFF" fill-opacity="0.75"/>
+  </g>
+
+  <!-- Polygon Gate around upper cluster -->
+  <g id="fs_studio_flow_density_gate__gate">
+    <!-- Faint gate interior tint -->
+    <polygon points="57,54 72,21 108,24 111,59 77,72" fill="#F6B954" fill-opacity="0.11"/>
+    <!-- Dark casing for high contrast on both white and dark tiles -->
+    <polygon points="57,54 72,21 108,24 111,59 77,72" fill="none" stroke="#243242" stroke-width="4.2" stroke-linejoin="round"/>
+    <!-- Primary amber gate rim -->
+    <polygon points="57,54 72,21 108,24 111,59 77,72" fill="none" stroke="#F6B954" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Highlighted upper-left gate rim -->
+    <path d="M 57 54 L 72 21 L 108 24" fill="none" stroke="#FFF0B9" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Gate vertex handles -->
+    <circle cx="57" cy="54" r="2.6" fill="url(#fs_studio_flow_density_gate__handle)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="72" cy="21" r="2.6" fill="url(#fs_studio_flow_density_gate__handle)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="108" cy="24" r="2.6" fill="url(#fs_studio_flow_density_gate__handle)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="111" cy="59" r="2.6" fill="url(#fs_studio_flow_density_gate__handle)" stroke="#243242" stroke-width="1.2"/>
+    <circle cx="77" cy="72" r="2.6" fill="url(#fs_studio_flow_density_gate__handle)" stroke="#243242" stroke-width="1.2"/>
+  </g>
+
+  <!-- Open L-shaped Axes -->
+  <g id="fs_studio_flow_density_gate__axes">
+    <path d="M 18 20 L 18 108 L 109 108" fill="none" stroke="#243242" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 18 20 L 18 108 L 109 108" fill="none" stroke="url(#fs_studio_flow_density_gate__axis)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 17.3 21 L 17.3 107.3 L 108 107.3" fill="none" stroke="#F1FCFF" stroke-opacity="0.45" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Arrowheads -->
+    <path d="M 18 13 L 22.8 22.2 L 18 20.2 L 13.2 22.2 Z" fill="url(#fs_studio_flow_density_gate__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M 116 108 L 106.8 103.2 L 108.8 108 L 106.8 112.8 Z" fill="url(#fs_studio_flow_density_gate__axis)" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+</svg>

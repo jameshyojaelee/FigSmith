@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_plasmon_resonance_chip__channel" x1="25%" y1="10%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#D7F4F6" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#76C2CC" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#287F91" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_plasmon_resonance_chip__gold_film" x1="15%" y1="15%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="46%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_plasmon_resonance_chip__prism_body" x1="25%" y1="15%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_plasmon_resonance_chip__beam_glow" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EF858D" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#F4BA50" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#EF858D" stop-opacity="0.85"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_plasmon_resonance_chip__hotspot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="42%" stop-color="#FFF0B9" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#F4BA50" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_plasmon_resonance_chip__analyte" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_plasmon_resonance_chip__receptor" x1="25%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sample microfluidic flow channel (top arched chamber) -->
+  <g id="fs_studio_plasmon_resonance_chip__sample_channel">
+    <path d="M 18 48 L 18 30 C 18 22 26 16 36 16 L 92 16 C 102 16 110 22 110 30 L 110 48 Z" fill="url(#fs_studio_plasmon_resonance_chip__channel)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Channel ceiling highlight & right-side depth shade -->
+    <path d="M 24 26 C 25 21.5 30 19 36.5 19 L 88 19" fill="none" stroke="#F1FCFF" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
+    <path d="M 96 19 C 103 20.5 107.5 25 107.5 31 L 107.5 46 L 94 46 C 98 38 99 28 96 19 Z" fill="#166378" opacity="0.24"/>
+    <!-- Subtle flow direction chevrons at left/right -->
+    <path d="M 22 33 L 28 33 M 26 30.5 L 28.5 33 L 26 35.5" fill="none" stroke="#F1FCFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+    <path d="M 99 33 L 105 33 M 103 30.5 L 105.5 33 L 103 35.5" fill="none" stroke="#F1FCFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  </g>
+
+  <!-- Immobilized receptors & bound ligands on the gold sensor film -->
+  <g id="fs_studio_plasmon_resonance_chip__ligands">
+    <!-- Left immobilized Y-receptor + bound analyte -->
+    <path d="M 41 48 L 41 41 L 36 36.5 M 41 41 L 46 36.5" fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 41 48 L 41 41 L 36 36.5 M 41 41 L 46 36.5" fill="none" stroke="url(#fs_studio_plasmon_resonance_chip__receptor)" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="41" cy="31.5" r="6.2" fill="url(#fs_studio_plasmon_resonance_chip__analyte)" stroke="#243242" stroke-width="1.5"/>
+    <ellipse cx="39" cy="29.2" rx="2.0" ry="1.2" transform="rotate(-25 39 29.2)" fill="#FFDADB" opacity="0.72"/>
+
+    <!-- Center immobilized Y-receptor + bound analyte -->
+    <path d="M 64 48 L 64 40 L 58.5 35 M 64 40 L 69.5 35" fill="none" stroke="#243242" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 64 48 L 64 40 L 58.5 35 M 64 40 L 69.5 35" fill="none" stroke="url(#fs_studio_plasmon_resonance_chip__receptor)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="64" cy="29.5" r="6.8" fill="url(#fs_studio_plasmon_resonance_chip__analyte)" stroke="#243242" stroke-width="1.6"/>
+    <ellipse cx="61.8" cy="27.0" rx="2.2" ry="1.3" transform="rotate(-25 61.8 27.0)" fill="#FFDADB" opacity="0.75"/>
+
+    <!-- Right immobilized Y-receptor + bound analyte -->
+    <path d="M 87 48 L 87 41 L 82 36.5 M 87 41 L 92 36.5" fill="none" stroke="#243242" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 87 48 L 87 41 L 82 36.5 M 87 41 L 92 36.5" fill="none" stroke="url(#fs_studio_plasmon_resonance_chip__receptor)" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="87" cy="31.5" r="6.2" fill="url(#fs_studio_plasmon_resonance_chip__analyte)" stroke="#243242" stroke-width="1.5"/>
+    <ellipse cx="85" cy="29.2" rx="2.0" ry="1.2" transform="rotate(-25 85 29.2)" fill="#FFDADB" opacity="0.72"/>
+  </g>
+
+  <!-- Optical Glass Prism (inverted faceted prism beneath gold film) -->
+  <g id="fs_studio_plasmon_resonance_chip__prism">
+    <!-- Main prism body -->
+    <polygon points="18,57 110,57 73,113 55,113" fill="url(#fs_studio_plasmon_resonance_chip__prism_body)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Left illuminated facet glaze -->
+    <polygon points="20,58.5 64,58.5 56,111.5" fill="#FFFFFF" opacity="0.34"/>
+    <!-- Right shaded facet glaze -->
+    <polygon points="64,58.5 108,58.5 72,111.5" fill="#5686AA" opacity="0.26"/>
+    <!-- Subtle internal facet ridge line -->
+    <path d="M 64 58 L 64 112" fill="none" stroke="#5686AA" stroke-width="1.1" opacity="0.28"/>
+
+    <!-- V-shaped SPR optical beam reflecting off the underside of the gold film -->
+    <!-- Soft outer beam glow -->
+    <path d="M 24 109 L 64 58 L 104 109" fill="none" stroke="#EF858D" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
+    <!-- Crisp dark-edged laser beam core -->
+    <path d="M 24 109 L 64 58 L 104 109" fill="none" stroke="#243242" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 24 109 L 64 58 L 104 109" fill="none" stroke="url(#fs_studio_plasmon_resonance_chip__beam_glow)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Incident beam arrowhead (symmetric, aligned along vector (+40, -51)) -->
+    <polygon points="46.2,80.7 39.2,83.5 44.8,88.0" fill="#EF858D" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- Reflected beam arrowhead (symmetric, aligned along vector (+40, +51)) -->
+    <polygon points="86.8,87.1 84.4,79.9 78.8,84.4" fill="#F4BA50" stroke="#243242" stroke-width="1.2" stroke-linejoin="round"/>
+
+    <!-- Plasmon resonance reflection hotspot at gold interface -->
+    <ellipse cx="64" cy="58.5" rx="14" ry="5.5" fill="url(#fs_studio_plasmon_resonance_chip__hotspot)"/>
+    <ellipse cx="64" cy="58" rx="5.5" ry="2.2" fill="#FFFFFF" opacity="0.9"/>
+
+    <!-- Crisp prism left specular edge -->
+    <path d="M 22.5 62 L 54.5 109.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- Thin Gold Sensor Film (gleaming metallic strip between channel and prism) -->
+  <g id="fs_studio_plasmon_resonance_chip__gold_layer">
+    <rect x="14" y="48" width="100" height="9.5" rx="2.8" fill="url(#fs_studio_plasmon_resonance_chip__gold_film)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Metallic upper specular highlight -->
+    <path d="M 17 50.6 L 96 50.6" fill="none" stroke="#FFF0B9" stroke-width="2.0" stroke-linecap="round" opacity="0.72"/>
+    <!-- Metallic lower shadow lip -->
+    <path d="M 18 55.4 L 110 55.4" fill="none" stroke="#B26426" stroke-width="1.8" stroke-linecap="round" opacity="0.40"/>
+  </g>
+</svg>

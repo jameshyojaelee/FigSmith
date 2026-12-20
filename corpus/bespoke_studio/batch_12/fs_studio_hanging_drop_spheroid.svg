@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_hanging_drop_spheroid__lid_top" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#C6E6F4"/>
+      <stop offset="100%" stop-color="#89BBD6"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_hanging_drop_spheroid__lid_edge" x1="15%" y1="20%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#B5DDEF"/>
+      <stop offset="50%" stop-color="#76A9C9"/>
+      <stop offset="100%" stop-color="#4A7799"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_hanging_drop_spheroid__drop" cx="32%" cy="30%" r="76%" fx="32%" fy="30%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_hanging_drop_spheroid__drop_shade" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#5686AA" stop-opacity="0"/>
+      <stop offset="58%" stop-color="#5686AA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#2D5878" stop-opacity="0.40"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_hanging_drop_spheroid__cell" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_hanging_drop_spheroid__cell_dark" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F6B2B9"/>
+      <stop offset="50%" stop-color="#D46677"/>
+      <stop offset="100%" stop-color="#872E4E"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Horizontal culture plate lid (shallow 3/4 view) -->
+  <path d="M 14 23 L 22 15 L 106 15 L 114 23 Z"
+        fill="url(#fs_studio_hanging_drop_spheroid__lid_top)"
+        stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="14" y="23" width="100" height="7.5" rx="2.2"
+        fill="url(#fs_studio_hanging_drop_spheroid__lid_edge)"
+        stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Specular glint on lid edge -->
+  <path d="M 20 25.5 L 54 25.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.72"/>
+
+  <!-- Underside wetting meniscus ring where drop hangs from lid -->
+  <ellipse cx="64" cy="31" rx="23" ry="4.2" fill="#5686AA" fill-opacity="0.58" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Pear-shaped hanging droplet suspended under the lid -->
+  <path d="M 41 31
+           C 45 43, 40 54, 34 68
+           C 29 80, 31 96, 42 105
+           C 49 111, 56 113, 64 113
+           C 72 113, 79 111, 86 105
+           C 97 96, 99 80, 94 68
+           C 88 54, 83 43, 87 31 Z"
+        fill="url(#fs_studio_hanging_drop_spheroid__drop)" fill-opacity="0.86"/>
+
+  <!-- Upper neck meniscus shadow under lid -->
+  <path d="M 42 32 C 48 36, 80 36, 86 32 C 84 38, 76 41, 64 41 C 52 41, 44 38, 42 32 Z"
+        fill="#4A7799" fill-opacity="0.34"/>
+
+  <!-- Lower-right volumetric shadow crescent inside droplet -->
+  <path d="M 88 58
+           C 96 71, 98 88, 86 105
+           C 79 111, 72 113, 64 113
+           C 53 113, 44 109, 38 102
+           C 51 106, 67 105, 79 95
+           C 89 87, 92 73, 88 58 Z"
+        fill="url(#fs_studio_hanging_drop_spheroid__drop_shade)"/>
+
+  <!-- Deep shadow crescent directly beneath the settled spheroid aggregate -->
+  <ellipse cx="64" cy="105.5" rx="18" ry="4.8" fill="#2A5878" fill-opacity="0.42"/>
+
+  <!-- Subtle settling single cells descending by gravity into the aggregate -->
+  <g stroke="#243242" stroke-width="1.0">
+    <circle cx="58" cy="64" r="2.7" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="69" cy="69" r="2.5" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="63.5" cy="74" r="2.6" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+  </g>
+  <!-- Tiny downward gravity motion hints -->
+  <g fill="none" stroke="#369FAD" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.52">
+    <path d="M 58 55 L 58 59.5"/>
+    <path d="M 69 60.5 L 69 64.5"/>
+  </g>
+
+  <!-- Compact 3D spheroid cell aggregate at the lowest point of the hanging drop -->
+  <g stroke="#243242" stroke-width="1.2">
+    <!-- Back / bottom shaded cells of the cluster -->
+    <circle cx="53" cy="96" r="5.2" fill="url(#fs_studio_hanging_drop_spheroid__cell_dark)"/>
+    <circle cx="64" cy="99" r="5.4" fill="url(#fs_studio_hanging_drop_spheroid__cell_dark)"/>
+    <circle cx="75" cy="96" r="5.2" fill="url(#fs_studio_hanging_drop_spheroid__cell_dark)"/>
+    <circle cx="49.5" cy="88.5" r="5.0" fill="url(#fs_studio_hanging_drop_spheroid__cell_dark)"/>
+    <circle cx="78.5" cy="88.5" r="5.0" fill="url(#fs_studio_hanging_drop_spheroid__cell_dark)"/>
+    <!-- Mid & front lit cells of the compact aggregate -->
+    <circle cx="57" cy="82.5" r="5.2" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="69.5" cy="82.5" r="5.2" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="56" cy="91.5" r="5.5" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="71.5" cy="91.5" r="5.5" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="64" cy="88" r="5.8" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+    <circle cx="64" cy="94.5" r="5.2" fill="url(#fs_studio_hanging_drop_spheroid__cell)"/>
+  </g>
+  <!-- Subtle nuclei inside aggregate cells -->
+  <g fill="#766BCD" fill-opacity="0.68">
+    <circle cx="63.5" cy="87.5" r="1.7"/>
+    <circle cx="55.5" cy="91" r="1.6"/>
+    <circle cx="71.5" cy="91" r="1.6"/>
+    <circle cx="57" cy="82" r="1.5"/>
+    <circle cx="69.5" cy="82" r="1.5"/>
+    <circle cx="64" cy="94.5" r="1.5"/>
+  </g>
+
+  <!-- Sweeping specular highlight on the left drop shoulder -->
+  <path d="M 42 57
+           C 36 69, 34 83, 41 96
+           C 39 84, 41 72, 47 60
+           C 46 57, 44 56, 42 57 Z"
+        fill="#FFFFFF" fill-opacity="0.65"/>
+  <ellipse cx="45.5" cy="49" rx="2.3" ry="4.5" transform="rotate(14 45.5 49)" fill="#FFFFFF" fill-opacity="0.58"/>
+  <!-- Refractive bottom-right rim glow -->
+  <path d="M 73 108 C 82 105, 89 97, 91 87" fill="none" stroke="#F1FCFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.55"/>
+
+  <!-- Crisp pear-shaped droplet outline -->
+  <path d="M 41 31
+           C 45 43, 40 54, 34 68
+           C 29 80, 31 96, 42 105
+           C 49 111, 56 113, 64 113
+           C 72 113, 79 111, 86 105
+           C 97 96, 99 80, 94 68
+           C 88 54, 83 43, 87 31"
+        fill="none" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

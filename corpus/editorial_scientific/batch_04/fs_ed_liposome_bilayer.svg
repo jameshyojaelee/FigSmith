@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Concentric bilayer outer edge -->
+  <circle cx="64" cy="64" r="47" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour"/>
+  <!-- Hydrophobic midline arc across the non-detailed 270-degree sector -->
+  <path d="M 100.5 64.0 A 36.5 36.5 0 1 1 64.0 27.5" fill="none" stroke="#4E9A8F" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Broad empty aqueous lumen -->
+  <circle cx="64" cy="64" r="26" fill="#FFFFFF" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-role="lumen" data-stroke-role="contour"/>
+  <!-- Sector boundary ticks framing the detailed upper-right bilayer sector -->
+  <line x1="64" y1="17" x2="64" y2="38" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <line x1="90" y1="64" x2="111" y2="64" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Inward-facing hydrophobic tail pairs in the detailed sector -->
+  <path d="M 69.8 24.0 L 69.3 27.2 M 72.2 24.4 L 71.6 27.6 M 81.6 27.6 L 80.1 30.4 M 83.7 28.7 L 82.2 31.6 M 91.7 34.6 L 89.5 36.8 M 93.4 36.3 L 91.2 38.5 M 99.3 44.3 L 96.4 45.8 M 100.4 46.4 L 97.6 47.9 M 103.6 55.8 L 100.4 56.4 M 104.0 58.2 L 100.8 58.7" fill="none" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <path d="M 68.4 31.9 L 69.0 28.7 M 70.8 32.3 L 71.4 29.1 M 77.9 34.7 L 79.4 31.9 M 80.0 35.8 L 81.5 33.0 M 86.1 40.2 L 88.3 38.0 M 87.8 41.9 L 90.0 39.7 M 92.2 48.0 L 95.0 46.5 M 93.3 50.1 L 96.1 48.6 M 95.7 57.2 L 98.9 56.6 M 96.1 59.6 L 99.3 59.0" fill="none" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Outer leaflet phospholipid head groups -->
+  <circle cx="71.5" cy="21.3" r="3.0" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="84.0" cy="25.5" r="3.0" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="94.7" cy="33.3" r="3.0" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="102.5" cy="44.0" r="3.0" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="106.7" cy="56.5" r="3.0" fill="#4E9A8F" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <!-- Inner leaflet phospholipid head groups -->
+  <circle cx="69.1" cy="34.8" r="2.8" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="77.7" cy="37.7" r="2.8" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="84.9" cy="43.1" r="2.8" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="90.3" cy="50.3" r="2.8" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+  <circle cx="93.2" cy="58.9" r="2.8" fill="#36766D" stroke="#24534C" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail"/>
+</svg>

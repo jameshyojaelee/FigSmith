@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_astrocyte_endfeet__soma_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_astrocyte_endfeet__vessel_grad" x1="30%" y1="15%" x2="70%" y2="95%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="46%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_astrocyte_endfeet__lumen_grad" cx="35%" cy="35%" r="75%" fx="35%" fy="35%">
+      <stop offset="0%" stop-color="#A64161"/>
+      <stop offset="100%" stop-color="#581D34"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_astrocyte_endfeet__nucleus_grad" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="50%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Curved capillary blood vessel along lower arc -->
+  <g>
+    <path d="M13 91 C36 78 82 78 113 92 C116 93.4 116 106.5 111 108.5 C82 95.5 38 95.5 15 108 C11.5 106.5 10.5 92.8 13 91 Z" fill="url(#fs_studio_astrocyte_endfeet__vessel_grad)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Vessel lower shadow crescent -->
+    <path d="M15 102.5 C39 91.5 81 91.5 109 103.5 C109 106 108 107.5 106 108 C80 96.5 40 96.5 16 107.5 Z" fill="#A64161" fill-opacity="0.34"/>
+    <!-- Vessel upper highlight ridge -->
+    <path d="M18 92 C40 81.5 80 81.5 106 92.5" fill="none" stroke="#FFDADB" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
+    <!-- Right vessel lumen opening -->
+    <ellipse cx="112" cy="100.2" rx="4.2" ry="8.4" transform="rotate(14 112 100.2)" fill="url(#fs_studio_astrocyte_endfeet__lumen_grad)" stroke="#243242" stroke-width="1.6"/>
+  </g>
+
+  <!-- Cast violet shadow crescents on vessel directly under each astrocyte endfoot -->
+  <g fill="#493E91" fill-opacity="0.36">
+    <path d="M22 92 C29 88.5 39 87 46 88.2 C43 92.5 32 94.5 23 94 Z"/>
+    <path d="M51 87.5 C59 85.5 70 85.5 78 87.5 C74 91.5 60 91.8 52 90 Z"/>
+    <path d="M83 88.5 C91 89 99 91.5 105 95 C99 97 89 95 83 91.5 Z"/>
+  </g>
+
+  <!-- Stellate astrocyte with thick processes fanning into flattened perivascular endfeet -->
+  <path d="M58 30
+           C56 23 56 17 57.5 13
+           C61 17 63.5 23 66.5 30
+           C73 25 81 20 88.5 16.5
+           C83 24 77 31 74 37
+           C83 36.5 93 34.5 103 32
+           C94 39 85 44 77 47
+           C83 55 88 64 93 74
+           C97 79 103 83 107 88
+           C108 90.5 105 92.5 101 91.5
+           C94 89.8 87 87.5 81 86.2
+           C78 85.5 78 82.5 80 80.5
+           C83 77.5 82 69 75 58
+           C71 52 67 52 66 58
+           C65 65 66 72 71 77
+           C75 80 79 81.5 78 84.5
+           C77.5 86.5 72 87 64 86.8
+           C56 86.8 50.5 86.5 50 84.5
+           C49 81.5 53 80 57 77
+           C61 72 61 65 59 58
+           C57 52 53 52 48 58
+           C42 66 40 74 44 79
+           C46 81.2 46 84.2 43 85
+           C36 86.8 29 89 23 91.2
+           C19 92.5 16.5 90.5 18 88
+           C22 82.5 29 77 34 71
+           C40 63 45 54 49 46
+           C40 44 30 41 21 38
+           C31 37 41 36 50 35
+           C45 29 38 23.5 31 18
+           C40 22 49 26 58 30 Z"
+        fill="url(#fs_studio_astrocyte_endfeet__soma_grad)" stroke="#243242" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower-right shadow crescents on soma and inside each endfoot -->
+  <g fill="#493E91" fill-opacity="0.30">
+    <!-- Soma underside shadow -->
+    <path d="M74 40 C75 46 71 51 64 52 C57 52.5 52 50 50 47 C56 49 64 48.5 69 45 C72 43 73.5 41.5 74 40 Z"/>
+    <!-- Left endfoot lower rim shadow -->
+    <path d="M21 89.5 C27 87.2 35 85 43 83.2 C44 84 43.5 85 42 85.4 C35 87.2 28 89.2 22 91 Z"/>
+    <!-- Center endfoot lower rim shadow -->
+    <path d="M51.5 84.2 C58 84.8 68 84.8 76.5 84 C77 85 75.5 86 73 86.2 C65 86.6 57 86.4 51.5 85.6 Z"/>
+    <!-- Right endfoot lower rim shadow -->
+    <path d="M81 84.5 C88 85.8 96 88 104 90 C104.5 91 103 91.8 100.5 91.2 C93.5 89.4 86.5 87.2 81 86 Z"/>
+  </g>
+
+  <!-- Lit star center highlight + endfoot top specular glazes -->
+  <path d="M53 36 C56 31.5 62.5 30.5 68 33 C63.5 33 58.5 34.8 55.5 39 C53.8 41.2 53 43.5 52.8 45.5 C51.2 42.2 51.5 38.5 53 36 Z" fill="#E0D9FF" fill-opacity="0.62"/>
+  <path d="M23 85 C28 80 33 75 37 70 C34.5 76.5 29.5 82 24 86.5 Z" fill="#E0D9FF" fill-opacity="0.45"/>
+  <path d="M54 81.5 C58 79 62 78.5 66 79.5 C61.5 80.5 57.5 81.8 54 83 Z" fill="#E0D9FF" fill-opacity="0.45"/>
+  <path d="M85 81.5 C90 82 96 84 101 87 C95.5 85.5 90 84 85 83.2 Z" fill="#E0D9FF" fill-opacity="0.42"/>
+
+  <!-- Astrocyte oval nucleus in teal accent -->
+  <ellipse cx="62" cy="40.5" rx="6.6" ry="5.4" fill="url(#fs_studio_astrocyte_endfeet__nucleus_grad)" stroke="#243242" stroke-width="1.4"/>
+  <path d="M57.2 39.2 C58 36.8 60.8 35.6 63.8 36.2 C61.4 37 59.2 38.2 58 40.2 Z" fill="#BCF4E8" fill-opacity="0.68"/>
+</svg>

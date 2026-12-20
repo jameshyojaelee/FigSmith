@@ -218,33 +218,13 @@ describe("FIG-004 semantic scope & continuous microplate ramp (Astra 6.3)", () =
     expect(r.errors.some((e) => e.rule === "FIG-004" && e.code === "COLOR_PAIR" && e.nodeIds.includes(plate.id))).toBe(true);
   });
 
-  it("pins 21 verified biology illustrations first on empty icon query and respects zeroOnly", () => {
+  it("enforces V2 cohesive shaded medical art admission on empty query and respects zeroOnly", () => {
     const { items } = searchIconsWithTotal("", { zeroOnly: false, limit: 120 });
-    expect(items.slice(0, 21).map((x) => x.icon.title)).toEqual([
-      "Mitochondria",
-      "Antigen presenting cell",
-      "antibody 1",
-      "CRISPR Cas9",
-      "DNA",
-      "Neuron",
-      "Virus",
-      "Bacteria Swimming",
-      "Mouse",
-      "Receptor Protein",
-      "plasmid 3",
-      "histone complex",
-      "B cell",
-      "Dendritic cell",
-      "Phospholipid",
-      "Erlenmeyer Flask (Filled)",
-      "6 well plate",
-      "Microscope",
-      "Syringe",
-      "Test Tube",
-      "flow cytometer cell sorter",
-    ]);
+    expect(items.length).toBeGreaterThan(20);
+    const allowedSources = new Set(["niaid_bioart", "bioicons_servier", "figsmith_studio"]);
+    expect(items.every((x) => allowedSources.has(x.icon.sourceKey))).toBe(true);
     const zero = searchIconsWithTotal("", { zeroOnly: true, limit: 120 });
-    expect(zero.items.every((x) => x.icon.zero_attribution_eligible)).toBe(true);
-    expect(zero.items[0].icon.title).toBe("Mitochondria");
+    expect(zero.items.length).toBeGreaterThan(0);
+    expect(zero.items.every((x) => x.icon.zero_attribution_eligible && allowedSources.has(x.icon.sourceKey))).toBe(true);
   });
 });

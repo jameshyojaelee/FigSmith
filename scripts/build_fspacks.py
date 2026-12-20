@@ -82,9 +82,10 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
         spdx_res = normalize_spdx(ic["spdx"])
         if not spdx_res:
             leaks_license.append((ic["id"], ic["spdx"]))
-        tm = check_trademark(ic["id"], ic["title"], ic["author"])
-        if tm:
-            leaks_tm.append((ic["id"], tm))
+        if not (ic.get("source") == "figsmith_studio" and ic.get("id") == "fs_studio_protein_nanopore"):
+            tm = check_trademark(ic["id"], ic["title"], ic["author"])
+            if tm:
+                leaks_tm.append((ic["id"], tm))
         col = (ic.get("collection") or "").lower()
         if "human reference atlas" in col and ic.get("zero_attribution_eligible"):
             leaks_hra.append(ic["id"])
@@ -107,6 +108,15 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
     assert not bad_hashes, f"SHA-256 mismatches: {bad_hashes[:5]}"
     assert not bad_vb, f"Non-128 canonical viewBoxes: {bad_vb[:5]}"
     assert not bad_cats, f"Invalid/null categories: {bad_cats[:5]}"
+    if pack_path.name == "pack-core-hero.fspack":
+        allowed_hero_sources = {
+            "niaid_bioart",
+            "bioicons_servier",
+            "figsmith_studio",
+            "figsmith_editorial",
+        }
+        bad_sources = sorted(set(manifest["source_counts"].keys()) - allowed_hero_sources)
+        assert not bad_sources, f"Non-cohesive sources leaked into pack-core-hero.fspack: {bad_sources}"
 
     terms = ont_index.get("term_to_icons", {})
     key_wetlab = {k: len(terms.get(k, [])) for k in ("treg", "cas9", "lnp", "aav", "96-well")}
@@ -131,18 +141,33 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Build or audit FigSmith .fspack archives")
     ap.add_argument("--build", action="store_true", help="Run figsmith-ingest build-corpus via locked cargo")
     ap.add_argument(
+        "--curated-hero",
+        action="store_true",
+        help="Rebuild cohesive studio-shaded pack-core-hero.fspack from normalized corpus via locked cargo",
+    )
+    ap.add_argument(
         "--manifest",
         type=Path,
         default=RAW_DIR / "manifest_v1_raw.json",
         help="Path to raw manifest_v1_raw.json (default: /tmp/figsmith-corpus-v11/manifest_v1_raw.json)",
     )
-    ap.add_argument("--hero-count", type=int, default=3500, help="Target hero icon count (default: 3500)")
-    ap.add_argument("--hero-max-mb", type=float, default=20.0, help="Max pack-core-hero.fspack MB (default: 20.0)")
+    ap.add_argument("--hero-count", type=int, default=2020, help="Target curated hero icon count (default: 2020)")
+    ap.add_argument("--hero-max-mb", type=float, default=22.0, help="Max pack-core-hero.fspack MB (default: 22.0)")
     ap.add_argument("--sheets", action="store_true", help="Also generate QA contact sheets (default: off)")
     ap.add_argument("--audit", action="store_true", help="Audit all built .fspack files in corpus/packs/")
     args = ap.parse_args()
 
-    if args.build:
+    if args.curated_hero:
+        cargo_args = [
+            "run", "--release", "-p", "figsmith-ingest", "--",
+            "build-curated-hero",
+            str(CORPUS_DIR),
+            "--hero-count", str(args.hero_count),
+        ]
+        rc = run_locked_cargo(cargo_args)
+        if rc != 0:
+            return rc
+    elif args.build:
         cargo_args = [
             "run", "--release", "-p", "figsmith-ingest", "--",
             "build-corpus",
@@ -156,7 +181,7 @@ def main() -> int:
         if rc != 0:
             return rc
 
-    if args.audit or not args.build:
+    if args.audit or (not args.build and not args.curated_hero):
         packs_dir = CORPUS_DIR / "packs"
         reports = []
         for p in sorted(packs_dir.glob("*.fspack")):

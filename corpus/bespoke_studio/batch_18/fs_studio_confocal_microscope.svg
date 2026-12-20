@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_confocal_microscope__head_top" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#D9E9FC"/>
+      <stop offset="100%" stop-color="#849FC4"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_confocal_microscope__head_front" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_confocal_microscope__head_side" x1="20%" y1="20%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#849FC4"/>
+      <stop offset="50%" stop-color="#425B82"/>
+      <stop offset="100%" stop-color="#243242"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_confocal_microscope__barrel" x1="15%" y1="30%" x2="90%" y2="70%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="30%" stop-color="#D9E9FC"/>
+      <stop offset="62%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_confocal_microscope__teal_band" x1="15%" y1="25%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_confocal_microscope__laser_cone" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#52CABC" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#BCF4E8" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#FFF0B9" stop-opacity="0.95"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_confocal_microscope__focal_glow" cx="50%" cy="50%" r="50%" fx="40%" fy="40%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="38%" stop-color="#FFF0B9"/>
+      <stop offset="72%" stop-color="#52CABC" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#52CABC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_confocal_microscope__glass_slide" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#B5DDEF" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#5686AA" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_confocal_microscope__stage_top" x1="25%" y1="20%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#849FC4"/>
+      <stop offset="50%" stop-color="#425B82"/>
+      <stop offset="100%" stop-color="#2B3D57"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_confocal_microscope__inset_bg" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#425B82"/>
+      <stop offset="55%" stop-color="#2B3D57"/>
+      <stop offset="100%" stop-color="#1B2736"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_confocal_microscope__inset_rim" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_confocal_microscope__lens_glass" cx="30%" cy="25%" r="75%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="50%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Lower base and condenser foot -->
+  <g id="fs_studio_confocal_microscope__base">
+    <path d="M 22 104 L 74 104 L 82 110 L 82 114 L 22 114 Z" fill="url(#fs_studio_confocal_microscope__head_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 74 104 L 82 110 L 82 114 L 74 114 Z" fill="url(#fs_studio_confocal_microscope__head_side)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Condenser ring -->
+    <path d="M 38 98 L 62 98 L 65 106 L 35 106 Z" fill="url(#fs_studio_confocal_microscope__barrel)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 24 110 L 72 110 L 72 113 L 24 113 Z" fill="#425B82" opacity="0.32"/>
+  </g>
+
+  <!-- Mechanical stage -->
+  <g id="fs_studio_confocal_microscope__stage">
+    <path d="M 14 91 L 76 91 L 84 96 L 84 101 L 14 101 Z" fill="url(#fs_studio_confocal_microscope__stage_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 14 91 L 76 91 L 84 96 L 22 96 Z" fill="url(#fs_studio_confocal_microscope__head_front)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Stage aperture -->
+    <ellipse cx="49" cy="93.5" rx="9" ry="2.4" fill="#243242"/>
+    <ellipse cx="49" cy="93.5" rx="6" ry="1.5" fill="#52CABC" opacity="0.55"/>
+    <!-- Stage front bevel highlight -->
+    <path d="M 16 96.5 L 75 96.5" stroke="#D9E9FC" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- Glass specimen slide -->
+  <g id="fs_studio_confocal_microscope__slide">
+    <path d="M 22 86 L 72 86 L 78 90 L 28 90 Z" fill="url(#fs_studio_confocal_microscope__glass_slide)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 22 86 L 28 90 L 28 92.5 L 22 88.5 Z" fill="#5686AA" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 28 90 L 78 90 L 78 92.5 L 28 92.5 Z" fill="#B5DDEF" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Slide specular glint -->
+    <path d="M 31 87.2 L 42 87.2 L 44.5 89 L 33.5 89 Z" fill="#F1FCFF" opacity="0.7"/>
+    <!-- Stage clips -->
+    <path d="M 24 89 L 31 87.5 L 32 89" fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 74 89 L 67 87.5 L 66 89" fill="none" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Converging laser rays & bright focal waist -->
+  <g id="fs_studio_confocal_microscope__rays">
+    <!-- Outer converging cone -->
+    <polygon points="43,69 55,69 50.8,88 47.2,88" fill="url(#fs_studio_confocal_microscope__laser_cone)"/>
+    <!-- Lower diverging cone subtle -->
+    <polygon points="47.2,88 50.8,88 54,93.5 44,93.5" fill="#52CABC" opacity="0.32"/>
+    <!-- Crisp inner laser rays -->
+    <path d="M 44.5 69.5 L 49 87.8 L 53.5 69.5" fill="none" stroke="#BCF4E8" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+    <path d="M 49 69.5 L 49 87.8" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+    <!-- Bright focal waist glow -->
+    <ellipse cx="49" cy="87.8" rx="8.5" ry="4.2" fill="url(#fs_studio_confocal_microscope__focal_glow)"/>
+    <ellipse cx="49" cy="87.8" rx="3.2" ry="1.6" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Objective turret & lens barrel -->
+  <g id="fs_studio_confocal_microscope__objective">
+    <!-- Upper collar -->
+    <rect x="37" y="42" width="24" height="8" rx="2" fill="url(#fs_studio_confocal_microscope__barrel)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Main objective body -->
+    <path d="M 40 50 L 58 50 L 57 62 L 41 62 Z" fill="url(#fs_studio_confocal_microscope__barrel)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Teal objective ring -->
+    <rect x="40.3" y="53.5" width="17.4" height="3.6" fill="url(#fs_studio_confocal_microscope__teal_band)" stroke="#243242" stroke-width="1.2"/>
+    <!-- Tapered nosecone -->
+    <path d="M 41 62 L 57 62 L 54.5 68.5 L 43.5 68.5 Z" fill="url(#fs_studio_confocal_microscope__barrel)" stroke="#243242" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Objective glass lens element -->
+    <path d="M 44.5 68.5 Q 49 71.8 53.5 68.5 Z" fill="url(#fs_studio_confocal_microscope__lens_glass)" stroke="#243242" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Vertical specular highlight along barrel -->
+    <path d="M 43.5 44 L 43.5 60.5" stroke="#F1FCFF" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Scanning head housing (3/4 beveled box) -->
+  <g id="fs_studio_confocal_microscope__scan_head">
+    <!-- Top lit face -->
+    <path d="M 18 19 L 66 19 L 76 13 L 28 13 Z" fill="url(#fs_studio_confocal_microscope__head_top)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Right shadowed side face -->
+    <path d="M 66 19 L 76 13 L 76 36 L 66 42 Z" fill="url(#fs_studio_confocal_microscope__head_side)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Front beveled face -->
+    <rect x="18" y="19" width="48" height="23" rx="2.5" fill="url(#fs_studio_confocal_microscope__head_front)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Upper-left inner bevel highlight -->
+    <path d="M 20.5 39 L 20.5 21.5 L 63.5 21.5" fill="none" stroke="#F1FCFF" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    <!-- Lower-right inset shadow crescent -->
+    <path d="M 22 39.5 L 64 39.5 L 64 23 L 61.5 25 L 61.5 37 L 24 37 Z" fill="#243242" opacity="0.26"/>
+    <!-- Internal laser scanning module recess -->
+    <rect x="24" y="25" width="32" height="10" rx="2" fill="#243242"/>
+    <rect x="25.5" y="26.5" width="29" height="7" rx="1.2" fill="#324663"/>
+    <!-- Scanning laser indicator bar & galvanometer dot -->
+    <rect x="28" y="28.8" width="16" height="2.4" rx="1.2" fill="#52CABC"/>
+    <rect x="28" y="28.8" width="7" height="1.2" rx="0.6" fill="#BCF4E8"/>
+    <circle cx="49.5" cy="30" r="2.2" fill="#F4BA50"/>
+    <circle cx="48.9" cy="29.4" r="0.8" fill="#FFF0B9"/>
+    <!-- Precision panel seam -->
+    <path d="M 60 22 L 60 39" stroke="#243242" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- Callout connector from scanning head to pinhole inset -->
+  <path d="M 76 31 L 85 40" fill="none" stroke="#52CABC" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>
+  <circle cx="75.5" cy="30.5" r="2.2" fill="#52CABC" stroke="#243242" stroke-width="1.2"/>
+
+  <!-- Pinhole confocal optical inset medallion -->
+  <g id="fs_studio_confocal_microscope__pinhole_inset">
+    <!-- Outer metallic ring -->
+    <circle cx="96" cy="52" r="20" fill="url(#fs_studio_confocal_microscope__inset_rim)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Inner dark optical cavity -->
+    <circle cx="96" cy="52" r="16.5" fill="url(#fs_studio_confocal_microscope__inset_bg)" stroke="#243242" stroke-width="1.4"/>
+    <!-- Upper-left metallic rim highlight -->
+    <path d="M 81 42 A 18.2 18.2 0 0 1 106 36.5" fill="none" stroke="#F1FCFF" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- Out-of-focus blocked stray rays (coral/amber) -->
+    <path d="M 81.5 46 L 94.5 44.5" fill="none" stroke="#EF858D" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.2 2" opacity="0.85"/>
+    <path d="M 81.5 58 L 94.5 59.5" fill="none" stroke="#EF858D" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.2 2" opacity="0.85"/>
+
+    <!-- In-focus laser cone passing cleanly through pinhole -->
+    <polygon points="81,48.5 96,51.2 96,52.8 81,55.5" fill="#52CABC" opacity="0.55"/>
+    <polygon points="96,51.2 108,47.5 108,56.5 96,52.8" fill="#52CABC" opacity="0.55"/>
+    <path d="M 81 52 L 108 52" stroke="#BCF4E8" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Pinhole aperture plates (upper and lower) -->
+    <rect x="94.4" y="36.5" width="3.2" height="12.5" rx="1" fill="#D9E9FC" stroke="#243242" stroke-width="1.2"/>
+    <rect x="94.4" y="55" width="3.2" height="12.5" rx="1" fill="#D9E9FC" stroke="#243242" stroke-width="1.2"/>
+
+    <!-- Bright focal pinpoint in pinhole -->
+    <circle cx="96" cy="52" r="2.2" fill="#FFFFFF"/>
+
+    <!-- Detector arc on right inside inset -->
+    <path d="M 107.5 45.5 Q 111 52 107.5 58.5" fill="none" stroke="#F4BA50" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

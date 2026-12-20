@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_hdr_donor_template__arm" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_hdr_donor_template__insert" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_hdr_donor_template__chrom" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#41C8BF"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Crossover alignment X-guides & knock-in chevron -->
+  <g opacity="0.88">
+    <path d="M25 46 L37 78 M37 46 L25 78"
+          fill="none" stroke="#8979DC" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
+    <path d="M91 46 L103 78 M103 46 L91 78"
+          fill="none" stroke="#8979DC" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
+    <path d="M64 49 L64 70 M57 64 L64 71 L71 64"
+          fill="none" stroke="#F4BA50" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Floating HDR donor duplex (top) -->
+  <g>
+    <!-- Left homology arm rounded cylindrical block -->
+    <rect x="16" y="21" width="29" height="22" rx="6"
+          fill="url(#fs_studio_hdr_donor_template__arm)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M20 24.5 L41 24.5" stroke="#E0D9FF" stroke-width="2.2" stroke-linecap="round" opacity="0.68"/>
+    <path d="M20 39.5 L41 39.5" stroke="#352B70" stroke-width="2.2" stroke-linecap="round" opacity="0.38"/>
+    <path d="M24 27 L24 37 M31 27 L31 37 M38 27 L38 37"
+          stroke="#E0D9FF" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Right homology arm rounded cylindrical block -->
+    <rect x="83" y="21" width="29" height="22" rx="6"
+          fill="url(#fs_studio_hdr_donor_template__arm)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M87 24.5 L108 24.5" stroke="#E0D9FF" stroke-width="2.2" stroke-linecap="round" opacity="0.68"/>
+    <path d="M87 39.5 L108 39.5" stroke="#352B70" stroke-width="2.2" stroke-linecap="round" opacity="0.38"/>
+    <path d="M90 27 L90 37 M97 27 L97 37 M104 27 L104 37"
+          stroke="#E0D9FF" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Lifted central knock-in insert with luminous gold glint -->
+    <rect x="43" y="16" width="42" height="28" rx="7"
+          fill="url(#fs_studio_hdr_donor_template__insert)" stroke="#243242" stroke-width="1.8"/>
+    <path d="M48 40 L80 40 C82 40, 82 37, 82 33 L82 23 C81 33, 77 38, 48 40 Z"
+          fill="#8A4816" opacity="0.34"/>
+    <!-- Luminous gold top glint + diagonal sheen -->
+    <path d="M48 20 L77 20" stroke="#FFFDF0" stroke-width="2.5" stroke-linecap="round" opacity="0.88"/>
+    <path d="M50 38 L57 22 L62 22 L55 38 Z" fill="#FFF8DC" opacity="0.28"/>
+    <path d="M52 25 L52 35 M58 25 L58 35 M64 25 L64 35 M70 25 L70 35 M76 25 L76 35"
+          stroke="#FFF0B9" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>
+  </g>
+
+  <!-- Gapped target chromosome (bottom) -->
+  <g>
+    <!-- Left chromosome segment -->
+    <path d="M16 80 L47 80 L47 104 L16 104 C12 104, 12 80, 16 80 Z"
+          fill="url(#fs_studio_hdr_donor_template__chrom)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Left matching homology arm end block -->
+    <path d="M21 80 L47 80 L47 104 L21 104 Z"
+          fill="url(#fs_studio_hdr_donor_template__arm)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M16 83.5 L45 83.5" stroke="#E0D9FF" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
+    <path d="M16 100.5 L45 100.5" stroke="#352B70" stroke-width="2.2" stroke-linecap="round" opacity="0.36"/>
+    <!-- Beveled DSB cut face left -->
+    <path d="M47 80 L51 84 L51 100 L47 104 Z"
+          fill="#3B317A" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M27 87 L27 97 M34 87 L34 97 M41 87 L41 97"
+          stroke="#E0D9FF" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Right chromosome segment -->
+    <path d="M81 80 L112 80 C116 80, 116 104, 112 104 L81 104 Z"
+          fill="url(#fs_studio_hdr_donor_template__chrom)" stroke="#243242" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Right matching homology arm end block -->
+    <path d="M81 80 L107 80 L107 104 L81 104 Z"
+          fill="url(#fs_studio_hdr_donor_template__arm)" stroke="#243242" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M83 83.5 L112 83.5" stroke="#E0D9FF" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
+    <path d="M83 100.5 L112 100.5" stroke="#352B70" stroke-width="2.2" stroke-linecap="round" opacity="0.36"/>
+    <!-- Beveled DSB cut face right -->
+    <path d="M81 80 L77 84 L77 100 L81 104 Z"
+          fill="#3B317A" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M87 87 L87 97 M94 87 L94 97 M101 87 L101 97"
+          stroke="#E0D9FF" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Dashed DSB gap line -->
+    <path d="M55 92 L73 92" stroke="#F4BA50" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.5 3.5" opacity="0.9"/>
+  </g>
+</svg>

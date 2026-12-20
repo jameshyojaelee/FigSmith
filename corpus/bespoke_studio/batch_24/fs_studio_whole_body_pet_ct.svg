@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <!-- Scanner ring teal volume -->
+    <radialGradient id="fs_studio_whole_body_pet_ct__ring_front" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_whole_body_pet_ct__ring_rear" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#9BECE0"/>
+      <stop offset="50%" stop-color="#2D9699"/>
+      <stop offset="100%" stop-color="#114D60"/>
+    </linearGradient>
+    <!-- Deep bore -->
+    <radialGradient id="fs_studio_whole_body_pet_ct__bore" cx="65%" cy="55%" r="75%" fx="65%" fy="55%">
+      <stop offset="0%" stop-color="#122733"/>
+      <stop offset="60%" stop-color="#1C4254"/>
+      <stop offset="100%" stop-color="#38B6B1"/>
+    </radialGradient>
+    <!-- Scan monitor plate -->
+    <linearGradient id="fs_studio_whole_body_pet_ct__screen" x1="20%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#214659"/>
+      <stop offset="50%" stop-color="#15303F"/>
+      <stop offset="100%" stop-color="#0D1E28"/>
+    </linearGradient>
+    <!-- Body scan silhouette -->
+    <linearGradient id="fs_studio_whole_body_pet_ct__body" x1="30%" y1="20%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="55%" stop-color="#52C5CF"/>
+      <stop offset="100%" stop-color="#287F91"/>
+    </linearGradient>
+    <!-- Radiotracer focus (gold core to coral halo) -->
+    <radialGradient id="fs_studio_whole_body_pet_ct__focus" cx="45%" cy="42%" r="55%" fx="45%" fy="42%">
+      <stop offset="0%" stop-color="#FFF4C2"/>
+      <stop offset="35%" stop-color="#F6B954"/>
+      <stop offset="72%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ==================== LEFT: TANDEM RING PET-CT SCANNER ==================== -->
+  <g id="fs_studio_whole_body_pet_ct__scanner">
+    <!-- Base pedestal -->
+    <path d="M20 88 L59 77 L65 88 L26 100 Z"
+          fill="#166378" stroke="#243242" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M20 88 L26 100 L26 104 L20 92 Z"
+          fill="#38B6B1" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- Rear PET ring (offset upper-right) -->
+    <ellipse cx="48" cy="54" rx="20.5" ry="27.5" fill="url(#fs_studio_whole_body_pet_ct__ring_rear)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Rear ring upper-left bevel highlight -->
+    <path d="M33 40 C36 31 42 27.5 49 27.5 C43 29.5 38 34 35.5 42 Z"
+          fill="#FFFFFF" fill-opacity="0.62"/>
+    <path d="M49 27.8 C56 28.5 62 34 65.5 43" fill="none" stroke="#BCF4E8" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.65"/>
+
+    <!-- Gold tandem bridge accent ring between PET and CT gantries -->
+    <path d="M40 28 C51 28 59 40 59 56 C59 70 52 81 42 83"
+          fill="none" stroke="#F6B954" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Front CT ring (offset lower-left) -->
+    <ellipse cx="35" cy="59" rx="20.5" ry="27.5" fill="url(#fs_studio_whole_body_pet_ct__ring_front)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Front ring upper-left lit bevel -->
+    <path d="M18.5 47 C21 37 27.5 32.5 35.5 32.5 C28.5 35 23 40.5 20.5 49.5 Z"
+          fill="#FFFFFF" fill-opacity="0.58"/>
+    <!-- Front ring lower-right shadow bevel -->
+    <path d="M51.5 48 C54.5 58 52.5 71 45.5 79.5 C40.5 85 34 86 28 84.5 C36 84 43 79.5 47.5 72 C52 64.5 53 55 51.5 48 Z"
+          fill="#166378" fill-opacity="0.34"/>
+
+    <!-- Central tandem bore -->
+    <ellipse cx="35" cy="59" rx="11.2" ry="15.5" fill="url(#fs_studio_whole_body_pet_ct__bore)" stroke="#243242" stroke-width="1.6"/>
+    <!-- Rear bore depth hint -->
+    <ellipse cx="39" cy="58" rx="7.5" ry="10.8" fill="#0F202B" fill-opacity="0.55"/>
+
+    <!-- Slim sliding patient table entering the tandem bore -->
+    <path d="M12 73 L38 64 L44 66.5 L18 76 Z"
+          fill="#BCF4E8" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M18 76 L44 66.5 L44 69.5 L18 79 Z"
+          fill="#166378" stroke="#243242" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Table support leg -->
+    <path d="M17 78 L25 75.5 L26 94 L18 97 Z"
+          fill="#38B6B1" stroke="#243242" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ==================== RIGHT: FRONTAL WHOLE-BODY PET-CT SCAN ==================== -->
+  <g id="fs_studio_whole_body_pet_ct__scan_panel">
+    <!-- Beveled scan display frame -->
+    <rect x="70" y="13" width="46" height="102" rx="7.5"
+          fill="url(#fs_studio_whole_body_pet_ct__ring_front)" stroke="#243242" stroke-width="1.8"/>
+    <!-- Inner dark tomographic display screen -->
+    <rect x="73.5" y="16.5" width="39" height="95" rx="4.5"
+          fill="url(#fs_studio_whole_body_pet_ct__screen)" stroke="#166378" stroke-width="1.2"/>
+    <!-- Frame upper-left lit edge -->
+    <path d="M74 15 L108 15" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.65"/>
+
+    <!-- Frontal human body silhouette inside scan -->
+    <g id="fs_studio_whole_body_pet_ct__body_silhouette">
+      <!-- Head -->
+      <ellipse cx="93" cy="27.5" rx="5.2" ry="6.2" fill="url(#fs_studio_whole_body_pet_ct__body)" fill-opacity="0.5" stroke="#BCF4E8" stroke-width="1.1" stroke-opacity="0.7"/>
+      <!-- Torso, arms & legs -->
+      <path d="M90.5 33.5 L95.5 33.5 C98 35 103 36 105 39 L107.5 60 C107.8 62 105.2 63 104.2 61 L101.8 46 L101 64 L103 103 C103 105.2 99 105.5 98.5 103 L94.5 73 L91.5 73 L87.5 103 C87 105.5 83 105.2 83 103 L85 64 L84.2 46 L81.8 61 C80.8 63 78.2 62 78.5 60 L81 39 C83 36 88 35 90.5 33.5 Z"
+            fill="url(#fs_studio_whole_body_pet_ct__body)" fill-opacity="0.46" stroke="#BCF4E8" stroke-width="1.1" stroke-opacity="0.72" stroke-linejoin="round"/>
+      <!-- Subtle anatomical spine & ribcage hints -->
+      <path d="M93 36 L93 66 M88 43 L98 43 M87.5 47.5 L98.5 47.5 M88.5 52 L97.5 52"
+            fill="none" stroke="#BCF4E8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.38"/>
+    </g>
+
+    <!-- Localized radiotracer foci (graded gold core -> coral halo) -->
+    <g id="fs_studio_whole_body_pet_ct__foci">
+      <!-- Mild physiological brain uptake -->
+      <circle cx="93" cy="26.5" r="4.8" fill="url(#fs_studio_whole_body_pet_ct__focus)" fill-opacity="0.65"/>
+      <!-- Focal thoracic/lung hotspot (primary bright focus) -->
+      <circle cx="96.5" cy="46.5" r="7.5" fill="url(#fs_studio_whole_body_pet_ct__focus)"/>
+      <circle cx="96.5" cy="46.5" r="2.2" fill="#FFF8D6"/>
+      <!-- Focal hepatic/upper-abdominal hotspot -->
+      <circle cx="89.5" cy="56.5" r="6.5" fill="url(#fs_studio_whole_body_pet_ct__focus)"/>
+      <circle cx="89.5" cy="56.5" r="1.9" fill="#FFF8D6"/>
+      <!-- Focal pelvic/iliac node hotspot -->
+      <circle cx="95.5" cy="67" r="5.5" fill="url(#fs_studio_whole_body_pet_ct__focus)"/>
+      <circle cx="95.5" cy="67" r="1.6" fill="#FFF8D6"/>
+    </g>
+
+    <!-- Subtle calibration scale bar at bottom-right of display -->
+    <rect x="77" y="106.5" width="32" height="2.2" rx="1.1" fill="#166378"/>
+    <rect x="77" y="106.5" width="12" height="2.2" rx="1.1" fill="#F6B954"/>
+    <rect x="89" y="106.5" width="10" height="2.2" rx="1.1" fill="#EF858D"/>
+  </g>
+</svg>

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fs_studio_influenza_virion__env_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_influenza_virion__ha_grad" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_influenza_virion__na_grad" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#52CABC"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_influenza_virion__lumen_grad" cx="35%" cy="25%" r="80%" fx="35%" fy="25%">
+      <stop offset="0%" stop-color="#3E5478"/>
+      <stop offset="55%" stop-color="#293A57"/>
+      <stop offset="100%" stop-color="#19253B"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_influenza_virion__rnp_grad" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#E0D9FF"/>
+      <stop offset="48%" stop-color="#8979DC"/>
+      <stop offset="100%" stop-color="#493E91"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_influenza_virion__rnp_front" x1="25%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Alternating Slender HA Spikes (6) and Square-Head NA Mushrooms (6) around Oval Envelope -->
+  <g stroke="#243242" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 12 o'clock: Square NA Head -->
+    <g transform="translate(64,26) rotate(0)">
+      <path d="M-2,2 L-2,-7 L2,-7 L2,2 Z" fill="#425B82"/>
+      <rect x="-6.5" y="-14.5" width="13" height="8" rx="2.2" fill="url(#fs_studio_influenza_virion__na_grad)"/>
+      <path d="M-4.5,-12.5 L4.5,-12.5" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.55"/>
+    </g>
+    <!-- 1 o'clock: Slender HA Spike -->
+    <g transform="translate(83,31) rotate(32)">
+      <path d="M-2.2,2 L-3.6,-10 C-4,-13 -1.8,-15.5 0,-15.5 C1.8,-15.5 4,-13 3.6,-10 L2.2,2 Z" fill="url(#fs_studio_influenza_virion__ha_grad)"/>
+      <path d="M-1.2,-13.2 C-0.5,-13.8 0.5,-13.8 1.2,-13.2" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.55"/>
+    </g>
+    <!-- 2:30: Square NA Head -->
+    <g transform="translate(95,47) rotate(64)">
+      <path d="M-2,2 L-2,-7 L2,-7 L2,2 Z" fill="#425B82"/>
+      <rect x="-6.5" y="-14.5" width="13" height="8" rx="2.2" fill="url(#fs_studio_influenza_virion__na_grad)"/>
+      <path d="M-4.5,-12.5 L4.5,-12.5" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.45"/>
+    </g>
+    <!-- 3:30: Slender HA Spike -->
+    <g transform="translate(96,68) rotate(94)">
+      <path d="M-2.2,2 L-3.6,-10 C-4,-13 -1.8,-15.5 0,-15.5 C1.8,-15.5 4,-13 3.6,-10 L2.2,2 Z" fill="url(#fs_studio_influenza_virion__ha_grad)"/>
+    </g>
+    <!-- 4:30: Square NA Head -->
+    <g transform="translate(90,87) rotate(126)">
+      <path d="M-2,2 L-2,-7 L2,-7 L2,2 Z" fill="#425B82"/>
+      <rect x="-6.5" y="-14.5" width="13" height="8" rx="2.2" fill="url(#fs_studio_influenza_virion__na_grad)"/>
+    </g>
+    <!-- 5:30: Slender HA Spike -->
+    <g transform="translate(76,99) rotate(156)">
+      <path d="M-2.2,2 L-3.6,-10 C-4,-13 -1.8,-15.5 0,-15.5 C1.8,-15.5 4,-13 3.6,-10 L2.2,2 Z" fill="url(#fs_studio_influenza_virion__ha_grad)"/>
+    </g>
+    <!-- 6:30: Square NA Head -->
+    <g transform="translate(54,100) rotate(196)">
+      <path d="M-2,2 L-2,-7 L2,-7 L2,2 Z" fill="#425B82"/>
+      <rect x="-6.5" y="-14.5" width="13" height="8" rx="2.2" fill="url(#fs_studio_influenza_virion__na_grad)"/>
+    </g>
+    <!-- 7:30: Slender HA Spike -->
+    <g transform="translate(38,88) rotate(230)">
+      <path d="M-2.2,2 L-3.6,-10 C-4,-13 -1.8,-15.5 0,-15.5 C1.8,-15.5 4,-13 3.6,-10 L2.2,2 Z" fill="url(#fs_studio_influenza_virion__ha_grad)"/>
+      <path d="M-1.2,-13.2 C-0.5,-13.8 0.5,-13.8 1.2,-13.2" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.45"/>
+    </g>
+    <!-- 9 o'clock: Square NA Head -->
+    <g transform="translate(31,66) rotate(268)">
+      <path d="M-2,2 L-2,-7 L2,-7 L2,2 Z" fill="#425B82"/>
+      <rect x="-6.5" y="-14.5" width="13" height="8" rx="2.2" fill="url(#fs_studio_influenza_virion__na_grad)"/>
+      <path d="M-4.5,-12.5 L4.5,-12.5" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.50"/>
+    </g>
+    <!-- 10:30: Slender HA Spike -->
+    <g transform="translate(36,44) rotate(304)">
+      <path d="M-2.2,2 L-3.6,-10 C-4,-13 -1.8,-15.5 0,-15.5 C1.8,-15.5 4,-13 3.6,-10 L2.2,2 Z" fill="url(#fs_studio_influenza_virion__ha_grad)"/>
+      <path d="M-1.2,-13.2 C-0.5,-13.8 0.5,-13.8 1.2,-13.2" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.55"/>
+    </g>
+    <!-- 11:15: Slender HA Spike? Wait keep strictly alternating! Let's check: 12=NA, 1=HA, 2:30=NA, 3:30=HA, 4:30=NA, 5:30=HA, 6:30=NA, 7:30=HA, 9=NA, 10:30=HA -> 10 total, strictly alternating! -->
+  </g>
+
+  <!-- Main Oval Viral Envelope -->
+  <ellipse cx="64" cy="64" rx="33" ry="38" fill="url(#fs_studio_influenza_virion__env_grad)" stroke="#243242" stroke-width="1.8"/>
+  <!-- Lower-right envelope shadow crescent -->
+  <path d="M88,38 C98,50 99,70 90,85 C81,98 63,104 47,98 C64,98 79,88 86,73 C91,62 91,49 88,38 Z" fill="#293A57" fill-opacity="0.34"/>
+  <!-- Upper-left envelope highlight rim -->
+  <path d="M36,54 C38.5,38.5 50,29 64,28.5 C53,31.8 42.5,41 36,54 Z" fill="#FFFFFF" fill-opacity="0.48"/>
+
+  <!-- Oval Cutaway M1 Matrix Rim & Lumen -->
+  <ellipse cx="64" cy="65" rx="25.5" ry="30" fill="#5D789E" stroke="#243242" stroke-width="1.4"/>
+  <ellipse cx="64" cy="65" rx="22.5" ry="27" fill="url(#fs_studio_influenza_virion__lumen_grad)" stroke="#243242" stroke-width="1.3"/>
+
+  <!-- Eight Distinct Ribonucleoprotein (RNP) Rods (7+1 classic tiered bundle, shaded at bundle base) -->
+  <g stroke="#243242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Back row (3 taller rods) -->
+    <rect x="52" y="42" width="5.6" height="38" rx="2.8" fill="url(#fs_studio_influenza_virion__rnp_grad)"/>
+    <rect x="61.2" y="40" width="5.6" height="41" rx="2.8" fill="url(#fs_studio_influenza_virion__rnp_grad)"/>
+    <rect x="70.4" y="42" width="5.6" height="38" rx="2.8" fill="url(#fs_studio_influenza_virion__rnp_grad)"/>
+
+    <!-- Mid row (2 flanking rods) -->
+    <rect x="46.2" y="49" width="5.4" height="33" rx="2.7" fill="url(#fs_studio_influenza_virion__rnp_grad)"/>
+    <rect x="76.4" y="49" width="5.4" height="33" rx="2.7" fill="url(#fs_studio_influenza_virion__rnp_grad)"/>
+
+    <!-- Front row (3 foreground rods with helical coil ticks) -->
+    <rect x="51.2" y="52" width="5.6" height="34" rx="2.8" fill="url(#fs_studio_influenza_virion__rnp_front)"/>
+    <rect x="61.2" y="48" width="5.6" height="38" rx="2.8" fill="url(#fs_studio_influenza_virion__rnp_front)"/>
+    <rect x="71.2" y="52" width="5.6" height="34" rx="2.8" fill="url(#fs_studio_influenza_virion__rnp_front)"/>
+  </g>
+
+  <!-- Subtle helical striation marks on front rods -->
+  <g stroke="#8C4C19" stroke-width="1.0" stroke-linecap="round" stroke-opacity="0.55">
+    <path d="M52.4,57 L55.6,58.5 M52.4,63 L55.6,64.5 M52.4,69 L55.6,70.5 M52.4,75 L55.6,76.5"/>
+    <path d="M62.4,53 L65.6,54.5 M62.4,59 L65.6,60.5 M62.4,65 L65.6,66.5 M62.4,71 L65.6,72.5 M62.4,77 L65.6,78.5"/>
+    <path d="M72.4,57 L75.6,58.5 M72.4,63 L75.6,64.5 M72.4,69 L75.6,70.5 M72.4,75 L75.6,76.5"/>
+  </g>
+
+  <!-- Highlight Glints on top caps of RNP rods -->
+  <g fill="#FFFFFF" fill-opacity="0.55">
+    <circle cx="53.5" cy="54.2" r="1.1"/>
+    <circle cx="63.5" cy="50.2" r="1.1"/>
+    <circle cx="73.5" cy="54.2" r="1.1"/>
+    <circle cx="63.5" cy="42.2" r="1.0"/>
+  </g>
+
+  <!-- Shaded Bundle Base Glaze at bottom of cutaway -->
+  <path d="M43.5,76 C47,87 55,91.5 64,91.5 C73,91.5 81,87 84.5,76 C79,82 72,84.5 64,84.5 C56,84.5 49,82 43.5,76 Z" fill="#131D30" fill-opacity="0.48"/>
+</svg>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_droplet_generator__chip_glass" x1="30%" y1="25%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#F1FCFF"/>
+      <stop offset="48%" stop-color="#B5DDEF"/>
+      <stop offset="100%" stop-color="#5686AA"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_droplet_generator__chip_bevel" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="50%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_droplet_generator__oil_top" x1="30%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F4BA50"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_droplet_generator__oil_channel" x1="15%" y1="20%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0B9" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#F4BA50" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#B26426" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="fs_studio_droplet_generator__aqueous_stream" x1="20%" y1="20%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_droplet_generator__droplet_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_droplet_generator__wall_glint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#F1FCFF" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer microfluidic glass chip slab (3/4 bottom-right thickness bevel) -->
+  <path d="M 18 44 L 39 44 L 39 20 C 39 17 41 15 44 15 L 59 15 C 62 15 64 17 64 20 L 64 41 L 110 41 C 113 41 115 43 115 46 L 115 86 C 115 89 113 91 110 91 L 64 91 L 64 111 C 64 114 62 116 59 116 L 44 116 C 41 116 39 114 39 111 L 39 88 L 18 88 C 15 88 13 86 13 83 L 13 49 C 13 46 15 44 18 44 Z" fill="url(#fs_studio_droplet_generator__chip_bevel)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Main top glass face of the microfluidic junction -->
+  <path d="M 17 41 L 38 41 L 38 18 C 38 15 40 13 43 13 L 57 13 C 60 13 62 15 62 18 L 62 38 L 109 38 C 112 38 114 40 114 43 L 114 82 C 114 85 112 87 109 87 L 62 87 L 62 108 C 62 111 60 113 57 113 L 43 113 C 40 113 38 111 38 108 L 38 85 L 17 85 C 14 85 12 83 12 80 L 12 46 C 12 43 14 41 17 41 Z" fill="url(#fs_studio_droplet_generator__chip_glass)" stroke="#243242" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Upper-left lit bevel highlight on glass frame -->
+  <path d="M 15 44 L 40 44 L 40 17 C 40 16 41 15 43 15 L 56 15" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 64 40 L 110 40" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+
+  <!-- Recessed fluidic channel interior (background shadow wall) -->
+  <path d="M 15 54 L 43 54 L 43 17 L 56 17 L 56 49 L 111 49 L 111 76 L 56 76 L 56 109 L 43 109 L 43 72 L 15 72 Z" fill="#5686AA" fill-opacity="0.32" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Oil continuous phase filling top, bottom, and outlet channels -->
+  <path d="M 44 17 L 55 17 L 55 50 L 111 50 L 111 75 L 55 75 L 55 109 L 44 109 L 44 71 L 47 71 L 51 67 L 51 58 L 47 54 L 44 54 Z" fill="url(#fs_studio_droplet_generator__oil_channel)"/>
+
+  <!-- Upper and lower oil side-stream highlights & depth -->
+  <path d="M 45.5 18 L 49.5 18 L 49.5 49 L 45.5 49 Z" fill="#FFF0B9" fill-opacity="0.48"/>
+  <path d="M 45.5 76 L 49.5 76 L 49.5 108 L 45.5 108 Z" fill="#FFF0B9" fill-opacity="0.42"/>
+  <path d="M 52 18 L 54.5 18 L 54.5 50 L 110.5 50 L 110.5 53 L 52 53 Z" fill="#B26426" fill-opacity="0.24"/>
+  <path d="M 56 71.5 L 110.5 71.5 L 110.5 74.5 L 56 74.5 Z" fill="#B26426" fill-opacity="0.28"/>
+
+  <!-- Subtle oil flow chevrons in top and bottom channels -->
+  <path d="M 47 26 L 49.5 29.5 L 52 26" fill="none" stroke="#B26426" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 47 35 L 49.5 38.5 L 52 35" fill="none" stroke="#B26426" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 47 99 L 49.5 95.5 L 52 99" fill="none" stroke="#B26426" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 47 90 L 49.5 86.5 L 52 90" fill="none" stroke="#B26426" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Central aqueous stream pinching into a droplet neck -->
+  <path d="M 14 55.5 L 42 55.5 C 47 55.5 49.5 59.5 53.5 59.8 C 56 60 57.5 57.2 60.5 57.2 C 63.8 57.2 66 59.6 66 62.5 C 66 65.4 63.8 67.8 60.5 67.8 C 57.5 67.8 56 65 53.5 65.2 C 49.5 65.5 47 69.5 42 69.5 L 14 69.5 Z" fill="url(#fs_studio_droplet_generator__aqueous_stream)" stroke="#243242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Aqueous stream upper highlight and lower shadow -->
+  <path d="M 15.5 57.5 L 41.5 57.5 C 45.5 57.5 48 60 51.5 60.5" fill="none" stroke="#BCF4E8" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round"/>
+  <path d="M 15.5 67.8 L 41.5 67.8 C 46 67.8 48.5 64.5 52.5 64" fill="none" stroke="#166378" stroke-width="1.5" stroke-opacity="0.34" stroke-linecap="round"/>
+  <!-- Glint on pinching droplet bud -->
+  <ellipse cx="59.5" cy="60.3" rx="2.2" ry="1.2" fill="#FFFFFF" fill-opacity="0.68"/>
+
+  <!-- Ordered pinched droplet 1 -->
+  <g>
+    <circle cx="77" cy="62.5" r="7.4" fill="url(#fs_studio_droplet_generator__droplet_vol)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M 82.6 58.2 A 6.8 6.8 0 0 1 73 68.5 A 6.2 6.2 0 0 0 82.6 58.2 Z" fill="#166378" fill-opacity="0.32"/>
+    <ellipse cx="74.3" cy="59.6" rx="2.5" ry="1.5" transform="rotate(-32 74.3 59.6)" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+
+  <!-- Ordered pinched droplet 2 -->
+  <g>
+    <circle cx="96" cy="62.5" r="7.4" fill="url(#fs_studio_droplet_generator__droplet_vol)" stroke="#243242" stroke-width="1.4"/>
+    <path d="M 101.6 58.2 A 6.8 6.8 0 0 1 92 68.5 A 6.2 6.2 0 0 0 101.6 58.2 Z" fill="#166378" fill-opacity="0.32"/>
+    <ellipse cx="93.3" cy="59.6" rx="2.5" ry="1.5" transform="rotate(-32 93.3 59.6)" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+
+  <!-- Exiting droplet edge at outlet mouth (kept inside 114) -->
+  <g>
+    <path d="M 111 55.6 A 7.2 7.2 0 0 0 111 69.4 Z" fill="url(#fs_studio_droplet_generator__droplet_vol)" stroke="#243242" stroke-width="1.3" stroke-linejoin="round"/>
+    <ellipse cx="109.2" cy="59.8" rx="1.6" ry="1.1" transform="rotate(-25 109.2 59.8)" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+
+  <!-- Crisp channel wall bevel glazes over the glass junction -->
+  <path d="M 14 51.5 L 40.5 51.5 L 40.5 17" fill="none" stroke="#F1FCFF" stroke-width="1.4" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 58.5 17 L 58.5 46.5 L 111 46.5" fill="none" stroke="#F1FCFF" stroke-width="1.4" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14 74.5 L 40.5 74.5 L 40.5 109" fill="none" stroke="#5686AA" stroke-width="1.3" stroke-opacity="0.38" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 58.5 109 L 58.5 78.5 L 111 78.5" fill="none" stroke="#5686AA" stroke-width="1.3" stroke-opacity="0.38" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Diagonal top glass specular sheen -->
+  <polygon points="16,42 32,42 20,84 12,84" fill="url(#fs_studio_droplet_generator__wall_glint)"/>
+  <polygon points="74,39 87,39 77,86 64,86" fill="url(#fs_studio_droplet_generator__wall_glint)" fill-opacity="0.55"/>
+</svg>

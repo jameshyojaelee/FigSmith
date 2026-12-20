@@ -1,7 +1,7 @@
-// Visual 640 px PlateBuilderDialog (docs/UI_CRAFT_REDESIGN.md §5).
-// 8 real SVG schematic diagrams computed directly from plateGenerator.ts geometry,
-// journal chips + All presets Picker, live labeled preview miniature, and 1-click undoable Generate.
-import { LayoutGrid, Sparkles, X } from "lucide-react";
+// Visual 640 px PlateBuilderDialog (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §3).
+// 8 real SVG schematic diagrams computed from plateGenerator.ts geometry,
+// journal chips + all 16 presets Picker, live labeled preview miniature, and 1-click undoable Generate.
+import { LayoutGrid, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { panelLetter } from "../audit/reviewer";
 import { JOURNAL_SPECS, PALETTE_LABEL, PALETTES, PRESET_LABEL } from "../scene/registry";
@@ -50,7 +50,6 @@ export function formatJournalBadge(preset: Preset): string {
   return `${s.labelCase === "upper" ? "A,B,C" : "a,b,c"} ${s.labelPt} pt`;
 }
 
-/** 84×52 SVG miniature schematic driven directly by `computeLayoutBoxes` from plateGenerator.ts. */
 function LayoutDiagramSvg({ layoutId, selected }: { layoutId: PlateLayoutId; selected: boolean }) {
   const boxes = useMemo(() => computeLayoutBoxes(layoutId, 84, 52, 4, 3), [layoutId]);
   const isGa = layoutId === "ga-3stage";
@@ -60,7 +59,7 @@ function LayoutDiagramSvg({ layoutId, selected }: { layoutId: PlateLayoutId; sel
       height={52}
       viewBox="0 0 84 52"
       className="plate-diagram-svg"
-      aria-hidden
+      aria-hidden="true"
       data-testid={`plate-diagram-${layoutId}`}
     >
       <rect
@@ -68,10 +67,10 @@ function LayoutDiagramSvg({ layoutId, selected }: { layoutId: PlateLayoutId; sel
         y={0.5}
         width={83}
         height={51}
-        rx={5}
-        fill={selected ? "rgb(52 211 153 / 8%)" : "var(--panel)"}
-        stroke={selected ? "var(--action-ink)" : "var(--line)"}
-        strokeWidth={1}
+        rx={4}
+        fill="var(--well)"
+        stroke={selected ? "var(--primary)" : "var(--line)"}
+        strokeWidth={selected ? 1.2 : 1}
       />
       {boxes.map((b, i) => (
         <g key={i}>
@@ -80,19 +79,19 @@ function LayoutDiagramSvg({ layoutId, selected }: { layoutId: PlateLayoutId; sel
             y={b.y}
             width={b.w}
             height={b.h}
-            rx={2.5}
-            fill={selected ? "rgb(52 211 153 / 22%)" : "var(--lift)"}
-            stroke={selected ? "var(--action-ink)" : "var(--boundary)"}
-            strokeWidth={selected ? 1.15 : 0.85}
+            rx={2}
+            fill={selected ? "var(--selected)" : "var(--lift)"}
+            stroke={selected ? "var(--text)" : "var(--rim)"}
+            strokeWidth={selected ? 1.1 : 0.85}
           />
           {isGa && (
             <text
               x={b.x + b.w / 2}
               y={b.y + b.h / 2 + 3.5}
               textAnchor="middle"
-              fontSize={10}
-              fontWeight={700}
-              fill={selected ? "var(--action-ink)" : "var(--muted)"}
+              fontSize={9.5}
+              fontWeight={600}
+              fill={selected ? "var(--text)" : "var(--muted)"}
             >
               {i + 1}
             </text>
@@ -109,7 +108,7 @@ function LayoutDiagramSvg({ layoutId, selected }: { layoutId: PlateLayoutId; sel
               key={`arr-${i}`}
               d={`M${mx - 1.5} ${my - 2.2} L${mx + 1.5} ${my} L${mx - 1.5} ${my + 2.2}`}
               fill="none"
-              stroke={selected ? "var(--action-ink)" : "var(--muted)"}
+              stroke={selected ? "var(--text)" : "var(--muted)"}
               strokeWidth={1.1}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -148,7 +147,6 @@ export function PlateBuilderDialog() {
     }
   };
 
-  // Focus trap & Escape handling
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -226,11 +224,9 @@ export function PlateBuilderDialog() {
     : Math.max(40, Math.min(spec.safeHeightMm, Math.round(spec.widthMm * layoutSpec.aspect)));
   const darkPaper = palette === "dark-presentation" && preset !== "plos-pace";
   const paperHex = darkPaper ? "#0F172A" : "#FFFFFF";
-  const paperInk = darkPaper ? "#F8FAFC" : "#0F172A";
-  const previewSlots =
-    activeLayout === layout ? slots : defaultSlotsForLayout(activeLayout, populated);
+  const paperInk = darkPaper ? "#F8FAFC" : "#111214";
+  const previewSlots = activeLayout === layout ? slots : defaultSlotsForLayout(activeLayout, populated);
 
-  // Preview miniature geometry preserving true W:H aspect
   const prevW = 240;
   const prevH = Math.max(82, Math.min(148, Math.round((prevW * resultH) / Math.max(1, spec.widthMm))));
   const previewBoxes = computeLayoutBoxes(activeLayout, prevW, prevH, 8, 6).sort((a, b) =>
@@ -254,8 +250,7 @@ export function PlateBuilderDialog() {
   };
 
   return (
-    <>
-      <div className="scrim" onClick={() => closeDialog(true)} />
+    <div className="curtain" onClick={() => closeDialog(true)}>
       <div
         ref={dialogRef}
         className="modal plate-builder-dialog"
@@ -264,30 +259,26 @@ export function PlateBuilderDialog() {
         aria-label="Build journal figure plate"
         data-modal-open="true"
         data-testid="plate-builder-dialog"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-header">
-          <div className="row" style={{ gap: 8, marginTop: 0 }}>
-            <LayoutGrid size={17} style={{ color: "var(--action-ink)" }} aria-hidden />
-            <div>
-              <h2 className="modal-title">Build Journal Figure Plate</h2>
-              <div className="hint" style={{ fontSize: 11 }}>
-                Exact journal millimeter width, badge case/pt &amp; font floor — passes Reviewer #2 in 1 click.
-              </div>
-            </div>
+        <div className="sheet-title">
+          <LayoutGrid size={16} />
+          <div>
+            <h3>Build Journal Figure Plate</h3>
+            <small>Exact millimeter width, panel case/pt &amp; font floor — zero Reviewer #2 errors</small>
           </div>
-          <button type="button" className="btn icon" aria-label="Close plate builder" onClick={() => closeDialog(true)}>
+          <button type="button" className="icon" aria-label="Close plate builder" onClick={() => closeDialog(true)}>
             <X size={16} />
           </button>
         </div>
 
-        <div className="modal-body">
-          {/* Journal selection: quick chips + All 16 presets Picker */}
+        <div className="modal-body scroll">
           <div className="pb-group">
             <div className="pb-label-row">
               <span className="pb-label">Journal preset</span>
-              <span className="hint" data-testid="pg-spec-summary">
-                {spec.widthMm} × {resultH} mm · badges <b>{formatJournalBadge(preset)}</b> · min {spec.minFontPt} pt
-              </span>
+              <small className="mono" data-testid="pg-spec-summary">
+                {spec.widthMm} × {resultH} mm · {formatJournalBadge(preset)} · min {spec.minFontPt} pt
+              </small>
             </div>
             <div className="pb-journal-bar">
               <div className="pb-chips" role="group" aria-label="Popular journals">
@@ -301,7 +292,7 @@ export function PlateBuilderDialog() {
                     onClick={() => setPreset(j.id)}
                   >
                     <span>{j.label}</span>
-                    <span className="pb-chip-sub">{j.width}</span>
+                    <span className="pb-chip-sub mono">{j.width}</span>
                   </button>
                 ))}
               </div>
@@ -318,11 +309,10 @@ export function PlateBuilderDialog() {
             </div>
           </div>
 
-          {/* 8 Visual SVG Schematic Layout Diagrams (4 × 2 grid) */}
           <div className="pb-group">
             <div className="pb-label-row">
               <span className="pb-label">Multi-panel layout</span>
-              <span className="hint">{layoutSpec.blurb}</span>
+              <small>{layoutSpec.blurb}</small>
             </div>
             <div className="pb-layout-grid" role="radiogroup" aria-label="Multi-panel layout">
               {PLATE_LAYOUTS.map((l) => {
@@ -349,14 +339,13 @@ export function PlateBuilderDialog() {
             </div>
           </div>
 
-          {/* Live Labeled Miniature Preview + Options */}
           <div className="pb-split">
             <div className="pb-preview-box">
               <div className="pb-label-row" style={{ marginBottom: 6 }}>
                 <span className="pb-label">Live preview</span>
-                <span className="hint">
+                <small className="mono">
                   {darkPaper ? "Dark Slide" : "Print White"} · {spec.widthMm} × {resultH} mm
-                </span>
+                </small>
               </div>
               <div className="pb-miniature-stage">
                 <svg
@@ -367,7 +356,7 @@ export function PlateBuilderDialog() {
                   data-testid="pb-preview-miniature"
                   aria-label={`Preview: ${PRESET_LABEL[preset]}, ${SHORT_LAYOUT_NAMES[activeLayout]}`}
                 >
-                  <rect x={0} y={0} width={prevW} height={prevH} rx={3} fill={paperHex} stroke="var(--line)" strokeWidth={1} />
+                  <rect x={0} y={0} width={prevW} height={prevH} rx={2} fill={paperHex} stroke="var(--rim)" strokeWidth={1} />
                   {previewBoxes.map((b, i) => {
                     const letter = panelLetter(i, spec.labelCase);
                     const slotKind = previewSlots[i] ?? "drop";
@@ -409,7 +398,7 @@ export function PlateBuilderDialog() {
             <div className="pb-options-col">
               <div>
                 <span className="pb-label" style={{ display: "block", marginBottom: 4 }}>
-                  Color theme
+                  Color harmony
                 </span>
                 <Picker
                   id="pb-palette"
@@ -425,39 +414,35 @@ export function PlateBuilderDialog() {
                 <span className="pb-label" style={{ display: "block", marginBottom: 4 }}>
                   Panel content
                 </span>
-                <div className="seg" role="radiogroup" aria-label="Panel content mode" style={{ width: "100%" }}>
+                <div className="segment" role="radiogroup" aria-label="Panel content mode">
                   <button
                     type="button"
                     role="radio"
                     aria-checked={populated}
-                    aria-pressed={populated}
-                    style={{ flex: 1, justifyContent: "center" }}
+                    className={populated ? "active" : ""}
                     onClick={() => onChangePopulated(true)}
                   >
-                    Populated Starters
+                    Populated
                   </button>
                   <button
                     type="button"
                     role="radio"
                     aria-checked={!populated}
-                    aria-pressed={!populated}
-                    style={{ flex: 1, justifyContent: "center" }}
+                    className={!populated ? "active" : ""}
                     onClick={() => onChangePopulated(false)}
                   >
-                    Clean Drop Frames
+                    Drop Frames
                   </button>
                 </div>
               </div>
 
               {populated && (
-                <details style={{ marginTop: 12 }}>
-                  <summary className="hint" style={{ cursor: "pointer", fontWeight: 500 }}>
-                    Customize {slots.length} panel slots
-                  </summary>
+                <details className="qc-details" style={{ marginTop: 12 }}>
+                  <summary>Customize {slots.length} panel slots</summary>
                   <div className="pb-slot-list">
                     {slots.map((slot, idx) => (
-                      <div className="row" key={idx} style={{ marginTop: 0, gap: 6 }}>
-                        <span className="pill" style={{ minWidth: 24, textAlign: "center", fontWeight: 600 }}>
+                      <div className="row" key={idx} style={{ gap: 6 }}>
+                        <span className="tag mono" style={{ minWidth: 26, justifyContent: "center" }}>
                           {panelLetter(idx, spec.labelCase)}
                         </span>
                         <div className="grow">
@@ -465,9 +450,7 @@ export function PlateBuilderDialog() {
                             ariaLabel={`Panel ${idx + 1} slot`}
                             value={slot}
                             options={slotOptions}
-                            onChange={(next) =>
-                              setSlots((prev) => prev.map((v, i) => (i === idx ? next : v)))
-                            }
+                            onChange={(next) => setSlots((prev) => prev.map((v, i) => (i === idx ? next : v)))}
                           />
                         </div>
                       </div>
@@ -480,21 +463,15 @@ export function PlateBuilderDialog() {
         </div>
 
         <div className="modal-footer">
-          <span className="hint grow">Replaces current figure · Undo available</span>
-          <button type="button" className="btn outline" onClick={() => closeDialog(true)}>
+          <small className="grow">Replaces current document · single Undo step</small>
+          <button type="button" className="secondary" onClick={() => closeDialog(true)}>
             Cancel
           </button>
-          <button
-            type="button"
-            className="btn primary"
-            data-testid="pg-generate-btn"
-            onClick={onGenerate}
-          >
-            <Sparkles size={14} />
+          <button type="button" className="primary" data-testid="pg-generate-btn" onClick={onGenerate}>
             Generate Plate
           </button>
         </div>
       </div>
-    </>
+    </div>
   );
 }

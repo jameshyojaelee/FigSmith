@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fs_studio_receptor_tyrosine_kinase_dimer__mem_core" x1="30%" y1="15%" x2="70%" y2="95%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_receptor_tyrosine_kinase_dimer__lipid" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#D9E9FC"/>
+      <stop offset="48%" stop-color="#849FC4"/>
+      <stop offset="100%" stop-color="#425B82"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_receptor_tyrosine_kinase_dimer__teal_vol" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </radialGradient>
+    <linearGradient id="fs_studio_receptor_tyrosine_kinase_dimer__teal_tm" x1="20%" y1="20%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#BCF4E8"/>
+      <stop offset="48%" stop-color="#38B6B1"/>
+      <stop offset="100%" stop-color="#166378"/>
+    </linearGradient>
+    <radialGradient id="fs_studio_receptor_tyrosine_kinase_dimer__ligand" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFDADB"/>
+      <stop offset="48%" stop-color="#EF858D"/>
+      <stop offset="100%" stop-color="#A64161"/>
+    </radialGradient>
+    <radialGradient id="fs_studio_receptor_tyrosine_kinase_dimer__phos" cx="30%" cy="25%" r="78%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#FFF0B9"/>
+      <stop offset="48%" stop-color="#F6B954"/>
+      <stop offset="100%" stop-color="#B26426"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Lipid Bilayer Membrane Strip -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="51" width="104" height="16" rx="4" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__mem_core)" fill-opacity="0.34" stroke="none"/>
+    <path d="M 13 51 L 115 51 M 13 67 L 115 67" fill="none" stroke="#425B82" stroke-width="1.2" opacity="0.65"/>
+    <!-- Left lipids -->
+    <circle cx="16" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="23" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="30" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="37" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="16" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="23" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="30" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="37" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <!-- Middle lipids -->
+    <circle cx="57" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="64" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="71" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="57" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="64" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="71" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <!-- Right lipids -->
+    <circle cx="91" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="98" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="105" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="112" cy="50" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="91" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="98" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="105" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+    <circle cx="112" cy="68" r="3.1" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__lipid)" stroke-width="1.2"/>
+  </g>
+
+  <!-- Bridging Dimeric Ligand (Coral/Rose) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 52 24 C 52 16, 61 15, 64 19 C 67 15, 76 16, 76 24 C 76 31, 69 34, 64 31 C 59 34, 52 31, 52 24 Z" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__ligand)" stroke-width="1.7"/>
+    <path d="M 55 21 C 57 18.5, 60 18.5, 62 20" fill="none" stroke="#FFDADB" stroke-width="1.8" opacity="0.6"/>
+    <path d="M 67 20 C 69 18.5, 72 18.5, 73.5 21" fill="none" stroke="#FFDADB" stroke-width="1.6" opacity="0.5"/>
+    <path d="M 56 30 C 60 32, 68 32, 73 28.5" fill="none" stroke="#A64161" stroke-width="1.8" opacity="0.35"/>
+  </g>
+
+  <!-- Left RTK Monomer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Transmembrane helix -->
+    <rect x="43" y="45" width="8" height="29" rx="4" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__teal_tm)" stroke-width="1.6"/>
+    <path d="M 45.5 48 L 45.5 70" fill="none" stroke="#BCF4E8" stroke-width="1.4" opacity="0.55"/>
+
+    <!-- Extracellular ligand-binding arm (curved claw) -->
+    <path d="M 47 47 C 37 46, 32 39, 34 29 C 35 20, 44 14, 51 17 C 55 19, 54 25, 49 26 C 45 27, 43 30, 44 34 C 45 38, 49 40, 52 43 C 53 45, 51 47, 47 47 Z" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__teal_vol)" stroke-width="1.8"/>
+    <path d="M 37 31 C 37 24, 42 19, 47 18.5" fill="none" stroke="#BCF4E8" stroke-width="2.0" opacity="0.55"/>
+    <path d="M 36 39 C 39 44, 45 45.5, 50 45" fill="none" stroke="#166378" stroke-width="2.0" opacity="0.34"/>
+
+    <!-- C-terminal phosphorylation tail -->
+    <path d="M 44 103 C 39 111, 29 114, 21 108" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 44 103 C 39 111, 29 114, 21 108" fill="none" stroke="#38B6B1" stroke-width="1.6"/>
+
+    <!-- Intracellular Kinase Lobe (left, bilobed) -->
+    <path d="M 47 73 C 56 73, 61 79, 60 89 C 59 99, 51 105, 41 104 C 32 103, 27 96, 29 87 C 31 78, 38 73, 47 73 Z" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__teal_vol)" stroke-width="1.8"/>
+    <!-- Shaded apposed inner face (right side of left kinase) -->
+    <path d="M 55 77 C 60 83, 60 94, 53 101 C 49 103, 46 103, 44 102 C 52 99, 56 89, 55 77 Z" fill="#166378" opacity="0.38" stroke="none"/>
+    <!-- Upper-left highlight -->
+    <path d="M 33 86 C 35 80, 41 76, 48 76" fill="none" stroke="#BCF4E8" stroke-width="2.2" opacity="0.55"/>
+    <!-- Kinase catalytic cleft crease -->
+    <path d="M 43 87 C 48 89, 53 89, 57 86" fill="none" stroke="#166378" stroke-width="1.4" opacity="0.6"/>
+  </g>
+
+  <!-- Right RTK Monomer -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Transmembrane helix -->
+    <rect x="77" y="45" width="8" height="29" rx="4" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__teal_tm)" stroke-width="1.6"/>
+    <path d="M 79.5 48 L 79.5 70" fill="none" stroke="#BCF4E8" stroke-width="1.4" opacity="0.55"/>
+
+    <!-- Extracellular ligand-binding arm (mirrored claw) -->
+    <path d="M 81 47 C 91 46, 96 39, 94 29 C 93 20, 84 14, 77 17 C 73 19, 74 25, 79 26 C 83 27, 85 30, 84 34 C 83 38, 79 40, 76 43 C 75 45, 77 47, 81 47 Z" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__teal_vol)" stroke-width="1.8"/>
+    <path d="M 78 19 C 83 18, 88 21, 91 27" fill="none" stroke="#BCF4E8" stroke-width="1.8" opacity="0.5"/>
+    <path d="M 92 36 C 91 42, 86 45, 79 45.5" fill="none" stroke="#166378" stroke-width="2.0" opacity="0.34"/>
+
+    <!-- C-terminal phosphorylation tail -->
+    <path d="M 84 103 C 89 111, 99 114, 107 108" fill="none" stroke="#243242" stroke-width="3.2"/>
+    <path d="M 84 103 C 89 111, 99 114, 107 108" fill="none" stroke="#38B6B1" stroke-width="1.6"/>
+
+    <!-- Intracellular Kinase Lobe (right, bilobed) -->
+    <path d="M 81 73 C 72 73, 67 79, 68 89 C 69 99, 77 105, 87 104 C 96 103, 101 96, 99 87 C 97 78, 90 73, 81 73 Z" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__teal_vol)" stroke-width="1.8"/>
+    <!-- Shaded apposed inner face (left side of right kinase) -->
+    <path d="M 73 77 C 68 83, 68 94, 75 101 C 79 103, 82 103, 84 102 C 76 99, 72 89, 73 77 Z" fill="#166378" opacity="0.36" stroke="none"/>
+    <!-- Lower-right shadow crescent -->
+    <path d="M 96 86 C 99 94, 94 101, 84 103 C 88 101, 94 95, 96 86 Z" fill="#166378" opacity="0.30" stroke="none"/>
+    <!-- Upper-left highlight -->
+    <path d="M 74 79 C 77 76, 83 75, 89 77" fill="none" stroke="#BCF4E8" stroke-width="2.0" opacity="0.5"/>
+    <!-- Kinase catalytic cleft crease -->
+    <path d="M 85 87 C 80 89, 75 89, 71 86" fill="none" stroke="#166378" stroke-width="1.4" opacity="0.6"/>
+  </g>
+
+  <!-- Glazed Gold Phosphate Beads (trans-autophosphorylation sites) -->
+  <g stroke="#243242" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Short phosphorylation stems connecting upper activation-loop phosphates to kinase lobes -->
+    <path d="M 31 94 L 25 96 M 97 94 L 103 96" fill="none" stroke="#243242" stroke-width="2.2"/>
+    <path d="M 31 94 L 25 96 M 97 94 L 103 96" fill="none" stroke="#38B6B1" stroke-width="1.0"/>
+    <!-- Left side phosphates -->
+    <circle cx="24" cy="96" r="4.5" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__phos)" stroke-width="1.4"/>
+    <circle cx="22.5" cy="94.5" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="21" cy="108" r="4.5" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__phos)" stroke-width="1.4"/>
+    <circle cx="19.5" cy="106.5" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="36" cy="111" r="4.5" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__phos)" stroke-width="1.4"/>
+    <circle cx="34.5" cy="109.5" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <!-- Right side phosphates -->
+    <circle cx="104" cy="96" r="4.5" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__phos)" stroke-width="1.4"/>
+    <circle cx="102.5" cy="94.5" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="107" cy="108" r="4.5" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__phos)" stroke-width="1.4"/>
+    <circle cx="105.5" cy="106.5" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+
+    <circle cx="92" cy="111" r="4.5" fill="url(#fs_studio_receptor_tyrosine_kinase_dimer__phos)" stroke-width="1.4"/>
+    <circle cx="90.5" cy="109.5" r="1.4" fill="#FFF0B9" opacity="0.85" stroke="none"/>
+  </g>
+</svg>

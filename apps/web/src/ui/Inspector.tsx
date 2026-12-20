@@ -1439,11 +1439,6 @@ function MicroplateDesign({ node }: { node: MicroplateNode }) {
 
   const handleFormatChange = (nextFormat: PlateFormat) => {
     if (nextFormat === node.format) return;
-    if (okCount > 0 && typeof window !== "undefined" && typeof window.confirm === "function") {
-      if (!window.confirm(`Change plate from ${node.format}-well to ${nextFormat}-well? Existing ${okCount} well values will be cleared.`)) {
-        return;
-      }
-    }
     A.updateNode(
       {
         ...node,

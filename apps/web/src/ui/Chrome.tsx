@@ -60,7 +60,18 @@ import {
 import { getApprovedCatalogCount, isFullCatalogHydrated, useCatalogVersion } from "../catalog/catalog";
 import type { Id, LabwareKind, PlateFormat } from "../scene/types";
 import * as A from "../state/actions";
-import { docStore, goHome, selectStudioMode, studio, useDoc, useStudio, type Tool } from "../state/studio";
+import {
+  closeTab,
+  docStore,
+  goHome,
+  newBlankDocument,
+  selectStudioMode,
+  studio,
+  switchTab,
+  useDoc,
+  useStudio,
+  type Tool,
+} from "../state/studio";
 import { useViewport, viewport } from "../state/viewport";
 import type { StudioMode } from "../templates/templates";
 import { FigSmithMark } from "./BrandMark";
@@ -258,6 +269,16 @@ export function Header({ layout }: { layout: StudioLayout }) {
                 {dirty && <i className="dirty-dot" aria-label="Unsaved changes" />}
               </button>
             )}
+            <button
+              type="button"
+              className="icon xs new-tab-btn"
+              title="New figure tab (⌘T)"
+              aria-label="New figure tab"
+              data-testid="header-new-tab-btn"
+              onClick={() => newBlankDocument("pathway")}
+            >
+              <Plus size={14} />
+            </button>
           </div>
         )}
       </div>
@@ -384,6 +405,67 @@ export function Header({ layout }: { layout: StudioLayout }) {
         </button>
       </div>
     </header>
+  );
+}
+
+// =========================================================================================
+// 1b. Multi-Document Tab Bar (renders cleanly at 32 px when >= 2 projects are open)
+// =========================================================================================
+export function DocumentTabBar() {
+  const tabs = useStudio((s) => s.tabs);
+  const activeTabId = useStudio((s) => s.activeTabId);
+
+  if (tabs.length < 2) return null;
+
+  return (
+    <div className="doc-tab-bar" role="tablist" aria-label="Open figure tabs" data-testid="doc-tab-bar">
+      <div className="doc-tab-scroll">
+        {tabs.map((tab) => {
+          const active = tab.tabId === activeTabId;
+          return (
+            <div
+              key={tab.tabId}
+              className={`doc-tab ${active ? "active" : ""}`}
+              data-testid={`doc-tab-${tab.tabId}`}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className="doc-tab-select"
+                title={`${tab.title}${tab.dirty ? " · Unsaved changes" : ""} (${tab.preset})`}
+                onClick={() => switchTab(tab.tabId)}
+              >
+                <span className="truncate">{tab.title}</span>
+                {tab.dirty && <i className="dirty-dot" aria-label="Unsaved changes" />}
+              </button>
+              <button
+                type="button"
+                className="doc-tab-close"
+                aria-label={`Close ${tab.title}`}
+                title={`Close ${tab.title} (⌘W)`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closeTab(tab.tabId);
+                }}
+              >
+                <X size={11} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className="doc-tab-add"
+        aria-label="New figure tab"
+        title="New figure tab (⌘T)"
+        data-testid="tabbar-new-tab-btn"
+        onClick={() => newBlankDocument("pathway")}
+      >
+        <Plus size={13} />
+      </button>
+    </div>
   );
 }
 

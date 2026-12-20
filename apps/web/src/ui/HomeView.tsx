@@ -15,6 +15,7 @@ import {
   Play,
   Plug,
   Settings2,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { membraneRenderOps, type LocalOp, type LocalPath, type RichPaint } from "../bio/primitives";
@@ -29,6 +30,7 @@ import type { Cmd } from "../scene/types";
 import { validateDoc } from "../scene/validate";
 import * as A from "../state/actions";
 import {
+  closeTab,
   docStore,
   newBlankDocument,
   openEditorialFigure,
@@ -36,7 +38,7 @@ import {
   openShowcase,
   resumeDocument,
   studio,
-  useDoc,
+  switchTab,
   useStudio,
 } from "../state/studio";
 import { SHOWCASE_STARTERS, type ShowcaseStarter } from "../templates/templates";
@@ -328,9 +330,9 @@ function EditorialShowcaseCard({ item }: { item: EditorialShowcaseItem }) {
 
 export function HomeNav({ compact = false }: { compact?: boolean }) {
   const homeSection = useStudio((s) => s.homeSection);
-  const hasActiveDoc = useStudio((s) => s.hasActiveDoc);
+  const tabs = useStudio((s) => s.tabs);
+  const activeTabId = useStudio((s) => s.activeTabId);
   const aiOpen = useStudio((s) => s.aiDrawerOpen);
-  const docSnap = useDoc();
 
   const item = (
     key: string,
@@ -360,16 +362,37 @@ export function HomeNav({ compact = false }: { compact?: boolean }) {
       {item("home", House, "Home", () => studio.set({ homeSection: "home" }), homeSection === "home")}
       {item("recent", Clock3, "Recent files", () => studio.set({ homeSection: "recent" }), homeSection === "recent")}
       {item("ai", Plug, "AI Studio", () => studio.set({ aiDrawerOpen: !aiOpen }), aiOpen)}
-      {hasActiveDoc && (
+      {tabs.length > 0 && (
         <>
-          <h4>Session</h4>
-          {item(
-            "resume",
-            Play,
-            `Resume · ${docSnap.doc.title}`,
-            resumeDocument,
-            false,
-          )}
+          <h4>{tabs.length === 1 ? "Session" : `Open tabs (${tabs.length})`}</h4>
+          <div className="home-open-tabs" data-testid="home-open-tabs">
+            {tabs.map((tab) => (
+              <div key={tab.tabId} className={`home-tab-row ${tab.tabId === activeTabId ? "active" : ""}`}>
+                <button
+                  type="button"
+                  title={`Resume ${tab.title}${tab.dirty ? " · Unsaved changes" : ""}`}
+                  aria-label={`Resume · ${tab.title}`}
+                  className="home-tab-open"
+                  onClick={() => switchTab(tab.tabId)}
+                >
+                  <Play size={14} strokeWidth={1.8} />
+                  {!compact && <span className="truncate">{tab.title}</span>}
+                  {!compact && tab.dirty && <i className="dirty-dot" aria-label="Unsaved changes" />}
+                </button>
+                {!compact && (
+                  <button
+                    type="button"
+                    className="home-tab-close"
+                    aria-label={`Close ${tab.title}`}
+                    title={`Close ${tab.title}`}
+                    onClick={() => closeTab(tab.tabId)}
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </>
       )}
       <div className="grow" />

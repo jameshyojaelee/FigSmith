@@ -10,6 +10,14 @@ export type CommitResult = { ok: true; changed: Id[]; rev: number } | { ok: fals
 
 type HistoryEntry = { doc: FigSmithDocV1; label: string };
 
+export type DocStoreSnapshot = {
+  doc: FigSmithDocV1;
+  rev: number;
+  savedRev: number;
+  undoStack: HistoryEntry[];
+  redoStack: HistoryEntry[];
+};
+
 export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: CreditResolver): FigSmithDocV1 {
   const doc: FigSmithDocV1 = {
     ...base,
@@ -232,6 +240,24 @@ export class DocStore {
     this._preview = null;
     this.undoStack = [];
     this.redoStack = [];
+    this.emit();
+  }
+  exportSnapshot(): DocStoreSnapshot {
+    return {
+      doc: this._doc,
+      rev: this._rev,
+      savedRev: this.savedRev,
+      undoStack: [...this.undoStack],
+      redoStack: [...this.redoStack],
+    };
+  }
+  restoreSnapshot(snap: DocStoreSnapshot): void {
+    this._doc = validateDoc(snap.doc);
+    this._rev = snap.rev;
+    this.savedRev = snap.savedRev;
+    this._preview = null;
+    this.undoStack = [...snap.undoStack];
+    this.redoStack = [...snap.redoStack];
     this.emit();
   }
   markSaved(): void {

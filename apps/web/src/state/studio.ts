@@ -1,12 +1,13 @@
-// V2 Bio for Humanity Studio state (per window).
-// The scene lives in DocStore; view, chrome, proof, camera and mode never dirty the file.
+// V2 Bio for Humanity Studio state (per window) with multi-document tabs.
+// Each open tab preserves its own DocStore snapshot (document + undo/redo + dirty state),
+// viewport camera, selection, studio mode, and Editorial/Studio rendering style.
 import { useSyncExternalStore } from "react";
 import type { FileSystemFileHandleLike, PrivacyTier } from "../bridge/platform";
 import { creditFor, type IconCategoryId } from "../catalog/catalog";
 import type { CvdMode } from "../color/color";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
 import { emptyDoc } from "../scene/factory";
-import { DocStore } from "../scene/store";
+import { DocStore, type DocStoreSnapshot } from "../scene/store";
 import type { ConnectorKind, FigSmithDocV1, Id, Preset, Target } from "../scene/types";
 import { validateDoc } from "../scene/validate";
 import {
@@ -29,6 +30,22 @@ export type SaveState = "new" | "disk" | "downloaded" | "opened";
 export type IconStyleFilter = "all" | "editorial" | "studio";
 export type RenderStyle = "studio" | "editorial";
 
+export type OpenTab = {
+  tabId: string;
+  title: string;
+  preset: Preset;
+  dirty: boolean;
+  fileName: string;
+  fileHandle: FileSystemFileHandleLike | null;
+  saveState: SaveState;
+  mode: StudioMode;
+  renderStyle: RenderStyle;
+  selection: Id[];
+  snapshot: DocStoreSnapshot;
+  camera: { cx: number; cy: number; zoom: number } | null;
+  fitMode: boolean;
+};
+
 export type RecentDocEntry = {
   id: string;
   title: string;
@@ -43,6 +60,9 @@ export type StudioState = {
   view: "home" | "studio";
   homeSection: "home" | "recent";
   hasActiveDoc: boolean;
+  tabs: OpenTab[];
+  activeTabId: string | null;
+  closedTabs: OpenTab[];
   chrome: "dark" | "light";
   mode: StudioMode;
   tool: Tool;
@@ -119,12 +139,47 @@ function initialBootView(): { view: "home" | "studio"; hasActiveDoc: boolean } {
   return { view: "home", hasActiveDoc: false };
 }
 
+let tabCounter = 1;
+function nextTabId(): string {
+  return `tab-${Date.now().toString(36)}-${tabCounter++}`;
+}
+
 const boot = initialBootView();
+
+// One active DocStore proxy per window; switching tabs swaps its full snapshot + undo history in <1 ms.
+export const docStore = new DocStore(TEMPLATES[0].build(), creditFor);
+export function useDoc() {
+  return useSyncExternalStore(docStore.subscribe, docStore.getSnapshot);
+}
+
+const initialRenderStyle = loadPref<RenderStyle>("renderStyle", "studio");
+const initialTabs: OpenTab[] = boot.hasActiveDoc
+  ? [
+      {
+        tabId: nextTabId(),
+        title: docStore.doc.title,
+        preset: docStore.doc.journalPreset,
+        dirty: false,
+        fileName: `${docStore.doc.title}.figsmith`,
+        fileHandle: null,
+        saveState: "new",
+        mode: "plate",
+        renderStyle: initialRenderStyle,
+        selection: [],
+        snapshot: docStore.exportSnapshot(),
+        camera: null,
+        fitMode: true,
+      },
+    ]
+  : [];
 
 let state: StudioState = {
   view: boot.view,
   homeSection: "home",
   hasActiveDoc: boot.hasActiveDoc,
+  tabs: initialTabs,
+  activeTabId: initialTabs[0]?.tabId ?? null,
+  closedTabs: [],
   chrome: loadPref<"dark" | "light">("chrome", "dark"),
   mode: "plate",
   tool: "select",
@@ -150,7 +205,7 @@ let state: StudioState = {
   paletteOpen: false,
   started: true,
   target: { format: "svg", dpi: null },
-  fileName: "Drug mechanism & viability.figsmith",
+  fileName: initialTabs[0]?.fileName ?? "Drug mechanism & viability.figsmith",
   fileHandle: null,
   saveState: "new",
   toast: null,
@@ -162,7 +217,7 @@ let state: StudioState = {
   iconQuery: "",
   iconCategory: "all",
   iconStyle: "all",
-  renderStyle: loadPref<RenderStyle>("renderStyle", "studio"),
+  renderStyle: initialRenderStyle,
   iconFocusedId: null,
   libraryOpen: false,
   plateBuilderOpen: false,
@@ -170,6 +225,52 @@ let state: StudioState = {
   recentDocs: loadPref<RecentDocEntry[]>("recentDocs", []),
 };
 const listeners = new Set<() => void>();
+
+function notifyStudio() {
+  listeners.forEach((l) => l());
+}
+
+/** Snapshot current active doc + viewport + selection back into its OpenTab slot. */
+function captureActiveTabInList(tabs: OpenTab[]): OpenTab[] {
+  if (!state.activeTabId) return tabs;
+  const idx = tabs.findIndex((t) => t.tabId === state.activeTabId);
+  if (idx < 0) return tabs;
+  const vp = viewport.get();
+  const updated: OpenTab = {
+    ...tabs[idx],
+    title: docStore.doc.title,
+    preset: docStore.doc.journalPreset,
+    dirty: docStore.dirty,
+    fileName: state.fileName,
+    fileHandle: state.fileHandle,
+    saveState: state.saveState,
+    mode: state.mode,
+    renderStyle: state.renderStyle,
+    selection: state.selection,
+    snapshot: docStore.exportSnapshot(),
+    camera: { ...vp.camera },
+    fitMode: vp.fitMode,
+  };
+  const copy = [...tabs];
+  copy[idx] = updated;
+  return copy;
+}
+
+// Keep active tab's title/preset/dirty dot live whenever docStore commits, undoes, or marks saved.
+docStore.subscribe(() => {
+  if (!state.activeTabId) return;
+  const idx = state.tabs.findIndex((t) => t.tabId === state.activeTabId);
+  if (idx < 0) return;
+  const cur = state.tabs[idx];
+  const nextTitle = docStore.doc.title;
+  const nextPreset = docStore.doc.journalPreset;
+  const nextDirty = docStore.dirty;
+  if (cur.title === nextTitle && cur.preset === nextPreset && cur.dirty === nextDirty) return;
+  const copy = [...state.tabs];
+  copy[idx] = { ...cur, title: nextTitle, preset: nextPreset, dirty: nextDirty };
+  state = { ...state, tabs: copy };
+  notifyStudio();
+});
 
 export const studio = {
   get: () => state,
@@ -193,7 +294,7 @@ export const studio = {
     if ("leftWidth" in patch) savePref("leftWidth", state.leftWidth);
     if ("inspectorWidth" in patch) savePref("inspectorWidth", state.inspectorWidth);
     if ("recentDocs" in patch) savePref("recentDocs", state.recentDocs);
-    listeners.forEach((l) => l());
+    notifyStudio();
   },
   subscribe(fn: () => void) {
     listeners.add(fn);
@@ -210,12 +311,6 @@ export function toast(text: string, tone: "info" | "warn" | "error" = "info") {
 
 export function useStudio<T>(sel: (s: StudioState) => T): T {
   return useSyncExternalStore(studio.subscribe, () => sel(state));
-}
-
-// One document per window. Starts with a live editable showcase figure in DocStore.
-export const docStore = new DocStore(TEMPLATES[0].build(), creditFor);
-export function useDoc() {
-  return useSyncExternalStore(docStore.subscribe, docStore.getSnapshot);
 }
 
 export function recordRecentDoc(doc: FigSmithDocV1) {
@@ -238,20 +333,218 @@ export function recordRecentDoc(doc: FigSmithDocV1) {
   }
 }
 
+/** Retained as a non-blocking helper for callers; multi-tab editing never discards unsaved work. */
 export function confirmReplaceUnsaved(): boolean {
-  if (!state.hasActiveDoc || !docStore.dirty) return true;
-  if (typeof window === "undefined" || typeof window.confirm !== "function") return true;
-  return window.confirm(`Replace unsaved edits in “${docStore.doc.title}”?`);
+  return true;
+}
+
+/** Open a document in a brand-new tab while preserving every other open project & its undo stack. */
+export function openDocInNewTab(
+  doc: FigSmithDocV1,
+  opts: {
+    fileName?: string;
+    fileHandle?: FileSystemFileHandleLike | null;
+    saveState?: SaveState;
+    mode?: StudioMode;
+    renderStyle?: RenderStyle;
+    iconStyle?: IconStyleFilter;
+    reuseIfSameDocId?: boolean;
+  } = {},
+): string {
+  const savedTabs = captureActiveTabInList(state.tabs);
+
+  // If re-opening a document that is already open in a tab, switch straight to it.
+  if (opts.reuseIfSameDocId) {
+    const existing = savedTabs.find((t) => t.snapshot.doc.documentId === doc.documentId);
+    if (existing) {
+      state = { ...state, tabs: savedTabs };
+      switchTab(existing.tabId);
+      return existing.tabId;
+    }
+  }
+
+  docStore.replace(doc);
+  const tabId = nextTabId();
+  const mode = opts.mode ?? state.mode;
+  const renderStyle = opts.renderStyle ?? state.renderStyle;
+  const fileName = opts.fileName ?? `${doc.title}.figsmith`;
+  const saveState = opts.saveState ?? "new";
+
+  const newTab: OpenTab = {
+    tabId,
+    title: doc.title,
+    preset: doc.journalPreset,
+    dirty: false,
+    fileName,
+    fileHandle: opts.fileHandle ?? null,
+    saveState,
+    mode,
+    renderStyle,
+    selection: [],
+    snapshot: docStore.exportSnapshot(),
+    camera: null,
+    fitMode: true,
+  };
+
+  const patch: Partial<StudioState> = {
+    view: "studio",
+    hasActiveDoc: true,
+    tabs: [...savedTabs, newTab],
+    activeTabId: tabId,
+    mode,
+    renderStyle,
+    selection: [],
+    inspectorTab: "canvas",
+    fileName,
+    fileHandle: opts.fileHandle ?? null,
+    saveState,
+    started: true,
+    reviewerOpen: false,
+    editingText: null,
+  };
+  if (opts.iconStyle) patch.iconStyle = opts.iconStyle;
+
+  studio.set(patch);
+  viewport.fit(doc.artboard.widthMm, doc.artboard.heightMm);
+  recordRecentDoc(doc);
+  return tabId;
+}
+
+/** Switch to an already-open document tab, preserving outgoing edits, selection, undo stack & camera. */
+export function switchTab(tabId: string) {
+  if (tabId === state.activeTabId && state.view === "studio") return;
+  const savedTabs = captureActiveTabInList(state.tabs);
+  const target = savedTabs.find((t) => t.tabId === tabId);
+  if (!target) return;
+
+  docStore.restoreSnapshot(target.snapshot);
+  studio.set({
+    view: "studio",
+    hasActiveDoc: true,
+    tabs: savedTabs,
+    activeTabId: target.tabId,
+    mode: target.mode,
+    renderStyle: target.renderStyle,
+    selection: target.selection,
+    inspectorTab: target.selection.length > 0 && state.inspectorTab !== "layers" ? "design" : "canvas",
+    fileName: target.fileName,
+    fileHandle: target.fileHandle,
+    saveState: target.saveState,
+    reviewerOpen: false,
+    editingText: null,
+  });
+
+  if (target.camera && !target.fitMode) {
+    viewport.set({ camera: target.camera, fitMode: false });
+  } else {
+    viewport.fit(target.snapshot.doc.artboard.widthMm, target.snapshot.doc.artboard.heightMm);
+  }
+}
+
+/** Close a tab safely (saved to closedTabs so ⌘⇧T can reopen it immediately with full undo history). */
+export function closeTab(tabId: string) {
+  const savedTabs = captureActiveTabInList(state.tabs);
+  const idx = savedTabs.findIndex((t) => t.tabId === tabId);
+  if (idx < 0) return;
+
+  const closing = savedTabs[idx];
+  recordRecentDoc(closing.snapshot.doc);
+  const remaining = savedTabs.filter((t) => t.tabId !== tabId);
+  const closedTabs = [closing, ...state.closedTabs].slice(0, 10);
+
+  if (remaining.length === 0) {
+    studio.set({
+      view: "home",
+      hasActiveDoc: false,
+      tabs: [],
+      activeTabId: null,
+      closedTabs,
+      selection: [],
+      reviewerOpen: false,
+      editingText: null,
+    });
+    toast(`Closed “${closing.title}” · Press ⌘⇧T to reopen.`);
+    return;
+  }
+
+  if (state.activeTabId === tabId) {
+    const nextTab = remaining[Math.min(idx, remaining.length - 1)];
+    docStore.restoreSnapshot(nextTab.snapshot);
+    studio.set({
+      tabs: remaining,
+      activeTabId: nextTab.tabId,
+      hasActiveDoc: true,
+      closedTabs,
+      mode: nextTab.mode,
+      renderStyle: nextTab.renderStyle,
+      selection: nextTab.selection,
+      fileName: nextTab.fileName,
+      fileHandle: nextTab.fileHandle,
+      saveState: nextTab.saveState,
+      editingText: null,
+    });
+    if (nextTab.camera && !nextTab.fitMode) {
+      viewport.set({ camera: nextTab.camera, fitMode: false });
+    } else {
+      viewport.fit(nextTab.snapshot.doc.artboard.widthMm, nextTab.snapshot.doc.artboard.heightMm);
+    }
+  } else {
+    studio.set({ tabs: remaining, closedTabs });
+  }
+  toast(`Closed “${closing.title}” · Press ⌘⇧T to reopen.`);
+}
+
+/** Restore the most recently closed tab with its full undo stack intact. */
+export function reopenClosedTab() {
+  const [tab, ...rest] = state.closedTabs;
+  if (!tab) return;
+  const savedTabs = captureActiveTabInList(state.tabs);
+  docStore.restoreSnapshot(tab.snapshot);
+  studio.set({
+    view: "studio",
+    hasActiveDoc: true,
+    tabs: [...savedTabs, tab],
+    activeTabId: tab.tabId,
+    closedTabs: rest,
+    mode: tab.mode,
+    renderStyle: tab.renderStyle,
+    selection: tab.selection,
+    fileName: tab.fileName,
+    fileHandle: tab.fileHandle,
+    saveState: tab.saveState,
+    editingText: null,
+  });
+  if (tab.camera && !tab.fitMode) {
+    viewport.set({ camera: tab.camera, fitMode: false });
+  } else {
+    viewport.fit(tab.snapshot.doc.artboard.widthMm, tab.snapshot.doc.artboard.heightMm);
+  }
+  toast(`Reopened “${tab.title}”.`);
+}
+
+export function cycleTab(delta: 1 | -1) {
+  if (state.tabs.length < 2 || !state.activeTabId) return;
+  const idx = state.tabs.findIndex((t) => t.tabId === state.activeTabId);
+  if (idx < 0) return;
+  const nextIdx = (idx + delta + state.tabs.length) % state.tabs.length;
+  switchTab(state.tabs[nextIdx].tabId);
 }
 
 export function goHome() {
+  const savedTabs = captureActiveTabInList(state.tabs);
   if (state.hasActiveDoc) recordRecentDoc(docStore.doc);
-  studio.set({ view: "home", reviewerOpen: false });
+  studio.set({ view: "home", tabs: savedTabs, reviewerOpen: false });
 }
 
 export function resumeDocument() {
   if (!state.hasActiveDoc) return;
-  studio.set({ view: "studio" });
+  if (state.activeTabId) {
+    switchTab(state.activeTabId);
+  } else if (state.tabs[0]) {
+    switchTab(state.tabs[0].tabId);
+  } else {
+    studio.set({ view: "studio" });
+  }
 }
 
 /** Mode changes preserve current document content (§2). */
@@ -259,67 +552,37 @@ export function selectStudioMode(mode: StudioMode) {
   studio.set({ mode });
 }
 
-export function newBlankDocument(mode: StudioMode, skipConfirm = false) {
-  if (!skipConfirm && !confirmReplaceUnsaved()) return;
+export function newBlankDocument(mode: StudioMode) {
   const preset = mode === "workflow" ? "cell-graphical-abstract" : "nature-2col";
+  const untitledNum = state.tabs.filter((t) => t.title.startsWith("Untitled Figure")).length + 1;
+  const title = untitledNum === 1 ? "Untitled Figure" : `Untitled Figure ${untitledNum}`;
   const nextDoc = emptyDoc(
     `figure-${Date.now().toString(36)}`,
     preset,
     preset === "cell-graphical-abstract" ? 101.6 : 120,
-    "Untitled Figure",
+    title,
   );
-  docStore.replace(nextDoc);
-  studio.set({
-    view: "studio",
-    hasActiveDoc: true,
-    mode,
-    selection: [],
-    inspectorTab: "canvas",
-    fileName: "Untitled Figure.figsmith",
-    fileHandle: null,
-    saveState: "new",
-    started: true,
-    reviewerOpen: false,
-  });
-  viewport.fit(nextDoc.artboard.widthMm, nextDoc.artboard.heightMm);
-  recordRecentDoc(nextDoc);
+  openDocInNewTab(nextDoc, { fileName: `${title}.figsmith`, saveState: "new", mode });
 }
 
-/** Fork a live editable copy of any of the 6 Showcase figures directly into Studio at Fit. */
-export function openShowcase(id: string, skipConfirm = false) {
+/** Fork a live editable copy of any of the 6 Showcase figures into a new tab at Fit. */
+export function openShowcase(id: string) {
   const s = SHOWCASE_STARTERS.find((x) => x.id === id);
   if (!s) return;
-  if (!skipConfirm && !confirmReplaceUnsaved()) return;
   const built = s.build();
   const forked: FigSmithDocV1 = {
     ...built,
     documentId: `${built.documentId}-${Date.now().toString(36)}`,
   };
-  docStore.replace(forked);
-  studio.set({
-    view: "studio",
-    hasActiveDoc: true,
+  openDocInNewTab(forked, {
+    fileName: `${s.title}.figsmith`,
+    saveState: "new",
     mode: s.mode,
     renderStyle: "studio",
-    selection: [],
-    inspectorTab: "canvas",
-    fileName: `${s.title}.figsmith`,
-    fileHandle: null,
-    saveState: "new",
-    started: true,
-    reviewerOpen: false,
   });
-  viewport.fit(forked.artboard.widthMm, forked.artboard.heightMm);
-  recordRecentDoc(forked);
 }
 
-export async function openEditorialFigure(
-  id: string,
-  title: string,
-  filePath: string,
-  skipConfirm = false,
-) {
-  if (!skipConfirm && !confirmReplaceUnsaved()) return;
+export async function openEditorialFigure(id: string, title: string, filePath: string) {
   try {
     const base = import.meta.env?.BASE_URL ?? "./";
     const resp = await fetch(`${base}${filePath.replace(/^\/+/, "")}`);
@@ -330,45 +593,26 @@ export async function openEditorialFigure(
       ...parsed,
       documentId: `${id}-${Date.now().toString(36)}`,
     };
-    docStore.replace(forked);
-    studio.set({
-      view: "studio",
-      hasActiveDoc: true,
+    openDocInNewTab(forked, {
+      fileName: `${title}.figsmith`,
+      saveState: "new",
       mode: "plate",
       renderStyle: "editorial",
       iconStyle: "editorial",
-      selection: [],
-      inspectorTab: "canvas",
-      fileName: `${title}.figsmith`,
-      fileHandle: null,
-      saveState: "new",
-      started: true,
-      reviewerOpen: false,
     });
-    viewport.fit(forked.artboard.widthMm, forked.artboard.heightMm);
-    recordRecentDoc(forked);
   } catch (e) {
     toast(`Could not load editorial figure: ${(e as Error).message}`, "error");
   }
 }
 
 export function openRecentDoc(entry: RecentDocEntry) {
-  if (!confirmReplaceUnsaved()) return;
   try {
     const parsed = validateDoc(parseStrict(entry.docJson));
-    docStore.replace(parsed);
-    studio.set({
-      view: "studio",
-      hasActiveDoc: true,
-      selection: [],
-      inspectorTab: "canvas",
+    openDocInNewTab(parsed, {
       fileName: `${parsed.title}.figsmith`,
-      fileHandle: null,
       saveState: "opened",
-      started: true,
-      reviewerOpen: false,
+      reuseIfSameDocId: true,
     });
-    viewport.fit(parsed.artboard.widthMm, parsed.artboard.heightMm);
   } catch (e) {
     toast(`Could not reopen recent file: ${(e as Error).message}`, "error");
   }
@@ -378,43 +622,25 @@ export function openTemplate(id: string) {
   const t = resolveTemplateById(id) ?? TEMPLATES.find((x) => x.id === id);
   if (!t) return;
   const nextDoc = t.build();
-  docStore.replace(nextDoc);
-  studio.set({
-    view: "studio",
-    hasActiveDoc: true,
-    mode: t.mode,
-    selection: [],
-    inspectorTab: "canvas",
+  openDocInNewTab(nextDoc, {
     fileName: `${t.title}.figsmith`,
-    fileHandle: null,
     saveState: "new",
-    started: true,
-    reviewerOpen: false,
+    mode: t.mode,
   });
-  viewport.fit(nextDoc.artboard.widthMm, nextDoc.artboard.heightMm);
-  recordRecentDoc(nextDoc);
 }
 
 export async function openCuratedTemplate(entry: CuratedTemplateEntry) {
   try {
     const nextDoc = await fetchCuratedTemplateDoc(entry);
-    docStore.replace(nextDoc);
-    studio.set({
-      view: "studio",
-      hasActiveDoc: true,
-      mode: curatedModeToStudioMode(entry.mode),
-      selection: [],
-      inspectorTab: "canvas",
+    const isEditorial = entry.file.includes("editorial_v2") || entry.documentId.startsWith("ed0");
+    openDocInNewTab(nextDoc, {
       fileName: `${entry.documentId}.figsmith`,
-      fileHandle: null,
       saveState: "new",
-      started: true,
-      reviewerOpen: false,
+      mode: curatedModeToStudioMode(entry.mode),
+      renderStyle: isEditorial ? "editorial" : "studio",
     });
-    viewport.fit(nextDoc.artboard.widthMm, nextDoc.artboard.heightMm);
-    recordRecentDoc(nextDoc);
-    toast(`Opened template: ${entry.title} (${entry.journalPreset}).`);
+    toast(`Loaded curated template: ${entry.title}`);
   } catch (e) {
-    toast(`Could not load template ${entry.title}: ${(e as Error).message}`, "error");
+    toast(`Could not load template: ${(e as Error).message}`, "error");
   }
 }

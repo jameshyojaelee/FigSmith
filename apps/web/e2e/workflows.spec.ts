@@ -89,9 +89,12 @@ test("Left library searches shaded art only, CC0/PD filter works, and hover/focu
   await boot(page);
   const search = page.getByLabel("Search icons");
   await search.fill("antibody");
-  await expect(page.locator(".icon-tile").first()).toBeVisible();
-  const allLabels = await page.locator(".icon-tile").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
-  expect(allLabels.some((t) => t.includes("BY"))).toBe(true);
+  await expect
+    .poll(async () => {
+      const labels = await page.locator(".icon-tile").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
+      return labels.some((t) => /antibody/i.test(t) && t.includes("BY"));
+    })
+    .toBe(true);
 
   await page.getByRole("button", { name: "Zero-Attribution · CC0/PD only" }).click();
   await search.fill("mouse");

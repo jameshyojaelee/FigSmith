@@ -54,7 +54,7 @@ import type {
   SceneNode,
   Source,
 } from "../scene/types";
-import { confirmReplaceUnsaved, docStore, recordRecentDoc, studio, toast } from "./studio";
+import { docStore, openDocInNewTab, recordRecentDoc, studio, toast } from "./studio";
 import { viewport } from "./viewport";
 
 const doc = () => docStore.doc;
@@ -657,25 +657,18 @@ export async function openFilePayload(file: File, handle: import("../bridge/plat
   if (/\.svg$/i.test(file.name) || file.type === "image/svg+xml") {
     const text = await file.text();
     if (studio.get().view === "home") {
-      if (!confirmReplaceUnsaved()) return;
       const blank = emptyDoc(`import-${Date.now().toString(36)}`, "nature-2col", 120, file.name.replace(/\.svg$/i, "") || "Imported SVG");
-      docStore.replace(blank);
-      studio.set({ view: "studio", hasActiveDoc: true, selection: [], inspectorTab: "canvas", fileName: `${blank.title}.figsmith`, saveState: "new" });
-      viewport.fit(blank.artboard.widthMm, blank.artboard.heightMm);
+      openDocInNewTab(blank, { fileName: `${blank.title}.figsmith`, saveState: "new" });
     }
     await importExternalSvg(text, file.name);
     return;
   }
-  if (!confirmReplaceUnsaved()) return;
   const bytes = new Uint8Array(await file.arrayBuffer());
   // Sniff magic bytes before extension: PK\x03\x04 -> portable .figsmithz ZIP via Rust WASM!
   if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
     try {
       const d = await wasmRuntime.openPortable(bytes);
-      docStore.replace(d);
-      studio.set({ view: "studio", hasActiveDoc: true, selection: [], inspectorTab: "canvas", fileName: file.name, fileHandle: handle, saveState: "opened", started: true });
-      viewport.fit(d.artboard.widthMm, d.artboard.heightMm);
-      recordRecentDoc(d);
+      openDocInNewTab(d, { fileName: file.name, fileHandle: handle, saveState: "opened", reuseIfSameDocId: true });
       toast(`Opened portable bundle ${file.name} via Rust WASM (100% offline verified).`);
     } catch (e) {
       toast(`Could not open portable bundle: ${(e as Error).message}`, "error");
@@ -685,12 +678,9 @@ export async function openFilePayload(file: File, handle: import("../bridge/plat
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const d = engine.open(text);
-    docStore.replace(d);
+    openDocInNewTab(d, { fileName: file.name, fileHandle: handle, saveState: "opened", reuseIfSameDocId: true });
     const shas = Object.values(d.provenance).flatMap((s) => s.history.map((h) => h.media.sha256));
     const h = await assets.hydrate([...new Set(shas)]);
-    studio.set({ view: "studio", hasActiveDoc: true, selection: [], inspectorTab: "canvas", fileName: file.name, fileHandle: handle, saveState: "opened", started: true });
-    viewport.fit(d.artboard.widthMm, d.artboard.heightMm);
-    recordRecentDoc(d);
     toast(
       h.missing.length || h.mismatched.length
         ? `Opened ${file.name}. ${h.missing.length} media missing, ${h.mismatched.length} quarantined (hash mismatch); geometry kept intact.`

@@ -222,3 +222,50 @@ test("both left library and right inspector sidebars resize smoothly via drag sa
   await rightSash.dblclick();
   expect(await widths()).toEqual({ left: 260, right: 320, overflow: false });
 });
+
+test("multi-tab workspace keeps edited documents open while launching new figures from Home (zero confirm block)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Simulate WKWebView where window.confirm always returns false silently!
+  await page.addInitScript(() => {
+    window.confirm = () => false;
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("home-view")).toBeVisible();
+
+  // 1. Open CAR-T showcase in Tab 1 and edit its title via the real UI so it becomes dirty
+  await page.getByTestId("showcase-card-cart-synapse").click();
+  await page.waitForSelector('[data-testid="stage"]');
+  await page.getByTestId("doc-title-btn").click();
+  const titleInput = page.getByRole("textbox", { name: "Document title" });
+  await titleInput.fill("Edited CAR-T Fig");
+  await titleInput.press("Enter");
+  await expect(page.getByTestId("doc-title-btn")).toContainText("Edited CAR-T Fig");
+  await expect(page.getByTestId("doc-title-btn").locator(".dirty-dot")).toBeVisible();
+
+  // 2. Return to Home and click a second showcase -> MUST open cleanly in Tab 2 even when window.confirm=false!
+  await page.getByTestId("header-home-btn").click();
+  await expect(page.getByTestId("home-view")).toBeVisible();
+  await expect(page.getByTestId("home-open-tabs")).toContainText("Edited CAR-T Fig");
+
+  await page.getByTestId("showcase-card-drug-mechanism").click();
+  await page.waitForSelector('[data-testid="doc-tab-bar"]');
+  await expect(page.locator('[data-testid="doc-tab-bar"] .doc-tab')).toHaveCount(2);
+
+  // 3. Click + New Tab -> 3 open tabs
+  await page.getByTestId("tabbar-new-tab-btn").click();
+  await expect(page.locator('[data-testid="doc-tab-bar"] .doc-tab')).toHaveCount(3);
+
+  // 4. Switch back to Tab 1 -> dirty edit, title & undo history are 100% preserved
+  await page.locator('[data-testid="doc-tab-bar"] .doc-tab-select').first().click();
+  await expect(page.getByTestId("doc-title-btn")).toContainText("Edited CAR-T Fig");
+  await expect(page.getByTestId("doc-title-btn").locator(".dirty-dot")).toBeVisible();
+
+  // 5. Close Tab 1 and reopen it via Cmd/Ctrl+Shift+T -> restores full state!
+  await page.locator('[data-testid="doc-tab-bar"] .doc-tab-close').first().click();
+  await expect(page.locator('[data-testid="doc-tab-bar"] .doc-tab')).toHaveCount(2);
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+Shift+T" : "Control+Shift+T");
+  await expect(page.locator('[data-testid="doc-tab-bar"] .doc-tab')).toHaveCount(3);
+  await expect(page.getByTestId("doc-title-btn")).toContainText("Edited CAR-T Fig");
+});

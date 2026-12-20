@@ -7,8 +7,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getNativePrivacyTier, macTauri, updateNativeDocumentSensitivity } from "../bridge/platform";
 import { mm3 } from "../scene/canonical";
 import * as A from "../state/actions";
-import { docStore, studio, useDoc, useStudio } from "../state/studio";
-import { BioSuiteSheet, CanvasRibbon, Footer, Header } from "./Chrome";
+import { closeTab, cycleTab, docStore, newBlankDocument, reopenClosedTab, studio, useDoc, useStudio } from "../state/studio";
+import { BioSuiteSheet, CanvasRibbon, DocumentTabBar, Footer, Header } from "./Chrome";
 import { COMMANDS, matches } from "./commands";
 import { HomeNav, HomeView } from "./HomeView";
 import { Inspector } from "./Inspector";
@@ -133,6 +133,7 @@ export function App() {
   const plateBuilderOpen = useStudio((s) => s.plateBuilderOpen);
   const reviewerOpen = useStudio((s) => s.reviewerOpen);
   const biosuiteOpen = useStudio((s) => s.biosuiteOpen);
+  const tabCount = useStudio((s) => s.tabs.length);
   const docSnap = useDoc();
 
   const layout = computeLayout(w, h, {
@@ -215,6 +216,36 @@ export function App() {
         e.preventDefault();
         studio.set({ shortcutsOpen: !st.shortcutsOpen });
         return;
+      }
+      // Multi-document tab shortcuts: ⌘T (new tab), ⌘⇧T (reopen closed), ⌘W (close tab), ⌘⇧]/[ (cycle)
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "t" && e.shiftKey) {
+          e.preventDefault();
+          reopenClosedTab();
+          return;
+        }
+        if (k === "t" && !e.shiftKey) {
+          e.preventDefault();
+          newBlankDocument("pathway");
+          return;
+        }
+        if (k === "w" && !e.shiftKey && st.activeTabId && st.view === "studio") {
+          e.preventDefault();
+          closeTab(st.activeTabId);
+          return;
+        }
+        if (e.shiftKey && (e.key === "]" || e.key === "}")) {
+          e.preventDefault();
+          cycleTab(1);
+          return;
+        }
+        if (e.shiftKey && (e.key === "[" || e.key === "{")) {
+          e.preventDefault();
+          cycleTab(-1);
+          return;
+        }
       }
       for (const c of COMMANDS) {
         if (!c.keys) continue;
@@ -326,10 +357,14 @@ export function App() {
               className="bench"
               style={{
                 gridTemplateColumns: benchCols,
-                gridTemplateRows: `${layout.rows.ribbon}px minmax(0, 1fr)`,
+                gridTemplateRows:
+                  tabCount >= 2
+                    ? `32px ${layout.rows.ribbon}px minmax(0, 1fr)`
+                    : `${layout.rows.ribbon}px minmax(0, 1fr)`,
               }}
               data-testid="studio-bench"
             >
+              {tabCount >= 2 && <DocumentTabBar />}
               <CanvasRibbon layout={layout} />
 
               <Stage floatingLibraryInset={floatingLibraryInset} />

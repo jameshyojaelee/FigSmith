@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>FigSmith</title>
+  <defs>
+    <path id="tile" d="M397 100H627C719 100 784 100 840 139C857.6 151.25 872.75 166.4 885 184C924 240 924 305 924 397V627C924 719 924 784 885 840C872.75 857.6 857.6 872.75 840 885C784 924 719 924 627 924H397C305 924 240 924 184 885C166.4 872.75 151.25 857.6 139 840C100 784 100 719 100 627V397C100 305 100 240 139 184C151.25 166.4 166.4 151.25 184 139C240 100 305 100 397 100Z"/>
+    <linearGradient id="obsidian" x1=".24" y1="0" x2=".72" y2="1">
+      <stop stop-color="#183E39"/>
+      <stop offset=".38" stop-color="#0A2322"/>
+      <stop offset=".82" stop-color="#041515"/>
+      <stop offset="1" stop-color="#081C1C"/>
+    </linearGradient>
+    <radialGradient id="sky" cx=".24" cy="0" r=".75">
+      <stop stop-color="#97FFDC" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#6CFFCA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bounce" cx=".75" cy=".97" r=".6">
+      <stop stop-color="#05D090" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#07966D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#97C6B8"/>
+      <stop offset=".014" stop-color="#40655E"/>
+      <stop offset=".22" stop-color="#1E3D39"/>
+      <stop offset=".63" stop-color="#193530"/>
+      <stop offset="1" stop-color="#020F10"/>
+    </linearGradient>
+    <linearGradient id="glint" x1=".45" y1="0" x2=".55" y2="1">
+      <stop stop-color="#DDFFF2" stop-opacity=".6"/>
+      <stop offset=".3" stop-color="#A7F0E1" stop-opacity=".06"/>
+      <stop offset=".6" stop-color="#90D8C0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#86DBC2" stop-opacity=".22"/>
+    </linearGradient>
+    <path id="blade" d="M1 16C1 7.7 5.7 2 14 2H22L16.25 7.75H12C6 7.75 3 11 1 16Z"/>
+    <path id="facet" d="M1 16Q5 3 22 2L16.25 7.75H12C6 7.75 3 11 1 16Z"/>
+    <linearGradient id="crown" gradientUnits="userSpaceOnUse" x1="1" y1="16" x2="19" y2="2">
+      <stop stop-color="#05B582"/>
+      <stop offset=".38" stop-color="#37EBAB"/>
+      <stop offset=".73" stop-color="#80FDCC"/>
+      <stop offset="1" stop-color="#C3FFE7"/>
+    </linearGradient>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="3" y1="13" x2="22" y2="2">
+      <stop stop-color="#017957"/>
+      <stop offset=".4" stop-color="#00AE7D"/>
+      <stop offset=".8" stop-color="#23D893"/>
+      <stop offset="1" stop-color="#66F1B9"/>
+    </linearGradient>
+    <linearGradient id="lower" gradientUnits="userSpaceOnUse" x1="1" y1="16" x2="19" y2="2">
+      <stop stop-color="#A1FFDF"/>
+      <stop offset=".35" stop-color="#43ECB0"/>
+      <stop offset=".7" stop-color="#10CE91"/>
+      <stop offset="1" stop-color="#00A27D"/>
+    </linearGradient>
+    <linearGradient id="reverse" gradientUnits="userSpaceOnUse" x1="3" y1="13" x2="22" y2="2">
+      <stop stop-color="#00866A"/>
+      <stop offset=".45" stop-color="#03B680"/>
+      <stop offset=".8" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#83FBC1"/>
+    </linearGradient>
+    <radialGradient id="anchor" cx=".32" cy=".17" r=".86">
+      <stop stop-color="#BCFFE3"/>
+      <stop offset=".35" stop-color="#65F4B9"/>
+      <stop offset=".76" stop-color="#27D796"/>
+      <stop offset="1" stop-color="#0AB487"/>
+    </radialGradient>
+    <path id="outline" d="M1 16C1 7.7 5.7 2 14 2H22L16.25 7.75H12C6 7.75 3 11 1 16Z
+      M23 8C23 16.3 18.3 22 10 22H2L7.75 16.25H12C18 16.25 21 13 23 8Z
+      M9.45 12a2.55 2.55 0 1 0 5.1 0a2.55 2.55 0 1 0 -5.1 0Z"/>
+  </defs>
+
+  <!-- Soft contact shadow built from nested contours for filter-free export. -->
+  <g fill="#001A18" stroke="#001A18" transform="translate(0 16)">
+    <use xlink:href="#tile" stroke-width="68" opacity="0.004"/>
+    <use xlink:href="#tile" stroke-width="64" opacity="0.004"/>
+    <use xlink:href="#tile" stroke-width="60" opacity="0.005"/>
+    <use xlink:href="#tile" stroke-width="56" opacity="0.005"/>
+    <use xlink:href="#tile" stroke-width="52" opacity="0.006"/>
+    <use xlink:href="#tile" stroke-width="48" opacity="0.007"/>
+    <use xlink:href="#tile" stroke-width="44" opacity="0.008"/>
+    <use xlink:href="#tile" stroke-width="40" opacity="0.009"/>
+    <use xlink:href="#tile" stroke-width="36" opacity="0.010"/>
+    <use xlink:href="#tile" stroke-width="32" opacity="0.012"/>
+    <use xlink:href="#tile" stroke-width="28" opacity="0.013"/>
+    <use xlink:href="#tile" stroke-width="24" opacity="0.014"/>
+    <use xlink:href="#tile" stroke-width="20" opacity="0.016"/>
+    <use xlink:href="#tile" stroke-width="16" opacity="0.018"/>
+    <use xlink:href="#tile" stroke-width="12" opacity="0.019"/>
+    <use xlink:href="#tile" stroke-width="8" opacity="0.021"/>
+    <use xlink:href="#tile" stroke-width="4" opacity="0.023"/>
+    <use xlink:href="#tile" stroke-width="0" opacity="0.025"/>
+  </g>
+  <use xlink:href="#tile" fill="url(#rim)"/>
+  <g transform="translate(5.12 3) scale(.99)">
+    <use xlink:href="#tile" fill="url(#obsidian)"/>
+    <use xlink:href="#tile" fill="url(#sky)"/>
+    <use xlink:href="#tile" fill="url(#bounce)" stroke="url(#glint)" stroke-width="2"/>
+  </g>
+
+  <!-- The same 24-unit drawing as the titlebar mark. -->
+  <g transform="translate(200 200) scale(26)" stroke-linejoin="round">
+    <g transform="translate(0 .4)" fill="#000B0B" stroke="#000B0B">
+      <use xlink:href="#outline" stroke-width="1.80" opacity="0.011"/>
+      <use xlink:href="#outline" stroke-width="1.61" opacity="0.012"/>
+      <use xlink:href="#outline" stroke-width="1.42" opacity="0.015"/>
+      <use xlink:href="#outline" stroke-width="1.23" opacity="0.018"/>
+      <use xlink:href="#outline" stroke-width="1.04" opacity="0.023"/>
+      <use xlink:href="#outline" stroke-width="0.85" opacity="0.029"/>
+      <use xlink:href="#outline" stroke-width="0.66" opacity="0.035"/>
+      <use xlink:href="#outline" stroke-width="0.47" opacity="0.042"/>
+      <use xlink:href="#outline" stroke-width="0.28" opacity="0.050"/>
+      <use xlink:href="#outline" stroke-width="0.09" opacity="0.059"/>
+    </g>
+    <g fill="#036651">
+      <use xlink:href="#outline" y=".14"/>
+      <path d="M22 2v.14L16.25 7.89v-.14ZM2 22v.14H10V22Z"/>
+    </g>
+    <use xlink:href="#blade" fill="url(#crown)"/>
+    <use xlink:href="#facet" fill="url(#face)"/>
+    <g transform="rotate(180 12 12)">
+      <use xlink:href="#blade" fill="url(#lower)"/>
+      <use xlink:href="#facet" fill="url(#reverse)"/>
+    </g>
+    <circle cx="12" cy="12" r="2.55" fill="url(#anchor)"/>
+    <use xlink:href="#outline" fill="none" stroke="url(#glint)" stroke-width=".07"/>
+    <path d="M1 16Q5 3 22 2M23 8Q19 21 2 22" fill="none" stroke="#CAFFEA" stroke-opacity=".45" stroke-width=".052"/>
+  </g>
+</svg>

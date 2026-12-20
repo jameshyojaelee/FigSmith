@@ -25,6 +25,7 @@ import { docStore, selectStudioMode, studio, useDoc, useStudio, type Proof, type
 import { useViewport } from "../state/viewport";
 import type { StudioMode } from "../templates/templates";
 import { COMMANDS, shortcutLabel } from "./commands";
+import { FigSmithMark } from "./BrandMark";
 import { selectedSummary, useReport } from "./Inspector";
 import type { StudioLayout } from "./layout";
 
@@ -137,9 +138,7 @@ export function Toolbar({ layout }: { layout: StudioLayout }) {
         <div className="traffic-lights-safe" aria-hidden />
         <div className="tb-left-inner" data-tauri-drag-region>
           <div className="mark" data-tauri-drag-region>
-            <span className="mark-dot" aria-hidden>
-              F
-            </span>
+            <FigSmithMark size={20} className="mark-dot" />
             {showTitle ? (
               <input
                 className="doc-title"

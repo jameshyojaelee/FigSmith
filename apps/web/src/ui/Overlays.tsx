@@ -8,6 +8,7 @@ import * as A from "../state/actions";
 import { docStore, newBlankDocument, openTemplate, studio, useStudio } from "../state/studio";
 import { TEMPLATES, type StudioMode } from "../templates/templates";
 import { COMMANDS, shortcutLabel } from "./commands";
+import { FigSmithMark } from "./BrandMark";
 import { useReport } from "./Inspector";
 
 type Entry = { key: string; title: string; hint: string; shortcut?: string; disabled: string | null; run: () => void };
@@ -220,9 +221,7 @@ export function StartScreen() {
     <div className="start" role="dialog" aria-label="Start" data-modal-open="true">
       <div className="start-card">
         <div className="row" style={{ marginTop: 0 }}>
-          <span className="mark-dot" style={{ width: 28, height: 28, fontSize: 15 }}>
-            F
-          </span>
+          <FigSmithMark size={30} className="mark-dot" />
           <div className="grow">
             <div style={{ fontSize: 20, fontWeight: 700, lineHeight: "26px" }}>FigSmith Studio</div>
             <div className="hint">Local-first scientific figures at final printed size. No account, no upload.</div>

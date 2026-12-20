@@ -199,15 +199,7 @@ body * { box-sizing: border-box; }
   flex: 0 1 auto;
 }
 .mark-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  background: var(--accent);
-  display: grid;
-  place-items: center;
-  color: var(--accent-ink);
-  font-weight: 800;
-  font-size: 11px;
+  display: block;
   flex: none;
   pointer-events: none;
 }

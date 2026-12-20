@@ -1,0 +1,31 @@
+# Rust build artifacts
+target/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+.cargo-build.lock
+
+# WASM & JS/TS artifacts
+node_modules/
+dist/
+build/
+coverage/
+pkg/
+crates/figsmith-wasm/pkg/
+apps/web/src/wasm/
+playwright-report/
+test-results/
+
+# FigSmith sidecar caches (Ruling R-03: heavy caches >32 KB live outside .figsmith JSON)
+.figsmith-cache/
+
+# Local corpus raw downloads & scratch (keeps git repo lightweight per Ruling R-15)
+corpus/raw/
+corpus/work/
+spike/out/
+
+# OS & editor files
+.DS_Store
+*.log
+*.bak
+.env
+.env.local

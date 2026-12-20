@@ -1,0 +1,18 @@
+[package]
+name = "figsmith-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure-Rust WebAssembly worker bindings for FigSmith Web Studio (zero C FFI, zero memmap2, zero zstd-sys)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+figsmith-core.workspace = true
+figsmith-export.workspace = true
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true

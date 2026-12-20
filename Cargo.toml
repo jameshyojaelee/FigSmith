@@ -1,0 +1,70 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/figsmith-svg",
+    "crates/figsmith-ingest",
+    "crates/figsmith-bio",
+    "crates/figsmith-core",
+    "crates/figsmith-pdf",
+    "crates/figsmith-export",
+    "crates/figsmith-wasm",
+    "crates/figsmith-cli",
+]
+exclude = [
+    "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+repository = "https://github.com/jameshyojaelee/FigSmith"
+
+[workspace.dependencies]
+# Internal workspace crates
+figsmith-svg = { version = "0.1.0", path = "crates/figsmith-svg" }
+figsmith-bio = { version = "0.1.0", path = "crates/figsmith-bio" }
+figsmith-core = { version = "0.1.0", path = "crates/figsmith-core" }
+figsmith-pdf = { version = "0.1.0", path = "crates/figsmith-pdf" }
+figsmith-export = { version = "0.1.0", path = "crates/figsmith-export" }
+
+# Serialization & errors
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+
+# Unified SVG / Font / PDF / Geometry stack (Ruling R-01: zero usvg 0.47, zero krilla-svg, zero memmap2)
+roxmltree = "0.21"
+xmlwriter = "0.1"
+usvg = { version = "0.51", default-features = false, features = ["writer"] }
+resvg = { version = "0.51", default-features = false }
+fontdb = { version = "0.24", default-features = false, features = ["std"] }
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
+tiny-skia = "0.12"
+svgtypes = "0.16"
+csscolorparser = "0.9"
+kurbo = { version = "0.13", features = ["serde"] }
+rstar = "0.14"
+
+# Pure-Rust archive & cryptographic hashing (Ruling R-02: zero C zstd-sys in runtime/WASM)
+ruzstd = "0.9.1"
+sha2 = "0.10"
+
+# WASM & CLI
+wasm-bindgen = "0.2"
+clap = { version = "4.5", features = ["derive"] }
+
+# Ruling R-15: M3 Pro 18 GiB RAM / 65 GiB SSD protection (cuts target/ ~65%)
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
+opt-level = 2
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+opt-level = "z"

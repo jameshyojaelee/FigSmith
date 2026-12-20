@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FigSmith",
+  "version": "0.1.0",
+  "identifier": "org.figsmith.desktop",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://localhost:5173"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "macOSPrivateApi": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "FigSmith",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1200,
+        "minHeight": 720,
+        "resizable": true,
+        "center": true,
+        "dragDropEnabled": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' figasset: http://figasset.localhost https://figasset.localhost; img-src 'self' data: blob: figasset: http://figasset.localhost https://figasset.localhost; connect-src 'self' ipc: http://ipc.localhost figasset: http://figasset.localhost https://figasset.localhost http://127.0.0.1:47861 ws://127.0.0.1:47861 http://127.0.0.1:47862 ws://127.0.0.1:47862 http://127.0.0.1:47821 http://127.0.0.1:47831 http://127.0.0.1:47841 http://127.0.0.1:47851; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self' data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Education",
+    "shortDescription": "Local-first MIT biological schematic & multi-panel manuscript figure studio for Desktop, Web WASM, and HPC CLI",
+    "longDescription": "FigSmith is an MIT-licensed, macOS-first biological schematic and multi-panel manuscript figure studio joining Bio for Humanity (pStash, FlowCyto, SigCurve, Pixelogy). It unifies pure-Rust SVG normalization, curvature-adaptive biological primitives, locked physical print typography, deterministic Reviewer #2 pre-submission auditing, and live BioSuite manuscript plates with zero subscriptions and zero data uploads.",
+    "copyright": "MIT License - Bio for Humanity",
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    },
+    "windows": {
+      "wix": {
+        "language": "en-US"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": ["figsmith"],
+        "name": "FigSmith Scene Document",
+        "description": "Git-diffable canonical UTF-8 JSON biological figure scene",
+        "mimeType": "application/vnd.figsmith.scene+json",
+        "role": "Editor"
+      },
+      {
+        "ext": ["figsmithz"],
+        "name": "FigSmith Portable Bundle",
+        "description": "Self-contained ZIP archive with scene, embedded icons, assets, and previews",
+        "mimeType": "application/vnd.figsmith.bundle+zip",
+        "role": "Editor"
+      },
+      {
+        "ext": ["svg"],
+        "name": "Scalable Vector Graphics",
+        "description": "Vector biological icon or figure",
+        "mimeType": "image/svg+xml",
+        "role": "Viewer"
+      }
+    ]
+  }
+}

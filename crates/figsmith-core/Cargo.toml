@@ -1,0 +1,18 @@
+[package]
+name = "figsmith-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Canonical FigSmithDocV1 AST (.figsmith/.figsmithz), rstar spatial index, Reviewer #2 auditor, pure-Rust ruzstd .fspack loader, and provenance ledger."
+
+[dependencies]
+figsmith-svg.workspace = true
+figsmith-bio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rstar.workspace = true
+ruzstd.workspace = true
+sha2.workspace = true

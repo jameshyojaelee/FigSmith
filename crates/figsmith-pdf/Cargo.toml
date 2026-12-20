@@ -1,0 +1,16 @@
+[package]
+name = "figsmith-pdf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Lean internal usvg 0.51 -> krilla 0.8.2 PDF bridge for FigSmith (Type-42 editable text PDF, zero krilla-svg 0.8.1, zero memmap2)."
+
+[dependencies]
+figsmith-core.workspace = true
+usvg.workspace = true
+fontdb.workspace = true
+krilla.workspace = true
+tiny-skia.workspace = true
+thiserror.workspace = true

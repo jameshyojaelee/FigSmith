@@ -1,0 +1,33 @@
+{
+  "name": "figsmith",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first, MIT-licensed macOS-first biological schematic & multi-panel manuscript figure studio for Desktop, Browser WASM, and HPC CLI — 5th instrument in Bio for Humanity (:47861).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jameshyojaelee/FigSmith.git"
+  },
+  "homepage": "https://github.com/jameshyojaelee/FigSmith#readme",
+  "bugs": {
+    "url": "https://github.com/jameshyojaelee/FigSmith/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @figsmith/web",
+    "build:wasm": "wasm-pack build crates/figsmith-wasm --target web --out-dir ../../apps/web/src/wasm --out-name figsmith_wasm",
+    "build:web": "npm run build -w @figsmith/web",
+    "build": "npm run build:wasm && npm run build:web",
+    "typecheck": "npm run typecheck -w @figsmith/web",
+    "test:rust": "CARGO_BUILD_JOBS=4 cargo test --workspace",
+    "test:desktop": "CARGO_BUILD_JOBS=4 cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "lint:licenses": "cargo deny check licenses bans sources && cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

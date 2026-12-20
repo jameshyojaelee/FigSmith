@@ -1,0 +1,46 @@
+[workspace]
+
+[package]
+name = "figsmith-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+publish = false
+repository = "https://github.com/jameshyojaelee/FigSmith"
+description = "Tauri v2 macOS-first local desktop shell for FigSmith (:47861 multiplexed loopback bridge, figasset:// tile protocol, unsigned-safe V1.0 bundle)."
+
+[lib]
+name = "figsmith_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = []
+# Ruling R-09: Direct DMG only (off in App Store builds); runtime-gated to macOS < 26.
+macos-promotion-120hz = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+figsmith-core = { path = "../../../crates/figsmith-core" }
+figsmith-export = { path = "../../../crates/figsmith-export" }
+figsmith-cli = { path = "../../../crates/figsmith-cli" }
+tauri = { version = "2.13", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+
+# Ruling R-15: M3 Pro 18 GiB RAM / 65 GiB SSD protection
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
+opt-level = 2
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+opt-level = "z"

@@ -1,0 +1,18 @@
+[package]
+name = "figsmith-export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Publication export pipeline (clean SVG, krilla Type-42 PDF, PLOS-PACE LZW TIFF/PNG, unmodified Arimo + STIX Two Math OFL-1.1 font loader) for FigSmith."
+
+[dependencies]
+figsmith-core.workspace = true
+figsmith-pdf.workspace = true
+usvg.workspace = true
+resvg.workspace = true
+fontdb.workspace = true
+tiny-skia.workspace = true
+serde.workspace = true
+thiserror.workspace = true

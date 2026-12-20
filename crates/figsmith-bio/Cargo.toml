@@ -1,0 +1,13 @@
+[package]
+name = "figsmith-bio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Parametric biological geometry primitives (curvature-adaptive lipid bilayers, 130-deg B-DNA, SigCurve microplates, SBGN connectors) for FigSmith."
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+kurbo.workspace = true

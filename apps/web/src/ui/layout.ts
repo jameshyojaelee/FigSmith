@@ -11,9 +11,14 @@ export const FOOTER_H = 28;
 export const STATUS_H = FOOTER_H;
 export const NOTICE_MIN_H = 32;
 export const LEFT_W = 260;
+export const LEFT_MIN_W = 200;
+export const LEFT_MAX_W = 520;
 export const BROWSER_W = LEFT_W;
 export const RAIL_W = 44;
 export const INSPECTOR_W = 320;
+export const INSPECTOR_MIN_W = 240;
+export const INSPECTOR_MAX_W = 560;
+export const MIN_CANVAS_W = 320;
 export const MAC_TITLEBAR_INSET = 78;
 
 export type Tier = "full" | "rail" | "sheet" | "compact" | "tiny";
@@ -42,28 +47,40 @@ export function computeLayout(
     fullscreen?: boolean;
     leftCollapsed?: boolean;
     inspectorHidden?: boolean;
+    leftWidth?: number;
+    inspectorWidth?: number;
   } = {},
 ): StudioLayout {
   const w = Math.max(0, Math.floor(width));
   const h = Math.max(0, Math.floor(height));
 
   // Breakpoints (§2):
-  // >= 1200 px: full 260 px library + 320 px docked inspector
-  // 1000..1199 px: 44 px rail + 320 px docked inspector, condensed header labels
+  // >= 1200 px: full resizable library (default 260 px) + docked resizable inspector (default 320 px)
+  // 1000..1199 px: 44 px rail + docked resizable inspector, condensed header labels
   // < 1000 px: 44 px rail (or none < 640 px) + dismissible inspector drawer sheet
   const tier: Tier =
     w >= 1200 ? "full" : w >= 1000 ? "rail" : w >= 640 ? "sheet" : w >= 480 ? "compact" : "tiny";
 
+  const wantInsp = opts.inspectorHidden
+    ? 0
+    : Math.round(Math.max(INSPECTOR_MIN_W, Math.min(INSPECTOR_MAX_W, opts.inspectorWidth ?? INSPECTOR_W)));
+
+  const leftMaxForViewport = Math.max(LEFT_MIN_W, Math.min(LEFT_MAX_W, w - wantInsp - MIN_CANVAS_W));
+  const wantLeft = Math.round(Math.max(LEFT_MIN_W, Math.min(leftMaxForViewport, opts.leftWidth ?? LEFT_W)));
+
   const left =
     tier === "full" && !opts.leftCollapsed
-      ? { mode: "browser" as const, width: LEFT_W }
+      ? { mode: "browser" as const, width: wantLeft }
       : tier === "full" || tier === "rail" || tier === "sheet"
         ? { mode: "rail" as const, width: RAIL_W }
         : { mode: "none" as const, width: 0 };
 
+  const inspMaxForViewport = Math.max(INSPECTOR_MIN_W, Math.min(INSPECTOR_MAX_W, w - left.width - MIN_CANVAS_W));
+  const clampedInsp = opts.inspectorHidden ? 0 : Math.min(wantInsp, inspMaxForViewport);
+
   const inspector =
     tier === "full" || tier === "rail"
-      ? { mode: "dock" as const, width: opts.inspectorHidden ? 0 : INSPECTOR_W }
+      ? { mode: "dock" as const, width: clampedInsp }
       : { mode: "sheet" as const, width: 0 };
 
   const notices = (opts.noticeHeights ?? []).reduce((a, b) => a + Math.max(0, b), 0);

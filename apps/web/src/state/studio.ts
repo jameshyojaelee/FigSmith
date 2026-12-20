@@ -49,10 +49,12 @@ export type StudioState = {
   selection: Id[];
   leftTab: LeftTab;
   leftCollapsed: boolean;
+  leftWidth: number;
   browserOpen: boolean;
   inspectorTab: InspectorTab;
   inspectorOpen: boolean;
   inspectorHidden: boolean;
+  inspectorWidth: number;
   reviewerOpen: boolean;
   reviewerTab: ReviewerTab;
   biosuiteOpen: boolean;
@@ -129,10 +131,12 @@ let state: StudioState = {
   selection: [],
   leftTab: "icons",
   leftCollapsed: false,
+  leftWidth: loadPref<number>("leftWidth", 260),
   browserOpen: false,
   inspectorTab: "canvas",
   inspectorOpen: false,
   inspectorHidden: false,
+  inspectorWidth: loadPref<number>("inspectorWidth", 320),
   reviewerOpen: false,
   reviewerTab: "checks",
   biosuiteOpen: false,
@@ -186,6 +190,8 @@ export const studio = {
     if ("started" in patch) savePref("started", state.started);
     if ("privacyTier" in patch) savePref("privacyTier", state.privacyTier);
     if ("renderStyle" in patch) savePref("renderStyle", state.renderStyle);
+    if ("leftWidth" in patch) savePref("leftWidth", state.leftWidth);
+    if ("inspectorWidth" in patch) savePref("inspectorWidth", state.inspectorWidth);
     if ("recentDocs" in patch) savePref("recentDocs", state.recentDocs);
     listeners.forEach((l) => l());
   },

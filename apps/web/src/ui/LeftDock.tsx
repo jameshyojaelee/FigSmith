@@ -38,6 +38,8 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
   const iconStyle = useStudio((s) => s.iconStyle);
   const zeroOnly = useStudio((s) => s.zeroOnly);
   const focusedId = useStudio((s) => s.iconFocusedId);
+  const leftWidth = useStudio((s) => s.leftWidth);
+  const gridCols = floating ? 2 : leftWidth >= 440 ? 4 : leftWidth >= 340 ? 3 : 2;
 
   const dq = useDeferredValue(q);
   const catalogVer = useCatalogVersion();
@@ -249,7 +251,7 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
       ) : (
         <VirtualizedIconGrid
           items={results}
-          columns={2}
+          columns={gridCols}
           baseRowPitch={116}
           wellHeight={90}
           padX={12}

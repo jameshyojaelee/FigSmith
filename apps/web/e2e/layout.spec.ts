@@ -177,3 +177,48 @@ test("Tauri on macOS reserves 78 px traffic-light clearance in 54 px header", as
   expect(m.hdrH).toBe(54);
   expect(m.brandLeft).toBeGreaterThanOrEqual(78 + 14);
 });
+
+test("both left library and right inspector sidebars resize smoothly via drag sashes and double-click resets", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?view=studio");
+  await page.waitForSelector('[data-testid="stage"]');
+
+  const leftSash = page.getByTestId("left-resize-sash");
+  const rightSash = page.getByTestId("right-resize-sash");
+  await expect(leftSash).toBeVisible();
+  await expect(rightSash).toBeVisible();
+
+  const widths = () =>
+    page.evaluate(() => ({
+      left: Math.round(document.querySelector('[data-testid="left-library"]')!.getBoundingClientRect().width),
+      right: Math.round(document.querySelector(".right-track")!.getBoundingClientRect().width),
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+
+  expect(await widths()).toEqual({ left: 260, right: 320, overflow: false });
+
+  // Drag left sidebar wider by +100 px (260 -> 360)
+  const lb = (await leftSash.boundingBox())!;
+  await page.mouse.move(lb.x + lb.width / 2, lb.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(lb.x + lb.width / 2 + 100, lb.y + 120, { steps: 6 });
+  await page.mouse.up();
+  expect((await widths()).left).toBe(360);
+
+  // Drag right inspector wider by +80 px (drag left by -80: 320 -> 400)
+  const rb = (await rightSash.boundingBox())!;
+  await page.mouse.move(rb.x + rb.width / 2, rb.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(rb.x + rb.width / 2 - 80, rb.y + 120, { steps: 6 });
+  await page.mouse.up();
+  const after = await widths();
+  expect(after.right).toBe(400);
+  expect(after.overflow).toBe(false);
+
+  // Double-click both sashes to reset to 260 / 320 defaults
+  await leftSash.dblclick();
+  await rightSash.dblclick();
+  expect(await widths()).toEqual({ left: 260, right: 320, overflow: false });
+});

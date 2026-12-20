@@ -426,6 +426,42 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
 }
 
+/* Native-feeling draggable sidebar resize sashes (left library & right inspector) */
+body.resizing-col,
+body.resizing-col * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.resize-sash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  z-index: 30;
+  touch-action: none;
+  outline: none;
+}
+.resize-sash.right-sash {
+  left: -4px;
+}
+.resize-sash::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 110ms ease;
+}
+.resize-sash:hover::after,
+.resize-sash:focus-visible::after,
+.resize-sash.dragging::after {
+  background: var(--accent, #34d399);
+}
+
 /* =========================================================================
    2. 54 px PIXELOGY DRAGGABLE HEADER
    ========================================================================= */

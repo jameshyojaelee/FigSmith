@@ -12,7 +12,7 @@ import { BioSuiteSheet, CanvasRibbon, Footer, Header } from "./Chrome";
 import { COMMANDS, matches } from "./commands";
 import { HomeNav, HomeView } from "./HomeView";
 import { Inspector } from "./Inspector";
-import { computeLayout } from "./layout";
+import { computeLayout, INSPECTOR_MAX_W, INSPECTOR_MIN_W, INSPECTOR_W, LEFT_MAX_W, LEFT_MIN_W, LEFT_W } from "./layout";
 import { LeftDock, Rail } from "./LeftDock";
 import { LibraryDialog } from "./LibraryDialog";
 import { CommandPalette, ShortcutsSheet, Toast } from "./Overlays";
@@ -31,14 +31,103 @@ function useWindowSize() {
   return s;
 }
 
+function ResizeSash({
+  side,
+  value,
+  min,
+  max,
+  defaultWidth,
+  onChange,
+}: {
+  side: "left" | "right";
+  value: number;
+  min: number;
+  max: number;
+  defaultWidth: number;
+  onChange: (next: number) => void;
+}) {
+  const [dragging, setDragging] = useState(false);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const startX = e.clientX;
+    const startW = value;
+    setDragging(true);
+    document.body.classList.add("resizing-col");
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      const raw = side === "left" ? startW + dx : startW - dx;
+      const clamped = Math.round(Math.max(min, Math.min(max, raw)));
+      onChange(clamped);
+    };
+
+    const cleanup = () => {
+      setDragging(false);
+      document.body.classList.remove("resizing-col");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 24 : 8;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      onChange(Math.max(min, Math.min(max, side === "left" ? value - step : value + step)));
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      onChange(Math.max(min, Math.min(max, side === "left" ? value + step : value - step)));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      onChange(defaultWidth);
+    }
+  };
+
+  return (
+    <div
+      role="separator"
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-label={side === "left" ? "Resize left sidebar" : "Resize right inspector"}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      data-testid={side === "left" ? "left-resize-sash" : "right-resize-sash"}
+      title="Drag to resize · Double-click to reset"
+      className={`resize-sash ${side}-sash ${dragging ? "dragging" : ""}`}
+      style={side === "left" ? { left: `${value - 4}px` } : undefined}
+      onPointerDown={onPointerDown}
+      onDoubleClick={() => onChange(defaultWidth)}
+      onKeyDown={onKeyDown}
+    />
+  );
+}
+
 export function App() {
   const { w, h } = useWindowSize();
   const view = useStudio((s) => s.view);
   const chrome = useStudio((s) => s.chrome);
   const leftCollapsed = useStudio((s) => s.leftCollapsed);
+  const leftWidth = useStudio((s) => s.leftWidth);
   const browserOpen = useStudio((s) => s.browserOpen);
   const inspectorOpen = useStudio((s) => s.inspectorOpen);
   const inspectorHidden = useStudio((s) => s.inspectorHidden);
+  const inspectorWidth = useStudio((s) => s.inspectorWidth);
   const aiDrawerOpen = useStudio((s) => s.aiDrawerOpen);
   const libraryOpen = useStudio((s) => s.libraryOpen);
   const plateBuilderOpen = useStudio((s) => s.plateBuilderOpen);
@@ -50,6 +139,8 @@ export function App() {
     macTauri,
     leftCollapsed,
     inspectorHidden: inspectorHidden && !aiDrawerOpen,
+    leftWidth,
+    inspectorWidth,
   });
 
   const shellRef = useRef<HTMLDivElement>(null);
@@ -159,7 +250,7 @@ export function App() {
     return () => window.removeEventListener("beforeunload", h);
   }, []);
 
-  const rightWidth = layout.inspector.mode === "dock" ? (aiDrawerOpen ? 320 : layout.inspector.width) : 0;
+  const rightWidth = layout.inspector.mode === "dock" ? layout.inspector.width : 0;
   const benchCols = `minmax(0, 1fr) ${rightWidth}px`;
   const floatingLibraryInset = layout.left.mode === "rail" && browserOpen ? 268 : 0;
 
@@ -192,6 +283,16 @@ export function App() {
             data-testid="home-workspace"
           >
             {layout.left.width > 0 ? <HomeNav compact={layout.left.mode === "rail"} /> : <div />}
+            {layout.left.mode === "browser" && (
+              <ResizeSash
+                side="left"
+                value={layout.left.width}
+                min={LEFT_MIN_W}
+                max={LEFT_MAX_W}
+                defaultWidth={LEFT_W}
+                onChange={(next) => studio.set({ leftWidth: next })}
+              />
+            )}
             <div className="home-stage-wrap">
               <HomeView />
               {aiDrawerOpen && <PersonalAiDrawer mode="sheet" />}
@@ -210,6 +311,16 @@ export function App() {
             ) : (
               <div />
             )}
+            {layout.left.mode === "browser" && (
+              <ResizeSash
+                side="left"
+                value={layout.left.width}
+                min={LEFT_MIN_W}
+                max={LEFT_MAX_W}
+                defaultWidth={LEFT_W}
+                onChange={(next) => studio.set({ leftWidth: next })}
+              />
+            )}
 
             <div
               className="bench"
@@ -225,6 +336,14 @@ export function App() {
 
               {layout.inspector.mode === "dock" && rightWidth > 0 ? (
                 <div className="right-track">
+                  <ResizeSash
+                    side="right"
+                    value={rightWidth}
+                    min={INSPECTOR_MIN_W}
+                    max={INSPECTOR_MAX_W}
+                    defaultWidth={INSPECTOR_W}
+                    onChange={(next) => studio.set({ inspectorWidth: next })}
+                  />
                   <div
                     style={{
                       display: aiDrawerOpen ? "none" : "flex",

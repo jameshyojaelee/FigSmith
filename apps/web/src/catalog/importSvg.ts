@@ -211,6 +211,7 @@ export async function buildImportedSvgIcon(rawSvg: string, filename?: string): P
     category: "Imported",
     ontology: [],
     aliases: [parsed.title.toLowerCase(), "imported", "illustrator", "artcraft", "inkscape"],
+    publicTags: ["Imported SVG"],
     modifications_history: ["Sanitized and imported into FigSmith"],
     notice: "CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
     hasLocalSvgFile: false,

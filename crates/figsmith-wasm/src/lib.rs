@@ -346,6 +346,32 @@ impl WasmSession {
             false
         }
     }
+
+    /// Batch-lookup normalized SVG markup for catalog icon IDs across loaded `.fspack` archives.
+    ///
+    /// Accepts a JSON array of icon IDs and returns a JSON object `{ "<id>": "<svg ...>...</svg>", ... }`
+    /// containing every matched icon ID without creating a scene document. Unknown IDs and invalid
+    /// JSON inputs are ignored safely without panicking.
+    pub fn get_icon_svgs_json(&self, ids_json: &str) -> String {
+        let Ok(ids) = serde_json::from_str::<Vec<String>>(ids_json) else {
+            return "{}".to_string();
+        };
+        let mut out: BTreeMap<String, String> = BTreeMap::new();
+        for id in ids {
+            if out.contains_key(&id) {
+                continue;
+            }
+            for pack in &self.packs {
+                if let Some(icon) = pack.get(&id) {
+                    if let Ok(svg) = std::str::from_utf8(&icon.svg) {
+                        out.insert(id, svg.to_owned());
+                    }
+                    break;
+                }
+            }
+        }
+        serde_json::to_string(&out).unwrap_or_else(|_| "{}".to_string())
+    }
 }
 
 impl WasmSession {
@@ -803,7 +829,7 @@ impl WasmSession {
     fn op_search(&self, req: &RequestV1) -> Result<(Value, Vec<Vec<u8>>), Failure> {
         let params: SearchParams =
             serde_json::from_value(req.params.clone()).map_err(|_| Failure::invalid("/params"))?;
-        let limit = (params.limit as usize).min(500);
+        let limit = (params.limit as usize).min(4000);
         let mut seen: BTreeSet<Id> = BTreeSet::new();
         let mut items: Vec<Hit> = Vec::new();
         for pack in &self.packs {
@@ -1596,9 +1622,9 @@ mod tests {
             .expect("pack-core-hero.fspack exists");
         let summary: Value =
             serde_json::from_str(&sess.load_pack_bytes(&pack_bytes, None).unwrap()).unwrap();
-        assert_eq!(summary["iconCount"], 900);
+        assert_eq!(summary["iconCount"], 3500);
         assert_eq!(sess.loaded_pack_count(), 1);
-        assert_eq!(sess.loaded_icon_count(), 900);
+        assert_eq!(sess.loaded_icon_count(), 3500);
 
         // Wet-lab & hidden brand alias queries must return real verified hits.
         for q in ["treg", "cas9", "lnp", "aav", "96-well", "eppendorf", "illumina"] {
@@ -2077,5 +2103,72 @@ mod tests {
         let sdv: Value = serde_json::from_str(&sess.dispatch_wire(&stale_dec, &[]).json).unwrap();
         assert_eq!(sdv["ok"], false);
         assert_eq!(sdv["error"]["code"], "NOT_FOUND");
+    }
+
+    #[test]
+    fn t18_get_icon_svgs_json_batch_hydration_and_search_limit_cap() {
+        let mut sess = WasmSession::new();
+        let pack_bytes = std::fs::read(repo_root().join("corpus/packs/pack-core-hero.fspack"))
+            .expect("pack-core-hero.fspack exists");
+        sess.load_pack_bytes(&pack_bytes, None).unwrap();
+
+        // Search with a limit > 500 to verify the raised 4000-item cap and collect real icon IDs.
+        let search_req = make_req(
+            1,
+            "doc1",
+            0,
+            1,
+            "search",
+            json!({
+                "query": "cell protein membrane tube receptor acid virus mouse blood brain heart dna rna enzyme antibody tissue nucleus organ arrow plate vial flask ion ing tion ate ine ose ide",
+                "zeroOnly": false,
+                "limit": 4000
+            }),
+        );
+        let sv: Value = serde_json::from_str(&sess.dispatch_wire(&search_req, &[]).json).unwrap();
+        assert_eq!(sv["ok"], true);
+        let items = sv["result"]["items"].as_array().unwrap();
+        assert!(
+            items.len() > 500,
+            "expected > 500 hits when limit=4000 on 3,500-icon pack, got {}",
+            items.len()
+        );
+
+        let id0 = items[0]["iconId"].as_str().unwrap().to_owned();
+        let id1 = items[1]["iconId"].as_str().unwrap().to_owned();
+        let id2 = items[2]["iconId"].as_str().unwrap().to_owned();
+
+        // Query a mix of valid IDs (with a duplicate) and unknown / malformed IDs.
+        let ids_json = json!([
+            id0,
+            id1,
+            id0,
+            "nonexistent_icon_id_xyz",
+            "bad/id!with spaces",
+            id2
+        ])
+        .to_string();
+        let out_json = sess.get_icon_svgs_json(&ids_json);
+        let map: BTreeMap<String, String> =
+            serde_json::from_str(&out_json).expect("get_icon_svgs_json must return a JSON object");
+
+        assert_eq!(map.len(), 3, "only the 3 known icon IDs should be returned");
+        for known in [&id0, &id1, &id2] {
+            let svg = map
+                .get(known)
+                .unwrap_or_else(|| panic!("missing SVG for known icon '{known}'"));
+            assert!(
+                svg.contains("<svg"),
+                "expected real <svg markup for '{known}', got prefix: {:?}",
+                &svg[..svg.len().min(64)]
+            );
+        }
+        assert!(!map.contains_key("nonexistent_icon_id_xyz"));
+        assert!(!map.contains_key("bad/id!with spaces"));
+
+        // Invalid / empty inputs must return "{}" safely without panicking.
+        assert_eq!(sess.get_icon_svgs_json("[]"), "{}");
+        assert_eq!(sess.get_icon_svgs_json("not valid json"), "{}");
+        assert_eq!(sess.get_icon_svgs_json("{\"not\":\"an array\"}"), "{}");
     }
 }

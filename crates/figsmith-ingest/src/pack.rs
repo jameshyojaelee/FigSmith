@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 pub const PACK_SCHEMA_VERSION: &str = "figsmith.fspack.v1";
-pub const CORE_HERO_MAX_BYTES: usize = 6_500_000; // Ruling R-05: <= 6.5 MB
+pub const CORE_HERO_MAX_BYTES: usize = 20_000_000; // V1.1 expanded hero pack cap: <= 20 MB (20_000_000 B)
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SemanticsMeta {
@@ -80,6 +80,8 @@ pub struct PackManifestV1 {
     pub cc_by_3_count: usize,
     pub source_counts: BTreeMap<String, usize>,
     pub license_counts: BTreeMap<String, usize>,
+    #[serde(default)]
+    pub category_counts: BTreeMap<String, usize>,
     pub icons: Vec<PackIconRecord>,
 }
 
@@ -98,6 +100,8 @@ pub struct PackBuildSummary {
     pub cc_by_3_count: usize,
     pub source_counts: BTreeMap<String, usize>,
     pub license_counts: BTreeMap<String, usize>,
+    #[serde(default)]
+    pub category_counts: BTreeMap<String, usize>,
     pub ruzstd_verified: bool,
 }
 
@@ -115,6 +119,8 @@ pub struct PackVerifyReport {
     pub ontology_ids: usize,
     pub license_counts: BTreeMap<String, usize>,
     pub source_counts: BTreeMap<String, usize>,
+    #[serde(default)]
+    pub category_counts: BTreeMap<String, usize>,
     pub zero_disallowed_licenses: bool,
     pub zero_trademark_leaks: bool,
     pub zero_hra_pd_leaks: bool,
@@ -312,6 +318,7 @@ pub fn build_fspack(
 
     let mut source_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut license_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut category_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut zero_attr_count = 0usize;
     let mut cc_by_3_count = 0usize;
 
@@ -322,8 +329,15 @@ pub fn build_fspack(
                 ic.id, ic.spdx, pack_id
             )));
         }
+        if ic.category.trim().is_empty() {
+            return Err(PackError::VerifyFailed(format!(
+                "icon '{}' has empty category",
+                ic.id
+            )));
+        }
         *source_counts.entry(ic.source.clone()).or_insert(0) += 1;
         *license_counts.entry(ic.spdx.clone()).or_insert(0) += 1;
+        *category_counts.entry(ic.category.clone()).or_insert(0) += 1;
         if ic.zero_attribution_eligible {
             zero_attr_count += 1;
         }
@@ -345,6 +359,7 @@ pub fn build_fspack(
         cc_by_3_count,
         source_counts: source_counts.clone(),
         license_counts: license_counts.clone(),
+        category_counts: category_counts.clone(),
         icons: sorted_icons.clone(),
     };
 
@@ -419,6 +434,7 @@ pub fn build_fspack(
         cc_by_3_count,
         source_counts,
         license_counts,
+        category_counts,
         ruzstd_verified: true,
     })
 }
@@ -476,7 +492,16 @@ pub fn verify_fspack(
     )?;
 
     let mut verified_svg_hashes = 0usize;
+    let mut verified_categories: BTreeMap<String, usize> = BTreeMap::new();
     for ic in &manifest.icons {
+        // 0. Non-empty visual category check
+        if ic.category.trim().is_empty() {
+            return Err(PackError::VerifyFailed(format!(
+                "icon '{}' has empty category",
+                ic.id
+            )));
+        }
+        *verified_categories.entry(ic.category.clone()).or_insert(0) += 1;
         // 1. Fail-closed SPDX allowlist check
         let spdx = parse_allowed_spdx(&ic.spdx)
             .map_err(|e| PackError::VerifyFailed(format!("icon '{}': {e}", ic.id)))?;
@@ -550,6 +575,7 @@ pub fn verify_fspack(
         ontology_ids: ont_index.total_ontology_ids,
         license_counts: manifest.license_counts,
         source_counts: manifest.source_counts,
+        category_counts: verified_categories,
         zero_disallowed_licenses: true,
         zero_trademark_leaks: true,
         zero_hra_pd_leaks: true,

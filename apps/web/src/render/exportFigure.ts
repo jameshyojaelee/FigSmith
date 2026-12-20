@@ -3,7 +3,7 @@
 // <metadata>. PNG: exact pixel grid at the requested DPI with a pHYs chunk.
 // figsmith-export (Rust) supersedes this for PDF/TIFF and verified publication output.
 import { creditText } from "../audit/presentation";
-import { iconUrl, inlineIconSvg } from "../catalog/catalog";
+import { ensureIconSvg, inlineIconSvg } from "../catalog/catalog";
 import { recolorSvg } from "../color/recolor";
 import { assets } from "../bridge/assets";
 import { JOURNAL_SPECS, PT_TO_MM } from "../scene/registry";
@@ -26,12 +26,8 @@ async function blobToDataUrl(b: Blob): Promise<string> {
 }
 
 async function inlineIcon(iconId: string, recolor: Parameters<typeof recolorSvg>[1] | null, prefix: string): Promise<{ viewBox: string; body: string } | null> {
-  let svg = inlineIconSvg(iconId);
-  if (!svg) {
-    const r = await fetch(iconUrl(iconId));
-    if (!r.ok) return null;
-    svg = await r.text();
-  }
+  let svg = inlineIconSvg(iconId) ?? (await ensureIconSvg(iconId)) ?? undefined;
+  if (!svg) return null;
   if (recolor) svg = recolorSvg(svg, recolor);
   const open = /<svg\b[^>]*>/.exec(svg);
   if (!open) return null;

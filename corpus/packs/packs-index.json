@@ -6,28 +6,40 @@
       "pack_id": "pack-core-hero",
       "filename": "pack-core-hero.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
-      "icon_count": 900,
-      "compressed_bytes": 2939580,
-      "compressed_mb": 2.803,
-      "uncompressed_tar_bytes": 13321728,
-      "sha256": "6b5b732af548d86ff3e71dff20afd83fecda428e5af04b52b70fc827d4b82ada",
+      "icon_count": 3500,
+      "compressed_bytes": 17881228,
+      "compressed_mb": 17.053,
+      "uncompressed_tar_bytes": 77334016,
+      "sha256": "c487dee62d8b0090e44895056063bc02c6eabe89a7a4ba476415f2ccdb5c22f4",
       "zero_attribution_only": false,
-      "zero_attribution_count": 478,
-      "cc_by_3_count": 97,
+      "zero_attribution_count": 1540,
+      "cc_by_3_count": 695,
       "source_counts": {
-        "bioicons_community": 99,
-        "bioicons_servier": 97,
-        "healthicons": 234,
-        "niaid_bioart": 104,
-        "reactome": 235,
-        "scidraw": 131
+        "bioicons_community": 698,
+        "bioicons_servier": 693,
+        "healthicons": 484,
+        "niaid_bioart": 631,
+        "reactome": 611,
+        "scidraw": 383
       },
       "license_counts": {
-        "CC-BY-3.0": 97,
-        "CC-BY-4.0": 324,
-        "CC0-1.0": 374,
-        "MIT": 1,
-        "US-Gov-PD": 104
+        "CC-BY-3.0": 695,
+        "CC-BY-4.0": 1257,
+        "CC0-1.0": 909,
+        "MIT": 8,
+        "US-Gov-PD": 631
+      },
+      "category_counts": {
+        "animals-anatomy": 706,
+        "cells-immune": 319,
+        "clinical-medical": 393,
+        "dna-rna-crispr": 296,
+        "labware-assays": 369,
+        "organelles": 108,
+        "proteins-molecules": 461,
+        "receptors-membranes": 324,
+        "signaling-arrows": 346,
+        "viruses-microbes": 178
       },
       "ruzstd_verified": true
     },
@@ -35,20 +47,32 @@
       "pack_id": "pack-niaid-bioart",
       "filename": "pack-niaid-bioart.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
-      "icon_count": 214,
-      "compressed_bytes": 9759421,
-      "compressed_mb": 9.307,
-      "uncompressed_tar_bytes": 34768384,
-      "sha256": "0edb6ba6f433704347a22f9e5c789e1435837c10c3f96091acd2701acab7403d",
+      "icon_count": 818,
+      "compressed_bytes": 24707817,
+      "compressed_mb": 23.563,
+      "uncompressed_tar_bytes": 88265216,
+      "sha256": "1c158db7c4c869e86c2b415d2923af84f0ea2ff184a319102d6eaa5292699c9c",
       "zero_attribution_only": false,
-      "zero_attribution_count": 210,
+      "zero_attribution_count": 810,
       "cc_by_3_count": 0,
       "source_counts": {
-        "niaid_bioart": 214
+        "niaid_bioart": 818
       },
       "license_counts": {
-        "CC-BY-4.0": 4,
-        "US-Gov-PD": 210
+        "CC-BY-4.0": 8,
+        "US-Gov-PD": 810
+      },
+      "category_counts": {
+        "animals-anatomy": 169,
+        "cells-immune": 102,
+        "clinical-medical": 45,
+        "dna-rna-crispr": 147,
+        "labware-assays": 78,
+        "organelles": 8,
+        "proteins-molecules": 32,
+        "receptors-membranes": 74,
+        "signaling-arrows": 74,
+        "viruses-microbes": 89
       },
       "ruzstd_verified": true
     },
@@ -56,19 +80,28 @@
       "pack_id": "pack-reactome-molecular",
       "filename": "pack-reactome-molecular.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
-      "icon_count": 318,
-      "compressed_bytes": 2192401,
-      "compressed_mb": 2.091,
-      "uncompressed_tar_bytes": 9198592,
-      "sha256": "07316ea52b3520dbec3266be273530367dde70b018e464451003ce37ac3402f7",
+      "icon_count": 647,
+      "compressed_bytes": 4467200,
+      "compressed_mb": 4.26,
+      "uncompressed_tar_bytes": 19688448,
+      "sha256": "200abf243ce65055c295192adacbb8ee1a10e05ffc52b3371f7b3f53cc9bffcc",
       "zero_attribution_only": false,
       "zero_attribution_count": 0,
       "cc_by_3_count": 0,
       "source_counts": {
-        "reactome": 318
+        "reactome": 647
       },
       "license_counts": {
-        "CC-BY-4.0": 318
+        "CC-BY-4.0": 647
+      },
+      "category_counts": {
+        "animals-anatomy": 68,
+        "cells-immune": 84,
+        "dna-rna-crispr": 43,
+        "organelles": 36,
+        "proteins-molecules": 216,
+        "receptors-membranes": 148,
+        "signaling-arrows": 52
       },
       "ruzstd_verified": true
     },
@@ -76,19 +109,30 @@
       "pack_id": "pack-health-clinical-cc0",
       "filename": "pack-health-clinical-cc0.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
-      "icon_count": 260,
-      "compressed_bytes": 241583,
-      "compressed_mb": 0.23,
-      "uncompressed_tar_bytes": 1498112,
-      "sha256": "992603efd15874dcc370ccf17161e9c17f0fd684adb7c1cd4e908f7aac1ce046",
+      "icon_count": 484,
+      "compressed_bytes": 472308,
+      "compressed_mb": 0.45,
+      "uncompressed_tar_bytes": 2861568,
+      "sha256": "a17da47c08b29f6c64512c85bc35104764eae3072f253c34b45a1dc842701de7",
       "zero_attribution_only": true,
-      "zero_attribution_count": 260,
+      "zero_attribution_count": 484,
       "cc_by_3_count": 0,
       "source_counts": {
-        "healthicons": 260
+        "healthicons": 484
       },
       "license_counts": {
-        "CC0-1.0": 260
+        "CC0-1.0": 484
+      },
+      "category_counts": {
+        "animals-anatomy": 64,
+        "cells-immune": 1,
+        "clinical-medical": 329,
+        "dna-rna-crispr": 1,
+        "labware-assays": 6,
+        "proteins-molecules": 1,
+        "receptors-membranes": 1,
+        "signaling-arrows": 74,
+        "viruses-microbes": 7
       },
       "ruzstd_verified": true
     },
@@ -96,20 +140,31 @@
       "pack_id": "pack-scidraw-models",
       "filename": "pack-scidraw-models.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
-      "icon_count": 159,
-      "compressed_bytes": 2427623,
-      "compressed_mb": 2.315,
-      "uncompressed_tar_bytes": 7710208,
-      "sha256": "86363f28ae6386d7595c4ec92909035bd246c4ea33aae44c570a64d9c50db9a2",
+      "icon_count": 437,
+      "compressed_bytes": 7732937,
+      "compressed_mb": 7.375,
+      "uncompressed_tar_bytes": 25248768,
+      "sha256": "5092ed6a8bb553846c4fcd796ffa778ff6b729515e427f515da3b02e305156cd",
       "zero_attribution_only": false,
-      "zero_attribution_count": 65,
+      "zero_attribution_count": 70,
       "cc_by_3_count": 0,
       "source_counts": {
-        "scidraw": 159
+        "scidraw": 437
       },
       "license_counts": {
-        "CC-BY-4.0": 94,
-        "CC0-1.0": 65
+        "CC-BY-4.0": 367,
+        "CC0-1.0": 70
+      },
+      "category_counts": {
+        "animals-anatomy": 258,
+        "cells-immune": 58,
+        "clinical-medical": 1,
+        "dna-rna-crispr": 3,
+        "labware-assays": 85,
+        "proteins-molecules": 2,
+        "receptors-membranes": 8,
+        "signaling-arrows": 9,
+        "viruses-microbes": 13
       },
       "ruzstd_verified": true
     },
@@ -117,23 +172,35 @@
       "pack_id": "pack-bioicons-community",
       "filename": "pack-bioicons-community.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
-      "icon_count": 255,
-      "compressed_bytes": 3305531,
-      "compressed_mb": 3.152,
-      "uncompressed_tar_bytes": 15547904,
-      "sha256": "2d6de0f79ceaeb42c69e3d9e98eed5bb83dc5d7f362a655f6a426cf56b565b3e",
+      "icon_count": 2264,
+      "compressed_bytes": 51210177,
+      "compressed_mb": 48.838,
+      "uncompressed_tar_bytes": 203237888,
+      "sha256": "5a57cff15f0341cf037846ac95d8148654262cef45aecb653cd5be93f6971d46",
       "zero_attribution_only": false,
-      "zero_attribution_count": 105,
-      "cc_by_3_count": 136,
+      "zero_attribution_count": 399,
+      "cc_by_3_count": 1357,
       "source_counts": {
-        "bioicons_community": 119,
-        "bioicons_servier": 136
+        "bioicons_community": 909,
+        "bioicons_servier": 1355
       },
       "license_counts": {
-        "CC-BY-3.0": 136,
-        "CC-BY-4.0": 13,
-        "CC0-1.0": 105,
-        "MIT": 1
+        "CC-BY-3.0": 1357,
+        "CC-BY-4.0": 500,
+        "CC0-1.0": 399,
+        "MIT": 8
+      },
+      "category_counts": {
+        "animals-anatomy": 730,
+        "cells-immune": 217,
+        "clinical-medical": 35,
+        "dna-rna-crispr": 136,
+        "labware-assays": 293,
+        "organelles": 70,
+        "proteins-molecules": 250,
+        "receptors-membranes": 167,
+        "signaling-arrows": 244,
+        "viruses-microbes": 122
       },
       "ruzstd_verified": true
     },
@@ -141,23 +208,35 @@
       "pack_id": "pack-zero-attribution-cc0",
       "filename": "pack-zero-attribution-cc0.fspack",
       "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
-      "icon_count": 640,
-      "compressed_bytes": 11117581,
-      "compressed_mb": 10.603,
-      "uncompressed_tar_bytes": 41380864,
-      "sha256": "0f95ce89b62de735124d1c194993f23f35b86371a0d45ef4280633cbe99ec765",
+      "icon_count": 1763,
+      "compressed_bytes": 28131268,
+      "compressed_mb": 26.828,
+      "uncompressed_tar_bytes": 109105664,
+      "sha256": "ff13d14103acfa80470c31395e6f900ea11da98e12c92ba1485722d0f4901a72",
       "zero_attribution_only": true,
-      "zero_attribution_count": 640,
+      "zero_attribution_count": 1763,
       "cc_by_3_count": 0,
       "source_counts": {
-        "bioicons_community": 105,
-        "healthicons": 260,
-        "niaid_bioart": 210,
-        "scidraw": 65
+        "bioicons_community": 399,
+        "healthicons": 484,
+        "niaid_bioart": 810,
+        "scidraw": 70
       },
       "license_counts": {
-        "CC0-1.0": 430,
-        "US-Gov-PD": 210
+        "CC0-1.0": 953,
+        "US-Gov-PD": 810
+      },
+      "category_counts": {
+        "animals-anatomy": 279,
+        "cells-immune": 143,
+        "clinical-medical": 384,
+        "dna-rna-crispr": 188,
+        "labware-assays": 193,
+        "organelles": 11,
+        "proteins-molecules": 150,
+        "receptors-membranes": 79,
+        "signaling-arrows": 215,
+        "viruses-microbes": 121
       },
       "ruzstd_verified": true
     }

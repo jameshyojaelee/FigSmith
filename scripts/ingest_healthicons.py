@@ -21,8 +21,10 @@ from ingest_common import (
     RAW_DIR,
     check_disk_budget,
     check_trademark,
+    classify_visual_category,
     fetch_bytes,
     fetch_json,
+    find_cached_raw_svg,
     preflight_svg_bytes,
     safe_slug,
     save_resumable_svg,
@@ -132,10 +134,14 @@ def build_manifest_entry(
         save_resumable_svg(svg_path, cleaned)
 
     tags = [str(t) for t in (entry.get("tags") or []) if not str(t).startswith("dhis2:")]
+    if cat and cat not in tags:
+        tags.append(cat)
     sem = enrich_semantics(title, cat, "healthicons", tags)
+    visual_cat = classify_visual_category("healthicons", cat, title, tags)
 
     return {
         "file": f"healthicons/svgs/{icon_id}.svg",
+        "visual_category": visual_cat,
         "meta": {
             "id": icon_id,
             "title": title[:48],
@@ -164,9 +170,9 @@ def run_api_mode(selected: List[Dict[str, Any]], style: str, workers: int) -> Tu
             f"public/icons/svg/{style}/{urllib.parse.quote(path_rel, safe='/')}.svg"
         )
         icon_id = f"healthicons_{safe_slug(cat)}_{safe_slug(raw_id)}"
-        svg_path = SVG_DIR / f"{icon_id}.svg"
-        if svg_path.exists() and svg_path.stat().st_size > 80:
-            raw_bytes = svg_path.read_bytes()
+        cached = find_cached_raw_svg(f"healthicons/svgs/{icon_id}.svg")
+        if cached is not None:
+            raw_bytes = cached
         else:
             try:
                 raw_bytes = fetch_bytes(url, timeout=15)
@@ -193,16 +199,33 @@ def run_api_mode(selected: List[Dict[str, Any]], style: str, workers: int) -> Tu
 
 def run_tarball_mode(selected: List[Dict[str, Any]], style: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Stream GitHub archive tarball in memory and extract ONLY filtered bio/clinical SVGs (zero .git!)."""
-    wanted = {
-        f"public/icons/svg/{style}/{str(e.get('path') or e['category'] + '/' + e['id']).strip('/')}.svg": e
-        for e in selected
-    }
+    manifest: List[Dict[str, Any]] = []
+    rejects: List[Dict[str, Any]] = []
+    wanted: Dict[str, Dict[str, Any]] = {}
+    for e in selected:
+        cat = str(e.get("category") or "clinical").strip()
+        raw_id = str(e.get("id") or "").strip()
+        path_rel = str(e.get("path") or f"{cat}/{raw_id}").strip("/")
+        rel_repo = f"public/icons/svg/{style}/{path_rel}.svg"
+        icon_id = f"healthicons_{safe_slug(cat)}_{safe_slug(raw_id)}"
+        cached = find_cached_raw_svg(f"healthicons/svgs/{icon_id}.svg")
+        if cached is not None:
+            url = f"https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/{rel_repo}"
+            ent, rej = build_manifest_entry(e, style, cached, url)
+            if ent:
+                manifest.append(ent)
+            elif rej:
+                rejects.append(rej)
+        else:
+            wanted[rel_repo] = e
+
+    if not wanted:
+        return manifest, rejects
+
     tar_bytes = fetch_bytes(
         "https://codeload.github.com/resolvetosavelives/healthicons/tar.gz/refs/heads/main",
         timeout=60,
     )
-    manifest: List[Dict[str, Any]] = []
-    rejects: List[Dict[str, Any]] = []
     with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
         for member in tf.getmembers():
             if not member.isfile():
@@ -225,7 +248,7 @@ def run_tarball_mode(selected: List[Dict[str, Any]], style: str) -> Tuple[List[D
     return manifest, rejects
 
 
-def run(limit: int = 260, style: str = "filled", mode: str = "api", workers: int = 10) -> Dict[str, Any]:
+def run(limit: int = 0, style: str = "filled", mode: str = "tarball", workers: int = 10) -> Dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     check_disk_budget()
@@ -287,9 +310,9 @@ def run(limit: int = 260, style: str = "filled", mode: str = "api", workers: int
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Ingest Health Icons CC0-1.0 bio/clinical subset")
-    ap.add_argument("--limit", type=int, default=260, help="Max icons to ingest (0 = all bio/clinical)")
+    ap.add_argument("--limit", type=int, default=0, help="Max icons to ingest (0 = all bio/clinical)")
     ap.add_argument("--style", choices=["filled", "outline"], default="filled")
-    ap.add_argument("--mode", choices=["api", "tarball"], default="api")
+    ap.add_argument("--mode", choices=["api", "tarball"], default="tarball")
     ap.add_argument("--workers", type=int, default=10)
     args = ap.parse_args()
     run(limit=args.limit, style=args.style, mode=args.mode, workers=args.workers)

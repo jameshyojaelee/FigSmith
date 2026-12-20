@@ -1,7 +1,7 @@
 // Layer 2 of the Hybrid Tri-Layer canvas: Canvas2D, demand-driven rAF, 0 Hz idle.
 // Paints paper, then the ordered world-mm display list. Icon/media sprites come
 // from the multi-LOD ImageBitmap LRU (spriteCache.ts) with cacheEpoch guards.
-import { iconUrl, inlineIconSvg } from "../catalog/catalog";
+import { ensureIconSvg, inlineIconSvg } from "../catalog/catalog";
 import { recolorSvg } from "../color/recolor";
 import { assets } from "../bridge/assets";
 import { PT_TO_MM } from "../scene/registry";
@@ -20,9 +20,9 @@ function fetchSvg(iconId: string): Promise<string> {
   if (inline) return Promise.resolve(inline);
   let p = svgText.get(iconId);
   if (!p) {
-    p = fetch(iconUrl(iconId)).then((r) => {
-      if (!r.ok) throw new Error(`icon ${iconId}: HTTP ${r.status}`);
-      return r.text();
+    p = ensureIconSvg(iconId).then((markup) => {
+      if (!markup) throw new Error(`icon ${iconId}: SVG unavailable`);
+      return markup;
     });
     p.catch(() => svgText.delete(iconId));
     svgText.set(iconId, p);
@@ -162,14 +162,8 @@ export class CanvasRenderer {
     ctx.lineCap = "round";
     const ab = this.artboard;
     if (ab) {
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.35)";
-      ctx.shadowBlur = 40 * this.dpr;
-      ctx.shadowOffsetY = 12 * this.dpr;
+      // Paper shadow is rendered in DOM behind the paint layer (--paper-shadow); keep paint opaque with zero filters.
       ctx.fillStyle = ab.backgroundHex;
-      ctx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
-      ctx.restore();
-      ctx.fillStyle = ab.backgroundHex; // paper is opaque byte RGB, no filters
       ctx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
     }
     let draws = 0;

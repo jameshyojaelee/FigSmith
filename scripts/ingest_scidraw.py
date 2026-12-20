@@ -17,8 +17,10 @@ from ingest_common import (
     RAW_DIR,
     check_disk_budget,
     check_trademark,
+    classify_visual_category,
     fetch_bytes,
     fetch_json,
+    find_cached_raw_svg,
     normalize_spdx,
     preflight_svg_bytes,
     safe_slug,
@@ -137,8 +139,9 @@ def download_one(item: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Option
     svg_path = SVG_DIR / f"{icon_id}.svg"
     rel_file = f"scidraw/svgs/{icon_id}.svg"
 
-    if svg_path.exists() and svg_path.stat().st_size > 80:
-        cleaned, rej = preflight_svg_bytes(svg_path.read_bytes())
+    cached = find_cached_raw_svg(rel_file)
+    if cached is not None:
+        cleaned, rej = preflight_svg_bytes(cached)
         if rej or cleaned is None:
             return None, {
                 "source": "scidraw",
@@ -172,9 +175,11 @@ def download_one(item: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Option
     doi = str(item.get("doi") or "").strip() or None
     tags = [cat] + ([f"doi:{doi}"] if doi else [])
     sem = enrich_semantics(title, cat, "scidraw", tags)
+    visual_cat = classify_visual_category("scidraw", cat, title, tags)
 
     entry = {
         "file": rel_file,
+        "visual_category": visual_cat,
         "meta": {
             "id": icon_id,
             "title": title.title()[:48],
@@ -197,7 +202,7 @@ def download_one(item: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Option
     return entry, None
 
 
-def run(limit: int = 180, workers: int = 8) -> Dict[str, Any]:
+def run(limit: int = 0, workers: int = 8) -> Dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     check_disk_budget()
@@ -270,7 +275,7 @@ def run(limit: int = 180, workers: int = 8) -> Dict[str, Any]:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Ingest SciDraw native vector SVGs (skipping rasters)")
-    ap.add_argument("--limit", type=int, default=180, help="Max vector SVGs to ingest (0 = all ~614)")
+    ap.add_argument("--limit", type=int, default=0, help="Max vector SVGs to ingest (0 = all ~614)")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     run(limit=args.limit, workers=args.workers)

@@ -15,7 +15,7 @@ import {
   setNativePrivacyTier,
   type PrivacyTier,
 } from "../bridge/platform";
-import { creditFor, iconById, registerCustomSvgIcon, type CatalogIcon } from "../catalog/catalog";
+import { creditFor, ensureIconSvg, iconById, registerCustomSvgIcon, retainPlacedIconSvg, type CatalogIcon } from "../catalog/catalog";
 import { buildImportedSvgIcon } from "../catalog/importSvg";
 import { exportPng, exportSvg } from "../render/exportFigure";
 import { mm3, roundAway } from "../scene/canonical";
@@ -97,16 +97,24 @@ function placement(w: number, h: number): { origin: Point; parent: Id | null } {
   return { origin: [mm3(c.cx - w / 2), mm3(c.cy - h / 2)], parent: null };
 }
 
-export function placeIcon(icon: CatalogIcon, at?: { origin: Point; parent: Id | null }, widthMm = 16) {
+export function placeIcon(icon: CatalogIcon, at?: { origin: Point; parent: Id | null }, widthMm = 16): boolean {
   const st = studio.get();
   if (st.zeroOnly && !icon.zero_attribution_eligible) {
     toast(`“${icon.title}” is ${icon.spdx}; Zero-Attribution mode admits CC0 / PD only.`, "warn");
-    return;
+    return false;
   }
   const h = (widthMm * icon.viewBox[1]) / icon.viewBox[0];
   const p = at ?? placement(widthMm, h);
   const node = makeIcon(doc(), icon, p.origin, widthMm);
-  if (commit(insertEdits(doc(), node, p.parent), `Place ${icon.title}`)) studio.set({ selection: [node.id] });
+  if (commit(insertEdits(doc(), node, p.parent), `Place ${icon.title}`)) {
+    retainPlacedIconSvg(icon.id);
+    void ensureIconSvg(icon.id).then((svg) => {
+      if (svg) retainPlacedIconSvg(icon.id, svg);
+    });
+    studio.set({ selection: [node.id] });
+    return true;
+  }
+  return false;
 }
 
 export type BrushKind = "membrane" | "dna" | "plate" | "connector" | "scalebar" | LabwareKind | "panel" | "text" | "rect" | "ellipse" | "line";
@@ -462,13 +470,20 @@ export function applyTheme(p: Palette) {
 export function previewTheme(p: Palette | null) {
   docStore.preview(p ? [{ op: "theme", theme: themeFor(p) }] : null);
 }
+export function isProtectedVerbatimIcon(d: typeof docStore.doc, node: IconNode): boolean {
+  const credit = d.attribution[node.iconId];
+  return credit?.normalization_tier === "PreserveVerbatimSanitized" && credit?.source !== "Imported Vector SVG";
+}
+
 export function setIconStyle(style: "studio" | "original", scope: "selection" | "all") {
   const d = doc();
   const ids = scope === "all" ? Object.keys(d.nodes) : studio.get().selection;
   const edits: Edit[] = [];
   for (const id of ids) {
     const n = d.nodes[id];
-    if (n?.type === "icon" && !n.locked && n.style !== style) edits.push({ op: "put", node: { ...n, style } });
+    if (n?.type === "icon" && !n.locked && !isProtectedVerbatimIcon(d, n) && n.style !== style) {
+      edits.push({ op: "put", node: { ...n, style } });
+    }
   }
   if (!edits.length) return toast("No editable icons in scope.", "info");
   commit(edits, style === "original" ? "Original Artist Style" : "Studio Harmonized");

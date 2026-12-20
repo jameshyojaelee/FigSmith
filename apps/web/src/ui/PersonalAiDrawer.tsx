@@ -1,7 +1,8 @@
-// Sleek collapsible Personal AI Copilot & MCP Hub drawer (zero horizontal overflow).
-// Accessible from Toolbar Sparkles button and Cmd+K ("Personal AI Copilot & MCP Setup").
+// Personal AI Copilot & MCP Hub (docs/UI_CRAFT_REDESIGN.md §2).
+// Swaps cleanly into the right dock track (>= 1080 px) or renders as a single center-row sheet (< 1080 px),
+// NEVER overlapping zoom controls or stage. Uses custom Picker (no native <select>).
 import { Check, ClipboardCopy, Send, Shield, Sparkles, Terminal, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   copyText,
   detectCopilotProviders,
@@ -15,46 +16,17 @@ import {
 } from "../bridge/platform";
 import * as A from "../state/actions";
 import { docStore, studio, toast, useDoc, useStudio } from "../state/studio";
+import { Picker, type PickerOption } from "./Picker";
 
 const INSTALL_CMD = "npx @figsmith/cli install-agent --host all";
 
 const CHAT_PLUGINS: { id: string; name: string; path: string; snippet: string }[] = [
-  {
-    id: "claude-code",
-    name: "Claude Code",
-    path: ".claude-plugin/plugin.json",
-    snippet: "npx @figsmith/cli install-agent --host claude-code",
-  },
-  {
-    id: "codex",
-    name: "Codex",
-    path: "plugins/antigravity-codex/README.md",
-    snippet: "npx @figsmith/cli install-agent --host codex",
-  },
-  {
-    id: "antigravity",
-    name: "Antigravity",
-    path: "plugins/antigravity-codex/README.md",
-    snippet: "npx @figsmith/cli install-agent --host antigravity",
-  },
-  {
-    id: "cursor",
-    name: "Cursor",
-    path: "plugins/cursor/mcp.json",
-    snippet: "npx @figsmith/cli install-agent --host cursor",
-  },
-  {
-    id: "gemini-cli",
-    name: "Gemini CLI",
-    path: "plugins/gemini-cli/gemini-extension.json",
-    snippet: "npx @figsmith/cli install-agent --host gemini-cli",
-  },
-  {
-    id: "ollama",
-    name: "Ollama (Air-Gap)",
-    path: "plugins/ollama/mcp-bridge.json",
-    snippet: "FIGSMITH_PRIVACY_TIER=airgapped_local_only figsmith mcp stdio",
-  },
+  { id: "claude-code", name: "Claude Code", path: ".claude-plugin/plugin.json", snippet: "npx @figsmith/cli install-agent --host claude-code" },
+  { id: "codex", name: "Codex", path: "plugins/antigravity-codex/README.md", snippet: "npx @figsmith/cli install-agent --host codex" },
+  { id: "antigravity", name: "Antigravity", path: "plugins/antigravity-codex/README.md", snippet: "npx @figsmith/cli install-agent --host antigravity" },
+  { id: "cursor", name: "Cursor", path: "plugins/cursor/mcp.json", snippet: "npx @figsmith/cli install-agent --host cursor" },
+  { id: "gemini-cli", name: "Gemini CLI", path: "plugins/gemini-cli/gemini-extension.json", snippet: "npx @figsmith/cli install-agent --host gemini-cli" },
+  { id: "ollama", name: "Ollama (Air-Gap)", path: "plugins/ollama/mcp-bridge.json", snippet: "FIGSMITH_PRIVACY_TIER=airgapped_local_only figsmith mcp stdio" },
 ];
 
 const DEFAULT_PROVIDERS: CopilotProviderInfo[] = [
@@ -64,7 +36,7 @@ const DEFAULT_PROVIDERS: CopilotProviderInfo[] = [
   { provider: "ollama", displayName: "Ollama (Local)", localOnly: true, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null },
 ];
 
-export function PersonalAiDrawer() {
+export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" }) {
   const open = useStudio((s) => s.aiDrawerOpen);
   const privacyTier = useStudio((s) => s.privacyTier);
   const snap = useDoc();
@@ -104,9 +76,7 @@ export function PersonalAiDrawer() {
             ...p,
             allowedUnderPrivacy: privacyTier !== "airgapped_local_only" || p.localOnly,
             blockedReason:
-              privacyTier === "airgapped_local_only" && !p.localOnly
-                ? "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED"
-                : null,
+              privacyTier === "airgapped_local_only" && !p.localOnly ? "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED" : null,
           })),
         );
       }
@@ -115,6 +85,17 @@ export function PersonalAiDrawer() {
       cancelled = true;
     };
   }, [open, privacyTier]);
+
+  const providerOptions = useMemo<PickerOption<CopilotProviderId>[]>(
+    () =>
+      providers.map((p) => ({
+        value: p.provider,
+        label: p.displayName,
+        badge: p.available ? "Installed" : !p.allowedUnderPrivacy ? "Blocked" : p.localOnly ? "Local" : undefined,
+        subtitle: !p.allowedUnderPrivacy ? "Blocked in Air-Gapped mode" : undefined,
+      })),
+    [providers],
+  );
 
   if (!open) return null;
 
@@ -173,7 +154,6 @@ export function PersonalAiDrawer() {
       return;
     }
 
-    // Browser Web Studio (or disconnected desktop): build & copy a grounded semantic brief for the user's local MCP host.
     const brief = [
       `# FigSmith Semantic Figure Brief (Vetted-Vector MCP)`,
       `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}×${d.artboard.heightMm} mm) | Privacy: ${privacyTier}`,
@@ -200,66 +180,59 @@ export function PersonalAiDrawer() {
       : "Desktop MCP bridge not verified — falling back to Copy Brief";
 
   return (
-    <div
-      className="sheet"
-      role="dialog"
+    <aside
+      className={mode === "dock" ? "dock right ai-dock" : "center-sheet ai-dock"}
+      role={mode === "sheet" ? "dialog" : "complementary"}
       aria-label="Personal AI Copilot"
       data-testid="personal-ai-drawer"
-      style={{ width: "min(372px, 100%)", zIndex: 54 }}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
+          if (document.querySelector('[data-picker-open="true"]')) return;
           e.preventDefault();
           e.stopPropagation();
           closeDrawer();
         }
       }}
     >
-      <div className="row" style={{ padding: "8px 12px", borderBottom: "1px solid var(--line)", marginTop: 0 }}>
-        <Sparkles size={15} style={{ color: "var(--action-ink)" }} />
-        <b className="grow">Personal AI &amp; MCP</b>
+      <div className="ai-header">
+        <Sparkles size={15} style={{ color: "var(--action-ink)", flex: "none" }} />
+        <b className="grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          Personal AI &amp; MCP
+        </b>
         <span className={`pill ${mcpConnected ? "live" : ""}`} data-testid="mcp-bridge-badge" title={badgeTitle}>
           {badgeLabel}
         </span>
-        <button className="btn icon sm" aria-label="Close Personal AI" onClick={closeDrawer}>
+        <button type="button" className="btn icon sm" aria-label="Close Personal AI" onClick={closeDrawer}>
           <X size={14} />
         </button>
       </div>
 
       <div className="dock-body">
-        {/* Lead with Provider, Privacy Tier, Prompt Textarea, and Primary Action */}
         <div className="section">
-          <label className="label" htmlFor="ai-provider-select" style={{ display: "block", marginBottom: 4 }}>
+          <span className="label" style={{ display: "block", marginBottom: 4 }}>
             Provider
-          </label>
-          <select
+          </span>
+          <Picker
             id="ai-provider-select"
-            className="plain"
-            aria-label="Personal AI provider"
+            ariaLabel="Personal AI provider"
             value={selectedProvider}
-            onChange={(e) => setSelectedProvider(e.target.value as CopilotProviderId)}
-          >
-            {providers.map((p) => (
-              <option key={p.provider} value={p.provider}>
-                {p.displayName}
-                {p.available ? " (installed)" : ""}
-                {!p.allowedUnderPrivacy ? " [air-gap blocked]" : ""}
-              </option>
-            ))}
-          </select>
+            options={providerOptions}
+            onChange={setSelectedProvider}
+          />
 
-          <h4 style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10 }}>
+          <h4 style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 12 }}>
             <Shield size={13} style={{ color: "var(--action-ink)" }} />
             Privacy Shield (R-18)
           </h4>
-          <div className="seg" role="radiogroup" aria-label="Privacy Shield tier">
+          <div className="seg ai-tier-seg" role="radiogroup" aria-label="Privacy Shield tier">
             {tiers.map((t) => (
               <button
                 key={t.id}
+                type="button"
                 role="radio"
                 aria-checked={privacyTier === t.id}
                 aria-pressed={privacyTier === t.id}
                 title={t.desc}
-                style={{ flex: 1, justifyContent: "center", fontSize: 11, padding: "0 4px" }}
                 onClick={() => void A.updatePrivacyTier(t.id)}
               >
                 {t.label}
@@ -276,7 +249,7 @@ export function PersonalAiDrawer() {
             </div>
           )}
 
-          <label className="label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 10, marginBottom: 4 }}>
+          <label className="label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 12, marginBottom: 4 }}>
             Figure prompt
           </label>
           <textarea
@@ -286,16 +259,7 @@ export function PersonalAiDrawer() {
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={`Describe a figure edit for ${snap.doc.journalPreset} (e.g. "Add GPCR docked on curved bilayer, connect to MAPK cascade, audit with Reviewer #2")…`}
             rows={4}
-            style={{
-              width: "100%",
-              resize: "vertical",
-              borderRadius: 6,
-              border: "1px solid var(--boundary)",
-              background: "var(--lift)",
-              color: "var(--ink)",
-              padding: 8,
-              font: "inherit",
-            }}
+            className="ai-textarea"
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 e.preventDefault();
@@ -315,6 +279,7 @@ export function PersonalAiDrawer() {
               {activeProvider?.displayName} · {snap.doc.journalPreset}
             </span>
             <button
+              type="button"
               className="btn primary sm"
               disabled={running || !prompt.trim() || cloudBlockedByAirgap}
               onClick={() => void handleRunPrompt()}
@@ -324,27 +289,10 @@ export function PersonalAiDrawer() {
             </button>
           </div>
           {output && (
-            <pre
-              style={{
-                marginTop: 8,
-                padding: 8,
-                borderRadius: 6,
-                border: "1px solid var(--line)",
-                background: "var(--lift)",
-                fontSize: 11,
-                lineHeight: "15px",
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-word",
-                maxHeight: 180,
-                overflowY: "auto",
-              }}
-            >
-              {output}
-            </pre>
+            <pre className="ai-output">{output}</pre>
           )}
         </div>
 
-        {/* Collapsible CLI / MCP host installation instructions */}
         <div className="section">
           <details data-testid="ai-setup-disclosure">
             <summary
@@ -364,10 +312,7 @@ export function PersonalAiDrawer() {
             <div className="hint" style={{ marginTop: 6 }}>
               Bring your own Claude, Codex, Gemini, Cursor, or local Ollama — $0 extra API keys, 28 vetted-vector MCP tools.
             </div>
-            <div
-              className="card"
-              style={{ marginTop: 8, padding: "6px 8px", display: "flex", alignItems: "center", gap: 6 }}
-            >
+            <div className="card" style={{ marginTop: 8, padding: "6px 8px", display: "flex", alignItems: "center", gap: 6 }}>
               <code
                 style={{
                   flex: 1,
@@ -382,6 +327,7 @@ export function PersonalAiDrawer() {
                 {INSTALL_CMD}
               </code>
               <button
+                type="button"
                 className="btn sm outline"
                 onClick={() => void copySnippet("install-all", INSTALL_CMD, "install-agent command")}
               >
@@ -393,6 +339,7 @@ export function PersonalAiDrawer() {
               {CHAT_PLUGINS.map((p) => (
                 <button
                   key={p.id}
+                  type="button"
                   className="brush"
                   style={{ marginTop: 0, padding: "6px 8px", gap: 6 }}
                   title={`${p.path} — ${p.snippet}`}
@@ -410,6 +357,6 @@ export function PersonalAiDrawer() {
           </details>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

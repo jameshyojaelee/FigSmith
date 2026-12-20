@@ -373,3 +373,56 @@ pub fn run() {
         _ => {}
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_capability_enables_native_window_dragging_and_maximize() {
+        let cap_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("capabilities")
+            .join("default.json");
+        assert!(
+            cap_path.is_file(),
+            "expected Tauri capability file at {}",
+            cap_path.display()
+        );
+
+        let raw = fs::read_to_string(&cap_path).expect("read capabilities/default.json");
+        let parsed: serde_json::Value =
+            serde_json::from_str(&raw).expect("capabilities/default.json must be valid JSON");
+
+        assert_eq!(parsed["identifier"], "default");
+
+        let windows: Vec<&str> = parsed["windows"]
+            .as_array()
+            .expect("windows must be an array")
+            .iter()
+            .filter_map(serde_json::Value::as_str)
+            .collect();
+        assert!(windows.contains(&"main"), "missing 'main' window target");
+        assert!(windows.contains(&"doc-*"), "missing 'doc-*' window target");
+
+        let perms: Vec<&str> = parsed["permissions"]
+            .as_array()
+            .expect("permissions must be an array")
+            .iter()
+            .filter_map(serde_json::Value::as_str)
+            .collect();
+        for required in [
+            "core:default",
+            "core:window:allow-start-dragging",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-internal-toggle-maximize",
+            "core:window:allow-minimize",
+            "core:window:allow-close",
+            "core:window:allow-set-title",
+        ] {
+            assert!(
+                perms.contains(&required),
+                "capabilities/default.json missing required permission '{required}'"
+            );
+        }
+    }
+}

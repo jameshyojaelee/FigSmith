@@ -4,7 +4,7 @@
 // Node/Vitest or environments where WASM Workers are unavailable.
 import { useSyncExternalStore } from "react";
 import { runReviewer, type AuditContext } from "../audit/reviewer";
-import { iconUrl, inlineIconSvg, searchIcons, toHit } from "../catalog/catalog";
+import { ensureIconSvg, inlineIconSvg, onPackReady, registerPackSvgFetcher, searchIcons, toHit } from "../catalog/catalog";
 import { recolorSpec } from "../color/recolor";
 import { buildDisplayList, type LocalDraw } from "../render/displayList";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
@@ -27,6 +27,7 @@ export type EngineInfo = {
     loadedPacks: number;
     hasFonts: boolean;
     cacheTier: "opfs" | "indexeddb" | "memory" | null;
+    packHash: string | null;
   };
 };
 
@@ -39,6 +40,7 @@ export type WasmRuntimeState = {
   loadedPacks: number;
   hasFonts: boolean;
   cacheTier: "opfs" | "indexeddb" | "memory" | null;
+  packHash: string | null;
   error: string | null;
 };
 
@@ -72,6 +74,7 @@ class WasmWorkerClient {
     loadedPacks: 0,
     hasFonts: false,
     cacheTier: null,
+    packHash: null,
     error: null,
   };
 
@@ -132,8 +135,10 @@ class WasmWorkerClient {
           loadedPacks: result.loadedPacks,
           hasFonts: result.hasFonts,
           cacheTier: result.cacheTier,
+          packHash: result.packHash,
           error: null,
         });
+        onPackReady(result.packHash);
         return this.state;
       } catch (err) {
         this.worker?.terminate();
@@ -142,6 +147,7 @@ class WasmWorkerClient {
           status: "fallback",
           error: (err as Error)?.message ?? String(err),
         });
+        onPackReady(null);
         return this.state;
       }
     })();
@@ -181,15 +187,7 @@ class WasmWorkerClient {
     // Icon SVGs: provide any icon SVG whose bytes match credit.sha256_norm (covers non-pack local icons too)
     for (const credit of Object.values(doc.attribution)) {
       if (seen.has(credit.sha256_norm)) continue;
-      let svg: string | null = inlineIconSvg(credit.id) ?? null;
-      if (!svg) {
-        try {
-          const resp = await fetch(iconUrl(credit.id));
-          if (resp.ok) svg = await resp.text();
-        } catch {
-          // Pack-only icon already lives inside WasmSession's loaded FsPack
-        }
-      }
+      const svg = inlineIconSvg(credit.id) ?? (await ensureIconSvg(credit.id));
       if (svg) {
         const bytes = new TextEncoder().encode(svg);
         const actualSha = await sha256Hex(bytes);
@@ -201,6 +199,18 @@ class WasmWorkerClient {
     }
 
     return out;
+  }
+
+  async getIconSvgs(ids: string[]): Promise<Record<string, string>> {
+    if (!ids.length) return {};
+    await this.init();
+    if (!this.isReady()) return {};
+    try {
+      const { result } = await this.call<Record<string, string>>({ op: "get_icon_svgs", ids });
+      return result ?? {};
+    } catch {
+      return {};
+    }
   }
 
   async search(query: string, zeroOnly: boolean, limit: number): Promise<Hit[]> {
@@ -308,6 +318,7 @@ export async function probeWasm(): Promise<EngineInfo["wasm"]> {
     loadedPacks: st.loadedPacks,
     hasFonts: st.hasFonts,
     cacheTier: st.cacheTier,
+    packHash: st.packHash,
   };
 }
 
@@ -357,7 +368,15 @@ export function request<M extends RequestV1["method"]>(
 
 export const engine: FigSmithEngine = new TypeScriptEngine();
 
-// Start hydrating fonts + 900-icon pack-core-hero.fspack in the background on browser boot.
+registerPackSvgFetcher(
+  (ids) => wasmRuntime.getIconSvgs(ids),
+  () => {
+    const st = wasmRuntime.getState();
+    return { status: st.status, packHash: st.packHash };
+  },
+);
+
+// Start hydrating fonts + pack-core-hero.fspack in the background on browser boot.
 if (typeof window !== "undefined" && typeof Worker !== "undefined") {
   void wasmRuntime.init();
 }

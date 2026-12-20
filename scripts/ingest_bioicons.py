@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import io
 import json
+import tarfile
 import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -23,8 +25,10 @@ from ingest_common import (
     RAW_DIR,
     check_disk_budget,
     check_trademark,
+    classify_visual_category,
     fetch_bytes,
     fetch_json,
+    find_cached_raw_svg,
     normalize_spdx,
     preflight_svg_bytes,
     safe_slug,
@@ -68,6 +72,11 @@ PREFERRED_BIO_CATEGORIES = [
 ]
 
 
+def bioicon_rel_repo_path(entry: Dict[str, Any]) -> str:
+    author = str(entry["author"]).replace(" ", "_")
+    return f"static/icons/{entry['license']}/{entry['category']}/{author}/{entry['name']}.svg"
+
+
 def bioicon_url(entry: Dict[str, Any]) -> str:
     author = str(entry["author"]).replace(" ", "_")
     path = f"{entry['license']}/{entry['category']}/{author}/{entry['name']}.svg"
@@ -102,8 +111,12 @@ def select_stratified(candidates: List[Dict[str, Any]], limit: int) -> List[Dict
     return picked
 
 
-def download_one(item: Tuple[str, Dict[str, Any]]) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
-    source_tag, e = item
+def build_bioicon_entry(
+    source_tag: str,
+    e: Dict[str, Any],
+    icon_id: str,
+    raw_bytes: bytes,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
     name = str(e["name"])
     author = str(e["author"])
     cat = str(e["category"])
@@ -111,59 +124,38 @@ def download_one(item: Tuple[str, Dict[str, Any]]) -> Tuple[Optional[Dict[str, A
     if not spdx_pair:
         return None, {
             "source": source_tag,
-            "id": f"{source_tag}_{safe_slug(name)}",
+            "id": icon_id,
             "title": name,
             "author": author,
             "raw_license": str(e["license"]),
             "reason": f"reject_disallowed_spdx:{e['license']}",
         }
     canonical_spdx, _ = spdx_pair
-    icon_id = f"{source_tag}_{safe_slug(author, 16)}_{safe_slug(name, 36)}"
     title = name.replace("_", " ").replace("-", " ").strip()
     url = bioicon_url(e)
     svg_path = SVG_DIR / f"{icon_id}.svg"
     rel_file = f"bioicons/svgs/{icon_id}.svg"
 
-    if svg_path.exists() and svg_path.stat().st_size > 80:
-        cleaned, rej = preflight_svg_bytes(svg_path.read_bytes(), max_paths=MAX_SVG_PATH_PRIMITIVES)
-        if rej or cleaned is None:
-            return None, {
-                "source": source_tag,
-                "id": icon_id,
-                "title": title,
-                "author": author,
-                "raw_license": canonical_spdx,
-                "reason": f"reject_{rej}",
-            }
-    else:
-        try:
-            raw_bytes = fetch_bytes(url, timeout=18)
-        except Exception as exc:
-            return None, {
-                "source": source_tag,
-                "id": icon_id,
-                "title": title,
-                "author": author,
-                "raw_license": canonical_spdx,
-                "reason": f"download_error:{exc}",
-            }
-        cleaned, rej = preflight_svg_bytes(raw_bytes, max_paths=MAX_SVG_PATH_PRIMITIVES)
-        if rej or cleaned is None:
-            return None, {
-                "source": source_tag,
-                "id": icon_id,
-                "title": title,
-                "author": author,
-                "raw_license": canonical_spdx,
-                "reason": f"reject_{rej}",
-            }
+    cleaned, rej = preflight_svg_bytes(raw_bytes, max_paths=MAX_SVG_PATH_PRIMITIVES)
+    if rej or cleaned is None:
+        return None, {
+            "source": source_tag,
+            "id": icon_id,
+            "title": title,
+            "author": author,
+            "raw_license": canonical_spdx,
+            "reason": f"reject_{rej}",
+        }
+    if not svg_path.exists() or svg_path.stat().st_size != len(cleaned):
         save_resumable_svg(svg_path, cleaned)
 
     sem = enrich_semantics(title, cat, source_tag, [cat, author])
     preserve_sem = cat.lower() in ("amino-acids", "chemistry", "cheminformatics")
+    visual_cat = classify_visual_category(source_tag, cat, title, [cat, author])
 
     entry = {
         "file": rel_file,
+        "visual_category": visual_cat,
         "meta": {
             "id": icon_id,
             "title": title[:48],
@@ -183,7 +175,127 @@ def download_one(item: Tuple[str, Dict[str, Any]]) -> Tuple[Optional[Dict[str, A
     return entry, None
 
 
-def run(servier_limit: int = 140, community_limit: int = 160, workers: int = 8) -> Dict[str, Any]:
+def download_one(item: Tuple[str, Dict[str, Any], str]) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    source_tag, e, icon_id = item
+    name = str(e["name"])
+    author = str(e["author"])
+    spdx_pair = normalize_spdx(str(e["license"]))
+    if not spdx_pair:
+        return None, {
+            "source": source_tag,
+            "id": icon_id,
+            "title": name,
+            "author": author,
+            "raw_license": str(e["license"]),
+            "reason": f"reject_disallowed_spdx:{e['license']}",
+        }
+    canonical_spdx, _ = spdx_pair
+    title = name.replace("_", " ").replace("-", " ").strip()
+    url = bioicon_url(e)
+    rel_file = f"bioicons/svgs/{icon_id}.svg"
+
+    cached = find_cached_raw_svg(rel_file)
+    if cached is not None:
+        return build_bioicon_entry(source_tag, e, icon_id, cached)
+
+    try:
+        raw_bytes = fetch_bytes(url, timeout=18)
+    except Exception as exc:
+        return None, {
+            "source": source_tag,
+            "id": icon_id,
+            "title": title,
+            "author": author,
+            "raw_license": canonical_spdx,
+            "reason": f"download_error:{exc}",
+        }
+    return build_bioicon_entry(source_tag, e, icon_id, raw_bytes)
+
+
+def assign_unique_ids(work: List[Tuple[str, Dict[str, Any]]]) -> List[Tuple[str, Dict[str, Any], str]]:
+    """Preserve exact canonical IDs for first occurrences; disambiguate only rare collisions."""
+    used: set[str] = set()
+    assigned: List[Tuple[str, Dict[str, Any], str]] = []
+    for source_tag, e in work:
+        base_id = f"{source_tag}_{safe_slug(str(e['author']), 16)}_{safe_slug(str(e['name']), 36)}"
+        icon_id = base_id
+        if icon_id in used:
+            h4 = sha256_hex(f"{e['license']}/{e['category']}/{e['author']}/{e['name']}".encode())[:4]
+            icon_id = f"{base_id[:58]}_{h4}"
+        used.add(icon_id)
+        assigned.append((source_tag, e, icon_id))
+    return assigned
+
+
+def run_tarball_fetch(
+    work: List[Tuple[str, Dict[str, Any], str]],
+    workers: int,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Use cached SVGs first, then stream GitHub archive tarball once for all remaining icons."""
+    manifest: List[Dict[str, Any]] = []
+    rejects: List[Dict[str, Any]] = []
+    need_fetch: Dict[str, Tuple[str, Dict[str, Any], str]] = {}
+
+    for source_tag, e, icon_id in work:
+        rel_file = f"bioicons/svgs/{icon_id}.svg"
+        cached = find_cached_raw_svg(rel_file)
+        if cached is not None:
+            ent, rej = build_bioicon_entry(source_tag, e, icon_id, cached)
+            if ent:
+                manifest.append(ent)
+            elif rej:
+                rejects.append(rej)
+        else:
+            need_fetch[bioicon_rel_repo_path(e)] = (source_tag, e, icon_id)
+
+    if need_fetch:
+        print(f"[Bioicons] Streaming Bioicons tarball for {len(need_fetch)} uncached SVGs (cached={len(manifest)})...")
+        tar_bytes = fetch_bytes(
+            "https://codeload.github.com/duerrsimon/bioicons/tar.gz/refs/heads/main",
+            timeout=120,
+        )
+        matched_keys: set[str] = set()
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
+            for member in tf.getmembers():
+                if not member.isfile() or not member.name.endswith(".svg"):
+                    continue
+                parts = member.name.split("/", 1)
+                if len(parts) < 2:
+                    continue
+                rel = parts[1]
+                item = need_fetch.get(rel)
+                if item is None:
+                    continue
+                matched_keys.add(rel)
+                fobj = tf.extractfile(member)
+                if fobj is None:
+                    continue
+                source_tag, e, icon_id = item
+                ent, rej = build_bioicon_entry(source_tag, e, icon_id, fobj.read())
+                if ent:
+                    manifest.append(ent)
+                elif rej:
+                    rejects.append(rej)
+        # Fallback to raw HTTP API for any entry whose tarball path differed slightly (e.g. URL encoding)
+        remaining = [v for k, v in need_fetch.items() if k not in matched_keys]
+        if remaining:
+            print(f"[Bioicons] Falling back to raw HTTP for {len(remaining)} unmatched tarball paths...")
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+                for ent, rej in ex.map(download_one, remaining):
+                    if ent:
+                        manifest.append(ent)
+                    elif rej:
+                        rejects.append(rej)
+
+    return manifest, rejects
+
+
+def run(
+    servier_limit: int = 0,
+    community_limit: int = 0,
+    workers: int = 8,
+    mode: str = "tarball",
+) -> Dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     check_disk_budget()
@@ -266,30 +378,38 @@ def run(servier_limit: int = 140, community_limit: int = 160, workers: int = 8) 
 
     sel_servier = select_stratified(servier_clean, servier_limit)
     sel_community = select_stratified(community_clean, community_limit)
-    work = [("bioicons_servier", e) for e in sel_servier] + [
+    raw_work = [("bioicons_servier", e) for e in sel_servier] + [
         ("bioicons_community", e) for e in sel_community
     ]
+    work = assign_unique_ids(raw_work)
     print(
         f"[Bioicons] Live catalog={len(icons)} | pre-firewall rejects={dict(reject_reasons)} | "
-        f"downloading servier={len(sel_servier)} + community={len(sel_community)}"
+        f"ingesting servier={len(sel_servier)} + community={len(sel_community)} (mode={mode})"
     )
 
-    manifest: List[Dict[str, Any]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
-        for ent, rej in ex.map(download_one, work):
-            if ent:
-                manifest.append(ent)
-            elif rej:
-                reason = rej.get("reason", "other")
-                if "embedded_raster" in reason:
-                    reject_reasons["embedded_raster_bomb"] += 1
-                elif "path_count_exceeded" in reason:
-                    reject_reasons["path_count_exceeded"] += 1
-                elif "raw_size_exceeded" in reason:
-                    reject_reasons["raw_size_exceeded"] += 1
-                else:
-                    reject_reasons["other_preflight"] += 1
-                rejects.append(rej)
+    if mode == "tarball":
+        manifest, dl_rejects = run_tarball_fetch(work, workers=workers)
+    else:
+        manifest = []
+        dl_rejects = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+            for ent, rej in ex.map(download_one, work):
+                if ent:
+                    manifest.append(ent)
+                elif rej:
+                    dl_rejects.append(rej)
+
+    for rej in dl_rejects:
+        reason = rej.get("reason", "other")
+        if "embedded_raster" in reason:
+            reject_reasons["embedded_raster_bomb"] += 1
+        elif "path_count_exceeded" in reason:
+            reject_reasons["path_count_exceeded"] += 1
+        elif "raw_size_exceeded" in reason:
+            reject_reasons["raw_size_exceeded"] += 1
+        else:
+            reject_reasons["other_preflight"] += 1
+        rejects.append(rej)
 
     manifest.sort(key=lambda x: x["meta"]["id"])
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -317,8 +437,12 @@ def run(servier_limit: int = 140, community_limit: int = 160, workers: int = 8) 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Ingest Bioicons firewall-filtered native SVGs")
-    ap.add_argument("--servier-limit", type=int, default=140, help="Max Servier icons (0 = all)")
-    ap.add_argument("--community-limit", type=int, default=160, help="Max Community icons (0 = all)")
+    ap.add_argument("--limit", type=int, default=None, help="Override both Servier & Community limits (0 = all)")
+    ap.add_argument("--servier-limit", type=int, default=0, help="Max Servier icons (0 = all)")
+    ap.add_argument("--community-limit", type=int, default=0, help="Max Community icons (0 = all)")
+    ap.add_argument("--mode", choices=["tarball", "api"], default="tarball")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
-    run(servier_limit=args.servier_limit, community_limit=args.community_limit, workers=args.workers)
+    s_lim = args.limit if args.limit is not None else args.servier_limit
+    c_lim = args.limit if args.limit is not None else args.community_limit
+    run(servier_limit=s_lim, community_limit=c_lim, workers=args.workers, mode=args.mode)

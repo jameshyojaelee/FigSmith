@@ -19,8 +19,11 @@ from ingest_common import (
     RAW_DIR,
     check_disk_budget,
     check_trademark,
+    classify_visual_category,
     fetch_bytes,
     fetch_json,
+    find_cached_raw_svg,
+    load_template_icon_ids,
     preflight_svg_bytes,
     save_resumable_svg,
     sha256_hex,
@@ -71,13 +74,28 @@ def fetch_reactome_catalog(max_pages: int = 30) -> Tuple[str, Dict[str, Any], Li
 def select_stratified(entries: List[Dict[str, Any]], limit: int) -> List[Dict[str, Any]]:
     if limit <= 0 or limit >= len(entries):
         return entries
+
+    # Pin all template-referenced Reactome icons first so 30/30 templates stay 100% intact
+    tpl_ids = load_template_icon_ids()
+    picked: List[Dict[str, Any]] = []
+    seen_stids: set[str] = set()
+    for e in entries:
+        stid = str(e.get("stId") or e.get("id") or "").strip()
+        icon_id = f"reactome_{stid.lower().replace('-', '_')}"
+        if icon_id in tpl_ids and stid not in seen_stids:
+            seen_stids.add(stid)
+            picked.append(e)
+
     by_cat: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for e in entries:
+        stid = str(e.get("stId") or e.get("id") or "").strip()
+        if stid in seen_stids:
+            continue
         cats = e.get("iconCategories") or ["protein"]
         primary = str(cats[0]) if isinstance(cats, list) and cats else "protein"
         by_cat[primary].append(e)
 
-    # Prioritize visual variety across all 10 Reactome categories
+    # Prioritize visual variety across all 10 Reactome categories (avoid letting generic protein ovals dominate)
     priority = [
         "cell_type",
         "cell_element",
@@ -85,14 +103,13 @@ def select_stratified(entries: List[Dict[str, Any]], limit: int) -> List[Dict[st
         "transporter",
         "human_tissue",
         "therapeutic",
-        "protein",
-        "compound",
         "arrow",
         "background",
+        "compound",
+        "protein",
     ]
     cat_order = [c for c in priority if c in by_cat] + [c for c in sorted(by_cat) if c not in priority]
     cursors = {c: 0 for c in cat_order}
-    picked: List[Dict[str, Any]] = []
     while len(picked) < limit:
         progressed = False
         for c in cat_order:
@@ -133,8 +150,9 @@ def download_one(args: Tuple[str, Dict[str, Any]]) -> Tuple[Optional[Dict[str, A
     rel_file = f"reactome/svgs/{icon_id}.svg"
     svg_url = f"https://download.reactome.org/{ver}/icons/svg/{urllib.parse.quote(stid)}.svg"
 
-    if svg_path.exists() and svg_path.stat().st_size > 80:
-        cleaned, rej = preflight_svg_bytes(svg_path.read_bytes())
+    cached = find_cached_raw_svg(rel_file)
+    if cached is not None:
+        cleaned, rej = preflight_svg_bytes(cached)
         if rej or cleaned is None:
             return None, {
                 "source": "reactome",
@@ -170,9 +188,11 @@ def download_one(args: Tuple[str, Dict[str, Any]]) -> Tuple[Optional[Dict[str, A
     if isinstance(ehlds, list):
         extra_tags.extend([str(x) for x in ehlds[:4]])
     sem = enrich_semantics(title, category, "reactome", extra_tags)
+    visual_cat = classify_visual_category("reactome", category, title, extra_tags)
 
     entry = {
         "file": rel_file,
+        "visual_category": visual_cat,
         "meta": {
             "id": icon_id,
             "title": title[:48],
@@ -192,14 +212,13 @@ def download_one(args: Tuple[str, Dict[str, Any]]) -> Tuple[Optional[Dict[str, A
     return entry, None
 
 
-def run(limit: int = 320, workers: int = 8) -> Dict[str, Any]:
+def run(limit: int = 650, workers: int = 8) -> Dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     check_disk_budget()
 
-    print("[Reactome] Querying ContentService version & icon catalog...")
-    max_pages = 30 if limit <= 0 else max(8, (limit // 40) + 6)
-    ver, facet, entries = fetch_reactome_catalog(max_pages=max_pages)
+    print("[Reactome] Querying ContentService version & full icon catalog...")
+    ver, facet, entries = fetch_reactome_catalog(max_pages=30)
     total_live = int(facet.get("totalNumFount") or len(entries))
     selected = select_stratified(entries, limit=limit)
     print(f"[Reactome] v{ver} live total={total_live}, indexed={len(entries)}, downloading={len(selected)}")
@@ -232,7 +251,7 @@ def run(limit: int = 320, workers: int = 8) -> Dict[str, Any]:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Ingest Reactome v99 CC-BY-4.0 native SVGs")
-    ap.add_argument("--limit", type=int, default=320, help="Max icons to ingest (0 = all 2,571)")
+    ap.add_argument("--limit", type=int, default=650, help="Max icons to ingest (0 = all 2,571)")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     run(limit=args.limit, workers=args.workers)

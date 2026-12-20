@@ -107,7 +107,7 @@ export type PlateGeneratorConfig = {
   title?: string;
 };
 
-function computeLayoutBoxes(layout: PlateLayoutId, W: number, H: number, margin: number, gap: number): Box[] {
+export function computeLayoutBoxes(layout: PlateLayoutId, W: number, H: number, margin: number, gap: number): Box[] {
   const innerW = Math.max(10, W - 2 * margin);
   const innerH = Math.max(10, H - 2 * margin);
   const grid = (rows: number, cols: number): Box[] => {

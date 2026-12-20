@@ -19,7 +19,9 @@ from ingest_common import (
     RAW_DIR,
     check_disk_budget,
     check_trademark,
+    classify_visual_category,
     fetch_bytes,
+    find_cached_raw_svg,
     parse_rsc_flight,
     preflight_svg_bytes,
     save_resumable_svg,
@@ -220,9 +222,9 @@ def download_one(rec: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optiona
     svg_path = SVG_DIR / f"{icon_id}.svg"
     rel_file = f"niaid/svgs/{icon_id}.svg"
 
-    if svg_path.exists() and svg_path.stat().st_size > 100:
-        cleaned = svg_path.read_bytes()
-        cleaned_ok, rej = preflight_svg_bytes(cleaned)
+    cached = find_cached_raw_svg(rel_file)
+    if cached is not None:
+        cleaned_ok, rej = preflight_svg_bytes(cached)
         if rej or cleaned_ok is None:
             return None, {
                 "source": "niaid_bioart",
@@ -257,9 +259,14 @@ def download_one(rec: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optiona
             }
         save_resumable_svg(svg_path, cleaned)
 
-    sem = enrich_semantics(title, category, "niaid_bioart", rec.get("_keywords", []))
+    kw_tags = list(rec.get("_keywords", []))
+    if category and category not in kw_tags:
+        kw_tags.append(category)
+    sem = enrich_semantics(title, category, "niaid_bioart", kw_tags)
+    visual_cat = classify_visual_category("niaid_bioart", category, title, kw_tags)
     entry = {
         "file": rel_file,
+        "visual_category": visual_cat,
         "meta": {
             "id": icon_id,
             "title": title[:48],
@@ -279,7 +286,7 @@ def download_one(rec: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optiona
     return entry, None
 
 
-def run(limit: int = 260, hra_target: int = 20, workers: int = 6) -> Dict[str, Any]:
+def run(limit: int = 0, hra_target: int = 999, workers: int = 6) -> Dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     check_disk_budget()
@@ -379,8 +386,8 @@ def run(limit: int = 260, hra_target: int = 20, workers: int = 6) -> Dict[str, A
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Ingest NIH NIAID BioArt native SVGs")
-    ap.add_argument("--limit", type=int, default=260, help="Max icons to ingest (0 = all)")
-    ap.add_argument("--hra-target", type=int, default=20, help="Target Collection 2 HRA icons (CC-BY-4.0)")
+    ap.add_argument("--limit", type=int, default=0, help="Max icons to ingest (0 = all)")
+    ap.add_argument("--hra-target", type=int, default=999, help="Target Collection 2 HRA icons (CC-BY-4.0)")
     ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
     run(limit=args.limit, hra_target=args.hra_target, workers=args.workers)

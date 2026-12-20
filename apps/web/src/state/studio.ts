@@ -2,7 +2,7 @@
 // proof, camera and mode never dirty the file (§1 "four independent choices").
 import { useSyncExternalStore } from "react";
 import type { FileSystemFileHandleLike, PrivacyTier } from "../bridge/platform";
-import { creditFor } from "../catalog/catalog";
+import { creditFor, type IconCategoryId } from "../catalog/catalog";
 import type { CvdMode } from "../color/color";
 import { emptyDoc } from "../scene/factory";
 import { DocStore } from "../scene/store";
@@ -47,6 +47,12 @@ export type StudioState = {
   focusBox: { x: number; y: number; w: number; h: number } | null;
   shortcutsOpen: boolean;
   creditsOpen: boolean;
+  iconQuery: string;
+  iconCategory: IconCategoryId;
+  iconFocusedId: string | null;
+  libraryOpen: boolean;
+  plateBuilderOpen: boolean;
+  selectionBarDockedInInspector: boolean;
 };
 
 function loadPref<T>(key: string, fallback: T): T {
@@ -91,6 +97,12 @@ let state: StudioState = {
   focusBox: null,
   shortcutsOpen: false,
   creditsOpen: false,
+  iconQuery: "",
+  iconCategory: "featured",
+  iconFocusedId: null,
+  libraryOpen: false,
+  plateBuilderOpen: false,
+  selectionBarDockedInInspector: false,
 };
 const listeners = new Set<() => void>();
 
@@ -124,6 +136,13 @@ export function useStudio<T>(sel: (s: StudioState) => T): T {
 export const docStore = new DocStore(TEMPLATES[0].build(), creditFor);
 export function useDoc() {
   return useSyncExternalStore(docStore.subscribe, docStore.getSnapshot);
+}
+
+export function selectStudioMode(mode: StudioMode) {
+  studio.set({
+    mode,
+    leftTab: mode === "pathway" ? "icons" : "templates",
+  });
 }
 
 export function newBlankDocument(mode: StudioMode) {

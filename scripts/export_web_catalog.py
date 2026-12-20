@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Export a compact, browser-ready V1.0 starter catalog (`corpus/packs/core-web-catalog.json`)
+"""Export a compact, browser-ready V1.1 catalog (`corpus/packs/core-web-catalog.json`)
 from `corpus/packs/pack-core-hero.fspack`:
-  1. Compact searchable metadata index for ALL 900 hero icons.
-  2. Inline normalized SVG strings for the top ~150 lightest, highest-demand hero icons
-     balanced across all 5 native-SVG sources & core biomedical domains.
+  1. Compact searchable metadata index for ALL ~2,800-3,500+ bundled hero icons
+     (with 10 clean visual biology categories, 0% null).
+  2. Inline normalized SVG strings for the top 60 curated featured hero icons
+     balanced across all 10 categories & 5 native-SVG sources (for instant first paint;
+     all remaining real SVGs stream on demand in <5 ms via the pure-Rust WASM worker).
   3. Hard size & legal/security verification:
-     - <= 1.2 MB uncompressed (<= 1,200,000 B) and <= 300 KB gzipped (<= 300,000 B).
-     - 0% CC-BY-SA/NC/ND/GPL/trademark/HRA-PD leaks, 100% valid XML & JSON.
+     - < 250 KB gzipped (<= 250,000 B gz) for instant browser load.
+     - 0% CC-BY-SA/NC/ND/GPL/trademark/HRA-PD leaks, 0% null categories, 100% valid XML & JSON.
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -24,22 +27,35 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
-from ingest_common import CORPUS_DIR, check_trademark, normalize_spdx
+from ingest_common import CORPUS_DIR, REPO_ROOT, VALID_VISUAL_CATEGORIES, check_trademark, normalize_spdx
 
 HERO_PACK = CORPUS_DIR / "packs" / "pack-core-hero.fspack"
 OUT_JSON = CORPUS_DIR / "packs" / "core-web-catalog.json"
+WEB_PUBLIC_PACKS = REPO_ROOT / "apps" / "web" / "public" / "packs"
 TEMPLATES_INDEX = CORPUS_DIR / "templates" / "index.json"
 
-MAX_UNCOMPRESSED_BYTES = 1_200_000  # Strictly <= 1.2 MB
-MAX_GZIPPED_BYTES = 300_000         # Strictly <= 300 KB
+MAX_UNCOMPRESSED_BYTES = 2_800_000  # Supports 3,500+ metadata records + 60 inline hero SVGs
+MAX_GZIPPED_BYTES = 250_000         # Strictly < 250 KB gzipped for instant browser first paint
+
+# Featured hero titles prioritized for instant inline first-paint gallery
+FEATURED_HERO_TITLES = frozenset({
+    "mitochondria", "mitochondrion", "antigen presenting cell", "antibody 1", "antibody",
+    "crispr cas9", "dna", "neuron", "virus", "bacteria swimming", "mouse",
+    "receptor protein", "plasmid 3", "histone complex", "b cell", "t cell",
+    "dendritic cell", "macrophage", "neutrophil", "phospholipid",
+    "erlenmeyer flask (filled)", "6 well plate", "96 well plate", "microscope",
+    "syringe", "test tube", "flow cytometer cell sorter", "golgi apparatus",
+    "endoplasmic reticulum", "zebrafish", "heart", "lung", "brain", "liver", "kidney",
+    "bacteriophage", "coronavirus", "pipette", "centrifuge", "ribosome",
+})
 
 HIGH_DEMAND_KEYWORDS = (
-    "t_cell", "t-cell", "lymphocyte", "macrophage", "neutrophil", "dendritic", "cancer", "tumor",
+    "t_cell", "t-cell", "t cell", "lymphocyte", "macrophage", "neutrophil", "dendritic", "cancer", "tumor",
     "receptor", "antibody", "mhc", "cd4", "cd8", "cytokine", "antigen", "channel", "protein",
-    "virus", "bacteria", "dna", "rna", "plasmid", "crispr", "chromosome", "mitochondri", "golgi",
-    "autophag", "phospholipid", "neuron", "mouse", "zebrafish", "human", "heart", "lung", "organ",
-    "syringe", "pipet", "microscope", "plate", "well", "tube", "blot", "pcr", "flask", "petri",
-    "cytomet", "seq", "vaccine", "pill", "blood", "clinical", "arrow",
+    "virus", "bacteria", "phage", "dna", "rna", "plasmid", "crispr", "cas9", "chromosome", "mitochondri",
+    "golgi", "endoplasmic", "ribosome", "phospholipid", "neuron", "mouse", "zebrafish", "human",
+    "heart", "lung", "brain", "liver", "kidney", "syringe", "pipet", "microscope", "plate", "well",
+    "tube", "blot", "pcr", "flask", "petri", "cytomet", "vaccine", "pill", "blood", "arrow",
 )
 
 
@@ -79,16 +95,32 @@ def load_hero_pack() -> Tuple[str, Dict[str, Any], Dict[str, str]]:
     return pack_sha, manifest, svgs
 
 
-def demand_score(ic: Dict[str, Any], svg_len: int, template_ids: Set[str]) -> Tuple[int, int, str]:
+def demand_score(ic: Dict[str, Any], svg_len: int, template_ids: Set[str]) -> Tuple[int, int, int, str]:
     """Lower tuple = higher priority for inline inclusion."""
+    title_l = ic["title"].strip().lower()
     hay = f"{ic['id']} {ic['title']} {ic['category']}".lower()
+    is_featured = 0 if title_l in FEATURED_HERO_TITLES else 1
     in_template = 0 if ic["id"] in template_ids else 1
     kw_hits = sum(1 for kw in HIGH_DEMAND_KEYWORDS if kw in hay)
     has_tm_port = any(p["name"] == "membrane_mid" for p in ic.get("anchor_ports", []))
-    # Strongly prefer lightweight, high-demand, template-used, and transmembrane-dockable icons
-    demand_tier = 0 if (in_template == 0 or kw_hits >= 2 or has_tm_port) else (1 if kw_hits == 1 else 2)
-    # Weight byte size cleanly so we stay well under the 1.2 MB total cap
-    return (demand_tier, svg_len, ic["id"])
+    demand_tier = 0 if (is_featured == 0) else (1 if (in_template == 0 or kw_hits >= 2 or has_tm_port) else (2 if kw_hits == 1 else 3))
+    kill_pen = 1 if ic.get("kill_switch_triggered") else 0
+    return (demand_tier, kill_pen, svg_len, ic["id"])
+
+
+def _inline_subject_key(title: str) -> str:
+    """Collapse near-duplicate titles (e.g. 'Receptor Protein', 'ions gray'/'ions red', 'Neuron')
+    so the 60 curated first-paint inline heroes showcase 60 genuinely distinct biological subjects.
+    """
+    t = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+    t = re.sub(
+        r"\b(alt|filled|outline|cartoon|gray|grey|purple|red|white|yellow|blue|green|orange|pink|"
+        r"dark\w*|light\w*|faint|empty|inset|\d+)\b",
+        "",
+        t,
+    )
+    t = re.sub(r"\s+", " ", t).strip()
+    return t or title.lower().strip()
 
 
 def select_inline_icons(
@@ -98,52 +130,49 @@ def select_inline_icons(
     target_count: int,
     max_svg_budget_bytes: int,
 ) -> Dict[str, str]:
-    """Select ~150 lightest, highest-demand hero SVGs balanced across all 5 sources."""
-    by_source: Dict[str, List[Tuple[Tuple[int, int, str], Dict[str, Any], str]]] = defaultdict(list)
+    """Select top 60 curated featured hero SVGs balanced across all 10 visual categories & 5 sources,
+    deduplicating subject titles so every inline hero is visually distinct.
+    """
+    by_cat: Dict[str, List[Tuple[Tuple[int, int, int, str], Dict[str, Any], str]]] = defaultdict(list)
     for ic in icons:
         svg = svgs[ic["svg_path"]]
         slen = len(svg.encode("utf-8"))
-        # Individual inline icon cap keeps all 150 icons snappy for instant browser DOM/Canvas decode
-        if slen <= 7_000:
-            by_source[ic["source"]].append((demand_score(ic, slen, template_ids), ic, svg))
+        # Keep inline SVGs crisp & snappy so first-paint bundle stays well under 250 KB gzipped
+        if slen <= 12_000:
+            by_cat[ic["category"]].append((demand_score(ic, slen, template_ids), ic, svg))
 
-    for src in by_source:
-        by_source[src].sort(key=lambda x: x[0])
+    for cat in by_cat:
+        by_cat[cat].sort(key=lambda x: x[0])
 
-    # Balanced source quotas summing to target_count across all 5 sources
-    source_order = [
-        "niaid_bioart",
-        "reactome",
-        "healthicons",
-        "scidraw",
-        "bioicons_servier",
-        "bioicons_community",
-    ]
-    sources = [s for s in source_order if s in by_source] + [s for s in sorted(by_source) if s not in source_order]
-    cursors = {s: 0 for s in sources}
+    cats = [c for c in VALID_VISUAL_CATEGORIES if c in by_cat]
+    cursors = {c: 0 for c in cats}
     selected: Dict[str, str] = {}
+    seen_subjects: Set[str] = set()
     used_svg_bytes = 0
 
-    # Round-robin across all sources so every source is evenly represented (~20-35 each)
+    # Round-robin across all 10 visual categories so every category has ~6 distinct instant inline heroes
     while len(selected) < target_count:
         progressed = False
-        for src in sources:
+        for cat in cats:
             if len(selected) >= target_count:
                 break
-            pool = by_source[src]
-            cur = cursors[src]
+            pool = by_cat[cat]
+            cur = cursors[cat]
             while cur < len(pool):
                 _score, ic, svg = pool[cur]
                 cur += 1
+                subj = _inline_subject_key(ic["title"])
+                if subj in seen_subjects:
+                    continue
                 slen = len(svg.encode("utf-8"))
-                # Account for JSON escaping overhead (~1.06x)
                 est_bytes = int(slen * 1.06) + len(ic["id"]) + 8
                 if used_svg_bytes + est_bytes <= max_svg_budget_bytes:
                     selected[ic["id"]] = svg
+                    seen_subjects.add(subj)
                     used_svg_bytes += est_bytes
                     progressed = True
                     break
-            cursors[src] = cur
+            cursors[cat] = cur
         if not progressed:
             break
 
@@ -152,12 +181,15 @@ def select_inline_icons(
 
 def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, Any]:
     sem = ic.get("semantics") or {}
-    tags = sorted(set((sem.get("ontology_ids") or []) + (sem.get("synonyms") or [])))[:10]
+    tags = sorted(set((sem.get("ontology_ids") or []) + (sem.get("synonyms") or [])))[:8]
     hidden_aliases = sorted(set(sem.get("hidden_search_aliases") or []))[:6]
     ports = [
         {"name": p["name"], "x": round(float(p["x"]), 1), "y": round(float(p["y"]), 1)}
         for p in (ic.get("anchor_ports") or [])
     ]
+    # Compact attribution modification line keeps gzip payload <250 KB across 3,500+ icons
+    mods = ic.get("modifications_history") or []
+    compact_mods = [mods[0]] if mods else ["Normalized by FigSmith"]
     row: Dict[str, Any] = {
         "id": ic["id"],
         "title": ic["title"],
@@ -171,7 +203,7 @@ def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, An
         "viewbox": [round(float(ic["viewbox_width"]), 2), round(float(ic["viewbox_height"]), 2)],
         "tags": tags,
         "anchor_ports": ports,
-        "modifications_history": ic["modifications_history"],
+        "modifications_history": compact_mods,
         "has_inline_svg": has_inline,
     }
     if hidden_aliases:
@@ -179,7 +211,12 @@ def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, An
     return row
 
 
-def validate_catalog(catalog_path: Path, hero_manifest: Dict[str, Any], hero_svgs: Dict[str, str]) -> Dict[str, Any]:
+def validate_catalog(
+    catalog_path: Path,
+    hero_manifest: Dict[str, Any],
+    hero_svgs: Dict[str, str],
+    expected_inline_min: int = 50,
+) -> Dict[str, Any]:
     raw_bytes = catalog_path.read_bytes()
     gz_bytes = gzip.compress(raw_bytes, compresslevel=9)
     assert len(raw_bytes) <= MAX_UNCOMPRESSED_BYTES, (
@@ -203,15 +240,18 @@ def validate_catalog(catalog_path: Path, hero_manifest: Dict[str, Any], hero_svg
     svgs_map = obj["svgs"]
     hero_by_id = {ic["id"]: ic for ic in hero_manifest["icons"]}
 
-    assert len(icons) == len(hero_by_id) == 900, f"Expected 900 icons, got {len(icons)}"
-    assert obj["total_icons"] == 900
-    assert obj["inline_svg_count"] == len(svgs_map) >= 150, f"Expected >=150 inline SVGs, got {len(svgs_map)}"
+    assert len(icons) == len(hero_by_id), f"Expected {len(hero_by_id)} icons, got {len(icons)}"
+    assert obj["total_icons"] == len(hero_by_id)
+    assert obj["inline_svg_count"] == len(svgs_map) >= expected_inline_min, (
+        f"Expected >={expected_inline_min} inline SVGs, got {len(svgs_map)}"
+    )
 
     inline_flagged = 0
     for row in icons:
         iid = row["id"]
         assert iid in hero_by_id
         hc = hero_by_id[iid]
+        assert row["category"] in VALID_VISUAL_CATEGORIES, f"Invalid/null category on {iid}: {row['category']!r}"
         spdx_res = normalize_spdx(row["spdx"])
         assert spdx_res is not None, f"Disallowed SPDX leak: {iid} ({row['spdx']})"
         assert row["zero_attribution_eligible"] == spdx_res[1]
@@ -248,6 +288,8 @@ def validate_catalog(catalog_path: Path, hero_manifest: Dict[str, Any], hero_svg
         "inline_svg_count": len(svgs_map),
         "source_counts": obj["source_counts"],
         "inline_source_counts": obj["inline_source_counts"],
+        "category_counts": obj["category_counts"],
+        "inline_category_counts": obj["inline_category_counts"],
         "license_counts": obj["license_counts"],
         "inline_license_counts": obj["inline_license_counts"],
         "zero_attribution_count": obj["zero_attribution_count"],
@@ -259,19 +301,20 @@ def validate_catalog(catalog_path: Path, hero_manifest: Dict[str, Any], hero_svg
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export browser-ready core-web-catalog.json from pack-core-hero.fspack")
-    ap.add_argument("--inline-count", type=int, default=155, help="Target inline SVG count (~150)")
+    ap.add_argument("--inline-count", type=int, default=60, help="Target curated featured hero inline SVG count (default: 60)")
     ap.add_argument("--out", type=Path, default=OUT_JSON)
+    ap.add_argument("--sync-web", action="store_true", help="Copy pack-core-hero.fspack & core-web-catalog.json to apps/web/public/packs/")
     args = ap.parse_args()
 
     pack_sha, manifest, hero_svgs = load_hero_pack()
     icons = sorted(manifest["icons"], key=lambda x: x["id"])
     template_ids = load_template_icon_ids()
 
-    # Measure exact metadata overhead first so we can budget inline SVGs strictly under 1.2 MB
+    # Measure exact metadata overhead first so we budget inline SVGs cleanly under gzip & raw caps
     probe_rows = [build_compact_icon_row(ic, False) for ic in icons]
     meta_est = len(json.dumps(probe_rows, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-    svg_budget = MAX_UNCOMPRESSED_BYTES - meta_est - 8_000
-    assert svg_budget > 200_000, f"Metadata alone too large: {meta_est} B"
+    svg_budget = min(280_000, MAX_UNCOMPRESSED_BYTES - meta_est - 16_000)
+    assert svg_budget > 60_000, f"Metadata alone too large: {meta_est} B"
 
     inline_svgs = select_inline_icons(
         icons, hero_svgs, template_ids, target_count=args.inline_count, max_svg_budget_bytes=svg_budget
@@ -280,6 +323,8 @@ def main() -> int:
 
     source_counts = dict(sorted(Counter(r["source"] for r in rows).items()))
     inline_source_counts = dict(sorted(Counter(r["source"] for r in rows if r["has_inline_svg"]).items()))
+    category_counts = dict(sorted(Counter(r["category"] for r in rows).items()))
+    inline_category_counts = dict(sorted(Counter(r["category"] for r in rows if r["has_inline_svg"]).items()))
     license_counts = dict(sorted(Counter(r["spdx"] for r in rows).items()))
     inline_license_counts = dict(sorted(Counter(r["spdx"] for r in rows if r["has_inline_svg"]).items()))
 
@@ -293,6 +338,8 @@ def main() -> int:
         "cc_by_3_count": sum(1 for r in rows if r["cc_by_3_strict_warning"]),
         "source_counts": source_counts,
         "inline_source_counts": inline_source_counts,
+        "category_counts": category_counts,
+        "inline_category_counts": inline_category_counts,
         "license_counts": license_counts,
         "inline_license_counts": inline_license_counts,
         "icons": rows,
@@ -303,7 +350,12 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(encoded)
 
-    report = validate_catalog(args.out, manifest, hero_svgs)
+    report = validate_catalog(args.out, manifest, hero_svgs, expected_inline_min=min(args.inline_count, 50))
+    if args.sync_web:
+        WEB_PUBLIC_PACKS.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(HERO_PACK, WEB_PUBLIC_PACKS / "pack-core-hero.fspack")
+        shutil.copy2(args.out, WEB_PUBLIC_PACKS / "core-web-catalog.json")
+        report["synced_to"] = str(WEB_PUBLIC_PACKS)
     print(json.dumps(report, indent=2))
     return 0
 

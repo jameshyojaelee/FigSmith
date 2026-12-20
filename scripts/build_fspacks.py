@@ -16,7 +16,16 @@ import tarfile
 from pathlib import Path
 from typing import Any, Dict, List
 
-from ingest_common import CORPUS_DIR, MAX_CORPUS_DISK_BYTES, REPO_ROOT, check_trademark, dir_size_bytes, normalize_spdx
+from ingest_common import (
+    CORPUS_DIR,
+    MAX_CORPUS_DISK_BYTES,
+    RAW_DIR,
+    REPO_ROOT,
+    VALID_VISUAL_CATEGORIES,
+    check_trademark,
+    dir_size_bytes,
+    normalize_spdx,
+)
 
 CARGO_LOCK_FILE = REPO_ROOT / ".cargo-build.lock"
 
@@ -66,6 +75,8 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
     leaks_hra = []
     bad_hashes = []
     bad_vb = []
+    bad_cats = []
+    category_counts: Dict[str, int] = {}
 
     for ic in manifest["icons"]:
         spdx_res = normalize_spdx(ic["spdx"])
@@ -84,12 +95,18 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
         minor = min(float(ic["viewbox_width"]), float(ic["viewbox_height"]))
         if abs(minor - 128.0) > 0.5:
             bad_vb.append((ic["id"], ic["viewbox_width"], ic["viewbox_height"]))
+        cat = ic.get("category")
+        if cat not in VALID_VISUAL_CATEGORIES:
+            bad_cats.append((ic["id"], cat))
+        else:
+            category_counts[cat] = category_counts.get(cat, 0) + 1
 
     assert not leaks_license, f"Disallowed SPDX leaks: {leaks_license[:5]}"
     assert not leaks_tm, f"Trademark leaks: {leaks_tm[:5]}"
     assert not leaks_hra, f"HRA/Zero-Attr leaks: {leaks_hra[:5]}"
     assert not bad_hashes, f"SHA-256 mismatches: {bad_hashes[:5]}"
     assert not bad_vb, f"Non-128 canonical viewBoxes: {bad_vb[:5]}"
+    assert not bad_cats, f"Invalid/null categories: {bad_cats[:5]}"
 
     terms = ont_index.get("term_to_icons", {})
     key_wetlab = {k: len(terms.get(k, [])) for k in ("treg", "cas9", "lnp", "aav", "96-well")}
@@ -102,6 +119,7 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
         "sha256": pack_sha,
         "source_counts": manifest["source_counts"],
         "license_counts": manifest["license_counts"],
+        "category_counts": dict(sorted(category_counts.items())),
         "ontology_terms": ont_index["total_terms"],
         "ontology_ids": ont_index["total_ontology_ids"],
         "wetlab_synonym_hits": key_wetlab,
@@ -112,18 +130,29 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build or audit FigSmith .fspack archives")
     ap.add_argument("--build", action="store_true", help="Run figsmith-ingest build-corpus via locked cargo")
-    ap.add_argument("--hero-count", type=int, default=900, help="Target hero icon count (800-1000)")
+    ap.add_argument(
+        "--manifest",
+        type=Path,
+        default=RAW_DIR / "manifest_v1_raw.json",
+        help="Path to raw manifest_v1_raw.json (default: /tmp/figsmith-corpus-v11/manifest_v1_raw.json)",
+    )
+    ap.add_argument("--hero-count", type=int, default=3500, help="Target hero icon count (default: 3500)")
+    ap.add_argument("--hero-max-mb", type=float, default=20.0, help="Max pack-core-hero.fspack MB (default: 20.0)")
+    ap.add_argument("--sheets", action="store_true", help="Also generate QA contact sheets (default: off)")
     ap.add_argument("--audit", action="store_true", help="Audit all built .fspack files in corpus/packs/")
     args = ap.parse_args()
 
     if args.build:
-        rc = run_locked_cargo([
+        cargo_args = [
             "run", "--release", "-p", "figsmith-ingest", "--",
             "build-corpus",
-            str(CORPUS_DIR / "raw" / "manifest_v1_raw.json"),
+            str(args.manifest),
             str(CORPUS_DIR),
             "--hero-count", str(args.hero_count),
-        ])
+        ]
+        if not args.sheets:
+            cargo_args.append("--no-sheets")
+        rc = run_locked_cargo(cargo_args)
         if rc != 0:
             return rc
 
@@ -131,7 +160,7 @@ def main() -> int:
         packs_dir = CORPUS_DIR / "packs"
         reports = []
         for p in sorted(packs_dir.glob("*.fspack")):
-            cap = 6.5 if p.name == "pack-core-hero.fspack" else None
+            cap = args.hero_max_mb if p.name == "pack-core-hero.fspack" else None
             rep = inspect_fspack_python(p, max_mb=cap)
             reports.append(rep)
             print(
@@ -139,6 +168,9 @@ def main() -> int:
                 f"{rep['compressed_mb']} MB | terms={rep['ontology_terms']} | "
                 f"wetlab={rep['wetlab_synonym_hits']} | leaks=0"
             )
+            if p.name == "pack-core-hero.fspack":
+                print(f"    sources:    {rep['source_counts']}")
+                print(f"    categories: {rep['category_counts']}")
         disk_mb = dir_size_bytes(CORPUS_DIR) / (1024 * 1024)
         assert disk_mb * 1024 * 1024 < MAX_CORPUS_DISK_BYTES, f"Disk budget exceeded: {disk_mb:.1f} MB"
         print(f"Total corpus/ disk usage: {disk_mb:.2f} MB (budget < 1500 MB)")

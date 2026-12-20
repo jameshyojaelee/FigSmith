@@ -5,7 +5,7 @@ import { env } from "../bridge/platform";
 import { PALETTE_LABEL, PLATE_PRESETS, PRESET_LABEL } from "../scene/registry";
 import type { Palette } from "../scene/types";
 import * as A from "../state/actions";
-import { docStore, newBlankDocument, openTemplate, studio, toast, type Tool } from "../state/studio";
+import { docStore, newBlankDocument, openTemplate, selectStudioMode, studio, toast, type Tool } from "../state/studio";
 import { viewport } from "../state/viewport";
 import { TEMPLATES } from "../templates/templates";
 
@@ -58,10 +58,14 @@ export function buildCommands(): Command[] {
       id: "generate-plate",
       title: "Generate Journal Figure Plate…",
       group: "File",
-      run: () => {
-        studio.set({ leftTab: "templates", browserOpen: true });
-        setTimeout(() => document.getElementById("plate-generator-card")?.scrollIntoView({ block: "start" }), 30);
-      },
+      run: () => studio.set({ plateBuilderOpen: true }),
+    },
+    {
+      id: "open-library",
+      title: "Expand Full Icon Library…",
+      group: "Insert",
+      keys: "Mod+Shift+I",
+      run: () => studio.set({ libraryOpen: true }),
     },
     { id: "open", title: "Open .figsmith / .figsmithz…", group: "File", keys: "Mod+O", run: () => void A.openDocument() },
     { id: "import-svg", title: "Import SVG (Illustrator / Artcraft / Inkscape)…", group: "File", run: () => void A.importSvgFile() },
@@ -155,9 +159,9 @@ export function buildCommands(): Command[] {
         toast(z ? "Zero-Attribution on: search, templates and new insertions admit CC0-1.0, PDM-1.0 and verified US-Gov-PD only." : "Zero-Attribution off.");
       },
     },
-    { id: "mode-plate", title: "Mode: Manuscript Plate", group: "Mode", run: () => studio.set({ mode: "plate" }) },
-    { id: "mode-pathway", title: "Mode: Pathway & Mechanism", group: "Mode", run: () => studio.set({ mode: "pathway" }) },
-    { id: "mode-workflow", title: "Mode: Workflow & Graphical Abstract", group: "Mode", run: () => studio.set({ mode: "workflow" }) },
+    { id: "mode-plate", title: "Mode: Manuscript Plate", group: "Mode", run: () => selectStudioMode("plate") },
+    { id: "mode-pathway", title: "Mode: Pathway & Mechanism", group: "Mode", run: () => selectStudioMode("pathway") },
+    { id: "mode-workflow", title: "Mode: Workflow & Graphical Abstract", group: "Mode", run: () => selectStudioMode("workflow") },
   ];
   for (const p of Object.keys(PALETTE_LABEL) as Palette[]) {
     cmds.push({ id: `theme-${p}`, title: `Theme Recolor: ${PALETTE_LABEL[p]}`, group: "Theme", run: () => A.applyTheme(p) });

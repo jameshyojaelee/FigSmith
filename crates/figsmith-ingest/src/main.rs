@@ -3,6 +3,8 @@ mod pack;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 
 use figsmith_svg::color_oklab::StudioTheme;
 use figsmith_svg::contact_sheet::{render_contact_sheet_png, ContactTile};
@@ -12,6 +14,21 @@ use pack::{
     CORE_HERO_MAX_BYTES,
 };
 
+const HERO_ICON_MAX_NORM_BYTES: usize = 128_000;
+
+const VALID_VISUAL_CATEGORIES: &[&str] = &[
+    "cells-immune",
+    "receptors-membranes",
+    "dna-rna-crispr",
+    "organelles",
+    "viruses-microbes",
+    "animals-anatomy",
+    "labware-assays",
+    "proteins-molecules",
+    "signaling-arrows",
+    "clinical-medical",
+];
+
 type TileData = (String, String, String, (u8, u8, u8));
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +36,8 @@ use serde::{Deserialize, Serialize};
 struct InputManifestEntry {
     file: String,
     meta: IconInputMeta,
+    #[serde(default)]
+    visual_category: Option<String>,
     #[serde(default)]
     expect_reject: bool,
     #[serde(default)]
@@ -67,6 +86,7 @@ struct IngestReport {
     tier_counts: BTreeMap<String, usize>,
     source_counts: BTreeMap<String, usize>,
     license_counts: BTreeMap<String, usize>,
+    category_counts: BTreeMap<String, usize>,
     zero_attribution_count: usize,
     cc_by_3_count: usize,
     packs: Vec<PackBuildSummary>,
@@ -185,37 +205,149 @@ fn select_stratified_indices(items: &[ProcessedItem], limit: usize) -> Vec<usize
     picked
 }
 
-fn select_hero_pack_indices(items: &[ProcessedItem], target_count: usize) -> Vec<usize> {
-    // Ruling R-05: pack-core-hero bundles 800-1,000 crisp compact hero icons (<= 64 KB normalized)
-    // stratified across all 5 sources so compressed .fspack stays comfortably <= 6.5 MB,
-    // while heavier >64 KB multi-organ illustrations live in the on-demand specialty packs.
-    const HERO_ICON_MAX_NORM_BYTES: usize = 64_000;
-
-    let mut by_source: BTreeMap<String, Vec<usize>> = BTreeMap::new();
-    for (i, item) in items.iter().enumerate() {
-        if item.norm.qa.normalized_bytes <= HERO_ICON_MAX_NORM_BYTES {
-            by_source.entry(item.norm.source.clone()).or_default().push(i);
+fn resolve_visual_category(entry: &InputManifestEntry) -> String {
+    if let Some(ref vc) = entry.visual_category {
+        if VALID_VISUAL_CATEGORIES.contains(&vc.as_str()) {
+            return vc.clone();
         }
     }
-    for idxs in by_source.values_mut() {
-        idxs.sort_by(|&a, &b| {
-            let ia = &items[a].norm;
-            let ib = &items[b].norm;
-            ia.qa
-                .kill_switch_triggered
-                .cmp(&ib.qa.kill_switch_triggered)
-                .then_with(|| ia.qa.normalized_bytes.cmp(&ib.qa.normalized_bytes))
-                .then_with(|| ia.id.cmp(&ib.id))
-        });
+    let cat_l = entry.meta.category.to_ascii_lowercase();
+    let title_l = entry.meta.title.to_ascii_lowercase();
+    let hay = format!("{title_l} {cat_l}");
+    if hay.contains("microscop") || hay.contains("pipet") || hay.contains("flask") || hay.contains("plate") || hay.contains("centrifug") || hay.contains("lab_apparatus") || hay.contains("labware") {
+        "labware-assays".to_string()
+    } else if hay.contains("virus") || hay.contains("bacteri") || hay.contains("phage") || hay.contains("fung") || hay.contains("parasit") || hay.contains("microbi") {
+        "viruses-microbes".to_string()
+    } else if hay.contains("receptor") || hay.contains("channel") || hay.contains("transporter") || hay.contains("antibod") || hay.contains("membrane") || hay.contains("vesicle") || hay.contains("phospholipid") {
+        "receptors-membranes".to_string()
+    } else if hay.contains("crispr") || hay.contains("cas9") || hay.contains("dna") || hay.contains("rna") || hay.contains("plasmid") || hay.contains("chromosom") || hay.contains("histone") || hay.contains("ribosom") || hay.contains("nucleic") || hay.contains("genetic") {
+        "dna-rna-crispr".to_string()
+    } else if hay.contains("mitochondri") || hay.contains("golgi") || hay.contains("reticulum") || hay.contains("lysosom") || hay.contains("chloroplast") || hay.contains("nucleus") || hay.contains("organelle") || hay.contains("intracellular") || hay.contains("cell_element") {
+        "organelles".to_string()
+    } else if hay.contains("cell") || hay.contains("neuron") || hay.contains("macrophage") || hay.contains("lymphocyte") || hay.contains("neutrophil") || hay.contains("immun") || hay.contains("oncology") {
+        "cells-immune".to_string()
+    } else if entry.meta.source == "healthicons" || hay.contains("patient") || hay.contains("clinical") || hay.contains("hospital") || hay.contains("vaccine") || hay.contains("medic") {
+        "clinical-medical".to_string()
+    } else if hay.contains("mouse") || hay.contains("rat") || hay.contains("fish") || hay.contains("animal") || hay.contains("anatomy") || hay.contains("brain") || hay.contains("heart") || hay.contains("lung") || hay.contains("liver") || hay.contains("kidney") || hay.contains("tissue") || hay.contains("human_physiology") {
+        "animals-anatomy".to_string()
+    } else if hay.contains("arrow") || hay.contains("pathway") || hay.contains("graph") || hay.contains("safety") || hay.contains("symbol") || hay.contains("background") {
+        "signaling-arrows".to_string()
+    } else {
+        "proteins-molecules".to_string()
+    }
+}
+
+fn load_template_icon_ids(out_dir: &Path) -> BTreeSet<String> {
+    let mut ids = BTreeSet::new();
+    let idx_path = out_dir.join("templates").join("index.json");
+    let Ok(idx_text) = fs::read_to_string(&idx_path) else {
+        return ids;
+    };
+    let Ok(idx_val) = serde_json::from_str::<serde_json::Value>(&idx_text) else {
+        return ids;
+    };
+    if let Some(arr) = idx_val.get("templates").and_then(|v| v.as_array()) {
+        for ent in arr {
+            if let Some(fname) = ent.get("file").and_then(|v| v.as_str()) {
+                let tp = out_dir.join("templates").join(fname);
+                if let Ok(t_text) = fs::read_to_string(&tp) {
+                    if let Ok(doc) = serde_json::from_str::<serde_json::Value>(&t_text) {
+                        if let Some(attr) = doc.get("attribution").and_then(|v| v.as_object()) {
+                            for k in attr.keys() {
+                                ids.insert(k.clone());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ids
+}
+
+fn select_hero_pack_indices(
+    items: &[ProcessedItem],
+    target_count: usize,
+    required_ids: &BTreeSet<String>,
+) -> Vec<usize> {
+    // V1.1 expanded hero pack bundles up to target_count (~2,800-3,500+) crisp normalized icons
+    // (<= 128 KB normalized so rich NIAID/Bioicons anatomy & cell artwork is included)
+    // stratified across all 5 sources AND all 10 visual biology categories, while guaranteeing
+    // 100% of starter-template icon IDs are pinned first.
+    let mut picked = Vec::with_capacity(target_count.min(items.len()));
+    let mut seen = BTreeSet::new();
+
+    // 1. Always pin starter-template icon IDs first (guarantees 30/30 template compatibility!)
+    for (i, item) in items.iter().enumerate() {
+        if required_ids.contains(&item.record.id) && seen.insert(i) {
+            picked.push(i);
+        }
+    }
+
+    // 2. Group remaining eligible icons (<= 128 KB) by source -> visual_category
+    let mut by_source_cat: BTreeMap<String, BTreeMap<String, Vec<usize>>> = BTreeMap::new();
+    for (i, item) in items.iter().enumerate() {
+        if seen.contains(&i) {
+            continue;
+        }
+        if item.norm.qa.normalized_bytes <= HERO_ICON_MAX_NORM_BYTES {
+            by_source_cat
+                .entry(item.norm.source.clone())
+                .or_default()
+                .entry(item.record.category.clone())
+                .or_default()
+                .push(i);
+        }
+    }
+
+    // Within each (source, category), prefer clean non-kill-switched icons ordered by size
+    // and flatten each source via category round-robin so every biology category is represented!
+    let mut by_source: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (src, mut cat_map) in by_source_cat {
+        for idxs in cat_map.values_mut() {
+            idxs.sort_by(|&a, &b| {
+                let ia = &items[a].norm;
+                let ib = &items[b].norm;
+                ia.qa
+                    .kill_switch_triggered
+                    .cmp(&ib.qa.kill_switch_triggered)
+                    .then_with(|| ia.qa.normalized_bytes.cmp(&ib.qa.normalized_bytes))
+                    .then_with(|| ia.id.cmp(&ib.id))
+            });
+        }
+        let cat_order: Vec<String> = VALID_VISUAL_CATEGORIES
+            .iter()
+            .filter(|&&c| cat_map.contains_key(c))
+            .map(|c| c.to_string())
+            .collect();
+        let mut c_cursors: BTreeMap<String, usize> =
+            cat_order.iter().map(|c| (c.clone(), 0)).collect();
+        let mut flat = Vec::new();
+        loop {
+            let mut progressed = false;
+            for c in &cat_order {
+                let list = &cat_map[c];
+                let cur = c_cursors.get_mut(c).unwrap();
+                if *cur < list.len() {
+                    flat.push(list[*cur]);
+                    *cur += 1;
+                    progressed = true;
+                }
+            }
+            if !progressed {
+                break;
+            }
+        }
+        by_source.insert(src, flat);
     }
 
     let order = [
         "niaid_bioart",
-        "reactome",
-        "healthicons",
-        "scidraw",
         "bioicons_servier",
         "bioicons_community",
+        "scidraw",
+        "healthicons",
+        "reactome",
     ];
     let mut sources: Vec<String> = order
         .iter()
@@ -229,9 +361,6 @@ fn select_hero_pack_indices(items: &[ProcessedItem], target_count: usize) -> Vec
     }
 
     let mut cursors: BTreeMap<String, usize> = sources.iter().map(|s| (s.clone(), 0)).collect();
-    let mut picked = Vec::with_capacity(target_count.min(items.len()));
-    let mut seen = BTreeSet::new();
-
     while picked.len() < target_count {
         let mut progressed = false;
         for s in &sources {
@@ -286,13 +415,16 @@ fn run_build_corpus(
     out_dir: &Path,
     hero_target: usize,
     generate_sheets: bool,
+    report_path: Option<&Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let raw_dir = manifest_path.parent().unwrap_or_else(|| Path::new("."));
     let norm_dir = out_dir.join("normalized");
     let qa_dir = out_dir.join("qa");
     let packs_dir = out_dir.join("packs");
     fs::create_dir_all(&norm_dir)?;
-    fs::create_dir_all(&qa_dir)?;
+    if generate_sheets {
+        fs::create_dir_all(&qa_dir)?;
+    }
     fs::create_dir_all(&packs_dir)?;
 
     let entries: Vec<InputManifestEntry> =
@@ -307,77 +439,139 @@ fn run_build_corpus(
         ..Default::default()
     };
 
+    // Parallel SVG normalization across worker threads (100% deterministic ordering preserved)
+    let total_entries = entries.len();
+    let next_idx = AtomicUsize::new(0);
+    let done_count = AtomicUsize::new(0);
+    let results_mu: Mutex<Vec<(usize, Result<ProcessedItem, RejectRecord>)>> =
+        Mutex::new(Vec::with_capacity(total_entries));
+    let fatal_err: Mutex<Option<String>> = Mutex::new(None);
+    let worker_count = std::thread::available_parallelism()
+        .map(|n| n.get().clamp(2, 6))
+        .unwrap_or(4);
+
+    eprintln!(
+        "  [figsmith-ingest] normalizing {} icons using {} threads...",
+        total_entries, worker_count
+    );
+
+    std::thread::scope(|scope| {
+        for _ in 0..worker_count {
+            scope.spawn(|| {
+                let mut local_out: Vec<(usize, Result<ProcessedItem, RejectRecord>)> = Vec::new();
+                loop {
+                    let idx = next_idx.fetch_add(1, Ordering::Relaxed);
+                    if idx >= total_entries {
+                        break;
+                    }
+                    let entry = &entries[idx];
+                    let svg_path = raw_dir.join(&entry.file);
+                    let res = match fs::read_to_string(&svg_path) {
+                        Err(e) => Err(RejectRecord {
+                            id: entry.meta.id.clone(),
+                            source: entry.meta.source.clone(),
+                            expected: entry.expect_reject,
+                            error: format!("read_error: {e}"),
+                        }),
+                        Ok(raw_svg) => match process_icon(&raw_svg, &entry.meta, &opts_editorial) {
+                            Ok(norm) => {
+                                if entry.expect_reject {
+                                    let mut fe = fatal_err.lock().unwrap();
+                                    *fe = Some(format!(
+                                        "UNEXPECTED PASS on negative test: {}",
+                                        entry.meta.id
+                                    ));
+                                    break;
+                                }
+                                let visual_cat = resolve_visual_category(entry);
+                                let norm_svg_rel = format!("svgs/{}.svg", norm.id);
+                                let record = PackIconRecord {
+                                    id: norm.id.clone(),
+                                    title: norm.title.clone(),
+                                    source: norm.source.clone(),
+                                    source_url: norm.source_url.clone(),
+                                    author: norm.author.clone(),
+                                    collection: entry.meta.collection.clone(),
+                                    doi: entry.doi.clone(),
+                                    spdx: norm.spdx.as_str().to_string(),
+                                    zero_attribution_eligible: norm.zero_attribution_eligible,
+                                    cc_by_3_strict_warning: norm.cc_by_3_strict_warning,
+                                    category: visual_cat,
+                                    tier: format!("{:?}", norm.tier),
+                                    viewbox_width: norm.viewbox_width,
+                                    viewbox_height: norm.viewbox_height,
+                                    sha256_raw: norm.sha256_raw.clone(),
+                                    sha256_norm: norm.sha256_norm.clone(),
+                                    raw_bytes: norm.qa.raw_bytes,
+                                    norm_bytes: norm.qa.normalized_bytes,
+                                    silhouette_iou: norm.qa.silhouette_iou,
+                                    kill_switch_triggered: norm.qa.kill_switch_triggered,
+                                    modifications_history: norm.modifications_history.clone(),
+                                    anchor_ports: norm.anchor_ports.clone(),
+                                    semantics: entry.semantics.clone(),
+                                    svg_path: norm_svg_rel,
+                                };
+                                Ok(ProcessedItem {
+                                    raw_svg,
+                                    meta: entry.meta.clone(),
+                                    norm,
+                                    record,
+                                })
+                            }
+                            Err(err) => Err(RejectRecord {
+                                id: entry.meta.id.clone(),
+                                source: entry.meta.source.clone(),
+                                expected: entry.expect_reject,
+                                error: err.to_string(),
+                            }),
+                        },
+                    };
+                    local_out.push((idx, res));
+                    let done = done_count.fetch_add(1, Ordering::Relaxed) + 1;
+                    if done.is_multiple_of(400) || done == total_entries {
+                        eprintln!("  [figsmith-ingest] normalized {done}/{total_entries}...");
+                    }
+                }
+                results_mu.lock().unwrap().extend(local_out);
+            });
+        }
+    });
+
+    if let Some(err_msg) = fatal_err.into_inner().unwrap() {
+        return Err(err_msg.into());
+    }
+
+    let mut all_res = results_mu.into_inner().unwrap();
+    all_res.sort_by_key(|(idx, _)| *idx);
+
     let mut processed: Vec<ProcessedItem> = Vec::with_capacity(entries.len());
     let mut rejects: Vec<RejectRecord> = Vec::new();
     let mut svg_sources: BTreeMap<String, String> = BTreeMap::new();
+    let mut active_svg_files: BTreeSet<String> = BTreeSet::new();
 
-    for (idx, entry) in entries.iter().enumerate() {
-        if (idx + 1) % 200 == 0 || idx + 1 == entries.len() {
-            eprintln!("  [figsmith-ingest] normalizing {}/{}...", idx + 1, entries.len());
+    for (_, res) in all_res {
+        match res {
+            Ok(item) => {
+                let fname = format!("{}.svg", item.norm.id);
+                fs::write(norm_dir.join(&fname), &item.norm.normalized_svg)?;
+                active_svg_files.insert(fname);
+                svg_sources.insert(item.norm.id.clone(), item.norm.normalized_svg.clone());
+                processed.push(item);
+            }
+            Err(rej) => rejects.push(rej),
         }
-        let svg_path = raw_dir.join(&entry.file);
-        let raw_svg = match fs::read_to_string(&svg_path) {
-            Ok(s) => s,
-            Err(e) => {
-                rejects.push(RejectRecord {
-                    id: entry.meta.id.clone(),
-                    source: entry.meta.source.clone(),
-                    expected: entry.expect_reject,
-                    error: format!("read_error: {e}"),
-                });
-                continue;
-            }
-        };
+    }
 
-        match process_icon(&raw_svg, &entry.meta, &opts_editorial) {
-            Ok(norm) => {
-                if entry.expect_reject {
-                    return Err(format!("UNEXPECTED PASS on negative test: {}", entry.meta.id).into());
+    // Remove any stale orphaned .svg files in corpus/normalized/ so outputs stay 100% clean
+    if let Ok(rd) = fs::read_dir(&norm_dir) {
+        for ent in rd.flatten() {
+            let p = ent.path();
+            if p.extension().is_some_and(|e| e == "svg") {
+                if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
+                    if !active_svg_files.contains(name) {
+                        let _ = fs::remove_file(&p);
+                    }
                 }
-                let norm_svg_rel = format!("svgs/{}.svg", norm.id);
-                fs::write(norm_dir.join(format!("{}.svg", norm.id)), &norm.normalized_svg)?;
-                svg_sources.insert(norm.id.clone(), norm.normalized_svg.clone());
-
-                let record = PackIconRecord {
-                    id: norm.id.clone(),
-                    title: norm.title.clone(),
-                    source: norm.source.clone(),
-                    source_url: norm.source_url.clone(),
-                    author: norm.author.clone(),
-                    collection: entry.meta.collection.clone(),
-                    doi: entry.doi.clone(),
-                    spdx: norm.spdx.as_str().to_string(),
-                    zero_attribution_eligible: norm.zero_attribution_eligible,
-                    cc_by_3_strict_warning: norm.cc_by_3_strict_warning,
-                    category: norm.category.clone(),
-                    tier: format!("{:?}", norm.tier),
-                    viewbox_width: norm.viewbox_width,
-                    viewbox_height: norm.viewbox_height,
-                    sha256_raw: norm.sha256_raw.clone(),
-                    sha256_norm: norm.sha256_norm.clone(),
-                    raw_bytes: norm.qa.raw_bytes,
-                    norm_bytes: norm.qa.normalized_bytes,
-                    silhouette_iou: norm.qa.silhouette_iou,
-                    kill_switch_triggered: norm.qa.kill_switch_triggered,
-                    modifications_history: norm.modifications_history.clone(),
-                    anchor_ports: norm.anchor_ports.clone(),
-                    semantics: entry.semantics.clone(),
-                    svg_path: norm_svg_rel,
-                };
-                processed.push(ProcessedItem {
-                    raw_svg,
-                    meta: entry.meta.clone(),
-                    norm,
-                    record,
-                });
-            }
-            Err(err) => {
-                rejects.push(RejectRecord {
-                    id: entry.meta.id.clone(),
-                    source: entry.meta.source.clone(),
-                    expected: entry.expect_reject,
-                    error: err.to_string(),
-                });
             }
         }
     }
@@ -392,8 +586,9 @@ fn run_build_corpus(
     // Build all .fspack archives (tar + zstd level 11 + immediate ruzstd 0.9.1 verification!)
     let mut pack_summaries: Vec<PackBuildSummary> = Vec::new();
 
-    // 1. Core Hero Pack (800-1,000 hero icons <= 6.5 MB!)
-    let hero_indices = select_hero_pack_indices(&processed, hero_target);
+    // 1. Core Hero Pack (expanded V1.1: up to hero_target icons, <= 20 MB cap!)
+    let required_tpl_ids = load_template_icon_ids(out_dir);
+    let hero_indices = select_hero_pack_indices(&processed, hero_target, &required_tpl_ids);
     let hero_records: Vec<PackIconRecord> = hero_indices
         .iter()
         .map(|&i| processed[i].record.clone())
@@ -401,8 +596,8 @@ fn run_build_corpus(
     let hero_summary = build_fspack(
         &PackSpec {
             pack_id: "pack-core-hero",
-            title: "FigSmith Core Hero Pack (V1.0)",
-            description: "Curated V1.0 native-SVG hero biomedical icons across all 5 open sources (NIH NIAID BioArt, Reactome v99, Health Icons, SciDraw, firewall-filtered Bioicons).",
+            title: "FigSmith Core Hero Pack (V1.1)",
+            description: "Expanded V1.1 native-SVG biological icon library across all 5 open sources (NIH NIAID BioArt, Reactome v99, Health Icons, SciDraw, firewall-filtered Bioicons) with 10 clean scientist categories.",
             zero_attribution_only: false,
             max_bytes: Some(CORE_HERO_MAX_BYTES),
         },
@@ -411,10 +606,11 @@ fn run_build_corpus(
         &packs_dir.join("pack-core-hero.fspack"),
     )?;
     eprintln!(
-        "  [pack] {} -> {} icons, {:.3} MB (<= 6.5 MB), ruzstd=OK, sha256={}",
+        "  [pack] {} -> {} icons, {:.3} MB (<= {:.1} MB), ruzstd=OK, sha256={}",
         hero_summary.filename,
         hero_summary.icon_count,
         hero_summary.compressed_mb,
+        CORE_HERO_MAX_BYTES as f64 / 1_000_000.0,
         &hero_summary.sha256[..16]
     );
     pack_summaries.push(hero_summary);
@@ -681,6 +877,7 @@ fn run_build_corpus(
     let mut tier_counts = BTreeMap::new();
     let mut source_counts = BTreeMap::new();
     let mut license_counts = BTreeMap::new();
+    let mut category_counts = BTreeMap::new();
     let mut sum_raw = 0usize;
     let mut sum_norm = 0usize;
     let mut kill_switches = 0usize;
@@ -693,6 +890,7 @@ fn run_build_corpus(
         *tier_counts.entry(format!("{:?}", n.tier)).or_insert(0) += 1;
         *source_counts.entry(n.source.clone()).or_insert(0) += 1;
         *license_counts.entry(n.spdx.as_str().to_string()).or_insert(0) += 1;
+        *category_counts.entry(p.record.category.clone()).or_insert(0) += 1;
         sum_raw += n.qa.raw_bytes;
         sum_norm += n.qa.normalized_bytes;
         if n.qa.kill_switch_triggered {
@@ -736,6 +934,7 @@ fn run_build_corpus(
         tier_counts,
         source_counts,
         license_counts,
+        category_counts,
         zero_attribution_count: zero_attr_count,
         cc_by_3_count,
         packs: pack_summaries,
@@ -744,13 +943,19 @@ fn run_build_corpus(
         icons: summaries,
     };
 
+    let target_report = report_path
+        .map(PathBuf::from)
+        .unwrap_or_else(|| norm_dir.join("ingest_report.json"));
+    if let Some(parent) = target_report.parent() {
+        fs::create_dir_all(parent)?;
+    }
     fs::write(
-        out_dir.join("ingest_report.json"),
+        &target_report,
         serde_json::to_string_pretty(&report)?,
     )?;
 
     println!(
-        "FigSmith V1.0 Corpus Build Complete: passed={}/{} rust_rejects={} kill_switch={} median_iou={:.3} packs={} sheets={}",
+        "FigSmith V1.1 Corpus Build Complete: passed={}/{} rust_rejects={} kill_switch={} median_iou={:.3} packs={} sheets={}",
         report.passed_count,
         report.total_inputs,
         report.rejected_unexpected_count + report.rejected_expected_count,
@@ -766,8 +971,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
         eprintln!("Usage:");
-        eprintln!("  figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 900] [--no-sheets]");
-        eprintln!("  figsmith-ingest verify-pack <path.fspack> [--max-mb 6.5]");
+        eprintln!("  figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 3500] [--no-sheets] [--report-path <file>]");
+        eprintln!("  figsmith-ingest verify-pack <path.fspack> [--max-mb 20.0]");
         eprintln!("  figsmith-ingest <manifest.json> <output_dir>   (legacy mode)");
         std::process::exit(2);
     }
@@ -775,18 +980,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match args[1].as_str() {
         "build-corpus" => {
             if args.len() < 4 {
-                eprintln!("Usage: figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 900] [--no-sheets]");
+                eprintln!("Usage: figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 3500] [--no-sheets] [--report-path <file>]");
                 std::process::exit(2);
             }
             let manifest_path = PathBuf::from(&args[2]);
             let out_dir = PathBuf::from(&args[3]);
-            let mut hero_count = 900usize;
+            let mut hero_count = 3500usize;
             let mut gen_sheets = true;
+            let mut report_path: Option<PathBuf> = None;
             let mut i = 4;
             while i < args.len() {
                 match args[i].as_str() {
                     "--hero-count" if i + 1 < args.len() => {
                         hero_count = args[i + 1].parse()?;
+                        i += 2;
+                    }
+                    "--report-path" if i + 1 < args.len() => {
+                        report_path = Some(PathBuf::from(&args[i + 1]));
                         i += 2;
                     }
                     "--no-sheets" => {
@@ -796,7 +1006,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     _ => i += 1,
                 }
             }
-            run_build_corpus(&manifest_path, &out_dir, hero_count, gen_sheets)
+            run_build_corpus(
+                &manifest_path,
+                &out_dir,
+                hero_count,
+                gen_sheets,
+                report_path.as_deref(),
+            )
         }
         "verify-pack" => {
             let pack_path = PathBuf::from(&args[2]);
@@ -819,7 +1035,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // Backwards-compatible 2-arg invocation
             let manifest_path = PathBuf::from(&args[1]);
             let out_dir = PathBuf::from(&args[2]);
-            run_build_corpus(&manifest_path, &out_dir, 900, true)
+            run_build_corpus(&manifest_path, &out_dir, 3500, true, None)
         }
     }
 }

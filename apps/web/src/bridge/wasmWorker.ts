@@ -18,6 +18,7 @@ export type WorkerInitResult = {
   loadedPacks: number;
   hasFonts: boolean;
   cacheTier: "opfs" | "indexeddb" | "memory";
+  packHash: string | null;
 };
 
 type ExtraAsset = {
@@ -29,6 +30,7 @@ type ExtraAsset = {
 type WorkerRequest =
   | { id: number; op: "init"; baseUrl: string }
   | { id: number; op: "search"; query: string; zeroOnly: boolean; limit: number }
+  | { id: number; op: "get_icon_svgs"; ids: string[] }
   | { id: number; op: "sync_and_audit"; docJson: string; docId: string; target: Target; extraAssets: ExtraAsset[] }
   | { id: number; op: "sync_and_export"; docJson: string; docId: string; target: Target; allowWarnings: boolean; extraAssets: ExtraAsset[] }
   | { id: number; op: "sync_and_save_portable"; docJson: string; docId: string; extraAssets: ExtraAsset[] }
@@ -47,7 +49,7 @@ const FONT_FILES = [
   "STIXTwoMath-Regular.ttf",
 ] as const;
 
-const PACK_CACHE_NAME = "pack-core-hero-v1.fspack";
+const PACK_CACHE_NAME = "pack-core-hero-v2.fspack";
 
 let session: WasmSession | null = null;
 let rpcSeq = 1;
@@ -250,11 +252,13 @@ async function handleInit(baseUrl: string): Promise<WorkerInitResult> {
     sess.commit_fonts();
   }
 
-  // 2. Hydrate pack-core-hero.fspack (900 hero icons) via pure-Rust ruzstd 0.9.1
+  // 2. Hydrate pack-core-hero.fspack via pure-Rust ruzstd 0.9.1
   let cacheTier: "opfs" | "indexeddb" | "memory" = "memory";
+  let packHash: string | null = null;
   try {
     const pack = await readOrFetchPack(`${normBase}packs/pack-core-hero.fspack`);
     cacheTier = pack.tier;
+    packHash = (await sha256Hex(pack.bytes)).slice(0, 16);
     sess.load_pack(pack.bytes, null);
   } catch {
     // Continue even if pack download is unavailable in a stripped deployment
@@ -270,6 +274,7 @@ async function handleInit(baseUrl: string): Promise<WorkerInitResult> {
     loadedPacks: sess.loaded_pack_count(),
     hasFonts: sess.has_fonts(),
     cacheTier,
+    packHash,
   };
 }
 
@@ -292,6 +297,20 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     }
 
     switch (req.op) {
+      case "get_icon_svgs": {
+        const getter = (
+          session as unknown as { get_icon_svgs_json?: (idsJson: string) => string }
+        ).get_icon_svgs_json;
+        if (typeof getter !== "function" || !req.ids.length) {
+          reply({ id: req.id, ok: true, result: {} });
+          return;
+        }
+        const raw = getter.call(session, JSON.stringify(req.ids));
+        const svgs = JSON.parse(raw || "{}") as Record<string, string>;
+        reply({ id: req.id, ok: true, result: svgs });
+        return;
+      }
+
       case "search": {
         const { parsed } = dispatchSession(session, "catalog", 0, "search", {
           query: req.query,

@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-// DESIGN_SYSTEM_AND_UX.md §2 + §5: exact dock rectangles, zero root horizontal
-// overflow (scrollWidth <= innerWidth), no overlap with the toolbar, both chromes.
+// UI_CRAFT_REDESIGN.md §2 + §3: exact 46 px toolbar & dock rectangles, centered 228 px
+// mode capsule within 1 px, zero root horizontal overflow, no onboarding hint card, both chromes.
 const SIZES = [
-  { w: 1280, h: 720, left: 48, canvas: 932, inspector: 300, center: 648 },
-  { w: 1440, h: 900, left: 248, canvas: 852, inspector: 340, center: 828 },
+  { w: 1280, h: 720, left: 48, canvas: 932, inspector: 300, center: 646 },
+  { w: 1440, h: 900, left: 248, canvas: 852, inspector: 340, center: 826 },
 ];
 
 for (const chrome of ["dark", "light"] as const) {
   for (const s of SIZES) {
-    test(`${s.w}×${s.h} ${chrome} chrome: exact docks and zero horizontal overflow`, async ({ page }) => {
+    test(`${s.w}×${s.h} ${chrome} chrome: exact docks, centered modes & zero horizontal overflow`, async ({ page }) => {
       await page.setViewportSize({ width: s.w, height: s.h });
       await page.addInitScript((c) => {
         localStorage.setItem("figsmith.chrome", JSON.stringify(c));
@@ -18,13 +18,23 @@ for (const chrome of ["dark", "light"] as const) {
       await page.goto("/");
       await page.waitForSelector('[data-testid="stage"]');
       await expect(page.locator("html")).toHaveAttribute("data-chrome", chrome);
+
       const m = await page.evaluate(() => {
         const row = document.querySelector('[data-testid="center-row"]') as HTMLElement;
         const kids = [...row.children].slice(0, 3).map((c) => (c as HTMLElement).getBoundingClientRect());
         const tb = document.querySelector(".toolbar")!.getBoundingClientRect();
         const st = document.querySelector(".status")!.getBoundingClientRect();
         const notices = document.querySelector('[aria-label="Notices"]')!.getBoundingClientRect();
-        const toolbarOverflow = [...document.querySelectorAll(".toolbar > *")].some((el) => el.getBoundingClientRect().right > tb.right + 0.5);
+        const capsule = document.querySelector('[data-testid="mode-capsule"]')!.getBoundingClientRect();
+        const dock = document.querySelector('[data-testid="canvas-tool-dock"]')!.getBoundingClientRect();
+        const stage = document.querySelector('[data-testid="stage"]')!.getBoundingClientRect();
+        const toolbarOverflow = [...document.querySelectorAll(".toolbar > *")].some(
+          (el) => el.getBoundingClientRect().right > tb.right + 0.5,
+        );
+        const visibleNativeSelects = [...document.querySelectorAll("select")].filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        }).length;
         return {
           scrollW: document.documentElement.scrollWidth,
           bodyScrollW: document.body.scrollWidth,
@@ -35,24 +45,34 @@ for (const chrome of ["dark", "light"] as const) {
           statusH: Math.round(st.height),
           noticesH: Math.round(notices.height),
           toolbarOverflow,
-          toolbarScroll: (document.querySelector(".toolbar") as HTMLElement).scrollWidth - (document.querySelector(".toolbar") as HTMLElement).clientWidth,
+          toolbarScroll:
+            (document.querySelector(".toolbar") as HTMLElement).scrollWidth -
+            (document.querySelector(".toolbar") as HTMLElement).clientWidth,
+          capsuleCenterDelta: Math.abs(capsule.left + capsule.width / 2 - window.innerWidth / 2),
+          dockInsideStage: dock.left >= stage.left - 0.5 && dock.right <= stage.right + 0.5,
+          modeHintCount: document.querySelectorAll(".mode-hint").length,
+          visibleNativeSelects,
         };
       });
       expect(m.scrollW).toBeLessThanOrEqual(m.innerW);
       expect(m.bodyScrollW).toBeLessThanOrEqual(m.innerW);
       expect(m.toolbarOverflow).toBe(false);
       expect(m.toolbarScroll).toBeLessThanOrEqual(0);
-      expect(m.toolbarH).toBe(44);
+      expect(m.toolbarH).toBe(46);
       expect(m.statusH).toBe(28);
       expect(m.cols).toEqual([s.left, s.canvas, s.inspector]);
-      // Notices take their own rows; the center row shrinks by exactly their height.
       expect(m.centerH + m.noticesH).toBe(s.center);
+      expect(m.capsuleCenterDelta).toBeLessThanOrEqual(1);
+      expect(m.dockInsideStage).toBe(true);
+      expect(m.modeHintCount).toBe(0);
+      expect(m.visibleNativeSelects).toBe(0);
+      await expect(page.getByTestId("edge-rulers")).toBeVisible();
       await page.screenshot({ path: `test-results/studio-${s.w}x${s.h}-${chrome}.png` });
     });
   }
 }
 
-test("canvas paints, cache stays bounded, idle at 0 Hz", async ({ page }) => {
+test("canvas paints, paper stays #FFFFFF across chromes, cache bounded, idle at 0 Hz", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
   await page.goto("/");
@@ -65,7 +85,7 @@ test("canvas paints, cache stays bounded, idle at 0 Hz", async ({ page }) => {
   await page.waitForTimeout(600);
   const f1 = await page.evaluate(() => (window as any).__figsmith.renderer.stats.frames);
   expect(f1 - f0).toBe(0);
-  // Paper center pixel is Journal Print White.
+  // Paper pixel is pure #FFFFFF Journal Print White in Dark Studio.
   const px = await page.evaluate(() => {
     const c = document.querySelector("canvas.paint") as HTMLCanvasElement;
     const r = (window as any).__figsmith.renderer;
@@ -100,18 +120,21 @@ test("pinch (ctrl+wheel) zooms the canvas, not the page; plain wheel pans", asyn
   expect(c1).toBeGreaterThan(c0);
 });
 
-test("Reviewer #2 drawer lists 15 checks and click-to-focus selects the node", async ({ page }) => {
+test("Reviewer #2 drawer renders circular score ring and lists 15 checks", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
   await page.goto("/?template=cart-tcr");
   const drawer = page.getByTestId("reviewer");
   await expect(drawer).toBeVisible();
+  await expect(drawer.getByTestId("reviewer-score-ring")).toBeVisible();
   await expect(page.getByTestId("ccby3-banner")).toBeVisible();
   await drawer.locator("summary").click();
   await expect(drawer.locator("details span", { hasText: /^FIG-0\d\d$/ })).toHaveCount(15);
 });
 
-test("Tauri on macOS reserves the 78 px traffic-light inset with zero overflow at 1280×720", async ({ page }) => {
+test("Tauri on macOS reserves 78 px traffic-light inset in left track only, modes stay centered within 1 px at 1280×720", async ({
+  page,
+}) => {
   test.skip(process.platform !== "darwin", "macOS-only navigator.platform");
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
@@ -123,23 +146,36 @@ test("Tauri on macOS reserves the 78 px traffic-light inset with zero overflow a
   await expect(page.locator("html")).toHaveAttribute("data-mac-tauri", "true");
   const m = await page.evaluate(() => {
     const tb = document.querySelector(".toolbar") as HTMLElement;
-    const first = tb.firstElementChild!.getBoundingClientRect();
-    return { pad: getComputedStyle(tb).paddingLeft, firstLeft: first.left, scrollW: document.documentElement.scrollWidth, innerW: innerWidth, tbScroll: tb.scrollWidth - tb.clientWidth };
+    const safe = document.querySelector(".traffic-lights-safe")!.getBoundingClientRect();
+    const mark = document.querySelector(".mark")!.getBoundingClientRect();
+    const capsule = document.querySelector('[data-testid="mode-capsule"]')!.getBoundingClientRect();
+    return {
+      safeW: Math.round(safe.width),
+      markLeft: Math.round(mark.left),
+      capsuleCenterDelta: Math.abs(capsule.left + capsule.width / 2 - window.innerWidth / 2),
+      scrollW: document.documentElement.scrollWidth,
+      innerW: innerWidth,
+      tbScroll: tb.scrollWidth - tb.clientWidth,
+    };
   });
-  expect(m.pad).toBe("86px");
-  expect(m.firstLeft).toBeGreaterThanOrEqual(78 + 8);
+  expect(m.safeW).toBe(78);
+  expect(m.markLeft).toBeGreaterThanOrEqual(78 + 8);
+  expect(m.capsuleCenterDelta).toBeLessThanOrEqual(1);
   expect(m.scrollW).toBeLessThanOrEqual(m.innerW);
   expect(m.tbScroll).toBeLessThanOrEqual(0);
-  // No Browser Draft banner inside the desktop shell.
   await expect(page.getByTestId("draft-banner")).toHaveCount(0);
 });
 
-test("narrow 900 px window: inspector becomes a sheet, still zero horizontal overflow", async ({ page }) => {
+test("narrow 900 px window: inspector becomes a single center sheet, still zero horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
   await page.addInitScript(() => localStorage.setItem("figsmith.started", "true"));
   await page.goto("/?template=cart-tcr");
   await page.waitForSelector('[data-testid="stage"]');
-  const m = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, w: innerWidth, tb: (document.querySelector(".toolbar") as HTMLElement).scrollWidth - (document.querySelector(".toolbar") as HTMLElement).clientWidth }));
+  const m = await page.evaluate(() => ({
+    s: document.documentElement.scrollWidth,
+    w: innerWidth,
+    tb: (document.querySelector(".toolbar") as HTMLElement).scrollWidth - (document.querySelector(".toolbar") as HTMLElement).clientWidth,
+  }));
   expect(m.s).toBeLessThanOrEqual(m.w);
   expect(m.tb).toBeLessThanOrEqual(0);
   await expect(page.getByTestId("ccby3-banner")).toBeVisible();

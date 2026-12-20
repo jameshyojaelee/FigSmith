@@ -16,6 +16,7 @@ pub mod macos;
 pub mod menu;
 pub mod privacy;
 pub mod protocol;
+pub mod updater;
 pub mod windows;
 
 pub use figsmith_cli;
@@ -41,6 +42,9 @@ use crate::macos::{
 use crate::menu::{build_app_menu, dispatch_menu_event};
 use crate::privacy::{DocumentSensitivity, PrivacyState, PrivacyTier};
 use crate::protocol::{handle_figasset_request, AssetProtocolStore, FIGASSET_SCHEME};
+use crate::updater::{
+    check_for_update, download_and_install_update, AppUpdateInfo, PendingUpdateState,
+};
 use crate::windows::{
     handle_opened_file_paths, spawn_new_document_window, FigSmithFileFormat, OpenWindowRecord,
     WindowRegistry,
@@ -289,6 +293,28 @@ pub mod commands {
             byte_len,
         }))
     }
+
+    #[tauri::command]
+    pub async fn check_for_app_update(
+        app: tauri::AppHandle,
+        privacy: State<'_, PrivacyState>,
+        pending: State<'_, PendingUpdateState>,
+    ) -> Result<AppUpdateInfo, DesktopError> {
+        let tier = privacy.get()?;
+        let audit_dir = default_figsmith_dir().ok();
+        Ok(check_for_update(&app, &pending, tier, audit_dir.as_deref()).await)
+    }
+
+    #[tauri::command]
+    pub async fn install_app_update(
+        app: tauri::AppHandle,
+        privacy: State<'_, PrivacyState>,
+        pending: State<'_, PendingUpdateState>,
+    ) -> Result<(), DesktopError> {
+        let tier = privacy.get()?;
+        let audit_dir = default_figsmith_dir().ok();
+        download_and_install_update(&app, &pending, tier, audit_dir.as_deref()).await
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -310,11 +336,14 @@ pub fn run() {
     let runtime_info = bridge_handle.info.clone();
 
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(privacy_state)
         .manage(asset_store)
         .manage(clipboard_manager)
         .manage(window_registry)
         .manage(LastExportDir::default())
+        .manage(PendingUpdateState::default())
         .manage(runtime_info)
         .manage(ManagedRuntimeBridge(Mutex::new(Some(bridge_handle))))
         .register_uri_scheme_protocol(FIGASSET_SCHEME, move |_ctx, request| {
@@ -347,6 +376,8 @@ pub fn run() {
             commands::copilot_detect_providers,
             commands::copilot_run_prompt,
             commands::save_export_file,
+            commands::check_for_app_update,
+            commands::install_app_update,
         ])
         .build(tauri::generate_context!())
         .expect("error while building FigSmith desktop application");

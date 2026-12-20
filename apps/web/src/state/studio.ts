@@ -2,7 +2,14 @@
 // Each open tab preserves its own DocStore snapshot (document + undo/redo + dirty state),
 // viewport camera, selection, studio mode, and Editorial/Studio rendering style.
 import { useSyncExternalStore } from "react";
-import type { FileSystemFileHandleLike, PrivacyTier } from "../bridge/platform";
+import {
+  checkForAppUpdate,
+  installAppUpdate,
+  type AppUpdateInfo,
+  type FileSystemFileHandleLike,
+  type PrivacyTier,
+  type UpdateProgressPayload,
+} from "../bridge/platform";
 import { creditFor, type IconCategoryId } from "../catalog/catalog";
 import type { CvdMode } from "../color/color";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
@@ -104,6 +111,11 @@ export type StudioState = {
   iconFocusedId: string | null;
   libraryOpen: boolean;
   plateBuilderOpen: boolean;
+  updateDialogOpen: boolean;
+  appUpdate: AppUpdateInfo | null;
+  updateChecking: boolean;
+  updateInstalling: boolean;
+  updateProgress: UpdateProgressPayload | null;
   selectionBarDockedInInspector: boolean;
   recentDocs: RecentDocEntry[];
 };
@@ -221,6 +233,11 @@ let state: StudioState = {
   iconFocusedId: null,
   libraryOpen: false,
   plateBuilderOpen: false,
+  updateDialogOpen: false,
+  appUpdate: null,
+  updateChecking: false,
+  updateInstalling: false,
+  updateProgress: null,
   selectionBarDockedInInspector: false,
   recentDocs: loadPref<RecentDocEntry[]>("recentDocs", []),
 };
@@ -544,6 +561,57 @@ export function resumeDocument() {
     switchTab(state.tabs[0].tabId);
   } else {
     studio.set({ view: "studio" });
+  }
+}
+
+export async function runUpdateCheck(opts: { silent?: boolean; openDialog?: boolean } = {}) {
+  if (opts.openDialog) studio.set({ updateDialogOpen: true });
+  if (state.updateChecking) return;
+  studio.set({ updateChecking: true });
+  try {
+    const info = await checkForAppUpdate();
+    if (!info) {
+      studio.set({ updateChecking: false });
+      return;
+    }
+    studio.set({ appUpdate: info, updateChecking: false });
+    if (!opts.silent) {
+      if (info.status === "update_available" && info.latestVersion) {
+        toast(`FigSmith v${info.latestVersion} is available.`);
+      } else if (info.status === "up_to_date") {
+        toast(`FigSmith v${info.currentVersion} is up to date.`);
+      } else if (info.status === "blocked_airgap") {
+        toast("Update check blocked by Air-Gapped Privacy Shield.", "warn");
+      }
+    }
+  } catch (e) {
+    const msg = (e as Error).message;
+    studio.set({
+      updateChecking: false,
+      appUpdate: {
+        status: "error",
+        currentVersion: state.appUpdate?.currentVersion ?? "0.1.0",
+        latestVersion: null,
+        releaseNotes: null,
+        pubDate: null,
+        error: msg,
+        endpoint: "https://github.com/jameshyojaelee/FigSmith/releases/latest/download/latest.json",
+        signedVerification: true,
+      },
+    });
+    if (!opts.silent) toast(`Update check failed: ${msg}`, "error");
+  }
+}
+
+export async function runUpdateInstall() {
+  if (state.updateInstalling) return;
+  studio.set({ updateInstalling: true, updateProgress: { phase: "started", downloadedBytes: 0, totalBytes: null } });
+  try {
+    await installAppUpdate();
+  } catch (e) {
+    const msg = (e as Error).message;
+    studio.set({ updateInstalling: false, updateProgress: null });
+    toast(`Update failed: ${msg}`, "error");
   }
 }
 

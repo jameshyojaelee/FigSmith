@@ -352,10 +352,16 @@ jobs:
         shell: bash
         env:
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           PKG_VER=$(node -p "require('./package.json').version")
-          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles app --target universal-apple-darwin)
+          UPDATER_ARGS=()
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          fi
+          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles app --target universal-apple-darwin "${UPDATER_ARGS[@]}")
           APP_PATH="apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/FigSmith.app"
           test -d "$APP_PATH"
           lipo -info "$APP_PATH/Contents/MacOS/figsmith-desktop"
@@ -377,17 +383,31 @@ jobs:
           ln -s /Applications "$STAGE_DIR/Applications"
           mkdir -p release-artifacts
           hdiutil create -volname "FigSmith" -srcfolder "$STAGE_DIR" -ov -format UDZO "release-artifacts/FigSmith_${PKG_VER}_universal.dmg"
+          if [ -f "${APP_PATH}.tar.gz" ] && [ -f "${APP_PATH}.tar.gz.sig" ]; then
+            cp "${APP_PATH}.tar.gz" "release-artifacts/FigSmith_${PKG_VER}_universal.app.tar.gz"
+            cp "${APP_PATH}.tar.gz.sig" "release-artifacts/FigSmith_${PKG_VER}_universal.app.tar.gz.sig"
+          fi
 
       - name: Build Windows installers (NSIS .exe + WiX .msi)
         if: runner.os == 'Windows'
         shell: bash
         env:
           WIN_TARGET: ${{ matrix.win_target }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi --target "$WIN_TARGET")
+          UPDATER_ARGS=()
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          fi
+          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi --target "$WIN_TARGET" "${UPDATER_ARGS[@]}")
           mkdir -p release-artifacts
+          shopt -s nullglob
           cp "apps/desktop/src-tauri/target/${WIN_TARGET}/release/bundle/nsis/"*.exe release-artifacts/
+          for sig in "apps/desktop/src-tauri/target/${WIN_TARGET}/release/bundle/nsis/"*.exe.sig; do
+            cp "$sig" release-artifacts/
+          done
           cp "apps/desktop/src-tauri/target/${WIN_TARGET}/release/bundle/msi/"*.msi release-artifacts/
 
       - name: Build Linux desktop packages (.deb, .rpm, .AppImage)
@@ -395,11 +415,17 @@ jobs:
         shell: bash
         env:
           NO_STRIP: 'true'
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           ARCH=$(uname -m)
+          UPDATER_ARGS=()
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          fi
           if [ "$ARCH" = "x86_64" ]; then
-            (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage)
+            (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage "${UPDATER_ARGS[@]}")
           else
             (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm)
           fi
@@ -408,7 +434,8 @@ jobs:
           for f in \
             apps/desktop/src-tauri/target/release/bundle/deb/*.deb \
             apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm \
-            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage; do
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage \
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage.sig; do
             cp "$f" release-artifacts/
           done
 
@@ -534,6 +561,46 @@ jobs:
           copy_alias "dist-artifacts/**/*.x86_64.rpm" "FigSmith-Linux-x64.rpm"
           copy_alias "dist-artifacts/**/*_arm64.deb" "FigSmith-Linux-arm64.deb"
           copy_alias "dist-artifacts/**/*.aarch64.rpm" "FigSmith-Linux-arm64.rpm"
+
+          # Synthesize signed Tauri v2 updater manifest (`latest.json`) when `.sig` artifacts are present.
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const tag = process.env.TAG;
+          const version = tag.replace(/^v/, '');
+          const repo = process.env.GH_REPO;
+          const base = `https://github.com/${repo}/releases/download/${tag}`;
+          const files = fs.readdirSync('dist-flat');
+          const find = (re) => files.find((f) => re.test(f));
+          const readSig = (file) => {
+            const sigPath = path.join('dist-flat', `${file}.sig`);
+            return fs.existsSync(sigPath) ? fs.readFileSync(sigPath, 'utf8').trim() : null;
+          };
+          const platforms = {};
+          const add = (key, file) => {
+            if (!file) return;
+            const signature = readSig(file);
+            if (signature) platforms[key] = { signature, url: `${base}/${file}` };
+          };
+          const macTar = find(/^FigSmith_.*_universal\.app\.tar\.gz$/);
+          add('darwin-aarch64', macTar);
+          add('darwin-x86_64', macTar);
+          add('windows-x86_64', find(/_x64-setup\.exe$/));
+          add('windows-aarch64', find(/_arm64-setup\.exe$/));
+          add('linux-x86_64', find(/_amd64\.AppImage$/));
+          if (Object.keys(platforms).length > 0) {
+            const manifest = {
+              version,
+              notes: `FigSmith ${tag} — see GitHub Release notes for details.`,
+              pub_date: new Date().toISOString(),
+              platforms,
+            };
+            fs.writeFileSync('dist-flat/latest.json', JSON.stringify(manifest, null, 2) + '\n');
+            console.log(`Generated latest.json with platforms: ${Object.keys(platforms).join(', ')}`);
+          } else {
+            console.log('No signed updater .sig artifacts found (set TAURI_SIGNING_PRIVATE_KEY secret to publish latest.json).');
+          }
+          NODE
 
           test -f THIRD_PARTY_NOTICES.md && cp THIRD_PARTY_NOTICES.md dist-flat/
           (

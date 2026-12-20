@@ -31,6 +31,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": false,
     "targets": "all",
     "category": "Education",
     "shortDescription": "Local-first MIT biological schematic & multi-panel manuscript figure studio for Desktop, Web WASM, and HPC CLI",
@@ -77,5 +78,13 @@
         "role": "Viewer"
       }
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIzQTNFMThCNjMwREJBNTIKUldSU3VnMWppK0dqSTBZWXpBQzlKSHdhc3VXTHBGSmtJMGw0SGxjV1REU3RtQXYzd3ZmbFJQWDUK",
+      "endpoints": [
+        "https://github.com/jameshyojaelee/FigSmith/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

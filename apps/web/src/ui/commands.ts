@@ -10,6 +10,7 @@ import {
   goHome,
   newBlankDocument,
   openShowcase,
+  runUpdateCheck,
   selectStudioMode,
   studio,
   toast,
@@ -128,6 +129,7 @@ export function buildCommands(): Command[] {
     { id: "proof-cmyk", title: "Proof: CMYK Soft-Proof · estimate", group: "View", run: () => studio.set({ proof: "cmyk" }) },
     { id: "sidebar", title: "Toggle Sidebar", group: "View", keys: "Mod+\\", run: () => studio.set({ leftCollapsed: !studio.get().leftCollapsed }) },
     { id: "shortcuts", title: "Keyboard Shortcuts", group: "Help", keys: "Mod+/", run: () => studio.set({ shortcutsOpen: true }) },
+    { id: "check-updates", title: "Check for Updates…", group: "Help", run: () => void runUpdateCheck({ openDialog: true }) },
     {
       id: "find-icon",
       title: "Search Medical Illustrations",

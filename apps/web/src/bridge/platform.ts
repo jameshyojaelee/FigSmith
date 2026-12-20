@@ -76,6 +76,25 @@ export type CopilotPromptResponse = {
   stderr: string;
 };
 
+export type UpdateCheckStatus = "up_to_date" | "update_available" | "blocked_airgap" | "no_release_yet" | "error";
+
+export type AppUpdateInfo = {
+  status: UpdateCheckStatus;
+  currentVersion: string;
+  latestVersion: string | null;
+  releaseNotes: string | null;
+  pubDate: string | null;
+  error: string | null;
+  endpoint: string;
+  signedVerification: boolean;
+};
+
+export type UpdateProgressPayload = {
+  phase: "started" | "progress" | "finished";
+  downloadedBytes: number;
+  totalBytes: number | null;
+};
+
 export type ClipboardCopyMode = "standard" | "editable_svg" | "png300_dpi";
 
 export type ClipboardSelectionPayload = {
@@ -86,8 +105,17 @@ export type ClipboardSelectionPayload = {
 };
 
 type TauriInternals = { invoke: (cmd: string, args?: unknown) => Promise<unknown> };
+type TauriEventGlobal = {
+  event?: {
+    listen?: <T = unknown>(
+      event: string,
+      handler: (event: { payload: T }) => void,
+    ) => Promise<() => void>;
+  };
+};
 type W = Window & {
   __TAURI_INTERNALS__?: TauriInternals;
+  __TAURI__?: TauriEventGlobal;
   showSaveFilePicker?: (opts: unknown) => Promise<FileSystemFileHandleLike>;
   showOpenFilePicker?: (opts: unknown) => Promise<FileSystemFileHandleLike[]>;
 };
@@ -201,6 +229,35 @@ export async function detectCopilotProviders(): Promise<CopilotProvidersReport |
 
 export async function runCopilotPrompt(request: CopilotPromptRequest): Promise<CopilotPromptResponse> {
   return await tauriInvoke<CopilotPromptResponse>("copilot_run_prompt", { request });
+}
+
+export async function checkForAppUpdate(): Promise<AppUpdateInfo | null> {
+  if (!(await hasNativeCommands())) return null;
+  return await tauriInvoke<AppUpdateInfo>("check_for_app_update");
+}
+
+export async function installAppUpdate(): Promise<void> {
+  await tauriInvoke<void>("install_app_update");
+}
+
+export function listenTauriEvent<T = unknown>(
+  eventName: string,
+  handler: (payload: T) => void,
+): () => void {
+  const listen = w?.__TAURI__?.event?.listen;
+  if (!listen) return () => {};
+  let disposed = false;
+  let unlisten: (() => void) | null = null;
+  void listen<T>(eventName, (ev) => {
+    if (!disposed) handler(ev.payload);
+  }).then((fn) => {
+    if (disposed) fn();
+    else unlisten = fn;
+  });
+  return () => {
+    disposed = true;
+    unlisten?.();
+  };
 }
 
 function bytesToBase64(bytes: Uint8Array): string {

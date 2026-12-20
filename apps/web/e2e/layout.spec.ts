@@ -269,3 +269,40 @@ test("multi-tab workspace keeps edited documents open while launching new figure
   await expect(page.locator('[data-testid="doc-tab-bar"] .doc-tab')).toHaveCount(3);
   await expect(page.getByTestId("doc-title-btn")).toContainText("Edited CAR-T Fig");
 });
+
+test("signed in-app updater surfaces Update badge and Download & Restart dialog when newer release exists", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    (window as any).__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string) => {
+        if (cmd === "get_platform_capabilities") return { os: "macos" };
+        if (cmd === "get_privacy_tier") return "open_local_default";
+        if (cmd === "discover_biosuite_peers") return [];
+        if (cmd === "check_for_app_update") {
+          return {
+            status: "update_available",
+            currentVersion: "0.1.0",
+            latestVersion: "0.2.0",
+            releaseNotes: "Signed FigSmith v0.2.0 release notes.",
+            pubDate: "2026-12-21T00:00:00Z",
+            error: null,
+            endpoint: "https://github.com/jameshyojaelee/FigSmith/releases/latest/download/latest.json",
+            signedVerification: true,
+          };
+        }
+        return null;
+      },
+    };
+  });
+  await page.goto("/?view=studio");
+  await page.waitForSelector('[data-testid="footer-update-btn"]');
+  await page.getByTestId("footer-update-btn").click();
+  const dlg = page.getByTestId("update-dialog");
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText("v0.1.0 → v0.2.0");
+  await expect(dlg).toContainText("Ed25519 Signed");
+  await expect(dlg.getByTestId("install-update-btn")).toBeVisible();
+  await expect(page.getByTestId("footer-update-btn")).toContainText("Update v0.2.0");
+});

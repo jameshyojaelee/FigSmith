@@ -65,6 +65,7 @@ import {
   docStore,
   goHome,
   newBlankDocument,
+  runUpdateCheck,
   selectStudioMode,
   studio,
   switchTab,
@@ -1036,11 +1037,31 @@ export function Footer() {
           ? `Local workspace · ${approvedCount.toLocaleString()} medical illustrations`
           : "Local workspace";
 
+  const appUpdate = useStudio((s) => s.appUpdate);
+  const hasUpdate = appUpdate?.status === "update_available" && Boolean(appUpdate.latestVersion);
+  const currentVersion = appUpdate?.currentVersion ?? "0.1.0";
+
   return (
     <footer className="app-footer" aria-label="Status bar" data-testid="app-footer">
       <div className="footer-left truncate" data-testid="wasm-status-pill" title={engineText}>
         <i className={`led ${engineReady ? "on" : ""}`} aria-hidden="true" />
         <span>{engineText}</span>
+        <button
+          type="button"
+          className={`footer-update-btn ${hasUpdate ? "available" : ""}`}
+          data-testid="footer-update-btn"
+          title={
+            hasUpdate
+              ? `FigSmith v${appUpdate?.latestVersion} available — click to download & restart`
+              : `FigSmith v${currentVersion} — Check for signed updates`
+          }
+          onClick={() => {
+            if (hasUpdate) studio.set({ updateDialogOpen: true });
+            else void runUpdateCheck({ openDialog: true });
+          }}
+        >
+          {hasUpdate ? `Update v${appUpdate?.latestVersion}` : `v${currentVersion}`}
+        </button>
       </div>
 
       {view === "studio" && pointerMm && (

@@ -27,6 +27,8 @@ figsmith-core = { path = "../../../crates/figsmith-core" }
 figsmith-export = { path = "../../../crates/figsmith-export" }
 figsmith-cli = { path = "../../../crates/figsmith-cli" }
 tauri = { version = "2.13", features = [] }
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2.0"

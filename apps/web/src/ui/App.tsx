@@ -4,10 +4,27 @@
 // Studio view: 260 px full-height Left Library + Bench (42 px Canvas Ribbon over [Stage | 320 px Inspector]).
 import { X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getNativePrivacyTier, macTauri, updateNativeDocumentSensitivity } from "../bridge/platform";
+import {
+  env,
+  getNativePrivacyTier,
+  listenTauriEvent,
+  macTauri,
+  updateNativeDocumentSensitivity,
+  type UpdateProgressPayload,
+} from "../bridge/platform";
 import { mm3 } from "../scene/canonical";
 import * as A from "../state/actions";
-import { closeTab, cycleTab, docStore, newBlankDocument, reopenClosedTab, studio, useDoc, useStudio } from "../state/studio";
+import {
+  closeTab,
+  cycleTab,
+  docStore,
+  newBlankDocument,
+  reopenClosedTab,
+  runUpdateCheck,
+  studio,
+  useDoc,
+  useStudio,
+} from "../state/studio";
 import { BioSuiteSheet, CanvasRibbon, DocumentTabBar, Footer, Header } from "./Chrome";
 import { COMMANDS, matches } from "./commands";
 import { HomeNav, HomeView } from "./HomeView";
@@ -20,6 +37,7 @@ import { PersonalAiDrawer } from "./PersonalAiDrawer";
 import { PlateBuilderDialog } from "./PlateBuilderDialog";
 import { ReviewerSheet } from "./ReviewerSheet";
 import { isTyping, Stage } from "./Stage";
+import { UpdateDialog } from "./UpdateDialog";
 
 function useWindowSize() {
   const [s, set] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -133,6 +151,7 @@ export function App() {
   const plateBuilderOpen = useStudio((s) => s.plateBuilderOpen);
   const reviewerOpen = useStudio((s) => s.reviewerOpen);
   const biosuiteOpen = useStudio((s) => s.biosuiteOpen);
+  const updateDialogOpen = useStudio((s) => s.updateDialogOpen);
   const tabCount = useStudio((s) => s.tabs.length);
   const docSnap = useDoc();
 
@@ -158,11 +177,11 @@ export function App() {
   useEffect(() => {
     const el = shellRef.current as (HTMLDivElement & { inert?: boolean }) | null;
     if (!el) return;
-    const isModal = libraryOpen || plateBuilderOpen || reviewerOpen || biosuiteOpen;
+    const isModal = libraryOpen || plateBuilderOpen || reviewerOpen || biosuiteOpen || updateDialogOpen;
     el.inert = isModal;
     if (isModal) el.setAttribute("aria-hidden", "true");
     else el.removeAttribute("aria-hidden");
-  }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen]);
+  }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.chrome = chrome;
@@ -173,6 +192,40 @@ export function App() {
     void getNativePrivacyTier().then((t) => {
       if (t) studio.set({ privacyTier: t });
     });
+  }, []);
+
+  // Desktop-only: listen to native menu commands & signed updater download progress,
+  // and run one quiet startup check (strictly skipped in Air-Gapped mode).
+  useEffect(() => {
+    if (!env.isTauri) return;
+    const unlistenMenu = listenTauriEvent<string>("figsmith:menu-action", (actionId) => {
+      if (actionId === "app.check_updates") {
+        void runUpdateCheck({ openDialog: true });
+      } else if (actionId === "file.new") {
+        newBlankDocument("pathway");
+      } else if (actionId === "file.open") {
+        void A.openDocument();
+      } else if (actionId === "file.save") {
+        void A.saveDocument(false);
+      } else if (actionId === "file.save_as") {
+        void A.saveDocument(true);
+      } else if (actionId === "view.chrome_toggle") {
+        studio.set({ chrome: studio.get().chrome === "dark" ? "light" : "dark" });
+      }
+    });
+    const unlistenProgress = listenTauriEvent<UpdateProgressPayload>("figsmith:update-progress", (payload) => {
+      studio.set({ updateProgress: payload });
+    });
+    const timer = window.setTimeout(() => {
+      if (studio.get().privacyTier !== "airgapped_local_only") {
+        void runUpdateCheck({ silent: true });
+      }
+    }, 3500);
+    return () => {
+      window.clearTimeout(timer);
+      unlistenMenu();
+      unlistenProgress();
+    };
   }, []);
 
   useEffect(() => {
@@ -197,7 +250,7 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       const st = studio.get();
-      if (st.paletteOpen || st.editingText || st.libraryOpen || st.plateBuilderOpen || st.reviewerOpen || st.biosuiteOpen) return;
+      if (st.paletteOpen || st.editingText || st.libraryOpen || st.plateBuilderOpen || st.reviewerOpen || st.biosuiteOpen || st.updateDialogOpen) return;
       if (document.querySelector('[data-picker-open="true"]')) return;
       const typing = isTyping(e);
       if (e.key === "Escape") {
@@ -444,6 +497,7 @@ export function App() {
       <BioSuiteSheet />
       <LibraryDialog />
       <PlateBuilderDialog />
+      <UpdateDialog />
     </>
   );
 }

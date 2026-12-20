@@ -385,6 +385,112 @@ impl FigSmithMcpServer {
         Ok(ReadResourceResult::new(vec![content]))
     }
 
+    /// Dispatch one synchronous JSON-RPC 2.0 MCP message (Streamable HTTP `POST /mcp`).
+    ///
+    /// Returns `(http_status_code, Option<json_body>)`:
+    /// - Notifications (no `id` field, e.g. `notifications/initialized`) return `(202, None)`.
+    /// - Standard MCP methods (`initialize`, `ping`, `tools/*`, `prompts/*`, `resources/*`)
+    ///   execute directly against the real 28-tool `Harness` and return `(200, Some(response))`.
+    pub fn handle_jsonrpc_value(&self, req: &Value) -> (u16, Option<Value>) {
+        let Some(id) = req.get("id").cloned() else {
+            return (202, None);
+        };
+        let method = req.get("method").and_then(Value::as_str).unwrap_or("");
+        let params = req.get("params");
+
+        let ok = |result: Value| -> (u16, Option<Value>) {
+            (
+                200,
+                Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": result,
+                })),
+            )
+        };
+        let err = |code: i32, message: String, data: Option<Value>| -> (u16, Option<Value>) {
+            let mut e = json!({
+                "code": code,
+                "message": message,
+            });
+            if let Some(d) = data {
+                e["data"] = d;
+            }
+            (
+                200,
+                Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "error": e,
+                })),
+            )
+        };
+
+        match method {
+            "initialize" => {
+                let req_ver = params
+                    .and_then(|p| p.get("protocolVersion"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("2025-03-26");
+                let protocol_version = match req_ver {
+                    "2025-06-18" | "2025-03-26" | "2024-11-05" => req_ver,
+                    _ => "2025-03-26",
+                };
+                ok(json!({
+                    "protocolVersion": protocol_version,
+                    "serverInfo": {
+                        "name": "figsmith-desktop",
+                        "version": crate::CLI_VERSION,
+                    },
+                    "capabilities": {
+                        "tools": {},
+                        "prompts": {},
+                        "resources": {},
+                    },
+                    "instructions": "FigSmith V1.0 Vetted-Vector MCP Server: 28 grounded tools, 6 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
+                }))
+            }
+            "ping" => ok(json!({})),
+            "tools/list" => ok(json!({ "tools": Self::tools_list() })),
+            "tools/call" => {
+                let Some(tool_name) = params.and_then(|p| p.get("name")).and_then(Value::as_str)
+                else {
+                    return err(-32602, "Missing params.name".to_string(), None);
+                };
+                let args = params
+                    .and_then(|p| p.get("arguments"))
+                    .cloned()
+                    .unwrap_or_else(|| json!({}));
+                match self.execute_tool_call(tool_name, &args) {
+                    Ok(res) => ok(serde_json::to_value(res).unwrap_or_else(|_| json!({}))),
+                    Err(e) => err(e.code.0, e.message.into_owned(), e.data),
+                }
+            }
+            "prompts/list" => ok(json!({ "prompts": Self::prompts_list() })),
+            "prompts/get" => {
+                let Some(name) = params.and_then(|p| p.get("name")).and_then(Value::as_str) else {
+                    return err(-32602, "Missing params.name".to_string(), None);
+                };
+                let args = params.and_then(|p| p.get("arguments")).and_then(Value::as_object);
+                match self.render_prompt(name, args) {
+                    Ok(res) => ok(serde_json::to_value(res).unwrap_or_else(|_| json!({}))),
+                    Err(e) => err(e.code.0, e.message.into_owned(), e.data),
+                }
+            }
+            "resources/list" => ok(json!({ "resources": Self::resources_list() })),
+            "resources/read" => {
+                let Some(uri) = params.and_then(|p| p.get("uri")).and_then(Value::as_str) else {
+                    return err(-32602, "Missing params.uri".to_string(), None);
+                };
+                match self.read_resource_body(uri) {
+                    Ok(res) => ok(serde_json::to_value(res).unwrap_or_else(|_| json!({}))),
+                    Err(e) => err(e.code.0, e.message.into_owned(), e.data),
+                }
+            }
+            _ => err(-32601, format!("Method not found: {method}"), None),
+        }
+    }
+
     /// Execute a tool call directly (also used in unit/integration tests).
     pub fn execute_tool_call(&self, name: &str, args: &Value) -> Result<CallToolResult, McpError> {
         let mut h = self

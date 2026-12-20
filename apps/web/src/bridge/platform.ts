@@ -53,6 +53,21 @@ export type CopilotProvidersReport = {
   providers: CopilotProviderInfo[];
 };
 
+export type McpDocSyncEvent = {
+  documentId: string;
+  rev: number;
+  tool: string;
+  created: boolean;
+  docJson: string;
+};
+
+export type McpToolActivityEvent = {
+  tool: string;
+  ok: boolean;
+  documentId: string | null;
+  rev: number | null;
+};
+
 export type CopilotPromptRequest = {
   provider: CopilotProviderId | string;
   prompt: string;
@@ -61,6 +76,8 @@ export type CopilotPromptRequest = {
   privacyTier?: PrivacyTier | null;
   hasImageAttachment?: boolean;
   timeoutMs?: number | null;
+  activeDocJson?: string | null;
+  activeDocRev?: number | null;
   dryRun?: boolean;
 };
 
@@ -74,6 +91,7 @@ export type CopilotPromptResponse = {
   timedOut: boolean;
   stdout: string;
   stderr: string;
+  modifiedDocs?: McpDocSyncEvent[];
 };
 
 export type UpdateCheckStatus = "up_to_date" | "update_available" | "blocked_airgap" | "no_release_yet" | "error";
@@ -224,6 +242,15 @@ export async function detectCopilotProviders(): Promise<CopilotProvidersReport |
     return await tauriInvoke<CopilotProvidersReport>("copilot_detect_providers");
   } catch {
     return null;
+  }
+}
+
+export async function syncNativeActiveDocument(docJson: string, rev: number): Promise<void> {
+  if (!(await hasNativeCommands())) return;
+  try {
+    await tauriInvoke("sync_active_document", { docJson, rev });
+  } catch {
+    // non-fatal
   }
 }
 

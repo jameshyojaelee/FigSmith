@@ -269,11 +269,24 @@ impl Harness {
                 "link": link,
             }));
         }
+        let layers: Vec<Value> = doc
+            .layers
+            .iter()
+            .map(|l| {
+                json!({
+                    "id": l.id,
+                    "name": l.name,
+                    "visible": l.visible,
+                    "locked": l.locked,
+                })
+            })
+            .collect();
         Ok(json!({
             "artboard": doc.artboard,
             "preset": doc.journal_preset,
             "privacy": self.policy.label(),
             "zeroOnly": self.session_zero_only,
+            "layers": layers,
             "nodes": nodes,
         }))
     }

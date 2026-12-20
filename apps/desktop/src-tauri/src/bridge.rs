@@ -22,6 +22,12 @@ use crate::privacy::{
     enforce_preview_privacy, DocumentSensitivity, PrivacyState, PrivacyTier,
 };
 use base64::Engine as _;
+use figsmith_cli::catalog::Catalog;
+use figsmith_cli::engine::Branch;
+use figsmith_cli::mcp::FigSmithMcpServer;
+use figsmith_cli::tools::Harness;
+use figsmith_cli::workspace::Workspace;
+use figsmith_core::biosuite::PrivacyPolicy;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -148,12 +154,57 @@ pub struct VerifiedBioSuitePeer {
     pub protocols: Vec<String>,
 }
 
-#[derive(Debug, Default)]
+/// Live document sync payload emitted whenever an MCP tool creates or mutates a document.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpDocSyncEvent {
+    pub document_id: String,
+    pub rev: u32,
+    pub tool: String,
+    pub created: bool,
+    pub doc_json: String,
+}
+
+/// Live MCP tool call telemetry event (metadata only — never secrets or raw pixels).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpToolActivityEvent {
+    pub tool: String,
+    pub ok: bool,
+    pub document_id: Option<String>,
+    pub rev: Option<u32>,
+}
+
+pub type McpDocSyncCallback = Arc<dyn Fn(McpDocSyncEvent) + Send + Sync>;
+pub type McpToolActivityCallback = Arc<dyn Fn(McpToolActivityEvent) + Send + Sync>;
+
+fn privacy_tier_to_policy(tier: PrivacyTier) -> PrivacyPolicy {
+    match tier {
+        PrivacyTier::OpenLocalDefault => PrivacyPolicy {
+            metrics_only: false,
+            airgapped: false,
+        },
+        PrivacyTier::MetricsOnlyRedaction => PrivacyPolicy {
+            metrics_only: true,
+            airgapped: false,
+        },
+        PrivacyTier::AirgappedLocalOnly => PrivacyPolicy {
+            metrics_only: true,
+            airgapped: true,
+        },
+    }
+}
+
+#[derive(Default)]
 struct BridgeSessionState {
     /// Replay cache keyed by `request_id` -> `(payload_sha256, ack)` per `SCENE_SCHEMA_V1.md §6`.
     push_replays: HashMap<String, (String, PushAck)>,
     /// Current document sensitivity used to enforce `PRIVACY_PIXEL_REDACTED` on `/mcp`.
     document_sensitivity: DocumentSensitivity,
+    /// Optional callback invoked when an MCP tool creates or mutates a document.
+    on_doc_sync: Option<McpDocSyncCallback>,
+    /// Optional callback invoked after every MCP `tools/call` for live Copilot status ticker.
+    on_tool_activity: Option<McpToolActivityCallback>,
 }
 
 /// Lifecycle guard for the bound loopback bridge server and `~/.figsmith/desktop-runtime.json`.
@@ -166,6 +217,7 @@ pub struct DesktopRuntimeHandle {
     listener_port: Option<u16>,
     thread: Option<JoinHandle<()>>,
     session: Arc<Mutex<BridgeSessionState>>,
+    mcp_server: FigSmithMcpServer,
 }
 
 impl DesktopRuntimeHandle {
@@ -176,9 +228,117 @@ impl DesktopRuntimeHandle {
         }
     }
 
+    /// Server-side session handoff token (NEVER expose to frontend renderer or logs!).
+    pub fn handoff_token(&self) -> &str {
+        &self.handoff_token
+    }
+
     #[cfg(test)]
     pub fn handoff_token_for_test(&self) -> &str {
         &self.handoff_token
+    }
+
+    /// Register live callbacks for document mutations and tool call activity on `/mcp`.
+    pub fn set_mcp_callbacks(
+        &self,
+        on_doc_sync: McpDocSyncCallback,
+        on_tool_activity: McpToolActivityCallback,
+    ) {
+        if let Ok(mut guard) = self.session.lock() {
+            guard.on_doc_sync = Some(on_doc_sync);
+            guard.on_tool_activity = Some(on_tool_activity);
+        }
+    }
+
+    /// Load an embedded verified `.fspack` directly into the live MCP server's icon catalog.
+    pub fn load_embedded_pack(&self, name: &str, bytes: &[u8]) -> usize {
+        if let Ok(mut h) = self.mcp_server.harness.lock() {
+            h.catalog.load_bytes(name, bytes, None);
+            h.catalog.icon_count()
+        } else {
+            0
+        }
+    }
+
+    /// Sync the currently open Studio document into the live MCP `Harness` so Copilot and
+    /// external MCP clients can inspect or edit the user's open canvas seamlessly.
+    pub fn sync_document_from_ui(
+        &self,
+        doc_json: &str,
+        ui_rev: u32,
+    ) -> Result<(String, u32), DesktopError> {
+        let doc = figsmith_core::io::decode_plain(doc_json.as_bytes()).map_err(|f| {
+            DesktopError::BadRequest(format!(
+                "Invalid FigSmith document JSON ({}): {}",
+                f.code.as_str(),
+                f.pointer
+            ))
+        })?;
+        let doc_id = doc.document_id.clone();
+        let mut branch = Branch::open(doc).map_err(|f| {
+            DesktopError::BadRequest(format!(
+                "Document validation failed ({}): {}",
+                f.code.as_str(),
+                f.pointer
+            ))
+        })?;
+        branch.rev = ui_rev;
+
+        let mut h = self
+            .mcp_server
+            .harness
+            .lock()
+            .map_err(|_| DesktopError::ToolError("MCP harness lock poisoned".to_string()))?;
+        if let Some(prev) = h.docs.get(&doc_id) {
+            branch.file = prev.file.clone();
+            branch.portable = prev.portable;
+        }
+        h.docs.insert(doc_id.clone(), branch);
+        h.current = Some(doc_id.clone());
+        Ok((doc_id.as_str().to_string(), ui_rev))
+    }
+
+    /// Snapshot `(documentId -> rev)` of all documents currently in the MCP `Harness`.
+    pub fn snapshot_doc_revs(&self) -> HashMap<String, u32> {
+        self.mcp_server
+            .harness
+            .lock()
+            .map(|h| {
+                h.docs
+                    .iter()
+                    .map(|(k, b)| (k.as_str().to_string(), b.rev))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Collect canonical JSON for every document created or mutated since `before_revs`.
+    pub fn collect_modified_docs_since(
+        &self,
+        before_revs: &HashMap<String, u32>,
+    ) -> Vec<McpDocSyncEvent> {
+        let Ok(h) = self.mcp_server.harness.lock() else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (doc_id, branch) in &h.docs {
+            let key = doc_id.as_str();
+            let prev = before_revs.get(key).copied();
+            if prev.is_none() || prev != Some(branch.rev) {
+                if let Ok(bytes) = figsmith_core::io::encode_plain(&branch.doc) {
+                    if let Ok(doc_json) = String::from_utf8(bytes) {
+                        out.push(McpDocSyncEvent {
+                            document_id: key.to_string(),
+                            rev: branch.rev,
+                            tool: "copilot".to_string(),
+                            created: prev.is_none(),
+                            doc_json,
+                        });
+                    }
+                }
+            }
+        }
+        out
     }
 
     /// Gracefully stop the listener and delete `desktop-runtime.json` ONLY when owned by this
@@ -617,6 +777,21 @@ pub fn start_loopback_bridge(
         write_desktop_runtime_file_atomic(&runtime_dir, &file_record)?;
     }
 
+    let workspace_dir = runtime_dir.join("workspace");
+    let _ = fs::create_dir_all(&workspace_dir);
+    let initial_policy = privacy_tier_to_policy(
+        privacy_state
+            .get()
+            .unwrap_or(PrivacyTier::MetricsOnlyRedaction),
+    );
+    let harness = Harness::new(
+        Workspace::new(&workspace_dir),
+        Catalog::discover(&[]),
+        initial_policy,
+    );
+    let mcp_server = FigSmithMcpServer::new(Arc::new(Mutex::new(harness)));
+    let mcp_session_id = format!("figsmith-mcp-{}", generate_random_hex(12)?);
+
     let shutdown = Arc::new(AtomicBool::new(false));
     let session = Arc::new(Mutex::new(BridgeSessionState::default()));
     let active_ws = Arc::new(AtomicUsize::new(0));
@@ -625,6 +800,8 @@ pub fn start_loopback_bridge(
         listener,
         bound_port,
         handoff_token.clone(),
+        mcp_session_id,
+        mcp_server.clone(),
         privacy_state,
         Arc::clone(&session),
         Arc::clone(&active_ws),
@@ -658,13 +835,17 @@ pub fn start_loopback_bridge(
         listener_port: Some(bound_port),
         thread: Some(thread),
         session,
+        mcp_server,
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn spawn_listener_thread(
     listener: TcpListener,
     bound_port: u16,
     bearer_token: String,
+    mcp_session_id: String,
+    mcp_server: FigSmithMcpServer,
     privacy_state: PrivacyState,
     session: Arc<Mutex<BridgeSessionState>>,
     active_ws: Arc<AtomicUsize>,
@@ -682,6 +863,8 @@ fn spawn_listener_thread(
                             continue;
                         }
                         let token = bearer_token.clone();
+                        let sess_id = mcp_session_id.clone();
+                        let mcp = mcp_server.clone();
                         let privacy = privacy_state.clone();
                         let sess = Arc::clone(&session);
                         let ws_cnt = Arc::clone(&active_ws);
@@ -689,7 +872,14 @@ fn spawn_listener_thread(
                             .name("figsmith-bridge-conn".to_string())
                             .spawn(move || {
                                 handle_connection(
-                                    stream, bound_port, &token, &privacy, &sess, &ws_cnt,
+                                    stream,
+                                    bound_port,
+                                    &token,
+                                    &sess_id,
+                                    &mcp,
+                                    &privacy,
+                                    &sess,
+                                    &ws_cnt,
                                 );
                             });
                     }
@@ -773,23 +963,103 @@ fn header_values<'a>(headers: &'a [(String, String)], name: &str) -> Vec<&'a str
         .collect()
 }
 
+fn write_http_response(
+    stream: &mut TcpStream,
+    status_line: &str,
+    body: Option<&str>,
+    cors_origin: Option<&str>,
+    extra_headers: &[(&str, &str)],
+) {
+    let body_bytes = body.unwrap_or("").as_bytes();
+    let mut resp = format!("HTTP/1.1 {status_line}\r\n");
+    if body.is_some() {
+        resp.push_str("Content-Type: application/json; charset=utf-8\r\n");
+    }
+    resp.push_str(&format!(
+        "Cache-Control: no-store\r\nVary: Origin\r\nContent-Length: {}\r\nConnection: close\r\n",
+        body_bytes.len()
+    ));
+    if let Some(origin) = cors_origin {
+        resp.push_str(&format!("Access-Control-Allow-Origin: {origin}\r\n"));
+    }
+    for (k, v) in extra_headers {
+        resp.push_str(&format!("{k}: {v}\r\n"));
+    }
+    resp.push_str("\r\n");
+    let _ = stream.write_all(resp.as_bytes());
+    if !body_bytes.is_empty() {
+        let _ = stream.write_all(body_bytes);
+    }
+    let _ = stream.flush();
+}
+
 fn write_json_response(
     stream: &mut TcpStream,
     status_line: &str,
     body: &str,
     cors_origin: Option<&str>,
 ) {
-    let mut resp = format!(
-        "HTTP/1.1 {status_line}\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nVary: Origin\r\nContent-Length: {}\r\nConnection: close\r\n",
-        body.len()
-    );
-    if let Some(origin) = cors_origin {
-        resp.push_str(&format!("Access-Control-Allow-Origin: {origin}\r\n"));
+    write_http_response(stream, status_line, Some(body), cors_origin, &[]);
+}
+
+fn read_chunked_body(
+    stream: &mut TcpStream,
+    mut buf: Vec<u8>,
+    max_bytes: usize,
+) -> Result<Vec<u8>, u16> {
+    let mut decoded = Vec::new();
+    let mut cursor = 0usize;
+    let mut tmp = [0u8; 8192];
+
+    let mut read_more = |stream: &mut TcpStream, buf: &mut Vec<u8>, max_raw: usize| -> Result<usize, u16> {
+        match stream.read(&mut tmp) {
+            Ok(0) => Ok(0),
+            Ok(n) => {
+                if buf.len() + n > max_raw {
+                    return Err(413);
+                }
+                buf.extend_from_slice(&tmp[..n]);
+                Ok(n)
+            }
+            Err(_) => Err(408),
+        }
+    };
+    let max_raw = max_bytes.saturating_add(64 * 1024);
+
+    loop {
+        // Find chunk-size line ending in \r\n.
+        let line_end = loop {
+            if let Some(rel) = buf[cursor..].windows(2).position(|w| w == b"\r\n") {
+                break cursor + rel;
+            }
+            if read_more(stream, &mut buf, max_raw)? == 0 {
+                return Err(400);
+            }
+        };
+        let size_line = std::str::from_utf8(&buf[cursor..line_end]).map_err(|_| 400u16)?;
+        let size_hex = size_line.split(';').next().unwrap_or("").trim();
+        let chunk_len = usize::from_str_radix(size_hex, 16).map_err(|_| 400u16)?;
+        cursor = line_end + 2;
+        if chunk_len == 0 {
+            break;
+        }
+        if decoded.len().saturating_add(chunk_len) > max_bytes {
+            return Err(413);
+        }
+        let needed = cursor.saturating_add(chunk_len).saturating_add(2);
+        while buf.len() < needed {
+            if read_more(stream, &mut buf, max_raw)? == 0 {
+                return Err(400);
+            }
+        }
+        decoded.extend_from_slice(&buf[cursor..cursor + chunk_len]);
+        if &buf[cursor + chunk_len..cursor + chunk_len + 2] != b"\r\n" {
+            return Err(400);
+        }
+        cursor += chunk_len + 2;
     }
-    resp.push_str("\r\n");
-    resp.push_str(body);
-    let _ = stream.write_all(resp.as_bytes());
-    let _ = stream.flush();
+
+    Ok(decoded)
 }
 
 fn read_bounded_body(
@@ -798,6 +1068,13 @@ fn read_bounded_body(
     mut body: Vec<u8>,
     max_bytes: usize,
 ) -> Result<Vec<u8>, u16> {
+    let te_vals = header_values(headers, "transfer-encoding");
+    if te_vals
+        .iter()
+        .any(|v| v.to_ascii_lowercase().contains("chunked"))
+    {
+        return read_chunked_body(stream, body, max_bytes);
+    }
     let cl_vals = header_values(headers, "content-length");
     if cl_vals.len() > 1 {
         return Err(400);
@@ -826,10 +1103,13 @@ fn read_bounded_body(
     Ok(body)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn handle_connection(
     mut stream: TcpStream,
     bound_port: u16,
     bearer_token: &str,
+    mcp_session_id: &str,
+    mcp_server: &FigSmithMcpServer,
     privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
     active_ws: &Arc<AtomicUsize>,
@@ -929,6 +1209,24 @@ fn handle_connection(
             let (status_line, json_body) = process_biosuite_push(&body, session);
             write_json_response(&mut stream, status_line, &json_body, allowed_origin);
         }
+        ("GET", "/mcp") => {
+            write_http_response(
+                &mut stream,
+                "405 Method Not Allowed",
+                None,
+                allowed_origin,
+                &[("Allow", "POST, DELETE")],
+            );
+        }
+        ("DELETE", "/mcp") => {
+            write_http_response(
+                &mut stream,
+                "200 OK",
+                Some(r#"{"ok":true}"#),
+                allowed_origin,
+                &[("Mcp-Session-Id", mcp_session_id)],
+            );
+        }
         ("POST", "/mcp") => {
             let body = match read_bounded_body(
                 &mut stream,
@@ -956,8 +1254,15 @@ fn handle_connection(
                     return;
                 }
             };
-            let (status_line, json_body) = process_mcp_http(&body, privacy_state, session);
-            write_json_response(&mut stream, status_line, &json_body, allowed_origin);
+            let (status_line, json_body) =
+                process_mcp_http(&body, privacy_state, session, mcp_server);
+            write_http_response(
+                &mut stream,
+                status_line,
+                json_body.as_deref(),
+                allowed_origin,
+                &[("Mcp-Session-Id", mcp_session_id)],
+            );
         }
         _ => {
             write_json_response(
@@ -1059,57 +1364,51 @@ fn process_mcp_http(
     raw_body: &[u8],
     privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
-) -> (&'static str, String) {
+    mcp_server: &FigSmithMcpServer,
+) -> (&'static str, Option<String>) {
     let req: serde_json::Value = match serde_json::from_slice(raw_body) {
         Ok(v) => v,
         Err(e) => {
             return (
                 "400 Bad Request",
-                serde_json::json!({ "error": { "code": "INVALID", "message": e.to_string() } })
-                    .to_string(),
+                Some(
+                    serde_json::json!({ "error": { "code": "INVALID", "message": e.to_string() } })
+                        .to_string(),
+                ),
             );
         }
     };
 
-    let id = req.get("id").cloned().unwrap_or(serde_json::Value::Null);
-    let method = req.get("method").and_then(|v| v.as_str()).unwrap_or("");
+    let tier = privacy_state
+        .get()
+        .unwrap_or(PrivacyTier::MetricsOnlyRedaction);
 
-    match method {
-        "initialize" => (
-            "200 OK",
-            serde_json::json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "protocolVersion": "2025-03-26",
-                    "serverInfo": {
-                        "name": "figsmith-desktop",
-                        "version": env!("CARGO_PKG_VERSION"),
-                    },
-                    "capabilities": { "tools": {} }
-                }
-            })
-            .to_string(),
-        ),
-        "tools/call" => {
-            let tool_name = req
-                .pointer("/params/name")
-                .and_then(|v| v.as_str())
-                .unwrap_or("");
-            if matches!(tool_name, "render_preview_png" | "simulate_cvd_preview") {
-                let tier = privacy_state
-                    .get()
-                    .unwrap_or(PrivacyTier::MetricsOnlyRedaction);
-                let sensitivity = session
-                    .lock()
-                    .map(|g| g.document_sensitivity)
-                    .unwrap_or(DocumentSensitivity {
-                        has_unknown_media: true,
-                        ..Default::default()
-                    });
-                if let Err(err) = enforce_preview_privacy(tier, None, sensitivity, false) {
-                    return (
-                        "403 Forbidden",
+    // Keep Harness privacy policy synchronized with Desktop Privacy Shield before every call.
+    if let Ok(mut h) = mcp_server.harness.lock() {
+        h.policy = privacy_tier_to_policy(tier);
+    }
+
+    let method = req.get("method").and_then(|v| v.as_str()).unwrap_or("");
+    let id = req.get("id").cloned().unwrap_or(serde_json::Value::Null);
+
+    // Pre-dispatch R-18 preview sensitivity barrier (preserves hard 403 PRIVACY_PIXEL_REDACTED).
+    if method == "tools/call" {
+        let tool_name = req
+            .pointer("/params/name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if matches!(tool_name, "render_preview_png" | "simulate_cvd_preview") {
+            let sensitivity = session
+                .lock()
+                .map(|g| g.document_sensitivity)
+                .unwrap_or(DocumentSensitivity {
+                    has_unknown_media: true,
+                    ..Default::default()
+                });
+            if let Err(err) = enforce_preview_privacy(tier, None, sensitivity, false) {
+                return (
+                    "403 Forbidden",
+                    Some(
                         serde_json::json!({
                             "jsonrpc": "2.0",
                             "id": id,
@@ -1120,32 +1419,111 @@ fn process_mcp_http(
                             }
                         })
                         .to_string(),
-                    );
+                    ),
+                );
+            }
+        }
+    }
+
+    // Capture pre-call document revision map when dispatching `tools/call`.
+    let (tool_name_opt, before_revs) = if method == "tools/call" {
+        let tool = req
+            .pointer("/params/name")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let revs: HashMap<String, u32> = mcp_server
+            .harness
+            .lock()
+            .map(|h| {
+                h.docs
+                    .iter()
+                    .map(|(k, b)| (k.as_str().to_string(), b.rev))
+                    .collect()
+            })
+            .unwrap_or_default();
+        (tool, revs)
+    } else {
+        (None, HashMap::new())
+    };
+
+    let (status_code, resp_val) = mcp_server.handle_jsonrpc_value(&req);
+
+    // Emit live tool activity + document sync callbacks after every `tools/call`.
+    if let Some(tool_name) = tool_name_opt {
+        let is_err = resp_val.as_ref().is_some_and(|v| {
+            v.get("error").is_some()
+                || v.pointer("/result/isError").and_then(|x| x.as_bool()) == Some(true)
+        });
+        let resp_doc_id = resp_val
+            .as_ref()
+            .and_then(|v| v.pointer("/result/structuredContent/documentId"))
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+            .or_else(|| {
+                req.pointer("/params/arguments/documentId")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_string)
+            });
+        let resp_rev = resp_val
+            .as_ref()
+            .and_then(|v| v.pointer("/result/structuredContent/rev"))
+            .and_then(|v| v.as_u64())
+            .map(|r| r as u32);
+
+        let (doc_cb, act_cb) = session
+            .lock()
+            .map(|g| (g.on_doc_sync.clone(), g.on_tool_activity.clone()))
+            .unwrap_or((None, None));
+
+        if let Some(cb) = act_cb {
+            cb(McpToolActivityEvent {
+                tool: tool_name.clone(),
+                ok: !is_err,
+                document_id: resp_doc_id.clone(),
+                rev: resp_rev,
+            });
+        }
+
+        if !is_err {
+            if let Some(cb) = doc_cb {
+                let changed_events: Vec<McpDocSyncEvent> = mcp_server
+                    .harness
+                    .lock()
+                    .map(|h| {
+                        let mut evs = Vec::new();
+                        for (doc_id, branch) in &h.docs {
+                            let key = doc_id.as_str();
+                            let prev = before_revs.get(key).copied();
+                            if prev.is_none() || prev != Some(branch.rev) {
+                                if let Ok(bytes) = figsmith_core::io::encode_plain(&branch.doc) {
+                                    if let Ok(doc_json) = String::from_utf8(bytes) {
+                                        evs.push(McpDocSyncEvent {
+                                            document_id: key.to_string(),
+                                            rev: branch.rev,
+                                            tool: tool_name.clone(),
+                                            created: prev.is_none(),
+                                            doc_json,
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                        evs
+                    })
+                    .unwrap_or_default();
+
+                for ev in changed_events {
+                    cb(ev);
                 }
             }
-            (
-                "200 OK",
-                serde_json::json!({
-                    "jsonrpc": "2.0",
-                    "id": id,
-                    "result": {
-                        "tool": tool_name,
-                        "ok": true
-                    }
-                })
-                .to_string(),
-            )
         }
-        _ => (
-            "200 OK",
-            serde_json::json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": { "ok": true }
-            })
-            .to_string(),
-        ),
     }
+
+    let status_line = match status_code {
+        202 => "202 Accepted",
+        _ => "200 OK",
+    };
+    (status_line, resp_val.map(|v| v.to_string()))
 }
 
 /// Pure-Rust RFC 3174 SHA-1 used strictly for RFC 6455 `Sec-WebSocket-Accept` handshake key derivation.
@@ -1588,6 +1966,141 @@ mod tests {
         assert!(ws_resp.starts_with("HTTP/1.1 101 Switching Protocols"));
         // RFC 6455 canonical test vector for key `dGhlIHNhbXBsZSBub25jZQ==`!
         assert!(ws_resp.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="));
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn real_mcp_http_exposes_28_tools_handles_chunked_and_emits_live_doc_sync() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::OpenLocalDefault);
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+        let port = handle.info.port;
+        let token = handle.handoff_token_for_test().to_string();
+
+        let synced: Arc<Mutex<Vec<McpDocSyncEvent>>> = Arc::new(Mutex::new(Vec::new()));
+        let activities: Arc<Mutex<Vec<McpToolActivityEvent>>> = Arc::new(Mutex::new(Vec::new()));
+        let synced_c = Arc::clone(&synced);
+        let act_c = Arc::clone(&activities);
+        handle.set_mcp_callbacks(
+            Arc::new(move |ev| synced_c.lock().unwrap().push(ev)),
+            Arc::new(move |act| act_c.lock().unwrap().push(act)),
+        );
+
+        let post_mcp = |body: &str| -> String {
+            send_raw_http(
+                port,
+                &format!(
+                    "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                ),
+            )
+        };
+
+        // 1. initialize returns protocolVersion + Mcp-Session-Id
+        let r_init = post_mcp(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}"#);
+        assert!(r_init.starts_with("HTTP/1.1 200 OK"));
+        assert!(r_init.contains("Mcp-Session-Id:"));
+        assert!(r_init.contains("figsmith-desktop"));
+
+        // 2. notifications/initialized (no id) -> 202 Accepted
+        let r_notif = post_mcp(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#);
+        assert!(r_notif.starts_with("HTTP/1.1 202 Accepted"));
+
+        // 3. GET /mcp -> 405 Method Not Allowed (Allow: POST, DELETE)
+        let r_get = send_raw_http(
+            port,
+            &format!("GET /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(r_get.starts_with("HTTP/1.1 405 Method Not Allowed"));
+        assert!(r_get.contains("Allow: POST, DELETE"));
+
+        // 4. tools/list returns all 28 grounded V1 tools
+        let r_list = post_mcp(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
+        assert!(r_list.starts_with("HTTP/1.1 200 OK"));
+        let list_body = r_list.split("\r\n\r\n").nth(1).unwrap();
+        let list_json: serde_json::Value = serde_json::from_str(list_body).unwrap();
+        assert_eq!(list_json["result"]["tools"].as_array().unwrap().len(), 28);
+
+        // 5. Chunked Transfer-Encoding create_journal_plate triggers live doc sync callback!
+        let create_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "name": "create_journal_plate",
+                "arguments": {
+                    "documentId": "crispri-demo",
+                    "title": "CRISPRi Pooled Screen",
+                    "preset": "nature-2col",
+                    "heightMm": 110,
+                    "rows": 1,
+                    "cols": 3,
+                    "marginMm": 4,
+                    "gapMm": 3
+                }
+            }
+        })
+        .to_string();
+        let chunked = format!(
+            "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n{:x}\r\n{}\r\n0\r\n\r\n",
+            create_body.len(),
+            create_body
+        );
+        let r_create = send_raw_http(port, &chunked);
+        assert!(r_create.starts_with("HTTP/1.1 200 OK"));
+        assert!(r_create.contains("\"documentId\":\"crispri-demo\""));
+        assert!(r_create.contains("\"layers\""));
+
+        // Verify live sync callback received created document JSON
+        {
+            let evs = synced.lock().unwrap();
+            assert_eq!(evs.len(), 1);
+            assert_eq!(evs[0].document_id, "crispri-demo");
+            assert!(evs[0].created);
+            assert_eq!(evs[0].tool, "create_journal_plate");
+            assert!(evs[0].doc_json.contains("CRISPRi Pooled Screen"));
+        }
+
+        // 6. add_text_label mutates document -> rev 1 + second live doc sync callback
+        let label_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+                "name": "add_text_label",
+                "arguments": {
+                    "documentId": "crispri-demo",
+                    "rev": 0,
+                    "nodeId": "title-1",
+                    "layerId": "main",
+                    "originMm": [10.0, 12.0],
+                    "runs": [{"text": "dCas9-KRAB Library", "bold": true, "italic": false, "baseline": "normal", "ink": "#0F172A"}],
+                    "fontPt": 8.0,
+                    "align": "left"
+                }
+            }
+        })
+        .to_string();
+        let r_label = post_mcp(&label_body);
+        assert!(r_label.starts_with("HTTP/1.1 200 OK"));
+        {
+            let evs = synced.lock().unwrap();
+            assert_eq!(evs.len(), 2);
+            assert_eq!(evs[1].rev, 1);
+            assert!(!evs[1].created);
+            assert!(evs[1].doc_json.contains("dCas9-KRAB Library"));
+        }
+        assert_eq!(activities.lock().unwrap().len(), 2);
+
+        // 7. DELETE /mcp -> 200 OK
+        let r_del = send_raw_http(
+            port,
+            &format!("DELETE /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(r_del.starts_with("HTTP/1.1 200 OK"));
 
         handle.shutdown_and_cleanup();
     }

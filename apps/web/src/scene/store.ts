@@ -8,7 +8,7 @@ export type CreditResolver = (iconOrCreditId: Id) => Credit | undefined;
 
 export type CommitResult = { ok: true; changed: Id[]; rev: number } | { ok: false; error: string; pointer: string; currentRev: number };
 
-type HistoryEntry = { doc: FigSmithDocV1; label: string };
+type HistoryEntry = { doc: FigSmithDocV1; label: string; squashKey?: string };
 
 export type DocStoreSnapshot = {
   doc: FigSmithDocV1;
@@ -213,8 +213,8 @@ export class DocStore {
     return true;
   }
 
-  /** Replace the document as ONE undoable step (e.g. 1-Click Journal Plate Generator). */
-  commitReplace(doc: FigSmithDocV1, label: string): CommitResult {
+  /** Replace the document as ONE undoable step (e.g. 1-Click Journal Plate Generator or live Copilot stream). */
+  commitReplace(doc: FigSmithDocV1, label: string, squashKey?: string): CommitResult {
     let next: FigSmithDocV1;
     try {
       next = validateDoc(doc);
@@ -223,8 +223,13 @@ export class DocStore {
       return { ok: false, error: ve ? ve.message : String(e), pointer: ve?.pointer ?? "", currentRev: this._rev };
     }
     this._preview = null;
-    this.undoStack.push({ doc: this._doc, label });
-    if (this.undoStack.length > 200) this.undoStack.shift();
+    const top = this.undoStack[this.undoStack.length - 1];
+    if (squashKey && top && top.squashKey === squashKey) {
+      top.label = label;
+    } else {
+      this.undoStack.push({ doc: this._doc, label, squashKey });
+      if (this.undoStack.length > 200) this.undoStack.shift();
+    }
     this.redoStack = [];
     this._doc = next;
     this._rev++;

@@ -7,6 +7,7 @@ import {
   installAppUpdate,
   type AppUpdateInfo,
   type FileSystemFileHandleLike,
+  type McpDocSyncEvent,
   type PrivacyTier,
   type UpdateProgressPayload,
 } from "../bridge/platform";
@@ -695,6 +696,76 @@ export function openTemplate(id: string) {
     saveState: "new",
     mode: t.mode,
   });
+}
+
+/** Apply a live document creation or edit emitted by the local Desktop MCP server (`:47861/mcp`). */
+let activeCopilotSquashKey: string | null = null;
+let lastMcpAppliedKey = "";
+let suppressUiSyncUntil = 0;
+
+export function setActiveCopilotRunKey(key: string | null) {
+  activeCopilotSquashKey = key;
+}
+
+export function shouldSuppressUiMcpEcho(): boolean {
+  return Date.now() < suppressUiSyncUntil || activeCopilotSquashKey !== null;
+}
+
+export function applyMcpDocSync(ev: McpDocSyncEvent, squashKey?: string): boolean {
+  try {
+    const dedupeKey = `${ev.documentId}:${ev.rev}:${ev.docJson.length}`;
+    if (dedupeKey === lastMcpAppliedKey && docStore.doc.documentId === ev.documentId) {
+      return true;
+    }
+    const parsed = validateDoc(parseStrict(ev.docJson));
+    lastMcpAppliedKey = dedupeKey;
+    suppressUiSyncUntil = Date.now() + 800;
+
+    const icons = Object.values(parsed.nodes).filter((n) => n.type === "icon");
+    const hasEditorial = icons.some((n) => n.iconId.startsWith("fs_ed_"));
+    const hasStudio3d = icons.some((n) => !n.iconId.startsWith("fs_ed_"));
+    const inferredStyle: RenderStyle = hasEditorial && !hasStudio3d ? "editorial" : state.renderStyle;
+
+    const effectiveKey = squashKey ?? activeCopilotSquashKey ?? undefined;
+
+    // 1. Update active tab in place (live node-by-node rendering with one squashed undo step).
+    if (state.hasActiveDoc && docStore.doc.documentId === parsed.documentId) {
+      docStore.commitReplace(parsed, `Copilot: ${ev.tool}`, effectiveKey);
+      if (state.view !== "studio" || state.renderStyle !== inferredStyle) {
+        studio.set({ view: "studio", renderStyle: inferredStyle });
+      }
+      if (ev.created) {
+        viewport.fit(parsed.artboard.widthMm, parsed.artboard.heightMm);
+      }
+      recordRecentDoc(parsed);
+      return true;
+    }
+
+    // 2. If another open tab owns this documentId, switch to it and update live.
+    const existingTab = state.tabs.find((t) => t.snapshot.doc.documentId === parsed.documentId);
+    if (existingTab) {
+      switchTab(existingTab.tabId);
+      docStore.commitReplace(parsed, `Copilot: ${ev.tool}`, effectiveKey);
+      if (state.renderStyle !== inferredStyle) {
+        studio.set({ renderStyle: inferredStyle });
+      }
+      recordRecentDoc(parsed);
+      return true;
+    }
+
+    // 3. Brand-new document created by MCP (`create_journal_plate`) -> open in a NEW tab,
+    //    preserving the user's currently open tab and all its edits completely untouched!
+    openDocInNewTab(parsed, {
+      fileName: `${parsed.title}.figsmith`,
+      saveState: "new",
+      mode: "workflow",
+      renderStyle: inferredStyle,
+      iconStyle: hasEditorial && !hasStudio3d ? "editorial" : undefined,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function openCuratedTemplate(entry: CuratedTemplateEntry) {

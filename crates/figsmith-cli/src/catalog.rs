@@ -73,6 +73,26 @@ pub fn home_dir() -> Option<PathBuf> {
 }
 
 impl Catalog {
+    /// Load one verified `.fspack` directly from in-memory bytes (e.g., Desktop embedded assets).
+    pub fn load_bytes(&mut self, name: &str, bytes: &[u8], expected_sha256: Option<&str>) {
+        match FsPack::load(bytes, expected_sha256, DEFAULT_MAX_TAR_BYTES) {
+            Ok(p) => {
+                if self.packs.iter().any(|q| q.sha256 == p.sha256) {
+                    return;
+                }
+                self.loaded.push(LoadedPack {
+                    pack_id: p.pack_id.clone(),
+                    sha256: p.sha256.clone(),
+                    icons: p.icons.len(),
+                    rejected: p.rejected.len(),
+                    index_verified: expected_sha256.is_some(),
+                });
+                self.packs.push(p);
+            }
+            Err(e) => self.errors.push(format!("{name}: {e}")),
+        }
+    }
+
     /// Load one explicit pack file (verified against a sibling index when one lists it).
     pub fn load_file(&mut self, path: &Path) {
         let digests = path.parent().map(index_digests).unwrap_or_default();
@@ -88,22 +108,7 @@ impl Catalog {
                 return;
             }
         };
-        match FsPack::load(&bytes, expected.as_deref(), DEFAULT_MAX_TAR_BYTES) {
-            Ok(p) => {
-                if self.packs.iter().any(|q| q.sha256 == p.sha256) {
-                    return;
-                }
-                self.loaded.push(LoadedPack {
-                    pack_id: p.pack_id.clone(),
-                    sha256: p.sha256.clone(),
-                    icons: p.icons.len(),
-                    rejected: p.rejected.len(),
-                    index_verified: expected.is_some(),
-                });
-                self.packs.push(p);
-            }
-            Err(e) => self.errors.push(format!("{name}: {e}")),
-        }
+        self.load_bytes(&name, &bytes, expected.as_deref());
     }
 
     /// Load every `*.fspack` in `dir` (sorted by name).

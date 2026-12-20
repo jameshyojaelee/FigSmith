@@ -32,8 +32,8 @@ use crate::clipboard::{
 };
 use crate::copilot::{
     default_cli_search_dirs, detect_providers_in_dirs, locate_figure_harness_skill,
-    run_copilot_prompt_with_policy, CopilotPromptRequest, CopilotPromptResponse,
-    CopilotProvidersReport,
+    run_copilot_prompt_with_mcp, CopilotPromptRequest, CopilotPromptResponse,
+    CopilotProvidersReport, McpLaunchAuth,
 };
 use crate::error::DesktopError;
 use crate::macos::{
@@ -54,8 +54,8 @@ use serde::Serialize;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::Mutex;
-use tauri::{Manager, RunEvent, State};
+use std::sync::{Arc, Mutex};
+use tauri::{Emitter, Manager, RunEvent, State};
 
 /// Desktop application identifier.
 pub const APP_IDENTIFIER: &str = "org.figsmith.desktop";
@@ -92,6 +92,13 @@ pub struct PlatformCapabilities {
     pub promotion_policy: ProMotionHookDisposition,
     pub titlebar_inset_px: u16,
     pub bundled_fonts: [&'static str; 2],
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncedDocAck {
+    pub document_id: String,
+    pub rev: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -216,28 +223,81 @@ pub mod commands {
     }
 
     #[tauri::command]
+    pub fn sync_active_document(
+        bridge: State<'_, ManagedRuntimeBridge>,
+        doc_json: String,
+        rev: u32,
+    ) -> Result<SyncedDocAck, DesktopError> {
+        let guard = bridge
+            .0
+            .lock()
+            .map_err(|_| DesktopError::ToolError("Runtime bridge lock poisoned".to_string()))?;
+        let handle = guard
+            .as_ref()
+            .ok_or_else(|| DesktopError::ToolError("Runtime bridge not active".to_string()))?;
+        let (document_id, rev) = handle.sync_document_from_ui(&doc_json, rev)?;
+        Ok(SyncedDocAck { document_id, rev })
+    }
+
+    #[tauri::command]
     pub async fn copilot_run_prompt(
         privacy: State<'_, PrivacyState>,
         runtime: State<'_, DesktopRuntimeInfo>,
+        bridge: State<'_, ManagedRuntimeBridge>,
         request: CopilotPromptRequest,
     ) -> Result<CopilotPromptResponse, DesktopError> {
         let server_tier = privacy.get()?;
         let mcp_url = runtime.mcp_http_url.clone();
         let audit_dir = default_figsmith_dir().ok();
-        tauri::async_runtime::spawn_blocking(move || {
+
+        let (bearer_token, before_revs) = {
+            let guard = bridge
+                .0
+                .lock()
+                .map_err(|_| DesktopError::ToolError("Runtime bridge lock poisoned".to_string()))?;
+            if let Some(handle) = guard.as_ref() {
+                if let Some(doc_json) = request.active_doc_json.as_deref() {
+                    let _ = handle.sync_document_from_ui(
+                        doc_json,
+                        request.active_doc_rev.unwrap_or(0),
+                    );
+                }
+                (
+                    Some(handle.handoff_token().to_string()),
+                    handle.snapshot_doc_revs(),
+                )
+            } else {
+                (None, std::collections::HashMap::new())
+            }
+        };
+
+        let mcp_auth = McpLaunchAuth {
+            bearer_token,
+            runtime_dir: audit_dir.clone(),
+        };
+
+        let mut resp = tauri::async_runtime::spawn_blocking(move || {
             let dirs = default_cli_search_dirs();
             let skill = locate_figure_harness_skill();
-            run_copilot_prompt_with_policy(
+            run_copilot_prompt_with_mcp(
                 &request,
                 server_tier,
                 &mcp_url,
                 skill.as_deref(),
                 audit_dir.as_deref(),
                 &dirs,
+                &mcp_auth,
             )
         })
         .await
-        .map_err(|e| DesktopError::ToolError(format!("Copilot runner worker failed: {e}")))?
+        .map_err(|e| DesktopError::ToolError(format!("Copilot runner worker failed: {e}")))??;
+
+        if let Ok(guard) = bridge.0.lock() {
+            if let Some(handle) = guard.as_ref() {
+                resp.modified_docs = handle.collect_modified_docs_since(&before_revs);
+            }
+        }
+        Ok(resp)
     }
 
     #[tauri::command]
@@ -358,6 +418,29 @@ pub fn run() {
 
             let reg = app.state::<WindowRegistry>();
             reg.register_window("main", None, FigSmithFileFormat::SceneJson);
+
+            // Load embedded 2,020-icon pack into the live MCP server and wire real-time
+            // document sync + tool activity events straight back to the Studio canvas.
+            if let Ok(guard) = app.state::<ManagedRuntimeBridge>().0.lock() {
+                if let Some(handle) = guard.as_ref() {
+                    if let Some(asset) = app
+                        .asset_resolver()
+                        .get("packs/pack-core-hero.fspack".to_string())
+                    {
+                        let _ = handle.load_embedded_pack("pack-core-hero.fspack", asset.bytes());
+                    }
+                    let doc_handle = app.handle().clone();
+                    let act_handle = app.handle().clone();
+                    handle.set_mcp_callbacks(
+                        Arc::new(move |ev| {
+                            let _ = doc_handle.emit("figsmith:mcp-doc-sync", ev);
+                        }),
+                        Arc::new(move |act| {
+                            let _ = act_handle.emit("figsmith:mcp-tool-activity", act);
+                        }),
+                    );
+                }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -374,6 +457,7 @@ pub fn run() {
             commands::mark_document_dirty,
             commands::discover_biosuite_peers,
             commands::copilot_detect_providers,
+            commands::sync_active_document,
             commands::copilot_run_prompt,
             commands::save_export_file,
             commands::check_for_app_update,

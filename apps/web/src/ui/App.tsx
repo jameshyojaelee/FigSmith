@@ -9,18 +9,22 @@ import {
   getNativePrivacyTier,
   listenTauriEvent,
   macTauri,
+  syncNativeActiveDocument,
   updateNativeDocumentSensitivity,
+  type McpDocSyncEvent,
   type UpdateProgressPayload,
 } from "../bridge/platform";
-import { mm3 } from "../scene/canonical";
+import { encodeCanonical, mm3 } from "../scene/canonical";
 import * as A from "../state/actions";
 import {
+  applyMcpDocSync,
   closeTab,
   cycleTab,
   docStore,
   newBlankDocument,
   reopenClosedTab,
   runUpdateCheck,
+  shouldSuppressUiMcpEcho,
   studio,
   useDoc,
   useStudio,
@@ -216,6 +220,9 @@ export function App() {
     const unlistenProgress = listenTauriEvent<UpdateProgressPayload>("figsmith:update-progress", (payload) => {
       studio.set({ updateProgress: payload });
     });
+    const unlistenMcpDoc = listenTauriEvent<McpDocSyncEvent>("figsmith:mcp-doc-sync", (ev) => {
+      applyMcpDocSync(ev);
+    });
     const timer = window.setTimeout(() => {
       if (studio.get().privacyTier !== "airgapped_local_only") {
         void runUpdateCheck({ silent: true });
@@ -225,8 +232,24 @@ export function App() {
       window.clearTimeout(timer);
       unlistenMenu();
       unlistenProgress();
+      unlistenMcpDoc();
     };
   }, []);
+
+  // Keep the Desktop MCP Harness synchronized with the active Studio canvas so both
+  // In-App Copilot and external CLI agents see the user's latest edits immediately.
+  useEffect(() => {
+    if (!env.isTauri || !studio.get().hasActiveDoc || shouldSuppressUiMcpEcho()) return;
+    const timer = window.setTimeout(() => {
+      if (shouldSuppressUiMcpEcho()) return;
+      try {
+        void syncNativeActiveDocument(encodeCanonical(docSnap.doc), docSnap.rev);
+      } catch {
+        /* ignore serialization errors */
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [docSnap.rev, docSnap.doc]);
 
   useEffect(() => {
     const nodes = Object.values(docSnap.doc.nodes);

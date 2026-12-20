@@ -306,3 +306,133 @@ test("signed in-app updater surfaces Update badge and Download & Restart dialog 
   await expect(dlg.getByTestId("install-update-btn")).toBeVisible();
   await expect(page.getByTestId("footer-update-btn")).toContainText("Update v0.2.0");
 });
+
+test("Copilot live MCP sync opens newly generated figure in a new tab while preserving existing tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const newDoc = {
+      schemaVersion: "figsmith-v1.0.0",
+      documentId: "crispri-pooled-screen",
+      title: "Sanjana CRISPRi Pooled Screen",
+      journalPreset: "nature-2col",
+      artboard: { unit: "mm", widthMm: 183, heightMm: 110, bleedMm: 0, backgroundHex: "#FFFFFF" },
+      theme: {
+        paletteId: "editorial",
+        slots: ["#0F766E", "#1D4ED8", "#B45309", "#BE123C", "#6D28D9", "#334155"],
+        stroke: "#0F172A",
+      },
+      layers: [{ id: "main", name: "Main", visible: true, locked: false, roots: ["lbl-1"] }],
+      nodes: {
+        "lbl-1": {
+          id: "lbl-1",
+          name: "lbl-1",
+          type: "text",
+          visible: true,
+          locked: false,
+          opacity: 1,
+          creditIds: [],
+          originMm: [12, 18],
+          rotationDeg: 0,
+          scale: 1,
+          runs: [{ text: "dCas9-KRAB Pooled Library", bold: true, italic: false, baseline: "normal", ink: "#0F172A" }],
+          fontPt: 8,
+          align: "left",
+        },
+      },
+      attribution: {},
+      provenance: {},
+      captionPanelRefs: null,
+    };
+
+    const listeners: Record<string, Array<(ev: { payload: unknown }) => void>> = {};
+    (window as any).__TAURI__ = {
+      event: {
+        listen: async (name: string, cb: (ev: { payload: unknown }) => void) => {
+          (listeners[name] ??= []).push(cb);
+          return () => {};
+        },
+      },
+    };
+    (window as any).__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string, args?: any) => {
+        if (cmd === "get_platform_capabilities") return { os: "macos" };
+        if (cmd === "get_privacy_tier") return "open_local_default";
+        if (cmd === "discover_biosuite_peers") return [];
+        if (cmd === "sync_active_document") return { documentId: "ok", rev: 0 };
+        if (cmd === "get_desktop_runtime_info") {
+          return {
+            app: "figsmith",
+            identifier: "org.figsmith.desktop",
+            version: "0.1.0",
+            pid: 1234,
+            host: "127.0.0.1",
+            port: 47861,
+            wsUrl: "ws://127.0.0.1:47861/ws",
+            mcpHttpUrl: "http://127.0.0.1:47861/mcp",
+            runtimeFile: "~/.figsmith/desktop-runtime.json",
+            protocolScheme: "figasset",
+            biosuitePorts: { figsmith: 47861, pstash: 47821, flowcyto: 47831, sigcurve: 47841, pixelogy: 47851 },
+            ownedRuntimeFile: true,
+          };
+        }
+        if (cmd === "copilot_detect_providers") {
+          return {
+            privacyTier: "open_local_default",
+            mcpHttpUrl: "http://127.0.0.1:47861/mcp",
+            skillAvailable: true,
+            providers: [
+              {
+                provider: "claude",
+                displayName: "Claude Code",
+                localOnly: false,
+                available: true,
+                binaryPath: "/usr/local/bin/claude",
+                allowedUnderPrivacy: true,
+                blockedReason: null,
+              },
+            ],
+          };
+        }
+        if (cmd === "copilot_run_prompt") {
+          if (!args?.request?.activeDocJson) throw new Error("expected activeDocJson pre-sync");
+          const ev = {
+            documentId: "crispri-pooled-screen",
+            rev: 1,
+            tool: "create_journal_plate",
+            created: true,
+            docJson: JSON.stringify(newDoc),
+          };
+          for (const cb of listeners["figsmith:mcp-doc-sync"] ?? []) cb({ payload: ev });
+          return {
+            provider: "claude",
+            binaryPath: "/usr/local/bin/claude",
+            args: ["-p", "--output-format", "text", "--model", "sonnet"],
+            privacyTier: "open_local_default",
+            executed: true,
+            exitCode: 0,
+            timedOut: false,
+            stdout: "Built Sanjana CRISPRi Pooled Screen diagram in crispri-pooled-screen.",
+            stderr: "",
+            modifiedDocs: [ev],
+          };
+        }
+        return null;
+      },
+    };
+  });
+
+  await page.goto("/?view=studio");
+  await page.getByTestId("header-copilot-btn").click();
+  const drawer = page.getByTestId("personal-ai-drawer");
+  await expect(drawer.getByTestId("mcp-bridge-badge")).toHaveText("MCP connected");
+
+  await drawer.locator("#ai-prompt-textarea").fill("make Sanjana lab CRISPRi pooled screen workflow diagram");
+  await drawer.getByRole("button", { name: "Run Copilot" }).click();
+
+  // Brand-new diagram opens live in Tab 2 while original figure remains preserved in Tab 1!
+  await expect(page.locator('[data-testid="doc-tab-bar"] .doc-tab')).toHaveCount(2);
+  await expect(page.getByTestId("doc-title-btn")).toContainText("Sanjana CRISPRi Pooled Screen");
+  await expect(drawer.locator(".ai-output")).toContainText("Built Sanjana CRISPRi Pooled Screen");
+});

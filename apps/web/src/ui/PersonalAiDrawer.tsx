@@ -6,15 +6,26 @@ import {
   detectCopilotProviders,
   env,
   getDesktopRuntimeInfo,
+  listenTauriEvent,
   runCopilotPrompt,
   type CopilotEffort,
   type CopilotProviderId,
   type CopilotProviderInfo,
   type DesktopRuntimeInfo,
+  type McpToolActivityEvent,
   type PrivacyTier,
 } from "../bridge/platform";
+import { encodeCanonical } from "../scene/canonical";
 import * as A from "../state/actions";
-import { docStore, studio, toast, useDoc, useStudio } from "../state/studio";
+import {
+  applyMcpDocSync,
+  docStore,
+  setActiveCopilotRunKey,
+  studio,
+  toast,
+  useDoc,
+  useStudio,
+} from "../state/studio";
 import { Picker, type PickerOption } from "./Picker";
 
 const INSTALL_CMD = "npx @figsmith/cli install-agent --host all";
@@ -148,6 +159,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const [prefs, setPrefs] = useState<CopilotPrefs>(() => loadCopilotPrefs());
   const [prompt, setPrompt] = useState("");
   const [running, setRunning] = useState(false);
+  const [liveActivity, setLiveActivity] = useState<{ count: number; lastTool: string; ok: boolean } | null>(null);
   const [output, setOutput] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -204,6 +216,17 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       cancelled = true;
     };
   }, [open, privacyTier]);
+
+  useEffect(() => {
+    if (!open || !env.isTauri) return;
+    return listenTauriEvent<McpToolActivityEvent>("figsmith:mcp-tool-activity", (ev) => {
+      setLiveActivity((cur) => ({
+        count: (cur?.count ?? 0) + 1,
+        lastTool: ev.tool,
+        ok: ev.ok,
+      }));
+    });
+  }, [open]);
 
   const providerOptions = useMemo<PickerOption<CopilotProviderId>[]>(
     () =>
@@ -284,17 +307,26 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       return;
     }
 
+    const st = studio.get();
     const d = docStore.doc;
     const hasImageAttachment = /data:image\//i.test(text);
-    const enrichedPrompt = [
-      `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}x${d.artboard.heightMm} mm) | Nodes: ${Object.keys(d.nodes).length}`,
-      text,
-    ].join("\n");
+    const styleHint =
+      st.renderStyle === "editorial"
+        ? "Editorial Flat (prefer matte fs_ed_* Nature Reviews icons)"
+        : "Studio 3D (shaded fs_studio_* / niaid_* / servier_* icons, or fs_ed_* if editorial flat is requested)";
+    const contextHeader = st.hasActiveDoc
+      ? `Active document: ${d.documentId} (rev ${docStore.rev}) | Title: "${d.title}" | Preset: ${d.journalPreset} (${d.artboard.widthMm}x${d.artboard.heightMm} mm) | Layers: ${d.layers.map((l) => l.id).join(", ")} | Nodes: ${Object.keys(d.nodes).length} | Style: ${styleHint}`
+      : `Active document: none (Home screen) | Preferred style: ${styleHint} — call create_journal_plate to open a new figure in Studio.`;
+    const enrichedPrompt = [contextHeader, text].join("\n");
 
     if (mcpConnected && runtime) {
+      const runKey = `copilot-${Date.now().toString(36)}`;
       setRunning(true);
+      setLiveActivity({ count: 0, lastTool: "connecting…", ok: true });
       setOutput(null);
+      setActiveCopilotRunKey(runKey);
       try {
+        const activeDocJson = st.hasActiveDoc ? encodeCanonical(d) : null;
         const res = await runCopilotPrompt({
           provider: selectedProvider,
           prompt: enrichedPrompt,
@@ -302,7 +334,21 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           effort: selectedEffort,
           privacyTier,
           hasImageAttachment,
+          activeDocJson,
+          activeDocRev: st.hasActiveDoc ? docStore.rev : null,
         });
+        const modified = res.modifiedDocs ?? [];
+        for (const ev of modified) {
+          applyMcpDocSync(ev, runKey);
+        }
+        if (modified.length > 0) {
+          const last = modified[modified.length - 1];
+          toast(
+            last.created
+              ? `Copilot created “${docStore.doc.title}” (${Object.keys(docStore.doc.nodes).length} nodes).`
+              : `Copilot updated “${docStore.doc.title}” (${Object.keys(docStore.doc.nodes).length} nodes).`,
+          );
+        }
         setOutput(
           res.stdout.trim() ||
             res.stderr.trim() ||
@@ -313,6 +359,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         setOutput(msg);
         toast(msg, "error");
       } finally {
+        setActiveCopilotRunKey(null);
         setRunning(false);
       }
       return;
@@ -513,6 +560,11 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               {running ? "Running…" : mcpConnected ? "Run Copilot" : "Copy Brief"}
             </button>
           </div>
+          {running && liveActivity && (
+            <small className="mono" style={{ display: "block", marginTop: 8, opacity: 0.85 }} data-testid="ai-live-activity">
+              Live MCP · {liveActivity.count} tool {liveActivity.count === 1 ? "call" : "calls"} · {liveActivity.lastTool}
+            </small>
+          )}
           {output && <pre className="ai-output">{output}</pre>}
         </section>
 

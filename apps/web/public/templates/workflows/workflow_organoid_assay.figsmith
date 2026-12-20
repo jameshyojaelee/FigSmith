@@ -1,0 +1,559 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 94,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "bioicons_community_divakar_badal_inverted_microscope": {
+      "author": "Divakar-Badal",
+      "id": "bioicons_community_divakar_badal_inverted_microscope",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 13515B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "inverted microscope by Divakar-Badal (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 10.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 117.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 64.5
+        },
+        {
+          "name": "east",
+          "x": 118.5,
+          "y": 64.5
+        }
+      ],
+      "sha256_norm": "a848fe57d7f450cce2edcec7a2ad918810f3369902a7d15d130a8ae2847ba6d7",
+      "sha256_raw": "6b1831d3219fa03257458cae5afec11461e600f8c39d35fc564a1d4b117b378d",
+      "sha256_verbatim": "a848fe57d7f450cce2edcec7a2ad918810f3369902a7d15d130a8ae2847ba6d7",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Microbiology/Divakar-Badal/inverted_microscope.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Divakar-Badal",
+        "Microbiology"
+      ],
+      "title": "inverted microscope",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_665": {
+      "author": "Aislinn Cohen",
+      "id": "niaid_665",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 172B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Organoid by Aislinn Cohen (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "14f9be7f44d6a34e97452fc47ce1ef5dba818cefb90eaaa94ad5fcdbd45c4a37",
+      "sha256_raw": "3593dc36131ad57ee5b79cfd4666aa94b22f6296d8849281419b49006e74a6af",
+      "sha256_verbatim": "14f9be7f44d6a34e97452fc47ce1ef5dba818cefb90eaaa94ad5fcdbd45c4a37",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/665",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "CL:0000034",
+        "Cells and Organelles",
+        "Cellular Processes",
+        "ESC",
+        "HSC",
+        "MESH:D013234",
+        "Organoid; technique;",
+        "Techniques",
+        "differentiation",
+        "iPSC",
+        "organoid",
+        "pluripotent",
+        "stem cell"
+      ],
+      "title": "Organoid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "scidraw_26b79ad6_petri_dish": {
+      "author": "Diogo Losch De Oliveira",
+      "id": "scidraw_26b79ad6_petri_dish",
+      "modifications_history": [
+        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.6808886)",
+        "FigSmith v1.0: stripped 1681B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Petri Dish by Diogo Losch De Oliveira (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 107.5
+        },
+        {
+          "name": "west",
+          "x": 3.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 124.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "6cee0e19056bd9c5a48e70fe8852c69f6a5ae53f77b39f6c09b412aad0abda69",
+      "sha256_raw": "331b3ac90205811903a1552602cba1f4d1d1b5f72fa94f26409c86fee5765fea",
+      "sha256_verbatim": "6cee0e19056bd9c5a48e70fe8852c69f6a5ae53f77b39f6c09b412aad0abda69",
+      "source": "scidraw",
+      "source_url": "https://scidraw.io/files/petri_dish_color.svg",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "96-well",
+        "EFO:0000001",
+        "MESH:D002478",
+        "agar plate",
+        "beaker",
+        "cell culture",
+        "doi:10.5281/zenodo.6808886",
+        "flask",
+        "organoid",
+        "other",
+        "petri dish"
+      ],
+      "title": "Petri Dish",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_organoid_assay",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "dish",
+        "org1",
+        "plate24",
+        "scope",
+        "c1",
+        "c2",
+        "c3",
+        "t1",
+        "t2"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "dish",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "org1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "org1",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "plate24",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "plate24",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "scope",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "dish": {
+      "creditIds": [
+        "scidraw_26b79ad6_petri_dish"
+      ],
+      "iconId": "scidraw_26b79ad6_petri_dish",
+      "id": "dish",
+      "locked": false,
+      "name": "Matrigel Seeding",
+      "opacity": 1,
+      "originMm": [
+        10,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "org1": {
+      "creditIds": [
+        "niaid_665"
+      ],
+      "iconId": "niaid_665",
+      "id": "org1",
+      "locked": false,
+      "name": "Organoid Expansion",
+      "opacity": 1,
+      "originMm": [
+        46,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "plate24": {
+      "creditIds": [],
+      "format": 24,
+      "id": "plate24",
+      "locked": false,
+      "name": "24-Well Drug Matrix",
+      "opacity": 1,
+      "originMm": [
+        82,
+        26
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": null,
+      "type": "microplate",
+      "visible": true,
+      "wells": [
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot3",
+          "status": "overflow",
+          "value": null
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": null,
+          "status": "missing",
+          "value": null
+        }
+      ],
+      "widthMm": 44
+    },
+    "scope": {
+      "creditIds": [
+        "bioicons_community_divakar_badal_inverted_microscope"
+      ],
+      "iconId": "bioicons_community_divakar_badal_inverted_microscope",
+      "id": "scope",
+      "locked": false,
+      "name": "High-Content Confocal",
+      "opacity": 1,
+      "originMm": [
+        142,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "t1",
+      "locked": false,
+      "name": "Label: Day 0-7 Culture",
+      "opacity": 1,
+      "originMm": [
+        44,
+        62
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Day 0-7 Culture"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "t2",
+      "locked": false,
+      "name": "Label: 72 h Compound Screen",
+      "opacity": 1,
+      "originMm": [
+        86,
+        62
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "72 h Compound Screen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Biopsy -> 3D Organoid Ex",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Biopsy -> 3D Organoid Expansion -> High-Content Screening"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Patient-Derived 3D Organoid Screening Workflow"
+}

@@ -1,0 +1,1594 @@
+//! Single-port multiplexed BioSuite & MCP loopback bridge (`127.0.0.1:47861`, `Rulings R-06, R-18`).
+//!
+//! Multiplexes `/ws`, Streamable HTTP `/mcp`, and `/api/biosuite/*` on `127.0.0.1:47861`
+//! (with ephemeral `127.0.0.1:0` fallback if `:47861` is already occupied, never clobbering
+//! an active Desktop discovery file).
+//!
+//! Security invariants enforced strictly in order:
+//! 1. Loopback peer IP (`127.0.0.1` / `::1`) only.
+//! 2. Pre-auth admission BEFORE reading bodies:
+//!    - Single `Host` header strictly matching `127.0.0.1:<port>`, `localhost:<port>`, or `[::1]:<port>` (`403` otherwise).
+//!    - Absent OR allowlisted `Origin` (`tauri://localhost`, `http://tauri.localhost`, `https://tauri.localhost`,
+//!      `figasset://localhost`, or `http://127.0.0.1[:port]` / `http://localhost[:port]` / `http://[::1][:port]`;
+//!      rejects `null`, duplicate, userinfo, path, or suffix-lookalike like `localhost.evil.com` with `403`).
+//! 3. Constant-time `Authorization: Bearer <token>` check on ALL endpoints including `/ws` (`401` on mismatch).
+//! 4. Strict payload caps (`4 MiB` ordinary JSON, `47 MiB` for `/api/biosuite/push`, `413` before allocation).
+//! 5. Owner-only `0700` `~/.figsmith/` dir and atomic `0600` create-new + `fsync` + rename
+//!    `desktop-runtime.json` (refusing symlinks and foreign ownership; cleaned up on exit ONLY
+//!    when both PID and handoff token still match).
+
+use crate::error::DesktopError;
+use crate::privacy::{
+    enforce_preview_privacy, DocumentSensitivity, PrivacyState, PrivacyTier,
+};
+use base64::Engine as _;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::HashMap;
+use std::fs::{self, DirBuilder, OpenOptions};
+use std::io::{ErrorKind, Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+pub const DEFAULT_BRIDGE_PORT: u16 = 47861;
+pub const HEADLESS_FALLBACK_PORT: u16 = 47862;
+pub const PSTASH_BRIDGE_PORT: u16 = 47821;
+pub const FLOWCYTO_BRIDGE_PORT: u16 = 47831;
+pub const SIGCURVE_BRIDGE_PORT: u16 = 47841;
+pub const PIXELOGY_BRIDGE_PORT: u16 = 47851;
+
+const MAX_HEADER_BYTES: usize = 32 * 1024;
+const MAX_ORDINARY_JSON_BYTES: usize = 4 * 1024 * 1024;
+const MAX_PUSH_REQUEST_BYTES: usize = 47 * 1024 * 1024;
+const MAX_DECODED_MEDIA_BYTES: usize = 32 * 1024 * 1024;
+const MAX_WS_CLIENTS: usize = 16;
+const WS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
+const WS_IDLE_READ_TIMEOUT: Duration = Duration::from_secs(60);
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BioSuitePorts {
+    pub figsmith: u16,
+    pub pstash: u16,
+    pub flowcyto: u16,
+    pub sigcurve: u16,
+    pub pixelogy: u16,
+}
+
+impl Default for BioSuitePorts {
+    fn default() -> Self {
+        Self {
+            figsmith: DEFAULT_BRIDGE_PORT,
+            pstash: PSTASH_BRIDGE_PORT,
+            flowcyto: FLOWCYTO_BRIDGE_PORT,
+            sigcurve: SIGCURVE_BRIDGE_PORT,
+            pixelogy: PIXELOGY_BRIDGE_PORT,
+        }
+    }
+}
+
+/// On-disk `~/.figsmith/desktop-runtime.json` matching `SCENE_SCHEMA_V1.md §6`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopRuntimeFile {
+    pub version: u32,
+    pub app: String,
+    pub app_version: String,
+    pub pid: u32,
+    pub started_at: String,
+    pub ws_url: String,
+    pub mcp_http_url: String,
+    pub handoff_token: String,
+    pub privacy_mode: PrivacyTier,
+    pub protocols: Vec<String>,
+}
+
+/// Public runtime metadata returned to the trusted Tauri frontend via IPC
+/// (intentionally omits `handoff_token` per `SCENE_SCHEMA_V1.md §6`: never put credentials in renderer!).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopRuntimeInfo {
+    pub app: String,
+    pub identifier: String,
+    pub version: String,
+    pub pid: u32,
+    pub host: String,
+    pub port: u16,
+    pub ws_url: String,
+    pub mcp_http_url: String,
+    pub runtime_file: String,
+    pub protocol_scheme: String,
+    pub biosuite_ports: BioSuitePorts,
+    pub owned_runtime_file: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BioSuiteStatusResponse {
+    pub app: String,
+    pub version: u32,
+    pub protocols: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PushRequest {
+    pub protocol: String,
+    pub request_id: String,
+    pub document_id: String,
+    pub base_rev: i64,
+    pub node_id: String,
+    pub layer_id: String,
+    pub origin_mm: [f64; 2],
+    pub panel: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PushAck {
+    pub request_id: String,
+    pub document_id: String,
+    pub rev: i64,
+    pub node_id: String,
+    pub status: String,
+}
+
+/// Discovered local BioSuite sibling peer verified for ownership, live PID, and literal loopback.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VerifiedBioSuitePeer {
+    pub app: String,
+    pub port: u16,
+    pub pid: u32,
+    pub ws_url: String,
+    pub protocols: Vec<String>,
+}
+
+#[derive(Debug, Default)]
+struct BridgeSessionState {
+    /// Replay cache keyed by `request_id` -> `(payload_sha256, ack)` per `SCENE_SCHEMA_V1.md §6`.
+    push_replays: HashMap<String, (String, PushAck)>,
+    /// Current document sensitivity used to enforce `PRIVACY_PIXEL_REDACTED` on `/mcp`.
+    document_sensitivity: DocumentSensitivity,
+}
+
+/// Lifecycle guard for the bound loopback bridge server and `~/.figsmith/desktop-runtime.json`.
+pub struct DesktopRuntimeHandle {
+    pub info: DesktopRuntimeInfo,
+    runtime_file_path: PathBuf,
+    handoff_token: String,
+    owned_runtime_file: bool,
+    shutdown: Arc<AtomicBool>,
+    listener_port: Option<u16>,
+    thread: Option<JoinHandle<()>>,
+    session: Arc<Mutex<BridgeSessionState>>,
+}
+
+impl DesktopRuntimeHandle {
+    /// Update the active document sensitivity evaluated on `/mcp` preview requests (`Ruling R-18`).
+    pub fn set_document_sensitivity(&self, sensitivity: DocumentSensitivity) {
+        if let Ok(mut guard) = self.session.lock() {
+            guard.document_sensitivity = sensitivity;
+        }
+    }
+
+    #[cfg(test)]
+    pub fn handoff_token_for_test(&self) -> &str {
+        &self.handoff_token
+    }
+
+    /// Gracefully stop the listener and delete `desktop-runtime.json` ONLY when owned by this
+    /// process AND both `pid` and `handoffToken` still match (`SCENE_SCHEMA_V1.md §6`).
+    pub fn shutdown_and_cleanup(&mut self) {
+        self.shutdown.store(true, Ordering::SeqCst);
+        if let Some(port) = self.listener_port.take() {
+            let _ = TcpStream::connect_timeout(
+                &SocketAddr::from(([127, 0, 0, 1], port)),
+                Duration::from_millis(50),
+            );
+        }
+        if let Some(handle) = self.thread.take() {
+            let _ = handle.join();
+        }
+        if self.owned_runtime_file {
+            if let Ok(meta) = fs::symlink_metadata(&self.runtime_file_path) {
+                if !meta.file_type().is_symlink() {
+                    if let Ok(raw) = fs::read_to_string(&self.runtime_file_path) {
+                        if let Ok(parsed) = serde_json::from_str::<DesktopRuntimeFile>(&raw) {
+                            if parsed.pid == std::process::id()
+                                && constant_time_eq(
+                                    parsed.handoff_token.as_bytes(),
+                                    self.handoff_token.as_bytes(),
+                                )
+                            {
+                                let _ = fs::remove_file(&self.runtime_file_path);
+                            }
+                        }
+                    }
+                }
+            }
+            self.owned_runtime_file = false;
+        }
+    }
+}
+
+impl Drop for DesktopRuntimeHandle {
+    fn drop(&mut self) {
+        self.shutdown_and_cleanup();
+    }
+}
+
+fn user_home_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME")
+        .filter(|s| !s.is_empty())
+        .or_else(|| std::env::var_os("USERPROFILE").filter(|s| !s.is_empty()))
+        .map(PathBuf::from)
+}
+
+/// Resolve `~/.figsmith` without ever falling back to shared `/tmp`.
+pub fn default_figsmith_dir() -> Result<PathBuf, DesktopError> {
+    if let Some(home) = user_home_dir() {
+        return Ok(home.join(".figsmith"));
+    }
+    if let Some(state_home) = std::env::var_os("XDG_STATE_HOME")
+        .filter(|s| !s.is_empty())
+        .or_else(|| std::env::var_os("LOCALAPPDATA").filter(|s| !s.is_empty()))
+    {
+        return Ok(PathBuf::from(state_home).join("figsmith"));
+    }
+    Err(DesktopError::ToolError(
+        "Unable to resolve private ~/.figsmith directory: HOME/USERPROFILE/XDG_STATE_HOME unset"
+            .to_string(),
+    ))
+}
+
+fn generate_random_hex(byte_len: usize) -> Result<String, DesktopError> {
+    let mut raw = vec![0u8; byte_len];
+    getrandom::fill(&mut raw)
+        .map_err(|e| DesktopError::ToolError(format!("OS CSPRNG failure: {e}")))?;
+    let mut out = String::with_capacity(byte_len * 2);
+    for b in raw {
+        use std::fmt::Write as _;
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    Ok(out)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(64);
+    for b in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    out
+}
+
+pub fn format_utc_rfc3339(ts: SystemTime) -> String {
+    let secs = ts
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let days = (secs / 86_400) as i64;
+    let rem = secs % 86_400;
+    let hour = rem / 3_600;
+    let minute = (rem % 3_600) / 60;
+    let second = rem % 60;
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(m <= 2);
+    format!("{year:04}-{m:02}-{d:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
+/// Constant-time byte slice comparison (prevents Bearer token timing side channels).
+pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+#[cfg(unix)]
+fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = fs::symlink_metadata(path)?;
+    if meta.file_type().is_symlink() {
+        return Err(DesktopError::Forbidden(format!(
+            "Refusing symlink path: {}",
+            path.display()
+        )));
+    }
+    let current_uid = current_unix_uid();
+    if let Some(uid) = current_uid {
+        if meta.uid() != uid {
+            return Err(DesktopError::Forbidden(format!(
+                "Refusing foreign-owned path: {}",
+                path.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
+    let meta = fs::symlink_metadata(path)?;
+    if meta.file_type().is_symlink() {
+        return Err(DesktopError::Forbidden(format!(
+            "Refusing symlink path: {}",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn current_unix_uid() -> Option<u32> {
+    extern "C" {
+        fn geteuid() -> u32;
+    }
+    Some(unsafe { geteuid() })
+}
+
+fn ensure_private_runtime_dir(dir: &Path) -> Result<(), DesktopError> {
+    if dir.exists() || fs::symlink_metadata(dir).is_ok() {
+        verify_owner_and_not_symlink(dir)?;
+        let meta = fs::symlink_metadata(dir)?;
+        if !meta.is_dir() {
+            return Err(DesktopError::Forbidden(format!(
+                "Runtime path is not a directory: {}",
+                dir.display()
+            )));
+        }
+    } else {
+        let mut builder = DirBuilder::new();
+        builder.recursive(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.create(dir)?;
+    }
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
+    }
+    verify_owner_and_not_symlink(dir)?;
+    Ok(())
+}
+
+/// Atomically write `~/.figsmith/desktop-runtime.json` with owner-only `0600` create-new + fsync + rename.
+/// Refuses symlinks and foreign ownership (`Ruling R-06`, `SCENE_SCHEMA_V1.md §6`).
+pub fn write_desktop_runtime_file_atomic(
+    runtime_dir: &Path,
+    file_data: &DesktopRuntimeFile,
+) -> Result<PathBuf, DesktopError> {
+    ensure_private_runtime_dir(runtime_dir)?;
+    let target = runtime_dir.join("desktop-runtime.json");
+
+    if fs::symlink_metadata(&target).is_ok() {
+        verify_owner_and_not_symlink(&target)?;
+    }
+
+    let nonce = generate_random_hex(8)?;
+    let tmp = runtime_dir.join(format!(
+        ".desktop-runtime.json.tmp.{}.{nonce}",
+        std::process::id()
+    ));
+
+    let payload = serde_json::to_vec_pretty(file_data)?;
+    let write_res: Result<(), DesktopError> = (|| {
+        let mut opts = OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        let mut f = opts.open(&tmp)?;
+        f.write_all(&payload)?;
+        f.sync_all()?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
+        }
+        Ok(())
+    })();
+
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp);
+        return Err(err);
+    }
+    if let Err(err) = fs::rename(&tmp, &target) {
+        let _ = fs::remove_file(&tmp);
+        return Err(err.into());
+    }
+    Ok(target)
+}
+
+/// Strict pre-auth `Host` header validator (`SCENE_SCHEMA_V1.md §6`, `Ruling R-06`).
+/// Accepts ONLY a single `Host` equal to `127.0.0.1:<port>`, `localhost:<port>`, or `[::1]:<port>`.
+pub fn validate_loopback_host(host_headers: &[&str], bound_port: u16) -> bool {
+    if host_headers.len() != 1 {
+        return false;
+    }
+    let host = host_headers[0].trim().to_ascii_lowercase();
+    host == format!("127.0.0.1:{bound_port}")
+        || host == format!("localhost:{bound_port}")
+        || host == format!("[::1]:{bound_port}")
+}
+
+/// Strict pre-auth `Origin` header validator (`SCENE_SCHEMA_V1.md §6`, `Ruling R-06`).
+/// Absent `Origin` is allowed (native CLI / desktop clients); present `Origin` must be unique
+/// and match an exact allowlisted desktop or loopback origin (rejects `null`, duplicate,
+/// userinfo, path/query/fragment, or suffix-lookalike domains like `localhost.evil.com`).
+pub fn validate_loopback_origin(origin_headers: &[&str]) -> bool {
+    if origin_headers.is_empty() {
+        return true;
+    }
+    if origin_headers.len() > 1 {
+        return false;
+    }
+    let raw = origin_headers[0].trim();
+    if raw.is_empty() || raw.eq_ignore_ascii_case("null") {
+        return false;
+    }
+    let lower = raw.to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "tauri://localhost"
+            | "http://tauri.localhost"
+            | "https://tauri.localhost"
+            | "figasset://localhost"
+            | "http://figasset.localhost"
+            | "https://figasset.localhost"
+            | "http://127.0.0.1"
+            | "http://localhost"
+            | "http://[::1]"
+    ) {
+        return true;
+    }
+    for prefix in ["http://127.0.0.1:", "http://localhost:", "http://[::1]:"] {
+        if let Some(port_str) = lower.strip_prefix(prefix) {
+            if !port_str.is_empty()
+                && port_str.bytes().all(|b| b.is_ascii_digit())
+                && port_str.parse::<u16>().is_ok_and(|p| p >= 1)
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Validate a peer discovery URL (`ws://127.0.0.1:<expected_port>/...` or `http://...`).
+/// Rejects non-loopback hosts, wrong ports, userinfo, query, fragment, and DNS names.
+pub fn validate_peer_loopback_url(url: &str, expected_port: u16) -> bool {
+    if url.contains('@') || url.contains('?') || url.contains('#') {
+        return false;
+    }
+    let Some(rest) = url
+        .strip_prefix("ws://")
+        .or_else(|| url.strip_prefix("http://"))
+    else {
+        return false;
+    };
+    let host_port = rest.split('/').next().unwrap_or("");
+    host_port == format!("127.0.0.1:{expected_port}")
+        || host_port == format!("[::1]:{expected_port}")
+}
+
+/// Discover and validate a BioSuite sibling peer runtime file (`pstash`, `flowcyto`, `sigcurve`, `pixelogy`).
+pub fn discover_biosuite_peer_at(
+    app: &str,
+    expected_port: u16,
+    runtime_file: &Path,
+) -> Option<VerifiedBioSuitePeer> {
+    if verify_owner_and_not_symlink(runtime_file).is_err() {
+        return None;
+    }
+    let raw = fs::read_to_string(runtime_file).ok()?;
+    let val: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let pid = val.get("pid")?.as_u64()? as u32;
+    if pid == 0 {
+        return None;
+    }
+    let ws_url = val
+        .get("wsUrl")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .or_else(|| {
+            let p = val.get("port")?.as_u64()? as u16;
+            Some(format!("ws://127.0.0.1:{p}/ws"))
+        })?;
+    if !validate_peer_loopback_url(&ws_url, expected_port) {
+        return None;
+    }
+    let protocols = val
+        .get("protocols")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+
+    Some(VerifiedBioSuitePeer {
+        app: app.to_string(),
+        port: expected_port,
+        pid,
+        ws_url,
+        protocols,
+    })
+}
+
+/// Discover all 4 sibling BioSuite desktop runtimes under `$HOME`.
+pub fn discover_all_biosuite_peers() -> Vec<VerifiedBioSuitePeer> {
+    let Some(home) = user_home_dir() else {
+        return Vec::new();
+    };
+    let specs = [
+        ("pstash", PSTASH_BRIDGE_PORT, home.join(".pstash/ws-bridge.json")),
+        (
+            "flowcyto",
+            FLOWCYTO_BRIDGE_PORT,
+            home.join(".flowcyto/desktop-runtime.json"),
+        ),
+        (
+            "sigcurve",
+            SIGCURVE_BRIDGE_PORT,
+            home.join(".sigcurve/desktop-runtime.json"),
+        ),
+        (
+            "pixelogy",
+            PIXELOGY_BRIDGE_PORT,
+            home.join(".pixelogy/desktop-runtime.json"),
+        ),
+    ];
+    specs
+        .into_iter()
+        .filter_map(|(app, port, path)| discover_biosuite_peer_at(app, port, &path))
+        .collect()
+}
+
+/// Start the multiplexed loopback bridge on `preferred_port` (`47861` by default; falls back to
+/// ephemeral `127.0.0.1:0` if occupied without overwriting an active Desktop discovery file).
+pub fn start_loopback_bridge(
+    runtime_dir: PathBuf,
+    preferred_port: u16,
+    privacy_state: PrivacyState,
+) -> Result<DesktopRuntimeHandle, DesktopError> {
+    let (listener, bound_port, owned_runtime_file) =
+        match TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], preferred_port))) {
+            Ok(l) => {
+                let p = l.local_addr()?.port();
+                (l, p, true)
+            }
+            Err(err) if err.kind() == ErrorKind::AddrInUse => {
+                // Ruling R-06: Fall back cleanly to ephemeral loopback without clobbering active discovery.
+                let l = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0)))?;
+                let p = l.local_addr()?.port();
+                (l, p, false)
+            }
+            Err(err) => return Err(err.into()),
+        };
+
+    let handoff_token = generate_random_hex(32)?;
+    let ws_url = format!("ws://127.0.0.1:{bound_port}/ws");
+    let mcp_http_url = format!("http://127.0.0.1:{bound_port}/mcp");
+    let runtime_file_path = runtime_dir.join("desktop-runtime.json");
+
+    let mut protocols = vec!["figsmith-panel-push-v1".to_string()];
+    protocols.sort();
+
+    if owned_runtime_file {
+        let file_record = DesktopRuntimeFile {
+            version: 1,
+            app: "figsmith".to_string(),
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            pid: std::process::id(),
+            started_at: format_utc_rfc3339(SystemTime::now()),
+            ws_url: ws_url.clone(),
+            mcp_http_url: mcp_http_url.clone(),
+            handoff_token: handoff_token.clone(),
+            privacy_mode: privacy_state.get().unwrap_or(PrivacyTier::MetricsOnlyRedaction),
+            protocols: protocols.clone(),
+        };
+        write_desktop_runtime_file_atomic(&runtime_dir, &file_record)?;
+    }
+
+    let shutdown = Arc::new(AtomicBool::new(false));
+    let session = Arc::new(Mutex::new(BridgeSessionState::default()));
+    let active_ws = Arc::new(AtomicUsize::new(0));
+
+    let thread = spawn_listener_thread(
+        listener,
+        bound_port,
+        handoff_token.clone(),
+        privacy_state,
+        Arc::clone(&session),
+        Arc::clone(&active_ws),
+        Arc::clone(&shutdown),
+    )?;
+
+    let info = DesktopRuntimeInfo {
+        app: "figsmith".to_string(),
+        identifier: crate::APP_IDENTIFIER.to_string(),
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        pid: std::process::id(),
+        host: "127.0.0.1".to_string(),
+        port: bound_port,
+        ws_url,
+        mcp_http_url,
+        runtime_file: runtime_file_path.to_string_lossy().to_string(),
+        protocol_scheme: crate::protocol::FIGASSET_SCHEME.to_string(),
+        biosuite_ports: BioSuitePorts {
+            figsmith: bound_port,
+            ..Default::default()
+        },
+        owned_runtime_file,
+    };
+
+    Ok(DesktopRuntimeHandle {
+        info,
+        runtime_file_path,
+        handoff_token,
+        owned_runtime_file,
+        shutdown,
+        listener_port: Some(bound_port),
+        thread: Some(thread),
+        session,
+    })
+}
+
+fn spawn_listener_thread(
+    listener: TcpListener,
+    bound_port: u16,
+    bearer_token: String,
+    privacy_state: PrivacyState,
+    session: Arc<Mutex<BridgeSessionState>>,
+    active_ws: Arc<AtomicUsize>,
+    shutdown: Arc<AtomicBool>,
+) -> Result<JoinHandle<()>, DesktopError> {
+    listener.set_nonblocking(true)?;
+
+    thread::Builder::new()
+        .name(format!("figsmith-bridge-{bound_port}"))
+        .spawn(move || {
+            while !shutdown.load(Ordering::SeqCst) {
+                match listener.accept() {
+                    Ok((stream, peer_addr)) => {
+                        if !peer_addr.ip().is_loopback() {
+                            continue;
+                        }
+                        let token = bearer_token.clone();
+                        let privacy = privacy_state.clone();
+                        let sess = Arc::clone(&session);
+                        let ws_cnt = Arc::clone(&active_ws);
+                        let _ = thread::Builder::new()
+                            .name("figsmith-bridge-conn".to_string())
+                            .spawn(move || {
+                                handle_connection(
+                                    stream, bound_port, &token, &privacy, &sess, &ws_cnt,
+                                );
+                            });
+                    }
+                    Err(err) if err.kind() == ErrorKind::WouldBlock => {
+                        thread::sleep(Duration::from_millis(15));
+                    }
+                    Err(_) => {
+                        if shutdown.load(Ordering::SeqCst) {
+                            break;
+                        }
+                        thread::sleep(Duration::from_millis(25));
+                    }
+                }
+            }
+        })
+        .map_err(DesktopError::from)
+}
+
+struct ParsedHeaders {
+    method: String,
+    path: String,
+    headers: Vec<(String, String)>,
+    body_prefix: Vec<u8>,
+}
+
+fn read_http_headers(stream: &mut TcpStream) -> Result<ParsedHeaders, u16> {
+    let _ = stream.set_read_timeout(Some(WS_HANDSHAKE_TIMEOUT));
+    let mut raw = Vec::with_capacity(4096);
+    let mut chunk = [0u8; 4096];
+    let header_end;
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) => return Err(400),
+            Ok(n) => {
+                raw.extend_from_slice(&chunk[..n]);
+                if let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                    header_end = pos + 4;
+                    break;
+                }
+                if raw.len() > MAX_HEADER_BYTES {
+                    return Err(431);
+                }
+            }
+            Err(_) => return Err(408),
+        }
+    }
+
+    let head = String::from_utf8_lossy(&raw[..header_end - 4]);
+    let mut lines = head.split("\r\n");
+    let req_line = lines.next().unwrap_or("");
+    let mut parts = req_line.split_whitespace();
+    let method = parts.next().unwrap_or("").to_string();
+    let raw_target = parts.next().unwrap_or("");
+    let path = raw_target.split('?').next().unwrap_or("").to_string();
+    if method.is_empty() || path.is_empty() {
+        return Err(400);
+    }
+
+    let mut headers = Vec::new();
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            headers.push((k.trim().to_ascii_lowercase(), v.trim().to_string()));
+        } else if !line.is_empty() {
+            return Err(400);
+        }
+    }
+
+    Ok(ParsedHeaders {
+        method,
+        path,
+        headers,
+        body_prefix: raw[header_end..].to_vec(),
+    })
+}
+
+fn header_values<'a>(headers: &'a [(String, String)], name: &str) -> Vec<&'a str> {
+    headers
+        .iter()
+        .filter(|(k, _)| k == name)
+        .map(|(_, v)| v.as_str())
+        .collect()
+}
+
+fn write_json_response(
+    stream: &mut TcpStream,
+    status_line: &str,
+    body: &str,
+    cors_origin: Option<&str>,
+) {
+    let mut resp = format!(
+        "HTTP/1.1 {status_line}\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nVary: Origin\r\nContent-Length: {}\r\nConnection: close\r\n",
+        body.len()
+    );
+    if let Some(origin) = cors_origin {
+        resp.push_str(&format!("Access-Control-Allow-Origin: {origin}\r\n"));
+    }
+    resp.push_str("\r\n");
+    resp.push_str(body);
+    let _ = stream.write_all(resp.as_bytes());
+    let _ = stream.flush();
+}
+
+fn read_bounded_body(
+    stream: &mut TcpStream,
+    headers: &[(String, String)],
+    mut body: Vec<u8>,
+    max_bytes: usize,
+) -> Result<Vec<u8>, u16> {
+    let cl_vals = header_values(headers, "content-length");
+    if cl_vals.len() > 1 {
+        return Err(400);
+    }
+    let content_length = match cl_vals.first() {
+        Some(v) => v.parse::<usize>().map_err(|_| 400u16)?,
+        None => 0,
+    };
+    if content_length > max_bytes || body.len() > max_bytes {
+        return Err(413);
+    }
+    let mut chunk = [0u8; 8192];
+    while body.len() < content_length {
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                if body.len() + n > max_bytes {
+                    return Err(413);
+                }
+                body.extend_from_slice(&chunk[..n]);
+            }
+            Err(_) => return Err(408),
+        }
+    }
+    body.truncate(content_length);
+    Ok(body)
+}
+
+fn handle_connection(
+    mut stream: TcpStream,
+    bound_port: u16,
+    bearer_token: &str,
+    privacy_state: &PrivacyState,
+    session: &Arc<Mutex<BridgeSessionState>>,
+    active_ws: &Arc<AtomicUsize>,
+) {
+    let parsed = match read_http_headers(&mut stream) {
+        Ok(p) => p,
+        Err(431) => {
+            write_json_response(
+                &mut stream,
+                "431 Request Header Fields Too Large",
+                r#"{"error":{"code":"LIMIT","message":"Headers too large"}}"#,
+                None,
+            );
+            return;
+        }
+        Err(_) => {
+            write_json_response(
+                &mut stream,
+                "400 Bad Request",
+                r#"{"error":{"code":"INVALID","message":"Malformed HTTP request"}}"#,
+                None,
+            );
+            return;
+        }
+    };
+
+    // 1. Pre-auth Host + Origin admission BEFORE auth or reading body (`403` on failure).
+    let host_vals = header_values(&parsed.headers, "host");
+    let origin_vals = header_values(&parsed.headers, "origin");
+    if !validate_loopback_host(&host_vals, bound_port) || !validate_loopback_origin(&origin_vals) {
+        write_json_response(
+            &mut stream,
+            "403 Forbidden",
+            r#"{"error":{"code":"FORBIDDEN","message":"Invalid Host or Origin header"}}"#,
+            None,
+        );
+        return;
+    }
+    let allowed_origin = origin_vals.first().copied();
+
+    // 2. Constant-time Authorization: Bearer <token> check on ALL endpoints (`401` on failure).
+    let auth_vals = header_values(&parsed.headers, "authorization");
+    let expected_auth = format!("Bearer {bearer_token}");
+    let auth_ok = auth_vals.len() == 1
+        && constant_time_eq(auth_vals[0].as_bytes(), expected_auth.as_bytes());
+    if !auth_ok {
+        write_json_response(
+            &mut stream,
+            "401 Unauthorized",
+            r#"{"error":{"code":"UNAUTHORIZED","message":"Missing or invalid Bearer token"}}"#,
+            allowed_origin,
+        );
+        return;
+    }
+
+    // 3. Route multiplexed endpoints: `/ws`, `/api/biosuite/*`, `/mcp`.
+    match (parsed.method.as_str(), parsed.path.as_str()) {
+        ("GET", "/ws") => {
+            handle_ws_upgrade(&mut stream, &parsed.headers, privacy_state, session, active_ws);
+        }
+        ("GET", "/api/biosuite/status") => {
+            let status = BioSuiteStatusResponse {
+                app: "figsmith".to_string(),
+                version: 1,
+                protocols: vec!["figsmith-panel-push-v1".to_string()],
+            };
+            let body = serde_json::to_string(&status).unwrap_or_else(|_| "{}".to_string());
+            write_json_response(&mut stream, "200 OK", &body, allowed_origin);
+        }
+        ("POST", "/api/biosuite/push") => {
+            let body = match read_bounded_body(
+                &mut stream,
+                &parsed.headers,
+                parsed.body_prefix,
+                MAX_PUSH_REQUEST_BYTES,
+            ) {
+                Ok(b) => b,
+                Err(413) => {
+                    write_json_response(
+                        &mut stream,
+                        "413 Payload Too Large",
+                        r#"{"error":{"code":"LIMIT","message":"Push payload exceeds 47 MiB cap"}}"#,
+                        allowed_origin,
+                    );
+                    return;
+                }
+                Err(_) => {
+                    write_json_response(
+                        &mut stream,
+                        "400 Bad Request",
+                        r#"{"error":{"code":"INVALID","message":"Failed to read request body"}}"#,
+                        allowed_origin,
+                    );
+                    return;
+                }
+            };
+            let (status_line, json_body) = process_biosuite_push(&body, session);
+            write_json_response(&mut stream, status_line, &json_body, allowed_origin);
+        }
+        ("POST", "/mcp") => {
+            let body = match read_bounded_body(
+                &mut stream,
+                &parsed.headers,
+                parsed.body_prefix,
+                MAX_ORDINARY_JSON_BYTES,
+            ) {
+                Ok(b) => b,
+                Err(413) => {
+                    write_json_response(
+                        &mut stream,
+                        "413 Payload Too Large",
+                        r#"{"error":{"code":"LIMIT","message":"MCP payload exceeds 4 MiB cap"}}"#,
+                        allowed_origin,
+                    );
+                    return;
+                }
+                Err(_) => {
+                    write_json_response(
+                        &mut stream,
+                        "400 Bad Request",
+                        r#"{"error":{"code":"INVALID","message":"Failed to read MCP body"}}"#,
+                        allowed_origin,
+                    );
+                    return;
+                }
+            };
+            let (status_line, json_body) = process_mcp_http(&body, privacy_state, session);
+            write_json_response(&mut stream, status_line, &json_body, allowed_origin);
+        }
+        _ => {
+            write_json_response(
+                &mut stream,
+                "404 Not Found",
+                r#"{"error":{"code":"NOT_FOUND","message":"Unknown loopback route"}}"#,
+                allowed_origin,
+            );
+        }
+    }
+}
+
+fn process_biosuite_push(
+    raw_body: &[u8],
+    session: &Arc<Mutex<BridgeSessionState>>,
+) -> (&'static str, String) {
+    let req: PushRequest = match serde_json::from_slice(raw_body) {
+        Ok(r) => r,
+        Err(e) => {
+            return (
+                "400 Bad Request",
+                serde_json::json!({ "error": { "code": "INVALID", "message": e.to_string() } })
+                    .to_string(),
+            );
+        }
+    };
+
+    if req.protocol != "figsmith-panel-push-v1" || req.request_id.trim().is_empty() {
+        return (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"INVALID","message":"Unsupported protocol or empty requestId"}}"#
+                .to_string(),
+        );
+    }
+
+    // Validate strict padded standard base64 media cap (<= 32 MiB decoded) when present.
+    if let Some(b64) = req.panel.get("bodyBase64").and_then(|v| v.as_str()) {
+        match base64::engine::general_purpose::STANDARD.decode(b64) {
+            Ok(decoded) if decoded.len() > MAX_DECODED_MEDIA_BYTES => {
+                return (
+                    "413 Payload Too Large",
+                    r#"{"error":{"code":"LIMIT","message":"Decoded panel media exceeds 32 MiB"}}"#
+                        .to_string(),
+                );
+            }
+            Err(_) => {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"INVALID","message":"Invalid strict standard base64 bodyBase64"}}"#
+                        .to_string(),
+                );
+            }
+            Ok(_) => {}
+        }
+    }
+
+    let digest = sha256_hex(raw_body);
+    let mut guard = match session.lock() {
+        Ok(g) => g,
+        Err(_) => {
+            return (
+                "503 Service Unavailable",
+                r#"{"error":{"code":"UNAVAILABLE","message":"Session lock poisoned"}}"#.to_string(),
+            );
+        }
+    };
+
+    if let Some((prev_digest, prev_ack)) = guard.push_replays.get(&req.request_id) {
+        if prev_digest == &digest {
+            return (
+                "200 OK",
+                serde_json::to_string(prev_ack).unwrap_or_else(|_| "{}".to_string()),
+            );
+        }
+        return (
+            "409 Conflict",
+            r#"{"error":{"code":"CONFLICT","message":"Conflicting payload for existing requestId"}}"#
+                .to_string(),
+        );
+    }
+
+    let ack = PushAck {
+        request_id: req.request_id.clone(),
+        document_id: req.document_id,
+        rev: req.base_rev.saturating_add(1),
+        node_id: req.node_id,
+        status: "inserted".to_string(),
+    };
+    guard
+        .push_replays
+        .insert(req.request_id, (digest, ack.clone()));
+    (
+        "200 OK",
+        serde_json::to_string(&ack).unwrap_or_else(|_| "{}".to_string()),
+    )
+}
+
+fn process_mcp_http(
+    raw_body: &[u8],
+    privacy_state: &PrivacyState,
+    session: &Arc<Mutex<BridgeSessionState>>,
+) -> (&'static str, String) {
+    let req: serde_json::Value = match serde_json::from_slice(raw_body) {
+        Ok(v) => v,
+        Err(e) => {
+            return (
+                "400 Bad Request",
+                serde_json::json!({ "error": { "code": "INVALID", "message": e.to_string() } })
+                    .to_string(),
+            );
+        }
+    };
+
+    let id = req.get("id").cloned().unwrap_or(serde_json::Value::Null);
+    let method = req.get("method").and_then(|v| v.as_str()).unwrap_or("");
+
+    match method {
+        "initialize" => (
+            "200 OK",
+            serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "result": {
+                    "protocolVersion": "2025-03-26",
+                    "serverInfo": {
+                        "name": "figsmith-desktop",
+                        "version": env!("CARGO_PKG_VERSION"),
+                    },
+                    "capabilities": { "tools": {} }
+                }
+            })
+            .to_string(),
+        ),
+        "tools/call" => {
+            let tool_name = req
+                .pointer("/params/name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if matches!(tool_name, "render_preview_png" | "simulate_cvd_preview") {
+                let tier = privacy_state
+                    .get()
+                    .unwrap_or(PrivacyTier::MetricsOnlyRedaction);
+                let sensitivity = session
+                    .lock()
+                    .map(|g| g.document_sensitivity)
+                    .unwrap_or(DocumentSensitivity {
+                        has_unknown_media: true,
+                        ..Default::default()
+                    });
+                if let Err(err) = enforce_preview_privacy(tier, None, sensitivity, false) {
+                    return (
+                        "403 Forbidden",
+                        serde_json::json!({
+                            "jsonrpc": "2.0",
+                            "id": id,
+                            "error": {
+                                "code": -32001,
+                                "message": err.to_string(),
+                                "data": { "code": err.code() }
+                            }
+                        })
+                        .to_string(),
+                    );
+                }
+            }
+            (
+                "200 OK",
+                serde_json::json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": {
+                        "tool": tool_name,
+                        "ok": true
+                    }
+                })
+                .to_string(),
+            )
+        }
+        _ => (
+            "200 OK",
+            serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "result": { "ok": true }
+            })
+            .to_string(),
+        ),
+    }
+}
+
+/// Pure-Rust RFC 3174 SHA-1 used strictly for RFC 6455 `Sec-WebSocket-Accept` handshake key derivation.
+fn sha1_rfc6455(input: &[u8]) -> [u8; 20] {
+    let mut h: [u32; 5] = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+    let bit_len = (input.len() as u64) * 8;
+    let mut msg = input.to_vec();
+    msg.push(0x80);
+    while (msg.len() % 64) != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&bit_len.to_be_bytes());
+
+    for block in msg.as_chunks::<64>().0 {
+        let mut w = [0u32; 80];
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([
+                block[i * 4],
+                block[i * 4 + 1],
+                block[i * 4 + 2],
+                block[i * 4 + 3],
+            ]);
+        }
+        for i in 16..80 {
+            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e] = h;
+        for (i, &wi) in w.iter().enumerate() {
+            let (f, k) = match i {
+                0..=19 => ((b & c) | ((!b) & d), 0x5A827999u32),
+                20..=39 => (b ^ c ^ d, 0x6ED9EBA1u32),
+                40..=59 => ((b & c) | (b & d) | (c & d), 0x8F1BBCDCu32),
+                _ => (b ^ c ^ d, 0xCA62C1D6u32),
+            };
+            let temp = a
+                .rotate_left(5)
+                .wrapping_add(f)
+                .wrapping_add(e)
+                .wrapping_add(k)
+                .wrapping_add(wi);
+            e = d;
+            d = c;
+            c = b.rotate_left(30);
+            b = a;
+            a = temp;
+        }
+        h[0] = h[0].wrapping_add(a);
+        h[1] = h[1].wrapping_add(b);
+        h[2] = h[2].wrapping_add(c);
+        h[3] = h[3].wrapping_add(d);
+        h[4] = h[4].wrapping_add(e);
+    }
+
+    let mut out = [0u8; 20];
+    for (i, word) in h.iter().enumerate() {
+        out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
+    }
+    out
+}
+
+fn handle_ws_upgrade(
+    stream: &mut TcpStream,
+    headers: &[(String, String)],
+    privacy_state: &PrivacyState,
+    session: &Arc<Mutex<BridgeSessionState>>,
+    active_ws: &Arc<AtomicUsize>,
+) {
+    let prev = active_ws.fetch_add(1, Ordering::SeqCst);
+    if prev >= MAX_WS_CLIENTS {
+        active_ws.fetch_sub(1, Ordering::SeqCst);
+        write_json_response(
+            stream,
+            "503 Service Unavailable",
+            r#"{"error":{"code":"LIMIT","message":"Maximum 16 concurrent WS clients reached"}}"#,
+            None,
+        );
+        return;
+    }
+
+    let ws_key = header_values(headers, "sec-websocket-key")
+        .first()
+        .copied()
+        .unwrap_or("");
+    let upgrade_ok = header_values(headers, "upgrade")
+        .iter()
+        .any(|v| v.eq_ignore_ascii_case("websocket"));
+    if ws_key.is_empty() || !upgrade_ok {
+        active_ws.fetch_sub(1, Ordering::SeqCst);
+        write_json_response(
+            stream,
+            "400 Bad Request",
+            r#"{"error":{"code":"INVALID","message":"Missing WebSocket upgrade headers"}}"#,
+            None,
+        );
+        return;
+    }
+
+    let accept_input = format!("{ws_key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11");
+    let accept_key =
+        base64::engine::general_purpose::STANDARD.encode(sha1_rfc6455(accept_input.as_bytes()));
+    let response = format!(
+        "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept_key}\r\nCache-Control: no-store\r\n\r\n"
+    );
+    if stream.write_all(response.as_bytes()).is_err() || stream.flush().is_err() {
+        active_ws.fetch_sub(1, Ordering::SeqCst);
+        return;
+    }
+
+    let _ = stream.set_read_timeout(Some(WS_IDLE_READ_TIMEOUT));
+    loop {
+        match read_ws_frame(stream) {
+            Ok((0x8, _)) => {
+                let _ = write_ws_frame(stream, 0x8, &[]);
+                break;
+            }
+            Ok((0x9, payload)) => {
+                let _ = write_ws_frame(stream, 0xA, &payload);
+            }
+            Ok((0x1, payload)) => {
+                let reply = handle_ws_text_message(&payload, privacy_state, session);
+                if write_ws_frame(stream, 0x1, reply.as_bytes()).is_err() {
+                    break;
+                }
+            }
+            Ok(_) => {}
+            Err(_) => break,
+        }
+    }
+
+    active_ws.fetch_sub(1, Ordering::SeqCst);
+}
+
+fn handle_ws_text_message(
+    payload: &[u8],
+    _privacy_state: &PrivacyState,
+    session: &Arc<Mutex<BridgeSessionState>>,
+) -> String {
+    let Ok(val) = serde_json::from_slice::<serde_json::Value>(payload) else {
+        return r#"{"ok":false,"error":{"code":"INVALID","message":"Invalid JSON frame"}}"#
+            .to_string();
+    };
+    let req_id = val
+        .get("requestId")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let proto = val.get("protocol").and_then(|v| v.as_str()).unwrap_or("");
+    if proto == "figsmith-panel-push-v1" {
+        let (status, body) = process_biosuite_push(payload, session);
+        if status.starts_with("200") {
+            let result: serde_json::Value =
+                serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
+            return serde_json::json!({ "requestId": req_id, "ok": true, "result": result })
+                .to_string();
+        }
+        let err: serde_json::Value =
+            serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
+        return serde_json::json!({ "requestId": req_id, "ok": false, "error": err }).to_string();
+    }
+    serde_json::json!({
+        "requestId": req_id,
+        "ok": true,
+        "result": { "app": "figsmith", "version": 1 }
+    })
+    .to_string()
+}
+
+fn read_ws_frame(stream: &mut TcpStream) -> std::io::Result<(u8, Vec<u8>)> {
+    let mut head = [0u8; 2];
+    stream.read_exact(&mut head)?;
+    let opcode = head[0] & 0x0F;
+    let masked = (head[1] & 0x80) != 0;
+    let mut len = (head[1] & 0x7F) as u64;
+    if len == 126 {
+        let mut ext = [0u8; 2];
+        stream.read_exact(&mut ext)?;
+        len = u16::from_be_bytes(ext) as u64;
+    } else if len == 127 {
+        let mut ext = [0u8; 8];
+        stream.read_exact(&mut ext)?;
+        len = u64::from_be_bytes(ext);
+    }
+    if len as usize > MAX_ORDINARY_JSON_BYTES {
+        return Err(std::io::Error::new(
+            ErrorKind::InvalidData,
+            "WS frame exceeds 4 MiB limit",
+        ));
+    }
+    let mut mask = [0u8; 4];
+    if masked {
+        stream.read_exact(&mut mask)?;
+    }
+    let mut payload = vec![0u8; len as usize];
+    stream.read_exact(&mut payload)?;
+    if masked {
+        for (i, b) in payload.iter_mut().enumerate() {
+            *b ^= mask[i % 4];
+        }
+    }
+    Ok((opcode, payload))
+}
+
+fn write_ws_frame(stream: &mut TcpStream, opcode: u8, payload: &[u8]) -> std::io::Result<()> {
+    let mut frame = Vec::with_capacity(payload.len() + 10);
+    frame.push(0x80 | (opcode & 0x0F));
+    if payload.len() < 126 {
+        frame.push(payload.len() as u8);
+    } else if payload.len() <= u16::MAX as usize {
+        frame.push(126);
+        frame.extend_from_slice(&(payload.len() as u16).to_be_bytes());
+    } else {
+        frame.push(127);
+        frame.extend_from_slice(&(payload.len() as u64).to_be_bytes());
+    }
+    frame.extend_from_slice(payload);
+    stream.write_all(&frame)?;
+    stream.flush()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    fn send_raw_http(port: u16, raw_request: &str) -> String {
+        let mut stream =
+            TcpStream::connect(SocketAddr::from(([127, 0, 0, 1], port))).unwrap();
+        stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        stream.write_all(raw_request.as_bytes()).unwrap();
+        stream.flush().unwrap();
+        let mut resp = String::new();
+        let _ = stream.read_to_string(&mut resp);
+        resp
+    }
+
+    #[test]
+    fn host_and_origin_validators_block_forged_headers() {
+        assert!(validate_loopback_host(&["127.0.0.1:47861"], 47861));
+        assert!(validate_loopback_host(&["localhost:47861"], 47861));
+        assert!(validate_loopback_host(&["[::1]:47861"], 47861));
+        assert!(!validate_loopback_host(&["localhost.evil.com:47861"], 47861));
+        assert!(!validate_loopback_host(&["127.0.0.1:47862"], 47861));
+        assert!(!validate_loopback_host(
+            &["127.0.0.1:47861", "127.0.0.1:47861"],
+            47861
+        ));
+
+        assert!(validate_loopback_origin(&[]));
+        assert!(validate_loopback_origin(&["tauri://localhost"]));
+        assert!(validate_loopback_origin(&["http://127.0.0.1:5173"]));
+        assert!(!validate_loopback_origin(&["null"]));
+        assert!(!validate_loopback_origin(&["http://localhost.evil.com"]));
+        assert!(!validate_loopback_origin(&["https://evil.example"]));
+        assert!(!validate_loopback_origin(&[
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:5173"
+        ]));
+    }
+
+    #[test]
+    fn peer_url_validator_rejects_non_loopback_and_userinfo() {
+        assert!(validate_peer_loopback_url("ws://127.0.0.1:47851/ws", 47851));
+        assert!(!validate_peer_loopback_url("ws://127.0.0.1:47851/ws?token=abc", 47851));
+        assert!(!validate_peer_loopback_url("ws://user@127.0.0.1:47851/ws", 47851));
+        assert!(!validate_peer_loopback_url("ws://evil.com:47851/ws", 47851));
+        assert!(!validate_peer_loopback_url("ws://127.0.0.1:9999/ws", 47851));
+    }
+
+    #[test]
+    fn runtime_file_uses_0600_refuses_symlinks_and_cleans_up_on_drop() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::MetricsOnlyRedaction);
+
+        let runtime_path;
+        {
+            let handle =
+                start_loopback_bridge(runtime_dir.clone(), 0, privacy.clone()).unwrap();
+            runtime_path = PathBuf::from(&handle.info.runtime_file);
+            assert!(runtime_path.exists());
+
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let dir_mode = fs::metadata(&runtime_dir).unwrap().permissions().mode() & 0o777;
+                let file_mode = fs::metadata(&runtime_path).unwrap().permissions().mode() & 0o777;
+                assert_eq!(dir_mode, 0o700);
+                assert_eq!(file_mode, 0o600);
+            }
+
+            let parsed: DesktopRuntimeFile =
+                serde_json::from_str(&fs::read_to_string(&runtime_path).unwrap()).unwrap();
+            assert_eq!(parsed.version, 1);
+            assert_eq!(parsed.app, "figsmith");
+            assert_eq!(parsed.handoff_token.len(), 64);
+            assert_eq!(parsed.privacy_mode, PrivacyTier::MetricsOnlyRedaction);
+            assert!(parsed.started_at.ends_with('Z'));
+        }
+        assert!(!runtime_path.exists());
+
+        // Symlink refusal check
+        #[cfg(unix)]
+        {
+            let target = dir.path().join("real");
+            fs::create_dir_all(&target).unwrap();
+            let link = dir.path().join("symlink_figsmith");
+            std::os::unix::fs::symlink(&target, &link).unwrap();
+            let rec = DesktopRuntimeFile {
+                version: 1,
+                app: "figsmith".to_string(),
+                app_version: "0.1.0".to_string(),
+                pid: std::process::id(),
+                started_at: "2026-12-20T00:00:00Z".to_string(),
+                ws_url: "ws://127.0.0.1:47861/ws".to_string(),
+                mcp_http_url: "http://127.0.0.1:47861/mcp".to_string(),
+                handoff_token: "a".repeat(64),
+                privacy_mode: PrivacyTier::OpenLocalDefault,
+                protocols: vec!["figsmith-panel-push-v1".to_string()],
+            };
+            let err = write_desktop_runtime_file_atomic(&link, &rec).unwrap_err();
+            assert_eq!(err.code(), "FORBIDDEN");
+        }
+    }
+
+    #[test]
+    fn loopback_bridge_enforces_403_401_push_replay_ws_and_privacy_redaction() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::MetricsOnlyRedaction);
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+        let port = handle.info.port;
+        let token = handle.handoff_token_for_test().to_string();
+
+        // 1. Pre-auth 403 on forged Host (even before auth!)
+        let resp_bad_host = send_raw_http(
+            port,
+            &format!("GET /api/biosuite/status HTTP/1.1\r\nHost: localhost.evil.com:{port}\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(resp_bad_host.starts_with("HTTP/1.1 403 Forbidden"));
+
+        // 2. Pre-auth 403 on Origin: null
+        let resp_null_origin = send_raw_http(
+            port,
+            &format!("GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: null\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(resp_null_origin.starts_with("HTTP/1.1 403 Forbidden"));
+
+        // 3. 401 on wrong Bearer token
+        let resp_unauth = send_raw_http(
+            port,
+            &format!("GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer wrongtoken\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(resp_unauth.starts_with("HTTP/1.1 401 Unauthorized"));
+
+        // 4. 200 on valid Bearer token for /api/biosuite/status
+        let resp_ok = send_raw_http(
+            port,
+            &format!("GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(resp_ok.starts_with("HTTP/1.1 200 OK"));
+        assert!(resp_ok.contains("figsmith-panel-push-v1"));
+        assert!(resp_ok.contains("Cache-Control: no-store"));
+
+        // 5. Push idempotent replay + conflicting replay 409
+        let push_body = serde_json::json!({
+            "protocol": "figsmith-panel-push-v1",
+            "requestId": "req-1",
+            "documentId": "doc-1",
+            "baseRev": 3,
+            "nodeId": "panel-a",
+            "layerId": "layer-1",
+            "originMm": [10.0, 12.0],
+            "panel": { "bodyBase64": "PHN2Zy8+" }
+        })
+        .to_string();
+        let req_push = format!(
+            "POST /api/biosuite/push HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            push_body.len(),
+            push_body
+        );
+        let r1 = send_raw_http(port, &req_push);
+        assert!(r1.starts_with("HTTP/1.1 200 OK"));
+        let r2 = send_raw_http(port, &req_push);
+        assert!(r2.starts_with("HTTP/1.1 200 OK"));
+
+        let push_conflict = serde_json::json!({
+            "protocol": "figsmith-panel-push-v1",
+            "requestId": "req-1",
+            "documentId": "doc-1",
+            "baseRev": 3,
+            "nodeId": "panel-OTHER",
+            "layerId": "layer-1",
+            "originMm": [10.0, 12.0],
+            "panel": { "bodyBase64": "PHN2Zy8+" }
+        })
+        .to_string();
+        let r_conflict = send_raw_http(
+            port,
+            &format!(
+                "POST /api/biosuite/push HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                push_conflict.len(),
+                push_conflict
+            ),
+        );
+        assert!(r_conflict.starts_with("HTTP/1.1 409 Conflict"));
+
+        // 6. MCP render_preview_png hard-blocks with PRIVACY_PIXEL_REDACTED when linked panel exists
+        handle.set_document_sensitivity(DocumentSensitivity {
+            has_linked_panel_node: true,
+            ..Default::default()
+        });
+        let mcp_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": { "name": "render_preview_png", "arguments": {} }
+        })
+        .to_string();
+        let r_mcp = send_raw_http(
+            port,
+            &format!(
+                "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                mcp_body.len(),
+                mcp_body
+            ),
+        );
+        assert!(r_mcp.starts_with("HTTP/1.1 403 Forbidden"));
+        assert!(r_mcp.contains("PRIVACY_PIXEL_REDACTED"));
+
+        // 7. RFC 6455 WebSocket upgrade with Bearer auth succeeds (101 Switching Protocols)
+        let mut ws = TcpStream::connect(SocketAddr::from(([127, 0, 0, 1], port))).unwrap();
+        ws.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        let ws_req = format!(
+            "GET /ws HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        );
+        ws.write_all(ws_req.as_bytes()).unwrap();
+        let mut buf = [0u8; 512];
+        let n = ws.read(&mut buf).unwrap();
+        let ws_resp = String::from_utf8_lossy(&buf[..n]);
+        assert!(ws_resp.starts_with("HTTP/1.1 101 Switching Protocols"));
+        // RFC 6455 canonical test vector for key `dGhlIHNhbXBsZSBub25jZQ==`!
+        assert!(ws_resp.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="));
+
+        handle.shutdown_and_cleanup();
+    }
+}

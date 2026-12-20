@@ -1,0 +1,490 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 142,
+    "unit": "mm",
+    "widthMm": 89
+  },
+  "attribution": {
+    "bioicons_community_marcel_tisch_crispr_plasmid": {
+      "author": "Marcel Tisch",
+      "id": "bioicons_community_marcel_tisch_crispr_plasmid",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CRISPR plasmid by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "6749fb8eeb0e891736f9fb106664e08e6d48d340cfaccb45ba91e645585daa18",
+      "sha256_raw": "4e220fa0e98491b2e6455859721819dc770a06a9f5e7840a5c8801d171044168",
+      "sha256_verbatim": "6749fb8eeb0e891736f9fb106664e08e6d48d340cfaccb45ba91e645585daa18",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Genetics/Marcel_Tisch/CRISPR_plasmid.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "GO:0006302",
+        "Genetics",
+        "HDR",
+        "MESH:D000072222",
+        "MESH:D004247",
+        "Marcel Tisch",
+        "NHEJ",
+        "RNP",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0001459",
+        "SpCas9",
+        "base editing",
+        "dCas9",
+        "dsDNA",
+        "gRNA",
+        "plasmid"
+      ],
+      "title": "CRISPR plasmid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c"
+  ],
+  "documentId": "tpl_plate_nature_1col_crispr",
+  "journalPreset": "nature-1col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_conn": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_plasmid",
+        "port": "east"
+      },
+      "id": "a_conn",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_dna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_dna": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "a_dna",
+      "locked": false,
+      "name": "B-DNA Double Helix",
+      "opacity": 1,
+      "originMm": [
+        30,
+        18
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              15.18,
+              0
+            ],
+            "c2": [
+              30.82,
+              0
+            ],
+            "end": [
+              46,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: Cas9 / sgRNA Locus Cleav",
+      "opacity": 1,
+      "originMm": [
+        8,
+        34
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Cas9 / sgRNA Locus Cleavage"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_plasmid": {
+      "creditIds": [
+        "bioicons_community_marcel_tisch_crispr_plasmid"
+      ],
+      "iconId": "bioicons_community_marcel_tisch_crispr_plasmid",
+      "id": "a_plasmid",
+      "locked": false,
+      "name": "CRISPR plasmid",
+      "opacity": 1,
+      "originMm": [
+        8,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "b_lbl",
+      "locked": false,
+      "name": "Label: pStash Live Vector Const",
+      "opacity": 1,
+      "originMm": [
+        6,
+        90
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "pStash Live Vector Construct"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_map": {
+      "creditIds": [],
+      "heightMm": 40,
+      "id": "b_map",
+      "locked": false,
+      "name": "pStash Plasmid Map",
+      "opacity": 1,
+      "originMm": [
+        5,
+        48
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_map",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 79
+    },
+    "c_bar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        2.5,
+        2.5
+      ],
+      "lengthUm": 25,
+      "locked": false,
+      "name": "Scale Bar (25 µm)",
+      "opacity": 1,
+      "panelId": "c_img",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
+    "c_img": {
+      "creditIds": [],
+      "heightMm": 38,
+      "id": "c_img",
+      "locked": false,
+      "name": "Pixelogy IF Panel",
+      "opacity": 1,
+      "originMm": [
+        5,
+        99
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_img",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 79
+    },
+    "panel_a": {
+      "children": [
+        "a_plasmid",
+        "a_dna",
+        "a_conn",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 38,
+          "w": 83,
+          "x": 3,
+          "y": 3
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_map",
+        "b_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 48,
+          "w": 83,
+          "x": 3,
+          "y": 44
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_img",
+        "c_bar"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 44,
+          "w": 83,
+          "x": 3,
+          "y": 95
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_map": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "88aaf17c8411545e92581e85fa48c9ff4bf0af4b919c4827eff003a0d44a00cb",
+            "umPerPx": null
+          },
+          "modality": "map",
+          "rawInputSha256s": [
+            "52580ee26d5d28b27556a8ad65e872b80bc44b78c9642a1854a39c30873a7b9c"
+          ],
+          "reproScriptSha256": "22aaa8b021e778dfd447e9795d888471428df75ad548d5aeaae44286d055cabf",
+          "sourceSha256": "1e5545d304bee3bda80693fe00d98534b3d5ca7b4bc5153b9ef268a067120a98"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 40,
+        "preset": "nature-1col",
+        "widthMm": 79
+      },
+      "selector": {
+        "app": "pstash",
+        "file": "data/plasmids/px459_sgrna.gbk",
+        "key": "px459_map",
+        "kind": "map"
+      }
+    },
+    "c_img": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1600,
+              810
+            ],
+            "sha256": "47afca671479024b843ab4387302ec7d723bd07bd63da75d95daad0a20c5976d",
+            "umPerPx": 0.25
+          },
+          "modality": "fluorescence",
+          "rawInputSha256s": [
+            "24425ea7264a2fc60f6cc66fd14b2e0ab89b9c373fcd7c7871db035db83944ed"
+          ],
+          "reproScriptSha256": "16415b1f8d5d2ddda28eeadd905054e0eea667658d9aa004f0b21e902c8c3586",
+          "sourceSha256": "a9e825be578e60c66366afe014b192956ca4fa7980889c36407e29aca446eaca"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "png",
+        "heightMm": 40,
+        "preset": "nature-1col",
+        "widthMm": 79
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/crispr_ko_if.tiff",
+        "key": "ko_if_panel",
+        "kind": "panel"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Nature 1-Col: CRISPR Editing & Validation"
+}

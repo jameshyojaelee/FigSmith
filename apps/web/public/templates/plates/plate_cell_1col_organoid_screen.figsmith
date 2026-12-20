@@ -1,0 +1,583 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 156,
+    "unit": "mm",
+    "widthMm": 85
+  },
+  "attribution": {
+    "healthicons_devices_microscope": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_devices_microscope",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Microscope by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 15.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 19.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "da1e7e6fbfd938e239d3e31f69676947500fe216a5854e4a89b16b45a2197a10",
+      "sha256_raw": "d5acd8c270bb515925a9a5db7c79c470a85d728ba5fe241cdb80fba152d4430f",
+      "sha256_verbatim": "da1e7e6fbfd938e239d3e31f69676947500fe216a5854e4a89b16b45a2197a10",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/microscope.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Diagnostic",
+        "Lab",
+        "Magnify",
+        "Microscope"
+      ],
+      "title": "Microscope",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_medications_pill_1": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_medications_pill_1",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Pill 1 by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "sha256_raw": "cd71c3b246ccd2d63d47ba0eb62a4684eec0b6220199726ad8263d86cef1ec9b",
+      "sha256_verbatim": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/medications/pill-1.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:23888",
+        "Drug",
+        "IC50",
+        "LNP",
+        "MESH:D004364",
+        "Medication",
+        "Meds",
+        "Pharmacy",
+        "Pill",
+        "Round",
+        "Tablet",
+        "compound",
+        "drug",
+        "pharmacology",
+        "small molecule",
+        "therapeutic",
+        "vaccine"
+      ],
+      "title": "Pill 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_665": {
+      "author": "Aislinn Cohen",
+      "id": "niaid_665",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 172B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Organoid by Aislinn Cohen (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "14f9be7f44d6a34e97452fc47ce1ef5dba818cefb90eaaa94ad5fcdbd45c4a37",
+      "sha256_raw": "3593dc36131ad57ee5b79cfd4666aa94b22f6296d8849281419b49006e74a6af",
+      "sha256_verbatim": "14f9be7f44d6a34e97452fc47ce1ef5dba818cefb90eaaa94ad5fcdbd45c4a37",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/665",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "CL:0000034",
+        "Cells and Organelles",
+        "Cellular Processes",
+        "ESC",
+        "HSC",
+        "MESH:D013234",
+        "Organoid; technique;",
+        "Techniques",
+        "differentiation",
+        "iPSC",
+        "organoid",
+        "pluripotent",
+        "stem cell"
+      ],
+      "title": "Organoid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "tpl_plate_cell_1col_organoid",
+  "journalPreset": "cell-1col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_org",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_drug",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_drug",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_scope",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_drug": {
+      "creditIds": [
+        "healthicons_medications_pill_1"
+      ],
+      "iconId": "healthicons_medications_pill_1",
+      "id": "a_drug",
+      "locked": false,
+      "name": "Pill 1",
+      "opacity": 1,
+      "originMm": [
+        34,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: 3D Organoid Perturbation",
+      "opacity": 1,
+      "originMm": [
+        8,
+        38
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "3D Organoid Perturbation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_org": {
+      "creditIds": [
+        "niaid_665"
+      ],
+      "iconId": "niaid_665",
+      "id": "a_org",
+      "locked": false,
+      "name": "Organoid",
+      "opacity": 1,
+      "originMm": [
+        8,
+        13
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "a_scope": {
+      "creditIds": [
+        "healthicons_devices_microscope"
+      ],
+      "iconId": "healthicons_devices_microscope",
+      "id": "a_scope",
+      "locked": false,
+      "name": "Microscope",
+      "opacity": 1,
+      "originMm": [
+        56,
+        13
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_bar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        2.5,
+        2.5
+      ],
+      "lengthUm": 25,
+      "locked": false,
+      "name": "Scale Bar (25 µm)",
+      "opacity": 1,
+      "panelId": "b_img",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
+    "b_img": {
+      "creditIds": [],
+      "heightMm": 44,
+      "id": "b_img",
+      "locked": false,
+      "name": "Pixelogy Confocal Max Projection",
+      "opacity": 1,
+      "originMm": [
+        5,
+        55
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_img",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 75
+    },
+    "c_plot": {
+      "creditIds": [],
+      "heightMm": 40,
+      "id": "c_plot",
+      "locked": false,
+      "name": "SigCurve Viability Curve",
+      "opacity": 1,
+      "originMm": [
+        5,
+        111
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_plot",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 75
+    },
+    "panel_a": {
+      "children": [
+        "a_org",
+        "a_drug",
+        "a_scope",
+        "a_c1",
+        "a_c2",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 42,
+          "w": 81,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_img",
+        "b_bar"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 55,
+          "w": 81,
+          "x": 2,
+          "y": 47
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_plot"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 49,
+          "w": 81,
+          "x": 2,
+          "y": 105
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_img": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1500,
+              880
+            ],
+            "sha256": "7fc5c016b44b1e69fb6845ff77328b80fb800795e5cd73d303795c2e9c4b1a0b",
+            "umPerPx": 0.2
+          },
+          "modality": "fluorescence",
+          "rawInputSha256s": [
+            "c344501bf519ad386cf94fb9bb8f1e5714c5e6daf89fe7b049a0f18eabaa9355"
+          ],
+          "reproScriptSha256": "b27f148c620b921b25c66dbc2ba0963115afd3f6febe93aab3f7dfd62d95015d",
+          "sourceSha256": "f8d952e92f61a68987d83ac4ecd05fff41cb0c2db318a17a4b45672b1d5f6f28"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "png",
+        "heightMm": 44,
+        "preset": "cell-1col",
+        "widthMm": 75
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/organoid_zproj.tiff",
+        "key": "organoid_confocal",
+        "kind": "panel"
+      }
+    },
+    "c_plot": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "4272b2fe6deba279c042dd9a4c7ec547b14eade99d8acfed65edf8204ea6659c",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "0f113cceb8adb90e68e8c27ccd943ef1d772bb9ba301c6c5c87ce631185c89a6"
+          ],
+          "reproScriptSha256": "3a2575642678d313a7dbc36754389f913a4173f2de44b190542a3de17168175c",
+          "sourceSha256": "59bcf3358c323c8802c4dafe7a9d79d0e22fe7c218a9dbed4250519f1e08ccc1"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 42,
+        "preset": "cell-1col",
+        "widthMm": 75
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/organoid_viability.csv",
+        "key": "viability_4pl",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Cell 1-Col: Patient Organoid Screen"
+}

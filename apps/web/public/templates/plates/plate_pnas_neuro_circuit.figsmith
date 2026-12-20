@@ -1,0 +1,504 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 142,
+    "unit": "mm",
+    "widthMm": 178
+  },
+  "attribution": {
+    "reactome_r_ico_012502": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012502",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Calcium channel by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 12.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 30.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 30.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "593cdcdd4e14682ec3eb4a09297f5cd7bb3a03e449375e922b1de37f18794594",
+      "sha256_raw": "434f7a6dac00b67c2149ba76b0c92138a26275f220b8d9f58d22eaf3267a8472",
+      "sha256_verbatim": "593cdcdd4e14682ec3eb4a09297f5cd7bb3a03e449375e922b1de37f18794594",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012502",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-112315",
+        "R-HSA-112316",
+        "R-HSA-388396",
+        "R-HSA-397014",
+        "RTK",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "Calcium channel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "scidraw_187d35e0_pyramidal_neuron": {
+      "author": "Federico Claudi",
+      "id": "scidraw_187d35e0_pyramidal_neuron",
+      "modifications_history": [
+        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.3925905)",
+        "FigSmith v1.0: stripped 650B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Pyramidal Neuron by Federico Claudi (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 54.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 55.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "cd8502dddd72897f293ce04fe1ad8501e3082b75787329b005f08946ce431806",
+      "sha256_raw": "ec4ebdef4ce7f36d49e9285ddba946e1a79ed8234318d799633f1984de9e2d99",
+      "sha256_verbatim": "cd8502dddd72897f293ce04fe1ad8501e3082b75787329b005f08946ce431806",
+      "source": "scidraw",
+      "source_url": "https://scidraw.io/files/neuron_3.svg",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "CL:0000540",
+        "CNS",
+        "GO:0045202",
+        "MESH:D009474",
+        "axon",
+        "cell",
+        "dendrite",
+        "doi:10.5281/zenodo.3925905",
+        "nerve cell",
+        "neuron",
+        "neuroscience",
+        "synapse"
+      ],
+      "title": "Pyramidal Neuron",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "tpl_plate_pnas_neuro",
+  "journalPreset": "pnas",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pyr",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ch",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_ch": {
+      "creditIds": [
+        "reactome_r_ico_012502"
+      ],
+      "iconId": "reactome_r_ico_012502",
+      "id": "a_ch",
+      "locked": false,
+      "name": "Calcium channel",
+      "opacity": 1,
+      "originMm": [
+        50,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: Layer 5 Pyramidal Ca2+ I",
+      "opacity": 1,
+      "originMm": [
+        8,
+        62
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Layer 5 Pyramidal Ca2+ Influx"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_pyr": {
+      "creditIds": [
+        "scidraw_187d35e0_pyramidal_neuron"
+      ],
+      "iconId": "scidraw_187d35e0_pyramidal_neuron",
+      "id": "a_pyr",
+      "locked": false,
+      "name": "Pyramidal Neuron",
+      "opacity": 1,
+      "originMm": [
+        12,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 28
+    },
+    "b_2p": {
+      "creditIds": [],
+      "heightMm": 56,
+      "id": "b_2p",
+      "locked": false,
+      "name": "Pixelogy 2P GCaMP6f",
+      "opacity": 1,
+      "originMm": [
+        92,
+        11
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_2p",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 82
+    },
+    "b_bar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        3,
+        3
+      ],
+      "lengthUm": 50,
+      "locked": false,
+      "name": "Scale Bar (50 µm)",
+      "opacity": 1,
+      "panelId": "b_2p",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
+    "c_trace": {
+      "creditIds": [],
+      "heightMm": 52,
+      "id": "c_trace",
+      "locked": false,
+      "name": "SigCurve Ca2+ Response Curve",
+      "opacity": 1,
+      "originMm": [
+        5,
+        84
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_trace",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 168
+    },
+    "panel_a": {
+      "children": [
+        "a_pyr",
+        "a_ch",
+        "a_c1",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 84,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_2p",
+        "b_bar"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 87,
+          "x": 89,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_trace"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 65,
+          "w": 174,
+          "x": 2,
+          "y": 74
+        },
+        "labelPt": 10,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_2p": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1024,
+              700
+            ],
+            "sha256": "e9c4a55bdb432ba6cd2203d473e8c8195f1238c340d66591e5db7e9798e51953",
+            "umPerPx": 0.4
+          },
+          "modality": "fluorescence",
+          "rawInputSha256s": [
+            "ad407efdeb1932bf52d36b2872a79d1206f78b7fb956916df06cd1aa019129e4"
+          ],
+          "reproScriptSha256": "cb14bb395f5ff01f5654337c56089c017ffb16172b3918aeba319001a0662f78",
+          "sourceSha256": "e2ce75820a758e1611c2def680151d701788a89ec970a1f1f7f161e8f1afeeee"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "png",
+        "heightMm": 56,
+        "preset": "pnas",
+        "widthMm": 82
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/gcamp6f_2p.tiff",
+        "key": "cortex_2p",
+        "kind": "panel"
+      }
+    },
+    "c_trace": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "005c98ae600de4f62c6a39e2cfd44a2f871c72e8a7086a5110277c30637cbf4d",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "a0d7a6455c3f1ec649f722c7153f691c16609fa892d66cc632967b70b7879284"
+          ],
+          "reproScriptSha256": "01a28e5959210808d36d312c0a4998f33b42f1afe4c20bc594b30486bee924c0",
+          "sourceSha256": "24e61a2fa5e0816b2c978a052b9177747f1798b47a8a8e0a8fd795e2a0592e2b"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 52,
+        "preset": "pnas",
+        "widthMm": 168
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/df_over_f_trace.csv",
+        "key": "ca_kinetics",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "nature-pastel",
+    "slots": [
+      "#6BA3BE",
+      "#E58E73",
+      "#88B992",
+      "#9A8CC4",
+      "#E6C27A",
+      "#D48CA4"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "PNAS: Cortical Circuit & Two-Photon Imaging"
+}

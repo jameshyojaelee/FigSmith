@@ -1,0 +1,614 @@
+//! Lower a validated `FigSmithDocV1` into the ordered world display list.
+//!
+//! Paint order follows §3: layers, roots and children back to front, depth first. Visibility
+//! inherits by AND, opacity is an isolated push/pop, panel frames clip their children and the
+//! badge paints last. Parametric biology goes through `figsmith-bio` using the §1 adapter
+//! (k = 96/25.4 px/mm; evaluate in px, divide by k before world placement).
+
+use figsmith_core::figsmith_bio::membrane::{build_bilayer, DockInterval, MembraneParams};
+use figsmith_core::figsmith_bio::microplate::PlateFormat;
+use figsmith_core::figsmith_bio::nucleic::{build_bdna, DnaParams, RungPalette};
+use figsmith_core::figsmith_bio::{BioTheme, Rgb, Spine as BioSpine};
+use figsmith_core::schema::{
+    Baseline, ConnectorKind, FigSmithDocV1, IconStyle, Id, LabwareKind, NormalizationTier,
+    Route, ScaleUnit, SceneNode, ShapeKind, Spine, TextAlign, WellStatus, MM_PER_PT,
+    PLATE_ASPECT,
+};
+use figsmith_core::spatial::{icon_height, scale_bar_local_box, Affine, SceneGeometry};
+use kurbo::{CubicBez, Point as KPoint};
+
+use crate::bioflat::{self, Flat};
+use crate::display::{DisplayList, Ink, Item, PathPrim, RunPrim, TextPrim};
+use crate::geom::{self, Seg, P};
+use crate::recolor::recolor_spec;
+
+/// §1 membrane adapter pixel density.
+pub const PX_PER_MM: f64 = 96.0 / 25.4;
+
+struct Cx<'a> {
+    doc: &'a FigSmithDocV1,
+    geom: &'a SceneGeometry,
+    items: Vec<Item>,
+}
+
+pub fn lower(doc: &FigSmithDocV1, geom: &SceneGeometry) -> DisplayList {
+    let mut cx = Cx {
+        doc,
+        geom,
+        items: Vec::new(),
+    };
+    for layer in &doc.layers {
+        if !layer.visible {
+            continue;
+        }
+        for r in &layer.roots {
+            cx.visit(r, 0);
+        }
+    }
+    DisplayList {
+        width_mm: doc.artboard.width_mm,
+        height_mm: doc.artboard.height_mm,
+        background: doc.artboard.background_hex.as_str().to_owned(),
+        items: cx.items,
+    }
+}
+
+fn hex(doc: &FigSmithDocV1, p: &figsmith_core::schema::Paint) -> String {
+    doc.theme.resolve(p).as_str().to_owned()
+}
+
+fn to_kp(p: P) -> KPoint {
+    KPoint::new(p[0] * PX_PER_MM, p[1] * PX_PER_MM)
+}
+
+/// Schema spine (mm) → bio spine (px).
+fn bio_spine(s: &Spine) -> Option<BioSpine> {
+    let mut segs = Vec::with_capacity(s.segments.len());
+    let mut cur = s.start;
+    for g in &s.segments {
+        segs.push(CubicBez::new(to_kp(cur), to_kp(g.c1), to_kp(g.c2), to_kp(g.end)));
+        cur = g.end;
+    }
+    if s.closed {
+        BioSpine::closed(segs).ok()
+    } else {
+        BioSpine::open(segs).ok()
+    }
+}
+
+fn rgb(h: &str) -> Rgb {
+    Rgb::from_hex(h).unwrap_or(Rgb::new(0x23, 0x30, 0x44))
+}
+
+impl Cx<'_> {
+    fn world(&self, nid: &Id) -> Affine {
+        self.geom.world.get(nid).copied().unwrap_or(Affine::IDENTITY)
+    }
+
+    fn path(&mut self, id: &Id, m: Affine, p: PathPrim) {
+        if !p.segs.is_empty() {
+            self.items.push(Item::Path { id: id.clone(), m, p });
+        }
+    }
+
+    fn flats(&mut self, id: &Id, m: Affine, flats: Vec<Flat>) {
+        for f in flats {
+            match f {
+                Flat::Path(fm, p) => self.path(id, m.then_local(&fm), p),
+                Flat::Text(fm, t) => self.items.push(Item::Text {
+                    id: id.clone(),
+                    m: m.then_local(&fm),
+                    t,
+                }),
+            }
+        }
+    }
+
+    fn visit(&mut self, nid: &Id, depth: usize) {
+        let Some(node) = self.doc.nodes.get(nid) else {
+            return;
+        };
+        if !node.visible() || depth > 64 {
+            return;
+        }
+        let op = node.opacity();
+        let iso = op < 1.0;
+        if iso {
+            self.items.push(Item::Push {
+                opacity: op,
+                clip: None,
+            });
+        }
+        match node {
+            SceneNode::Group(g) => {
+                let m = self.world(nid);
+                if let Some(panel) = &g.panel {
+                    let f = panel.frame;
+                    let clip = vec![
+                        m.apply([f.x, f.y]),
+                        m.apply([f.x + f.w, f.y]),
+                        m.apply([f.x + f.w, f.y + f.h]),
+                        m.apply([f.x, f.y + f.h]),
+                    ];
+                    self.items.push(Item::Push {
+                        opacity: 1.0,
+                        clip: Some(clip),
+                    });
+                }
+                for c in &g.children {
+                    self.visit(c, depth + 1);
+                }
+                if let Some(panel) = &g.panel {
+                    self.items.push(Item::Pop);
+                    let ink = self.doc.theme.stroke.as_str().to_owned();
+                    self.items.push(Item::Text {
+                        id: nid.clone(),
+                        m,
+                        t: TextPrim {
+                            lines: vec![vec![RunPrim {
+                                text: panel.letter.clone(),
+                                bold: true,
+                                italic: false,
+                                baseline: Baseline::Normal,
+                                fill: ink,
+                            }]],
+                            size: panel.label_pt * MM_PER_PT,
+                            align: TextAlign::Left,
+                            at: [
+                                panel.frame.x + panel.offset_mm[0],
+                                panel.frame.y + panel.offset_mm[1],
+                            ],
+                        },
+                    });
+                }
+            }
+            _ => self.leaf(nid, node),
+        }
+        if iso {
+            self.items.push(Item::Pop);
+        }
+    }
+
+    fn leaf(&mut self, nid: &Id, node: &SceneNode) {
+        let doc = self.doc;
+        let m = self.world(nid);
+        match node {
+            SceneNode::Icon(n) => {
+                let h = icon_height(doc, &n.icon_id, n.width_mm);
+                let credit = doc.attribution.get(&n.icon_id);
+                let digest = credit.map(|c| match n.style {
+                    IconStyle::Studio => c.sha256_norm.clone(),
+                    IconStyle::Original => c.sha256_verbatim.clone(),
+                });
+                let recolor = match credit {
+                    Some(c)
+                        if n.style == IconStyle::Studio
+                            && c.normalization_tier != NormalizationTier::PreserveVerbatimSanitized =>
+                    {
+                        Some(recolor_spec(&doc.theme, &n.overrides))
+                    }
+                    _ => None,
+                };
+                self.items.push(Item::Icon {
+                    id: nid.clone(),
+                    m,
+                    w: n.width_mm,
+                    h,
+                    digest,
+                    recolor,
+                });
+            }
+            SceneNode::Membrane(n) => {
+                let head = hex(doc, &n.head);
+                let tail = hex(doc, &n.tail);
+                if let Some(sp) = bio_spine(&n.spine) {
+                    let k = PX_PER_MM;
+                    let params = MembraneParams {
+                        half_thickness: k * n.thickness_mm / 2.0,
+                        head_radius: k * n.head_radius_mm,
+                        pitch_factor: (n.spacing_mm / (2.0 * n.head_radius_mm)).max(1.0),
+                        tail_sway: 0.28,
+                        unsaturated_fraction: 0.0,
+                        seed: 0x05EE_DB10,
+                        lumen_fill: true,
+                        core_band: true,
+                        specular: false,
+                        tails: true,
+                    };
+                    let len = sp.length();
+                    let docks: Vec<DockInterval> = n
+                        .docks
+                        .iter()
+                        .map(|d| DockInterval::centered(d.t * len, d.gap_mm * k))
+                        .collect();
+                    let theme = BioTheme {
+                        fill_primary: rgb(&head),
+                        fill_secondary: rgb(&head),
+                        stroke: rgb(&tail),
+                        ..BioTheme::default()
+                    };
+                    if let Ok(b) = build_bilayer(&sp, &params, &docks) {
+                        let mut flats = Vec::new();
+                        bioflat::flatten(&b.to_group(&theme), Affine::scale(1.0 / k), &mut flats);
+                        self.flats(nid, m, flats);
+                    }
+                }
+            }
+            SceneNode::Dna(n) => {
+                if let Some(sp) = bio_spine(&n.spine) {
+                    let k = PX_PER_MM;
+                    let amp = k * n.amplitude_mm;
+                    let params = DnaParams {
+                        amplitude: amp,
+                        pitch: k * n.pitch_mm,
+                        phase0: 0.0,
+                        groove_offset: n.phase_deg.to_radians(),
+                        ribbon_width: (0.35 * amp).min(4.2),
+                        bp_per_turn: n.bp_per_turn,
+                        sequence: None,
+                        rung_palette: RungPalette::Harmonized,
+                        halo: true,
+                        rungs: n.rungs,
+                    };
+                    let theme = BioTheme {
+                        fill_primary: rgb(&hex(doc, &n.strands[0])),
+                        fill_secondary: rgb(&hex(doc, &n.strands[1])),
+                        stroke: rgb(doc.theme.stroke.as_str()),
+                        canvas: rgb(doc.artboard.background_hex.as_str()),
+                        ..BioTheme::default()
+                    };
+                    if let Ok(h) = build_bdna(&sp, &params) {
+                        let mut flats = Vec::new();
+                        bioflat::flatten(&h.to_group(&theme), Affine::scale(1.0 / k), &mut flats);
+                        self.flats(nid, m, flats);
+                    }
+                }
+            }
+            SceneNode::Microplate(n) => self.plate(nid, m, n),
+            SceneNode::Labware(n) => {
+                let liquid = hex(doc, &n.liquid);
+                let ink = doc.theme.stroke.as_str().to_owned();
+                for p in labware(n.kind, n.width_mm, n.height_mm, n.fraction, &liquid, &ink) {
+                    self.path(nid, m, p);
+                }
+            }
+            SceneNode::Shape(n) => {
+                let segs = match n.kind {
+                    ShapeKind::Rect => geom::rounded_rect(0.0, 0.0, n.width_mm, n.height_mm, n.radius_mm),
+                    ShapeKind::Ellipse => geom::ellipse(
+                        n.width_mm / 2.0,
+                        n.height_mm / 2.0,
+                        n.width_mm / 2.0,
+                        n.height_mm / 2.0,
+                    ),
+                    ShapeKind::Line => geom::line([0.0, 0.0], [n.width_mm, n.height_mm]),
+                };
+                let fill = match n.kind {
+                    ShapeKind::Line => None,
+                    _ => n.fill.as_ref().map(|p| Ink::solid(hex(doc, p))),
+                };
+                self.path(
+                    nid,
+                    m,
+                    PathPrim {
+                        segs,
+                        fill,
+                        stroke: n.stroke.as_ref().map(|p| Ink::solid(hex(doc, p))),
+                        width: n.stroke_pt * MM_PER_PT,
+                        dash: None,
+                        evenodd: false,
+                        round: true,
+                    },
+                );
+            }
+            SceneNode::Text(n) => {
+                let mut lines: Vec<Vec<RunPrim>> = vec![Vec::new()];
+                for r in &n.runs {
+                    for (i, part) in r.text.split('\n').enumerate() {
+                        if i > 0 {
+                            lines.push(Vec::new());
+                        }
+                        if !part.is_empty() {
+                            if let Some(line) = lines.last_mut() {
+                                line.push(RunPrim {
+                                    text: part.to_owned(),
+                                    bold: r.bold,
+                                    italic: r.italic,
+                                    baseline: r.baseline,
+                                    fill: hex(doc, &r.ink),
+                                });
+                            }
+                        }
+                    }
+                }
+                self.items.push(Item::Text {
+                    id: nid.clone(),
+                    m,
+                    t: TextPrim {
+                        lines,
+                        size: n.font_pt * MM_PER_PT,
+                        align: n.align,
+                        at: [0.0, 0.0],
+                    },
+                });
+            }
+            SceneNode::LinkedPanel(n) => {
+                let media = doc
+                    .provenance
+                    .get(&n.source_id)
+                    .and_then(|s| s.current())
+                    .map(|e| (e.media.sha256.clone(), e.media.mime, e.media.native_px));
+                self.items.push(Item::Image {
+                    id: nid.clone(),
+                    m,
+                    w: n.width_mm,
+                    h: n.height_mm,
+                    media,
+                });
+            }
+            SceneNode::Connector(c) => self.connector(nid, c),
+            SceneNode::ScaleBar(b) => {
+                let Some(lb) = scale_bar_local_box(doc, b) else {
+                    return;
+                };
+                let pm = self.world(&b.panel_id);
+                let ink = hex(doc, &b.ink);
+                let sw = b.stroke_pt * MM_PER_PT;
+                let y = lb.y + sw / 2.0;
+                let mut p = PathPrim::stroke(geom::line([lb.x, y], [lb.x + lb.w, y]), &ink, sw);
+                p.round = false;
+                self.path(nid, pm, p);
+                let (value, suffix) = match b.unit {
+                    ScaleUnit::Nm => (b.length_um * 1000.0, "nm"),
+                    ScaleUnit::Um => (b.length_um, "\u{b5}m"),
+                    ScaleUnit::Mm => (b.length_um / 1000.0, "mm"),
+                };
+                let size = b.font_pt * MM_PER_PT;
+                self.items.push(Item::Text {
+                    id: nid.clone(),
+                    m: pm,
+                    t: TextPrim {
+                        lines: vec![vec![RunPrim {
+                            text: format!("{} {suffix}", geom::num(value)),
+                            bold: false,
+                            italic: false,
+                            baseline: Baseline::Normal,
+                            fill: ink,
+                        }]],
+                        size,
+                        align: TextAlign::Center,
+                        at: [lb.x + lb.w / 2.0, lb.y + sw + 0.905 * size],
+                    },
+                });
+            }
+            SceneNode::Group(_) => {}
+        }
+    }
+
+    fn plate(&mut self, nid: &Id, m: Affine, n: &figsmith_core::schema::MicroplateNode) {
+        let doc = self.doc;
+        let Some(fmt) = PlateFormat::from_well_count(n.format as usize) else {
+            return;
+        };
+        let s = n.width_mm / 127.76;
+        let h = n.width_mm / PLATE_ASPECT;
+        let ink = doc.theme.stroke.as_str().to_owned();
+        let sw = 0.35 * MM_PER_PT.max(s * 0.25);
+        self.path(
+            nid,
+            m,
+            PathPrim::fill_stroke(geom::rounded_rect(0.0, 0.0, n.width_mm, h, 3.0 * s), "#F8FAFC", &ink, sw),
+        );
+        let r = fmt.well_size_mm() * s / 2.0;
+        let cols = fmt.cols();
+        for (i, w) in n.wells.iter().enumerate() {
+            let (row, col) = (i / cols, i % cols);
+            let (cx, cy) = fmt.well_center_mm(row, col);
+            let (cx, cy) = (cx * s, cy * s);
+            let outline = if fmt.square_wells() {
+                geom::rect(cx - r, cy - r, 2.0 * r, 2.0 * r)
+            } else {
+                geom::ellipse(cx, cy, r, r)
+            };
+            let fill = match w.status {
+                WellStatus::Ok => Some(
+                    w.fill
+                        .as_ref()
+                        .map(|p| hex(doc, p))
+                        .unwrap_or_else(|| doc.theme.slots[0].as_str().to_owned()),
+                ),
+                WellStatus::Missing => None,
+                WellStatus::Overflow | WellStatus::Undetermined => Some("#FFFFFF".to_owned()),
+            };
+            let wsw = (0.25 * MM_PER_PT).max(r * 0.08);
+            self.path(
+                nid,
+                m,
+                PathPrim {
+                    segs: outline,
+                    fill: fill.map(Ink::solid),
+                    stroke: Some(Ink::solid(ink.clone())),
+                    width: wsw,
+                    dash: None,
+                    evenodd: false,
+                    round: true,
+                },
+            );
+            let d = r * 0.62;
+            match w.status {
+                WellStatus::Overflow => {
+                    let mut segs = Vec::new();
+                    for k in [-0.5, 0.0, 0.5] {
+                        let o = k * r;
+                        segs.extend(geom::line([cx - d + o, cy + d + o], [cx + d + o, cy - d + o]));
+                    }
+                    self.path(nid, m, PathPrim::stroke(segs, &ink, wsw));
+                }
+                WellStatus::Undetermined => {
+                    let mut segs = geom::line([cx - d, cy - d], [cx + d, cy + d]);
+                    segs.extend(geom::line([cx - d, cy + d], [cx + d, cy - d]));
+                    self.path(nid, m, PathPrim::stroke(segs, &ink, wsw));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn connector(&mut self, nid: &Id, c: &figsmith_core::schema::ConnectorNode) {
+        let Some(route) = self.geom.routes.get(nid) else {
+            return;
+        };
+        if route.len() < 2 {
+            return;
+        }
+        // Stroke is nominal pt in the parent frame; routes are already world mm.
+        let parent_scale = self
+            .doc
+            .nodes
+            .values()
+            .find_map(|n| match n {
+                SceneNode::Group(g) if g.children.contains(nid) => {
+                    Some(geom::affine_scale(&self.world(n.id())))
+                }
+                _ => None,
+            })
+            .unwrap_or(1.0);
+        let sw = c.stroke_pt * MM_PER_PT * parent_scale;
+        let ink = hex(self.doc, &c.stroke);
+        let segs = if c.route == Route::Curve && route.len() == 4 {
+            vec![Seg::M(route[0]), Seg::C(route[1], route[2], route[3])]
+        } else {
+            geom::polyline(route, false)
+        };
+        let mut shaft = PathPrim::stroke(segs, &ink, sw);
+        if c.kind == ConnectorKind::Transport {
+            shaft.dash = Some(vec![3.0 * sw, 2.0 * sw]);
+        }
+        self.path(nid, Affine::IDENTITY, shaft);
+        let n = route.len();
+        let end_dir = unit([route[n - 1][0] - route[n - 2][0], route[n - 1][1] - route[n - 2][1]]);
+        let start_dir = unit([route[0][0] - route[1][0], route[0][1] - route[1][1]]);
+        let tip = (4.0 * sw).max(1.2);
+        let mut heads = Vec::new();
+        match c.kind {
+            ConnectorKind::Activation | ConnectorKind::Transport => {
+                heads.push(arrow(route[n - 1], end_dir, tip))
+            }
+            ConnectorKind::Bidirectional => {
+                heads.push(arrow(route[n - 1], end_dir, tip));
+                heads.push(arrow(route[0], start_dir, tip));
+            }
+            ConnectorKind::Inhibition => {
+                let nrm = [-end_dir[1], end_dir[0]];
+                let e = route[n - 1];
+                let h = tip * 0.6;
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::stroke(
+                        geom::line([e[0] - nrm[0] * h, e[1] - nrm[1] * h], [e[0] + nrm[0] * h, e[1] + nrm[1] * h]),
+                        &ink,
+                        sw * 1.5,
+                    ),
+                );
+            }
+            ConnectorKind::Catalysis => {
+                let r = tip * 0.4;
+                let e = route[n - 1];
+                let cpt = [e[0] - end_dir[0] * r, e[1] - end_dir[1] * r];
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::fill_stroke(geom::ellipse(cpt[0], cpt[1], r, r), "#FFFFFF", &ink, sw),
+                );
+            }
+            ConnectorKind::Binding => {}
+        }
+        for h in heads {
+            self.path(nid, Affine::IDENTITY, PathPrim::fill(h, &ink));
+        }
+    }
+}
+
+fn unit(v: P) -> P {
+    let l = (v[0] * v[0] + v[1] * v[1]).sqrt();
+    if l < 1e-12 {
+        [1.0, 0.0]
+    } else {
+        [v[0] / l, v[1] / l]
+    }
+}
+
+fn arrow(tip: P, dir: P, len: f64) -> Vec<Seg> {
+    let nrm = [-dir[1], dir[0]];
+    let base = [tip[0] - dir[0] * len, tip[1] - dir[1] * len];
+    let hw = len * 0.45;
+    geom::polyline(
+        &[
+            tip,
+            [base[0] + nrm[0] * hw, base[1] + nrm[1] * hw],
+            [base[0] - nrm[0] * hw, base[1] - nrm[1] * hw],
+        ],
+        true,
+    )
+}
+
+/// Generic labware silhouettes in the local box `(0,0,w,h)` (§7 #12: generic only).
+fn labware(kind: LabwareKind, w: f64, h: f64, fraction: f64, liquid: &str, ink: &str) -> Vec<PathPrim> {
+    let sw = (0.5 * MM_PER_PT).max(w.min(h) * 0.02);
+    let f = fraction.clamp(0.0, 1.0);
+    // Inner half-width profile as (y fraction, half-width fraction), top to bottom.
+    let profile: &[(f64, f64)] = match kind {
+        LabwareKind::Tube => &[(0.0, 0.5), (0.62, 0.46), (0.94, 0.12), (1.0, 0.06)],
+        LabwareKind::Flask => &[(0.0, 0.16), (0.28, 0.16), (0.92, 0.5), (1.0, 0.48)],
+        LabwareKind::Beaker => &[(0.0, 0.5), (1.0, 0.46)],
+        LabwareKind::Dish => &[(0.0, 0.5), (1.0, 0.5)],
+        LabwareKind::Syringe => &[(0.0, 0.3), (0.86, 0.3), (0.9, 0.06), (1.0, 0.04)],
+    };
+    let hw = |yf: f64| -> f64 {
+        for win in profile.windows(2) {
+            let ((y0, a), (y1, b)) = (win[0], win[1]);
+            if yf >= y0 && yf <= y1 {
+                let t = if y1 > y0 { (yf - y0) / (y1 - y0) } else { 0.0 };
+                return a + t * (b - a);
+            }
+        }
+        profile.last().map(|p| p.1).unwrap_or(0.5)
+    };
+    let cx = w / 2.0;
+    let outline = |y0: f64| -> Vec<P> {
+        let mut ys: Vec<f64> = vec![y0];
+        ys.extend(profile.iter().map(|p| p.0).filter(|y| *y > y0));
+        let mut left: Vec<P> = ys.iter().map(|y| [cx - hw(*y) * w, y * h]).collect();
+        let right: Vec<P> = ys.iter().rev().map(|y| [cx + hw(*y) * w, y * h]).collect();
+        left.extend(right);
+        left
+    };
+    let mut out = Vec::new();
+    let (liquid_top, travel) = match kind {
+        // Syringe: fraction is plunger travel; liquid fills the barrel below the plunger.
+        LabwareKind::Syringe => (0.86 * f, true),
+        LabwareKind::Dish => (1.0 - 0.8 * f, false),
+        _ => ((1.0 - f).max(0.0), false),
+    };
+    if f > 0.0 {
+        let mut fill = PathPrim::fill(geom::polyline(&outline(liquid_top), true), liquid);
+        fill.fill = Some(Ink {
+            hex: liquid.to_owned(),
+            alpha: 0.85,
+        });
+        out.push(fill);
+    }
+    let body = outline(0.0);
+    let mut glass = PathPrim::stroke(geom::polyline(&body, kind != LabwareKind::Beaker && kind != LabwareKind::Flask), ink, sw);
+    glass.fill = None;
+    out.push(glass);
+    if travel {
+        let y = liquid_top * h;
+        let mut rod = geom::line([cx - 0.28 * w, y], [cx + 0.28 * w, y]);
+        rod.extend(geom::line([cx, y], [cx, -0.12 * h]));
+        rod.extend(geom::line([cx - 0.2 * w, -0.12 * h], [cx + 0.2 * w, -0.12 * h]));
+        out.push(PathPrim::stroke(rod, ink, sw * 1.4));
+    }
+    out
+}

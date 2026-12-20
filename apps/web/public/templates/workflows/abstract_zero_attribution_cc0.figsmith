@@ -1,0 +1,798 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 101.6,
+    "unit": "mm",
+    "widthMm": 101.6
+  },
+  "attribution": {
+    "bioicons_community_ben_murrell_mouse": {
+      "author": "Ben-Murrell",
+      "id": "bioicons_community_ben_murrell_mouse",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 1245B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Mouse by Ben-Murrell (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 18.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 87.5
+        },
+        {
+          "name": "west",
+          "x": 37.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 249.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7ec9da789843d8284da929e318e403667320aaed16033d3c7b54f1522810d381",
+      "sha256_raw": "4b08a56b6fde145f60d4c95bdce922d9c8dcc43777ace699e6964d33bf7aba18",
+      "sha256_verbatim": "7ec9da789843d8284da929e318e403667320aaed16033d3c7b54f1522810d381",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Animals/Ben-Murrell/Mouse.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Animals",
+        "BALB/c",
+        "Ben-Murrell",
+        "C57BL/6",
+        "MESH:D051379",
+        "NCBITaxon:10090",
+        "PDX",
+        "mice",
+        "mouse",
+        "murine",
+        "preclinical",
+        "xenograft"
+      ],
+      "title": "Mouse",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_devices_microscope": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_devices_microscope",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Microscope by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 15.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 19.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "da1e7e6fbfd938e239d3e31f69676947500fe216a5854e4a89b16b45a2197a10",
+      "sha256_raw": "d5acd8c270bb515925a9a5db7c79c470a85d728ba5fe241cdb80fba152d4430f",
+      "sha256_verbatim": "da1e7e6fbfd938e239d3e31f69676947500fe216a5854e4a89b16b45a2197a10",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/microscope.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Diagnostic",
+        "Lab",
+        "Magnify",
+        "Microscope"
+      ],
+      "title": "Microscope",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_devices_syringe": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_devices_syringe",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Syringe by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 35.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 91.5
+        },
+        {
+          "name": "west",
+          "x": 35.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 91.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
+      "sha256_raw": "36f7fd6177008be5eb919389e9be6e4805f9c1ee3d7d634c61d2fa174aa9e1c5",
+      "sha256_verbatim": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/syringe.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Blood",
+        "Diagnostic",
+        "EFO:0000001",
+        "IP",
+        "Injection",
+        "Lab",
+        "Liquid",
+        "MESH:D013594",
+        "Needle",
+        "Science",
+        "Treatment",
+        "dosing",
+        "injection",
+        "liquid handling",
+        "micropipette",
+        "pipette",
+        "syringe",
+        "tail-vein IV"
+      ],
+      "title": "Syringe",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_352": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_352",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Mitochondria by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 35.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 89.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "b5837a118abcea31a940e0fc371a0b18af21791f6e770e79424ac73a2aa26258",
+      "sha256_raw": "1a8323ba1448ce49318f701c34c2a63ce9c4b9e391ee87876baa55c4293000e1",
+      "sha256_verbatim": "b5837a118abcea31a940e0fc371a0b18af21791f6e770e79424ac73a2aa26258",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/352",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "Cells and Organelles",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "IC50",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D004364",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "compound",
+        "drug",
+        "dsDNA",
+        "medicine",
+        "pharmacology",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "Mitochondria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_665": {
+      "author": "Aislinn Cohen",
+      "id": "niaid_665",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 172B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Organoid by Aislinn Cohen (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "14f9be7f44d6a34e97452fc47ce1ef5dba818cefb90eaaa94ad5fcdbd45c4a37",
+      "sha256_raw": "3593dc36131ad57ee5b79cfd4666aa94b22f6296d8849281419b49006e74a6af",
+      "sha256_verbatim": "14f9be7f44d6a34e97452fc47ce1ef5dba818cefb90eaaa94ad5fcdbd45c4a37",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/665",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "CL:0000034",
+        "Cells and Organelles",
+        "Cellular Processes",
+        "ESC",
+        "HSC",
+        "MESH:D013234",
+        "Organoid; technique;",
+        "Techniques",
+        "differentiation",
+        "iPSC",
+        "organoid",
+        "pluripotent",
+        "stem cell"
+      ],
+      "title": "Organoid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_abstract_zero_attr_cc0",
+  "journalPreset": "cell-graphical-abstract",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Zero-Attribution Abstract",
+      "roots": [
+        "banner",
+        "title",
+        "mouse",
+        "syr",
+        "rec",
+        "pm",
+        "mito",
+        "org",
+        "scope",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "foot"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "banner": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 12,
+      "id": "banner",
+      "kind": "rect",
+      "locked": false,
+      "name": "Header",
+      "opacity": 0.14,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 93.6
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mouse",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "syr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "syr",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "rec",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "rec",
+        "port": "intracellular"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "org",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mito",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "org",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "org",
+        "port": "east"
+      },
+      "id": "c5",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "scope",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "foot",
+      "locked": false,
+      "name": "Label: Zero Mandatory Attributi",
+      "opacity": 1,
+      "originMm": [
+        50.8,
+        95
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Zero Mandatory Attribution · Patent & Commercial Ready"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "mito": {
+      "creditIds": [
+        "niaid_352"
+      ],
+      "iconId": "niaid_352",
+      "id": "mito",
+      "locked": false,
+      "name": "Metabolic Rescue",
+      "opacity": 1,
+      "originMm": [
+        14,
+        64
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "mouse": {
+      "creditIds": [
+        "bioicons_community_ben_murrell_mouse"
+      ],
+      "iconId": "bioicons_community_ben_murrell_mouse",
+      "id": "mouse",
+      "locked": false,
+      "name": "Preclinical Model",
+      "opacity": 1,
+      "originMm": [
+        8,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "org": {
+      "creditIds": [
+        "niaid_665"
+      ],
+      "iconId": "niaid_665",
+      "id": "org",
+      "locked": false,
+      "name": "Tissue Organoid Readout",
+      "opacity": 1,
+      "originMm": [
+        48,
+        64
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 8,
+          "iconId": "rec",
+          "side": "left",
+          "t": 0.5
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "Cell Membrane",
+      "opacity": 1,
+      "originMm": [
+        48,
+        46
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              15.18,
+              -2
+            ],
+            "c2": [
+              30.82,
+              -2
+            ],
+            "end": [
+              46,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "rec": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "rec",
+      "locked": false,
+      "name": "Target Receptor",
+      "opacity": 1,
+      "originMm": [
+        64,
+        34
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "scope": {
+      "creditIds": [
+        "healthicons_devices_microscope"
+      ],
+      "iconId": "healthicons_devices_microscope",
+      "id": "scope",
+      "locked": false,
+      "name": "Imaging Endpoint",
+      "opacity": 1,
+      "originMm": [
+        76,
+        64
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "syr": {
+      "creditIds": [
+        "healthicons_devices_syringe"
+      ],
+      "iconId": "healthicons_devices_syringe",
+      "id": "syr",
+      "locked": false,
+      "name": "Therapeutic Dosing",
+      "opacity": 1,
+      "originMm": [
+        34,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "title": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Attribution-Free Preclin",
+      "opacity": 1,
+      "originMm": [
+        50.8,
+        12
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Attribution-Free Preclinical Mechanism (CC0 / PD Only)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Zero-Attribution Graphical Abstract (100% CC0 / US-Gov-PD)"
+}

@@ -1,0 +1,374 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 125,
+    "unit": "mm",
+    "widthMm": 57
+  },
+  "attribution": {
+    "bioicons_community_derek_croote_flow_cytometer_cell_sorter": {
+      "author": "Derek-Croote",
+      "id": "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "flow cytometer cell sorter by Derek-Croote (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 8.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 116.5
+        },
+        {
+          "name": "west",
+          "x": 15.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 112.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "6b19c8afbff87c99a1cfce0b65b5f097e8ff59410ad9b41e643e49f3d7dc1784",
+      "sha256_raw": "43936e2266c829c09315089546050fcc017c9f0b2c2f9fc63997142bec4eff63",
+      "sha256_verbatim": "6b19c8afbff87c99a1cfce0b65b5f097e8ff59410ad9b41e643e49f3d7dc1784",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Lab_apparatus/Derek-Croote/flow-cytometer-cell-sorter.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Derek-Croote",
+        "Lab_apparatus"
+      ],
+      "title": "flow cytometer cell sorter",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_764": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_764",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 3543B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "RNA Seq by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 54.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 112.5
+        },
+        {
+          "name": "west",
+          "x": 34.5,
+          "y": 83.5
+        },
+        {
+          "name": "east",
+          "x": 93.5,
+          "y": 83.5
+        }
+      ],
+      "sha256_norm": "b4b89b73eb5a422f423d3c13eb303626bb9dd82a6ef1399301087d6e1f3d7a89",
+      "sha256_raw": "89bbd9251fa0eedb08b3ac4db44551365e8d1151a8a4e65ff1624e109e6ccf20",
+      "sha256_verbatim": "b4b89b73eb5a422f423d3c13eb303626bb9dd82a6ef1399301087d6e1f3d7a89",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/764",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "Data Visualization",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "RNA Seq",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B"
+  ],
+  "documentId": "tpl_plate_science_1col_sc",
+  "journalPreset": "science-1col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_arr": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_sorter",
+        "port": "east"
+      },
+      "id": "a_arr",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_seq",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: FACS -> scRNA-seq",
+      "opacity": 1,
+      "originMm": [
+        6,
+        44
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "FACS -> scRNA-seq"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_seq": {
+      "creditIds": [
+        "niaid_764"
+      ],
+      "iconId": "niaid_764",
+      "id": "a_seq",
+      "locked": false,
+      "name": "RNA Seq",
+      "opacity": 1,
+      "originMm": [
+        32,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "a_sorter": {
+      "creditIds": [
+        "bioicons_community_derek_croote_flow_cytometer_cell_sorter"
+      ],
+      "iconId": "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+      "id": "a_sorter",
+      "locked": false,
+      "name": "flow cytometer cell sorter",
+      "opacity": 1,
+      "originMm": [
+        6,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_gate": {
+      "creditIds": [],
+      "heightMm": 54,
+      "id": "b_gate",
+      "locked": false,
+      "name": "FlowCyto Singlet Gate",
+      "opacity": 1,
+      "originMm": [
+        4,
+        65
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_gate",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 49
+    },
+    "panel_a": {
+      "children": [
+        "a_sorter",
+        "a_seq",
+        "a_arr",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 52,
+          "w": 53,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_gate"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 65,
+          "w": 53,
+          "x": 2,
+          "y": 57
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_gate": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "98843b9f1b5bd412ac3c2f5a59f1f6a28292ade958735cfa7650f2469cf7ee04",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "79fd8c8030abc4b4a54b4715ea524b3b90e67f28c19434f1b316714f80e8f43b"
+          ],
+          "reproScriptSha256": "13f5a730fbf00cb624630120761ddde0ecead852885e5b106ecaaa2382400344",
+          "sourceSha256": "92900e26a57fd9cc82d9418560a1363889c2f4a6d57ea6683804a530fe4f3064"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 54,
+        "preset": "science-1col",
+        "widthMm": 49
+      },
+      "selector": {
+        "app": "flowcyto",
+        "file": "data/fcs/sorted_singlets.fcs",
+        "key": "singlet_gate",
+        "kind": "gate"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Science 1-Col: Single-Cell Isolation & Gate"
+}

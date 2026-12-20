@@ -1,0 +1,1359 @@
+{
+  "generated_at": "2026-12-20T17:08:43.729763+00:00",
+  "track1_svg_corpus": {
+    "corpus_tested": 1232,
+    "corpus_passed": 1207,
+    "corpus_pass_rate": 0.9797,
+    "unseen_tested": 70,
+    "unseen_passed": 70,
+    "unseen_rejected": 0,
+    "unseen_pass_rate": 1.0,
+    "unseen_by_source": {
+      "phylopic_v2": {
+        "tested": 25,
+        "passed": 25
+      },
+      "reactome": {
+        "tested": 20,
+        "passed": 20
+      },
+      "wikimedia_commons": {
+        "tested": 25,
+        "passed": 25
+      }
+    },
+    "unseen_rejected_details": [],
+    "adversarial_tested": 15,
+    "adversarial_blocked": 15,
+    "adversarial_block_rate": 1.0,
+    "adversarial_leaks": [],
+    "adversarial_breakdown": [
+      {
+        "id": "adv_01_xxe",
+        "blocked": true,
+        "reason": "security firewall rejected icon: XML DTD or ENTITY declaration is forbidden"
+      },
+      {
+        "id": "adv_02_script",
+        "blocked": true,
+        "reason": "security firewall rejected icon: forbidden element <script>"
+      },
+      {
+        "id": "adv_03_onload",
+        "blocked": true,
+        "reason": "security firewall rejected icon: unsafe event handler or URI on attribute 'onload': inline event handler forbidden"
+      },
+      {
+        "id": "adv_04_foreignobject",
+        "blocked": true,
+        "reason": "security firewall rejected icon: forbidden element <foreignobject>"
+      },
+      {
+        "id": "adv_05_use_bomb_2p30",
+        "blocked": true,
+        "reason": "security firewall rejected icon: SVG <use> expansion bomb detected (<use> nesting depth exceeded 4)"
+      },
+      {
+        "id": "adv_06_ssrf_image",
+        "blocked": true,
+        "reason": "security firewall rejected icon: embedded raster <image> payload disallowed (http://169.254.169.254/latest/meta-data/)"
+      },
+      {
+        "id": "adv_07_embedded_png",
+        "blocked": true,
+        "reason": "security firewall rejected icon: embedded raster <image> payload disallowed (data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA)"
+      },
+      {
+        "id": "adv_08_js_href",
+        "blocked": true,
+        "reason": "security firewall rejected icon: unsafe event handler or URI on attribute 'href': script URI scheme forbidden"
+      },
+      {
+        "id": "adv_09_css_import",
+        "blocked": true,
+        "reason": "security firewall rejected icon: unsafe event handler or URI on attribute '<style>': external or non-fragment url() reference forbidden"
+      },
+      {
+        "id": "adv_10_complexity_8500",
+        "blocked": true,
+        "reason": "security firewall rejected icon: XML element count exceeded 8000"
+      },
+      {
+        "id": "adv_11_license_nc",
+        "blocked": true,
+        "reason": "legal firewall rejected icon: disallowed or unknown SPDX license: CC-BY-NC-4.0"
+      },
+      {
+        "id": "adv_12_license_sa",
+        "blocked": true,
+        "reason": "legal firewall rejected icon: disallowed or unknown SPDX license: CC-BY-SA-4.0"
+      },
+      {
+        "id": "adv_13_license_gpl",
+        "blocked": true,
+        "reason": "legal firewall rejected icon: disallowed or unknown SPDX license: GPL-3.0-only"
+      },
+      {
+        "id": "adv_14_license_prop",
+        "blocked": true,
+        "reason": "legal firewall rejected icon: disallowed or unknown SPDX license: Proprietary"
+      },
+      {
+        "id": "adv_15_trademark_brand",
+        "blocked": true,
+        "reason": "legal firewall rejected icon: trademarked logo or branded lab hardware matched denylist term: biorender"
+      }
+    ],
+    "total_svgs_processed": 1317,
+    "theme_runs_total": 960,
+    "theme_runs_passed": 960,
+    "throughput_svgs_per_sec": 11.9,
+    "elapsed_seconds": 110.41,
+    "median_silhouette_iou": 0.9931,
+    "p10_silhouette_iou": 0.8978,
+    "median_before_recall": 0.3627,
+    "unseen_median_iou": 0.9952,
+    "unseen_median_before_recall": 0.3307,
+    "tier_counts": {
+      "CompositeMultiSlot": 333,
+      "HarmonizeFull": 620,
+      "HarmonizePreserveShading": 164,
+      "PreserveVerbatimSanitized": 160
+    }
+  },
+  "track2_bio_geometry": {
+    "rna_total": 32,
+    "rna_single_branch_passed": 30,
+    "rna_multibranch_graceful_unsupported": 2,
+    "rna_failures": [],
+    "gene_tracks_total": 20,
+    "gene_tracks_passed": 20,
+    "vesicles_total": 15,
+    "vesicles_passed": 15,
+    "total_cases": 67,
+    "total_passed": 67,
+    "exported_svgs": 22,
+    "exported_pdfs_verified": 22,
+    "exported_pngs_verified": 22
+  },
+  "track3_pubchem_microplates": {
+    "plates_tested": 6,
+    "formats_covered": [
+      6,
+      12,
+      24,
+      48,
+      96,
+      384
+    ],
+    "all_continuous_clean": true,
+    "all_categorical_clean": true,
+    "corrupted_ramp_trap_caught": true,
+    "red_green_adjacent_trap_caught": true,
+    "plates": [
+      {
+        "aid": 504332,
+        "format": 96,
+        "title": "qHTS Assay for Inhibitors of Histone Lysine Methyltransferase G9a",
+        "continuous_gate": "pass",
+        "continuous_score": 100,
+        "continuous_fig004_count": 0,
+        "categorical_gate": "pass",
+        "categorical_score": 100,
+        "well_stats_cont": {
+          "ok": 87,
+          "missing": 9,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 33
+        },
+        "well_stats_cat": {
+          "ok": 96,
+          "missing": 0,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 33
+        },
+        "exports": {
+          "svg": true,
+          "pdf": true,
+          "png": true,
+          "plos_tiff": {
+            "ok": true,
+            "bytes": 388931,
+            "size_px": [
+              3120,
+              2598
+            ],
+            "mode": "RGB",
+            "compression_tag": 5,
+            "predictor_tag": 2,
+            "samples_per_pixel": 3,
+            "bits_per_sample": [
+              8,
+              8,
+              8
+            ],
+            "dpi": 600,
+            "has_srgb_icc": true,
+            "icc_bytes": 2580,
+            "size_ok": true
+          }
+        }
+      },
+      {
+        "aid": 2551,
+        "format": 384,
+        "title": "qHTS for inhibitors of ROR gamma transcriptional activity",
+        "continuous_gate": "pass",
+        "continuous_score": 100,
+        "continuous_fig004_count": 0,
+        "categorical_gate": "pass",
+        "categorical_score": 100,
+        "well_stats_cont": {
+          "ok": 52,
+          "missing": 332,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 8
+        },
+        "well_stats_cat": {
+          "ok": 384,
+          "missing": 0,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 8
+        },
+        "exports": {
+          "svg": true,
+          "pdf": true,
+          "png": true
+        }
+      },
+      {
+        "aid": 651635,
+        "format": 48,
+        "title": "Viability Counterscreen for Primary qHTS for Inhibitors of ATXN expressi",
+        "continuous_gate": "pass",
+        "continuous_score": 100,
+        "continuous_fig004_count": 0,
+        "categorical_gate": "pass",
+        "categorical_score": 100,
+        "well_stats_cont": {
+          "ok": 44,
+          "missing": 4,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 0
+        },
+        "well_stats_cat": {
+          "ok": 48,
+          "missing": 0,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 0
+        },
+        "exports": {
+          "svg": true,
+          "pdf": true,
+          "png": true
+        }
+      },
+      {
+        "aid": 1996,
+        "format": 24,
+        "title": "Aqueous Solubility from MLSMR Stock Solutions",
+        "continuous_gate": "pass",
+        "continuous_score": 100,
+        "continuous_fig004_count": 0,
+        "categorical_gate": "pass",
+        "categorical_score": 100,
+        "well_stats_cont": {
+          "ok": 0,
+          "missing": 24,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 0
+        },
+        "well_stats_cat": {
+          "ok": 24,
+          "missing": 0,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 22
+        },
+        "exports": {
+          "svg": true,
+          "pdf": true,
+          "png": true
+        }
+      },
+      {
+        "aid": 1409585,
+        "format": 12,
+        "title": "IC50 determination at MOI 0.01 using CellTiter- Glo (CTG) assay, perform",
+        "continuous_gate": "pass",
+        "continuous_score": 100,
+        "continuous_fig004_count": 0,
+        "categorical_gate": "pass",
+        "categorical_score": 100,
+        "well_stats_cont": {
+          "ok": 11,
+          "missing": 1,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 7
+        },
+        "well_stats_cat": {
+          "ok": 12,
+          "missing": 0,
+          "overflow": 0,
+          "undetermined": 0,
+          "active_hits": 7
+        },
+        "exports": {
+          "svg": true,
+          "pdf": true,
+          "png": true
+        }
+      },
+      {
+        "aid": 1508612,
+        "format": 6,
+        "title": "NCATS Parallel Artificial Membrane Permeability Assay (PAMPA) Profiling",
+        "continuous_gate": "pass",
+        "continuous_score": 100,
+        "continuous_fig004_count": 0,
+        "categorical_gate": "pass",
+        "categorical_score": 100,
+        "well_stats_cont": {
+          "ok": 0,
+          "missing": 5,
+          "overflow": 0,
+          "undetermined": 1,
+          "active_hits": 0
+        },
+        "well_stats_cat": {
+          "ok": 5,
+          "missing": 0,
+          "overflow": 0,
+          "undetermined": 1,
+          "active_hits": 5
+        },
+        "exports": {
+          "svg": true,
+          "pdf": true,
+          "png": true
+        }
+      }
+    ]
+  },
+  "track4_reactome_and_templates": {
+    "reactome_pathways_tested": 10,
+    "reactome_compose_passed": 10,
+    "reactome_zero_errors_after_fix": 10,
+    "reactome_pdf_exported": 10,
+    "reactome_png_exported": 9,
+    "pathway_runs": [
+      {
+        "stId": "R-HSA-202403",
+        "name": "TCR signaling",
+        "preset": "nature-2col",
+        "real_participants_count": 99,
+        "real_events_count": 56,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade",
+        "preset": "science-2col",
+        "real_participants_count": 151,
+        "real_events_count": 81,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling",
+        "preset": "cell-2col",
+        "real_participants_count": 181,
+        "real_events_count": 105,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-109606",
+        "name": "Intrinsic Pathway for Apoptosis",
+        "preset": "plos-pace",
+        "real_participants_count": 107,
+        "real_events_count": 82,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": false
+      },
+      {
+        "stId": "R-HSA-70171",
+        "name": "Glycolysis",
+        "preset": "pnas",
+        "real_participants_count": 59,
+        "real_events_count": 25,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-69620",
+        "name": "Cell Cycle Checkpoints",
+        "preset": "elife",
+        "real_participants_count": 114,
+        "real_events_count": 82,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-166016",
+        "name": "Toll Like Receptor 4 (TLR4) Cascade",
+        "preset": "nih-r01",
+        "real_participants_count": 215,
+        "real_events_count": 135,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-909733",
+        "name": "Interferon alpha/beta signaling",
+        "preset": "biorxiv",
+        "real_participants_count": 83,
+        "real_events_count": 26,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-5693532",
+        "name": "DNA Double-Strand Break Repair",
+        "preset": "nature-1col",
+        "real_participants_count": 241,
+        "real_events_count": 141,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      },
+      {
+        "stId": "R-HSA-9694516",
+        "name": "SARS-CoV-2 Infection",
+        "preset": "cell-1col",
+        "real_participants_count": 425,
+        "real_events_count": 235,
+        "compose_ok": true,
+        "compose_stderr": "",
+        "gate_before": "pass",
+        "errors_before": 0,
+        "gate_after_fix": "pass",
+        "errors_after_fix": 0,
+        "score_after_fix": 100,
+        "pdf_ok": true,
+        "png_ok": true
+      }
+    ],
+    "compose_workflow_ok": true,
+    "compose_plate_ok": true,
+    "presets_tested": 16,
+    "presets_pdf_verified": 16,
+    "poster_memory_guard": {
+      "returncode": 1,
+      "guarded": true,
+      "msg": "Error: export render failed (LIMIT)\n"
+    },
+    "presets": [
+      {
+        "preset": "nature-1col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "nature-2col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "science-1col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "science-compact-1col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "science-2col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "science-3col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "cell-1col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "cell-2col",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "cell-graphical-abstract",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "elsevier-graphical-abstract",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "pnas",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "elife",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "plos-pace",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "nih-r01",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "biorxiv",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": null
+      },
+      {
+        "preset": "poster-48x36",
+        "gate": "pass",
+        "score": 100,
+        "pdf_ok": true,
+        "mediabox_err_pt": [
+          0.0,
+          0.0
+        ],
+        "poster_memory_guard": {
+          "returncode": 1,
+          "guarded": true,
+          "msg": "Error: export render failed (LIMIT)\n"
+        }
+      }
+    ],
+    "starter_templates_tested": 30,
+    "starter_templates_pdf_ok": 10,
+    "starter_templates_svg_ok": 10,
+    "starter_templates_pass_or_warn": 10,
+    "starter_templates_blocked": [
+      {
+        "template": "pathway_cart_tcr_signaling.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_cell_cycle_mitosis.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_crispr_cas9_editing.figsmith",
+        "gate": "blocked",
+        "score": 88,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_gpcr_mapk_cascade.figsmith",
+        "gate": "blocked",
+        "score": 82,
+        "errors": 1,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_innate_immunity_tlr.figsmith",
+        "gate": "blocked",
+        "score": 90,
+        "errors": 1,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_mitochondrial_apoptosis.figsmith",
+        "gate": "blocked",
+        "score": 90,
+        "errors": 1,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_cell_1col_organoid_screen.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 2,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_cell_2col_immunotherapy_atlas.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 3,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_elife_host_pathogen.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 3,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_nature_1col_crispr_blot.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 2,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_nature_2col_tme_multiomics.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 3,
+        "warnings": 3,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_nih_r01_specific_aims.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 5,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_plos_pace_assay_validation.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 2,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_pnas_neuro_circuit.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 2,
+        "warnings": 3,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_science_1col_single_cell.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_science_2col_gene_therapy.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 5,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "abstract_cell_graphical_1200x1200.figsmith",
+        "gate": "incomplete",
+        "score": null,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "abstract_zero_attribution_cc0.figsmith",
+        "gate": "incomplete",
+        "score": null,
+        "errors": 0,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "workflow_96well_dose_response.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 2,
+        "warnings": 2,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "workflow_organoid_assay.figsmith",
+        "gate": "blocked",
+        "score": 90,
+        "errors": 1,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      }
+    ],
+    "starter_templates": [
+      {
+        "template": "pathway_antibody_drug_conjugate.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathway_cart_tcr_signaling.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_cell_cycle_mitosis.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_crispr_cas9_editing.figsmith",
+        "gate": "blocked",
+        "score": 88,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_gpcr_mapk_cascade.figsmith",
+        "gate": "blocked",
+        "score": 82,
+        "errors": 1,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_innate_immunity_tlr.figsmith",
+        "gate": "blocked",
+        "score": 90,
+        "errors": 1,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_lnp_mrna_delivery.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathway_mitochondrial_apoptosis.figsmith",
+        "gate": "blocked",
+        "score": 90,
+        "errors": 1,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "pathway_synaptic_transmission.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathway_viral_entry_replication.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plate_cell_1col_organoid_screen.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 2,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_cell_2col_immunotherapy_atlas.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 3,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_elife_host_pathogen.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 3,
+        "warnings": 4,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_nature_1col_crispr_blot.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 2,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_nature_2col_tme_multiomics.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 3,
+        "warnings": 3,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_nih_r01_specific_aims.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 5,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_plos_pace_assay_validation.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 2,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_pnas_neuro_circuit.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 2,
+        "warnings": 3,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_science_1col_single_cell.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 1,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "plate_science_2col_gene_therapy.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 4,
+        "warnings": 5,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "abstract_cell_graphical_1200x1200.figsmith",
+        "gate": "incomplete",
+        "score": null,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "abstract_elsevier_banner_1328x531.figsmith",
+        "gate": "review",
+        "score": 92,
+        "errors": 0,
+        "warnings": 4,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "abstract_zero_attribution_cc0.figsmith",
+        "gate": "incomplete",
+        "score": null,
+        "errors": 0,
+        "warnings": 1,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "workflow_96well_dose_response.figsmith",
+        "gate": "blocked",
+        "score": null,
+        "errors": 2,
+        "warnings": 2,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "workflow_clinical_trial_cohort.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflow_mouse_immunization_timeline.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflow_organoid_assay.figsmith",
+        "gate": "blocked",
+        "score": 90,
+        "errors": 1,
+        "warnings": 0,
+        "pdf_ok": false,
+        "svg_ok": false
+      },
+      {
+        "template": "workflow_plasmid_cloning_expression.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflow_scrnaseq_flow_cytometry.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflow_western_blot_qpcr.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      }
+    ]
+  },
+  "track5_microscopy_external_qc": {
+    "microscopy_images_tested": 14,
+    "color_modes_covered": [
+      "L",
+      "RGB",
+      "RGBA"
+    ],
+    "modalities_covered": [
+      "blot",
+      "brightfield",
+      "em",
+      "fluorescence",
+      "plot"
+    ],
+    "extended_plate_png_ok": true,
+    "svg_external_qc": {
+      "ok": true,
+      "bytes": 15540773,
+      "xml_ok": true,
+      "has_mm_viewbox": true,
+      "has_rdf_metadata": true,
+      "forbidden_hits": {}
+    },
+    "pdf_external_qc": {
+      "ok": true,
+      "header_pdf_1_7": true,
+      "bytes": 13717520,
+      "mediabox_pt": [
+        518.74,
+        368.504
+      ],
+      "expected_pt": [
+        518.74,
+        368.504
+      ],
+      "mediabox_err_pt": [
+        0.0,
+        0.0
+      ],
+      "mediabox_ok": true,
+      "fonts": [
+        "/MORMNG+Arimo-Regular",
+        "/UWUCJJ+Arimo-Bold"
+      ],
+      "has_arimo_or_stix": true,
+      "has_xmp": true,
+      "has_embedded_attribution_json": false,
+      "extracted_text_len": 175,
+      "extracted_text_sample": "5 0  \u00b5 m\na   F L U O R E S C E N C E  ( R G B )\n1 0 0  \u00b5 m\nb   F L U O R E S C E N C E  ( R G B )\n5 0 0  n m\nc   F L U O",
+      "text_match_ok": true
+    },
+    "plos_stepdown_tiff_qc": {
+      "ok": true,
+      "bytes": 8516497,
+      "size_px": [
+        1560,
+        2126
+      ],
+      "mode": "RGB",
+      "compression_tag": 5,
+      "predictor_tag": 2,
+      "samples_per_pixel": 3,
+      "bits_per_sample": [
+        8,
+        8,
+        8
+      ],
+      "dpi": 300,
+      "has_srgb_icc": true,
+      "icc_bytes": 2580,
+      "size_ok": true
+    },
+    "plos_stepdown_actual_dpi": 300,
+    "plos_stepdown_output_bytes": 8516497,
+    "traps_total": 8,
+    "traps_caught": 8,
+    "traps": {
+      "FIG-003_low_72dpi": {
+        "caught": true,
+        "rules": [
+          "FIG-003"
+        ]
+      },
+      "FIG-001_micro_font_3.2pt": {
+        "caught": true,
+        "rules": [
+          "FIG-001"
+        ]
+      },
+      "FIG-009_missing_scale_bar": {
+        "caught": true,
+        "rules": [
+          "FIG-003",
+          "FIG-009"
+        ]
+      },
+      "FIG-004_red_green_fluorescence": {
+        "caught": true,
+        "rules": [
+          "FIG-004"
+        ]
+      },
+      "FIG-006_clipped_text_outside": {
+        "caught": true,
+        "rules": [
+          "FIG-006"
+        ]
+      },
+      "FIG-007_missing_icon_credit": {
+        "caught": true,
+        "returncode": 4,
+        "detail": "{\n  \"v\": 1,\n  \"documentId\": \"trap_missing_credit\",\n  \"rev\": 0,\n  \"preset\": \"nature-2col\",\n  \"target\": {\n    \"format\": \"pdf\",\n    \"dpi\": null\n  },\n  \"checks\": [\n"
+      },
+      "ZIP_path_traversal_rejected": {
+        "caught": true,
+        "returncode": 1,
+        "detail": "Error: load error (INVALID_INPUT): \n"
+      },
+      "FIG-013_duplicated_microscopy": {
+        "caught": true,
+        "rules": [
+          "FIG-013"
+        ]
+      }
+    }
+  },
+  "track6_pubmed_unicode": {
+    "pubmed_records_tested": 65,
+    "sheets_exported_pdf": 4,
+    "pubmed_pmids_selectable_in_pdf": 65,
+    "wetlab_unicode_tokens_verified": "12/12",
+    "embedded_pdf_fonts": [
+      "/CEYVKI+Arimo-Regular",
+      "/GEXJBL+STIXTwoMath-Regular",
+      "/QCDEEF+Arimo-Regular",
+      "/QFLTEJ+Arimo-Bold",
+      "/ZEWNSL+Arimo-Regular",
+      "/ZPYQHG+Arimo-Regular"
+    ],
+    "unexpected_fig002_on_pubmed": [],
+    "uncovered_glyph_traps": {
+      "cjk_han": true,
+      "emoji_dna": true
+    },
+    "all_glyph_traps_caught": true
+  },
+  "track7_search_benchmark": {
+    "all_7_packs_2746_icons": {
+      "queries_total": 287,
+      "hits_nonzero": 278,
+      "hit_rate": 0.9686,
+      "gold_queries": 50,
+      "precision_at_1": 0.54,
+      "precision_at_5": 0.88,
+      "latency_ms_p50": 23.137,
+      "latency_ms_p95": 41.501,
+      "latency_ms_p99": 101.988,
+      "trademark_leaks": []
+    },
+    "core_hero_900_icons": {
+      "queries_total": 287,
+      "hits_nonzero": 273,
+      "hit_rate": 0.9512,
+      "gold_queries": 50,
+      "precision_at_1": 0.76,
+      "precision_at_5": 0.9,
+      "latency_ms_p50": 7.205,
+      "latency_ms_p95": 12.624,
+      "latency_ms_p99": 31.122,
+      "trademark_leaks": []
+    }
+  },
+  "track8_mcp_privacy_git": {
+    "mcp_tools_advertised": 28,
+    "mcp_tools_executed_unique": 28,
+    "mcp_prompts_advertised": 6,
+    "mcp_prompts_rendered_ok": 6,
+    "mcp_resources_advertised": 8,
+    "mcp_resources_read_ok": 8,
+    "portable_figsmithz_stored_zip_ok": true,
+    "portable_figsmithz_entries": 4,
+    "git_diff_numstat": "1\t1\tfig.figsmith",
+    "git_one_line_diff_ok": true,
+    "privacy_metrics_only_pixel_redacted": true,
+    "privacy_airgap_cloud_cli_blocked": true,
+    "showcase_png": "/Users/hyojaelee/Projects/FigSmith/corpus/qa/public_validation_showcase.png",
+    "showcase_png_bytes": 856116
+  },
+  "total_run_seconds": 254.04,
+  "repo_disk_usage": "8.0G"
+}

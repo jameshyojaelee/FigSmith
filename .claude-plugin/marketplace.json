@@ -1,0 +1,28 @@
+{
+  "name": "figsmith",
+  "owner": {
+    "name": "Bio for Humanity",
+    "url": "https://github.com/jameshyojaelee/FigSmith"
+  },
+  "metadata": {
+    "description": "Official Claude Code marketplace catalog for FigSmith — local-first MIT biological schematic and multi-panel manuscript figure studio.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "figsmith",
+      "source": "./",
+      "description": "Compose, revise, audit, and export publication-grade scientific figures via FigSmith's 28 vetted-vector MCP tools, Reviewer #2 preflight (FIG-001..FIG-015), and 3-tier Air-Gapped Privacy Shield.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "category": "science",
+      "tags": [
+        "scientific-figures",
+        "biology",
+        "manuscript-plates",
+        "mcp",
+        "vector-graphics"
+      ]
+    }
+  ]
+}

@@ -15,6 +15,9 @@
   "files": [
     "bin"
   ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
   "optionalDependencies": {
     "@figsmith/cli-darwin-arm64": "0.1.0",
     "@figsmith/cli-darwin-x64": "0.1.0",

@@ -1,0 +1,106 @@
+// UI bindings for Reviewer #2 and the attribution ledger (pure, unit-tested).
+import { RULE_TITLE } from "./reviewer";
+import type { Box, Credit, FigSmithDocV1, Finding, Id, Metric, Report } from "../scene/types";
+
+export type DrawerRow = {
+  key: string;
+  rule: string;
+  title: string;
+  severity: "error" | "warning" | "info" | "incomplete";
+  code: string;
+  object: string;
+  observed: string;
+  threshold: string;
+  focus: { nodeIds: Id[]; boundsMm: Box | null } | null;
+  fixId: string | null;
+  fixLabel: string | null;
+};
+
+const UNIT: Record<Metric["unit"], string> = { pt: "pt", mm: "mm", mm2: "mm²", dpi: "dpi", ratio: "∶1", deltaE: "ΔE", bytes: "B", count: "", px: "px" };
+const fmt = (v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : Number(v.toFixed(2)).toString());
+const REL: Record<Metric["relation"], string> = { lt: "<", gt: ">", ne: "≠", observed: "" };
+const FIX_LABEL = { font_floor: "Raise to floor + 1 pt", stroke_floor: "Raise stroke to 0.5 pt", resequence: "Re-letter panels", isotropic: "Restore aspect" } as const;
+const REASON = { pending: "Checking…", missing_source: "Source not reachable from browser", missing_engine: "Needs the native/WASM engine", privacy: "Blocked by privacy policy", unsupported: "Upstream app reports no audit" } as const;
+
+/** Errors, warnings and incomplete checks before information (§3 Reviewer #2). */
+export function drawerRows(doc: FigSmithDocV1, report: Report): DrawerRow[] {
+  const row = (f: Finding): DrawerRow => {
+    const m = f.metrics[0];
+    const names = f.nodeIds.map((id) => doc.nodes[id]?.name ?? id);
+    return {
+      key: `${f.rule}|${f.code}|${f.nodeIds.join(",")}`,
+      rule: f.rule,
+      title: RULE_TITLE[f.rule],
+      severity: f.severity,
+      code: f.code,
+      object: names.length ? names.join(", ") : "Document",
+      observed: m ? `${fmt(m.value)} ${UNIT[m.unit]}`.trim() : "—",
+      threshold: m && m.limit !== null ? `${REL[m.relation]} ${fmt(m.limit)} ${UNIT[m.unit]}`.trim() : "—",
+      focus: f.nodeIds.length ? { nodeIds: f.nodeIds, boundsMm: f.boundsMm } : null,
+      fixId: f.fix?.id ?? null,
+      fixLabel: f.fix ? FIX_LABEL[f.fix.action] : null,
+    };
+  };
+  const incomplete: DrawerRow[] = report.checks
+    .filter((c) => c.status === "incomplete")
+    .map((c) => ({
+      key: `${c.rule}|incomplete`,
+      rule: c.rule,
+      title: RULE_TITLE[c.rule],
+      severity: "incomplete",
+      code: "INCOMPLETE",
+      object: "Document",
+      observed: REASON[c.reason ?? "pending"],
+      threshold: "—",
+      focus: null,
+      fixId: null,
+      fixLabel: null,
+    }));
+  return [...report.errors.map(row), ...report.warnings.map(row), ...incomplete, ...report.info.map(row)];
+}
+
+export function gateLabel(r: Report): string {
+  switch (r.status) {
+    case "blocked":
+      return `Blocked · ${r.errors.length} error${r.errors.length === 1 ? "" : "s"}`;
+    case "incomplete":
+      return "Incomplete · some checks need the native engine";
+    case "review":
+      return `Review · ${r.warnings.length} warning${r.warnings.length === 1 ? "" : "s"}`;
+    case "pass":
+      return "Pass";
+  }
+}
+
+/** Distinct placed assets per license, including hidden layers and nested groups. */
+export function creditsInUse(doc: FigSmithDocV1): Credit[] {
+  const ids = new Set<Id>();
+  for (const n of Object.values(doc.nodes)) n.creditIds.forEach((c) => ids.add(c));
+  return [...ids].sort().map((id) => doc.attribution[id]).filter(Boolean);
+}
+
+/** Non-dismissible CC-BY-3.0 banner state (R-17): count distinct assets. */
+export function ccBy3Banner(doc: FigSmithDocV1): { show: boolean; count: number } {
+  const count = creditsInUse(doc).filter((c) => c.spdx === "CC-BY-3.0").length;
+  return { show: count > 0, count };
+}
+
+/** One LF-terminated line per nonzero-credit asset (§4 credit text). */
+export function creditText(doc: FigSmithDocV1): string {
+  return creditsInUse(doc)
+    .filter((c) => !c.zero_attribution_eligible)
+    .map((c) => `${c.title} | ${c.author} | ${c.source_url} | ${c.spdx} | ${c.notice} | ${c.modifications_history.join(" → ")}\n`)
+    .join("");
+}
+
+/** Copy-paste Methods / figure-legend sentence. */
+export function legendCredits(doc: FigSmithDocV1): string {
+  const credits = creditsInUse(doc);
+  if (!credits.length) return "";
+  const by = credits.filter((c) => !c.zero_attribution_eligible);
+  const pd = credits.length - by.length;
+  const parts = by.map((c) => `“${c.title}” by ${c.author} (${c.source}${c.source_url ? `, ${c.source_url}` : ""}), ${c.spdx.replace("CC-BY-", "CC BY ")}${c.modifications_history.length > 1 ? ", modified (recolored/normalized)" : ""}`);
+  const lead = by.length ? `Illustrations adapted from ${parts.join("; ")}.` : "";
+  const tail = pd ? ` ${pd} additional public-domain/CC0 asset${pd === 1 ? "" : "s"} require no attribution.` : "";
+  return (lead + tail).trim() + " Figure assembled with FigSmith (MIT).";
+}

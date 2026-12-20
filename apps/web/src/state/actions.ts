@@ -1,0 +1,1130 @@
+// Studio actions: every button and command routes here and does real work
+// (R-14: no stubs). Full-stack wired to pure-Rust figsmith-wasm (PDF/TIFF/.figsmithz/audit)
+// and Tauri v2 Desktop IPC (lazy macOS NSPasteboard, Privacy Shield, native dialogs).
+import { editsForFix, resequenceEdits } from "../audit/fixes";
+import { creditText, legendCredits } from "../audit/presentation";
+import { assets } from "../bridge/assets";
+import { engine, wasmRuntime } from "../bridge/engine";
+import {
+  copyNativeClipboard,
+  copyText,
+  downloadBlob,
+  env,
+  openFile,
+  saveFile,
+  setNativePrivacyTier,
+  type PrivacyTier,
+} from "../bridge/platform";
+import { creditFor, iconById, registerCustomSvgIcon, type CatalogIcon } from "../catalog/catalog";
+import { buildImportedSvgIcon } from "../catalog/importSvg";
+import { exportPng, exportSvg } from "../render/exportFigure";
+import { mm3, roundAway } from "../scene/canonical";
+import {
+  insertEdits,
+  makeConnector,
+  makeDna,
+  makeIcon,
+  makeLabware,
+  makeMembrane,
+  makePanel,
+  makePlate,
+  makeShape,
+  makeText,
+  reseatDockEdits,
+  uniqueId,
+} from "../scene/factory";
+import { apply as applyMat, hasPose, parentMap, poseMatrix, worldBounds } from "../scene/geometry";
+import { artboardFor, JOURNAL_SPECS, PT_TO_MM, themeFor } from "../scene/registry";
+import { generateJournalPlate, type PlateGeneratorConfig } from "../templates/plateGenerator";
+import { applyEdits } from "../scene/store";
+import type {
+  Edit,
+  Finding,
+  GroupNode,
+  IconNode,
+  Id,
+  LabwareKind,
+  LinkedPanelNode,
+  Palette,
+  PlateFormat,
+  Point,
+  Preset,
+  Report,
+  SceneNode,
+  Source,
+} from "../scene/types";
+import { docStore, studio, toast } from "./studio";
+import { viewport } from "./viewport";
+
+const doc = () => docStore.doc;
+
+export function commit(edits: Edit[], label: string): boolean {
+  if (!edits.length) return false;
+  const r = docStore.commit(edits, label);
+  if (!r.ok) {
+    toast(`${label} rejected: ${r.error}`, "error");
+    return false;
+  }
+  return true;
+}
+
+/** Topmost selected panel frame (drop target) or null. */
+export function targetPanel(): Id | null {
+  const d = doc();
+  const pm = parentMap(d);
+  for (const id of studio.get().selection) {
+    let cur: Id | null = id;
+    while (cur) {
+      const n: SceneNode | undefined = d.nodes[cur];
+      if (n?.type === "group" && n.panel) return cur;
+      cur = pm.get(cur)?.parent ?? null;
+    }
+  }
+  return null;
+}
+
+/** Placement point: center of the selected panel frame (local), else camera center (world). */
+function placement(w: number, h: number): { origin: Point; parent: Id | null } {
+  const d = doc();
+  const panelId = targetPanel();
+  if (panelId) {
+    const g = d.nodes[panelId];
+    if (g?.type === "group" && g.panel) {
+      return { origin: [mm3(g.panel.frame.w / 2 - w / 2), mm3(g.panel.frame.h / 2 - h / 2)], parent: panelId };
+    }
+  }
+  const c = viewport.get().camera;
+  return { origin: [mm3(c.cx - w / 2), mm3(c.cy - h / 2)], parent: null };
+}
+
+export function placeIcon(icon: CatalogIcon, at?: { origin: Point; parent: Id | null }, widthMm = 16) {
+  const st = studio.get();
+  if (st.zeroOnly && !icon.zero_attribution_eligible) {
+    toast(`“${icon.title}” is ${icon.spdx}; Zero-Attribution mode admits CC0 / PD only.`, "warn");
+    return;
+  }
+  const h = (widthMm * icon.viewBox[1]) / icon.viewBox[0];
+  const p = at ?? placement(widthMm, h);
+  const node = makeIcon(doc(), icon, p.origin, widthMm);
+  if (commit(insertEdits(doc(), node, p.parent), `Place ${icon.title}`)) studio.set({ selection: [node.id] });
+}
+
+export type BrushKind = "membrane" | "dna" | "plate" | "connector" | "scalebar" | LabwareKind | "panel" | "text" | "rect" | "ellipse" | "line";
+
+export function addBrush(kind: BrushKind, opts: { format?: PlateFormat } = {}) {
+  const d = doc();
+  let node: SceneNode;
+  const size: Record<string, [number, number]> = { membrane: [80, 12], dna: [50, 6], plate: [42, 28], panel: [60, 45], text: [20, 4], rect: [20, 12], ellipse: [20, 12], line: [30, 0] };
+  const [w, h] = size[kind] ?? [10, 20];
+  const p = placement(w, h);
+  switch (kind) {
+    case "membrane":
+      node = makeMembrane(d, p.origin, w, 6);
+      break;
+    case "dna":
+      node = makeDna(d, p.origin, w);
+      break;
+    case "plate":
+      node = makePlate(d, p.origin, opts.format ?? 96, w);
+      break;
+    case "panel": {
+      const spec = JOURNAL_SPECS[d.journalPreset];
+      const count = Object.values(d.nodes).filter((n) => n.type === "group" && n.panel).length;
+      node = makePanel(d, p.parent ? [0, 0] : p.origin, w, h, spec.labelCase === "upper" ? String.fromCharCode(65 + count) : String.fromCharCode(97 + count));
+      if (p.parent) return toast("Panel frames cannot nest; deselect the frame first.", "warn");
+      break;
+    }
+    case "text":
+      node = makeText(d, [p.origin[0], mm3(p.origin[1] + 3)], "Label");
+      break;
+    case "rect":
+    case "ellipse":
+    case "line":
+      node = makeShape(d, p.origin, kind, w, h);
+      break;
+    case "connector": {
+      const sel = studio.get().selection.filter((id) => d.nodes[id] && hasPose(d.nodes[id]));
+      if (sel.length !== 2) return toast("Select exactly two objects to connect (or use the Connector tool, L).", "warn");
+      node = makeConnector(d, { nodeId: sel[0], port: "E" }, { nodeId: sel[1], port: "W" }, studio.get().connectorKind);
+      const pm = parentMap(d);
+      const pa = pm.get(sel[0])?.parent ?? null,
+        pb = pm.get(sel[1])?.parent ?? null;
+      if (pa !== pb) return toast("Connector endpoints must share a parent (same panel or page).", "warn");
+      if (commit(insertEdits(d, node, pa), "Connect")) studio.set({ selection: [node.id] });
+      return;
+    }
+    case "scalebar": {
+      const sel = studio.get().selection.map((id) => d.nodes[id]).find((n) => n?.type === "linked_panel") as LinkedPanelNode | undefined;
+      const media = sel ? d.provenance[sel.sourceId]?.history.at(-1)?.media : undefined;
+      if (!sel || !media?.umPerPx || !media.nativePx) return toast("Scale bars need a calibrated image panel (µm/px). Missing calibration disables bar creation.", "warn");
+      const pm = parentMap(d);
+      const id = uniqueId(d, "scalebar");
+      node = { id, name: id, visible: true, locked: false, opacity: 1, creditIds: [], type: "scale_bar", panelId: sel.id, lengthUm: 50, unit: "µm", corner: "br", insetMm: [2, 2], ink: "#FFFFFF", strokePt: 2, fontPt: 7 };
+      if (commit(insertEdits(d, node, pm.get(sel.id)?.parent ?? null), "Add scale bar")) studio.set({ selection: [id] });
+      return;
+    }
+    default:
+      node = makeLabware(d, p.origin, kind as LabwareKind);
+  }
+  if (commit(insertEdits(d, node, p.parent), `Add ${kind}`)) studio.set({ selection: [node.id], tool: "select" });
+}
+
+export function updateNode(node: SceneNode, label = "Edit") {
+  const edits: Edit[] = [{ op: "put", node }];
+  if (node.type === "parametric_membrane") edits.push(...reseatDockEdits({ ...doc(), nodes: { ...doc().nodes, [node.id]: node } }, node.id, node));
+  return commit(edits, label);
+}
+export function previewNode(node: SceneNode | null) {
+  docStore.preview(node ? [{ op: "put", node }] : null);
+}
+
+export function deleteSelection() {
+  const d = doc();
+  const ids = new Set(studio.get().selection.filter((id) => d.nodes[id] && !d.nodes[id].locked));
+  if (!ids.size) return;
+  const addDesc = (id: Id) => {
+    const n = d.nodes[id];
+    if (n?.type === "group") n.children.forEach((c) => (ids.add(c), addDesc(c)));
+  };
+  [...ids].forEach(addDesc);
+  for (const n of Object.values(d.nodes)) {
+    if (n.type === "connector" && (ids.has(n.from.nodeId) || ids.has(n.to.nodeId))) ids.add(n.id);
+    if (n.type === "scale_bar" && ids.has(n.panelId)) ids.add(n.id);
+  }
+  const edits: Edit[] = [];
+  for (const n of Object.values(d.nodes)) {
+    if (n.type === "parametric_membrane" && !ids.has(n.id) && n.docks.some((k) => ids.has(k.iconId))) {
+      edits.push({ op: "put", node: { ...n, docks: n.docks.filter((k) => !ids.has(k.iconId)) } });
+    }
+  }
+  for (const id of ids) edits.push({ op: "remove", nodeId: id });
+  if (commit(edits, `Delete ${ids.size} object${ids.size === 1 ? "" : "s"}`)) studio.set({ selection: [] });
+}
+
+export function duplicateSelection() {
+  const d = doc();
+  const pm = parentMap(d);
+  const edits: Edit[] = [];
+  const newIds: Id[] = [];
+  let work = d;
+  for (const id of studio.get().selection) {
+    const n = work.nodes[id];
+    if (!n || !hasPose(n) || n.type === "group") continue;
+    const nid = uniqueId(work, n.type === "icon" ? "icon" : n.type.replace(/_/g, "-"));
+    const copy = { ...n, id: nid, name: nid, originMm: [mm3(n.originMm[0] + 4), mm3(n.originMm[1] + 4)] as Point } as SceneNode;
+    if (copy.type === "parametric_membrane") copy.docks = [];
+    if (copy.type === "linked_panel") continue;
+    const ins = insertEdits(work, copy, pm.get(id)?.parent ?? null);
+    edits.push(...ins);
+    work = applyEdits(work, ins, creditFor);
+    newIds.push(nid);
+  }
+  if (commit(edits, "Duplicate")) studio.set({ selection: newIds });
+}
+
+export function nudge(dx: number, dy: number) {
+  const d = doc();
+  const edits: Edit[] = [];
+  for (const id of studio.get().selection) {
+    const n = d.nodes[id];
+    if (!n || !hasPose(n) || n.locked) continue;
+    if (d.nodes[id] && Object.values(d.nodes).some((m) => m.type === "parametric_membrane" && m.docks.some((k) => k.iconId === id))) continue;
+    edits.push({ op: "put", node: { ...n, originMm: [mm3(n.originMm[0] + dx), mm3(n.originMm[1] + dy)] } });
+    if (n.type === "parametric_membrane") {
+      edits.push(...reseatDockEdits({ ...d, nodes: { ...d.nodes, [id]: { ...n, originMm: [mm3(n.originMm[0] + dx), mm3(n.originMm[1] + dy)] } } }, id));
+    }
+  }
+  commit(edits, "Nudge");
+}
+
+function wrapRunsToWidth(runs: Extract<SceneNode, { type: "text" }>["runs"], fontPt: number, maxWidthMm: number): Extract<SceneNode, { type: "text" }>["runs"] {
+  const fullText = runs.map((r) => r.text).join("");
+  if (fullText.includes("\n")) return runs;
+  // Conservative average advance width for Arimo (~0.56 em, slightly wider for bold)
+  const hasBold = runs.some((r) => r.bold);
+  const charMm = fontPt * PT_TO_MM * (hasBold ? 0.6 : 0.54);
+  if (fullText.length * charMm <= maxWidthMm) return runs;
+
+  // Build wrapped single-style or multi-run lines cleanly on word boundaries
+  const maxChars = Math.max(8, Math.floor(maxWidthMm / charMm));
+  const out: typeof runs = [];
+  let lineLen = 0;
+  for (const r of runs) {
+    const tokens = r.text.split(/(\s+)/).filter(Boolean);
+    let buf = "";
+    for (const tok of tokens) {
+      if (/^\s+$/.test(tok)) {
+        if (lineLen > 0) {
+          buf += " ";
+          lineLen += 1;
+        }
+        continue;
+      }
+      if (lineLen > 0 && lineLen + tok.length > maxChars) {
+        buf = buf.replace(/ +$/, "") + "\n" + tok;
+        lineLen = tok.length;
+      } else {
+        buf += tok;
+        lineLen += tok.length;
+      }
+    }
+    if (buf.length > 0) out.push({ ...r, text: buf });
+  }
+  return out.length ? out : runs;
+}
+
+export function setPreset(preset: Preset) {
+  const d = doc();
+  const spec = JOURNAL_SPECS[preset];
+  const oldW = d.artboard.widthMm;
+  const oldH = d.artboard.heightMm;
+  const fixed = spec.targetPx !== null || preset === "poster-48x36";
+  const targetH = fixed ? spec.maxHeightMm : mm3(Math.min(oldH, spec.safeHeightMm));
+  const bg = preset === "plos-pace" ? "#FFFFFF" : d.artboard.backgroundHex;
+  const ab = artboardFor(preset, targetH, bg);
+
+  const sx = ab.widthMm / (oldW || 1);
+  const sy = ab.heightMm / (oldH || 1);
+  const sIso = Math.min(sx, sy);
+  const pm = parentMap(d);
+  const minSafePt = spec.minFontPt + 1;
+
+  // Precompute new panel frame dimensions so children clamp cleanly inside their reflowed frame
+  const newPanelFrames = new Map<Id, { w: number; h: number }>();
+  for (const n of Object.values(d.nodes)) {
+    if (n.type === "group" && n.panel) {
+      newPanelFrames.set(n.id, {
+        w: mm3(Math.max(5, n.panel.frame.w * sx)),
+        h: mm3(Math.max(5, n.panel.frame.h * sy)),
+      });
+    }
+  }
+
+  const clampNum = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const scalePt = (p: Point): Point => [mm3(p[0] * sx), mm3(p[1] * sy)];
+  const scaleSpine = (sp: Extract<SceneNode, { type: "parametric_membrane" }>["spine"]) => ({
+    ...sp,
+    start: scalePt(sp.start),
+    segments: sp.segments.map((seg) => ({
+      c1: scalePt(seg.c1),
+      c2: scalePt(seg.c2),
+      end: scalePt(seg.end),
+    })),
+  });
+
+  const edits: Edit[] = [{ op: "layout", preset, artboard: ab }];
+  const reflowedNodes: Record<Id, SceneNode> = { ...d.nodes };
+
+  for (const n of Object.values(d.nodes)) {
+    if (n.locked) continue;
+    const parentId = pm.get(n.id)?.parent ?? null;
+    const pFrame = parentId ? newPanelFrames.get(parentId) ?? null : null;
+    const boundW = pFrame ? pFrame.w : ab.widthMm;
+    const boundH = pFrame ? pFrame.h : ab.heightMm;
+
+    let next: SceneNode | null = null;
+    switch (n.type) {
+      case "group": {
+        if (n.panel) {
+          const nf = newPanelFrames.get(n.id)!;
+          next = {
+            ...n,
+            originMm: scalePt(n.originMm),
+            panel: {
+              ...n.panel,
+              frame: { x: mm3(n.panel.frame.x * sx), y: mm3(n.panel.frame.y * sy), w: nf.w, h: nf.h },
+              labelPt: spec.labelPt,
+              offsetMm: [1.5, mm3(Math.max(4, spec.labelPt * 0.45))],
+            },
+          };
+        } else {
+          next = { ...n, originMm: scalePt(n.originMm) };
+        }
+        break;
+      }
+      case "icon": {
+        const w = mm3(clampNum(n.widthMm * sIso, 1, Math.max(1, boundW - 2)));
+        const credit = d.attribution[n.iconId];
+        const aspect = credit ? credit.viewBox[1] / credit.viewBox[0] : 1;
+        const ox = mm3(clampNum(n.originMm[0] * sx, 0.5, Math.max(0.5, boundW - w - 0.5)));
+        const oy = mm3(clampNum(n.originMm[1] * sy, 0.5, Math.max(0.5, boundH - w * aspect - 0.5)));
+        next = { ...n, originMm: [ox, oy], widthMm: w };
+        break;
+      }
+      case "parametric_membrane": {
+        const thickness = mm3(clampNum(n.thicknessMm * sIso, 0.5, 12));
+        const headR = mm3(clampNum(n.headRadiusMm * sIso, 0.1, Math.min(2, thickness / 2)));
+        const spacing = mm3(clampNum(n.spacingMm * sIso, Math.max(0.2, headR * 2), 6));
+        next = {
+          ...n,
+          originMm: scalePt(n.originMm),
+          spine: scaleSpine(n.spine),
+          thicknessMm: thickness,
+          headRadiusMm: headR,
+          spacingMm: spacing,
+        };
+        break;
+      }
+      case "parametric_dna": {
+        next = {
+          ...n,
+          originMm: scalePt(n.originMm),
+          spine: scaleSpine(n.spine),
+          pitchMm: mm3(clampNum(n.pitchMm * sx, 1, 40)),
+          amplitudeMm: mm3(clampNum(n.amplitudeMm * sIso, 0.1, 10)),
+        };
+        break;
+      }
+      case "microplate": {
+        const w = mm3(clampNum(n.widthMm * sIso, 5, Math.max(5, boundW - 4)));
+        const ox = mm3(clampNum(n.originMm[0] * sx, 1, Math.max(1, boundW - w - 1)));
+        const oy = mm3(clampNum(n.originMm[1] * sy, 1, Math.max(1, boundH - w * 0.72 - 1)));
+        next = { ...n, originMm: [ox, oy], widthMm: w };
+        break;
+      }
+      case "labware": {
+        const w = mm3(Math.max(1, n.widthMm * sIso));
+        const h = mm3(Math.max(1, n.heightMm * sIso));
+        next = { ...n, originMm: scalePt(n.originMm), widthMm: w, heightMm: h };
+        break;
+      }
+      case "shape": {
+        const w = mm3(n.kind === "line" ? n.widthMm * sx : Math.max(0.5, n.widthMm * sx));
+        const h = mm3(n.kind === "line" ? n.heightMm * sy : Math.max(0.5, n.heightMm * sy));
+        const r = n.kind === "rect" ? mm3(Math.min(n.radiusMm * sIso, w / 2, h / 2)) : 0;
+        next = { ...n, originMm: scalePt(n.originMm), widthMm: w, heightMm: h, radiusMm: r };
+        break;
+      }
+      case "linked_panel": {
+        const w = mm3(Math.max(1, n.widthMm * sIso));
+        const h = mm3(Math.max(1, n.heightMm * sIso));
+        next = { ...n, originMm: scalePt(n.originMm), widthMm: w, heightMm: h };
+        break;
+      }
+      case "text": {
+        const nextPt = Math.max(n.fontPt, minSafePt);
+        const rawOx = mm3(clampNum(n.originMm[0] * sx, 1.5, Math.max(1.5, boundW - 6)));
+        const minTopY = pFrame ? Math.max(8, spec.labelPt * 0.8 + 2.5) : 3;
+        const availW = Math.max(12, boundW - rawOx - 1.5);
+        const wrappedRuns = pFrame ? wrapRunsToWidth(n.runs, nextPt, availW) : n.runs;
+        const lineCount = wrappedRuns.map((r) => r.text).join("").split("\n").length;
+        const lineH = nextPt * PT_TO_MM * 1.2;
+        const maxBottomY = Math.max(minTopY, boundH - Math.max(2, (lineCount - 1) * lineH + nextPt * PT_TO_MM * 0.4));
+        const oy = mm3(clampNum(n.originMm[1] * sy, minTopY, maxBottomY));
+        next = { ...n, originMm: [rawOx, oy], fontPt: nextPt, runs: wrappedRuns };
+        break;
+      }
+      default:
+        break;
+    }
+    if (next) {
+      reflowedNodes[n.id] = next;
+      edits.push({ op: "put", node: next });
+    }
+  }
+
+  const tmp: typeof d = { ...d, journalPreset: preset, artboard: ab, nodes: reflowedNodes };
+  for (const n of Object.values(reflowedNodes)) {
+    if (n.type === "parametric_membrane" && n.docks.length > 0) {
+      edits.push(...reseatDockEdits(tmp, n.id, n));
+    }
+  }
+  edits.push(...resequenceEdits(tmp));
+  if (commit(edits, `Journal Reflow: ${spec.id}`)) {
+    viewport.fit(ab.widthMm, ab.heightMm);
+    toast(`Reflowed to ${spec.id} (${ab.widthMm}×${ab.heightMm} mm · ${spec.labelCase === "upper" ? "A, B, C" : "a, b, c"} ${spec.labelPt} pt · min ${spec.minFontPt} pt).`);
+  }
+}
+
+export function generateAndApplyPlate(cfg: PlateGeneratorConfig): boolean {
+  const nextDoc = generateJournalPlate(cfg);
+  const res = docStore.commitReplace(nextDoc, `Generate ${cfg.preset} (${cfg.layout})`);
+  if (!res.ok) {
+    toast(`Plate generation rejected: ${res.error}`, "error");
+    return false;
+  }
+  studio.set({ mode: "plate", selection: [], started: true });
+  viewport.fit(nextDoc.artboard.widthMm, nextDoc.artboard.heightMm);
+  toast(`Generated ${cfg.preset} plate (${nextDoc.artboard.widthMm}×${nextDoc.artboard.heightMm} mm) — single undo step.`);
+  return true;
+}
+export function setHeight(heightMm: number) {
+  const d = doc();
+  commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, heightMm: mm3(Math.max(10, heightMm)) } }], "Artboard height");
+}
+export function setArtboardBackground(bg: "#FFFFFF" | "#0F172A") {
+  const d = doc();
+  commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, backgroundHex: bg } }], bg === "#FFFFFF" ? "Journal Print White" : "Dark Slide artboard");
+}
+export function applyTheme(p: Palette) {
+  commit([{ op: "theme", theme: themeFor(p) }], `Theme: ${p}`);
+}
+export function previewTheme(p: Palette | null) {
+  docStore.preview(p ? [{ op: "theme", theme: themeFor(p) }] : null);
+}
+export function setIconStyle(style: "studio" | "original", scope: "selection" | "all") {
+  const d = doc();
+  const ids = scope === "all" ? Object.keys(d.nodes) : studio.get().selection;
+  const edits: Edit[] = [];
+  for (const id of ids) {
+    const n = d.nodes[id];
+    if (n?.type === "icon" && !n.locked && n.style !== style) edits.push({ op: "put", node: { ...n, style } });
+  }
+  if (!edits.length) return toast("No editable icons in scope.", "info");
+  commit(edits, style === "original" ? "Original Artist Style" : "Studio Harmonized");
+}
+
+export function applyFix(report: Report, f: Finding) {
+  const edits = editsForFix(doc(), report, f);
+  if (!edits.length) return toast("Fix no longer applies (locked or changed).", "warn");
+  commit(edits, `Fix ${f.rule} ${f.code}`);
+}
+
+export function focusFinding(nodeIds: Id[], box: { x: number; y: number; w: number; h: number } | null) {
+  const d = doc();
+  const b = box ?? (nodeIds[0] ? worldBounds(d, nodeIds[0]) : null);
+  studio.set({ selection: nodeIds.filter((id) => d.nodes[id]), focusBox: b });
+  if (b) {
+    const v = viewport.get();
+    const k = (96 / 25.4) * v.camera.zoom;
+    const sx = (b.x + b.w / 2 - v.camera.cx) * k,
+      sy = (b.y + b.h / 2 - v.camera.cy) * k;
+    if (Math.abs(sx) > v.cssW / 2 - 40 || Math.abs(sy) > v.cssH / 2 - 40) {
+      viewport.set({ camera: { ...v.camera, cx: b.x + b.w / 2, cy: b.y + b.h / 2 }, fitMode: false });
+    }
+  }
+  window.setTimeout(() => studio.set({ focusBox: null }), 2400);
+}
+
+// ---------------- Privacy Shield ----------------
+export async function updatePrivacyTier(tier: PrivacyTier) {
+  studio.set({ privacyTier: tier });
+  try {
+    await setNativePrivacyTier(tier);
+  } catch {
+    // Web Studio persists locally; Desktop enforces server-side
+  }
+  toast(`Privacy Shield set to ${tier}.`);
+}
+
+// ---------------- Vector Clipboard (R-10, R-11, R-13) ----------------
+export async function copySelection(mode: "standard" | "editable_svg" | "png_300dpi") {
+  const d = doc();
+  const list = engine.frame(d, mediaFor);
+  const selIds = studio.get().selection;
+  const selectionJson = JSON.stringify({
+    v: 1,
+    documentId: d.documentId,
+    selectedIds: selIds,
+    nodes: selIds.map((id) => d.nodes[id]).filter(Boolean),
+  });
+
+  try {
+    const svgText = await exportSvg(d, list);
+    const svgBytes = Array.from(new TextEncoder().encode(svgText));
+
+    let pdfBytes: number[] | null = null;
+    if (mode !== "png_300dpi" && wasmRuntime.isReady()) {
+      try {
+        const res = await wasmRuntime.exportFigure(d, { format: "pdf", dpi: null }, true);
+        pdfBytes = Array.from(res.bytes);
+      } catch {
+        // If Reviewer #2 blocks PDF, still copy SVG/PNG cleanly
+      }
+    }
+
+    let pngBytes: number[] | null = null;
+    try {
+      const pngBlob = await exportPng(d, list, 300);
+      pngBytes = Array.from(new Uint8Array(await pngBlob.arrayBuffer()));
+    } catch {
+      // Optional PNG fallback
+    }
+
+    const nativeOk = await copyNativeClipboard(mode, {
+      selectionJson,
+      svgBytes,
+      pdfBytes,
+      pngBytes,
+    });
+    if (nativeOk) {
+      const label =
+        mode === "editable_svg"
+          ? "Copied as Editable SVG (public.svg-image first)"
+          : mode === "png_300dpi"
+            ? "Copied as 300-DPI PNG"
+            : "Copied vector selection (lazy NSPasteboard PDF + PNG)";
+      toast(label);
+      return;
+    }
+
+    // Browser Clipboard fallback (never writes raw <svg> to plain text in standard mode)
+    if (mode === "png_300dpi" && pngBytes && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      const pngBlob = new Blob([new Uint8Array(pngBytes)], { type: "image/png" });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+      toast("Copied 300-DPI PNG to clipboard.");
+      return;
+    }
+    if (mode === "editable_svg" && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      try {
+        const svgBlob = new Blob([svgText], { type: "image/svg+xml" });
+        await navigator.clipboard.write([new ClipboardItem({ "image/svg+xml": svgBlob })]);
+        toast("Copied Editable SVG to clipboard.");
+        return;
+      } catch {
+        // Some browsers restrict image/svg+xml clipboard writes; fall back to clean download
+      }
+    }
+    if (pngBytes && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      const pngBlob = new Blob([new Uint8Array(pngBytes)], { type: "image/png" });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+      toast("Copied PNG to browser clipboard (Desktop adds lazy PDF + SVG flavors).");
+      return;
+    }
+    toast("Vector clipboard unavailable in this browser; use Export menu instead.", "warn");
+  } catch (e) {
+    toast(`Clipboard copy failed: ${(e as Error).message}`, "error");
+  }
+}
+
+// ---------------- Files & Portable Bundles ----------------
+export async function saveDocument(saveAs = false) {
+  const st = studio.get();
+  const text = engine.save(doc());
+  const blob = new Blob([text], { type: "application/vnd.figsmith.scene+json" });
+  const out = await saveFile(
+    blob,
+    st.fileName.endsWith(".figsmith") ? st.fileName : `${st.fileName}.figsmith`,
+    "figsmith",
+    saveAs ? null : st.fileHandle,
+  );
+  if (out.kind === "cancelled") return;
+  if (out.kind === "disk") {
+    docStore.markSaved();
+    studio.set({ fileHandle: out.handle, fileName: out.name, saveState: "disk" });
+    toast(`Saved ${out.name} (${text.length.toLocaleString()} bytes, canonical JSON).`);
+  } else {
+    studio.set({ saveState: "downloaded" });
+    toast(`Downloaded ${out.name}. This browser cannot confirm an in-place disk save; the draft stays unsaved.`, "warn");
+  }
+}
+
+export async function exportPortableBundle() {
+  const d = doc();
+  const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
+  try {
+    const zipBytes = await wasmRuntime.savePortable(d);
+    const out = await saveFile(
+      new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" }),
+      `${base}.figsmithz`,
+      "figsmithz",
+    );
+    if (out.kind !== "cancelled") {
+      toast(`Exported portable bundle ${base}.figsmithz (${(zipBytes.byteLength / 1024).toFixed(1)} KB, offline ZIP with previews & icons).`);
+    }
+  } catch (e) {
+    toast(`Portable .figsmithz export failed: ${(e as Error).message}`, "error");
+  }
+}
+
+export async function openDocument() {
+  const picked = await openFile(".figsmith,.figsmithz,application/json,application/zip");
+  if (!picked) return;
+  const bytes = new Uint8Array(await picked.file.arrayBuffer());
+  // Sniff magic bytes before extension: PK\x03\x04 -> portable .figsmithz ZIP via Rust WASM!
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    try {
+      const d = await wasmRuntime.openPortable(bytes);
+      docStore.replace(d);
+      studio.set({ selection: [], fileName: picked.file.name, fileHandle: picked.handle, saveState: "opened", started: true });
+      viewport.fit(d.artboard.widthMm, d.artboard.heightMm);
+      toast(`Opened portable bundle ${picked.file.name} via Rust WASM (100% offline verified).`);
+    } catch (e) {
+      toast(`Could not open portable bundle: ${(e as Error).message}`, "error");
+    }
+    return;
+  }
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const d = engine.open(text);
+    docStore.replace(d);
+    const shas = Object.values(d.provenance).flatMap((s) => s.history.map((h) => h.media.sha256));
+    const h = await assets.hydrate([...new Set(shas)]);
+    studio.set({ selection: [], fileName: picked.file.name, fileHandle: picked.handle, saveState: "opened", started: true });
+    viewport.fit(d.artboard.widthMm, d.artboard.heightMm);
+    toast(
+      h.missing.length || h.mismatched.length
+        ? `Opened ${picked.file.name}. ${h.missing.length} media missing, ${h.mismatched.length} quarantined (hash mismatch); geometry kept intact.`
+        : `Opened ${picked.file.name}.`,
+      h.missing.length || h.mismatched.length ? "warn" : "info",
+    );
+  } catch (e) {
+    toast(`Could not open: ${(e as Error).message}`, "error");
+  }
+}
+
+export async function exportFigure(format: "svg" | "png" | "pdf" | "tiff", dpi = 300) {
+  const d = doc();
+  const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
+  try {
+    if (format === "pdf") {
+      const { bytes } = await wasmRuntime.exportFigure(d, { format: "pdf", dpi: null }, true);
+      const r = await saveFile(new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }), `${base}.pdf`, "pdf");
+      if (r.kind !== "cancelled") {
+        toast(`Exported Type-42 Vector PDF via Rust krilla (${(bytes.byteLength / 1024).toFixed(1)} KB, editable Arimo + STIX Two Math text).`);
+      }
+    } else if (format === "tiff") {
+      const { bytes } = await wasmRuntime.exportFigure(d, { format: "tiff", dpi }, true);
+      const r = await saveFile(new Blob([bytes as unknown as BlobPart], { type: "image/tiff" }), `${base}.tif`, "tiff");
+      if (r.kind !== "cancelled") {
+        toast(`Exported PLOS-PACE LZW TIFF via Rust (${dpi} DPI, ${(bytes.byteLength / 1024).toFixed(1)} KB, Predictor=2 RGB8).`);
+      }
+    } else if (format === "svg") {
+      const list = engine.frame(d, mediaFor);
+      const svg = await exportSvg(d, list);
+      const r = await saveFile(new Blob([svg], { type: "image/svg+xml" }), `${base}.svg`, "svg");
+      if (r.kind !== "cancelled") toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
+    } else {
+      const list = engine.frame(d, mediaFor);
+      const png = await exportPng(d, list, dpi);
+      const r = await saveFile(png, `${base}.png`, "png");
+      if (r.kind !== "cancelled") toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
+    }
+    const credits = creditText(d);
+    if (credits) {
+      downloadBlob(
+        new Blob([`# Credits for ${base}\n\n${credits}`], { type: "text/markdown" }),
+        `${base}.${format}.ATTRIBUTION.md`,
+      );
+    }
+  } catch (e) {
+    const err = e as Error & { code?: string };
+    if (err.code === "AUDIT_BLOCKED" || err.message.includes("AUDIT_BLOCKED")) {
+      studio.set({ inspectorOpen: true });
+      toast(`Publication ${format.toUpperCase()} blocked by Reviewer #2 errors. Review and fix errors in the Inspector.`, "error");
+    } else {
+      toast(`Export failed: ${err.message}`, "error");
+    }
+  }
+}
+
+export async function copyCredits(kind: "ledger" | "legend") {
+  const d = doc();
+  const text = kind === "ledger" ? creditText(d) : legendCredits(d);
+  if (!text) return toast("No credits required by placed assets.");
+  toast(
+    (await copyText(text))
+      ? kind === "ledger"
+        ? "Credit ledger copied. Copying does not certify compliance."
+        : "Figure-legend credit copied."
+      : "Clipboard unavailable in this context.",
+    "info",
+  );
+}
+
+export function mediaFor(sourceId: Id): { sha256: string } | null {
+  const src = docStore.view.provenance[sourceId];
+  const m = src?.history.at(-1)?.media;
+  return m && assets.has(m.sha256) ? { sha256: m.sha256 } : null;
+}
+
+/** Local image link (Selector app "local", kind "image"): PNG snapshot via explicit file grant. */
+export async function linkLocalImage(umPerPx: number | null) {
+  const picked = await openFile("image/png");
+  if (!picked) return;
+  const bytes = await picked.file.arrayBuffer();
+  if (new Uint8Array(bytes.slice(0, 4)).join() !== "137,80,78,71") return toast("Only lossless PNG panels can be linked in the browser.", "warn");
+  const bmp = await createImageBitmap(new Blob([bytes]));
+  const px: [number, number] = [bmp.width, bmp.height];
+  bmp.close();
+  if (px[0] * px[1] > 64e6) return toast("Image exceeds the 64-megapixel decode limit.", "error");
+  const sha = await assets.put(new Blob([bytes], { type: "image/png" }));
+  const d = doc();
+  const panelId = targetPanel();
+  const frame = panelId ? (d.nodes[panelId] as Extract<SceneNode, { type: "group" }>).panel!.frame : null;
+  const maxW = frame ? frame.w - 4 : 60,
+    maxH = frame ? frame.h - 8 : 60;
+  const s = Math.min(maxW / px[0], maxH / px[1]);
+  const w = mm3(px[0] * s),
+    h = mm3(px[1] * s);
+  const origin: Point = frame ? [mm3((frame.w - w) / 2), mm3(6 + (frame.h - 6 - h) / 2)] : placement(w, h).origin;
+  const id = uniqueId(d, "image");
+  const node: LinkedPanelNode = {
+    id,
+    name: picked.file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 120) || id,
+    visible: true,
+    locked: false,
+    opacity: 1,
+    creditIds: [],
+    type: "linked_panel",
+    sourceId: id,
+    widthMm: w,
+    heightMm: h,
+    originMm: origin,
+    rotationDeg: 0,
+    scale: 1,
+  };
+  const source: Source = {
+    selector: { app: "local", file: picked.file.name.replace(/[\\/:]/g, "_"), kind: "image", key: id },
+    render: { preset: d.journalPreset, widthMm: w, heightMm: h, dpi: 300, format: "png" },
+    history: [
+      {
+        sourceSha256: sha,
+        rawInputSha256s: [],
+        reproScriptSha256: null,
+        appVersion: "local",
+        modality: umPerPx ? "fluorescence" : "other",
+        audit: null,
+        media: { mime: "image/png", sha256: sha, bytes: bytes.byteLength, nativePx: px, umPerPx, embeddedBarVerified: false },
+      },
+    ],
+  };
+  const ins = insertEdits(d, node, panelId);
+  if (commit([{ op: "bind", node, source }, ...ins.slice(1)], `Link ${picked.file.name}`)) {
+    studio.set({ selection: [id] });
+    toast(`Linked ${px[0]}×${px[1]} px PNG (sha256 ${sha.slice(0, 10)}…). Bytes stay in the local cache, never inside the .figsmith JSON.`);
+  }
+}
+
+export function refreshLinkedPanels(): { nodeId: Id; state: "cached" | "missing" }[] {
+  const d = doc();
+  const out: { nodeId: Id; state: "cached" | "missing" }[] = [];
+  for (const n of Object.values(d.nodes).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const sid = n.type === "linked_panel" ? n.sourceId : n.type === "microplate" ? n.sourceId : null;
+    if (!sid) continue;
+    const m = d.provenance[sid]?.history.at(-1)?.media;
+    out.push({ nodeId: n.id, state: m && (m.mime === "application/json" || assets.has(m.sha256)) ? "cached" : "missing" });
+  }
+  const missing = out.filter((o) => o.state === "missing").length;
+  toast(
+    out.length
+      ? `Refresh All: ${out.length - missing} cached, ${missing} missing. Live/CLI tiers need FigSmith Desktop.`
+      : "No linked panels in this figure.",
+    missing ? "warn" : "info",
+  );
+  return out;
+}
+
+export function placeIconById(id: string) {
+  const icon = iconById(id);
+  if (icon) placeIcon(icon);
+}
+
+// ---------------- Two-Way External SVG Import (Illustrator / Artcraft / Inkscape) ----------------
+export async function importExternalSvg(
+  svgText: string,
+  filename?: string,
+  at?: { origin: Point; parent: Id | null },
+): Promise<IconNode | null> {
+  try {
+    const { icon, sanitizedSvg, defaultWidthMm } = await buildImportedSvgIcon(svgText, filename);
+    registerCustomSvgIcon(icon, sanitizedSvg);
+    const d = doc();
+    const widthMm = mm3(defaultWidthMm);
+    const heightMm = (widthMm * icon.viewBox[1]) / icon.viewBox[0];
+    const p = at ?? placement(widthMm, heightMm);
+    const node: IconNode = { ...makeIcon(d, icon, p.origin, widthMm), style: "original" };
+    if (commit(insertEdits(d, node, p.parent), `Import SVG (${icon.title})`)) {
+      studio.set({ selection: [node.id], tool: "select" });
+      toast(`Imported “${icon.title}” as editable vector SVG (Original Artist style; toggle Studio Harmonized anytime).`);
+      return node;
+    }
+    return null;
+  } catch (e) {
+    toast(`SVG import rejected: ${(e as Error).message}`, "error");
+    return null;
+  }
+}
+
+export async function importSvgFile(): Promise<IconNode | null> {
+  const picked = await openFile(".svg,image/svg+xml");
+  if (!picked) return null;
+  const text = await picked.file.text();
+  return importExternalSvg(text, picked.file.name);
+}
+
+// ---------------- Illustrator Canvas Ergonomics: Group / Ungroup, Z-Order, Align & Distribute ----------------
+export type ArrangeDir = "forward" | "backward" | "front" | "back";
+export type AlignAction =
+  | "left"
+  | "center-x"
+  | "right"
+  | "top"
+  | "center-y"
+  | "bottom"
+  | "distribute-h"
+  | "distribute-v";
+
+export function groupSelection(): GroupNode | null {
+  const d = doc();
+  const pm = parentMap(d);
+  const sel = [...new Set(studio.get().selection)].filter((id) => {
+    const n = d.nodes[id];
+    return n && !n.locked && !(n.type === "group" && n.panel !== null);
+  });
+  if (sel.length < 2) {
+    toast("Select at least 2 unlocked objects to group.", "warn");
+    return null;
+  }
+  const firstMeta = pm.get(sel[0]);
+  if (!firstMeta) return null;
+  const parentId = firstMeta.parent;
+  const layerId = firstMeta.layer;
+  if (!sel.every((id) => pm.get(id)?.parent === parentId && pm.get(id)?.layer === layerId)) {
+    toast("Grouped objects must belong to the same layer or panel.", "warn");
+    return null;
+  }
+
+  const siblingList = parentId
+    ? (d.nodes[parentId] as GroupNode).children
+    : d.layers.find((l) => l.id === layerId)?.roots ?? [];
+  const selSet = new Set(sel);
+  const orderedChildren = siblingList.filter((id) => selSet.has(id));
+  if (orderedChildren.length < 2) return null;
+
+  const posedChildren = orderedChildren.map((id) => d.nodes[id]).filter(hasPose);
+  const gx = posedChildren.length ? mm3(Math.min(...posedChildren.map((n) => n.originMm[0]))) : 0;
+  const gy = posedChildren.length ? mm3(Math.min(...posedChildren.map((n) => n.originMm[1]))) : 0;
+
+  const groupId = uniqueId(d, "group");
+  const group: GroupNode = {
+    id: groupId,
+    name: groupId,
+    visible: true,
+    locked: false,
+    opacity: 1,
+    creditIds: [],
+    originMm: [gx, gy],
+    rotationDeg: 0,
+    scale: 1,
+    type: "group",
+    children: orderedChildren,
+    panel: null,
+  };
+
+  const edits: Edit[] = [];
+  for (const child of posedChildren) {
+    edits.push({
+      op: "put",
+      node: {
+        ...child,
+        originMm: [mm3(child.originMm[0] - gx), mm3(child.originMm[1] - gy)],
+      } as SceneNode,
+    });
+  }
+  edits.push({ op: "put", node: group });
+
+  const firstIdx = siblingList.findIndex((id) => selSet.has(id));
+  const nextSiblings = siblingList.filter((id) => !selSet.has(id));
+  nextSiblings.splice(firstIdx, 0, groupId);
+
+  if (parentId) {
+    const parentGroup = d.nodes[parentId] as GroupNode;
+    edits.push({ op: "put", node: { ...parentGroup, children: nextSiblings } });
+  } else {
+    edits.push({
+      op: "layers",
+      layers: d.layers.map((l) => (l.id === layerId ? { ...l, roots: nextSiblings } : l)),
+    });
+  }
+
+  if (commit(edits, `Group ${orderedChildren.length} objects`)) {
+    studio.set({ selection: [groupId] });
+    return group;
+  }
+  return null;
+}
+
+export function ungroupSelection(): Id[] {
+  const d = doc();
+  const pm = parentMap(d);
+  const groups = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is GroupNode => !!n && n.type === "group" && n.panel === null && !n.locked);
+  if (!groups.length) {
+    toast("Select a group to ungroup (panel frames cannot be ungrouped).", "warn");
+    return [];
+  }
+
+  const edits: Edit[] = [];
+  const released: Id[] = [];
+  const layers = d.layers.map((l) => ({ ...l, roots: [...l.roots] }));
+  const parentGroups = new Map<Id, GroupNode>();
+
+  for (const g of groups) {
+    const meta = pm.get(g.id);
+    if (!meta) continue;
+    const gm = poseMatrix(g);
+    const gScale = g.scale;
+    const gRot = g.rotationDeg;
+
+    edits.push({ op: "remove", nodeId: g.id });
+
+    for (const cid of g.children) {
+      const child = d.nodes[cid];
+      if (!child) continue;
+      released.push(cid);
+      if (hasPose(child)) {
+        const nextOrigin = applyMat(gm, child.originMm);
+        const rawRot = ((((child.rotationDeg + gRot + 180) % 360) + 360) % 360) - 180;
+        const rot = roundAway(rawRot >= 180 ? rawRot - 360 : rawRot, 3);
+        edits.push({
+          op: "put",
+          node: {
+            ...child,
+            originMm: [mm3(nextOrigin[0]), mm3(nextOrigin[1])],
+            rotationDeg: rot,
+            scale: roundAway(child.scale * gScale, 6),
+          } as SceneNode,
+        });
+      }
+    }
+
+    if (meta.parent) {
+      const pg = parentGroups.get(meta.parent) ?? { ...(d.nodes[meta.parent] as GroupNode) };
+      const idx = pg.children.indexOf(g.id);
+      const next = [...pg.children];
+      if (idx >= 0) next.splice(idx, 1, ...g.children);
+      else next.push(...g.children);
+      parentGroups.set(meta.parent, { ...pg, children: next });
+    } else {
+      const layer = layers.find((l) => l.id === meta.layer);
+      if (layer) {
+        const idx = layer.roots.indexOf(g.id);
+        if (idx >= 0) layer.roots.splice(idx, 1, ...g.children);
+        else layer.roots.push(...g.children);
+      }
+    }
+  }
+
+  for (const pg of parentGroups.values()) edits.push({ op: "put", node: pg });
+  if (groups.some((g) => !pm.get(g.id)?.parent)) edits.push({ op: "layers", layers });
+
+  if (commit(edits, `Ungroup ${groups.length} group${groups.length === 1 ? "" : "s"}`)) {
+    studio.set({ selection: released });
+    return released;
+  }
+  return [];
+}
+
+function reorderList(list: Id[], selected: Set<Id>, dir: ArrangeDir): Id[] {
+  const arr = [...list];
+  if (dir === "front") {
+    return [...arr.filter((id) => !selected.has(id)), ...arr.filter((id) => selected.has(id))];
+  }
+  if (dir === "back") {
+    return [...arr.filter((id) => selected.has(id)), ...arr.filter((id) => !selected.has(id))];
+  }
+  if (dir === "forward") {
+    for (let i = arr.length - 2; i >= 0; i--) {
+      if (selected.has(arr[i]) && !selected.has(arr[i + 1])) {
+        [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+      }
+    }
+    return arr;
+  }
+  // backward
+  for (let i = 1; i < arr.length; i++) {
+    if (selected.has(arr[i]) && !selected.has(arr[i - 1])) {
+      [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+    }
+  }
+  return arr;
+}
+
+export function arrangeSelection(dir: ArrangeDir): boolean {
+  const d = doc();
+  const pm = parentMap(d);
+  const sel = [...new Set(studio.get().selection)].filter((id) => d.nodes[id] && !d.nodes[id].locked);
+  if (!sel.length) return false;
+  const firstMeta = pm.get(sel[0]);
+  if (!firstMeta) return false;
+  const parentId = firstMeta.parent;
+  const layerId = firstMeta.layer;
+  const sameParent = sel.filter((id) => pm.get(id)?.parent === parentId && pm.get(id)?.layer === layerId);
+  const selSet = new Set(sameParent);
+
+  const label =
+    dir === "front" ? "Bring to Front" : dir === "back" ? "Send to Back" : dir === "forward" ? "Bring Forward" : "Send Backward";
+
+  if (parentId) {
+    const pg = d.nodes[parentId] as GroupNode;
+    const next = reorderList(pg.children, selSet, dir);
+    if (next.every((id, i) => id === pg.children[i])) return false;
+    return commit([{ op: "put", node: { ...pg, children: next } }], label);
+  }
+  const layer = d.layers.find((l) => l.id === layerId);
+  if (!layer) return false;
+  const next = reorderList(layer.roots, selSet, dir);
+  if (next.every((id, i) => id === layer.roots[i])) return false;
+  return commit(
+    [{ op: "layers", layers: d.layers.map((l) => (l.id === layerId ? { ...l, roots: next } : l)) }],
+    label,
+  );
+}
+
+export function alignSelection(action: AlignAction): boolean {
+  const d = doc();
+  const pm = parentMap(d);
+  const ids = studio.get().selection;
+  if (ids.length < (action.startsWith("distribute") ? 3 : 2)) return false;
+  const firstParent = pm.get(ids[0])?.parent;
+  const items = ids
+    .map((id) => ({ n: d.nodes[id], b: worldBounds(d, id, pm) }))
+    .filter((x) => x.n && hasPose(x.n) && !x.n.locked && x.b && pm.get(x.n.id)?.parent === firstParent) as {
+    n: Extract<SceneNode, { originMm: unknown }>;
+    b: NonNullable<ReturnType<typeof worldBounds>>;
+  }[];
+  if (items.length < (action.startsWith("distribute") ? 3 : 2)) return false;
+
+  const u = items.reduce(
+    (a, x) => ({
+      x0: Math.min(a.x0, x.b.x),
+      y0: Math.min(a.y0, x.b.y),
+      x1: Math.max(a.x1, x.b.x + x.b.w),
+      y1: Math.max(a.y1, x.b.y + x.b.h),
+    }),
+    { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity },
+  );
+  const shift = (x: (typeof items)[0], dx: number, dy: number): Edit => ({
+    op: "put",
+    node: { ...x.n, originMm: [mm3(x.n.originMm[0] + dx), mm3(x.n.originMm[1] + dy)] } as SceneNode,
+  });
+
+  let edits: Edit[];
+  if (action === "distribute-h" || action === "distribute-v") {
+    const h = action === "distribute-h";
+    const sorted = [...items].sort((a, b) => (h ? a.b.x - b.b.x : a.b.y - b.b.y) || (a.n.id < b.n.id ? -1 : 1));
+    const total = sorted.reduce((s, x) => s + (h ? x.b.w : x.b.h), 0);
+    const gap = ((h ? u.x1 - u.x0 : u.y1 - u.y0) - total) / (sorted.length - 1);
+    if (gap < 0) return false;
+    let cur = h ? u.x0 : u.y0;
+    edits = sorted.map((x) => {
+      const e = h ? shift(x, cur - x.b.x, 0) : shift(x, 0, cur - x.b.y);
+      cur += (h ? x.b.w : x.b.h) + gap;
+      return e;
+    });
+  } else {
+    edits = items.map((x) => {
+      switch (action) {
+        case "left":
+          return shift(x, u.x0 - x.b.x, 0);
+        case "right":
+          return shift(x, u.x1 - (x.b.x + x.b.w), 0);
+        case "center-x":
+          return shift(x, (u.x0 + u.x1) / 2 - (x.b.x + x.b.w / 2), 0);
+        case "top":
+          return shift(x, 0, u.y0 - x.b.y);
+        case "bottom":
+          return shift(x, 0, u.y1 - (x.b.y + x.b.h));
+        default:
+          return shift(x, 0, (u.y0 + u.y1) / 2 - (x.b.y + x.b.h / 2));
+      }
+    });
+  }
+  return commit(edits, `Align ${action}`);
+}
+
+export const dirtyLabel = () => (docStore.dirty ? "Edited" : "Saved");
+export { env };

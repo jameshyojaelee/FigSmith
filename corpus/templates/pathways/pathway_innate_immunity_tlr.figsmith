@@ -1,0 +1,665 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 112,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "niaid_380": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_380",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 592B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Neutrophil by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 34.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 92.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 78.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "63f89ae1b3e9f24d2703a844b24d0bc5e12b69f15ea14912536532d21c3b7f7c",
+      "sha256_raw": "4821259b05c205df88bc6a69299152cb6230cd09bdbcecad070633829aadd96f",
+      "sha256_verbatim": "63f89ae1b3e9f24d2703a844b24d0bc5e12b69f15ea14912536532d21c3b7f7c",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/380",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CL:0000094",
+        "CL:0000775",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "MESH:D004247",
+        "MESH:D009504",
+        "NETosis",
+        "NETs",
+        "NHEJ",
+        "PMN",
+        "RT-qPCR",
+        "SO:0000352",
+        "UBERON:0000062",
+        "anatomy",
+        "dsDNA"
+      ],
+      "title": "Neutrophil",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_765": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_765",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Signaling Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "sha256_raw": "6c3dbfc283e87a76c85f4612de025d9769457f96c73ef2b64dce9ef59ece505d",
+      "sha256_verbatim": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/765",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "Line Art",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein"
+      ],
+      "title": "Signaling Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_790": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_790",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 109B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Bacteria by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 33.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 89.5
+        },
+        {
+          "name": "west",
+          "x": 12.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0618bb4601142c34b7ece495fb44f1de71e2c133e99d516e5c5da96af98bcc77",
+      "sha256_raw": "6b9b33946fe2526450d1400c97090ba673a047e37724be23b17c0e3f10c5e8b8",
+      "sha256_verbatim": "0618bb4601142c34b7ece495fb44f1de71e2c133e99d516e5c5da96af98bcc77",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/790",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "Bacteria",
+        "CRISPR",
+        "Cas9",
+        "Cells",
+        "Cells and Organelles",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "Gram Negative Bacteria",
+        "HDR",
+        "MESH:D004247",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "bacteria",
+        "blue",
+        "dsDNA",
+        "ecoli",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "Bacteria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_innate_tlr",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "bact",
+        "tlr",
+        "pm",
+        "myd88",
+        "nfkb_dna",
+        "neut",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "p_ikk"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "bact": {
+      "creditIds": [
+        "niaid_790"
+      ],
+      "iconId": "niaid_790",
+      "id": "bact",
+      "locked": false,
+      "name": "Bacterial PAMP",
+      "opacity": 1,
+      "originMm": [
+        24,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "bact",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "tlr",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "tlr",
+        "port": "intracellular"
+      },
+      "id": "c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "myd88",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "myd88",
+        "port": "south"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "nfkb_dna",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "nfkb_dna",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "neut",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "myd88": {
+      "creditIds": [
+        "niaid_765"
+      ],
+      "iconId": "niaid_765",
+      "id": "myd88",
+      "locked": false,
+      "name": "MyD88 / IKK Complex",
+      "opacity": 1,
+      "originMm": [
+        64,
+        54
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "neut": {
+      "creditIds": [
+        "niaid_380"
+      ],
+      "iconId": "niaid_380",
+      "id": "neut",
+      "locked": false,
+      "name": "Recruited Neutrophil",
+      "opacity": 1,
+      "originMm": [
+        134,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "nfkb_dna": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "nfkb_dna",
+      "locked": false,
+      "name": "TNF / IL-6 / IFNB Locus",
+      "opacity": 1,
+      "originMm": [
+        46,
+        90
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              20.46,
+              0
+            ],
+            "c2": [
+              41.54,
+              0
+            ],
+            "end": [
+              62,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "p_ikk": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p_ikk",
+      "locked": false,
+      "name": "Label: +P IκBα",
+      "opacity": 1,
+      "originMm": [
+        84,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "+P IκBα"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "tlr",
+          "side": "left",
+          "t": 0.38
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "Macrophage / DC Membrane",
+      "opacity": 1,
+      "originMm": [
+        12,
+        36
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              52.14,
+              -3.5
+            ],
+            "c2": [
+              105.86,
+              -3.5
+            ],
+            "end": [
+              158,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Toll-Like Receptor (TLR)",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Toll-Like Receptor (TLR) Sensing & Cytokine Induction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "tlr": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "tlr",
+      "locked": false,
+      "name": "Surface TLR",
+      "opacity": 1,
+      "originMm": [
+        64,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "classic",
+    "slots": [
+      "#67B7D1",
+      "#87CFA4",
+      "#E98B89",
+      "#F2BE68",
+      "#A694D6",
+      "#D778A1"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Innate Immunity: TLR PAMP Sensing & NF-κB"
+}

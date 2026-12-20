@@ -8,7 +8,7 @@ rust-version = "1.92"
 license = "MIT"
 publish = false
 repository = "https://github.com/jameshyojaelee/FigSmith"
-description = "Tauri v2 macOS-first local desktop shell for FigSmith (:47861 multiplexed loopback bridge, figasset:// tile protocol, unsigned-safe V1.0 bundle)."
+description = "Tauri v2 macOS-first + all-OS local desktop shell for FigSmith (:47861 multiplexed loopback bridge, lazy NSPasteboard vector clipboard, figasset:// tile protocol, unsigned-safe V1.0 bundle)."
 
 [lib]
 name = "figsmith_desktop_lib"
@@ -30,6 +30,27 @@ tauri = { version = "2.13", features = [] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2.0"
+base64 = "0.22"
+getrandom = "0.4"
+sha2 = "0.10"
+http = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSData", "NSObject", "NSProcessInfo", "NSString"] }
+objc2-app-kit = { version = "0.3", features = ["NSPasteboard", "NSPasteboardItem"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = "0.15"
+
+[dev-dependencies]
+tempfile = "3"
 
 # Ruling R-15: M3 Pro 18 GiB RAM / 65 GiB SSD protection
 [profile.dev]

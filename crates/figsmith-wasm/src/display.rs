@@ -1,0 +1,150 @@
+//! Ordered world display list: the single lowering result consumed by both the SVG writer
+//! (export) and the §5 `Frame` serializer, so screen and print share one geometry.
+
+use figsmith_core::schema::{Baseline, HashHex, Id, Mime, TextAlign};
+use figsmith_core::spatial::Affine;
+
+use crate::geom::Seg;
+use crate::recolor::RecolorSpec;
+
+/// Opaque `#RRGGBB` plus alpha.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ink {
+    pub hex: String,
+    pub alpha: f64,
+}
+
+impl Ink {
+    pub fn solid(hex: impl Into<String>) -> Ink {
+        Ink {
+            hex: hex.into(),
+            alpha: 1.0,
+        }
+    }
+}
+
+/// Vector path in local units (mapped to world by the item's affine).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PathPrim {
+    pub segs: Vec<Seg>,
+    pub fill: Option<Ink>,
+    pub stroke: Option<Ink>,
+    /// Stroke width in local units.
+    pub width: f64,
+    pub dash: Option<Vec<f64>>,
+    pub evenodd: bool,
+    pub round: bool,
+}
+
+impl PathPrim {
+    pub fn fill(segs: Vec<Seg>, hex: &str) -> PathPrim {
+        PathPrim {
+            segs,
+            fill: Some(Ink::solid(hex)),
+            stroke: None,
+            width: 0.0,
+            dash: None,
+            evenodd: false,
+            round: true,
+        }
+    }
+    pub fn stroke(segs: Vec<Seg>, hex: &str, width: f64) -> PathPrim {
+        PathPrim {
+            segs,
+            fill: None,
+            stroke: Some(Ink::solid(hex)),
+            width,
+            dash: None,
+            evenodd: false,
+            round: true,
+        }
+    }
+    pub fn fill_stroke(segs: Vec<Seg>, fill: &str, stroke: &str, width: f64) -> PathPrim {
+        PathPrim {
+            segs,
+            fill: Some(Ink::solid(fill)),
+            stroke: Some(Ink::solid(stroke)),
+            width,
+            dash: None,
+            evenodd: false,
+            round: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct RunPrim {
+    pub text: String,
+    pub bold: bool,
+    pub italic: bool,
+    pub baseline: Baseline,
+    pub fill: String,
+}
+
+/// Positioned text (explicit LF lines, 1.2 em advance, Arimo then STIX Two Math).
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextPrim {
+    pub lines: Vec<Vec<RunPrim>>,
+    /// Font size (em) in local units.
+    pub size: f64,
+    pub align: TextAlign,
+    /// First-baseline alignment anchor in local units.
+    pub at: [f64; 2],
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Item {
+    /// Isolated group: opacity and optional world-space polygon clip.
+    Push {
+        opacity: f64,
+        clip: Option<Vec<[f64; 2]>>,
+    },
+    Pop,
+    Path {
+        id: Id,
+        m: Affine,
+        p: PathPrim,
+    },
+    Text {
+        id: Id,
+        m: Affine,
+        t: TextPrim,
+    },
+    /// Icon artwork placed into the local box `(0,0,w,h)`.
+    Icon {
+        id: Id,
+        m: Affine,
+        w: f64,
+        h: f64,
+        digest: Option<HashHex>,
+        recolor: Option<RecolorSpec>,
+    },
+    /// Linked panel media placed into `(0,0,w,h)`.
+    Image {
+        id: Id,
+        m: Affine,
+        w: f64,
+        h: f64,
+        media: Option<(HashHex, Mime, Option<[u32; 2]>)>,
+    },
+}
+
+impl Item {
+    pub fn id(&self) -> Option<&Id> {
+        match self {
+            Item::Path { id, .. }
+            | Item::Text { id, .. }
+            | Item::Icon { id, .. }
+            | Item::Image { id, .. } => Some(id),
+            Item::Push { .. } | Item::Pop => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DisplayList {
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub background: String,
+    pub items: Vec<Item>,
+}

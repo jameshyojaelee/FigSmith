@@ -1,0 +1,165 @@
+{
+  "schema_version": "figsmith.packs_index.v1",
+  "total_packs": 7,
+  "packs": [
+    {
+      "pack_id": "pack-core-hero",
+      "filename": "pack-core-hero.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
+      "icon_count": 900,
+      "compressed_bytes": 2939580,
+      "compressed_mb": 2.803,
+      "uncompressed_tar_bytes": 13321728,
+      "sha256": "6b5b732af548d86ff3e71dff20afd83fecda428e5af04b52b70fc827d4b82ada",
+      "zero_attribution_only": false,
+      "zero_attribution_count": 478,
+      "cc_by_3_count": 97,
+      "source_counts": {
+        "bioicons_community": 99,
+        "bioicons_servier": 97,
+        "healthicons": 234,
+        "niaid_bioart": 104,
+        "reactome": 235,
+        "scidraw": 131
+      },
+      "license_counts": {
+        "CC-BY-3.0": 97,
+        "CC-BY-4.0": 324,
+        "CC0-1.0": 374,
+        "MIT": 1,
+        "US-Gov-PD": 104
+      },
+      "ruzstd_verified": true
+    },
+    {
+      "pack_id": "pack-niaid-bioart",
+      "filename": "pack-niaid-bioart.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
+      "icon_count": 214,
+      "compressed_bytes": 9759421,
+      "compressed_mb": 9.307,
+      "uncompressed_tar_bytes": 34768384,
+      "sha256": "0edb6ba6f433704347a22f9e5c789e1435837c10c3f96091acd2701acab7403d",
+      "zero_attribution_only": false,
+      "zero_attribution_count": 210,
+      "cc_by_3_count": 0,
+      "source_counts": {
+        "niaid_bioart": 214
+      },
+      "license_counts": {
+        "CC-BY-4.0": 4,
+        "US-Gov-PD": 210
+      },
+      "ruzstd_verified": true
+    },
+    {
+      "pack_id": "pack-reactome-molecular",
+      "filename": "pack-reactome-molecular.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
+      "icon_count": 318,
+      "compressed_bytes": 2192401,
+      "compressed_mb": 2.091,
+      "uncompressed_tar_bytes": 9198592,
+      "sha256": "07316ea52b3520dbec3266be273530367dde70b018e464451003ce37ac3402f7",
+      "zero_attribution_only": false,
+      "zero_attribution_count": 0,
+      "cc_by_3_count": 0,
+      "source_counts": {
+        "reactome": 318
+      },
+      "license_counts": {
+        "CC-BY-4.0": 318
+      },
+      "ruzstd_verified": true
+    },
+    {
+      "pack_id": "pack-health-clinical-cc0",
+      "filename": "pack-health-clinical-cc0.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
+      "icon_count": 260,
+      "compressed_bytes": 241583,
+      "compressed_mb": 0.23,
+      "uncompressed_tar_bytes": 1498112,
+      "sha256": "992603efd15874dcc370ccf17161e9c17f0fd684adb7c1cd4e908f7aac1ce046",
+      "zero_attribution_only": true,
+      "zero_attribution_count": 260,
+      "cc_by_3_count": 0,
+      "source_counts": {
+        "healthicons": 260
+      },
+      "license_counts": {
+        "CC0-1.0": 260
+      },
+      "ruzstd_verified": true
+    },
+    {
+      "pack_id": "pack-scidraw-models",
+      "filename": "pack-scidraw-models.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
+      "icon_count": 159,
+      "compressed_bytes": 2427623,
+      "compressed_mb": 2.315,
+      "uncompressed_tar_bytes": 7710208,
+      "sha256": "86363f28ae6386d7595c4ec92909035bd246c4ea33aae44c570a64d9c50db9a2",
+      "zero_attribution_only": false,
+      "zero_attribution_count": 65,
+      "cc_by_3_count": 0,
+      "source_counts": {
+        "scidraw": 159
+      },
+      "license_counts": {
+        "CC-BY-4.0": 94,
+        "CC0-1.0": 65
+      },
+      "ruzstd_verified": true
+    },
+    {
+      "pack_id": "pack-bioicons-community",
+      "filename": "pack-bioicons-community.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
+      "icon_count": 255,
+      "compressed_bytes": 3305531,
+      "compressed_mb": 3.152,
+      "uncompressed_tar_bytes": 15547904,
+      "sha256": "2d6de0f79ceaeb42c69e3d9e98eed5bb83dc5d7f362a655f6a426cf56b565b3e",
+      "zero_attribution_only": false,
+      "zero_attribution_count": 105,
+      "cc_by_3_count": 136,
+      "source_counts": {
+        "bioicons_community": 119,
+        "bioicons_servier": 136
+      },
+      "license_counts": {
+        "CC-BY-3.0": 136,
+        "CC-BY-4.0": 13,
+        "CC0-1.0": 105,
+        "MIT": 1
+      },
+      "ruzstd_verified": true
+    },
+    {
+      "pack_id": "pack-zero-attribution-cc0",
+      "filename": "pack-zero-attribution-cc0.fspack",
+      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
+      "icon_count": 640,
+      "compressed_bytes": 11117581,
+      "compressed_mb": 10.603,
+      "uncompressed_tar_bytes": 41380864,
+      "sha256": "0f95ce89b62de735124d1c194993f23f35b86371a0d45ef4280633cbe99ec765",
+      "zero_attribution_only": true,
+      "zero_attribution_count": 640,
+      "cc_by_3_count": 0,
+      "source_counts": {
+        "bioicons_community": 105,
+        "healthicons": 260,
+        "niaid_bioart": 210,
+        "scidraw": 65
+      },
+      "license_counts": {
+        "CC0-1.0": 430,
+        "US-Gov-PD": 210
+      },
+      "ruzstd_verified": true
+    }
+  ]
+}

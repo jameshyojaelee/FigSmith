@@ -1,0 +1,690 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 114,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "niaid_484": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_484",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 1518B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Schematic RNA Virus by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "93619384de80f3f97651dcb4877c514df1bfca91cd96c8bad1114587eebfc0a8",
+      "sha256_raw": "eb1b680eab362b382a2169e7f9ae74cdc5a01dc8717990f859ee9588466ba5fb",
+      "sha256_verbatim": "93619384de80f3f97651dcb4877c514df1bfca91cd96c8bad1114587eebfc0a8",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/484",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "MESH:D014780",
+        "NCBITaxon:10239",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid"
+      ],
+      "title": "Schematic RNA Virus",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Surface Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_967": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_967",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 111B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Virus by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 25.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 111.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "42edab771152f7c72a9efdc4069d0311a20a2fee72875b580aa51a2afdc70fc4",
+      "sha256_raw": "d728398ecff0b3480072168ad4848a885a3f2c1c5027861a941eab59b857e7b3",
+      "sha256_verbatim": "42edab771152f7c72a9efdc4069d0311a20a2fee72875b580aa51a2afdc70fc4",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/967",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "AAV",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D014780",
+        "NCBITaxon:10239",
+        "NHEJ",
+        "Pathogen",
+        "RT-qPCR",
+        "SO:0000352",
+        "bacteriophage",
+        "capsid",
+        "dsDNA",
+        "enveloped virus",
+        "infectious disease",
+        "pathogen",
+        "plasmid"
+      ],
+      "title": "Virus",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_014580": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_014580",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 60B metadata, canonicalized to 256x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Adenylated mRNA by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 58.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 59.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 249.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
+      "sha256_raw": "adb9a3c494ff1cfb832f9c65d2fb03de8540f2e12355b9ba53adea5b121d79a9",
+      "sha256_verbatim": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-014580",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "ASO",
+        "GO:0003723",
+        "MESH:D012313",
+        "R-HSA-9816359",
+        "RNA",
+        "RNA-seq",
+        "SO:0000356",
+        "cell_element",
+        "mRNA",
+        "mRNA-LNP",
+        "scRNA-seq",
+        "sgRNA",
+        "shRNA",
+        "siRNA",
+        "snRNA-seq"
+      ],
+      "title": "Adenylated mRNA",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_014736": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_014736",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 128B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Capsid of DENV-2 and ssRNA by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d9a75e8cffc41bc9dbff962b816cfb43b52ead68d7599bcc959fc80123eff2bd",
+      "sha256_raw": "81f76ce9fdeff3376e51b589d752bb9aaa5f4e9c1a5ede49fb7815e8778c2eac",
+      "sha256_verbatim": "d9a75e8cffc41bc9dbff962b816cfb43b52ead68d7599bcc959fc80123eff2bd",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-014736",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "AAV",
+        "LNP",
+        "MESH:D014780",
+        "NCBITaxon:10239",
+        "R-HSA-9839923",
+        "bacteriophage",
+        "capsid",
+        "cell_element",
+        "enveloped virus",
+        "pathogen",
+        "virion",
+        "virology",
+        "virus"
+      ],
+      "title": "Capsid of DENV-2 and ssRNA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_viral_entry",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "virion",
+        "entry_rec",
+        "pm",
+        "capsid",
+        "mrna",
+        "bud",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "lbl_bud"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "bud": {
+      "creditIds": [
+        "niaid_484"
+      ],
+      "iconId": "niaid_484",
+      "id": "bud",
+      "locked": false,
+      "name": "Progeny Virion Assembly",
+      "opacity": 1,
+      "originMm": [
+        138,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "virion",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "entry_rec",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "entry_rec",
+        "port": "intracellular"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "capsid",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "capsid",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mrna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mrna",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "bud",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "capsid": {
+      "creditIds": [
+        "reactome_r_ico_014736"
+      ],
+      "iconId": "reactome_r_ico_014736",
+      "id": "capsid",
+      "locked": false,
+      "name": "Uncoating Capsid + ssRNA",
+      "opacity": 1,
+      "originMm": [
+        52,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "entry_rec": {
+      "creditIds": [
+        "niaid_945"
+      ],
+      "iconId": "niaid_945",
+      "id": "entry_rec",
+      "locked": false,
+      "name": "Host Entry Receptor",
+      "opacity": 1,
+      "originMm": [
+        54,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "lbl_bud": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl_bud",
+      "locked": false,
+      "name": "Label: RdRp Replication & Buddi",
+      "opacity": 1,
+      "originMm": [
+        116,
+        86
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "RdRp Replication & Budding"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "mrna": {
+      "creditIds": [
+        "reactome_r_ico_014580"
+      ],
+      "iconId": "reactome_r_ico_014580",
+      "id": "mrna",
+      "locked": false,
+      "name": "Viral mRNA Translation",
+      "opacity": 1,
+      "originMm": [
+        92,
+        58
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "entry_rec",
+          "side": "left",
+          "t": 0.31
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "Host Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        12,
+        36
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              52.14,
+              -4
+            ],
+            "c2": [
+              105.86,
+              -4
+            ],
+            "end": [
+              158,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Enveloped RNA Virus Atta",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Enveloped RNA Virus Attachment, Uncoating & Assembly"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "virion": {
+      "creditIds": [
+        "niaid_967"
+      ],
+      "iconId": "niaid_967",
+      "id": "virion",
+      "locked": false,
+      "name": "Enveloped Virion",
+      "opacity": 1,
+      "originMm": [
+        22,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "nature-pastel",
+    "slots": [
+      "#6BA3BE",
+      "#E58E73",
+      "#88B992",
+      "#9A8CC4",
+      "#E6C27A",
+      "#D48CA4"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Enveloped RNA Virus Entry & Replication Cycle"
+}

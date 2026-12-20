@@ -1,0 +1,991 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 158,
+    "unit": "mm",
+    "widthMm": 132.1
+  },
+  "attribution": {
+    "bioicons_servier_servier_antibody_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_antibody_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "antibody 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 41.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 110.5
+        },
+        {
+          "name": "west",
+          "x": 56.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 71.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "sha256_raw": "c985e8629baf3854f655b97dd0b3dd666fedeeda570db0811a93feb657ecb3b4",
+      "sha256_verbatim": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/antibody-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Blood_Immunology",
+        "Servier"
+      ],
+      "title": "antibody 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "scidraw_8b47fc24_repeating_pipettor": {
+      "author": "Shuhan He",
+      "id": "scidraw_8b47fc24_repeating_pipettor",
+      "modifications_history": [
+        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.3925961)",
+        "FigSmith v1.0: stripped 220B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Repeating Pipettor by Shuhan He (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 57.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 75.5
+        },
+        {
+          "name": "west",
+          "x": 55.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 84.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0c7e91b557bb0510674a5fcaf913d1a22cfaeba3e57743c5e9779453cb9d1a8f",
+      "sha256_raw": "bfdbf2e984afc3a1f9617d006044d293a4ed54ca3ed3caa27a6a5e34ec1fe253",
+      "sha256_verbatim": "0c7e91b557bb0510674a5fcaf913d1a22cfaeba3e57743c5e9779453cb9d1a8f",
+      "source": "scidraw",
+      "source_url": "https://scidraw.io/files/AzerPette.svg",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "doi:10.5281/zenodo.3925961",
+        "other"
+      ],
+      "title": "Repeating Pipettor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "tpl_plate_plos_pace_assay",
+  "journalPreset": "plos-pace",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_ab": {
+      "creditIds": [
+        "bioicons_servier_servier_antibody_1"
+      ],
+      "iconId": "bioicons_servier_servier_antibody_1",
+      "id": "a_ab",
+      "locked": false,
+      "name": "antibody 1",
+      "opacity": 1,
+      "originMm": [
+        68,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_tube",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_pip",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pip",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ab",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 10,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: Automated ELISA Prep",
+      "opacity": 1,
+      "originMm": [
+        94,
+        24
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Automated ELISA Prep"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_pip": {
+      "creditIds": [
+        "scidraw_8b47fc24_repeating_pipettor"
+      ],
+      "iconId": "scidraw_8b47fc24_repeating_pipettor",
+      "id": "a_pip",
+      "locked": false,
+      "name": "Repeating Pipettor",
+      "opacity": 1,
+      "originMm": [
+        34,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "a_tube": {
+      "creditIds": [],
+      "fraction": 0.7,
+      "heightMm": 24,
+      "id": "a_tube",
+      "kind": "tube",
+      "liquid": "slot1",
+      "locked": false,
+      "name": "Sample Tube",
+      "opacity": 1,
+      "originMm": [
+        10,
+        16
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "b_lbl",
+      "locked": false,
+      "name": "Label: Z' = 0.84 Assay Plate",
+      "opacity": 1,
+      "originMm": [
+        5,
+        110
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Z' = 0.84 Assay Plate"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_plate": {
+      "creditIds": [],
+      "format": 96,
+      "id": "b_plate",
+      "locked": false,
+      "name": "SigCurve 96-Well QC",
+      "opacity": 1,
+      "originMm": [
+        5,
+        64
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_plate",
+      "type": "microplate",
+      "visible": true,
+      "wells": [
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot3",
+          "status": "overflow",
+          "value": null
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": null,
+          "status": "missing",
+          "value": null
+        }
+      ],
+      "widthMm": 58
+    },
+    "c_curve": {
+      "creditIds": [],
+      "heightMm": 86,
+      "id": "c_curve",
+      "locked": false,
+      "name": "SigCurve Standard Curve",
+      "opacity": 1,
+      "originMm": [
+        71,
+        63
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_curve",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 56
+    },
+    "panel_a": {
+      "children": [
+        "a_tube",
+        "a_pip",
+        "a_ab",
+        "a_c1",
+        "a_c2",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 128,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_plate",
+        "b_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 102,
+          "w": 64,
+          "x": 2,
+          "y": 52
+        },
+        "labelPt": 10,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_curve"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 102,
+          "w": 62,
+          "x": 68,
+          "y": 52
+        },
+        "labelPt": 10,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_plate": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "application/json",
+            "nativePx": null,
+            "sha256": "506fcd7bb626efc88e03cf4435f87e448094233459d2ade4c6ba1d5bed3d7f58",
+            "umPerPx": null
+          },
+          "modality": "plate",
+          "rawInputSha256s": [
+            "51cd7113fb0b959ed758d4edc31c828b3ad239417c336d96b59c615be0365c30"
+          ],
+          "reproScriptSha256": "42061c6a5b622e7164518b59095a6be1d9ff0ca6ff1d0ef5c3ef7add929ea34c",
+          "sourceSha256": "277fb4e5f40a2137824f13925387ad439345b95747049c4632c1f5940bb4d0be"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "plate",
+        "heightMm": 39,
+        "preset": "plos-pace",
+        "widthMm": 58
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/plos_96w.json",
+        "key": "plate_qc",
+        "kind": "plate"
+      }
+    },
+    "c_curve": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "1e48f09b06c47475e98da38e06a6d0aad1ab30c88019691a5e1903dbc5dbf317",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "d5e2189896ac696cd198c5eb0f53038b58892c44581f816b1bca29bdcb8b12cd"
+          ],
+          "reproScriptSha256": "d473321f3960baf42968224d1314978af984f2d8ef7e1ac890b9b4b5ef7d0687",
+          "sourceSha256": "68fa8ae9b02f159dbb0d4621f688907bca6aafb62d13ebc4e4490fc85c70846e"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "svg",
+        "heightMm": 86,
+        "preset": "plos-pace",
+        "widthMm": 56
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/plos_std_curve.csv",
+        "key": "std_4pl",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "PLOS PACE: High-Throughput Assay Validation"
+}

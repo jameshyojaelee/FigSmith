@@ -1,0 +1,841 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 116,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "niaid_762": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_762",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 32.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 95.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "91f2459e087a1e01547543bad71116e802709884326a303497a08add0150eb9e",
+      "sha256_raw": "03bb4e454a6037403adfd5f1c0099c0359173bce90d97e160fa98e34ffaa52c8",
+      "sha256_verbatim": "91f2459e087a1e01547543bad71116e802709884326a303497a08add0150eb9e",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/762",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_765": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_765",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Signaling Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "sha256_raw": "6c3dbfc283e87a76c85f4612de025d9769457f96c73ef2b64dce9ef59ece505d",
+      "sha256_verbatim": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/765",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "Line Art",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein"
+      ],
+      "title": "Signaling Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_873": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_873",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Linker Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 51.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 76.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "sha256_raw": "2565b3d6296701903680754913264e557a26eab7cd5c35f9b054d15728c6db71",
+      "sha256_verbatim": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/873",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein",
+        "proteomics"
+      ],
+      "title": "Linker Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012404": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012404",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "ADRA2A,C by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 16.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 102.5
+        },
+        {
+          "name": "west",
+          "x": 14.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 113.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 69.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 79.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "4db3d2f5f7995b7dd71da1794b7fef4230d7862de7d6d82564eb2243654b5107",
+      "sha256_raw": "c9598682efcd0abaccb8d561abcad09e3a9d900c7e6d558f9cc36859c9458e2a",
+      "sha256_verbatim": "4db3d2f5f7995b7dd71da1794b7fef4230d7862de7d6d82564eb2243654b5107",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012404",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-76002",
+        "RTK",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "ADRA2A,C",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_012427": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012427",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Antigen 01 by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
+      "sha256_raw": "ae937fcdbade1d3f3c7f80eaea23d41e8691193aa82450313113d3b5be07c108",
+      "sha256_verbatim": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012427",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "R-HSA-1280218",
+        "R-HSA-9938026",
+        "cell_element"
+      ],
+      "title": "Antigen 01",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_gpcr_mapk",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "ligand",
+        "gpcr",
+        "pm",
+        "raf",
+        "mek",
+        "erk",
+        "dna_creb",
+        "c_lig",
+        "c_r1",
+        "c_r2",
+        "c_r3",
+        "c_fb",
+        "c_nuc",
+        "p1",
+        "p2",
+        "fb"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c_fb": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "erk",
+        "port": "north"
+      },
+      "id": "c_fb",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "raf",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_lig": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ligand",
+        "port": "south"
+      },
+      "id": "c_lig",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "gpcr",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_nuc": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "erk",
+        "port": "south"
+      },
+      "id": "c_nuc",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_creb",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_r1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "gpcr",
+        "port": "intracellular"
+      },
+      "id": "c_r1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "raf",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_r2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "raf",
+        "port": "east"
+      },
+      "id": "c_r2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mek",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_r3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mek",
+        "port": "east"
+      },
+      "id": "c_r3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "erk",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "dna_creb": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_creb",
+      "locked": false,
+      "name": "Target Gene Promoter",
+      "opacity": 1,
+      "originMm": [
+        86,
+        94
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              22.44,
+              0
+            ],
+            "c2": [
+              45.56,
+              0
+            ],
+            "end": [
+              68,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "erk": {
+      "creditIds": [
+        "niaid_762"
+      ],
+      "iconId": "niaid_762",
+      "id": "erk",
+      "locked": false,
+      "name": "ERK1/2",
+      "opacity": 1,
+      "originMm": [
+        120,
+        54
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "fb": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "fb",
+      "locked": false,
+      "name": "Label: Negative Feedback",
+      "opacity": 1,
+      "originMm": [
+        82,
+        44
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "slot3",
+          "italic": false,
+          "text": "Negative Feedback"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "gpcr": {
+      "creditIds": [
+        "reactome_r_ico_012404"
+      ],
+      "iconId": "reactome_r_ico_012404",
+      "id": "gpcr",
+      "locked": false,
+      "name": "7-TM GPCR (ADRA2)",
+      "opacity": 1,
+      "originMm": [
+        44,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "ligand": {
+      "creditIds": [
+        "reactome_r_ico_012427"
+      ],
+      "iconId": "reactome_r_ico_012427",
+      "id": "ligand",
+      "locked": false,
+      "name": "Agonist Ligand",
+      "opacity": 1,
+      "originMm": [
+        46,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "mek": {
+      "creditIds": [
+        "niaid_873"
+      ],
+      "iconId": "niaid_873",
+      "id": "mek",
+      "locked": false,
+      "name": "MEK1/2",
+      "opacity": 1,
+      "originMm": [
+        82,
+        54
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "p1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p1",
+      "locked": false,
+      "name": "Label: +P",
+      "opacity": 1,
+      "originMm": [
+        66,
+        52
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "+P"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "p2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p2",
+      "locked": false,
+      "name": "Label: +P",
+      "opacity": 1,
+      "originMm": [
+        104,
+        52
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "+P"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 10,
+          "iconId": "gpcr",
+          "side": "left",
+          "t": 0.27
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        10,
+        36
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              50.82,
+              -3.5
+            ],
+            "c2": [
+              103.18,
+              -3.5
+            ],
+            "end": [
+              154,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "raf": {
+      "creditIds": [
+        "niaid_765"
+      ],
+      "iconId": "niaid_765",
+      "id": "raf",
+      "locked": false,
+      "name": "RAF Kinase",
+      "opacity": 1,
+      "originMm": [
+        44,
+        54
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: GPCR Activation & MAPK P",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "GPCR Activation & MAPK Phosphorylation Relay"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "GPCR to RAS-RAF-MEK-ERK MAPK Cascade"
+}

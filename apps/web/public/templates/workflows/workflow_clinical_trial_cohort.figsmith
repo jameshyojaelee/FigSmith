@@ -1,0 +1,613 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 94,
+    "unit": "mm",
+    "widthMm": 178
+  },
+  "attribution": {
+    "healthicons_devices_inpatient": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_devices_inpatient",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Hospital Bed ALT by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 49.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 87.5
+        },
+        {
+          "name": "west",
+          "x": 14.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 119.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ca024c3063f257ee6087a413492ecabe76d0403c5719e6bb8ce26678f75bb600",
+      "sha256_raw": "535acca1ba18c97382d0f41e0f1b36be37ce57c477274f940c929364404030b4",
+      "sha256_verbatim": "ca024c3063f257ee6087a413492ecabe76d0403c5719e6bb8ce26678f75bb600",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/inpatient.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Bed",
+        "Hospital",
+        "Inpatient",
+        "Treatment"
+      ],
+      "title": "Hospital Bed ALT",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_medications_pill_1": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_medications_pill_1",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Pill 1 by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "sha256_raw": "cd71c3b246ccd2d63d47ba0eb62a4684eec0b6220199726ad8263d86cef1ec9b",
+      "sha256_verbatim": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/medications/pill-1.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:23888",
+        "Drug",
+        "IC50",
+        "LNP",
+        "MESH:D004364",
+        "Medication",
+        "Meds",
+        "Pharmacy",
+        "Pill",
+        "Round",
+        "Tablet",
+        "compound",
+        "drug",
+        "pharmacology",
+        "small molecule",
+        "therapeutic",
+        "vaccine"
+      ],
+      "title": "Pill 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_specialties_outpatient_department": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_specialties_outpatient_department",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Outpatient by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d7bdea718a812ce52b616b3a298b41e2fc6819242ccdee228f6c8c7fa7e1df01",
+      "sha256_raw": "82027b8903bf88fa09580a8b174d039411a1d135d62257cd2d93ba07ba2bdfee",
+      "sha256_verbatim": "d7bdea718a812ce52b616b3a298b41e2fc6819242ccdee228f6c8c7fa7e1df01",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/specialties/outpatient-department.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Department",
+        "Diagnosis",
+        "Doctor",
+        "Exam",
+        "Examination",
+        "OPD",
+        "Outpatient Department",
+        "Speciality",
+        "Specialty",
+        "Triage"
+      ],
+      "title": "Outpatient",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_symbols_clinical_f": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_symbols_clinical_f",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Clinical Document by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 22.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 105.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "bc5130be0ae992ec7c32b99a4719337c69ac36149eb37570588beb540ff5b695",
+      "sha256_raw": "93d5d0d313a32e21ab5a8fc80b57b05398271bb7f9e01b6481284957b4221070",
+      "sha256_verbatim": "bc5130be0ae992ec7c32b99a4719337c69ac36149eb37570588beb540ff5b695",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/symbols/clinical-f.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CONSORT",
+        "Chart",
+        "Clinical Note",
+        "Doctor Note",
+        "Document",
+        "MESH:D006801",
+        "NCBITaxon:9606",
+        "Note",
+        "Paper",
+        "clinical trial",
+        "human",
+        "patient",
+        "translational"
+      ],
+      "title": "Clinical Document",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_216": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_216",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 154B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Human Female Outline-Type II by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 8.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 227.5
+        },
+        {
+          "name": "west",
+          "x": 17.5,
+          "y": 122.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "ee90fb5ec471f1227ed0cc1df03317003e94f46a8fe46599ff27973cb9e20532",
+      "sha256_raw": "5225762251a7cb27aac2333ccca0dbee2075a02327328f272eeb14b4c7de8819",
+      "sha256_verbatim": "ee90fb5ec471f1227ed0cc1df03317003e94f46a8fe46599ff27973cb9e20532",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/216",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CONSORT",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D006801",
+        "NCBITaxon:9606",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "clinical trial",
+        "dsDNA",
+        "female",
+        "hair",
+        "human",
+        "olive white",
+        "outline",
+        "patient",
+        "plasmid"
+      ],
+      "title": "Human Female Outline-Type II",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_clinical_trial",
+  "journalPreset": "pnas",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "enroll",
+        "arm_a",
+        "arm_b",
+        "mon",
+        "ep",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "l1"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "arm_a": {
+      "creditIds": [
+        "healthicons_medications_pill_1"
+      ],
+      "iconId": "healthicons_medications_pill_1",
+      "id": "arm_a",
+      "locked": false,
+      "name": "Treatment Arm (n=60)",
+      "opacity": 1,
+      "originMm": [
+        56,
+        20
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "arm_b": {
+      "creditIds": [
+        "healthicons_specialties_outpatient_department"
+      ],
+      "iconId": "healthicons_specialties_outpatient_department",
+      "id": "arm_b",
+      "locked": false,
+      "name": "Standard of Care (n=60)",
+      "opacity": 1,
+      "originMm": [
+        56,
+        54
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "enroll",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "arm_a",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "enroll",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "arm_b",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "arm_a",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mon",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "arm_b",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mon",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mon",
+        "port": "east"
+      },
+      "id": "c5",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ep",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "enroll": {
+      "creditIds": [
+        "niaid_216"
+      ],
+      "iconId": "niaid_216",
+      "id": "enroll",
+      "locked": false,
+      "name": "Screened Patients (n=120)",
+      "opacity": 1,
+      "originMm": [
+        12,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "ep": {
+      "creditIds": [
+        "healthicons_symbols_clinical_f"
+      ],
+      "iconId": "healthicons_symbols_clinical_f",
+      "id": "ep",
+      "locked": false,
+      "name": "Primary PFS Endpoint",
+      "opacity": 1,
+      "originMm": [
+        144,
+        34
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "l1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "l1",
+      "locked": false,
+      "name": "Label: 1:1 Randomized",
+      "opacity": 1,
+      "originMm": [
+        30,
+        80
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "1:1 Randomized"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "mon": {
+      "creditIds": [
+        "healthicons_devices_inpatient"
+      ],
+      "iconId": "healthicons_devices_inpatient",
+      "id": "mon",
+      "locked": false,
+      "name": "Longitudinal Follow-Up",
+      "opacity": 1,
+      "originMm": [
+        102,
+        34
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Biomarker-Stratified Pha",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Biomarker-Stratified Phase II Clinical Trial Schema"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "nature-pastel",
+    "slots": [
+      "#6BA3BE",
+      "#E58E73",
+      "#88B992",
+      "#9A8CC4",
+      "#E6C27A",
+      "#D48CA4"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Translational Phase II Clinical Trial Cohort Flow"
+}

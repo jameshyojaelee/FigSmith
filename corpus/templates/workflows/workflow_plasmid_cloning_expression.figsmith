@@ -1,0 +1,585 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 94,
+    "unit": "mm",
+    "widthMm": 180
+  },
+  "attribution": {
+    "bioicons_community_emilyadaniel_plasmid_3": {
+      "author": "EmilyADaniel",
+      "id": "bioicons_community_emilyadaniel_plasmid_3",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "plasmid 3 by EmilyADaniel (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 10.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 117.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7dc7e479408b45334b67e49fe76617d8380e62f3302db662dbe1b0fee0156f58",
+      "sha256_raw": "06d594f94ad092d3d737aaa9c670207488efec28b653740084fb05d65a4c1c35",
+      "sha256_verbatim": "7dc7e479408b45334b67e49fe76617d8380e62f3302db662dbe1b0fee0156f58",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Nucleic_acids/EmilyADaniel/plasmid-3.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EmilyADaniel",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "NHEJ",
+        "Nucleic_acids",
+        "RT-qPCR",
+        "SO:0000352",
+        "dsDNA",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "plasmid 3",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_631": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_631",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 285B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Erlenmeyer Flask (Filled) by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64.5,
+          "y": 12.5
+        },
+        {
+          "name": "south",
+          "x": 64.5,
+          "y": 113.5
+        },
+        {
+          "name": "west",
+          "x": 45.5,
+          "y": 62.5
+        },
+        {
+          "name": "east",
+          "x": 83.5,
+          "y": 62.5
+        }
+      ],
+      "sha256_norm": "09eb5eb1c1586451384664be52c4ae06c020846abd42ccc47cb0267f0ae9a0c3",
+      "sha256_raw": "36644dcd08faf115eef69840c17099fbecdf25507e821126ad805e890b075d1a",
+      "sha256_verbatim": "09eb5eb1c1586451384664be52c4ae06c020846abd42ccc47cb0267f0ae9a0c3",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/631",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EFO:0000001",
+        "GO:0005694",
+        "HDR",
+        "MESH:D002478",
+        "MESH:D004247",
+        "MESH:D004864",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "agar plate",
+        "beaker",
+        "cell culture",
+        "centrifuge",
+        "conical tube",
+        "dsDNA",
+        "flask",
+        "microcentrifuge tube",
+        "organoid"
+      ],
+      "title": "Erlenmeyer Flask (Filled)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_790": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_790",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 109B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Bacteria by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 33.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 89.5
+        },
+        {
+          "name": "west",
+          "x": 12.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0618bb4601142c34b7ece495fb44f1de71e2c133e99d516e5c5da96af98bcc77",
+      "sha256_raw": "6b9b33946fe2526450d1400c97090ba673a047e37724be23b17c0e3f10c5e8b8",
+      "sha256_verbatim": "0618bb4601142c34b7ece495fb44f1de71e2c133e99d516e5c5da96af98bcc77",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/790",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "Bacteria",
+        "CRISPR",
+        "Cas9",
+        "Cells",
+        "Cells and Organelles",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "Gram Negative Bacteria",
+        "HDR",
+        "MESH:D004247",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "bacteria",
+        "blue",
+        "dsDNA",
+        "ecoli",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "Bacteria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_917": {
+      "author": "Alexander Stewart",
+      "id": "niaid_917",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 327B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Protein Analysis Bio-Layer Interferometry System by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 69.5,
+          "y": 34.5
+        },
+        {
+          "name": "south",
+          "x": 69.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 21.5,
+          "y": 72.5
+        },
+        {
+          "name": "east",
+          "x": 118.5,
+          "y": 72.5
+        }
+      ],
+      "sha256_norm": "75048d3fed8948acb2b0e30dc3e20a8c0eef230cab9f3d01fc762e3c3a965e2b",
+      "sha256_raw": "de0ffb25ed9e94e5a0b70db072ca9ff424baf7ee4158cb37ceb27e39aa38a2cd",
+      "sha256_verbatim": "75048d3fed8948acb2b0e30dc3e20a8c0eef230cab9f3d01fc762e3c3a965e2b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/917",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "BLI",
+        "Bio-Layer",
+        "Cas9",
+        "Cryo-EM",
+        "Equipment",
+        "GO:0003674",
+        "Lab Equipment",
+        "MESH:D011506",
+        "Octet R8",
+        "cytokine",
+        "enzyme",
+        "kinase",
+        "kinetic analysis",
+        "protein",
+        "proteomics",
+        "quantitation",
+        "signaling",
+        "up to 96 samples"
+      ],
+      "title": "Protein Analysis Bio-Layer Interferometry System",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_plasmid_cloning",
+  "journalPreset": "biorxiv",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "pcr",
+        "vec",
+        "ecoli",
+        "flask",
+        "bli",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "lbl"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "bli": {
+      "creditIds": [
+        "niaid_917"
+      ],
+      "iconId": "niaid_917",
+      "id": "bli",
+      "locked": false,
+      "name": "Purified Protein Kinetics",
+      "opacity": 1,
+      "originMm": [
+        140,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pcr",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "vec",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "vec",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ecoli",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ecoli",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "flask",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "flask",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "bli",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "ecoli": {
+      "creditIds": [
+        "niaid_790"
+      ],
+      "iconId": "niaid_790",
+      "id": "ecoli",
+      "locked": false,
+      "name": "E. coli Transformation",
+      "opacity": 1,
+      "originMm": [
+        76,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "flask": {
+      "creditIds": [
+        "niaid_631"
+      ],
+      "iconId": "niaid_631",
+      "id": "flask",
+      "locked": false,
+      "name": "IPTG Shake Culture",
+      "opacity": 1,
+      "originMm": [
+        108,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl",
+      "locked": false,
+      "name": "Label: Zero-Attribution Open La",
+      "opacity": 1,
+      "originMm": [
+        8,
+        72
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Zero-Attribution Open Lab Workflow (100% PD/CC0)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pcr": {
+      "amplitudeMm": 1.8,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "pcr",
+      "locked": false,
+      "name": "PCR Amplicon",
+      "opacity": 1,
+      "originMm": [
+        10,
+        34
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 7,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              7.92,
+              0
+            ],
+            "c2": [
+              16.08,
+              0
+            ],
+            "end": [
+              24,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: PCR Insert -> Plasmid As",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "PCR Insert -> Plasmid Assembly -> E. coli Expression -> BLI Assay"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "vec": {
+      "creditIds": [
+        "bioicons_community_emilyadaniel_plasmid_3"
+      ],
+      "iconId": "bioicons_community_emilyadaniel_plasmid_3",
+      "id": "vec",
+      "locked": false,
+      "name": "Expression Vector",
+      "opacity": 1,
+      "originMm": [
+        44,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "classic",
+    "slots": [
+      "#67B7D1",
+      "#87CFA4",
+      "#E98B89",
+      "#F2BE68",
+      "#A694D6",
+      "#D778A1"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Molecular Cloning to Recombinant Protein Purification"
+}

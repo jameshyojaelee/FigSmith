@@ -1,0 +1,555 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 96,
+    "unit": "mm",
+    "widthMm": 180
+  },
+  "attribution": {
+    "bioicons_community_marcel_tisch_qpcr_plot": {
+      "author": "Marcel Tisch",
+      "id": "bioicons_community_marcel_tisch_qpcr_plot",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "qPCR plot by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 23.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 107.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 94.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "b67e8da183fe267fe61916d72026307a5ef1db6e0a5b5e1c02a8eee71d4f80ba",
+      "sha256_raw": "2c53eee52009a10058693e0b8b803f4ec626370cf29a90ce7528cd154b6aa5d2",
+      "sha256_verbatim": "b67e8da183fe267fe61916d72026307a5ef1db6e0a5b5e1c02a8eee71d4f80ba",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Scientific_graphs/Marcel_Tisch/qPCR_plot.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Marcel Tisch",
+        "Scientific_graphs"
+      ],
+      "title": "qPCR plot",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "bioicons_servier_servier_antibody_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_antibody_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "antibody 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 41.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 110.5
+        },
+        {
+          "name": "west",
+          "x": 56.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 71.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "sha256_raw": "c985e8629baf3854f655b97dd0b3dd666fedeeda570db0811a93feb657ecb3b4",
+      "sha256_verbatim": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/antibody-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Blood_Immunology",
+        "Servier"
+      ],
+      "title": "antibody 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_580": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_580",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 2557B metadata, canonicalized to 256x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Western Blot Transfer Device by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 126.5,
+          "y": 17.5
+        },
+        {
+          "name": "south",
+          "x": 126.5,
+          "y": 84.5
+        },
+        {
+          "name": "west",
+          "x": 19.5,
+          "y": 57.5
+        },
+        {
+          "name": "east",
+          "x": 228.5,
+          "y": 57.5
+        }
+      ],
+      "sha256_norm": "435c1e7b06a87f2d65a7118ba2bf1822c7d190d3d3a8238793c41700d6894031",
+      "sha256_raw": "b23ab2f0ac8092eb797c9cc5811d13e1077472dc2a153543d65f2803f658afe1",
+      "sha256_verbatim": "435c1e7b06a87f2d65a7118ba2bf1822c7d190d3d3a8238793c41700d6894031",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/580",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EFO:0002773",
+        "Electrophoresis",
+        "Equipment",
+        "FACS",
+        "GO:0005694",
+        "HDR",
+        "LC-MS/MS",
+        "MESH:D004247",
+        "MESH:D017422",
+        "NGS",
+        "NHEJ",
+        "Protiens",
+        "RT-qPCR",
+        "SDS-PAGE",
+        "SO:0000352",
+        "WB",
+        "Western blot",
+        "dsDNA"
+      ],
+      "title": "Western Blot Transfer Device",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_763": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_763",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "rna by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 55.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 241.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "sha256_raw": "71fb0f6f3bffaf45de9a9ca9dbc21ab137570f2a9816e3de74db3029dd94a0f6",
+      "sha256_verbatim": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/763",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "genome",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "rna",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_wb_qpcr",
+  "journalPreset": "elife",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "lysate",
+        "wb",
+        "ab_det",
+        "rna",
+        "qpcr",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "lbl_wb",
+        "lbl_q"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "ab_det": {
+      "creditIds": [
+        "bioicons_servier_servier_antibody_1"
+      ],
+      "iconId": "bioicons_servier_servier_antibody_1",
+      "id": "ab_det",
+      "locked": false,
+      "name": "Primary/HRP Antibody",
+      "opacity": 1,
+      "originMm": [
+        104,
+        20
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "lysate",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "wb",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "wb",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ab_det",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "lysate",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "rna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "rna",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "qpcr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "lbl_q": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "lbl_q",
+      "locked": false,
+      "name": "Label: 2^-ΔΔCt Fold Change",
+      "opacity": 1,
+      "originMm": [
+        134,
+        68
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "2^-ΔΔCt Fold Change"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "lbl_wb": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "lbl_wb",
+      "locked": false,
+      "name": "Label: Protein Level (kDa)",
+      "opacity": 1,
+      "originMm": [
+        130,
+        30
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Protein Level (kDa)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "lysate": {
+      "creditIds": [],
+      "fraction": 0.7,
+      "heightMm": 26,
+      "id": "lysate",
+      "kind": "tube",
+      "liquid": "slot2",
+      "locked": false,
+      "name": "Split Cell Pellet",
+      "opacity": 1,
+      "originMm": [
+        12,
+        34
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 14
+    },
+    "qpcr": {
+      "creditIds": [
+        "bioicons_community_marcel_tisch_qpcr_plot"
+      ],
+      "iconId": "bioicons_community_marcel_tisch_qpcr_plot",
+      "id": "qpcr",
+      "locked": false,
+      "name": "RT-qPCR Amplification",
+      "opacity": 1,
+      "originMm": [
+        104,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 24
+    },
+    "rna": {
+      "creditIds": [
+        "niaid_763"
+      ],
+      "iconId": "niaid_763",
+      "id": "rna",
+      "locked": false,
+      "name": "Total RNA Extraction",
+      "opacity": 1,
+      "originMm": [
+        58,
+        58
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Dual Protein (Western Bl",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Dual Protein (Western Blot) & Transcript (RT-qPCR) Validation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "wb": {
+      "creditIds": [
+        "niaid_580"
+      ],
+      "iconId": "niaid_580",
+      "id": "wb",
+      "locked": false,
+      "name": "Western Blot Transfer",
+      "opacity": 1,
+      "originMm": [
+        58,
+        18
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 24
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Parallel Western Blot & RT-qPCR Validation Workflow"
+}

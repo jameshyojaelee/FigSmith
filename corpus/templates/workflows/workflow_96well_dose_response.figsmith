@@ -1,0 +1,843 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 102,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "scidraw_8b47fc24_repeating_pipettor": {
+      "author": "Shuhan He",
+      "id": "scidraw_8b47fc24_repeating_pipettor",
+      "modifications_history": [
+        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.3925961)",
+        "FigSmith v1.0: stripped 220B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Repeating Pipettor by Shuhan He (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 57.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 75.5
+        },
+        {
+          "name": "west",
+          "x": 55.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 84.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0c7e91b557bb0510674a5fcaf913d1a22cfaeba3e57743c5e9779453cb9d1a8f",
+      "sha256_raw": "bfdbf2e984afc3a1f9617d006044d293a4ed54ca3ed3caa27a6a5e34ec1fe253",
+      "sha256_verbatim": "0c7e91b557bb0510674a5fcaf913d1a22cfaeba3e57743c5e9779453cb9d1a8f",
+      "source": "scidraw",
+      "source_url": "https://scidraw.io/files/AzerPette.svg",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "doi:10.5281/zenodo.3925961",
+        "other"
+      ],
+      "title": "Repeating Pipettor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_96well_dose_response",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "stock",
+        "pip",
+        "plate96",
+        "curve",
+        "c1",
+        "c2",
+        "c3",
+        "note"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "stock",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pip",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pip",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "plate96",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "plate96",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "curve",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "curve": {
+      "creditIds": [],
+      "heightMm": 44,
+      "id": "curve",
+      "locked": false,
+      "name": "SigCurve 4PL Curve",
+      "opacity": 1,
+      "originMm": [
+        130,
+        22
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "curve",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 46
+    },
+    "note": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "note",
+      "locked": false,
+      "name": "Label: 8-point 3-fold serial di",
+      "opacity": 1,
+      "originMm": [
+        10,
+        78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "8-point 3-fold serial dilution (n = 3 technical replicates)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pip": {
+      "creditIds": [
+        "scidraw_8b47fc24_repeating_pipettor"
+      ],
+      "iconId": "scidraw_8b47fc24_repeating_pipettor",
+      "id": "pip",
+      "locked": false,
+      "name": "Multichannel Pipettor",
+      "opacity": 1,
+      "originMm": [
+        34,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "plate96": {
+      "creditIds": [],
+      "format": 96,
+      "id": "plate96",
+      "locked": false,
+      "name": "96-Well Assay Plate",
+      "opacity": 1,
+      "originMm": [
+        66,
+        26
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "plate96",
+      "type": "microplate",
+      "visible": true,
+      "wells": [
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot3",
+          "status": "overflow",
+          "value": null
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": null,
+          "status": "missing",
+          "value": null
+        }
+      ],
+      "widthMm": 54
+    },
+    "stock": {
+      "creditIds": [],
+      "fraction": 0.85,
+      "heightMm": 24,
+      "id": "stock",
+      "kind": "tube",
+      "liquid": "slot1",
+      "locked": false,
+      "name": "Compound Stock",
+      "opacity": 1,
+      "originMm": [
+        10,
+        26
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 12
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Serial Dilution -> 96-We",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Serial Dilution -> 96-Well Plate -> 4PL IC50 Fit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "curve": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "7ad091074c32402d7d0016fe3bdb9c76370e8502894f66bab6aeaf000182ee20",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "ff6ee7a788e63b1635c3982754d725d6babd2ed61b45f6ba24bebe08903fd6ef"
+          ],
+          "reproScriptSha256": "769b033922e564cd29e74dceabe1ec9b994c5c89c73165d0382702b19ba32fd0",
+          "sourceSha256": "23ce81d85f17736cc3fadc9d90c41b25988a75deae58b242ba401546546af9ec"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 44,
+        "preset": "nature-2col",
+        "widthMm": 46
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/dose_4pl.csv",
+        "key": "ic50_fit",
+        "kind": "plot"
+      }
+    },
+    "plate96": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "application/json",
+            "nativePx": null,
+            "sha256": "b079625c495aae623a76fa2b0848c234a743958003baed5b383cba5868eb9265",
+            "umPerPx": null
+          },
+          "modality": "plate",
+          "rawInputSha256s": [
+            "f6212a273df402ef46a1f5a6059c716523739b79cce15ed18301042a3585b6e6"
+          ],
+          "reproScriptSha256": "34b843af2a39064d09b9d7f6f89cda27e624c3e5866dfb95de9c8aac1db18aa8",
+          "sourceSha256": "1687fb4052cded0d895c54a5f3ca3485360a8eb77591300b002f491cfe53f1e0"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "plate",
+        "heightMm": 36,
+        "preset": "nature-2col",
+        "widthMm": 54
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/dose_96w.json",
+        "key": "plate_ic50",
+        "kind": "plate"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "96-Well High-Throughput Dose-Response Assay"
+}

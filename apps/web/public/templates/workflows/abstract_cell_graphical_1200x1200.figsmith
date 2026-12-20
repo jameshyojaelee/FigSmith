@@ -1,0 +1,546 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 101.6,
+    "unit": "mm",
+    "widthMm": 101.6
+  },
+  "attribution": {
+    "bioicons_servier_servier_antibody_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_antibody_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "antibody 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 41.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 110.5
+        },
+        {
+          "name": "west",
+          "x": 56.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 71.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "sha256_raw": "c985e8629baf3854f655b97dd0b3dd666fedeeda570db0811a93feb657ecb3b4",
+      "sha256_verbatim": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/antibody-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Blood_Immunology",
+        "Servier"
+      ],
+      "title": "antibody 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_cancerous_cell_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_cancerous_cell_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "cancerous cell 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "1d3eb24fcf7489de45db56631c8e1652f468e4fec98d7f92bc90c9166ee42f64",
+      "sha256_raw": "497c4c5bf179fbe5bc968eea4464eb6a09b5ebee6bdb46f2947eee16f48dad97",
+      "sha256_verbatim": "1d3eb24fcf7489de45db56631c8e1652f468e4fec98d7f92bc90c9166ee42f64",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Oncology",
+        "Servier"
+      ],
+      "title": "cancerous cell 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_891": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_891",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 169B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "MHC TCR by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 49.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 78.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 81.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 112.5,
+          "y": 12.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 61.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 16.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "184947b1bec3f9b984b3f4e696be6812a2a0801a81b361660a7b84d055678be5",
+      "sha256_raw": "10a00eecc75ed4d809c5a1f048cae93040232891c0fd1f4aa5654524509742da",
+      "sha256_verbatim": "184947b1bec3f9b984b3f4e696be6812a2a0801a81b361660a7b84d055678be5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/891",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MESH:D013601",
+        "NHEJ",
+        "RT-qPCR"
+      ],
+      "title": "MHC TCR",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012595": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012595",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Cytotoxic T Lymphocyte by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 12.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "49dec825321b0b56a320135116b2e972de4e0b91fce7a91449e965a1f6ab3bfb",
+      "sha256_raw": "48d297f76d2694e0e6d3cf1de58172502d1f4e891fa96d83f2e5c87150d05387",
+      "sha256_verbatim": "49dec825321b0b56a320135116b2e972de4e0b91fce7a91449e965a1f6ab3bfb",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012595",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "MESH:D013601",
+        "R-HSA-1280218",
+        "R-HSA-9675151",
+        "T cell",
+        "T lymphocyte",
+        "TIL",
+        "Th1",
+        "Th17",
+        "Treg",
+        "cell_type",
+        "killer T cell"
+      ],
+      "title": "Cytotoxic T Lymphocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_abstract_cell_1200",
+  "journalPreset": "cell-graphical-abstract",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Graphical Abstract",
+      "roots": [
+        "hdr_bg",
+        "title",
+        "ab",
+        "tcr",
+        "mem",
+        "ctl",
+        "tumor",
+        "c1",
+        "c2",
+        "foot"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "ab": {
+      "creditIds": [
+        "bioicons_servier_servier_antibody_1"
+      ],
+      "iconId": "bioicons_servier_servier_antibody_1",
+      "id": "ab",
+      "locked": false,
+      "name": "Anti-PD-1 mAb",
+      "opacity": 1,
+      "originMm": [
+        43,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ab",
+        "port": "south"
+      },
+      "id": "c1",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "tcr",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ctl",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "tumor",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "ctl": {
+      "creditIds": [
+        "reactome_r_ico_012595"
+      ],
+      "iconId": "reactome_r_ico_012595",
+      "id": "ctl",
+      "locked": false,
+      "name": "Activated CD8+ CTL",
+      "opacity": 1,
+      "originMm": [
+        14,
+        64
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "foot",
+      "locked": false,
+      "name": "Label: Durable Tumor Regression",
+      "opacity": 1,
+      "originMm": [
+        50.8,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Durable Tumor Regression & Immune Memory"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "hdr_bg": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 12,
+      "id": "hdr_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Header Band",
+      "opacity": 0.14,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 93.6
+    },
+    "mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 8,
+          "iconId": "tcr",
+          "side": "left",
+          "t": 0.5
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "mem",
+      "locked": false,
+      "name": "Immune Synapse Bilayer",
+      "opacity": 1,
+      "originMm": [
+        10,
+        52
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              26.928,
+              -2.5
+            ],
+            "c2": [
+              54.672,
+              -2.5
+            ],
+            "end": [
+              81.6,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "tcr": {
+      "creditIds": [
+        "niaid_891"
+      ],
+      "iconId": "niaid_891",
+      "id": "tcr",
+      "locked": false,
+      "name": "TCR-MHC Synapse",
+      "opacity": 1,
+      "originMm": [
+        44,
+        42
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "title": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Checkpoint Blockade Rest",
+      "opacity": 1,
+      "originMm": [
+        50.8,
+        12
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Checkpoint Blockade Restores Antitumor Immunity"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "tumor": {
+      "creditIds": [
+        "bioicons_servier_servier_cancerous_cell_1"
+      ],
+      "iconId": "bioicons_servier_servier_cancerous_cell_1",
+      "id": "tumor",
+      "locked": false,
+      "name": "Tumor Target Elimination",
+      "opacity": 1,
+      "originMm": [
+        66,
+        64
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Cell Graphical Abstract: Checkpoint Blockade"
+}

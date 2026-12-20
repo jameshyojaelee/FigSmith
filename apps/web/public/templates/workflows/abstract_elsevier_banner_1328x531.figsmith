@@ -1,0 +1,504 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 44.958,
+    "unit": "mm",
+    "widthMm": 112.437
+  },
+  "attribution": {
+    "healthicons_body_heart_organ": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_body_heart_organ",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Heart by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 25.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0e3fcfc59c54237e86cdaf2e1a55a457c2c51a607a756044a9267563c03905fa",
+      "sha256_raw": "4b74b0369b1a129e14dd6f6a80f0b8e6710be5c57936bdea5d47d5aa03e8f131",
+      "sha256_verbatim": "0e3fcfc59c54237e86cdaf2e1a55a457c2c51a607a756044a9267563c03905fa",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/body/heart-organ.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CONSORT",
+        "Cardiac",
+        "Cardiologist",
+        "Cardiology",
+        "Coronary",
+        "H&E",
+        "Heart",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "MESH:D006801",
+        "NCBITaxon:9606",
+        "Organ",
+        "UBERON:0000062",
+        "anatomy",
+        "clinical trial",
+        "histology",
+        "human",
+        "organ",
+        "patient",
+        "physiology",
+        "spatial transcriptomics",
+        "translational"
+      ],
+      "title": "Heart",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "healthicons_medications_pill_1": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_medications_pill_1",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Pill 1 by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "sha256_raw": "cd71c3b246ccd2d63d47ba0eb62a4684eec0b6220199726ad8263d86cef1ec9b",
+      "sha256_verbatim": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/medications/pill-1.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:23888",
+        "Drug",
+        "IC50",
+        "LNP",
+        "MESH:D004364",
+        "Medication",
+        "Meds",
+        "Pharmacy",
+        "Pill",
+        "Round",
+        "Tablet",
+        "compound",
+        "drug",
+        "pharmacology",
+        "small molecule",
+        "therapeutic",
+        "vaccine"
+      ],
+      "title": "Pill 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_352": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_352",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Mitochondria by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 35.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 89.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "b5837a118abcea31a940e0fc371a0b18af21791f6e770e79424ac73a2aa26258",
+      "sha256_raw": "1a8323ba1448ce49318f701c34c2a63ce9c4b9e391ee87876baa55c4293000e1",
+      "sha256_verbatim": "b5837a118abcea31a940e0fc371a0b18af21791f6e770e79424ac73a2aa26258",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/352",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "Cells and Organelles",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "IC50",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D004364",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "compound",
+        "drug",
+        "dsDNA",
+        "medicine",
+        "pharmacology",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "Mitochondria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_abstract_elsevier_banner",
+  "journalPreset": "elsevier-graphical-abstract",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Graphical Abstract",
+      "roots": [
+        "drug",
+        "mito",
+        "dna",
+        "heart",
+        "c1",
+        "c2",
+        "c3",
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "drug",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mito",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mito",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "dna",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "heart",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "dna": {
+      "amplitudeMm": 1.6,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna",
+      "locked": false,
+      "name": "OXPHOS Gene Program",
+      "opacity": 1,
+      "originMm": [
+        62,
+        22
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 6,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              6.6,
+              0
+            ],
+            "c2": [
+              13.4,
+              0
+            ],
+            "end": [
+              20,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "drug": {
+      "creditIds": [
+        "healthicons_medications_pill_1"
+      ],
+      "iconId": "healthicons_medications_pill_1",
+      "id": "drug",
+      "locked": false,
+      "name": "Lead Compound",
+      "opacity": 1,
+      "originMm": [
+        8,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "heart": {
+      "creditIds": [
+        "healthicons_body_heart_organ"
+      ],
+      "iconId": "healthicons_body_heart_organ",
+      "id": "heart",
+      "locked": false,
+      "name": "Cardioprotection",
+      "opacity": 1,
+      "originMm": [
+        90,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "mito": {
+      "creditIds": [
+        "niaid_352"
+      ],
+      "iconId": "niaid_352",
+      "id": "mito",
+      "locked": false,
+      "name": "Mitochondrial Stabilization",
+      "opacity": 1,
+      "originMm": [
+        36,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "t1",
+      "locked": false,
+      "name": "Label: Compound",
+      "opacity": 1,
+      "originMm": [
+        14,
+        38
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Compound"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "t2",
+      "locked": false,
+      "name": "Label: OXPHOS Rescue",
+      "opacity": 1,
+      "originMm": [
+        58,
+        38
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "OXPHOS Rescue"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 6.5,
+      "id": "t3",
+      "locked": false,
+      "name": "Label: Cardiac Recovery",
+      "opacity": 1,
+      "originMm": [
+        98,
+        38
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Cardiac Recovery"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Elsevier Graphical Abstract: Mitochondrial Protection"
+}

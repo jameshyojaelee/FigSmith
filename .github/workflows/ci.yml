@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-rust:
+    name: Rust Workspace, Licenses (R-02), WASM (R-01) & CLI Wrapper (R-07)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable (MSRV 1.92+) with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: Enforce root license & dependency bans (R-02)
+        run: cargo deny check licenses bans sources
+
+      - name: Verify zero forbidden crates in runtime & WASM dependency graph (R-01, R-02)
+        shell: bash
+        run: |
+          set -euo pipefail
+          TREE=$(cargo tree \
+            -p figsmith-svg \
+            -p figsmith-bio \
+            -p figsmith-core \
+            -p figsmith-pdf \
+            -p figsmith-export \
+            -p figsmith-wasm \
+            -p figsmith-cli \
+            -e normal)
+          FORBIDDEN=(
+            "usvg v0.47"
+            "resvg v0.47"
+            "fontdb v0.23"
+            "krilla-svg"
+            "memmap2"
+            "rustybuzz"
+            "zstd-sys"
+            "tree_magic_db"
+            "cairo-rs"
+          )
+          for crate in "${FORBIDDEN[@]}"; do
+            if grep -Fq "$crate" <<< "$TREE"; then
+              echo "FORBIDDEN CRATE DETECTED (R-01/R-02): $crate" >&2
+              exit 1
+            fi
+          done
+          echo "Verified zero forbidden crates across all 7 runtime/WASM crates."
+
+      - name: Run Clippy across workspace with warnings denied
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Check wasm32-unknown-unknown compilation & Clippy on core/WASM crates (R-01)
+        run: |
+          cargo check --target wasm32-unknown-unknown \
+            -p figsmith-svg \
+            -p figsmith-bio \
+            -p figsmith-core \
+            -p figsmith-pdf \
+            -p figsmith-export \
+            -p figsmith-wasm
+          cargo clippy --target wasm32-unknown-unknown --lib \
+            -p figsmith-svg \
+            -p figsmith-bio \
+            -p figsmith-core \
+            -p figsmith-pdf \
+            -p figsmith-export \
+            -p figsmith-wasm \
+            -- -D warnings
+
+      - name: Run full Rust workspace tests
+        run: cargo test --workspace
+
+      - name: Test @figsmith/cli npm wrapper & <15 KB size gate (R-07)
+        run: node --test packages/cli/test/*.test.mjs
+
+  verify-desktop:
+    name: Tauri v2 Desktop Shell (License, Clippy & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux Tauri v2 system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@cargo-deny
+
+      - name: Enforce desktop license firewall, Clippy & tests (R-02, R-06, R-13)
+        run: |
+          mkdir -p apps/web/dist
+          cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources
+          cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+  verify-web:
+    name: Web Studio (WASM Build, Typecheck, Vitest & Playwright E2E)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build WASM + Web Studio bundle
+        run: npm run build
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Web Studio Vitest suite
+        run: npm run test -w @figsmith/web --if-present
+
+      - name: Install Playwright Chromium & run E2E suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node -e "const p = require('./apps/web/package.json'); process.exit(p.scripts && p.scripts['test:e2e'] ? 0 : 1)"; then
+            npx playwright install --with-deps chromium
+            npm run test:e2e -w @figsmith/web
+          else
+            echo "apps/web has no test:e2e script configured yet; skipping Playwright run."
+          fi

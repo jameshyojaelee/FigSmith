@@ -1,0 +1,922 @@
+//! Clap CLI command surface for the authoritative `figsmith` pure-Rust binary (Ruling R-07).
+
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+use clap::{Parser, Subcommand, ValueEnum};
+use figsmith_core::auditor::{GateStatus, Target, TargetFormat};
+use figsmith_core::biosuite::{Peer, PrivacyPolicy};
+use figsmith_core::io::{self, Loaded};
+use figsmith_core::schema::{Id, Preset};
+use serde_json::{json, Value};
+
+use crate::biosuite_client;
+use crate::catalog::Catalog;
+use crate::copilot::{self, CopilotProvider};
+use crate::engine::{self, Branch};
+use crate::fonts;
+use crate::harness;
+use crate::install_agent::{self, AgentHost, InstallOptions};
+use crate::mcp::{self, privacy_label_str};
+use crate::render::{self, ExportKind, Overlay, RenderInputs};
+use crate::tools::{canonical_text, Harness};
+use crate::workspace::{atomic_write, Workspace};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "figsmith",
+    version = crate::CLI_VERSION,
+    about = "FigSmith — Pure-Rust biological schematic studio CLI, headless HPC renderer, and Vetted-Vector MCP server."
+)]
+pub struct Cli {
+    /// Override active privacy shield tier (open_local_default | metrics_only_redaction | airgapped_local_only).
+    #[arg(long, global = true)]
+    pub privacy: Option<String>,
+
+    /// Explicit .fspack file or directory to load (repeatable).
+    #[arg(long = "pack", global = true)]
+    pub packs: Vec<PathBuf>,
+
+    /// Granted workspace root (defaults to current working directory).
+    #[arg(long, global = true)]
+    pub workspace: Option<PathBuf>,
+
+    #[command(subcommand)]
+    pub command: Commands,
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+pub enum FormatArg {
+    Svg,
+    Pdf,
+    Png,
+    Tiff,
+}
+
+impl From<FormatArg> for TargetFormat {
+    fn from(f: FormatArg) -> Self {
+        match f {
+            FormatArg::Svg => TargetFormat::Svg,
+            FormatArg::Pdf => TargetFormat::Pdf,
+            FormatArg::Png => TargetFormat::Png,
+            FormatArg::Tiff => TargetFormat::Tiff,
+        }
+    }
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Commands {
+    /// Print build, schema, loopback port, and bundled font metadata.
+    Info {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Diagnose bundled fonts, verified icon packs, BioSuite loopback peers, and local AI CLIs.
+    Doctor {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Search installed verified .fspack icon catalogs (supports CL/GO/MeSH & wet-lab synonyms).
+    Search {
+        query: String,
+        #[arg(long)]
+        zero_only: bool,
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Run Reviewer #2 pre-submission audit (FIG-001..FIG-015). Exits 4 on blocking errors/incomplete checks.
+    Audit {
+        file: PathBuf,
+        #[arg(long, value_enum, default_value_t = FormatArg::Pdf)]
+        format: FormatArg,
+        #[arg(long)]
+        dpi: Option<u32>,
+        /// Run up to 2 bounded native auto-repair rounds and write fixed canonical .figsmith in place.
+        #[arg(long)]
+        fix: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Export a .figsmith / .figsmithz figure to SVG, Type-42 PDF, PNG, or PLOS-PACE LZW TIFF.
+    Export {
+        file: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+        #[arg(long, value_enum)]
+        format: Option<FormatArg>,
+        #[arg(long)]
+        dpi: Option<u32>,
+        #[arg(long)]
+        allow_warnings: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Semantic composition macros (`compose plate|pathway|workflow`) reading closed JSON request.
+    Compose {
+        #[command(subcommand)]
+        kind: ComposeKind,
+    },
+    /// Native AI Figure Harness stdin/stdout adapter (`harness compose|repairs`).
+    Harness {
+        #[command(subcommand)]
+        op: HarnessOp,
+    },
+    /// Initialize FigSmith Git-friendly .gitignore (.figsmith-cache/) and .gitattributes in a directory.
+    GitInit {
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+    },
+    /// Run the authoritative pure-Rust rmcp 3.16.0 MCP server (`mcp stdio|http`).
+    Mcp {
+        #[command(subcommand)]
+        transport: McpTransport,
+    },
+    /// Install FigSmith MCP registration + SKILL.md into local AI hosts (non-destructive .bak backups).
+    InstallAgent {
+        /// Target host: all|claude-code|claude-desktop|codex|cursor|antigravity|gemini-cli|windsurf|vscode|ollama
+        #[arg(long = "target", alias = "host", default_value = "all")]
+        target: String,
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        home_dir: Option<PathBuf>,
+        #[arg(long)]
+        binary: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Detect or invoke user's installed local AI subscription CLIs / Ollama ($0 extra API fees).
+    Copilot {
+        #[command(subcommand)]
+        op: CopilotOp,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ComposeKind {
+    Plate {
+        /// Path to JSON request file, or `-` for stdin.
+        #[arg(short, long, default_value = "-")]
+        input: String,
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+    Pathway {
+        #[arg(short, long, default_value = "-")]
+        input: String,
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+    Workflow {
+        #[arg(short, long, default_value = "-")]
+        input: String,
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum HarnessOp {
+    /// Read one closed semantic composition request on stdin and emit result JSON on stdout.
+    Compose,
+    /// Read a Reviewer #2 audit request on stdin and emit disposable repair advice JSON on stdout.
+    Repairs,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum McpTransport {
+    /// Standard input/output MCP transport (default for local AI hosts).
+    Stdio,
+    /// Loopback-only Streamable HTTP MCP server (:47862 fallback when Desktop holds :47861).
+    Http {
+        #[arg(long, default_value_t = crate::FALLBACK_LOOPBACK_PORT)]
+        port: u16,
+        #[arg(long)]
+        token: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum CopilotOp {
+    /// Detect installed local CLIs (claude, codex, gemini, ollama) and privacy tier allowance.
+    Detect {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Run a prompt non-interactively through an allowed local CLI or isolated Ollama.
+    Run {
+        #[arg(long)]
+        provider: String,
+        #[arg(long)]
+        prompt: String,
+        #[arg(long)]
+        model: Option<String>,
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+/// Parse active PrivacyPolicy from CLI override or environment (`FIGSMITH_PRIVACY_TIER` / `FIGSMITH_PRIVACY_MODE`).
+/// Unrecognized non-empty values fail closed to `MetricsOnlyRedaction` (Ruling R-18).
+pub fn resolve_privacy_policy(cli_override: Option<&str>) -> PrivacyPolicy {
+    let raw = cli_override
+        .map(str::to_owned)
+        .or_else(|| std::env::var("FIGSMITH_PRIVACY_TIER").ok())
+        .or_else(|| std::env::var("FIGSMITH_PRIVACY_MODE").ok());
+    let lowered = raw.as_deref().map(|s| s.trim().to_ascii_lowercase());
+    let normalized = lowered.as_deref().map(|s| match s {
+        "open" => "open_local_default",
+        "metrics" => "metrics_only_redaction",
+        "airgap" | "airgapped" => "airgapped_local_only",
+        other => other,
+    });
+    PrivacyPolicy::from_config(normalized)
+}
+
+fn infer_format(path: &Path) -> Option<TargetFormat> {
+    match path
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(|s| s.to_ascii_lowercase())
+        .as_deref()
+    {
+        Some("svg") => Some(TargetFormat::Svg),
+        Some("pdf") => Some(TargetFormat::Pdf),
+        Some("png") => Some(TargetFormat::Png),
+        Some("tif" | "tiff") => Some(TargetFormat::Tiff),
+        _ => None,
+    }
+}
+
+fn build_target(fmt: TargetFormat, dpi: Option<u32>) -> Result<Target, String> {
+    match fmt {
+        TargetFormat::Svg | TargetFormat::Pdf => {
+            if dpi.is_some() {
+                return Err("SVG and PDF targets require null/omitted --dpi".into());
+            }
+            Ok(Target { format: fmt, dpi: None })
+        }
+        TargetFormat::Png | TargetFormat::Tiff => Ok(Target {
+            format: fmt,
+            dpi: Some(dpi.unwrap_or(300)),
+        }),
+    }
+}
+
+fn load_scene_path(path: &Path) -> Result<(figsmith_core::schema::FigSmithDocV1, bool, Workspace), String> {
+    let bytes = fs::read(path).map_err(|e| format!("failed reading {}: {e}", path.display()))?;
+    let ws_root = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let ws = Workspace::new(ws_root);
+    match io::load_any(&bytes).map_err(|f| format!("load error ({}): {}", f.code.as_str(), f.pointer))? {
+        Loaded::Plain(doc) => Ok((*doc, false, ws)),
+        Loaded::Portable(bundle) => {
+            for blob in bundle.assets.values() {
+                let _ = ws.cache_put(blob);
+            }
+            for svg in bundle.icons.values() {
+                let _ = ws.cache_put(svg);
+            }
+            Ok((bundle.document, true, ws))
+        }
+    }
+}
+
+fn read_input_json(input: &str) -> Result<Value, String> {
+    let text = if input == "-" {
+        let mut s = String::new();
+        std::io::stdin()
+            .read_to_string(&mut s)
+            .map_err(|e| format!("stdin read failed: {e}"))?;
+        s
+    } else {
+        fs::read_to_string(input).map_err(|e| format!("read {input}: {e}"))?
+    };
+    figsmith_core::canon::parse_strict(text.as_bytes())
+        .map_err(|e| format!("invalid JSON: {e}"))
+}
+
+/// Run the `git-init` command in `dir`: creates/updates `.gitignore` (`.figsmith-cache/`) and `.gitattributes`.
+pub fn run_git_init(dir: &Path) -> Result<Value, String> {
+    fs::create_dir_all(dir).map_err(|e| format!("create dir {}: {e}", dir.display()))?;
+    let gi_path = dir.join(".gitignore");
+    let existing_gi = fs::read_to_string(&gi_path).unwrap_or_default();
+    let mut new_gi = existing_gi.clone();
+    let mut gi_changed = false;
+    for line in [".figsmith-cache/", "*.figsmith-tmp-*"] {
+        if !new_gi.lines().any(|l| l.trim() == line) {
+            if !new_gi.is_empty() && !new_gi.ends_with('\n') {
+                new_gi.push('\n');
+            }
+            new_gi.push_str(line);
+            new_gi.push('\n');
+            gi_changed = true;
+        }
+    }
+    if gi_changed || !gi_path.exists() {
+        atomic_write(&gi_path, new_gi.as_bytes()).map_err(|e| format!("write .gitignore: {e}"))?;
+    }
+
+    let ga_path = dir.join(".gitattributes");
+    let existing_ga = fs::read_to_string(&ga_path).unwrap_or_default();
+    let mut new_ga = existing_ga.clone();
+    let mut ga_changed = false;
+    for line in [
+        "*.figsmith text eol=lf diff=json",
+        "*.figsmithz binary",
+        "*.fspack binary",
+    ] {
+        if !new_ga.lines().any(|l| l.trim() == line) {
+            if !new_ga.is_empty() && !new_ga.ends_with('\n') {
+                new_ga.push('\n');
+            }
+            new_ga.push_str(line);
+            new_ga.push('\n');
+            ga_changed = true;
+        }
+    }
+    if ga_changed || !ga_path.exists() {
+        atomic_write(&ga_path, new_ga.as_bytes())
+            .map_err(|e| format!("write .gitattributes: {e}"))?;
+    }
+
+    Ok(json!({
+        "directory": dir.display().to_string(),
+        "gitignore": gi_path.display().to_string(),
+        "gitattributes": ga_path.display().to_string(),
+    }))
+}
+
+/// Execute the parsed CLI and return process exit code (`0` = ok, `4` = audit blocked/incomplete, `1` = error).
+pub fn execute(cli: Cli) -> i32 {
+    let policy = resolve_privacy_policy(cli.privacy.as_deref());
+    let ws_root = cli
+        .workspace
+        .clone()
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+
+    match cli.command {
+        Commands::Info { json: as_json } => {
+            let info = crate::cli_info();
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&info).unwrap());
+            } else {
+                println!(
+                    "{} {} (schema {}, loopback :{} / fallback :{}, fonts: {})",
+                    info.name,
+                    info.version,
+                    info.schema_version,
+                    info.loopback_port,
+                    info.fallback_port,
+                    info.bundled_fonts.join(" + ")
+                );
+            }
+            0
+        }
+
+        Commands::Doctor { json: as_json } => {
+            let catalog = Catalog::discover(&cli.packs);
+            let bundle = fonts::font_bundle();
+            let home = crate::catalog::home_dir();
+            let peers: Vec<Value> = [Peer::Pstash, Peer::Flowcyto, Peer::Sigcurve, Peer::Pixelogy]
+                .into_iter()
+                .map(|p| {
+                    let discovered = home
+                        .as_deref()
+                        .and_then(|h| biosuite_client::discover(p, h).ok());
+                    json!({
+                        "app": format!("{p:?}").to_ascii_lowercase(),
+                        "port": p.port(),
+                        "discovered": discovered.is_some(),
+                    })
+                })
+                .collect();
+            let copilot_report = copilot::detect_providers(policy, &[]);
+            let report = json!({
+                "ok": true,
+                "version": crate::CLI_VERSION,
+                "schemaVersion": figsmith_core::SCENE_SCHEMA_VERSION,
+                "privacyTier": privacy_label_str(policy),
+                "fonts": {
+                    "bundledFamilies": figsmith_export::BUNDLED_FONT_FAMILIES,
+                    "loadedFaces": bundle.faces().len(),
+                },
+                "catalog": {
+                    "packsLoaded": catalog.loaded.len(),
+                    "totalIcons": catalog.icon_count(),
+                    "packs": catalog.loaded,
+                    "errors": catalog.errors,
+                },
+                "mcp": {
+                    "toolsCount": crate::registry::TOOLS.len(),
+                    "promptsCount": mcp::PROMPTS.len(),
+                    "resourcesCount": mcp::RESOURCES.len(),
+                    "desktopPort": crate::DEFAULT_LOOPBACK_PORT,
+                    "fallbackPort": crate::FALLBACK_LOOPBACK_PORT,
+                },
+                "biosuitePeers": peers,
+                "copilot": copilot_report,
+            });
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&report).unwrap());
+            } else {
+                println!(
+                    "FigSmith {} doctor: fonts={} faces, packs={} ({} icons), privacy={}",
+                    crate::CLI_VERSION,
+                    bundle.faces().len(),
+                    catalog.loaded.len(),
+                    catalog.icon_count(),
+                    privacy_label_str(policy)
+                );
+            }
+            0
+        }
+
+        Commands::Search {
+            query,
+            zero_only,
+            limit,
+            json: as_json,
+        } => {
+            let catalog = Catalog::discover(&cli.packs);
+            let hits = catalog.search(&query, zero_only, limit.clamp(1, 50));
+            if as_json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&json!({"query": query, "zeroOnly": zero_only, "items": hits})).unwrap()
+                );
+            } else {
+                for h in &hits {
+                    println!("{} | {} | {:?} | ports={:?}", h.icon_id, h.title, h.spdx, h.ports);
+                }
+            }
+            0
+        }
+
+        Commands::Audit {
+            file,
+            format,
+            dpi,
+            fix,
+            json: as_json,
+        } => {
+            let target = match build_target(format.into(), dpi) {
+                Ok(t) => t,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 2;
+                }
+            };
+            let (doc, portable, ws) = match load_scene_path(&file) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 1;
+                }
+            };
+            let catalog = Catalog::discover(&cli.packs);
+            let mut h = Harness::new(ws.clone(), catalog, policy);
+            let doc_id = doc.document_id.as_str().to_owned();
+            let mut branch = match Branch::open(doc) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("Error: scene invalid ({})", e.code.as_str());
+                    return 1;
+                }
+            };
+            branch.portable = portable;
+            h.docs.insert(Id::new(doc_id.clone()).unwrap(), branch);
+
+            let report = if fix {
+                match harness::repair_loop(&mut h, &doc_id, target) {
+                    Ok(run) => {
+                        if !run.applied.is_empty() && !portable {
+                            if let Ok(b) = h.branch(&doc_id) {
+                                if let Ok(bytes) = io::encode_plain(&b.doc) {
+                                    let _ = atomic_write(&file, &bytes);
+                                }
+                            }
+                        }
+                        run.final_report
+                    }
+                    Err(e) => {
+                        eprintln!("Error: repair failed ({})", e.code.as_str());
+                        return 1;
+                    }
+                }
+            } else {
+                match engine::run_audit(&h.branch(&doc_id).unwrap().doc, 0, target, &ws, None, portable) {
+                    Ok(r) => r,
+                    Err(e) => {
+                        eprintln!("Error: audit failed ({})", e.code.as_str());
+                        return 1;
+                    }
+                }
+            };
+
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&report).unwrap());
+            } else {
+                println!(
+                    "Audit {}: status={:?} errors={} warnings={} score={:?}",
+                    file.display(),
+                    report.status,
+                    report.errors.len(),
+                    report.warnings.len(),
+                    report.score
+                );
+            }
+            match report.status {
+                GateStatus::Blocked | GateStatus::Incomplete => 4,
+                GateStatus::Review | GateStatus::Pass => 0,
+            }
+        }
+
+        Commands::Export {
+            file,
+            out,
+            format,
+            dpi,
+            allow_warnings,
+            json: as_json,
+        } => {
+            let fmt = match format.map(TargetFormat::from).or_else(|| infer_format(&out)) {
+                Some(f) => f,
+                None => {
+                    eprintln!("Error: specify --format svg|pdf|png|tiff or matching output extension");
+                    return 2;
+                }
+            };
+            let target = match build_target(fmt, dpi) {
+                Ok(t) => t,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 2;
+                }
+            };
+            let (doc, portable, ws) = match load_scene_path(&file) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 1;
+                }
+            };
+            let catalog = Catalog::discover(&cli.packs);
+            let kind = match target.format {
+                TargetFormat::Svg => ExportKind::Svg,
+                TargetFormat::Pdf => ExportKind::Pdf,
+                TargetFormat::Png => ExportKind::Png,
+                TargetFormat::Tiff => {
+                    if doc.journal_preset == Preset::PlosPace {
+                        ExportKind::PlosTiff
+                    } else {
+                        ExportKind::Tiff
+                    }
+                }
+            };
+            let inputs = RenderInputs {
+                catalog: Some(&catalog),
+                workspace: Some(&ws),
+                overlay: Overlay::None,
+                report: None,
+            };
+            let lowered = match render::lower(&doc, &inputs) {
+                Ok(l) => l,
+                Err(e) => {
+                    eprintln!("Error: export lower failed ({})", e.code.as_str());
+                    return 1;
+                }
+            };
+            let encoded = match render::encode(&doc, &lowered.svg, kind, target.dpi, false) {
+                Ok(e) => e,
+                Err(e) => {
+                    eprintln!("Error: export render failed ({})", e.code.as_str());
+                    return 1;
+                }
+            };
+            let report = match engine::run_audit(&doc, 0, target, &ws, Some(encoded.output()), portable) {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("Error: preflight audit failed ({})", e.code.as_str());
+                    return 1;
+                }
+            };
+            let blocked = match report.status {
+                GateStatus::Blocked | GateStatus::Incomplete => true,
+                GateStatus::Review => !allow_warnings,
+                GateStatus::Pass => false,
+            };
+            if blocked {
+                if as_json {
+                    println!("{}", serde_json::to_string_pretty(&report).unwrap());
+                } else {
+                    eprintln!(
+                        "AUDIT_BLOCKED: status={:?} errors={} warnings={} (pass --allow-warnings for review)",
+                        report.status,
+                        report.errors.len(),
+                        report.warnings.len()
+                    );
+                }
+                return 4;
+            }
+            if let Err(e) = atomic_write(&out, &encoded.bytes) {
+                eprintln!("Error writing {}: {e}", out.display());
+                return 1;
+            }
+            let credits = figsmith_core::auditor::generate_credits(&doc);
+            if !credits.text.is_empty() {
+                let sidecar = PathBuf::from(format!("{}.ATTRIBUTION.md", out.display()));
+                let md = crate::tools::attribution_markdown(&doc, &credits);
+                let _ = atomic_write(&sidecar, md.as_bytes());
+            }
+            let out_json = json!({
+                "ok": true,
+                "file": out.display().to_string(),
+                "bytes": encoded.bytes.len(),
+                "sha256": figsmith_core::sha256_hex(&encoded.bytes),
+                "target": target,
+                "status": report.status,
+                "strictBanner": credits.strict_banner,
+            });
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&out_json).unwrap());
+            } else {
+                println!(
+                    "Exported {} ({} B, {:?}, status={:?})",
+                    out.display(),
+                    encoded.bytes.len(),
+                    target.format,
+                    report.status
+                );
+            }
+            0
+        }
+
+        Commands::Compose { kind } => {
+            let (expected_macro, input, out, as_json) = match kind {
+                ComposeKind::Plate { input, out, json } => ("compose_manuscript_plate", input, out, json),
+                ComposeKind::Pathway { input, out, json } => ("compose_pathway_scaffold", input, out, json),
+                ComposeKind::Workflow { input, out, json } => ("compose_workflow_timeline", input, out, json),
+            };
+            let req = match read_input_json(&input) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 2;
+                }
+            };
+            if req.get("macro").and_then(Value::as_str) != Some(expected_macro) {
+                eprintln!("Error: expected request macro '{expected_macro}'");
+                return 2;
+            }
+            let catalog = Catalog::discover(&cli.packs);
+            let mut h = Harness::new(Workspace::new(&ws_root), catalog, policy);
+            let res = harness::compose(&mut h, &req);
+            if res["ok"].as_bool() == Some(true) {
+                if let Some(out_path) = out {
+                    if let Some(doc_id) = res["documentId"].as_str() {
+                        if let Ok(b) = h.branch(doc_id) {
+                            if let Ok(bytes) = io::encode_plain(&b.doc) {
+                                if let Err(e) = atomic_write(&out_path, &bytes) {
+                                    eprintln!("Error writing {}: {e}", out_path.display());
+                                    return 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                if as_json {
+                    println!("{}", serde_json::to_string_pretty(&res).unwrap());
+                } else {
+                    println!("{}", canonical_text(&res));
+                }
+                0
+            } else {
+                println!("{}", canonical_text(&res));
+                1
+            }
+        }
+
+        Commands::Harness { op } => {
+            let req = match read_input_json("-") {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 2;
+                }
+            };
+            let catalog = Catalog::discover(&cli.packs);
+            let mut h = Harness::new(Workspace::new(&ws_root), catalog, policy);
+            match op {
+                HarnessOp::Compose => {
+                    let res = harness::compose(&mut h, &req);
+                    println!("{}", canonical_text(&res));
+                    if res["ok"].as_bool() == Some(true) { 0 } else { 1 }
+                }
+                HarnessOp::Repairs => {
+                    if let Some(file) = req.get("file").and_then(Value::as_str) {
+                        if let Ok((doc, portable, ws)) = load_scene_path(Path::new(file)) {
+                            let target: Target = req
+                                .get("target")
+                                .and_then(|t| serde_json::from_value(t.clone()).ok())
+                                .unwrap_or(Target {
+                                    format: TargetFormat::Pdf,
+                                    dpi: None,
+                                });
+                            if let Ok(rep) = engine::run_audit(&doc, 0, target, &ws, None, portable) {
+                                let adv = harness::repairs(&h, &doc, &rep);
+                                println!("{}", canonical_text(&adv));
+                                return 0;
+                            }
+                        }
+                    }
+                    println!(
+                        "{}",
+                        canonical_text(&json!({
+                            "v": 1,
+                            "ok": false,
+                            "code": "INVALID_INPUT",
+                            "reason": "schema",
+                            "pointer": "",
+                            "currentRev": null
+                        }))
+                    );
+                    1
+                }
+            }
+        }
+
+        Commands::GitInit { dir } => match run_git_init(&dir) {
+            Ok(v) => {
+                println!("{}", serde_json::to_string_pretty(&v).unwrap());
+                0
+            }
+            Err(e) => {
+                eprintln!("Error: {e}");
+                1
+            }
+        },
+
+        Commands::Mcp { transport } => {
+            let catalog = Catalog::discover(&cli.packs);
+            let h = Arc::new(Mutex::new(Harness::new(
+                Workspace::new(&ws_root),
+                catalog,
+                policy,
+            )));
+            let rt = match tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+            {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("Error: tokio runtime init failed: {e}");
+                    return 1;
+                }
+            };
+            let res = match transport {
+                McpTransport::Stdio => rt.block_on(mcp::run_stdio(h)),
+                McpTransport::Http { port, token } => {
+                    let tok = match token.or_else(|| mcp::generate_bearer_token().ok()) {
+                        Some(t) => t,
+                        None => {
+                            eprintln!("Error: failed to generate CSPRNG bearer token");
+                            return 1;
+                        }
+                    };
+                    rt.block_on(mcp::run_http(h, port, tok))
+                }
+            };
+            if let Err(e) = res {
+                eprintln!("MCP server error: {e}");
+                return 1;
+            }
+            0
+        }
+
+        Commands::InstallAgent {
+            target,
+            dry_run,
+            home_dir,
+            binary,
+            json: as_json,
+        } => {
+            let targets = match AgentHost::parse_target(&target) {
+                Ok(t) => t,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 2;
+                }
+            };
+            let home = home_dir
+                .or_else(crate::catalog::home_dir)
+                .unwrap_or_else(|| PathBuf::from("."));
+            let bin = binary
+                .or_else(|| std::env::current_exe().ok())
+                .unwrap_or_else(|| PathBuf::from("figsmith"));
+            let opts = InstallOptions {
+                targets,
+                dry_run,
+                home_dir: home,
+                binary_path: bin,
+            };
+            match install_agent::run_install(&opts) {
+                Ok(rep) => {
+                    if as_json {
+                        println!("{}", serde_json::to_string_pretty(&rep).unwrap());
+                    } else {
+                        println!(
+                            "install-agent (dry_run={}): {} host(s) processed -> {}",
+                            rep.dry_run,
+                            rep.hosts.len(),
+                            rep.home_dir
+                        );
+                        for h in &rep.hosts {
+                            for c in &h.components {
+                                println!("  [{}] {}: {} ({})", h.host.as_str(), c.kind, c.action, c.path);
+                            }
+                        }
+                    }
+                    0
+                }
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    1
+                }
+            }
+        }
+
+        Commands::Copilot { op } => match op {
+            CopilotOp::Detect { json: as_json } => {
+                let rep = copilot::detect_providers(policy, &[]);
+                if as_json {
+                    println!("{}", serde_json::to_string_pretty(&rep).unwrap());
+                } else {
+                    println!("Copilot providers (privacy={}):", rep.privacy_tier);
+                    for p in &rep.providers {
+                        println!(
+                            "  {}: available={} allowed={} path={}",
+                            p.binary_name,
+                            p.available,
+                            p.allowed_under_privacy,
+                            p.binary_path.as_deref().unwrap_or("-")
+                        );
+                    }
+                }
+                0
+            }
+            CopilotOp::Run {
+                provider,
+                prompt,
+                model,
+                dry_run,
+                json: as_json,
+            } => {
+                let prov = match CopilotProvider::parse(&provider) {
+                    Ok(p) => p,
+                    Err(e) => {
+                        eprintln!("Error: {e}");
+                        return 2;
+                    }
+                };
+                match copilot::run_prompt(prov, &prompt, model.as_deref(), policy, dry_run, &[]) {
+                    Ok(rep) => {
+                        if as_json {
+                            println!("{}", serde_json::to_string_pretty(&rep).unwrap());
+                        } else if rep.dry_run {
+                            println!("DRY-RUN: {} {}", rep.binary_path, rep.args.join(" "));
+                        } else {
+                            print!("{}", rep.stdout);
+                            if !rep.stderr.is_empty() {
+                                eprint!("{}", rep.stderr);
+                            }
+                        }
+                        rep.exit_code.unwrap_or(0)
+                    }
+                    Err(f) => {
+                        if as_json {
+                            println!("{}", serde_json::to_string_pretty(&f).unwrap());
+                        } else {
+                            eprintln!("Error: {} ({})", f.code.as_str(), f.pointer);
+                        }
+                        1
+                    }
+                }
+            }
+        },
+    }
+}

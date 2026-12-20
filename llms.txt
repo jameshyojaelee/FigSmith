@@ -1,0 +1,45 @@
+# FigSmith
+
+> Local-first, MIT-licensed, macOS-first biological schematic and multi-panel manuscript figure studio built on one unified pure-Rust workspace (MSRV `1.92`, `usvg 0.51` + `resvg 0.51` + `fontdb 0.24` + `krilla 0.8.2` + `ruzstd 0.9.1`; `0%` GPL/LGPL/AGPL/NC/SA; `0%` MPL-2.0 in core/WASM crates) across Tauri v2 Desktop (`< 35 MB` hard installer cap), Browser Web Studio (pure-Rust WASM), zero-GUI static Linux HPC CLI (`figsmith`), and a pure-Rust MCP server — 5th open-source instrument in **Bio for Humanity** (`:47861`, linking `pStash :47821`, `FlowCyto :47831`, `SigCurve :47841`, and `Pixelogy :47851`).
+
+## V1.0 Capabilities (Shipped Scope)
+1. **3 Studio Modes:**
+   - **Manuscript Plate:** Physical millimeter presets (`nature-1col` 89 mm, `nature-2col` 183 mm, `science-1col` 57 mm, `science-compact-1col` 55 mm, `science-2col` 121 mm, `science-3col` 184 mm, `cell-1col` 85 mm, `cell-2col` 174 mm, `pnas`, `elife`, `plos-pace`, `nih-r01`, `biorxiv`), locked 5–7 pt typography, calibrated scale bars, and live BioSuite linked panels.
+   - **Pathway & Mechanism:** Parametric curvature-adaptive lipid bilayers with receptor docking, 130° major/minor-groove B-DNA, SBGN pathway connectors, opaque-pixel raycast anchor ports (cardinal N/S/E/W + `extracellular`/`membrane_mid`/`intracellular`), and 1-click Oklab themes (`FigSmithEditorial`, `OkabeItoCvd`, `NaturePastel`, `MonochromeSlate`, `DarkPresentation`, `OriginalArtist`).
+   - **Workflow & Graphical Abstract:** `SigCurve`-bound 6–384-well microplates, `cell-graphical-abstract` (`1200×1200 px`), `elsevier-graphical-abstract` (`1328×531 px`), and starter `.figsmith` templates.
+2. **Open Biological SVG Corpus & Fail-Closed Legal/Security Firewall (`crates/figsmith-svg`, `crates/figsmith-ingest`):**
+   - 5 native-SVG sources (zero `.pptx` parsing, zero LibreOffice): NIH NIAID BioArt (Collection 1 `US-Gov-PD` strictly separated from Collection 2 Human Reference Atlas `CC-BY-4.0`), Reactome v99 (`CC-BY-4.0`), Health Icons (`CC0-1.0`), SciDraw (`CC0`/`CC-BY-4.0`), and firewall-filtered Bioicons (Servier `CC-BY-3.0` + community; `CC-BY-SA`, trademarks, embedded PNGs rejected).
+   - Verified V1.0 pack build: `1,206` normalized icons across 5 sources; bundled `corpus/packs/pack-core-hero.fspack` contains `900` icons (`2.80 MB <= 6.5 MB`), `2,312` ontology/wet-lab synonym terms, `0` license/trademark/HRA-PD leaks, verified via pure-Rust `ruzstd 0.9.1`.
+   - Security firewall (`roxmltree 0.21` pre-pass before `usvg`): blocks XXE/DTDs (while allowing bare W3C SVG DOCTYPE), `<script>`/`<foreignObject>`/`<animate*>`, CSS comment/escape XSS, multi-`url()` & `<style>` SSRF, embedded rasters, and pure-SVG `<use>` Billion-Laughs bombs (`2^30` rejected `< 1 ms`).
+   - 4-tier non-destructive Oklab normalizer (`HarmonizeFull`, `HarmonizePreserveShading`, `CompositeMultiSlot`, `PreserveVerbatimSanitized`), `preserve_natural_hue` protection for realistic animals/plants/skin-tone anatomy, faint-stroke light-backdrop contrast lift, `DarkPresentation` monochrome `#233044 -> #E2E8F0` inversion, and semantic attribution formatter with non-dismissible `CC-BY-3.0` warnings and append-only `modifications_history`.
+3. **File Formats & Publication Export (`crates/figsmith-core`, `crates/figsmith-pdf`, `crates/figsmith-export`):**
+   - `.figsmith`: Canonical sorted-key UTF-8 JSON (Git-diffable).
+   - `.figsmithz`: Self-contained portable ZIP bundle.
+   - Exports: Clean SVG, editable Type-42 PDF via internal `usvg 0.51 -> krilla 0.8.2` bridge, and PLOS-PACE RGB8 LZW TIFF/PNG with two unmodified SIL OFL-1.1 fonts (`Arimo` 4 weights + `STIX Two Math` Regular).
+4. **Reviewer #2 Auditor (`FIG-001`–`FIG-015`) & Loopback/MCP (`crates/figsmith-cli`, `packages/cli`):**
+   - Deterministic pre-submission checks for print font size, missing glyphs, raster DPI, Viénot/Brettel CVD, red/green adjacencies, text overlaps, panel label alignment, stroke hairlines, scale bars, attribution completeness, and PLOS 10 MB ceiling.
+   - Multiplexed single-port loopback bridge (`127.0.0.1:47861`, `:47862` headless fallback, `0600` `~/.figsmith/desktop-runtime.json`, pre-auth `Host`/`Origin` `403` guard) with 3-tier Air-Gapped Privacy Shield (`PRIVACY_PIXEL_REDACTED` under `metrics_only_redaction`).
+   - Single authoritative Rust binary (`figsmith`) + zero-logic `< 15 KB` npm launcher (`@figsmith/cli`).
+
+## Non-Negotiable Architectural Guardrails (`R-01`–`R-18`)
+- **R-01 (Unified SVG/PDF Engine):** `usvg 0.51` + `resvg 0.51` + `fontdb 0.24` (`default-features = false`) + `krilla 0.8.2` (`default-features = false, features = ["raster-images"]`). Zero `krilla-svg 0.8.1`, `usvg 0.47`, `resvg 0.47`, `fontdb 0.23`, `memmap2`, or `rustybuzz` in core/WASM.
+- **R-02 (Two-Tier License Firewall):** Root `deny.toml` enforces `0%` MPL/GPL/LGPL and bans `tree_magic_db`, `cairo-rs`, `zstd-sys` in runtime/WASM (`ruzstd 0.9.1` only); `apps/desktop/src-tauri/deny.toml` isolates Tauri v2's upstream shell crates.
+- **R-04 (OFL-1.1 Font Integrity):** `assets/fonts/arimo/*` and `assets/fonts/stix-two-math/*` are unmodified with verbatim `OFL.txt` (never subsetted or renamed, preserving STIX RFN `"TM Math"`).
+- **R-05 (Grid & Installer Cap):** Canonical icon grid minor axis `= 128` (`116×116` safe box, `pad = 6.0`); hard CI fail if any release installer `>= 35 MB`.
+- **R-08 / R-09 (macOS Gatekeeper & ProMotion):** Zero `.appex` plugins in unsigned V1.0 `.dmg` builds (asserted in release CI); `macos-promotion-120hz` feature is direct-DMG only and runtime-gated to `macOS < 26`.
+
+## Planned Roadmap (Not Yet Shipped in V1.0)
+- **V1.1:** Apple-notarized macOS `FigSmithQuickLook.appex` + Spotlight extension, Servier 49-kit `.pptx` DrawingML extractor, DBCLS TogoTV & PhyloPic v2 packs, editable `.pptx` (`asvg:svgBlip`) export, opt-in `moxcms` ICC CMYK print mode.
+- **V2.0:** Local pure-Rust `crates/figsmith-pdb` mmCIF/AlphaFold toon vectorizer + Top-500 `.fsbio` skeletons, Git-backed R0→R1 visual diff PDF, SwissBioPics organelle heatmaps, 7 pt → 18 pt slide/poster auto-reflow.
+
+## Repository Map & Docs
+- `crates/figsmith-svg`: Security firewall, SPDX/trademark table (`data/trademark_denylist.toml`), 4-tier Oklab normalizer, raycast ports, semantic attribution.
+- `crates/figsmith-bio`: Parametric lipid bilayers, B-DNA, microplates, SBGN connectors.
+- `crates/figsmith-core`: Scene AST, spatial index, Reviewer #2 auditor, `.fspack` loader.
+- `crates/figsmith-pdf`, `crates/figsmith-export`: Pure-Rust SVG/PDF/TIFF/PNG export pipeline.
+- `crates/figsmith-wasm`, `apps/web`: Browser Web Studio (React 19 + Tailwind v4 + WASM Worker).
+- `crates/figsmith-cli`, `packages/cli`: Rust CLI + MCP server and `< 15 KB` `@figsmith/cli` npm wrapper.
+- `apps/desktop/src-tauri`: Tauri v2 Desktop shell (`org.figsmith.desktop`).
+- `packaging/homebrew/figsmith.rb`: macOS Universal Homebrew Cask formula.
+- `.github/workflows/{ci.yml,release.yml}`: CI & cross-platform release workflows.
+- [README.md](README.md) · [docs/ARCHITECTURE_AND_RESEARCH_MASTERPLAN.md](docs/ARCHITECTURE_AND_RESEARCH_MASTERPLAN.md) · [docs/SVG_STYLE_CONTRACT.md](docs/SVG_STYLE_CONTRACT.md) · [docs/research/06-adversarial-critique.md](docs/research/06-adversarial-critique.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

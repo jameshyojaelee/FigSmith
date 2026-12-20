@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "figsmith-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@figsmith/cli",
+        "mcp",
+        "stdio"
+      ],
+      "env": {
+        "FIGSMITH_PRIVACY_TIER": "open_local_default"
+      }
+    }
+  }
+}

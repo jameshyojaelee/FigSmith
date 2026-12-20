@@ -1,0 +1,20 @@
+[package]
+name = "figsmith-ingest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "V1.0 native-SVG corpus ingestion, normalization, split-backdrop QA contact sheets, and ruzstd-verified .fspack bundler for FigSmith."
+repository.workspace = true
+
+[dependencies]
+figsmith-svg = { version = "0.1.0", path = "../figsmith-svg" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+resvg.workspace = true
+tiny-skia.workspace = true
+usvg.workspace = true
+sha2.workspace = true
+tar = "0.4"
+ruzstd = "0.9.1"

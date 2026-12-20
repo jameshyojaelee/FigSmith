@@ -1,0 +1,645 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 114,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "bioicons_servier_servier_chromosome_blue": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_chromosome_blue",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "chromosome blue by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 96.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 129.5
+        },
+        {
+          "name": "west",
+          "x": 38.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 90.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "4648238591c1b6c831b30ab76b6b66ba3b0f7d05552a585536d4619e26ada27a",
+      "sha256_raw": "427c39a06cb2acc4e0009494bdcf5c8cf775f79dcaef13ccd727deb5aacaefc2",
+      "sha256_verbatim": "4648238591c1b6c831b30ab76b6b66ba3b0f7d05552a585536d4619e26ada27a",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Genetics/Servier/chromosome-blue.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "GO:0005634",
+        "Genetics",
+        "MESH:D002467",
+        "SL:0191",
+        "Servier",
+        "chromatin",
+        "chromosome",
+        "histone",
+        "nuclear envelope",
+        "nucleosome",
+        "nucleus"
+      ],
+      "title": "chromosome blue",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_chromosome_green": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_chromosome_green",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "chromosome green by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 106.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 144.5
+        },
+        {
+          "name": "west",
+          "x": 48.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 79.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "99bf75f8f7006e37268ec3a5678cc267cd66ab2fb3c1a923a82293318d2cc3e3",
+      "sha256_raw": "c7603e56a46dea3e5620e3dc36f481b2dacb81305d0cc685da0c06768a144e7a",
+      "sha256_verbatim": "99bf75f8f7006e37268ec3a5678cc267cd66ab2fb3c1a923a82293318d2cc3e3",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Genetics/Servier/chromosome-green.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "GO:0005634",
+        "Genetics",
+        "MESH:D002467",
+        "SL:0191",
+        "Servier",
+        "chromatin",
+        "chromosome",
+        "histone",
+        "nuclear envelope",
+        "nucleosome",
+        "nucleus"
+      ],
+      "title": "chromosome green",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "niaid_765": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_765",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Signaling Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "sha256_raw": "6c3dbfc283e87a76c85f4612de025d9769457f96c73ef2b64dce9ef59ece505d",
+      "sha256_verbatim": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/765",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "Line Art",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein"
+      ],
+      "title": "Signaling Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_873": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_873",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Linker Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 51.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 76.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "sha256_raw": "2565b3d6296701903680754913264e557a26eab7cd5c35f9b054d15728c6db71",
+      "sha256_verbatim": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/873",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein",
+        "proteomics"
+      ],
+      "title": "Linker Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_cell_cycle",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "g1_box",
+        "g1_txt",
+        "s_dna",
+        "chr1",
+        "chr2",
+        "p53",
+        "cdk",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "p_cdk"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "g1_box",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "s_dna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "s_dna",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "chr1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "chr1",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "chr2",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "p53",
+        "port": "north"
+      },
+      "id": "c4",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "g1_box",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "cdk",
+        "port": "north"
+      },
+      "id": "c5",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "chr2",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "cdk": {
+      "creditIds": [
+        "niaid_873"
+      ],
+      "iconId": "niaid_873",
+      "id": "cdk",
+      "locked": false,
+      "name": "CDK1 / Cyclin B",
+      "opacity": 1,
+      "originMm": [
+        106,
+        70
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "chr1": {
+      "creditIds": [
+        "bioicons_servier_servier_chromosome_blue"
+      ],
+      "iconId": "bioicons_servier_servier_chromosome_blue",
+      "id": "chr1",
+      "locked": false,
+      "name": "G2 Sister Chromatids",
+      "opacity": 1,
+      "originMm": [
+        106,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "chr2": {
+      "creditIds": [
+        "bioicons_servier_servier_chromosome_green"
+      ],
+      "iconId": "bioicons_servier_servier_chromosome_green",
+      "id": "chr2",
+      "locked": false,
+      "name": "M-Phase Segregation",
+      "opacity": 1,
+      "originMm": [
+        140,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "g1_box": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 18,
+      "id": "g1_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "G1 Phase",
+      "opacity": 0.2,
+      "originMm": [
+        10,
+        24
+      ],
+      "radiusMm": 3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "stroke",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 30
+    },
+    "g1_txt": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "g1_txt",
+      "locked": false,
+      "name": "Label: G1 Growth",
+      "opacity": 1,
+      "originMm": [
+        15,
+        35
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "G1 Growth"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "p53": {
+      "creditIds": [
+        "niaid_765"
+      ],
+      "iconId": "niaid_765",
+      "id": "p53",
+      "locked": false,
+      "name": "p53 / p21 Checkpoint",
+      "opacity": 1,
+      "originMm": [
+        54,
+        70
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "p_cdk": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p_cdk",
+      "locked": false,
+      "name": "Label: +P Mitotic Entry",
+      "opacity": 1,
+      "originMm": [
+        128,
+        76
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "+P Mitotic Entry"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "s_dna": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "s_dna",
+      "locked": false,
+      "name": "S-Phase DNA Replication",
+      "opacity": 1,
+      "originMm": [
+        52,
+        33
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              12.54,
+              0
+            ],
+            "c2": [
+              25.46,
+              0
+            ],
+            "end": [
+              38,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: G1 -> S -> G2 -> M Progr",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "G1 -> S -> G2 -> M Progression & Checkpoint Control"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Eukaryotic Cell Cycle & p53/CDK Checkpoints"
+}

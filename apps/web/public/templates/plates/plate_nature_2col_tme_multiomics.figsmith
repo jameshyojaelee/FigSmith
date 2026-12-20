@@ -1,0 +1,565 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 150,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "bioicons_servier_servier_cancerous_cell_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_cancerous_cell_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "cancerous cell 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "1d3eb24fcf7489de45db56631c8e1652f468e4fec98d7f92bc90c9166ee42f64",
+      "sha256_raw": "497c4c5bf179fbe5bc968eea4464eb6a09b5ebee6bdb46f2947eee16f48dad97",
+      "sha256_verbatim": "1d3eb24fcf7489de45db56631c8e1652f468e4fec98d7f92bc90c9166ee42f64",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Oncology",
+        "Servier"
+      ],
+      "title": "cancerous cell 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_012595": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012595",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Cytotoxic T Lymphocyte by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 12.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "49dec825321b0b56a320135116b2e972de4e0b91fce7a91449e965a1f6ab3bfb",
+      "sha256_raw": "48d297f76d2694e0e6d3cf1de58172502d1f4e891fa96d83f2e5c87150d05387",
+      "sha256_verbatim": "49dec825321b0b56a320135116b2e972de4e0b91fce7a91449e965a1f6ab3bfb",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012595",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "MESH:D013601",
+        "R-HSA-1280218",
+        "R-HSA-9675151",
+        "T cell",
+        "T lymphocyte",
+        "TIL",
+        "Th1",
+        "Th17",
+        "Treg",
+        "cell_type",
+        "killer T cell"
+      ],
+      "title": "Cytotoxic T Lymphocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "tpl_plate_nature_2col_tme",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_ctl": {
+      "creditIds": [
+        "reactome_r_ico_012595"
+      ],
+      "iconId": "reactome_r_ico_012595",
+      "id": "a_ctl",
+      "locked": false,
+      "name": "Cytotoxic T Lymphocyte",
+      "opacity": 1,
+      "originMm": [
+        54,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "a_kill": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ctl",
+        "port": "west"
+      },
+      "id": "a_kill",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_tumor",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: CD8+ TIL Cytolysis in TM",
+      "opacity": 1,
+      "originMm": [
+        10,
+        56
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CD8+ TIL Cytolysis in TME"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tumor": {
+      "creditIds": [
+        "bioicons_servier_servier_cancerous_cell_1"
+      ],
+      "iconId": "bioicons_servier_servier_cancerous_cell_1",
+      "id": "a_tumor",
+      "locked": false,
+      "name": "cancerous cell 1",
+      "opacity": 1,
+      "originMm": [
+        10,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 24
+    },
+    "b_flow": {
+      "creditIds": [],
+      "heightMm": 58,
+      "id": "b_flow",
+      "locked": false,
+      "name": "FlowCyto CD8+ Gate",
+      "opacity": 1,
+      "originMm": [
+        96,
+        10
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_flow",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 80
+    },
+    "c_bar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "c_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        3,
+        3
+      ],
+      "lengthUm": 50,
+      "locked": false,
+      "name": "Scale Bar (50 µm)",
+      "opacity": 1,
+      "panelId": "c_if",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
+    "c_if": {
+      "creditIds": [],
+      "heightMm": 60,
+      "id": "c_if",
+      "locked": false,
+      "name": "Pixelogy Spatial IF",
+      "opacity": 1,
+      "originMm": [
+        6,
+        82
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_if",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 80
+    },
+    "d_curve": {
+      "creditIds": [],
+      "heightMm": 60,
+      "id": "d_curve",
+      "locked": false,
+      "name": "SigCurve 4PL Dose-Response",
+      "opacity": 1,
+      "originMm": [
+        96,
+        82
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "d_curve",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 80
+    },
+    "panel_a": {
+      "children": [
+        "a_tumor",
+        "a_ctl",
+        "a_kill",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 86,
+          "x": 3,
+          "y": 3
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_flow"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 87,
+          "x": 93,
+          "y": 3
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_if",
+        "c_bar"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 71,
+          "w": 86,
+          "x": 3,
+          "y": 75
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_curve"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 71,
+          "w": 87,
+          "x": 93,
+          "y": 75
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_flow": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "4c24c2524729461cc40b98167ef562d6381842befd6d7fb2df34633a516ea506",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "d4f95a20b01159a5a9c019258672de1876cc4c0e0122cba44007d2670e29aa19"
+          ],
+          "reproScriptSha256": "cd348f8818146ad1cc85d4b47add2983ba73f0f2254a53b6375d4058f47e9ab4",
+          "sourceSha256": "5c561e9520f2d9bd2dde4d37b932010910bc70276a0c9d4aab0098a95043f8f9"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 58,
+        "preset": "nature-2col",
+        "widthMm": 80
+      },
+      "selector": {
+        "app": "flowcyto",
+        "file": "data/fcs/tme_cd8_gate.fcs",
+        "key": "cd8_ifng_gate",
+        "kind": "gate"
+      }
+    },
+    "c_if": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              2048,
+              1536
+            ],
+            "sha256": "e26bf698bfff48a132353c7c4d7f5fa387a35f27845348271ba59fc83b931fc3",
+            "umPerPx": 0.325
+          },
+          "modality": "spatial_if",
+          "rawInputSha256s": [
+            "6e6b335d00e2ae77f4071b88f21726c29fa0ebbd142584eb1d7ba50142d8d9c7"
+          ],
+          "reproScriptSha256": "6aa524fd1df74ace28722c62b56a775e10e7506eaa1e898d718ee3eb3b2e38c7",
+          "sourceSha256": "23dbcf49854b191854e0664eaa409332785504393dd0d7cd8ffe97fb0e4f8320"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "png",
+        "heightMm": 60,
+        "preset": "nature-2col",
+        "widthMm": 80
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/tme_spatial_if.tiff",
+        "key": "tme_spatial",
+        "kind": "panel"
+      }
+    },
+    "d_curve": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "ca51f009e64b597552e78c64f86c561f4402f42cec3a5330ee6eaa28cb04dcb3",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "cd785cfbb65d425b5f43fce0fa62d237f5619a811c251b77e541935e758ee7f2"
+          ],
+          "reproScriptSha256": "acd76d12a0516ac757262c1ab7488ea3dd51349905d93da6953deb7091c7b34f",
+          "sourceSha256": "81af22ef1ca66587fd7a6b90f8fe86d51cb46a8540c372ac9ab27a570188804c"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 60,
+        "preset": "nature-2col",
+        "widthMm": 80
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/checkpoint_4pl.csv",
+        "key": "ic50_curve",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Nature 2-Col: Tumor Microenvironment Multi-Omics"
+}

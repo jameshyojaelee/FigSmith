@@ -8,11 +8,18 @@ repository.workspace = true
 description = "Publication export pipeline (clean SVG, krilla Type-42 PDF, PLOS-PACE LZW TIFF/PNG, unmodified Arimo + STIX Two Math OFL-1.1 font loader) for FigSmith."
 
 [dependencies]
-figsmith-core.workspace = true
 figsmith-pdf.workspace = true
-usvg.workspace = true
-resvg.workspace = true
+usvg = { workspace = true, features = ["text", "fontdb"] }
+resvg = { workspace = true, features = ["text", "raster-images"] }
 fontdb.workspace = true
 tiny-skia.workspace = true
+roxmltree.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+# Pure-Rust (MIT) TIFF encoder: LZW only (weezl, MIT/Apache) => zero zstd / jpeg / deflate deps.
+tiff = { version = "0.11.3", default-features = false, features = ["lzw"] }
+# Pure-Rust (MIT/Apache) PNG encoder for pHYs DPI + sRGB chunks.
+png = "0.18.1"
+
+[dev-dependencies]
+flate2 = "1.1"

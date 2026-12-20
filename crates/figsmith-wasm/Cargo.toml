@@ -10,9 +10,26 @@ description = "Pure-Rust WebAssembly worker bindings for FigSmith Web Studio (ze
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# `export` pulls the shaping + publication stack (figsmith-export: usvg/resvg/krilla/tiff/png,
+# skrifa charmaps). Without it the module is the lean interactive core (§5.2: interactive WASM
+# omits resvg): open/edit/frame/hit/search/audit/save keep working, text is measured with the
+# heuristic metrics and `export` answers UNAVAILABLE.
+default = ["export"]
+export = ["dep:figsmith-export", "dep:usvg", "dep:skrifa", "dep:png"]
+
 [dependencies]
 figsmith-core.workspace = true
-figsmith-export.workspace = true
+figsmith-export = { workspace = true, optional = true }
+# Same versions/features the export stack already resolves (no new crates in the graph).
+usvg = { workspace = true, features = ["text"], optional = true }
+skrifa = { version = "0.50", default-features = false, features = ["std"], optional = true }
+# Pure-Rust PNG codec already used by figsmith-export: crops §5 raster tiles.
+png = { version = "0.18.1", optional = true }
+kurbo.workspace = true
 wasm-bindgen.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

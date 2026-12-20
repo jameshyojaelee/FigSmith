@@ -1,0 +1,160 @@
+# FigSmith V1.0 — Trademark & Branded Biotech Hardware Trade-Dress Denylist
+# Enforces Adversarial Ruling R-17 and SVG_STYLE_CONTRACT.md Section 1.2.
+# Brand terms listed under [search_synonyms] are strictly invisible search aliases
+# mapped to clean, generic, unbranded labware/workflow icons.
+
+[meta]
+version = "1.0"
+ruling = "R-17"
+
+[denylist]
+# Exact standalone names that represent brand logos even when short.
+exact_brands = [
+    "r",
+    "rust",
+    "galaxy",
+    "geo",
+    "conda",
+    "bioconductor",
+    "git",
+    "linux",
+    "apple",
+    "windows",
+    "bd",
+    "matlab",
+    "spss",
+    "slack",
+    "adobe",
+    "figma",
+    "julia",
+    "evident",
+]
+
+# Software, ML, bioinformatics platform, and corporate logos.
+software_logos = [
+    "pytorch",
+    "tensorflow",
+    "jupyter",
+    "python",
+    "rust-logo",
+    "r-logo",
+    "keras",
+    "colab",
+    "julia-logo",
+    "julia-lang",
+    "openmm",
+    "nvidia",
+    "github",
+    "docker",
+    "nf-core",
+    "pubchem",
+    "biorender",
+    "graphpad",
+    "nextflow",
+    "snakemake",
+    "galaxy-project",
+    "ncbi-geo",
+    "illustrator",
+    "inkscape-logo",
+    "blender-logo",
+]
+
+# Branded laboratory instrument trade dress & biotech hardware marks.
+hardware_trade_dress = [
+    "10x-chromium",
+    "10x-genomics",
+    "chromium-controller",
+    "chromium-x",
+    "illumina",
+    "miseq",
+    "novaseq",
+    "nextseq",
+    "hiseq",
+    "iseq",
+    "pacbio",
+    "sequel-ii",
+    "revio",
+    "nanopore",
+    "oxford-nanopore",
+    "minion",
+    "gridion",
+    "promethion",
+    "flongle",
+    "eppendorf",
+    "bd-facsaria",
+    "facsaria",
+    "bd-fortessa",
+    "lsrfortessa",
+    "fortessa",
+    "facscanto",
+    "facssymphony",
+    "cytoflex",
+    "beckman-coulter",
+    "agilent",
+    "bioanalyzer",
+    "tapestation",
+    "quantstudio",
+    "nanodrop",
+    "thermo-fisher",
+    "thermofisher",
+    "applied-biosystems",
+    "zeiss",
+    "leica",
+    "nikon",
+    "olympus",
+    "evident-scientific",
+    "evident-olympus",
+    "bio-rad",
+    "biorad",
+    "chemidoc",
+    "tecan",
+    "hamilton-star",
+    "gilson",
+    "rainin",
+    "mettler-toledo",
+    "sartorius",
+    "perkinelmer",
+    "waters-hplc",
+    "shimadzu",
+    "bruker",
+    "cytiva",
+    "miltenyi",
+    "macsquant",
+]
+
+# Hidden search synonyms: brand query -> generic unbranded icon tags.
+# Never displayed as trademarked icons; used solely to route user search queries
+# to clean unbranded scientific labware/workflow vectors.
+[search_synonyms]
+"10x chromium" = ["droplet_microfluidics", "single_cell_encapsulation", "microfluidic_chip"]
+"10x genomics" = ["droplet_microfluidics", "single_cell_encapsulation", "microfluidic_chip"]
+"illumina" = ["dna_sequencer", "sequencing_instrument", "flow_cell"]
+"miseq" = ["benchtop_sequencer", "dna_sequencer"]
+"novaseq" = ["high_throughput_sequencer", "dna_sequencer"]
+"nextseq" = ["benchtop_sequencer", "dna_sequencer"]
+"pacbio" = ["long_read_sequencer", "dna_sequencer"]
+"nanopore" = ["portable_sequencer", "nanopore_membrane", "dna_sequencer"]
+"minion" = ["portable_sequencer", "usb_sequencer"]
+"promethion" = ["high_throughput_sequencer", "nanopore_membrane"]
+"eppendorf" = ["microcentrifuge_tube", "micropipette", "benchtop_centrifuge"]
+"facsaria" = ["flow_cytometer", "cell_sorter"]
+"fortessa" = ["flow_cytometer", "analytical_cytometer"]
+"cytoflex" = ["flow_cytometer", "benchtop_cytometer"]
+"agilent" = ["hplc_system", "capillary_electrophoresis", "mass_spectrometer"]
+"bioanalyzer" = ["capillary_electrophoresis", "rna_qc_analyzer"]
+"quantstudio" = ["qpcr_thermocycler", "pcr_machine"]
+"nanodrop" = ["microvolume_spectrophotometer", "uv_vis_spectrophotometer"]
+"zeiss" = ["fluorescence_microscope", "confocal_microscope"]
+"leica" = ["confocal_microscope", "compound_microscope"]
+"nikon" = ["inverted_microscope", "fluorescence_microscope"]
+"olympus" = ["compound_microscope", "fluorescence_microscope"]
+"bio-rad" = ["gel_electrophoresis", "pcr_machine", "western_blot_imager"]
+"tecan" = ["plate_reader", "liquid_handler"]
+"gilson" = ["micropipette", "multichannel_pipette"]
+"pytorch" = ["neural_network", "deep_learning_model"]
+"tensorflow" = ["neural_network", "deep_learning_model"]
+"jupyter" = ["computational_notebook", "data_analysis_pipeline"]
+"python" = ["script_code", "bioinformatics_pipeline"]
+"r" = ["statistical_analysis", "bioinformatics_pipeline"]
+"docker" = ["software_container", "reproducible_workflow"]
+"github" = ["version_control_repository", "code_collaboration"]

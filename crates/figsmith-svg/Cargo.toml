@@ -1,0 +1,23 @@
+[package]
+name = "figsmith-svg"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pure-Rust SVG security firewall, SPDX/trademark gate, 4-tier Oklab style normalizer, and resvg contact-sheet renderer for FigSmith."
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+roxmltree.workspace = true
+xmlwriter.workspace = true
+usvg.workspace = true
+resvg.workspace = true
+tiny-skia.workspace = true
+svgtypes.workspace = true
+csscolorparser.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

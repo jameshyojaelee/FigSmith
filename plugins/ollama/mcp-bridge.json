@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "endpoint": "http://127.0.0.1:11434",
+  "privacy": "airgapped_local_only",
+  "skill": "../../skills/figsmith-figure-harness/SKILL.md",
+  "mcpServers": {
+    "figsmith-mcp": {
+      "command": "figsmith",
+      "args": [
+        "mcp",
+        "stdio"
+      ],
+      "env": {
+        "FIGSMITH_PRIVACY_TIER": "airgapped_local_only"
+      }
+    }
+  }
+}

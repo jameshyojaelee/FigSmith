@@ -1,0 +1,769 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 112,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "bioicons_community_cl_ber_gomes_phospholipid": {
+      "author": "Cléber-Gomes",
+      "id": "bioicons_community_cl_ber_gomes_phospholipid",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 1192B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Phospholipid by Cléber-Gomes (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 96.5
+        },
+        {
+          "name": "west",
+          "x": 39.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 62.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "5cae08cfbf2aa2c362b1867fa2f932adb7f17226f596b97225a98cff35c9bfee",
+      "sha256_raw": "c634a7c477737c1f70736a303203a17847a31c9320fddcfcb622c3dd1442e848",
+      "sha256_verbatim": "5cae08cfbf2aa2c362b1867fa2f932adb7f17226f596b97225a98cff35c9bfee",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Cell_membrane/Cl%C3%A9ber-Gomes/Phospholipid.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:18059",
+        "Cell_membrane",
+        "Cléber-Gomes",
+        "GO:0005886",
+        "LNP",
+        "MESH:D002462",
+        "lipid bilayer",
+        "lipid nanoparticle",
+        "liposome",
+        "mRNA-LNP",
+        "phospholipid",
+        "plasma membrane"
+      ],
+      "title": "Phospholipid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_891": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_891",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 169B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "MHC TCR by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 49.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 78.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 81.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 112.5,
+          "y": 12.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 61.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 16.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "184947b1bec3f9b984b3f4e696be6812a2a0801a81b361660a7b84d055678be5",
+      "sha256_raw": "10a00eecc75ed4d809c5a1f048cae93040232891c0fd1f4aa5654524509742da",
+      "sha256_verbatim": "184947b1bec3f9b984b3f4e696be6812a2a0801a81b361660a7b84d055678be5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/891",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MESH:D013601",
+        "NHEJ",
+        "RT-qPCR"
+      ],
+      "title": "MHC TCR",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012427": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012427",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Antigen 01 by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
+      "sha256_raw": "ae937fcdbade1d3f3c7f80eaea23d41e8691193aa82450313113d3b5be07c108",
+      "sha256_verbatim": "87d2dac506bdc49bc3d50eba0703a41520e37308b01b795afa500b80ce9f59a2",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012427",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "R-HSA-1280218",
+        "R-HSA-9938026",
+        "cell_element"
+      ],
+      "title": "Antigen 01",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_012445": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012445",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Aquaporin by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 106.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 96.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "50206522d818e91563b96a1709002fc5e737119586785682c45cf6757043c750",
+      "sha256_raw": "5dbaeb9205cd00dc9ce8906fe63431f99ef22d5d18bc8915e7cce612c6dd2ab4",
+      "sha256_verbatim": "50206522d818e91563b96a1709002fc5e737119586785682c45cf6757043c750",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012445",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-382551",
+        "RTK",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "Aquaporin",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_012455": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012455",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Autophagosome by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
+      "sha256_raw": "f48f7420e52afd9bd56c431c804bac6a6f29f62ba84943b26d0414223938439e",
+      "sha256_verbatim": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012455",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "R-HSA-1852241",
+        "R-HSA-5653656",
+        "R-HSA-9612973",
+        "R-HSA-9663891",
+        "cell_element"
+      ],
+      "title": "Autophagosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_014580": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_014580",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 60B metadata, canonicalized to 256x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Adenylated mRNA by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 58.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 59.5
+        },
+        {
+          "name": "west",
+          "x": 9.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 249.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
+      "sha256_raw": "adb9a3c494ff1cfb832f9c65d2fb03de8540f2e12355b9ba53adea5b121d79a9",
+      "sha256_verbatim": "d371982a4fa41c3fed92c08538b39e1b59cc757cf085a7343978f3b3efec458d",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-014580",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "ASO",
+        "GO:0003723",
+        "MESH:D012313",
+        "R-HSA-9816359",
+        "RNA",
+        "RNA-seq",
+        "SO:0000356",
+        "cell_element",
+        "mRNA",
+        "mRNA-LNP",
+        "scRNA-seq",
+        "sgRNA",
+        "shRNA",
+        "siRNA",
+        "snRNA-seq"
+      ],
+      "title": "Adenylated mRNA",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_lnp_mrna",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "lipid",
+        "mrna_in",
+        "ldlr",
+        "pm",
+        "endo",
+        "ag_prot",
+        "mhc",
+        "c0",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "lbl_esc"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "ag_prot": {
+      "creditIds": [
+        "reactome_r_ico_012427"
+      ],
+      "iconId": "reactome_r_ico_012427",
+      "id": "ag_prot",
+      "locked": false,
+      "name": "Translated Protein Antigen",
+      "opacity": 1,
+      "originMm": [
+        110,
+        58
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "lipid",
+        "port": "east"
+      },
+      "id": "c0",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mrna_in",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mrna_in",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ldlr",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ldlr",
+        "port": "intracellular"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "endo",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "endo",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ag_prot",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ag_prot",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "mhc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "endo": {
+      "creditIds": [
+        "reactome_r_ico_012455"
+      ],
+      "iconId": "reactome_r_ico_012455",
+      "id": "endo",
+      "locked": false,
+      "name": "Acidified Endosome (pH 5.5)",
+      "opacity": 1,
+      "originMm": [
+        70,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "lbl_esc": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl_esc",
+      "locked": false,
+      "name": "Label: Endosomal Escape -> Tran",
+      "opacity": 1,
+      "originMm": [
+        76,
+        86
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Endosomal Escape -> Translation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "ldlr": {
+      "creditIds": [
+        "reactome_r_ico_012445"
+      ],
+      "iconId": "reactome_r_ico_012445",
+      "id": "ldlr",
+      "locked": false,
+      "name": "Endocytic Receptor",
+      "opacity": 1,
+      "originMm": [
+        74,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "lipid": {
+      "creditIds": [
+        "bioicons_community_cl_ber_gomes_phospholipid"
+      ],
+      "iconId": "bioicons_community_cl_ber_gomes_phospholipid",
+      "id": "lipid",
+      "locked": false,
+      "name": "Ionizable Lipid",
+      "opacity": 1,
+      "originMm": [
+        18,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "mhc": {
+      "creditIds": [
+        "niaid_891"
+      ],
+      "iconId": "niaid_891",
+      "id": "mhc",
+      "locked": false,
+      "name": "MHC Presentation",
+      "opacity": 1,
+      "originMm": [
+        144,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "mrna_in": {
+      "creditIds": [
+        "reactome_r_ico_014580"
+      ],
+      "iconId": "reactome_r_ico_014580",
+      "id": "mrna_in",
+      "locked": false,
+      "name": "Modified mRNA Cargo",
+      "opacity": 1,
+      "originMm": [
+        38,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "ldlr",
+          "side": "left",
+          "t": 0.44
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "Target Cell Membrane",
+      "opacity": 1,
+      "originMm": [
+        12,
+        36
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              52.14,
+              -3.5
+            ],
+            "c2": [
+              105.86,
+              -3.5
+            ],
+            "end": [
+              158,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Ionizable LNP-mRNA Uptak",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Ionizable LNP-mRNA Uptake, Escape & Ribosomal Translation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "LNP-mRNA Endosomal Escape & Antigen Expression"
+}

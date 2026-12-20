@@ -1,5 +1,19 @@
 //! Library surface of `figsmith-cli` shared with the Tauri v2 desktop runtime (`Ruling R-07`).
 
+pub mod biosuite_client;
+pub mod catalog;
+pub mod cli;
+pub mod copilot;
+pub mod engine;
+pub mod fonts;
+pub mod harness;
+pub mod install_agent;
+pub mod mcp;
+pub mod registry;
+pub mod render;
+pub mod tools;
+pub mod workspace;
+
 use serde::Serialize;
 use thiserror::Error;
 

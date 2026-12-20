@@ -1,0 +1,652 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 108,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "bioicons_community_marcel_tisch_crispr_plasmid": {
+      "author": "Marcel Tisch",
+      "id": "bioicons_community_marcel_tisch_crispr_plasmid",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CRISPR plasmid by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "6749fb8eeb0e891736f9fb106664e08e6d48d340cfaccb45ba91e645585daa18",
+      "sha256_raw": "4e220fa0e98491b2e6455859721819dc770a06a9f5e7840a5c8801d171044168",
+      "sha256_verbatim": "6749fb8eeb0e891736f9fb106664e08e6d48d340cfaccb45ba91e645585daa18",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Genetics/Marcel_Tisch/CRISPR_plasmid.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "GO:0006302",
+        "Genetics",
+        "HDR",
+        "MESH:D000072222",
+        "MESH:D004247",
+        "Marcel Tisch",
+        "NHEJ",
+        "RNP",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0001459",
+        "SpCas9",
+        "base editing",
+        "dCas9",
+        "dsDNA",
+        "gRNA",
+        "plasmid"
+      ],
+      "title": "CRISPR plasmid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_763": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_763",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "rna by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 55.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 241.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "sha256_raw": "71fb0f6f3bffaf45de9a9ca9dbc21ab137570f2a9816e3de74db3029dd94a0f6",
+      "sha256_verbatim": "d9d5dbcbafb89f10a21b8c6ca5f03c2e42a65f957220649093538d3a7df2b885",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/763",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "genome",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "rna",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_765": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_765",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Signaling Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "sha256_raw": "6c3dbfc283e87a76c85f4612de025d9769457f96c73ef2b64dce9ef59ece505d",
+      "sha256_verbatim": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/765",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "Line Art",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein"
+      ],
+      "title": "Signaling Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_crispr_cas9",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "plasmid",
+        "sgrna",
+        "cas9",
+        "dna_target",
+        "dna_nhej",
+        "dna_hdr",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "lbl_nhej",
+        "lbl_hdr"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "plasmid",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "sgrna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "sgrna",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "cas9",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "cas9",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_target",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "dna_target",
+        "port": "south"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_nhej",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "dna_target",
+        "port": "south"
+      },
+      "id": "c5",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_hdr",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "cas9": {
+      "creditIds": [
+        "niaid_765"
+      ],
+      "iconId": "niaid_765",
+      "id": "cas9",
+      "locked": false,
+      "name": "SpCas9 Endonuclease",
+      "opacity": 1,
+      "originMm": [
+        82,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "dna_hdr": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_hdr",
+      "locked": false,
+      "name": "HDR Precision Knock-In",
+      "opacity": 1,
+      "originMm": [
+        106,
+        82
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              19.14,
+              0
+            ],
+            "c2": [
+              38.86,
+              0
+            ],
+            "end": [
+              58,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot5"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "dna_nhej": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_nhej",
+      "locked": false,
+      "name": "NHEJ Indel Knockout",
+      "opacity": 1,
+      "originMm": [
+        28,
+        82
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              17.82,
+              0
+            ],
+            "c2": [
+              36.18,
+              0
+            ],
+            "end": [
+              54,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot3",
+        "slot4"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "dna_target": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_target",
+      "locked": false,
+      "name": "Target Genomic DNA",
+      "opacity": 1,
+      "originMm": [
+        114,
+        32
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              18.48,
+              0
+            ],
+            "c2": [
+              37.52,
+              0
+            ],
+            "end": [
+              56,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "lbl_hdr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl_hdr",
+      "locked": false,
+      "name": "Label: HDR (+ Donor Template) -",
+      "opacity": 1,
+      "originMm": [
+        104,
+        96
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot1",
+          "italic": false,
+          "text": "HDR (+ Donor Template) -> Precision Edit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "lbl_nhej": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl_nhej",
+      "locked": false,
+      "name": "Label: NHEJ -> Indels / Gene KO",
+      "opacity": 1,
+      "originMm": [
+        28,
+        96
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "NHEJ -> Indels / Gene KO"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "plasmid": {
+      "creditIds": [
+        "bioicons_community_marcel_tisch_crispr_plasmid"
+      ],
+      "iconId": "bioicons_community_marcel_tisch_crispr_plasmid",
+      "id": "plasmid",
+      "locked": false,
+      "name": "CRISPR Plasmid",
+      "opacity": 1,
+      "originMm": [
+        14,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "sgrna": {
+      "creditIds": [
+        "niaid_763"
+      ],
+      "iconId": "niaid_763",
+      "id": "sgrna",
+      "locked": false,
+      "name": "sgRNA Guide",
+      "opacity": 1,
+      "originMm": [
+        48,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: CRISPR-Cas9 RNP Cleavage",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CRISPR-Cas9 RNP Cleavage & Repair Outcomes"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "CRISPR-Cas9 Double-Strand Break: NHEJ vs HDR"
+}

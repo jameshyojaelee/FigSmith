@@ -1,0 +1,710 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 112,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "bioicons_servier_servier_antibody_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_antibody_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "antibody 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 41.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 110.5
+        },
+        {
+          "name": "west",
+          "x": 56.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 71.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "sha256_raw": "c985e8629baf3854f655b97dd0b3dd666fedeeda570db0811a93feb657ecb3b4",
+      "sha256_verbatim": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/antibody-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Blood_Immunology",
+        "Servier"
+      ],
+      "title": "antibody 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_cancerous_cell_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_cancerous_cell_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "cancerous cell 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 121.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 116.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "1d3eb24fcf7489de45db56631c8e1652f468e4fec98d7f92bc90c9166ee42f64",
+      "sha256_raw": "497c4c5bf179fbe5bc968eea4464eb6a09b5ebee6bdb46f2947eee16f48dad97",
+      "sha256_verbatim": "1d3eb24fcf7489de45db56631c8e1652f468e4fec98d7f92bc90c9166ee42f64",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Oncology",
+        "Servier"
+      ],
+      "title": "cancerous cell 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "healthicons_medications_pill_1": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_medications_pill_1",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Pill 1 by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "sha256_raw": "cd71c3b246ccd2d63d47ba0eb62a4684eec0b6220199726ad8263d86cef1ec9b",
+      "sha256_verbatim": "d27ced176325b294535700c1a8c818a74efad4d7390e761f0da57b26f0b7991d",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/medications/pill-1.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:23888",
+        "Drug",
+        "IC50",
+        "LNP",
+        "MESH:D004364",
+        "Medication",
+        "Meds",
+        "Pharmacy",
+        "Pill",
+        "Round",
+        "Tablet",
+        "compound",
+        "drug",
+        "pharmacology",
+        "small molecule",
+        "therapeutic",
+        "vaccine"
+      ],
+      "title": "Pill 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_760": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_760",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 172B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 25.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 164.5
+        },
+        {
+          "name": "west",
+          "x": 29.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 115.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 46.5,
+          "y": 8.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 99.5,
+          "y": 247.5
+        }
+      ],
+      "sha256_norm": "d7a7caa2bb3184c65d9387a221b0ef3c7531383a437e6d216ddcd459c0bebe75",
+      "sha256_raw": "e17b77db45be26ec0accdedceadb740f4f31a8aa91af2d392681c6a7fd1d20d4",
+      "sha256_verbatim": "d7a7caa2bb3184c65d9387a221b0ef3c7531383a437e6d216ddcd459c0bebe75",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/760",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012455": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012455",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Autophagosome by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
+      "sha256_raw": "f48f7420e52afd9bd56c431c804bac6a6f29f62ba84943b26d0414223938439e",
+      "sha256_verbatim": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012455",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "R-HSA-1852241",
+        "R-HSA-5653656",
+        "R-HSA-9612973",
+        "R-HSA-9663891",
+        "cell_element"
+      ],
+      "title": "Autophagosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_adc_moa",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "mab",
+        "payload",
+        "ag",
+        "pm",
+        "lyso",
+        "dna_dmg",
+        "tumor",
+        "c0",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "lbl_byst"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "ag": {
+      "creditIds": [
+        "niaid_760"
+      ],
+      "iconId": "niaid_760",
+      "id": "ag",
+      "locked": false,
+      "name": "Tumor Surface Antigen",
+      "opacity": 1,
+      "originMm": [
+        72,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mab",
+        "port": "east"
+      },
+      "id": "c0",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "payload",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "payload",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ag",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ag",
+        "port": "intracellular"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "lyso",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "lyso",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_dmg",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "lyso",
+        "port": "west"
+      },
+      "id": "c4",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "tumor",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "dna_dmg": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_dmg",
+      "locked": false,
+      "name": "DNA Intercalation / Cleavage",
+      "opacity": 1,
+      "originMm": [
+        108,
+        66
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              15.84,
+              0
+            ],
+            "c2": [
+              32.16,
+              0
+            ],
+            "end": [
+              48,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot4",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "lbl_byst": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl_byst",
+      "locked": false,
+      "name": "Label: Bystander Killing",
+      "opacity": 1,
+      "originMm": [
+        20,
+        88
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot4",
+          "italic": false,
+          "text": "Bystander Killing"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "lyso": {
+      "creditIds": [
+        "reactome_r_ico_012455"
+      ],
+      "iconId": "reactome_r_ico_012455",
+      "id": "lyso",
+      "locked": false,
+      "name": "Lysosomal Linker Cleavage",
+      "opacity": 1,
+      "originMm": [
+        70,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "mab": {
+      "creditIds": [
+        "bioicons_servier_servier_antibody_1"
+      ],
+      "iconId": "bioicons_servier_servier_antibody_1",
+      "id": "mab",
+      "locked": false,
+      "name": "Targeted mAb",
+      "opacity": 1,
+      "originMm": [
+        20,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "payload": {
+      "creditIds": [
+        "healthicons_medications_pill_1"
+      ],
+      "iconId": "healthicons_medications_pill_1",
+      "id": "payload",
+      "locked": false,
+      "name": "Cytotoxic Payload",
+      "opacity": 1,
+      "originMm": [
+        42,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "ag",
+          "side": "left",
+          "t": 0.45
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "Tumor Cell Membrane",
+      "opacity": 1,
+      "originMm": [
+        10,
+        36
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              50.82,
+              -3
+            ],
+            "c2": [
+              103.18,
+              -3
+            ],
+            "end": [
+              154,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: ADC Target Binding, Inte",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "ADC Target Binding, Internalization & Payload Release"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "tumor": {
+      "creditIds": [
+        "bioicons_servier_servier_cancerous_cell_1"
+      ],
+      "iconId": "bioicons_servier_servier_cancerous_cell_1",
+      "id": "tumor",
+      "locked": false,
+      "name": "Bystander Tumor Cell",
+      "opacity": 1,
+      "originMm": [
+        18,
+        60
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Antibody-Drug Conjugate (ADC) Mechanism of Action"
+}

@@ -1,0 +1,462 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 148,
+    "unit": "mm",
+    "widthMm": 190.5
+  },
+  "attribution": {},
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "tpl_plate_nih_r01_aims",
+  "journalPreset": "nih-r01",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_hdr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "a_hdr",
+      "locked": false,
+      "name": "Label: Aim 1: Genetic Tooling",
+      "opacity": 1,
+      "originMm": [
+        5,
+        16
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Aim 1: Genetic Tooling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_map": {
+      "creditIds": [],
+      "heightMm": 96,
+      "id": "a_map",
+      "locked": false,
+      "name": "pStash Aim 1 Construct",
+      "opacity": 1,
+      "originMm": [
+        5,
+        24
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "a_map",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 54
+    },
+    "b_bar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        2.5,
+        2.5
+      ],
+      "lengthUm": 50,
+      "locked": false,
+      "name": "Scale Bar (50 µm)",
+      "opacity": 1,
+      "panelId": "b_img",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
+    "b_flow": {
+      "creditIds": [],
+      "heightMm": 52,
+      "id": "b_flow",
+      "locked": false,
+      "name": "FlowCyto Cohort Gate",
+      "opacity": 1,
+      "originMm": [
+        68,
+        86
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_flow",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 56
+    },
+    "b_hdr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "b_hdr",
+      "locked": false,
+      "name": "Label: Aim 2: In Vivo Phenotype",
+      "opacity": 1,
+      "originMm": [
+        68,
+        16
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Aim 2: In Vivo Phenotype"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_img": {
+      "creditIds": [],
+      "heightMm": 56,
+      "id": "b_img",
+      "locked": false,
+      "name": "Pixelogy Histology",
+      "opacity": 1,
+      "originMm": [
+        68,
+        24
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_img",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 56
+    },
+    "c_hdr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "c_hdr",
+      "locked": false,
+      "name": "Label: Aim 3: Preclinical Effic",
+      "opacity": 1,
+      "originMm": [
+        132,
+        16
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Aim 3: Preclinical Efficacy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_sig": {
+      "creditIds": [],
+      "heightMm": 114,
+      "id": "c_sig",
+      "locked": false,
+      "name": "SigCurve Efficacy Curve",
+      "opacity": 1,
+      "originMm": [
+        132,
+        24
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_sig",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 55
+    },
+    "panel_a": {
+      "children": [
+        "a_hdr",
+        "a_map"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 142,
+          "w": 60,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_hdr",
+        "b_img",
+        "b_bar",
+        "b_flow"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 142,
+          "w": 61,
+          "x": 65,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_hdr",
+        "c_sig"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 142,
+          "w": 60,
+          "x": 129,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "a_map": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "6622ac4311bc58ab0dcf16f5958ff452307cfa029a62d828f38f85b7ade07b2a",
+            "umPerPx": null
+          },
+          "modality": "map",
+          "rawInputSha256s": [
+            "c936744dcc0d8ca4036a033a6ac3c4adabe6e870659862804bd8bef887322141"
+          ],
+          "reproScriptSha256": "5aa2fc96e947e6f5d529743380202ee9ad94c294ed8c2b5652680cb29982f02c",
+          "sourceSha256": "97a2e2477528689332bf0002043d05176ba12dcb03a9ea6668205a09cae52e87"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "svg",
+        "heightMm": 96,
+        "preset": "nih-r01",
+        "widthMm": 54
+      },
+      "selector": {
+        "app": "pstash",
+        "file": "data/plasmids/aim1_reporter.gbk",
+        "key": "aim1_map",
+        "kind": "map"
+      }
+    },
+    "b_flow": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "fe9bb3922406a2db2ec67cefab671be14e46b8b68ffcf876f83dcd108b058fe5",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "43bf81751d5a7a5c22031c5c312e9bb738b3db05f46eb356a9749e72197e8a84"
+          ],
+          "reproScriptSha256": "d82b3eb1f37388253c36ddbb582c988c789613004ba905b0b029208824c60595",
+          "sourceSha256": "a1cca95c1543b59566f3125e7345ee1982f3d1e39160106861fb9f305dd61d4d"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "svg",
+        "heightMm": 52,
+        "preset": "nih-r01",
+        "widthMm": 56
+      },
+      "selector": {
+        "app": "flowcyto",
+        "file": "data/fcs/aim2_cohort.fcs",
+        "key": "aim2_gate",
+        "kind": "gate"
+      }
+    },
+    "b_img": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1400,
+              1400
+            ],
+            "sha256": "85be22cd687c1365d3dc6fcd217984867f390d174ff763aae439e70875d0a495",
+            "umPerPx": 0.35
+          },
+          "modality": "brightfield",
+          "rawInputSha256s": [
+            "46bfaa87124406c8099554600c1bfb64848caf168a80df814cdffadca5c7161b"
+          ],
+          "reproScriptSha256": "8873c68ed2150b8b07adaaa5981595eca50b21d8ded13199289688f1ee17679b",
+          "sourceSha256": "41c04a4c3ec5f5f8e73178a97e74aa1845213969fb05d86059e16e2fb8f71a59"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "png",
+        "heightMm": 56,
+        "preset": "nih-r01",
+        "widthMm": 56
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/aim2_tissue.tiff",
+        "key": "aim2_ihc",
+        "kind": "panel"
+      }
+    },
+    "c_sig": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "e48698b3fc19766a5c9a28e06c9adbbed984eb54f9c7286cf68b61025e649203",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "bad0134988990978ef4367ec30c7fabc32dbaaa33519fb6db86fdc65bcfac5a7"
+          ],
+          "reproScriptSha256": "1b48c56ebae8052d6db695ecd5fea63c40fd88ef5590dc418a4c9b50012ce6ed",
+          "sourceSha256": "a35bf02f377e08f46f23b00579a641d632597de05c226d3772d4676ccde53b36"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "svg",
+        "heightMm": 114,
+        "preset": "nih-r01",
+        "widthMm": 55
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/aim3_efficacy.csv",
+        "key": "aim3_dose",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "NIH R01: Specific Aims Experimental Roadmap"
+}

@@ -1,0 +1,590 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 104,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {
+    "niaid_765": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_765",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Signaling Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "sha256_raw": "6c3dbfc283e87a76c85f4612de025d9769457f96c73ef2b64dce9ef59ece505d",
+      "sha256_verbatim": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/765",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "Line Art",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein"
+      ],
+      "title": "Signaling Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012419": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012419",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "AMPARs by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 12.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 30.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 30.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "70c06d9f9f1b4ceff4fabb008c95ad3fd913e2b23483e172a182fb1d1e08198a",
+      "sha256_raw": "dbc9dcd36c6daf9b5a3f06e67147fbdbc0da9d1f222462f97f224c70e3c2b593",
+      "sha256_verbatim": "70c06d9f9f1b4ceff4fabb008c95ad3fd913e2b23483e172a182fb1d1e08198a",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012419",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-112315",
+        "RTK",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "AMPARs",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_012502": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012502",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Calcium channel by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 12.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 30.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 30.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "593cdcdd4e14682ec3eb4a09297f5cd7bb3a03e449375e922b1de37f18794594",
+      "sha256_raw": "434f7a6dac00b67c2149ba76b0c92138a26275f220b8d9f58d22eaf3267a8472",
+      "sha256_verbatim": "593cdcdd4e14682ec3eb4a09297f5cd7bb3a03e449375e922b1de37f18794594",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012502",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-112315",
+        "R-HSA-112316",
+        "R-HSA-388396",
+        "R-HSA-397014",
+        "RTK",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "Calcium channel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "scidraw_187d35e0_pyramidal_neuron": {
+      "author": "Federico Claudi",
+      "id": "scidraw_187d35e0_pyramidal_neuron",
+      "modifications_history": [
+        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.3925905)",
+        "FigSmith v1.0: stripped 650B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Pyramidal Neuron by Federico Claudi (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 54.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 55.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "cd8502dddd72897f293ce04fe1ad8501e3082b75787329b005f08946ce431806",
+      "sha256_raw": "ec4ebdef4ce7f36d49e9285ddba946e1a79ed8234318d799633f1984de9e2d99",
+      "sha256_verbatim": "cd8502dddd72897f293ce04fe1ad8501e3082b75787329b005f08946ce431806",
+      "source": "scidraw",
+      "source_url": "https://scidraw.io/files/neuron_3.svg",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "CL:0000540",
+        "CNS",
+        "GO:0045202",
+        "MESH:D009474",
+        "axon",
+        "cell",
+        "dendrite",
+        "doi:10.5281/zenodo.3925905",
+        "nerve cell",
+        "neuron",
+        "neuroscience",
+        "synapse"
+      ],
+      "title": "Pyramidal Neuron",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_synapse",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "pre_n",
+        "ampa",
+        "ca_ch",
+        "post_pm",
+        "camkii",
+        "c1",
+        "c2",
+        "c3",
+        "p_cam"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "ampa": {
+      "creditIds": [
+        "reactome_r_ico_012419"
+      ],
+      "iconId": "reactome_r_ico_012419",
+      "id": "ampa",
+      "locked": false,
+      "name": "AMPA Receptor",
+      "opacity": 1,
+      "originMm": [
+        48,
+        42
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pre_n",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ampa",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ampa",
+        "port": "intracellular"
+      },
+      "id": "c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "camkii",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "ca_ch",
+        "port": "intracellular"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "camkii",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "ca_ch": {
+      "creditIds": [
+        "reactome_r_ico_012502"
+      ],
+      "iconId": "reactome_r_ico_012502",
+      "id": "ca_ch",
+      "locked": false,
+      "name": "Voltage-Gated Ca2+ Channel",
+      "opacity": 1,
+      "originMm": [
+        84,
+        42
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "camkii": {
+      "creditIds": [
+        "niaid_765"
+      ],
+      "iconId": "niaid_765",
+      "id": "camkii",
+      "locked": false,
+      "name": "CaMKII Plasticity Kinase",
+      "opacity": 1,
+      "originMm": [
+        64,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "p_cam": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p_cam",
+      "locked": false,
+      "name": "Label: +P LTP Induction",
+      "opacity": 1,
+      "originMm": [
+        64,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot1",
+          "italic": false,
+          "text": "+P LTP Induction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "post_pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 8,
+          "iconId": "ampa",
+          "side": "left",
+          "t": 0.44
+        },
+        {
+          "gapMm": 8,
+          "iconId": "ca_ch",
+          "side": "left",
+          "t": 0.78
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "post_pm",
+      "locked": false,
+      "name": "Postsynaptic Density Membrane",
+      "opacity": 1,
+      "originMm": [
+        10,
+        54
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              33.66,
+              -2.5
+            ],
+            "c2": [
+              68.34,
+              -2.5
+            ],
+            "end": [
+              102,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "pre_n": {
+      "creditIds": [
+        "scidraw_187d35e0_pyramidal_neuron"
+      ],
+      "iconId": "scidraw_187d35e0_pyramidal_neuron",
+      "id": "pre_n",
+      "locked": false,
+      "name": "Presynaptic Terminal",
+      "opacity": 1,
+      "originMm": [
+        12,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Synaptic Vesicle Release",
+      "opacity": 1,
+      "originMm": [
+        6,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Synaptic Vesicle Release & Postsynaptic Ion Channels"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Glutamatergic Synaptic Transmission & Ca2+ Signaling"
+}

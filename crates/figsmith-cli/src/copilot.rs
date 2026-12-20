@@ -1,0 +1,311 @@
+//! Personal AI Copilot runner (`figsmith copilot detect|run`) — zero extra API fees,
+//! reusing the user's installed local subscription CLIs (`claude`, `codex`, `gemini`) or
+//! isolated local `ollama`, strictly behind the 3-Tier Air-Gapped Privacy Shield (Ruling R-18).
+
+use std::collections::BTreeSet;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use figsmith_core::biosuite::PrivacyPolicy;
+use figsmith_core::{Failure, FailureCode};
+use serde::Serialize;
+
+use crate::mcp::{privacy_label_str, EMBEDDED_SKILL_MD};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CopilotProvider {
+    Claude,
+    Codex,
+    Gemini,
+    Ollama,
+}
+
+impl CopilotProvider {
+    pub const ALL: [CopilotProvider; 4] = [Self::Claude, Self::Codex, Self::Gemini, Self::Ollama];
+
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "claude" | "claude-code" => Ok(Self::Claude),
+            "codex" => Ok(Self::Codex),
+            "gemini" | "gemini-cli" => Ok(Self::Gemini),
+            "ollama" => Ok(Self::Ollama),
+            other => Err(format!(
+                "unknown copilot provider '{other}' (expected claude|codex|gemini|ollama)"
+            )),
+        }
+    }
+
+    pub fn bin_name(self) -> &'static str {
+        match self {
+            Self::Claude => "claude",
+            Self::Codex => "codex",
+            Self::Gemini => "gemini",
+            Self::Ollama => "ollama",
+        }
+    }
+
+    pub fn is_cloud(self) -> bool {
+        !matches!(self, Self::Ollama)
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderStatus {
+    pub provider: CopilotProvider,
+    pub binary_name: &'static str,
+    pub available: bool,
+    pub binary_path: Option<String>,
+    pub is_cloud: bool,
+    pub allowed_under_privacy: bool,
+    pub blocked_reason: Option<&'static str>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopilotDetectReport {
+    pub privacy_tier: String,
+    pub mcp_http_url: String,
+    pub providers: Vec<ProviderStatus>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopilotRunReport {
+    pub provider: CopilotProvider,
+    pub binary_path: String,
+    pub args: Vec<String>,
+    pub dry_run: bool,
+    pub exit_code: Option<i32>,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+fn is_executable_file(path: &Path) -> bool {
+    let Ok(md) = std::fs::metadata(path) else {
+        return false;
+    };
+    if !md.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        md.permissions().mode() & 0o111 != 0
+    }
+    #[cfg(not(unix))]
+    {
+        true
+    }
+}
+
+fn search_dirs(extra_dirs: &[PathBuf]) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    let mut seen = BTreeSet::new();
+    let mut push = |p: PathBuf| {
+        if seen.insert(p.clone()) {
+            dirs.push(p);
+        }
+    };
+    for d in extra_dirs {
+        push(d.clone());
+    }
+    if let Some(path_env) = std::env::var_os("PATH") {
+        for p in std::env::split_paths(&path_env) {
+            if !p.as_os_str().is_empty() {
+                push(p);
+            }
+        }
+    }
+    for std_dir in ["/opt/homebrew/bin", "/usr/local/bin"] {
+        push(PathBuf::from(std_dir));
+    }
+    if let Some(home) = crate::catalog::home_dir() {
+        push(home.join(".local/bin"));
+        push(home.join(".cargo/bin"));
+    }
+    dirs
+}
+
+pub fn find_provider_binary(provider: CopilotProvider, extra_dirs: &[PathBuf]) -> Option<PathBuf> {
+    let name = provider.bin_name();
+    for dir in search_dirs(extra_dirs) {
+        let cand = dir.join(name);
+        if is_executable_file(&cand) {
+            return Some(cand);
+        }
+        #[cfg(windows)]
+        {
+            for ext in ["exe", "cmd", "bat"] {
+                let c2 = dir.join(format!("{name}.{ext}"));
+                if is_executable_file(&c2) {
+                    return Some(c2);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Detect installed local AI CLIs and evaluate allowance under `policy`.
+pub fn detect_providers(policy: PrivacyPolicy, extra_dirs: &[PathBuf]) -> CopilotDetectReport {
+    let providers = CopilotProvider::ALL
+        .into_iter()
+        .map(|p| {
+            let bin = find_provider_binary(p, extra_dirs);
+            let blocked = p.is_cloud() && policy.airgapped;
+            ProviderStatus {
+                provider: p,
+                binary_name: p.bin_name(),
+                available: bin.is_some(),
+                binary_path: bin.map(|b| b.display().to_string()),
+                is_cloud: p.is_cloud(),
+                allowed_under_privacy: !blocked,
+                blocked_reason: blocked.then_some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED"),
+            }
+        })
+        .collect();
+
+    CopilotDetectReport {
+        privacy_tier: privacy_label_str(policy).to_owned(),
+        mcp_http_url: format!("http://127.0.0.1:{}/mcp", crate::DEFAULT_LOOPBACK_PORT),
+        providers,
+    }
+}
+
+fn validate_model_name(model: &str) -> Result<(), Failure> {
+    let m = model.trim();
+    if m.is_empty()
+        || m.len() > 128
+        || m.starts_with('-')
+        || !m
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '-' | '/'))
+    {
+        return Err(Failure::invalid("/model"));
+    }
+    Ok(())
+}
+
+/// Build direct non-interactive argv for each provider (zero shell invocation).
+fn build_provider_args(provider: CopilotProvider, model: Option<&str>) -> Result<Vec<String>, Failure> {
+    if let Some(m) = model {
+        validate_model_name(m)?;
+    }
+    let args = match provider {
+        CopilotProvider::Claude => {
+            let mut a = vec!["-p".to_owned()];
+            if let Some(m) = model {
+                a.push("--model".to_owned());
+                a.push(m.to_owned());
+            }
+            a
+        }
+        CopilotProvider::Codex => {
+            let mut a = vec!["exec".to_owned(), "-".to_owned()];
+            if let Some(m) = model {
+                a.push("--model".to_owned());
+                a.push(m.to_owned());
+            }
+            a
+        }
+        CopilotProvider::Gemini => {
+            let mut a = vec!["-p".to_owned()];
+            if let Some(m) = model {
+                a.push("-m".to_owned());
+                a.push(m.to_owned());
+            }
+            a
+        }
+        CopilotProvider::Ollama => {
+            let m = model.unwrap_or("qwen2.5:14b").to_owned();
+            validate_model_name(&m)?;
+            vec!["run".to_owned(), m]
+        }
+    };
+    Ok(args)
+}
+
+/// Run a prompt through a user's local subscription CLI or isolated local Ollama.
+/// Enforces R-18 Privacy Shield strictly BEFORE locating or spawning any cloud subprocess!
+pub fn run_prompt(
+    provider: CopilotProvider,
+    prompt: &str,
+    model: Option<&str>,
+    policy: PrivacyPolicy,
+    dry_run: bool,
+    extra_dirs: &[PathBuf],
+) -> Result<CopilotRunReport, Failure> {
+    if prompt.trim().is_empty() || prompt.chars().count() > 32_768 {
+        return Err(Failure::invalid("/prompt"));
+    }
+    // Enforce air-gapped cloud-CLI block BEFORE spawning anything (Ruling R-18).
+    if provider.is_cloud() && policy.airgapped {
+        return Err(Failure::new(
+            FailureCode::PrivacyAirgapCloudCliBlocked,
+            "/provider",
+        ));
+    }
+    if provider.is_cloud()
+        && policy.metrics_only
+        && prompt.to_ascii_lowercase().contains("data:image/")
+    {
+        return Err(Failure::new(FailureCode::PrivacyPixelRedacted, "/prompt"));
+    }
+
+    let args = build_provider_args(provider, model)?;
+    let bin = find_provider_binary(provider, extra_dirs)
+        .ok_or_else(|| Failure::new(FailureCode::Unavailable, "/provider"))?;
+
+    if dry_run {
+        return Ok(CopilotRunReport {
+            provider,
+            binary_path: bin.display().to_string(),
+            args,
+            dry_run: true,
+            exit_code: None,
+            stdout: String::new(),
+            stderr: String::new(),
+        });
+    }
+
+    let stdin_payload = format!(
+        "FigSmith MCP endpoint: http://127.0.0.1:{}/mcp (fallback :{})\nActive privacy tier: {}\n\n{}\n\n--- USER REQUEST ---\n{}\n",
+        crate::DEFAULT_LOOPBACK_PORT,
+        crate::FALLBACK_LOOPBACK_PORT,
+        privacy_label_str(policy),
+        EMBEDDED_SKILL_MD,
+        prompt
+    );
+
+    let mut cmd = Command::new(&bin);
+    cmd.args(&args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if provider == CopilotProvider::Ollama {
+        cmd.env("OLLAMA_HOST", "http://127.0.0.1:11434");
+    }
+
+    let mut child = cmd
+        .spawn()
+        .map_err(|_| Failure::new(FailureCode::Unavailable, "/provider"))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(stdin_payload.as_bytes());
+    }
+    let out = child
+        .wait_with_output()
+        .map_err(|_| Failure::new(FailureCode::Io, ""))?;
+
+    Ok(CopilotRunReport {
+        provider,
+        binary_path: bin.display().to_string(),
+        args,
+        dry_run: false,
+        exit_code: out.status.code(),
+        stdout: String::from_utf8_lossy(&out.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
+    })
+}

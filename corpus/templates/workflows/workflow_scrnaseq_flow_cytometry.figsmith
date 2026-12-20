@@ -1,0 +1,582 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 92,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "bioicons_community_derek_croote_flow_cytometer_cell_sorter": {
+      "author": "Derek-Croote",
+      "id": "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "flow cytometer cell sorter by Derek-Croote (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 8.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 116.5
+        },
+        {
+          "name": "west",
+          "x": 15.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 112.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "6b19c8afbff87c99a1cfce0b65b5f097e8ff59410ad9b41e643e49f3d7dc1784",
+      "sha256_raw": "43936e2266c829c09315089546050fcc017c9f0b2c2f9fc63997142bec4eff63",
+      "sha256_verbatim": "6b19c8afbff87c99a1cfce0b65b5f097e8ff59410ad9b41e643e49f3d7dc1784",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Lab_apparatus/Derek-Croote/flow-cytometer-cell-sorter.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Derek-Croote",
+        "Lab_apparatus"
+      ],
+      "title": "flow cytometer cell sorter",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "bioicons_community_marcel_tisch_sequence_histogram": {
+      "author": "Marcel Tisch",
+      "id": "bioicons_community_marcel_tisch_sequence_histogram",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "sequence histogram by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 46.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 95.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 104.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "2fb83e56b2c9b26ecce2fcdb7cc3bba5b4a5efc80e314add8a496ca457751930",
+      "sha256_raw": "70f1d3c46ebcf9f977f744dd0fb90066bf50238fe121949ddd395adb4ac3ff5b",
+      "sha256_verbatim": "2fb83e56b2c9b26ecce2fcdb7cc3bba5b4a5efc80e314add8a496ca457751930",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Genetics/Marcel_Tisch/sequence_histogram.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Genetics",
+        "Marcel Tisch"
+      ],
+      "title": "sequence histogram",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_231": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_231",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 695B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Human Lungs by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 8.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 65.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "02f226c97a9ff5f0cf17c91f9219bd84d26ada6aa5855d08275bc5ae2e3851c9",
+      "sha256_raw": "cbb7f954c67e3d18832d43d7d7f659dacf1cf0016ba61910616df57b0aac13e5",
+      "sha256_verbatim": "02f226c97a9ff5f0cf17c91f9219bd84d26ada6aa5855d08275bc5ae2e3851c9",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/231",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CONSORT",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "H&E",
+        "HDR",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "MESH:D004247",
+        "MESH:D006801",
+        "NCBITaxon:9606",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "UBERON:0000062",
+        "anatomy",
+        "clinical trial",
+        "dsDNA",
+        "histology"
+      ],
+      "title": "Human Lungs",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_764": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_764",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 3543B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "RNA Seq by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 54.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 112.5
+        },
+        {
+          "name": "west",
+          "x": 34.5,
+          "y": 83.5
+        },
+        {
+          "name": "east",
+          "x": 93.5,
+          "y": 83.5
+        }
+      ],
+      "sha256_norm": "b4b89b73eb5a422f423d3c13eb303626bb9dd82a6ef1399301087d6e1f3d7a89",
+      "sha256_raw": "89bbd9251fa0eedb08b3ac4db44551365e8d1151a8a4e65ff1624e109e6ccf20",
+      "sha256_verbatim": "b4b89b73eb5a422f423d3c13eb303626bb9dd82a6ef1399301087d6e1f3d7a89",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/764",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ASO",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "Data Visualization",
+        "GO:0003723",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D012313",
+        "NHEJ",
+        "RNA",
+        "RNA-seq",
+        "RT-qPCR",
+        "SO:0000352",
+        "SO:0000356",
+        "dsDNA",
+        "mRNA",
+        "mRNA-LNP",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "RNA Seq",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_scrnaseq_facs",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "lung",
+        "tube",
+        "facs",
+        "rnaseq",
+        "hist",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "lung",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "tube",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "tube",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "facs",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "facs",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "rnaseq",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "rnaseq",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "hist",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "facs": {
+      "creditIds": [
+        "bioicons_community_derek_croote_flow_cytometer_cell_sorter"
+      ],
+      "iconId": "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+      "id": "facs",
+      "locked": false,
+      "name": "FACS Cell Sorter",
+      "opacity": 1,
+      "originMm": [
+        68,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "hist": {
+      "creditIds": [
+        "bioicons_community_marcel_tisch_sequence_histogram"
+      ],
+      "iconId": "bioicons_community_marcel_tisch_sequence_histogram",
+      "id": "hist",
+      "locked": false,
+      "name": "Transcriptome Clusters",
+      "opacity": 1,
+      "originMm": [
+        140,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "lung": {
+      "creditIds": [
+        "niaid_231"
+      ],
+      "iconId": "niaid_231",
+      "id": "lung",
+      "locked": false,
+      "name": "Primary Tissue",
+      "opacity": 1,
+      "originMm": [
+        10,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "rnaseq": {
+      "creditIds": [
+        "niaid_764"
+      ],
+      "iconId": "niaid_764",
+      "id": "rnaseq",
+      "locked": false,
+      "name": "scRNA-seq Library",
+      "opacity": 1,
+      "originMm": [
+        104,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 22
+    },
+    "s1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "s1",
+      "locked": false,
+      "name": "Label: Enzymatic Digest",
+      "opacity": 1,
+      "originMm": [
+        36,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Enzymatic Digest"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "s2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "s2",
+      "locked": false,
+      "name": "Label: Live CD45+ Sort",
+      "opacity": 1,
+      "originMm": [
+        68,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Live CD45+ Sort"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "s3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "s3",
+      "locked": false,
+      "name": "Label: UMAP & Differential Expr",
+      "opacity": 1,
+      "originMm": [
+        130,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "UMAP & Differential Expr."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Single-Cell Multi-Omics:",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Single-Cell Multi-Omics: Biopsy -> FACS -> scRNA-seq"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "tube": {
+      "creditIds": [],
+      "fraction": 0.6,
+      "heightMm": 22,
+      "id": "tube",
+      "kind": "tube",
+      "liquid": "slot1",
+      "locked": false,
+      "name": "Single-Cell Suspension",
+      "opacity": 1,
+      "originMm": [
+        42,
+        26
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 12
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Tissue Dissociation to FACS & scRNA-seq Pipeline"
+}

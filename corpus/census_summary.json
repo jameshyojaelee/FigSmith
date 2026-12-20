@@ -1,0 +1,129 @@
+{
+  "schema_version": "figsmith.corpus_census.v1",
+  "total_raw_candidates": 1232,
+  "exact_dedup_skipped": 0,
+  "by_source": {
+    "niaid_bioart": 214,
+    "reactome": 320,
+    "healthicons": 260,
+    "scidraw": 167,
+    "bioicons_community": 135,
+    "bioicons_servier": 136
+  },
+  "by_license": {
+    "US-Gov-PD": 210,
+    "CC-BY-4.0": 450,
+    "CC0-1.0": 435,
+    "MIT": 1,
+    "CC-BY-3.0": 136
+  },
+  "total_rejected_or_skipped": 690,
+  "reject_breakdown": {
+    "skip_no_svg_brush_or_raster_only": 28,
+    "reject_embedded_raster_bomb": 84,
+    "reject_raw_size_exceeded": 10,
+    "reject_path_count_exceeded": 12,
+    "skip_non_bio_category": 290,
+    "skip_raster_only": 160,
+    "reject_trademark": 41,
+    "reject_trademark_or_ml_logo_category": 22,
+    "reject_disallowed_spdx": 39,
+    "reject_empty_geometry": 1,
+    "download_error": 3
+  },
+  "corpus_raw_disk_bytes": 57433180,
+  "corpus_raw_disk_mb": 54.77,
+  "disk_budget_mb": 1484.8,
+  "source_summaries": [
+    {
+      "source": "niaid_bioart",
+      "discover_action_hash": "404513257536fc5c57af58bbec2bf01213c221e38f",
+      "live_total_records": 971,
+      "live_census_by_collection_license": {
+        "NIAID Visual & Medical Arts|US-Gov-PD": 943,
+        "Human Reference Atlas|CC-BY-4.0": 28
+      },
+      "eligible_svg_records": 943,
+      "ingested_count": 214,
+      "ingested_col1_us_gov_pd": 210,
+      "ingested_col2_hra_cc_by_4": 4,
+      "rejected_or_skipped_count": 74
+    },
+    {
+      "source": "reactome",
+      "database_version": "99",
+      "live_total_records": 2571,
+      "enumerated_records": 1400,
+      "ingested_count": 320,
+      "rejected_or_skipped_count": 0
+    },
+    {
+      "source": "healthicons",
+      "mode": "api",
+      "style": "filled",
+      "live_total_records": 775,
+      "bio_clinical_eligible": 485,
+      "skipped_non_bio_by_category": {
+        "vehicles": 12,
+        "shapes": 16,
+        "places": 22,
+        "objects": 26,
+        "contraceptives": 15,
+        "symbols": 100,
+        "nutrition": 18,
+        "typography": 48,
+        "emotions": 26,
+        "exercise": 7
+      },
+      "ingested_count": 260,
+      "rejected_or_skipped_count": 290
+    },
+    {
+      "source": "scidraw",
+      "live_total_records": 774,
+      "live_vector_svgs": 614,
+      "live_rasters_skipped": 160,
+      "live_raster_breakdown": {
+        "jpg": 15,
+        "png": 141,
+        "jpeg": 2,
+        "bmp": 2
+      },
+      "live_license_breakdown": {
+        "cc-by": 632,
+        "cc0": 142
+      },
+      "ingested_count": 167,
+      "ingested_cc0": 65,
+      "ingested_cc_by_4": 102,
+      "rejected_or_skipped_count": 193
+    },
+    {
+      "source": "bioicons",
+      "live_catalog_records": 2804,
+      "live_license_census": {
+        "bsd": 3,
+        "cc-0": 465,
+        "cc-by-3.0": 1375,
+        "cc-by-4.0": 883,
+        "cc-by-sa-3.0": 4,
+        "cc-by-sa-4.0": 35,
+        "mit": 39
+      },
+      "reject_breakdown": {
+        "trademark_denied": 61,
+        "path_count_exceeded": 5,
+        "embedded_raster_bomb": 22,
+        "deferred_v1_1_swissbiopics": 32,
+        "disallowed_spdx": 39,
+        "other_preflight": 4,
+        "raw_size_exceeded": 2
+      },
+      "ingested_count": 271,
+      "ingested_servier_cc_by_3": 136,
+      "ingested_community": 135,
+      "ingested_cc0": 110,
+      "rejected_or_skipped_count": 133
+    }
+  ]
+}

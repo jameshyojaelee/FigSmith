@@ -1,0 +1,638 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 112,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "niaid_352": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_352",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Mitochondria by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 35.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 89.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "b5837a118abcea31a940e0fc371a0b18af21791f6e770e79424ac73a2aa26258",
+      "sha256_raw": "1a8323ba1448ce49318f701c34c2a63ce9c4b9e391ee87876baa55c4293000e1",
+      "sha256_verbatim": "b5837a118abcea31a940e0fc371a0b18af21791f6e770e79424ac73a2aa26258",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/352",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "Cells and Organelles",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "IC50",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D004364",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "compound",
+        "drug",
+        "dsDNA",
+        "medicine",
+        "pharmacology",
+        "plasmid",
+        "qPCR"
+      ],
+      "title": "Mitochondria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_873": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_873",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Linker Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 51.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 76.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "sha256_raw": "2565b3d6296701903680754913264e557a26eab7cd5c35f9b054d15728c6db71",
+      "sha256_verbatim": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/873",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein",
+        "proteomics"
+      ],
+      "title": "Linker Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012455": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012455",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Autophagosome by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 120.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
+      "sha256_raw": "f48f7420e52afd9bd56c431c804bac6a6f29f62ba84943b26d0414223938439e",
+      "sha256_verbatim": "42144b049d4a391f4e030f0bd9385fd48f06258f589a35ff3f746c05b29eac7e",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012455",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "R-HSA-1852241",
+        "R-HSA-5653656",
+        "R-HSA-9612973",
+        "R-HSA-9663891",
+        "cell_element"
+      ],
+      "title": "Autophagosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_012907": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012907",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "Ion channel by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 12.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 80.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 30.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 30.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "3506c17f9baf76206d2e91872e8d39df094a33a8f43b1552529a753f0f1ac842",
+      "sha256_raw": "bce2d5f397057419ac5e34c9659def62d62bb18be9bcbb977e6fd7135261c614",
+      "sha256_verbatim": "3506c17f9baf76206d2e91872e8d39df094a33a8f43b1552529a753f0f1ac842",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012907",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-382551",
+        "RTK",
+        "TCR",
+        "ion channel",
+        "receptor",
+        "signaling",
+        "transporter"
+      ],
+      "title": "Ion channel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_mito_apoptosis",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "mito",
+        "pore",
+        "omm",
+        "bcl2",
+        "apop",
+        "dna_frag",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "lbl_casp"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "apop": {
+      "creditIds": [
+        "reactome_r_ico_012455"
+      ],
+      "iconId": "reactome_r_ico_012455",
+      "id": "apop",
+      "locked": false,
+      "name": "Apoptosome / Cytochrome c",
+      "opacity": 1,
+      "originMm": [
+        64,
+        62
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "bcl2": {
+      "creditIds": [
+        "niaid_873"
+      ],
+      "iconId": "niaid_873",
+      "id": "bcl2",
+      "locked": false,
+      "name": "BCL-2 Anti-Apoptotic",
+      "opacity": 1,
+      "originMm": [
+        96,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mito",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pore",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "bcl2",
+        "port": "west"
+      },
+      "id": "c2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pore",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pore",
+        "port": "intracellular"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "apop",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "apop",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_frag",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "dna_frag": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_frag",
+      "locked": false,
+      "name": "Fragmented Genomic DNA",
+      "opacity": 1,
+      "originMm": [
+        106,
+        72
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              17.82,
+              0
+            ],
+            "c2": [
+              36.18,
+              0
+            ],
+            "end": [
+              54,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot3",
+        "slot4"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "lbl_casp": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "lbl_casp",
+      "locked": false,
+      "name": "Label: Caspase-9 -> Caspase-3/7",
+      "opacity": 1,
+      "originMm": [
+        60,
+        90
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Caspase-9 -> Caspase-3/7"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "mito": {
+      "creditIds": [
+        "niaid_352"
+      ],
+      "iconId": "niaid_352",
+      "id": "mito",
+      "locked": false,
+      "name": "Mitochondrion",
+      "opacity": 1,
+      "originMm": [
+        14,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 26
+    },
+    "omm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "pore",
+          "side": "left",
+          "t": 0.4
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "omm",
+      "locked": false,
+      "name": "Outer Mitochondrial Membrane",
+      "opacity": 1,
+      "originMm": [
+        46,
+        40
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.08,
+              -3
+            ],
+            "c2": [
+              50.92,
+              -3
+            ],
+            "end": [
+              76,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "pore": {
+      "creditIds": [
+        "reactome_r_ico_012907"
+      ],
+      "iconId": "reactome_r_ico_012907",
+      "id": "pore",
+      "locked": false,
+      "name": "BAX/BAK MOMP Pore",
+      "opacity": 1,
+      "originMm": [
+        68,
+        28
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Intrinsic Mitochondrial ",
+      "opacity": 1,
+      "originMm": [
+        8,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Intrinsic Mitochondrial Apoptosis (MOMP -> Caspase-3/7)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Mitochondrial MOMP & Caspase Apoptosis"
+}

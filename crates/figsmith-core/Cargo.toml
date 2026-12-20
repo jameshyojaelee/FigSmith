@@ -16,3 +16,7 @@ thiserror.workspace = true
 rstar.workspace = true
 ruzstd.workspace = true
 sha2.workspace = true
+# Portable `.figsmithz` bundle (R-03): pure-Rust zip + flate2/miniz_oxide (zero C zlib/bzip2/zstd FFI).
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+crc32fast = "1.5"

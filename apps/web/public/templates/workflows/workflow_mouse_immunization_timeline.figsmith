@@ -1,0 +1,642 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 86,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "bioicons_community_marcel_tisch_blood_sample_tube": {
+      "author": "Marcel Tisch",
+      "id": "bioicons_community_marcel_tisch_blood_sample_tube",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "blood sample tube by Marcel Tisch (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 78.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 169.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 79.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "1109e4a9a70b027f0373fefc18f457298e97bf716e022c12751757faa902fa05",
+      "sha256_raw": "5f34965209758c8821d190aa7c0fabee2f3f4c31f8ec8f3b318aed1b770cf025",
+      "sha256_verbatim": "1109e4a9a70b027f0373fefc18f457298e97bf716e022c12751757faa902fa05",
+      "source": "bioicons_community",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-0/Blood_Immunology/Marcel_Tisch/blood_sample_tube.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Blood_Immunology",
+        "EFO:0000001",
+        "MESH:D004864",
+        "Marcel Tisch",
+        "centrifuge",
+        "conical tube",
+        "microcentrifuge tube",
+        "sample prep",
+        "sample tube",
+        "wet-lab"
+      ],
+      "title": "blood sample tube",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "bioicons_servier_servier_antibody_1": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_antibody_1",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "antibody 1 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 41.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 110.5
+        },
+        {
+          "name": "west",
+          "x": 56.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 71.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "sha256_raw": "c985e8629baf3854f655b97dd0b3dd666fedeeda570db0811a93feb657ecb3b4",
+      "sha256_verbatim": "ae92178e6ea136bedaef669fc92294ea8519a044137fbb954cbbfdb350c195fa",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Blood_Immunology/Servier/antibody-1.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Blood_Immunology",
+        "Servier"
+      ],
+      "title": "antibody 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "healthicons_devices_syringe": {
+      "author": "Health Icons (Resolve to Save Lives)",
+      "id": "healthicons_devices_syringe",
+      "modifications_history": [
+        "Ingested verbatim from Health Icons (CC0-1.0)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Syringe by Health Icons (Resolve to Save Lives) (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 35.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 91.5
+        },
+        {
+          "name": "west",
+          "x": 35.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 91.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
+      "sha256_raw": "36f7fd6177008be5eb919389e9be6e4805f9c1ee3d7d634c61d2fa174aa9e1c5",
+      "sha256_verbatim": "0192d98b266c6a68fd419dba62f9cd1928516737fdf51d24400e34aa0f6dd324",
+      "source": "healthicons",
+      "source_url": "https://raw.githubusercontent.com/resolvetosavelives/healthicons/main/public/icons/svg/filled/devices/syringe.svg",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Blood",
+        "Diagnostic",
+        "EFO:0000001",
+        "IP",
+        "Injection",
+        "Lab",
+        "Liquid",
+        "MESH:D013594",
+        "Needle",
+        "Science",
+        "Treatment",
+        "dosing",
+        "injection",
+        "liquid handling",
+        "micropipette",
+        "pipette",
+        "syringe",
+        "tail-vein IV"
+      ],
+      "title": "Syringe",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_966": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_966",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 369B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Prescription Vaccine Vial by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 249.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 120.5,
+          "y": 127.5
+        }
+      ],
+      "sha256_norm": "669d6fac20e16ecd1125b869479c198025cc68ec8ae895ba406d75d09d8436b9",
+      "sha256_raw": "2a14c8888109792203d7145d16c7431a1f9c6ba11572f87928d2413a2a60b777",
+      "sha256_verbatim": "669d6fac20e16ecd1125b869479c198025cc68ec8ae895ba406d75d09d8436b9",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/966",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CHEBI:23888",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "EFO:0000001",
+        "GO:0005694",
+        "HDR",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D004364",
+        "MESH:D004864",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "centrifuge",
+        "compound",
+        "conical tube",
+        "drug",
+        "dsDNA",
+        "microcentrifuge tube",
+        "plasmid"
+      ],
+      "title": "Prescription Vaccine Vial",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "scidraw_2c0b8260_c57_mouse": {
+      "author": "Long Li",
+      "id": "scidraw_2c0b8260_c57_mouse",
+      "modifications_history": [
+        "Ingested verbatim from SciDraw (DOI: 10.5281/zenodo.5496316)",
+        "FigSmith v1.0: stripped 206B metadata, canonicalized to 256x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "C57 Mouse by Long Li (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 9.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 93.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 245.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "3873f1ab7dc15f1467b2bf89a3efe7bab53d17dd00f6cd1a51e13a201fda64b7",
+      "sha256_raw": "88ebe04321f50601f54ee0f816c7b3a2633dcad417bf58df1d810412dc2b6c7a",
+      "sha256_verbatim": "3873f1ab7dc15f1467b2bf89a3efe7bab53d17dd00f6cd1a51e13a201fda64b7",
+      "source": "scidraw",
+      "source_url": "https://scidraw.io/files/C57.svg",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "BALB/c",
+        "C57BL/6",
+        "MESH:D051379",
+        "NCBITaxon:10090",
+        "PDX",
+        "doi:10.5281/zenodo.5496316",
+        "mice",
+        "mouse",
+        "murine",
+        "preclinical",
+        "xenograft"
+      ],
+      "title": "C57 Mouse",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_workflow_mouse_immunization",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Workflow",
+      "roots": [
+        "title",
+        "mouse",
+        "vial",
+        "syr",
+        "blood",
+        "ab",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "t0",
+        "t14",
+        "t28"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "ab": {
+      "creditIds": [
+        "bioicons_servier_servier_antibody_1"
+      ],
+      "iconId": "bioicons_servier_servier_antibody_1",
+      "id": "ab",
+      "locked": false,
+      "name": "Neutralizing IgG Titer",
+      "opacity": 1,
+      "originMm": [
+        144,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "blood": {
+      "creditIds": [
+        "bioicons_community_marcel_tisch_blood_sample_tube"
+      ],
+      "iconId": "bioicons_community_marcel_tisch_blood_sample_tube",
+      "id": "blood",
+      "locked": false,
+      "name": "Day 28 Serum Bleed",
+      "opacity": 1,
+      "originMm": [
+        112,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "mouse",
+        "port": "east"
+      },
+      "id": "c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "vial",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "vial",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "syr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "syr",
+        "port": "east"
+      },
+      "id": "c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "blood",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "blood",
+        "port": "east"
+      },
+      "id": "c4",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "ab",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "mouse": {
+      "creditIds": [
+        "scidraw_2c0b8260_c57_mouse"
+      ],
+      "iconId": "scidraw_2c0b8260_c57_mouse",
+      "id": "mouse",
+      "locked": false,
+      "name": "C57BL/6 Cohort",
+      "opacity": 1,
+      "originMm": [
+        10,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 24
+    },
+    "syr": {
+      "creditIds": [
+        "healthicons_devices_syringe"
+      ],
+      "iconId": "healthicons_devices_syringe",
+      "id": "syr",
+      "locked": false,
+      "name": "Day 14 Boost",
+      "opacity": 1,
+      "originMm": [
+        80,
+        28
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "t0": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "t0",
+      "locked": false,
+      "name": "Label: Day 0: Prime",
+      "opacity": 1,
+      "originMm": [
+        46,
+        56
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Day 0: Prime"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "t14": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "t14",
+      "locked": false,
+      "name": "Label: Day 14: Boost",
+      "opacity": 1,
+      "originMm": [
+        78,
+        56
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Day 14: Boost"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "t28": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "t28",
+      "locked": false,
+      "name": "Label: Day 28: ELISA / Neutrali",
+      "opacity": 1,
+      "originMm": [
+        112,
+        56
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Day 28: ELISA / Neutralization"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: Murine Prime-Boost Vacci",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Murine Prime-Boost Vaccine Study Timeline (Days 0-28)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "vial": {
+      "creditIds": [
+        "niaid_966"
+      ],
+      "iconId": "niaid_966",
+      "id": "vial",
+      "locked": false,
+      "name": "Day 0 Prime Dose",
+      "opacity": 1,
+      "originMm": [
+        48,
+        28
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Preclinical Mouse Prime-Boost Immunization Timeline"
+}

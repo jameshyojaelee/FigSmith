@@ -1,0 +1,564 @@
+name: Release FigSmith
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v0.1.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify Manifests, Licenses, Rust, WASM, CLI Wrapper & Web Studio
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux Tauri v2 system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Verify release tag matches all workspace & desktop manifests
+        shell: bash
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const jsonPaths = [
+            'package.json',
+            'packages/cli/package.json',
+            'apps/web/package.json',
+            'apps/desktop/src-tauri/tauri.conf.json',
+          ];
+          const versions = {};
+          for (const p of jsonPaths) {
+            versions[p] = JSON.parse(fs.readFileSync(p, 'utf8')).version;
+          }
+          const cargoToml = fs.readFileSync('Cargo.toml', 'utf8');
+          const wsPkg = cargoToml.split(/^\[/m).find((s) => s.startsWith('workspace.package]')) || '';
+          const wsMatch = wsPkg.match(/^\s*version\s*=\s*"([^"]+)"/m);
+          if (!wsMatch) {
+            console.error('Could not find [workspace.package] version in Cargo.toml');
+            process.exit(1);
+          }
+          versions['Cargo.toml'] = wsMatch[1];
+
+          const desktopCargo = fs.readFileSync('apps/desktop/src-tauri/Cargo.toml', 'utf8');
+          const deskPkg = desktopCargo.split(/^\[/m).find((s) => s.startsWith('package]')) || '';
+          const deskMatch = deskPkg.match(/^\s*version\s*=\s*"([^"]+)"/m);
+          if (!deskMatch) {
+            console.error('Could not find [package] version in apps/desktop/src-tauri/Cargo.toml');
+            process.exit(1);
+          }
+          versions['apps/desktop/src-tauri/Cargo.toml'] = deskMatch[1];
+
+          const expected = versions['package.json'];
+          let ok = true;
+          for (const [file, ver] of Object.entries(versions)) {
+            if (ver !== expected) {
+              console.error(`Version mismatch: ${file} has ${ver}, expected ${expected}`);
+              ok = false;
+            }
+          }
+          const tag = process.env.INPUT_TAG || (process.env.REF_TYPE === 'tag' || (process.env.REF_NAME || '').startsWith('v') ? process.env.REF_NAME : '');
+          if (tag && tag !== `v${expected}`) {
+            console.error(`Release tag mismatch: tag is ${tag}, expected v${expected}`);
+            ok = false;
+          }
+          if (!ok) process.exit(1);
+          console.log(`Verified all ${Object.keys(versions).length} manifests match version ${expected}`);
+          NODE
+
+      - name: Install cargo-deny and wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,wasm-pack
+
+      - name: Enforce two-tier license & dependency bans (R-02)
+        run: |
+          cargo deny check licenses bans sources
+          cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources
+
+      - name: Verify zero forbidden crates & wasm32 build (R-01, R-02)
+        shell: bash
+        run: |
+          set -euo pipefail
+          TREE=$(cargo tree -p figsmith-svg -p figsmith-bio -p figsmith-core -p figsmith-pdf -p figsmith-export -p figsmith-wasm -p figsmith-cli -e normal)
+          for crate in "usvg v0.47" "resvg v0.47" "fontdb v0.23" "krilla-svg" "memmap2" "rustybuzz" "zstd-sys" "tree_magic_db" "cairo-rs"; do
+            if grep -Fq "$crate" <<< "$TREE"; then
+              echo "FORBIDDEN CRATE DETECTED: $crate" >&2
+              exit 1
+            fi
+          done
+          cargo check --target wasm32-unknown-unknown -p figsmith-svg -p figsmith-bio -p figsmith-core -p figsmith-pdf -p figsmith-export -p figsmith-wasm
+
+      - name: Run Clippy & tests (workspace, desktop & @figsmith/cli)
+        run: |
+          mkdir -p apps/web/dist
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+          node --test packages/cli/test/*.test.mjs
+
+      - name: Build WASM + Web Studio & run web checks
+        run: |
+          npm ci
+          npm run build
+          npm run typecheck
+          npm run test -w @figsmith/web --if-present
+          test -f apps/web/dist/index.html
+          touch apps/web/dist/.nojekyll
+
+      - name: Upload built Web Studio + WASM bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+          if-no-files-found: error
+
+  prepare-release:
+    name: Create Draft Release
+    needs: verify
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release_tag.outputs.tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: release_tag
+        shell: bash
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [[ "${GITHUB_REF_NAME}" == v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            PKG_VER=$(node -p "require('./package.json').version")
+            TAG="v${PKG_VER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure draft release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --draft \
+              --title "FigSmith ${TAG}" \
+              --notes "Automated release of FigSmith ${TAG} — local-first, MIT-licensed biological schematic & multi-panel manuscript figure studio."
+          fi
+
+  build-hpc:
+    name: Build Static Zero-GUI HPC CLI (${{ matrix.label }})
+    needs: [prepare-release, verify]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x64 (musl static)
+            platform: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            archive: figsmith-hpc-linux-x64.tar.gz
+            artifact_name: hpc-linux-x64
+          - label: Linux ARM64 (musl static)
+            platform: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            archive: figsmith-hpc-linux-arm64.tar.gz
+            artifact_name: hpc-linux-arm64
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install musl toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+
+      - name: Setup Rust stable with musl target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Build static figsmith HPC CLI binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release -p figsmith-cli --bin figsmith --target "${{ matrix.target }}"
+          BIN_PATH="target/${{ matrix.target }}/release/figsmith"
+          file "$BIN_PATH"
+          tar -czf "${{ matrix.archive }}" -C "target/${{ matrix.target }}/release" figsmith
+          SIZE=$(wc -c < "${{ matrix.archive }}")
+          echo "${{ matrix.archive }} size: ${SIZE} bytes"
+          if [ "$SIZE" -ge 36700160 ]; then
+            echo "HARD FAIL (R-05): HPC tarball exceeds 35 MB (${SIZE} bytes)" >&2
+            exit 1
+          fi
+
+      - name: Upload HPC CLI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+
+  release-desktop:
+    name: Build Desktop Installers (${{ matrix.label }})
+    needs: [prepare-release, verify]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS Universal
+            platform: macos-latest
+            rust_targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
+            artifact_name: 'desktop-macos-universal'
+            win_target: ''
+          - label: Windows x64
+            platform: windows-latest
+            rust_targets: 'x86_64-pc-windows-msvc'
+            artifact_name: 'desktop-windows-x64'
+            win_target: 'x86_64-pc-windows-msvc'
+          - label: Windows ARM64
+            platform: windows-latest
+            rust_targets: 'aarch64-pc-windows-msvc'
+            artifact_name: 'desktop-windows-arm64'
+            win_target: 'aarch64-pc-windows-msvc'
+          - label: Linux x64
+            platform: ubuntu-22.04
+            rust_targets: ''
+            artifact_name: 'desktop-linux-x64'
+            win_target: ''
+          - label: Linux ARM64
+            platform: ubuntu-24.04-arm
+            rust_targets: ''
+            artifact_name: 'desktop-linux-arm64'
+            win_target: ''
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Install Linux desktop bundler dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            rpm \
+            squashfs-tools \
+            libfuse2t64 || sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            rpm \
+            squashfs-tools \
+            libfuse2
+
+      - name: Download built Web Studio + WASM bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+
+      - name: Verify downloaded Web Studio bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f apps/web/dist/index.html
+
+      - name: Build macOS Universal app bundle, enforce R-08 Gatekeeper check & deterministic DMG
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          set -euo pipefail
+          PKG_VER=$(node -p "require('./package.json').version")
+          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles app --target universal-apple-darwin)
+          APP_PATH="apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/FigSmith.app"
+          test -d "$APP_PATH"
+          lipo -info "$APP_PATH/Contents/MacOS/figsmith-desktop"
+
+          # Ruling R-08: Hard-ban Contents/PlugIns (.appex) when unsigned to prevent Gatekeeper "App is damaged"
+          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            if [ -e "$APP_PATH/Contents/PlugIns" ]; then
+              echo "HARD FAIL (R-08): Contents/PlugIns must be absent in unsigned macOS .dmg builds!" >&2
+              exit 1
+            fi
+            echo "Verified R-08: Contents/PlugIns is absent in unsigned macOS build."
+          else
+            spctl --assess --verbose=4 "$APP_PATH"
+          fi
+
+          STAGE_DIR="$(mktemp -d)"
+          trap 'rm -rf "$STAGE_DIR"' EXIT
+          cp -R "$APP_PATH" "$STAGE_DIR/"
+          ln -s /Applications "$STAGE_DIR/Applications"
+          mkdir -p release-artifacts
+          hdiutil create -volname "FigSmith" -srcfolder "$STAGE_DIR" -ov -format UDZO "release-artifacts/FigSmith_${PKG_VER}_universal.dmg"
+
+      - name: Build Windows installers (NSIS .exe + WiX .msi)
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          WIN_TARGET: ${{ matrix.win_target }}
+        run: |
+          set -euo pipefail
+          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi --target "$WIN_TARGET")
+          mkdir -p release-artifacts
+          cp "apps/desktop/src-tauri/target/${WIN_TARGET}/release/bundle/nsis/"*.exe release-artifacts/
+          cp "apps/desktop/src-tauri/target/${WIN_TARGET}/release/bundle/msi/"*.msi release-artifacts/
+
+      - name: Build Linux desktop packages (.deb, .rpm, .AppImage)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          NO_STRIP: 'true'
+        run: |
+          set -euo pipefail
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "x86_64" ]; then
+            (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage)
+          else
+            (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm)
+          fi
+          mkdir -p release-artifacts
+          shopt -s nullglob
+          for f in \
+            apps/desktop/src-tauri/target/release/bundle/deb/*.deb \
+            apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm \
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage; do
+            cp "$f" release-artifacts/
+          done
+
+      - name: Enforce R-05 hard installer ceiling (< 35 MB)
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAX_BYTES=36700160 # 35 MiB
+          FOUND=0
+          for f in release-artifacts/*; do
+            if [ -f "$f" ]; then
+              FOUND=$((FOUND + 1))
+              SIZE=$(wc -c < "$f")
+              echo "Installer $f: ${SIZE} bytes"
+              if [ "$SIZE" -ge "$MAX_BYTES" ]; then
+                echo "HARD FAIL (R-05): Installer $f is ${SIZE} bytes (>= 35 MB cap)!" >&2
+                exit 1
+              fi
+            fi
+          done
+          if [ "$FOUND" -eq 0 ]; then
+            echo "No installers produced in release-artifacts/" >&2
+            exit 1
+          fi
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  deploy-pages:
+    name: Deploy Web Studio to GitHub Pages
+    if: ${{ !github.event.repository.private }}
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Web Studio bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  publish-release:
+    name: Publish GitHub Release & SHA256SUMS.txt
+    needs: [prepare-release, verify, build-hpc, release-desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download HPC CLI artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: 'hpc-*'
+          path: dist-artifacts
+
+      - name: Download desktop installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: 'desktop-*'
+          path: dist-artifacts
+
+      - name: Stage installers, verify <35 MB cap, generate SHA256SUMS.txt & publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare_release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          mkdir -p dist-flat
+
+          MAX_BYTES=36700160 # 35 MiB (Ruling R-05)
+          for f in dist-artifacts/**/*; do
+            if [ -f "$f" ]; then
+              SIZE=$(wc -c < "$f")
+              if [ "$SIZE" -ge "$MAX_BYTES" ]; then
+                echo "HARD FAIL (R-05): Artifact $f is ${SIZE} bytes (>= 35 MB cap)!" >&2
+                exit 1
+              fi
+              cp "$f" dist-flat/
+            fi
+          done
+
+          copy_alias() {
+            local src_glob="$1"
+            local alias_name="$2"
+            local matches=($src_glob)
+            if [ "${#matches[@]}" -eq 0 ] || [ ! -f "${matches[0]}" ]; then
+              echo "Missing expected installer matching '${src_glob}' for alias '${alias_name}'" >&2
+              exit 1
+            fi
+            cp "${matches[0]}" "dist-flat/${alias_name}"
+          }
+
+          copy_alias "dist-artifacts/**/FigSmith_*_universal.dmg" "FigSmith-macOS.dmg"
+          copy_alias "dist-artifacts/**/*_x64-setup.exe" "FigSmith-Windows-x64-Setup.exe"
+          copy_alias "dist-artifacts/**/*_x64_en-US.msi" "FigSmith-Windows-x64.msi"
+          copy_alias "dist-artifacts/**/*_arm64-setup.exe" "FigSmith-Windows-arm64-Setup.exe"
+          copy_alias "dist-artifacts/**/*_arm64_en-US.msi" "FigSmith-Windows-arm64.msi"
+          copy_alias "dist-artifacts/**/*_amd64.deb" "FigSmith-Linux-x64.deb"
+          copy_alias "dist-artifacts/**/*_amd64.AppImage" "FigSmith-Linux-x64.AppImage"
+          copy_alias "dist-artifacts/**/*.x86_64.rpm" "FigSmith-Linux-x64.rpm"
+          copy_alias "dist-artifacts/**/*_arm64.deb" "FigSmith-Linux-arm64.deb"
+          copy_alias "dist-artifacts/**/*.aarch64.rpm" "FigSmith-Linux-arm64.rpm"
+
+          test -f THIRD_PARTY_NOTICES.md && cp THIRD_PARTY_NOTICES.md dist-flat/
+          (
+            cd dist-flat
+            LC_ALL=C find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' \
+              | LC_ALL=C sort \
+              | while IFS= read -r fname; do
+                  sha256sum "$fname"
+                done > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+          gh release upload "$TAG" dist-flat/* --clobber
+
+          cat <<'EOF' | sed "s|__TAG__|${TAG}|g" > /tmp/release-notes.md
+          ### Download FigSmith (__TAG__)
+
+          | Platform | Download | Notes |
+          | :--- | :--- | :--- |
+          | **macOS** (Apple Silicon & Intel Universal) | [FigSmith-macOS.dmg](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-macOS.dmg) | Drag to Applications, or install via Homebrew (`packaging/homebrew/figsmith.rb`). First launch if unnotarized: **System Settings → Privacy & Security → Open Anyway**, or `xattr -cr /Applications/FigSmith.app`. |
+          | **Windows** (x64 & ARM64) | [FigSmith-Windows-x64-Setup.exe](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Windows-x64-Setup.exe) · [`.msi`](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Windows-x64.msi) | ARM64 installers: `FigSmith-Windows-arm64-Setup.exe` & `FigSmith-Windows-arm64.msi`. |
+          | **Linux** (x64 & ARM64) | [FigSmith-Linux-x64.deb](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Linux-x64.deb) · [`.AppImage`](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Linux-x64.AppImage) · [`.rpm`](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Linux-x64.rpm) | ARM64 packages: `FigSmith-Linux-arm64.deb`, `FigSmith-Linux-arm64.rpm`. |
+          | **HPC Cluster** (Zero-GUI Static Linux CLI) | [figsmith-hpc-linux-x64.tar.gz](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/figsmith-hpc-linux-x64.tar.gz) · [ARM64](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/figsmith-hpc-linux-arm64.tar.gz) | Static musl pure-Rust binary (`figsmith` CLI + MCP server). |
+          | **Browser Web Studio** | [Launch Web Studio](https://jameshyojaelee.github.io/FigSmith/) | 100% local Rust WASM in Chrome, Safari, Firefox, or Edge — zero uploads. |
+
+          Verify downloads against `SHA256SUMS.txt`. All installers are enforced `< 35 MB` (Ruling R-05) and free of unsigned `.appex` plugins (Ruling R-08).
+          EOF
+          gh release edit "$TAG" --draft=false --latest --notes-file /tmp/release-notes.md

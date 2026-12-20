@@ -1,0 +1,713 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 150,
+    "unit": "mm",
+    "widthMm": 180
+  },
+  "attribution": {
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Surface Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_967": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_967",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 111B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Virus by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 25.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 111.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "42edab771152f7c72a9efdc4069d0311a20a2fee72875b580aa51a2afdc70fc4",
+      "sha256_raw": "d728398ecff0b3480072168ad4848a885a3f2c1c5027861a941eab59b857e7b3",
+      "sha256_verbatim": "42edab771152f7c72a9efdc4069d0311a20a2fee72875b580aa51a2afdc70fc4",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/967",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "AAV",
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "HDR",
+        "LNP",
+        "MESH:D004247",
+        "MESH:D014780",
+        "NCBITaxon:10239",
+        "NHEJ",
+        "Pathogen",
+        "RT-qPCR",
+        "SO:0000352",
+        "bacteriophage",
+        "capsid",
+        "dsDNA",
+        "enveloped virus",
+        "infectious disease",
+        "pathogen",
+        "plasmid"
+      ],
+      "title": "Virus",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012618": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012618",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 25B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Dendritic cell by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 26.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 98.5
+        },
+        {
+          "name": "west",
+          "x": 54.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 113.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "a2369e23c48f3dbe3b74487ef230e5ef2dfdaf751fba322b8441ee210ef4e7f8",
+      "sha256_raw": "4423fe0d555617bdb3a4fdc80970be3be42e00ebaf4116174d8fda0ad55bc7ef",
+      "sha256_verbatim": "a2369e23c48f3dbe3b74487ef230e5ef2dfdaf751fba322b8441ee210ef4e7f8",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012618",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "APC",
+        "CL:0000451",
+        "DC",
+        "MESH:D003713",
+        "R-HSA-168256",
+        "R-HSA-5260271",
+        "R-HSA-9658195",
+        "R-HSA-9994572",
+        "antigen presenting cell",
+        "cDC1",
+        "cDC2",
+        "cell_type",
+        "dendritic cell",
+        "pDC"
+      ],
+      "title": "Dendritic cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "tpl_plate_elife_pathogen",
+  "journalPreset": "elife",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_vir",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_rec",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rec",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_dc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_dc": {
+      "creditIds": [
+        "reactome_r_ico_012618"
+      ],
+      "iconId": "reactome_r_ico_012618",
+      "id": "a_dc",
+      "locked": false,
+      "name": "Dendritic cell",
+      "opacity": 1,
+      "originMm": [
+        62,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "a_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl",
+      "locked": false,
+      "name": "Label: Viral Entry & Innate Sen",
+      "opacity": 1,
+      "originMm": [
+        10,
+        56
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Viral Entry & Innate Sensing"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_rec": {
+      "creditIds": [
+        "niaid_945"
+      ],
+      "iconId": "niaid_945",
+      "id": "a_rec",
+      "locked": false,
+      "name": "Surface Receptor",
+      "opacity": 1,
+      "originMm": [
+        40,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_vir": {
+      "creditIds": [
+        "niaid_967"
+      ],
+      "iconId": "niaid_967",
+      "id": "a_vir",
+      "locked": false,
+      "name": "Virus",
+      "opacity": 1,
+      "originMm": [
+        12,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "b_bar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        3,
+        3
+      ],
+      "lengthUm": 0.2,
+      "locked": false,
+      "name": "Scale Bar (0.2 nm)",
+      "opacity": 1,
+      "panelId": "b_em",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "nm",
+      "visible": true
+    },
+    "b_em": {
+      "creditIds": [],
+      "heightMm": 56,
+      "id": "b_em",
+      "locked": false,
+      "name": "Pixelogy Cryo-TEM",
+      "opacity": 1,
+      "originMm": [
+        94,
+        11
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_em",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 82
+    },
+    "c_flow": {
+      "creditIds": [],
+      "heightMm": 60,
+      "id": "c_flow",
+      "locked": false,
+      "name": "FlowCyto Lung Infiltrate",
+      "opacity": 1,
+      "originMm": [
+        5,
+        84
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_flow",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 80
+    },
+    "d_sig": {
+      "creditIds": [],
+      "heightMm": 60,
+      "id": "d_sig",
+      "locked": false,
+      "name": "SigCurve Viral Titer",
+      "opacity": 1,
+      "originMm": [
+        94,
+        84
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "d_sig",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 82
+    },
+    "panel_a": {
+      "children": [
+        "a_vir",
+        "a_rec",
+        "a_dc",
+        "a_c1",
+        "a_c2",
+        "a_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 86,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_em",
+        "b_bar"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 87,
+          "x": 91,
+          "y": 2
+        },
+        "labelPt": 10,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_flow"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 73,
+          "w": 86,
+          "x": 2,
+          "y": 74
+        },
+        "labelPt": 10,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_sig"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 73,
+          "w": 87,
+          "x": 91,
+          "y": 74
+        },
+        "labelPt": 10,
+        "letter": "D",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "b_em": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              2048,
+              1400
+            ],
+            "sha256": "efd8a5db0bc521894edf0e79121d5c72dd88d80e81e8ef4a08e327a374fd5f18",
+            "umPerPx": 0.001
+          },
+          "modality": "em",
+          "rawInputSha256s": [
+            "e36712bdd9f5b2081b5a83bc91bbd128151cf86021ea96fc240c3cef842eadd7"
+          ],
+          "reproScriptSha256": "db77696b7533a9a463b00de5889bf9a290e40c9b4a2f5f79f2d58b872a0798b2",
+          "sourceSha256": "b21efcf200c8f393d6c2fa8aa162dec8d72b0eb3a35afd7ba9426300a7ede90a"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "png",
+        "heightMm": 56,
+        "preset": "elife",
+        "widthMm": 82
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/virion_tem.tiff",
+        "key": "tem_virion",
+        "kind": "panel"
+      }
+    },
+    "c_flow": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "418a6f04d0af3e2169009839ad675cf85a0f2c23dae33de7ba3d980c922f8fb4",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "42c029f0c44fd3381adfb6cec4062337f7840d25261f9b7ecbfd897478772cc9"
+          ],
+          "reproScriptSha256": "1b03a8c04f22748b20f985b8486182c8254df1c065b1c06482ba7bc1c0942fce",
+          "sourceSha256": "bb1806ba2e73b5fcc7c0956c7be6e1f6c0f25906fb2f86e8e9a912d6f073035e"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 60,
+        "preset": "elife",
+        "widthMm": 80
+      },
+      "selector": {
+        "app": "flowcyto",
+        "file": "data/fcs/lung_neutrophils.fcs",
+        "key": "ly6g_gate",
+        "kind": "gate"
+      }
+    },
+    "d_sig": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "1d7a588f43c49172807b2c5484892f0eac3eded85aef6fac2a2602831340c2eb",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "025a5e94fd79fe15f77372447633d63f4a7241c143c38375873f33a72274408d"
+          ],
+          "reproScriptSha256": "39a120ad9c8c6280c04440e0e900f73bbbde2a475403108a3f13d3013b0c07ac",
+          "sourceSha256": "84e4068e0d78760a392c5afb8664da7602906deab49d9607a393b3ee4455859e"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 60,
+        "preset": "elife",
+        "widthMm": 82
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/pfu_kinetics.csv",
+        "key": "viral_titer",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "eLife: Viral Ultrastructure & Host Immunity"
+}

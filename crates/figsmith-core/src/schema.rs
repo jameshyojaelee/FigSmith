@@ -1,0 +1,2025 @@
+//! `FigSmithDocV1` canonical scene AST, journal/palette registries and full semantic
+//! validation, transcribed from `docs/SCENE_SCHEMA_V1.md` §§1–4.
+//!
+//! Closed records use `deny_unknown_fields`; required-nullable keys use [`nullable`] so a
+//! missing key is rejected instead of silently becoming `None`. `Base & Pose` is inlined per
+//! variant (no `serde(flatten)`, which §1 forbids alongside `deny_unknown_fields`).
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+use serde::{Deserialize, Deserializer, Serialize};
+
+use crate::canon::has_max_dp;
+use crate::error::{Failure, FailureCode};
+
+/// Literal persisted `schemaVersion` (`"figsmith-v" + SCENE_SCHEMA_VERSION`).
+pub const SCHEMA_VERSION_LITERAL: &str = "figsmith-v1.0.0";
+/// Maximum scene depth (§3).
+pub const MAX_DEPTH: usize = 64;
+/// Absolute geometry bound in mm (§1).
+pub const MAX_ABS_MM: f64 = 100_000.0;
+/// Largest persisted integer (§1).
+pub const MAX_INT: u64 = 2_147_483_647;
+/// 1 pt in mm (§1).
+pub const MM_PER_PT: f64 = 25.4 / 72.0;
+/// SBS plate aspect width/height (§3).
+pub const PLATE_ASPECT: f64 = 127.76 / 85.48;
+
+/// Deserialize a required-but-nullable key: missing key is an error, `null` is `None`.
+pub fn nullable<'de, D, T>(d: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(d)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Validated string newtypes
+// ---------------------------------------------------------------------------------------------
+
+macro_rules! string_newtype {
+    ($(#[$m:meta])* $name:ident, $what:literal, $check:expr) => {
+        $(#[$m])*
+        #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+        #[serde(try_from = "String", into = "String")]
+        pub struct $name(String);
+
+        impl TryFrom<String> for $name {
+            type Error = String;
+            fn try_from(s: String) -> Result<Self, String> {
+                let check: fn(&str) -> bool = $check;
+                if check(&s) {
+                    Ok(Self(s))
+                } else {
+                    Err(concat!("invalid ", $what).to_owned())
+                }
+            }
+        }
+        impl TryFrom<&str> for $name {
+            type Error = String;
+            fn try_from(s: &str) -> Result<Self, String> {
+                Self::try_from(s.to_owned())
+            }
+        }
+        impl From<$name> for String {
+            fn from(v: $name) -> String {
+                v.0
+            }
+        }
+        impl $name {
+            /// Validate and wrap.
+            pub fn new(s: impl Into<String>) -> Result<Self, String> {
+                Self::try_from(s.into())
+            }
+            pub fn as_str(&self) -> &str {
+                &self.0
+            }
+        }
+        impl fmt::Display for $name {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str(&self.0)
+            }
+        }
+        impl std::borrow::Borrow<str> for $name {
+            fn borrow(&self) -> &str {
+                &self.0
+            }
+        }
+    };
+}
+
+/// `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`
+pub fn is_valid_id(s: &str) -> bool {
+    let b = s.as_bytes();
+    !b.is_empty()
+        && b.len() <= 128
+        && b[0].is_ascii_alphanumeric()
+        && b[1..]
+            .iter()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b':' | b'-'))
+}
+
+/// 64 lowercase hex digits.
+pub fn is_valid_hash(s: &str) -> bool {
+    s.len() == 64
+        && s.bytes()
+            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+}
+
+/// `#RRGGBB` uppercase.
+pub fn is_valid_hex_color(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 7
+        && b[0] == b'#'
+        && b[1..]
+            .iter()
+            .all(|c| c.is_ascii_digit() || (b'A'..=b'F').contains(c))
+}
+
+fn is_valid_paint(s: &str) -> bool {
+    is_valid_hex_color(s)
+        || s == "stroke"
+        || matches!(s, "slot1" | "slot2" | "slot3" | "slot4" | "slot5" | "slot6")
+}
+
+string_newtype!(
+    /// Stable document/node/layer/credit identifier.
+    Id,
+    "id",
+    is_valid_id
+);
+string_newtype!(
+    /// Lowercase SHA-256 hex digest.
+    HashHex,
+    "hash",
+    is_valid_hash
+);
+string_newtype!(
+    /// Opaque sRGB `#RRGGBB` (uppercase).
+    HexColor,
+    "hex color",
+    is_valid_hex_color
+);
+string_newtype!(
+    /// `Hex | slot1..slot6 | stroke`.
+    Paint,
+    "paint",
+    is_valid_paint
+);
+
+impl HexColor {
+    /// Encoded sRGB bytes.
+    pub fn rgb8(&self) -> [u8; 3] {
+        let p = |i: usize| u8::from_str_radix(&self.0[i..i + 2], 16).unwrap_or(0);
+        [p(1), p(3), p(5)]
+    }
+    pub fn from_rgb8(rgb: [u8; 3]) -> Self {
+        Self(format!("#{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2]))
+    }
+}
+
+impl Paint {
+    pub fn hex(c: &HexColor) -> Self {
+        Self(c.0.clone())
+    }
+}
+
+/// Convenience: build an [`Id`] from a literal known to be valid (panics otherwise).
+pub fn id(s: &str) -> Id {
+    Id::new(s).expect("valid id literal")
+}
+
+pub type Point = [f64; 2];
+
+// ---------------------------------------------------------------------------------------------
+// Literal enums
+// ---------------------------------------------------------------------------------------------
+
+macro_rules! literal_enum {
+    ($(#[$m:meta])* $name:ident { $($var:ident = $lit:literal),+ $(,)? }) => {
+        $(#[$m])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+        pub enum $name { $(#[serde(rename = $lit)] $var),+ }
+        impl $name {
+            pub const ALL: &'static [$name] = &[$($name::$var),+];
+            pub fn as_str(self) -> &'static str { match self { $($name::$var => $lit),+ } }
+            pub fn parse(s: &str) -> Option<Self> { match s { $($lit => Some($name::$var),)+ _ => None } }
+        }
+        impl fmt::Display for $name {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(self.as_str()) }
+        }
+    };
+}
+
+literal_enum!(
+    /// Journal preset IDs (§2), listed in registry order.
+    Preset {
+        Nature1Col = "nature-1col",
+        Nature2Col = "nature-2col",
+        Science1Col = "science-1col",
+        ScienceCompact1Col = "science-compact-1col",
+        Science2Col = "science-2col",
+        Science3Col = "science-3col",
+        Cell1Col = "cell-1col",
+        Cell2Col = "cell-2col",
+        CellGraphicalAbstract = "cell-graphical-abstract",
+        ElsevierGraphicalAbstract = "elsevier-graphical-abstract",
+        Pnas = "pnas",
+        Elife = "elife",
+        PlosPace = "plos-pace",
+        NihR01 = "nih-r01",
+        Biorxiv = "biorxiv",
+        Poster48x36 = "poster-48x36",
+    }
+);
+literal_enum!(LabelCase { Lower = "lower", Upper = "upper" });
+literal_enum!(
+    PaletteId {
+        Editorial = "editorial",
+        Classic = "classic",
+        NaturePastel = "nature-pastel",
+        CellVibrant = "cell-vibrant",
+        OkabeIto = "okabe-ito",
+        Monochrome = "monochrome",
+        DarkPresentation = "dark-presentation",
+    }
+);
+literal_enum!(ArtboardUnit { Mm = "mm" });
+literal_enum!(Background { White = "#FFFFFF", Slate = "#0F172A" });
+literal_enum!(SchemaVersion { V1 = "figsmith-v1.0.0" });
+literal_enum!(
+    PaintSlot {
+        Slot1 = "slot1",
+        Slot2 = "slot2",
+        Slot3 = "slot3",
+        Slot4 = "slot4",
+        Slot5 = "slot5",
+        Slot6 = "slot6",
+        Stroke = "stroke",
+    }
+);
+literal_enum!(IconStyle { Studio = "studio", Original = "original" });
+literal_enum!(Side { Left = "left", Right = "right" });
+literal_enum!(Baseline { Normal = "normal", Sub = "sub", Super = "super" });
+literal_enum!(
+    WellStatus {
+        Ok = "ok",
+        Missing = "missing",
+        Overflow = "overflow",
+        Undetermined = "undetermined",
+    }
+);
+literal_enum!(
+    MicroplateColorEncoding {
+        Categorical = "categorical",
+        Continuous = "continuous",
+    }
+);
+literal_enum!(
+    LabwareKind {
+        Tube = "tube",
+        Flask = "flask",
+        Beaker = "beaker",
+        Syringe = "syringe",
+        Dish = "dish",
+    }
+);
+literal_enum!(
+    ConnectorKind {
+        Activation = "activation",
+        Inhibition = "inhibition",
+        Catalysis = "catalysis",
+        Transport = "transport",
+        Binding = "binding",
+        Bidirectional = "bidirectional",
+    }
+);
+literal_enum!(Route { Straight = "straight", Orthogonal = "orthogonal", Curve = "curve" });
+literal_enum!(TextAlign { Left = "left", Center = "center", Right = "right" });
+literal_enum!(ShapeKind { Rect = "rect", Ellipse = "ellipse", Line = "line" });
+literal_enum!(ScaleUnit { Nm = "nm", Um = "\u{b5}m", Mm = "mm" });
+literal_enum!(Corner { Tl = "tl", Tr = "tr", Bl = "bl", Br = "br" });
+literal_enum!(
+    License {
+        Cc0 = "CC0-1.0",
+        Pdm = "PDM-1.0",
+        UsGovPd = "US-Gov-PD",
+        Mit = "MIT",
+        Bsd2 = "BSD-2-Clause",
+        Bsd3 = "BSD-3-Clause",
+        CcBy3 = "CC-BY-3.0",
+        CcBy4 = "CC-BY-4.0",
+    }
+);
+literal_enum!(
+    NormalizationTier {
+        HarmonizeFull = "HarmonizeFull",
+        HarmonizePreserveShading = "HarmonizePreserveShading",
+        CompositeMultiSlot = "CompositeMultiSlot",
+        PreserveVerbatimSanitized = "PreserveVerbatimSanitized",
+    }
+);
+literal_enum!(
+    App {
+        Pstash = "pstash",
+        Flowcyto = "flowcyto",
+        Sigcurve = "sigcurve",
+        Pixelogy = "pixelogy",
+        Local = "local",
+    }
+);
+literal_enum!(
+    SelectorKind {
+        Map = "map",
+        Gate = "gate",
+        Plot = "plot",
+        Plate = "plate",
+        Panel = "panel",
+        Image = "image",
+    }
+);
+literal_enum!(
+    Mime {
+        Svg = "image/svg+xml",
+        Png = "image/png",
+        Json = "application/json",
+    }
+);
+literal_enum!(
+    Modality {
+        Plot = "plot",
+        Map = "map",
+        Plate = "plate",
+        Blot = "blot",
+        Fluorescence = "fluorescence",
+        Brightfield = "brightfield",
+        Histology = "histology",
+        Em = "em",
+        SpatialIf = "spatial_if",
+        Other = "other",
+    }
+);
+literal_enum!(UpstreamSeverity { Error = "error", Warning = "warning" });
+literal_enum!(RenderFormat { Svg = "svg", Png = "png", Plate = "plate" });
+
+impl License {
+    /// Zero-attribution eligibility is recomputed from the first three licenses only (§4).
+    pub fn zero_attribution(self) -> bool {
+        matches!(self, License::Cc0 | License::Pdm | License::UsGovPd)
+    }
+    /// CC-BY family requiring a license URL in the notice.
+    pub fn is_by(self) -> bool {
+        matches!(self, License::CcBy3 | License::CcBy4)
+    }
+}
+
+impl Modality {
+    /// Microscopy modalities that require a scale bar (FIG-009).
+    pub fn is_microscopy(self) -> bool {
+        matches!(
+            self,
+            Modality::Fluorescence
+                | Modality::Brightfield
+                | Modality::Histology
+                | Modality::Em
+                | Modality::SpatialIf
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Journal registry (§2)
+// ---------------------------------------------------------------------------------------------
+
+/// Immutable V1 journal spec (§2 `JournalSpec`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct JournalSpec {
+    pub id: Preset,
+    pub width_mm: f64,
+    pub max_height_mm: f64,
+    pub safe_height_mm: f64,
+    #[serde(deserialize_with = "nullable")]
+    pub target_px: Option<[u32; 2]>,
+    pub min_font_pt: f64,
+    pub body_pt: f64,
+    pub label_pt: f64,
+    pub label_case: LabelCase,
+    pub min_dpi: u32,
+    pub target_dpi: u32,
+    #[serde(deserialize_with = "nullable")]
+    pub max_dpi: Option<u32>,
+    #[serde(deserialize_with = "nullable")]
+    pub max_bytes: Option<u64>,
+}
+
+impl Preset {
+    /// The single immutable JournalSpec for this preset.
+    pub fn spec(self) -> JournalSpec {
+        use Preset::*;
+        let base =
+            |id, w: f64, max: f64, safe: f64, min: f64, body: f64, case, label: f64| JournalSpec {
+                id,
+                width_mm: w,
+                max_height_mm: max,
+                safe_height_mm: safe,
+                target_px: None,
+                min_font_pt: min,
+                body_pt: body,
+                label_pt: label,
+                label_case: case,
+                min_dpi: 300,
+                target_dpi: 600,
+                max_dpi: None,
+                max_bytes: None,
+            };
+        let lo = LabelCase::Lower;
+        let up = LabelCase::Upper;
+        match self {
+            Nature1Col => base(self, 89.0, 247.0, 170.0, 5.0, 7.0, lo, 8.0),
+            Nature2Col => base(self, 183.0, 247.0, 170.0, 5.0, 7.0, lo, 8.0),
+            Science1Col => base(self, 57.0, 225.0, 220.0, 5.0, 7.0, up, 9.0),
+            ScienceCompact1Col => base(self, 55.0, 225.0, 220.0, 5.0, 7.0, up, 9.0),
+            Science2Col => base(self, 121.0, 225.0, 220.0, 5.0, 7.0, up, 9.0),
+            Science3Col => base(self, 184.0, 225.0, 220.0, 5.0, 7.0, up, 9.0),
+            Cell1Col => base(self, 85.0, 234.0, 200.0, 6.0, 7.0, up, 12.0),
+            Cell2Col => base(self, 174.0, 234.0, 200.0, 6.0, 7.0, up, 12.0),
+            CellGraphicalAbstract => JournalSpec {
+                target_px: Some([1200, 1200]),
+                target_dpi: 300,
+                ..base(self, 101.6, 101.6, 101.6, 6.0, 7.0, up, 12.0)
+            },
+            ElsevierGraphicalAbstract => JournalSpec {
+                target_px: Some([1328, 531]),
+                target_dpi: 300,
+                ..base(self, 112.437, 44.958, 44.958, 6.0, 7.0, up, 10.0)
+            },
+            Pnas => base(self, 178.0, 225.0, 225.0, 6.0, 8.0, up, 10.0),
+            Elife => base(self, 180.0, 200.0, 200.0, 6.0, 7.0, up, 10.0),
+            PlosPace => JournalSpec {
+                min_dpi: 300,
+                target_dpi: 600,
+                max_dpi: Some(600),
+                max_bytes: Some(10_000_000),
+                ..base(self, 132.1, 222.3, 222.3, 8.0, 10.0, up, 10.0)
+            },
+            NihR01 => JournalSpec {
+                target_dpi: 300,
+                ..base(self, 190.5, 254.0, 254.0, 6.0, 9.0, up, 10.0)
+            },
+            Biorxiv => base(self, 180.0, 230.0, 230.0, 6.0, 7.0, lo, 9.0),
+            Poster48x36 => JournalSpec {
+                min_dpi: 150,
+                target_dpi: 300,
+                max_dpi: Some(300),
+                ..base(self, 1219.2, 914.4, 914.4, 18.0, 30.0, up, 36.0)
+            },
+        }
+    }
+
+    /// Presets whose artboard height is fixed (pixel presets and the poster).
+    pub fn fixed_height(self) -> bool {
+        matches!(
+            self,
+            Preset::CellGraphicalAbstract | Preset::ElsevierGraphicalAbstract | Preset::Poster48x36
+        )
+    }
+
+    /// Presets with a monochrome (NIH gray) check in FIG-004.
+    pub fn monochrome_check(self) -> bool {
+        matches!(self, Preset::NihR01)
+    }
+
+    /// Nature, Cell and NIH escalate FIG-004 to error.
+    pub fn strict_color(self) -> bool {
+        matches!(
+            self,
+            Preset::Nature1Col
+                | Preset::Nature2Col
+                | Preset::Cell1Col
+                | Preset::Cell2Col
+                | Preset::CellGraphicalAbstract
+                | Preset::NihR01
+        )
+    }
+
+    /// Default artboard for this preset: width, maximum height, zero bleed, white.
+    pub fn default_artboard(self) -> Artboard {
+        let s = self.spec();
+        Artboard {
+            unit: ArtboardUnit::Mm,
+            width_mm: s.width_mm,
+            height_mm: s.max_height_mm,
+            bleed_mm: 0.0,
+            background_hex: Background::White,
+        }
+    }
+}
+
+/// All journal specs in byte order of their IDs (MCP `list_journal_presets`).
+pub fn journal_registry() -> Vec<JournalSpec> {
+    let mut v: Vec<JournalSpec> = Preset::ALL.iter().map(|p| p.spec()).collect();
+    v.sort_by(|a, b| a.id.as_str().as_bytes().cmp(b.id.as_str().as_bytes()));
+    v
+}
+
+impl PaletteId {
+    /// Registry theme for this palette (§2 palette table).
+    pub fn theme(self) -> Theme {
+        let (slots, stroke): ([&str; 6], &str) = match self {
+            PaletteId::Editorial => (
+                ["47A3B8", "5B8CD6", "E06A65", "E89C52", "5EB386", "8B7ACC"],
+                "233044",
+            ),
+            PaletteId::Classic => (
+                ["67B7D1", "87CFA4", "E98B89", "F2BE68", "A694D6", "D778A1"],
+                "233044",
+            ),
+            PaletteId::NaturePastel => (
+                ["6BA3BE", "E58E73", "88B992", "9A8CC4", "E6C27A", "D48CA4"],
+                "233044",
+            ),
+            PaletteId::CellVibrant => (
+                ["0077BB", "EE7733", "009988", "CC3311", "663399", "33BBEE"],
+                "172033",
+            ),
+            PaletteId::OkabeIto => (
+                ["0072B2", "E69F00", "009E73", "CC79A7", "56B4E9", "D55E00"],
+                "111827",
+            ),
+            PaletteId::Monochrome => (
+                ["475569", "64748B", "94A3B8", "CBD5E1", "334155", "E2E8F0"],
+                "111827",
+            ),
+            PaletteId::DarkPresentation => (
+                ["60C1D6", "78AAF0", "F0827D", "F4B06A", "73CB9D", "A899E6"],
+                "E2E8F0",
+            ),
+        };
+        let h = |s: &str| HexColor(format!("#{s}"));
+        Theme {
+            palette_id: self,
+            slots: [
+                h(slots[0]),
+                h(slots[1]),
+                h(slots[2]),
+                h(slots[3]),
+                h(slots[4]),
+                h(slots[5]),
+            ],
+            stroke: h(stroke),
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Document records (§2)
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Artboard {
+    pub unit: ArtboardUnit,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub bleed_mm: f64,
+    pub background_hex: Background,
+}
+
+impl Background {
+    pub fn hex(self) -> HexColor {
+        HexColor(self.as_str().to_owned())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Theme {
+    pub palette_id: PaletteId,
+    pub slots: [HexColor; 6],
+    pub stroke: HexColor,
+}
+
+impl Theme {
+    /// Resolve a paint against this theme.
+    pub fn resolve(&self, p: &Paint) -> HexColor {
+        match p.as_str() {
+            "slot1" => self.slots[0].clone(),
+            "slot2" => self.slots[1].clone(),
+            "slot3" => self.slots[2].clone(),
+            "slot4" => self.slots[3].clone(),
+            "slot5" => self.slots[4].clone(),
+            "slot6" => self.slots[5].clone(),
+            "stroke" => self.stroke.clone(),
+            hex => HexColor(hex.to_owned()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Layer {
+    pub id: Id,
+    pub name: String,
+    pub visible: bool,
+    pub locked: bool,
+    pub roots: Vec<Id>,
+}
+
+/// The canonical V1 scene document.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FigSmithDocV1 {
+    pub schema_version: SchemaVersion,
+    pub document_id: Id,
+    pub title: String,
+    pub journal_preset: Preset,
+    pub artboard: Artboard,
+    pub theme: Theme,
+    pub layers: Vec<Layer>,
+    pub nodes: BTreeMap<Id, SceneNode>,
+    pub attribution: BTreeMap<Id, Credit>,
+    pub provenance: BTreeMap<Id, Source>,
+    #[serde(deserialize_with = "nullable")]
+    pub caption_panel_refs: Option<Vec<String>>,
+}
+
+impl FigSmithDocV1 {
+    /// A new empty document matching the §9 fixture shape (one empty `main` layer).
+    pub fn new_empty(document_id: Id, title: &str, preset: Preset, height_mm: f64) -> Self {
+        let mut artboard = preset.default_artboard();
+        artboard.height_mm = height_mm;
+        Self {
+            schema_version: SchemaVersion::V1,
+            document_id,
+            title: title.to_owned(),
+            journal_preset: preset,
+            artboard,
+            theme: PaletteId::Editorial.theme(),
+            layers: vec![Layer {
+                id: id("main"),
+                name: "Main".to_owned(),
+                visible: true,
+                locked: false,
+                roots: Vec::new(),
+            }],
+            nodes: BTreeMap::new(),
+            attribution: BTreeMap::new(),
+            provenance: BTreeMap::new(),
+            caption_panel_refs: None,
+        }
+    }
+
+    pub fn spec(&self) -> JournalSpec {
+        self.journal_preset.spec()
+    }
+
+    pub fn node(&self, id: &str) -> Option<&SceneNode> {
+        self.nodes.get(id)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Scene nodes (§3)
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Segment {
+    pub c1: Point,
+    pub c2: Point,
+    pub end: Point,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spine {
+    pub start: Point,
+    pub segments: Vec<Segment>,
+    pub closed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Endpoint {
+    pub node_id: Id,
+    pub port: Id,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Run {
+    pub text: String,
+    pub bold: bool,
+    pub italic: bool,
+    pub baseline: Baseline,
+    pub ink: Paint,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Dock {
+    pub icon_id: Id,
+    pub t: f64,
+    pub gap_mm: f64,
+    pub side: Side,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Well {
+    #[serde(deserialize_with = "nullable")]
+    pub value: Option<f64>,
+    pub status: WellStatus,
+    #[serde(deserialize_with = "nullable")]
+    pub fill: Option<Paint>,
+}
+
+/// `Box = {x, y, w, h}` in mm.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoxMm {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+}
+
+impl BoxMm {
+    pub fn max_x(&self) -> f64 {
+        self.x + self.w
+    }
+    pub fn max_y(&self) -> f64 {
+        self.y + self.h
+    }
+    pub fn area(&self) -> f64 {
+        self.w.max(0.0) * self.h.max(0.0)
+    }
+    pub fn union(&self, o: &BoxMm) -> BoxMm {
+        let x0 = self.x.min(o.x);
+        let y0 = self.y.min(o.y);
+        let x1 = self.max_x().max(o.max_x());
+        let y1 = self.max_y().max(o.max_y());
+        BoxMm {
+            x: x0,
+            y: y0,
+            w: x1 - x0,
+            h: y1 - y0,
+        }
+    }
+    pub fn intersection_area(&self, o: &BoxMm) -> f64 {
+        let w = self.max_x().min(o.max_x()) - self.x.max(o.x);
+        let h = self.max_y().min(o.max_y()) - self.y.max(o.y);
+        if w <= 0.0 || h <= 0.0 {
+            0.0
+        } else {
+            w * h
+        }
+    }
+    /// True when the closed boxes touch or overlap.
+    pub fn touches(&self, o: &BoxMm) -> bool {
+        self.x <= o.max_x() && o.x <= self.max_x() && self.y <= o.max_y() && o.y <= self.max_y()
+    }
+    pub fn center(&self) -> Point {
+        [self.x + self.w / 2.0, self.y + self.h / 2.0]
+    }
+    pub fn contains_point(&self, p: Point) -> bool {
+        p[0] >= self.x && p[0] <= self.max_x() && p[1] >= self.y && p[1] <= self.max_y()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Panel {
+    pub frame: BoxMm,
+    pub letter: String,
+    pub label_pt: f64,
+    pub offset_mm: Point,
+}
+
+macro_rules! node_struct {
+    ($(#[$doc:meta])* $name:ident, pose { $($(#[$fm:meta])* $f:ident : $t:ty),* $(,)? }) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+        #[serde(rename_all = "camelCase", deny_unknown_fields)]
+        pub struct $name {
+            pub id: Id,
+            pub name: String,
+            pub visible: bool,
+            pub locked: bool,
+            pub opacity: f64,
+            pub credit_ids: Vec<Id>,
+            pub origin_mm: Point,
+            pub rotation_deg: f64,
+            pub scale: f64,
+            $($(#[$fm])* pub $f: $t,)*
+        }
+    };
+    ($(#[$doc:meta])* $name:ident, nopose { $($(#[$fm:meta])* $f:ident : $t:ty),* $(,)? }) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+        #[serde(rename_all = "camelCase", deny_unknown_fields)]
+        pub struct $name {
+            pub id: Id,
+            pub name: String,
+            pub visible: bool,
+            pub locked: bool,
+            pub opacity: f64,
+            pub credit_ids: Vec<Id>,
+            $($(#[$fm])* pub $f: $t,)*
+        }
+    };
+}
+
+node_struct!(
+    /// Catalog icon placement.
+    IconNode, pose {
+        icon_id: Id,
+        width_mm: f64,
+        style: IconStyle,
+        overrides: BTreeMap<PaintSlot, HexColor>,
+    }
+);
+node_struct!(
+    /// Parametric phospholipid bilayer along a cubic spine.
+    ParametricMembraneNode, pose {
+        spine: Spine,
+        thickness_mm: f64,
+        head_radius_mm: f64,
+        spacing_mm: f64,
+        head: Paint,
+        tail: Paint,
+        docks: Vec<Dock>,
+    }
+);
+node_struct!(
+    /// Parametric B-DNA double helix.
+    ParametricDnaNode,
+    pose {
+        spine: Spine,
+        pitch_mm: f64,
+        amplitude_mm: f64,
+        phase_deg: f64,
+        bp_per_turn: f64,
+        rungs: bool,
+        strands: [Paint; 2],
+    }
+);
+/// Declared OKLab continuous ramp endpoints for `MicroplateNode` (`colorEncoding: "continuous"`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ColorRamp {
+    pub low: HexColor,
+    pub high: HexColor,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+}
+
+node_struct!(
+    /// SBS microplate, optionally bound to a SigCurve plate snapshot.
+    MicroplateNode, pose {
+        format: u32,
+        width_mm: f64,
+        wells: Vec<Well>,
+        #[serde(deserialize_with = "nullable")]
+        source_id: Option<Id>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        color_encoding: Option<MicroplateColorEncoding>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        color_ramp: Option<ColorRamp>,
+    }
+);
+node_struct!(
+    /// Generic labware silhouette.
+    LabwareNode,
+    pose {
+        kind: LabwareKind,
+        width_mm: f64,
+        height_mm: f64,
+        fraction: f64,
+        liquid: Paint,
+    }
+);
+node_struct!(
+    /// SBGN-style connector between two sibling ports (no pose; derived in world space).
+    ConnectorNode,
+    nopose {
+        from: Endpoint,
+        to: Endpoint,
+        kind: ConnectorKind,
+        route: Route,
+        stroke: Paint,
+        stroke_pt: f64,
+    }
+);
+node_struct!(
+    /// Rich text label (explicit LF breaks, no auto-wrap).
+    TextNode, pose {
+        runs: Vec<Run>,
+        font_pt: f64,
+        align: TextAlign,
+    }
+);
+node_struct!(
+    /// Closed primitive shape.
+    ShapeNode, pose {
+        kind: ShapeKind,
+        width_mm: f64,
+        height_mm: f64,
+        radius_mm: f64,
+        #[serde(deserialize_with = "nullable")]
+        fill: Option<Paint>,
+        #[serde(deserialize_with = "nullable")]
+        stroke: Option<Paint>,
+        stroke_pt: f64,
+    }
+);
+node_struct!(
+    /// BioSuite (or local raster) linked panel.
+    LinkedPanelNode,
+    pose {
+        source_id: Id,
+        width_mm: f64,
+        height_mm: f64,
+    }
+);
+node_struct!(
+    /// Group, optionally a lettered panel frame.
+    GroupNode, pose {
+        children: Vec<Id>,
+        #[serde(deserialize_with = "nullable")]
+        panel: Option<Panel>,
+    }
+);
+node_struct!(
+    /// Calibrated scale bar attached to a linked panel (no pose).
+    ScaleBarNode,
+    nopose {
+        panel_id: Id,
+        length_um: f64,
+        unit: ScaleUnit,
+        corner: Corner,
+        inset_mm: Point,
+        ink: Paint,
+        stroke_pt: f64,
+        font_pt: f64,
+    }
+);
+
+/// Exactly eleven node variants (§3), internally tagged by `type`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type")]
+pub enum SceneNode {
+    #[serde(rename = "icon")]
+    Icon(IconNode),
+    #[serde(rename = "parametric_membrane")]
+    Membrane(ParametricMembraneNode),
+    #[serde(rename = "parametric_dna")]
+    Dna(ParametricDnaNode),
+    #[serde(rename = "microplate")]
+    Microplate(MicroplateNode),
+    #[serde(rename = "labware")]
+    Labware(LabwareNode),
+    #[serde(rename = "connector")]
+    Connector(ConnectorNode),
+    #[serde(rename = "text")]
+    Text(TextNode),
+    #[serde(rename = "shape")]
+    Shape(ShapeNode),
+    #[serde(rename = "linked_panel")]
+    LinkedPanel(LinkedPanelNode),
+    #[serde(rename = "group")]
+    Group(GroupNode),
+    #[serde(rename = "scale_bar")]
+    ScaleBar(ScaleBarNode),
+}
+
+macro_rules! each_node {
+    ($node:expr, $n:ident => $e:expr) => {
+        match $node {
+            SceneNode::Icon($n) => $e,
+            SceneNode::Membrane($n) => $e,
+            SceneNode::Dna($n) => $e,
+            SceneNode::Microplate($n) => $e,
+            SceneNode::Labware($n) => $e,
+            SceneNode::Connector($n) => $e,
+            SceneNode::Text($n) => $e,
+            SceneNode::Shape($n) => $e,
+            SceneNode::LinkedPanel($n) => $e,
+            SceneNode::Group($n) => $e,
+            SceneNode::ScaleBar($n) => $e,
+        }
+    };
+}
+
+macro_rules! each_posed {
+    ($node:expr, $n:ident => $e:expr, $none:expr) => {
+        match $node {
+            SceneNode::Icon($n) => $e,
+            SceneNode::Membrane($n) => $e,
+            SceneNode::Dna($n) => $e,
+            SceneNode::Microplate($n) => $e,
+            SceneNode::Labware($n) => $e,
+            SceneNode::Text($n) => $e,
+            SceneNode::Shape($n) => $e,
+            SceneNode::LinkedPanel($n) => $e,
+            SceneNode::Group($n) => $e,
+            SceneNode::Connector(_) | SceneNode::ScaleBar(_) => $none,
+        }
+    };
+}
+
+/// `Pose = {originMm, rotationDeg, scale}`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Pose {
+    pub origin_mm: Point,
+    pub rotation_deg: f64,
+    pub scale: f64,
+}
+
+impl SceneNode {
+    pub fn id(&self) -> &Id {
+        each_node!(self, n => &n.id)
+    }
+    pub fn name(&self) -> &str {
+        each_node!(self, n => &n.name)
+    }
+    pub fn visible(&self) -> bool {
+        each_node!(self, n => n.visible)
+    }
+    pub fn locked(&self) -> bool {
+        each_node!(self, n => n.locked)
+    }
+    pub fn opacity(&self) -> f64 {
+        each_node!(self, n => n.opacity)
+    }
+    pub fn credit_ids(&self) -> &[Id] {
+        each_node!(self, n => &n.credit_ids)
+    }
+    pub fn set_visible(&mut self, v: bool) {
+        each_node!(self, n => n.visible = v)
+    }
+    pub fn set_locked(&mut self, v: bool) {
+        each_node!(self, n => n.locked = v)
+    }
+    pub fn set_opacity(&mut self, v: f64) {
+        each_node!(self, n => n.opacity = v)
+    }
+    /// Wire tag of this variant.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            SceneNode::Icon(_) => "icon",
+            SceneNode::Membrane(_) => "parametric_membrane",
+            SceneNode::Dna(_) => "parametric_dna",
+            SceneNode::Microplate(_) => "microplate",
+            SceneNode::Labware(_) => "labware",
+            SceneNode::Connector(_) => "connector",
+            SceneNode::Text(_) => "text",
+            SceneNode::Shape(_) => "shape",
+            SceneNode::LinkedPanel(_) => "linked_panel",
+            SceneNode::Group(_) => "group",
+            SceneNode::ScaleBar(_) => "scale_bar",
+        }
+    }
+    pub fn pose(&self) -> Option<Pose> {
+        each_posed!(self, n => Some(Pose { origin_mm: n.origin_mm, rotation_deg: n.rotation_deg, scale: n.scale }), None)
+    }
+    pub fn set_pose(&mut self, p: Pose) -> bool {
+        each_posed!(self, n => { n.origin_mm = p.origin_mm; n.rotation_deg = p.rotation_deg; n.scale = p.scale; true }, false)
+    }
+    /// Connectors and scale bars derive geometry and have no pose.
+    pub fn is_derived(&self) -> bool {
+        matches!(self, SceneNode::Connector(_) | SceneNode::ScaleBar(_))
+    }
+    pub fn children(&self) -> &[Id] {
+        match self {
+            SceneNode::Group(g) => &g.children,
+            _ => &[],
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Attribution and provenance (§4)
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreditPort {
+    pub name: Id,
+    pub x: f64,
+    pub y: f64,
+}
+
+/// Credit ledger record. Manifest snake_case is preserved exactly (plus `viewBox`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Credit {
+    pub id: Id,
+    pub title: String,
+    pub source: String,
+    pub source_url: String,
+    pub author: String,
+    pub spdx: License,
+    pub zero_attribution_eligible: bool,
+    pub normalization_tier: NormalizationTier,
+    pub sha256_raw: HashHex,
+    pub sha256_norm: HashHex,
+    pub sha256_verbatim: HashHex,
+    pub modifications_history: Vec<String>,
+    pub tags: Vec<String>,
+    #[serde(rename = "viewBox")]
+    pub view_box: [f64; 2],
+    pub ports: Vec<CreditPort>,
+    pub notice: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Selector {
+    pub app: App,
+    pub file: String,
+    pub kind: SelectorKind,
+    pub key: Id,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Media {
+    pub mime: Mime,
+    pub sha256: HashHex,
+    pub bytes: u64,
+    #[serde(deserialize_with = "nullable")]
+    pub native_px: Option<[u32; 2]>,
+    #[serde(deserialize_with = "nullable")]
+    pub um_per_px: Option<f64>,
+    pub embedded_bar_verified: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpstreamFinding {
+    pub code: Id,
+    pub severity: UpstreamSeverity,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Evidence {
+    pub source_sha256: HashHex,
+    pub raw_input_sha256s: Vec<HashHex>,
+    #[serde(deserialize_with = "nullable")]
+    pub repro_script_sha256: Option<HashHex>,
+    pub app_version: String,
+    pub modality: Modality,
+    #[serde(deserialize_with = "nullable")]
+    pub audit: Option<Vec<UpstreamFinding>>,
+    pub media: Media,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RenderSpec {
+    pub preset: Preset,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub dpi: u32,
+    pub format: RenderFormat,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Source {
+    pub selector: Selector,
+    pub render: RenderSpec,
+    pub history: Vec<Evidence>,
+}
+
+impl Source {
+    /// The last history entry drives the figure (§4).
+    pub fn current(&self) -> Option<&Evidence> {
+        self.history.last()
+    }
+}
+
+/// §4 producer/selector-kind registry.
+pub fn selector_kind_allowed(app: App, kind: SelectorKind) -> bool {
+    matches!(
+        (app, kind),
+        (App::Pstash, SelectorKind::Map)
+            | (App::Flowcyto, SelectorKind::Gate)
+            | (App::Sigcurve, SelectorKind::Plot)
+            | (App::Sigcurve, SelectorKind::Plate)
+            | (App::Pixelogy, SelectorKind::Panel)
+            | (App::Local, SelectorKind::Image)
+    )
+}
+
+/// Workspace-relative path rules shared by selectors and save/export files (§4, §7 `$defs.file`).
+pub fn is_valid_workspace_file(s: &str) -> bool {
+    if s.is_empty() || s.len() > 1024 || s.starts_with('/') || s.ends_with('/') {
+        return false;
+    }
+    if s.contains('\\') || s.contains('\0') || s.contains(':') || s.contains("//") {
+        return false;
+    }
+    s.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Scene tree walk (§3)
+// ---------------------------------------------------------------------------------------------
+
+/// Where a node is attached.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ParentRef {
+    /// Root of the given layer (all layer roots share the page as their sibling scope).
+    Layer(Id),
+    Group(Id),
+}
+
+impl ParentRef {
+    /// Sibling scope key: the page for layer roots, else the group ID.
+    pub fn scope(&self) -> Option<&Id> {
+        match self {
+            ParentRef::Layer(_) => None,
+            ParentRef::Group(g) => Some(g),
+        }
+    }
+}
+
+/// Resolved paint traversal: back-to-front, depth-first.
+#[derive(Debug, Clone, Default)]
+pub struct SceneTree {
+    /// Node IDs in paint order (preorder, groups before their children).
+    pub order: Vec<Id>,
+    pub parent: BTreeMap<Id, ParentRef>,
+    pub layer_of: BTreeMap<Id, Id>,
+    pub depth: BTreeMap<Id, usize>,
+}
+
+impl SceneTree {
+    pub fn build(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
+        let mut t = SceneTree::default();
+        let mut seen: BTreeSet<Id> = BTreeSet::new();
+        for (li, layer) in doc.layers.iter().enumerate() {
+            for (ri, root) in layer.roots.iter().enumerate() {
+                let ptr = format!("/layers/{li}/roots/{ri}");
+                t.visit(
+                    doc,
+                    root,
+                    ParentRef::Layer(layer.id.clone()),
+                    &layer.id,
+                    1,
+                    &mut seen,
+                    &ptr,
+                )?;
+            }
+        }
+        if let Some(orphan) = doc.nodes.keys().find(|k| !seen.contains(*k)) {
+            return Err(Failure::invalid(format!("/nodes/{orphan}")));
+        }
+        Ok(t)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn visit(
+        &mut self,
+        doc: &FigSmithDocV1,
+        nid: &Id,
+        parent: ParentRef,
+        layer: &Id,
+        depth: usize,
+        seen: &mut BTreeSet<Id>,
+        ptr: &str,
+    ) -> Result<(), Failure> {
+        if depth > MAX_DEPTH {
+            return Err(Failure::new(FailureCode::Limit, ptr));
+        }
+        let node = doc.nodes.get(nid).ok_or_else(|| Failure::invalid(ptr))?;
+        if !seen.insert(nid.clone()) {
+            // Occurs twice (duplicate placement or cycle).
+            return Err(Failure::invalid(ptr));
+        }
+        self.order.push(nid.clone());
+        self.parent.insert(nid.clone(), parent);
+        self.layer_of.insert(nid.clone(), layer.clone());
+        self.depth.insert(nid.clone(), depth);
+        for (ci, child) in node.children().iter().enumerate() {
+            let cptr = format!("/nodes/{nid}/children/{ci}");
+            self.visit(
+                doc,
+                child,
+                ParentRef::Group(nid.clone()),
+                layer,
+                depth + 1,
+                seen,
+                &cptr,
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Ancestor groups from the node's parent up to the root.
+    pub fn ancestors(&self, nid: &Id) -> Vec<Id> {
+        let mut out = Vec::new();
+        let mut cur = self.parent.get(nid);
+        while let Some(ParentRef::Group(g)) = cur {
+            out.push(g.clone());
+            cur = self.parent.get(g);
+        }
+        out
+    }
+
+    /// Effective visibility: AND over node, ancestors and layer.
+    pub fn effective_visible(&self, doc: &FigSmithDocV1, nid: &Id) -> bool {
+        let Some(n) = doc.nodes.get(nid) else {
+            return false;
+        };
+        if !n.visible() {
+            return false;
+        }
+        for a in self.ancestors(nid) {
+            if !doc.nodes.get(&a).map(|g| g.visible()).unwrap_or(false) {
+                return false;
+            }
+        }
+        let layer = self.layer_of.get(nid);
+        doc.layers
+            .iter()
+            .find(|l| Some(&l.id) == layer)
+            .map(|l| l.visible)
+            .unwrap_or(false)
+    }
+
+    /// Effective lock: OR over node, ancestors and layer.
+    pub fn effective_locked(&self, doc: &FigSmithDocV1, nid: &Id) -> bool {
+        let Some(n) = doc.nodes.get(nid) else {
+            return false;
+        };
+        if n.locked() {
+            return true;
+        }
+        for a in self.ancestors(nid) {
+            if doc.nodes.get(&a).map(|g| g.locked()).unwrap_or(false) {
+                return true;
+            }
+        }
+        let layer = self.layer_of.get(nid);
+        doc.layers
+            .iter()
+            .find(|l| Some(&l.id) == layer)
+            .map(|l| l.locked)
+            .unwrap_or(false)
+    }
+
+    /// Effective opacity: product over the node and its ancestors.
+    pub fn effective_opacity(&self, doc: &FigSmithDocV1, nid: &Id) -> f64 {
+        let mut o = doc.nodes.get(nid).map(|n| n.opacity()).unwrap_or(0.0);
+        for a in self.ancestors(nid) {
+            o *= doc.nodes.get(&a).map(|g| g.opacity()).unwrap_or(0.0);
+        }
+        o
+    }
+
+    pub fn same_scope(&self, a: &Id, b: &Id) -> bool {
+        match (self.parent.get(a), self.parent.get(b)) {
+            (Some(pa), Some(pb)) => pa.scope() == pb.scope(),
+            _ => false,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Semantic validation (§§1–4)
+// ---------------------------------------------------------------------------------------------
+
+/// Standard ports on every anchorable node (§3).
+pub const STANDARD_PORTS: [&str; 4] = ["north", "east", "south", "west"];
+
+/// Panel badge letter sequence: `a..z, aa..` (or uppercase equivalents).
+pub fn panel_letter(index: usize, case: LabelCase) -> String {
+    // bijective base-26: 0 -> a, 25 -> z, 26 -> aa
+    let mut n = index + 1;
+    let mut s = Vec::new();
+    while n > 0 {
+        n -= 1;
+        s.push(b'a' + (n % 26) as u8);
+        n /= 26;
+    }
+    s.reverse();
+    let out = String::from_utf8(s).unwrap_or_default();
+    match case {
+        LabelCase::Lower => out,
+        LabelCase::Upper => out.to_ascii_uppercase(),
+    }
+}
+
+fn is_letter_label(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 4
+        && (s.bytes().all(|c| c.is_ascii_lowercase()) || s.bytes().all(|c| c.is_ascii_uppercase()))
+}
+
+struct V<'a> {
+    doc: &'a FigSmithDocV1,
+}
+
+type VResult = Result<(), Failure>;
+
+fn fail(ptr: impl Into<String>) -> Failure {
+    Failure::invalid(ptr)
+}
+
+impl<'a> V<'a> {
+    fn finite(&self, p: &str, v: f64) -> VResult {
+        if v.is_finite() {
+            Ok(())
+        } else {
+            Err(fail(p))
+        }
+    }
+    /// Absolute mm coordinate: ≤3 dp, |v| ≤ 100000.
+    fn coord(&self, p: &str, v: f64) -> VResult {
+        self.finite(p, v)?;
+        if v.abs() > MAX_ABS_MM || !has_max_dp(v, 3) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    fn point(&self, p: &str, v: Point) -> VResult {
+        self.coord(&format!("{p}/0"), v[0])?;
+        self.coord(&format!("{p}/1"), v[1])
+    }
+    /// mm length in [lo, hi] (inclusive) with ≤3 dp.
+    fn mm(&self, p: &str, v: f64, lo: f64, hi: f64, positive: bool) -> VResult {
+        self.coord(p, v)?;
+        if v < lo || v > hi || (positive && v <= 0.0) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    fn pt(&self, p: &str, v: f64) -> VResult {
+        self.finite(p, v)?;
+        if v <= 0.0 || v > 10_000.0 || !has_max_dp(v, 3) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    fn unit(&self, p: &str, v: f64) -> VResult {
+        self.finite(p, v)?;
+        if !(0.0..=1.0).contains(&v) || !has_max_dp(v, 6) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    fn deg(&self, p: &str, v: f64) -> VResult {
+        self.finite(p, v)?;
+        if !(-180.0..180.0).contains(&v) || !has_max_dp(v, 3) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    fn other(&self, p: &str, v: f64) -> VResult {
+        self.finite(p, v)?;
+        if !has_max_dp(v, 6) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    fn int(&self, p: &str, v: u64) -> VResult {
+        if v > MAX_INT {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+
+    fn base(&self, p: &str, key: &Id, n: &SceneNode) -> VResult {
+        if n.id() != key {
+            return Err(fail(format!("{p}/id")));
+        }
+        self.unit(&format!("{p}/opacity"), n.opacity())?;
+        let cids = n.credit_ids();
+        for (i, c) in cids.iter().enumerate() {
+            if !self.doc.attribution.contains_key(c) {
+                return Err(fail(format!("{p}/creditIds/{i}")));
+            }
+            if i > 0 && cids[i - 1].as_str().as_bytes() >= c.as_str().as_bytes() {
+                return Err(fail(format!("{p}/creditIds/{i}")));
+            }
+        }
+        if let Some(pose) = n.pose() {
+            self.point(&format!("{p}/originMm"), pose.origin_mm)?;
+            self.deg(&format!("{p}/rotationDeg"), pose.rotation_deg)?;
+            self.other(&format!("{p}/scale"), pose.scale)?;
+            if pose.scale <= 0.0 || pose.scale > 10_000.0 {
+                return Err(fail(format!("{p}/scale")));
+            }
+        }
+        Ok(())
+    }
+
+    fn spine(&self, p: &str, s: &Spine) -> Result<f64, Failure> {
+        if s.segments.is_empty() || s.segments.len() > 256 {
+            return Err(fail(format!("{p}/segments")));
+        }
+        self.point(&format!("{p}/start"), s.start)?;
+        for (i, seg) in s.segments.iter().enumerate() {
+            self.point(&format!("{p}/segments/{i}/c1"), seg.c1)?;
+            self.point(&format!("{p}/segments/{i}/c2"), seg.c2)?;
+            self.point(&format!("{p}/segments/{i}/end"), seg.end)?;
+        }
+        let len = spine_arc_length(s);
+        if len <= 0.0 {
+            return Err(fail(p));
+        }
+        if s.closed {
+            let last = s.segments.last().map(|x| x.end).unwrap_or(s.start);
+            if last != s.start {
+                return Err(fail(format!("{p}/closed")));
+            }
+        }
+        Ok(len)
+    }
+
+    fn node(&self, tree: &SceneTree, key: &Id, n: &SceneNode) -> VResult {
+        let p = format!("/nodes/{key}");
+        self.base(&p, key, n)?;
+        let doc = self.doc;
+        match n {
+            SceneNode::Icon(x) => {
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+            }
+            SceneNode::Membrane(x) => {
+                let len = self.spine(&format!("{p}/spine"), &x.spine)?;
+                self.mm(&format!("{p}/thicknessMm"), x.thickness_mm, 0.5, 12.0, true)?;
+                self.mm(
+                    &format!("{p}/headRadiusMm"),
+                    x.head_radius_mm,
+                    0.1,
+                    2.0,
+                    true,
+                )?;
+                self.mm(&format!("{p}/spacingMm"), x.spacing_mm, 0.2, 6.0, true)?;
+                let dia = 2.0 * x.head_radius_mm;
+                if dia > x.thickness_mm + 1e-9 || dia > x.spacing_mm + 1e-9 {
+                    return Err(fail(format!("{p}/headRadiusMm")));
+                }
+                let mut icons = BTreeSet::new();
+                let mut intervals: Vec<(f64, f64, usize)> = Vec::new();
+                for (i, d) in x.docks.iter().enumerate() {
+                    let dp = format!("{p}/docks/{i}");
+                    self.unit(&format!("{dp}/t"), d.t)?;
+                    self.mm(&format!("{dp}/gapMm"), d.gap_mm, 0.1, 20.0, true)?;
+                    match doc.nodes.get(&d.icon_id) {
+                        Some(SceneNode::Icon(_)) if tree.same_scope(&d.icon_id, key) => {}
+                        _ => return Err(fail(format!("{dp}/iconId"))),
+                    }
+                    if !icons.insert(d.icon_id.clone()) {
+                        return Err(fail(format!("{dp}/iconId")));
+                    }
+                    let c = d.t * len;
+                    let (a, b) = (c - d.gap_mm / 2.0, c + d.gap_mm / 2.0);
+                    if !x.spine.closed && (a < 0.0 || b > len) {
+                        return Err(fail(format!("{dp}/gapMm")));
+                    }
+                    if d.gap_mm >= len {
+                        return Err(fail(format!("{dp}/gapMm")));
+                    }
+                    intervals.push((a, b, i));
+                }
+                // Reject overlapping gaps (wrap closed curves).
+                for i in 0..intervals.len() {
+                    for j in (i + 1)..intervals.len() {
+                        let (a0, b0, _) = intervals[i];
+                        let (a1, b1, k) = intervals[j];
+                        let overlap = |s0: f64, e0: f64, s1: f64, e1: f64| s0 < e1 && s1 < e0;
+                        let mut hit = overlap(a0, b0, a1, b1);
+                        if x.spine.closed {
+                            hit |= overlap(a0 + len, b0 + len, a1, b1)
+                                || overlap(a0 - len, b0 - len, a1, b1);
+                        }
+                        if hit {
+                            return Err(fail(format!("{p}/docks/{k}")));
+                        }
+                    }
+                }
+            }
+            SceneNode::Dna(x) => {
+                self.spine(&format!("{p}/spine"), &x.spine)?;
+                if x.spine.closed {
+                    return Err(fail(format!("{p}/spine/closed")));
+                }
+                self.mm(&format!("{p}/pitchMm"), x.pitch_mm, 1.0, 40.0, true)?;
+                self.mm(&format!("{p}/amplitudeMm"), x.amplitude_mm, 0.1, 10.0, true)?;
+                if x.phase_deg != 130.0 {
+                    return Err(fail(format!("{p}/phaseDeg")));
+                }
+                if x.bp_per_turn != 10.5 {
+                    return Err(fail(format!("{p}/bpPerTurn")));
+                }
+            }
+            SceneNode::Microplate(x) => {
+                if ![6, 12, 24, 48, 96, 384].contains(&x.format) {
+                    return Err(fail(format!("{p}/format")));
+                }
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+                if x.wells.len() != x.format as usize {
+                    return Err(fail(format!("{p}/wells")));
+                }
+                for (i, w) in x.wells.iter().enumerate() {
+                    let wp = format!("{p}/wells/{i}/value");
+                    match (w.status, w.value) {
+                        (WellStatus::Ok, Some(v)) => {
+                            self.other(&wp, v)?;
+                            if v.abs() > 1e9 {
+                                return Err(fail(wp));
+                            }
+                        }
+                        (WellStatus::Ok, None) => return Err(fail(wp)),
+                        (_, Some(_)) => return Err(fail(wp)),
+                        (_, None) => {}
+                    }
+                }
+                if let Some(ramp) = &x.color_ramp {
+                    if let Some(mn) = ramp.min {
+                        self.other(&format!("{p}/colorRamp/min"), mn)?;
+                    }
+                    if let Some(mx) = ramp.max {
+                        self.other(&format!("{p}/colorRamp/max"), mx)?;
+                    }
+                }
+                if let Some(sid) = &x.source_id {
+                    if sid != key {
+                        return Err(fail(format!("{p}/sourceId")));
+                    }
+                    let src = doc
+                        .provenance
+                        .get(sid)
+                        .ok_or_else(|| fail(format!("{p}/sourceId")))?;
+                    if src.selector.app != App::Sigcurve
+                        || src.selector.kind != SelectorKind::Plate
+                        || src.render.format != RenderFormat::Plate
+                    {
+                        return Err(fail(format!("/provenance/{sid}/selector")));
+                    }
+                }
+            }
+            SceneNode::Labware(x) => {
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+                self.mm(&format!("{p}/heightMm"), x.height_mm, 0.0, MAX_ABS_MM, true)?;
+                self.unit(&format!("{p}/fraction"), x.fraction)?;
+            }
+            SceneNode::Connector(x) => {
+                self.pt(&format!("{p}/strokePt"), x.stroke_pt)?;
+                if x.from.node_id == x.to.node_id && x.from.port == x.to.port {
+                    return Err(fail(format!("{p}/to")));
+                }
+                for (end, e) in [("from", &x.from), ("to", &x.to)] {
+                    let ep = format!("{p}/{end}");
+                    let target = doc
+                        .nodes
+                        .get(&e.node_id)
+                        .ok_or_else(|| fail(format!("{ep}/nodeId")))?;
+                    if target.is_derived() || &e.node_id == key {
+                        return Err(fail(format!("{ep}/nodeId")));
+                    }
+                    if !tree.same_scope(&e.node_id, key) {
+                        return Err(fail(format!("{ep}/nodeId")));
+                    }
+                    if !node_has_port(doc, target, e.port.as_str()) {
+                        return Err(fail(format!("{ep}/port")));
+                    }
+                }
+            }
+            SceneNode::Text(x) => {
+                self.pt(&format!("{p}/fontPt"), x.font_pt)?;
+                if x.runs.is_empty()
+                    || x.runs.len() > 256
+                    || x.runs.iter().all(|r| r.text.is_empty())
+                {
+                    return Err(fail(format!("{p}/runs")));
+                }
+                for (i, r) in x.runs.iter().enumerate() {
+                    if r.text.chars().count() > 4096 {
+                        return Err(fail(format!("{p}/runs/{i}/text")));
+                    }
+                }
+            }
+            SceneNode::Shape(x) => {
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, false)?;
+                self.mm(
+                    &format!("{p}/heightMm"),
+                    x.height_mm,
+                    0.0,
+                    MAX_ABS_MM,
+                    false,
+                )?;
+                self.mm(
+                    &format!("{p}/radiusMm"),
+                    x.radius_mm,
+                    0.0,
+                    MAX_ABS_MM,
+                    false,
+                )?;
+                self.finite(&format!("{p}/strokePt"), x.stroke_pt)?;
+                if x.stroke_pt < 0.0 || !has_max_dp(x.stroke_pt, 3) {
+                    return Err(fail(format!("{p}/strokePt")));
+                }
+                match x.kind {
+                    ShapeKind::Line => {
+                        if x.width_mm == 0.0 && x.height_mm == 0.0 {
+                            return Err(fail(format!("{p}/widthMm")));
+                        }
+                    }
+                    _ => {
+                        if x.width_mm <= 0.0 || x.height_mm <= 0.0 {
+                            return Err(fail(format!("{p}/widthMm")));
+                        }
+                    }
+                }
+                if x.radius_mm > 0.0
+                    && (x.kind != ShapeKind::Rect
+                        || x.radius_mm > x.width_mm.min(x.height_mm) / 2.0)
+                {
+                    return Err(fail(format!("{p}/radiusMm")));
+                }
+                let visible_stroke = x.stroke.is_some() && x.stroke_pt > 0.0;
+                let ok = match x.kind {
+                    ShapeKind::Line => visible_stroke,
+                    _ => x.fill.is_some() || visible_stroke,
+                };
+                if !ok {
+                    return Err(fail(format!("{p}/stroke")));
+                }
+            }
+            SceneNode::LinkedPanel(x) => {
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+                self.mm(&format!("{p}/heightMm"), x.height_mm, 0.0, MAX_ABS_MM, true)?;
+                if &x.source_id != key || !doc.provenance.contains_key(&x.source_id) {
+                    return Err(fail(format!("{p}/sourceId")));
+                }
+                let src = &doc.provenance[&x.source_id];
+                if src.selector.kind == SelectorKind::Plate {
+                    return Err(fail(format!("/provenance/{key}/selector/kind")));
+                }
+            }
+            SceneNode::Group(x) => {
+                if let Some(panel) = &x.panel {
+                    let pp = format!("{p}/panel");
+                    self.point(&format!("{pp}/frame"), [panel.frame.x, panel.frame.y])?;
+                    self.mm(
+                        &format!("{pp}/frame/w"),
+                        panel.frame.w,
+                        0.0,
+                        MAX_ABS_MM,
+                        true,
+                    )?;
+                    self.mm(
+                        &format!("{pp}/frame/h"),
+                        panel.frame.h,
+                        0.0,
+                        MAX_ABS_MM,
+                        true,
+                    )?;
+                    self.pt(&format!("{pp}/labelPt"), panel.label_pt)?;
+                    self.point(&format!("{pp}/offsetMm"), panel.offset_mm)?;
+                    if !is_letter_label(&panel.letter) {
+                        return Err(fail(format!("{pp}/letter")));
+                    }
+                    // Panel frames are non-nested.
+                    for a in tree.ancestors(key) {
+                        if let Some(SceneNode::Group(g)) = doc.nodes.get(&a) {
+                            if g.panel.is_some() {
+                                return Err(fail(pp));
+                            }
+                        }
+                    }
+                }
+            }
+            SceneNode::ScaleBar(x) => {
+                let target = doc.nodes.get(&x.panel_id);
+                if !matches!(target, Some(SceneNode::LinkedPanel(_)))
+                    || !tree.same_scope(&x.panel_id, key)
+                {
+                    return Err(fail(format!("{p}/panelId")));
+                }
+                self.other(&format!("{p}/lengthUm"), x.length_um)?;
+                if x.length_um <= 0.0 || x.length_um > 1e9 {
+                    return Err(fail(format!("{p}/lengthUm")));
+                }
+                for (i, v) in x.inset_mm.iter().enumerate() {
+                    self.mm(&format!("{p}/insetMm/{i}"), *v, 0.0, MAX_ABS_MM, false)?;
+                }
+                self.pt(&format!("{p}/strokePt"), x.stroke_pt)?;
+                self.pt(&format!("{p}/fontPt"), x.font_pt)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn credit(&self, key: &Id, c: &Credit) -> VResult {
+        let p = format!("/attribution/{key}");
+        if &c.id != key {
+            return Err(fail(format!("{p}/id")));
+        }
+        for (i, v) in c.view_box.iter().enumerate() {
+            self.other(&format!("{p}/viewBox/{i}"), *v)?;
+            if *v <= 0.0 {
+                return Err(fail(format!("{p}/viewBox/{i}")));
+            }
+        }
+        for (i, port) in c.ports.iter().enumerate() {
+            self.other(&format!("{p}/ports/{i}/x"), port.x)?;
+            self.other(&format!("{p}/ports/{i}/y"), port.y)?;
+        }
+        let mut names = BTreeSet::new();
+        if !c.ports.iter().all(|pt| names.insert(pt.name.clone())) {
+            return Err(fail(format!("{p}/ports")));
+        }
+        if !sorted_unique(&c.tags) {
+            return Err(fail(format!("{p}/tags")));
+        }
+        Ok(())
+    }
+
+    fn source(&self, key: &Id, s: &Source) -> VResult {
+        let p = format!("/provenance/{key}");
+        let owner = self.doc.nodes.get(key);
+        let owned = match owner {
+            Some(SceneNode::LinkedPanel(lp)) => &lp.source_id == key,
+            Some(SceneNode::Microplate(mp)) => mp.source_id.as_ref() == Some(key),
+            _ => false,
+        };
+        if !owned {
+            return Err(fail(p));
+        }
+        if !is_valid_workspace_file(&s.selector.file) {
+            return Err(fail(format!("{p}/selector/file")));
+        }
+        if !selector_kind_allowed(s.selector.app, s.selector.kind) {
+            return Err(fail(format!("{p}/selector/kind")));
+        }
+        let r = &s.render;
+        self.mm(
+            &format!("{p}/render/widthMm"),
+            r.width_mm,
+            0.0,
+            MAX_ABS_MM,
+            true,
+        )?;
+        self.mm(
+            &format!("{p}/render/heightMm"),
+            r.height_mm,
+            0.0,
+            MAX_ABS_MM,
+            true,
+        )?;
+        if r.dpi == 0 || r.dpi > 2400 {
+            return Err(fail(format!("{p}/render/dpi")));
+        }
+        let format_ok = matches!(
+            (s.selector.kind, r.format),
+            (SelectorKind::Plate, RenderFormat::Plate)
+                | (SelectorKind::Image, RenderFormat::Png)
+                | (SelectorKind::Panel, RenderFormat::Png | RenderFormat::Svg)
+                | (
+                    SelectorKind::Map | SelectorKind::Gate | SelectorKind::Plot,
+                    RenderFormat::Svg
+                )
+        );
+        if !format_ok {
+            return Err(fail(format!("{p}/render/format")));
+        }
+        if s.history.is_empty() {
+            return Err(fail(format!("{p}/history")));
+        }
+        for (i, e) in s.history.iter().enumerate() {
+            let ep = format!("{p}/history/{i}");
+            if !sorted_unique_hash(&e.raw_input_sha256s) {
+                return Err(fail(format!("{ep}/rawInputSha256s")));
+            }
+            let m = &e.media;
+            self.int(&format!("{ep}/media/bytes"), m.bytes)?;
+            match m.mime {
+                Mime::Png => {
+                    match m.native_px {
+                        Some([w, h]) if w > 0 && h > 0 => {}
+                        _ => return Err(fail(format!("{ep}/media/nativePx"))),
+                    }
+                    if let Some(u) = m.um_per_px {
+                        self.other(&format!("{ep}/media/umPerPx"), u)?;
+                        if u <= 0.0 {
+                            return Err(fail(format!("{ep}/media/umPerPx")));
+                        }
+                    }
+                }
+                Mime::Svg | Mime::Json => {
+                    if m.native_px.is_some() || m.um_per_px.is_some() {
+                        return Err(fail(format!("{ep}/media/nativePx")));
+                    }
+                }
+            }
+            let mime_ok = matches!(
+                (r.format, m.mime),
+                (RenderFormat::Svg, Mime::Svg)
+                    | (RenderFormat::Png, Mime::Png)
+                    | (RenderFormat::Plate, Mime::Json)
+            );
+            if !mime_ok {
+                return Err(fail(format!("{ep}/media/mime")));
+            }
+            if m.embedded_bar_verified && m.mime != Mime::Png {
+                return Err(fail(format!("{ep}/media/embeddedBarVerified")));
+            }
+        }
+        Ok(())
+    }
+}
+
+fn sorted_unique(v: &[String]) -> bool {
+    v.windows(2).all(|w| w[0].as_bytes() < w[1].as_bytes())
+}
+
+fn sorted_unique_hash(v: &[HashHex]) -> bool {
+    v.windows(2).all(|w| w[0].as_str() < w[1].as_str())
+}
+
+/// Whether `node` exposes the named anchor port (standard four, or icon manifest ports).
+pub fn node_has_port(doc: &FigSmithDocV1, node: &SceneNode, port: &str) -> bool {
+    if node.is_derived() {
+        return false;
+    }
+    if STANDARD_PORTS.contains(&port) {
+        return true;
+    }
+    if let SceneNode::Icon(ic) = node {
+        if let Some(c) = doc.attribution.get(&ic.icon_id) {
+            return c.ports.iter().any(|p| p.name.as_str() == port);
+        }
+    }
+    false
+}
+
+/// Cubic Bézier evaluation.
+pub fn cubic_point(p0: Point, c1: Point, c2: Point, p3: Point, t: f64) -> Point {
+    let u = 1.0 - t;
+    let a = u * u * u;
+    let b = 3.0 * u * u * t;
+    let c = 3.0 * u * t * t;
+    let d = t * t * t;
+    [
+        a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0],
+        a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1],
+    ]
+}
+
+/// Arc length of a spine (64 chords per segment; deterministic).
+pub fn spine_arc_length(s: &Spine) -> f64 {
+    let mut len = 0.0;
+    let mut p0 = s.start;
+    for seg in &s.segments {
+        let mut prev = p0;
+        for i in 1..=64 {
+            let q = cubic_point(p0, seg.c1, seg.c2, seg.end, i as f64 / 64.0);
+            len += ((q[0] - prev[0]).powi(2) + (q[1] - prev[1]).powi(2)).sqrt();
+            prev = q;
+        }
+        p0 = seg.end;
+    }
+    len
+}
+
+/// Validate an entire document against §§1–4. Returns the first violation (stable order:
+/// header, layers, tree, nodes by ID, attribution by ID, provenance by ID).
+pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
+    let v = V { doc };
+    // Artboard
+    let a = &doc.artboard;
+    v.mm("/artboard/widthMm", a.width_mm, 0.0, MAX_ABS_MM, true)?;
+    v.mm("/artboard/heightMm", a.height_mm, 0.0, MAX_ABS_MM, true)?;
+    v.mm("/artboard/bleedMm", a.bleed_mm, 0.0, MAX_ABS_MM, false)?;
+    if doc.title.chars().count() > 4096 {
+        return Err(fail("/title"));
+    }
+    if doc.layers.is_empty() {
+        return Err(fail("/layers"));
+    }
+    let mut layer_ids = BTreeSet::new();
+    for (i, l) in doc.layers.iter().enumerate() {
+        if !layer_ids.insert(l.id.clone()) {
+            return Err(fail(format!("/layers/{i}/id")));
+        }
+    }
+    if let Some(refs) = &doc.caption_panel_refs {
+        for (i, r) in refs.iter().enumerate() {
+            if !is_letter_label(r) {
+                return Err(fail(format!("/captionPanelRefs/{i}")));
+            }
+        }
+    }
+    let tree = SceneTree::build(doc)?;
+    for (k, n) in &doc.nodes {
+        v.node(&tree, k, n)?;
+    }
+    // Ledger contains referenced records only.
+    let referenced: BTreeSet<&Id> = doc
+        .nodes
+        .values()
+        .flat_map(|n| n.credit_ids().iter())
+        .collect();
+    for (k, c) in &doc.attribution {
+        v.credit(k, c)?;
+        if !referenced.contains(k) {
+            return Err(fail(format!("/attribution/{k}")));
+        }
+    }
+    for (k, s) in &doc.provenance {
+        v.source(k, s)?;
+    }
+    Ok(tree)
+}

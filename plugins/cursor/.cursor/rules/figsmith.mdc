@@ -1,0 +1,19 @@
+---
+description: Compose, revise, audit, and export FigSmith scientific figures using vetted icons, parametric biology primitives, linked BioSuite panels, and Reviewer #2 preflight.
+globs:
+  - "**/*.figsmith"
+  - "**/*.figsmithz"
+alwaysApply: false
+---
+
+# FigSmith Scientific Figure Rule
+
+Follow `skills/figsmith-figure-harness/SKILL.md` for every FigSmith manuscript plate, pathway schematic, workflow timeline, or graphical abstract task.
+
+## Mandatory Guardrails
+- **Vetted-Vector Only:** Use only verified `iconId`s returned by `search_icons` and FigSmith's 28 V1.0 MCP tools (`figsmith-mcp`). Never invent raw `<svg>`, freehand paths, trademarked logos, or synthetic experimental measurements.
+- **Scientist Owns Biology:** Confirm biological compartments, edge signs (`activation`, `inhibition`, `catalysis`, `transport`, `binding`, `bidirectional`), `+P` phosphorylation flags, doses, time units, and microscopy scale-bar calibrations (`µm/px`) directly from user-supplied evidence.
+- **Print-First Geometry:** Target immutable journal presets from `list_journal_presets` (Nature `89`/`183 mm`, Science `57`/`55`/`121`/`184 mm`, Cell `85`/`174 mm`, PLOS PACE `<= 10 MB` white LZW TIFF), bundled `Arimo` + `STIX Two Math` typography, and `>= 0.5 pt` strokes.
+- **Reviewer #2 Audit Loop:** Run `run_reviewer_audit` on the exact target, apply only current native `Report.fix` IDs (`font_floor`, `stroke_floor`, `resequence`, `isotropic`) via `apply_audit_fixes`, and stop after at most two repair rounds. Never hide warnings or alter scientific pixels.
+- **Privacy Shield (R-18):** Respect server-enforced privacy tiers. Under `metrics_only_redaction`, stop all image calls on `PRIVACY_PIXEL_REDACTED` and rely strictly on numeric diagnostics and session-safe IDs. Under `airgapped_local_only`, forbid non-loopback routes (`PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED`).
+- **Human-in-the-Loop & Attribution:** Work on a private proposal branch; never self-accept. Run `generate_attribution_credit` and preserve non-dismissible `CC-BY-3.0` warnings and append-only `CC-BY-4.0` modification history.

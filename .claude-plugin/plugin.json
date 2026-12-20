@@ -1,0 +1,34 @@
+{
+  "name": "figsmith",
+  "version": "0.1.0",
+  "description": "Local-first MIT scientific figure & multi-panel manuscript plate harness for FigSmith: bundles the figsmith-figure-harness skill and 28 vetted-vector MCP tools with Reviewer #2 preflight and 3-tier Privacy Shield.",
+  "author": {
+    "name": "Bio for Humanity",
+    "url": "https://github.com/jameshyojaelee/FigSmith"
+  },
+  "homepage": "https://github.com/jameshyojaelee/FigSmith",
+  "repository": "https://github.com/jameshyojaelee/FigSmith",
+  "license": "MIT",
+  "keywords": [
+    "biology",
+    "scientific-figures",
+    "manuscript-plates",
+    "svg",
+    "mcp",
+    "bio-for-humanity"
+  ],
+  "skills": [
+    "./skills/figsmith-figure-harness"
+  ],
+  "mcpServers": {
+    "figsmith-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@figsmith/cli",
+        "mcp",
+        "stdio"
+      ]
+    }
+  }
+}

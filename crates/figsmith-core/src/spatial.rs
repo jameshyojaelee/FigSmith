@@ -1,0 +1,728 @@
+//! World geometry (§3 pose algebra), anchor ports, connector routes and the `rstar 0.14`
+//! spatial index used for hit-testing, viewport culling, magnetic port snapping and smart
+//! laser alignment guides.
+
+use std::collections::BTreeMap;
+
+use rstar::{RTree, RTreeObject, AABB};
+
+use crate::schema::{
+    cubic_point, BoxMm, Corner, FigSmithDocV1, Id, Point, Pose, Route, SceneNode, SceneTree, Spine,
+    TextAlign, TextNode, MM_PER_PT, PLATE_ASPECT, STANDARD_PORTS,
+};
+
+// ---------------------------------------------------------------------------------------------
+// Affine algebra
+// ---------------------------------------------------------------------------------------------
+
+/// 2-D affine map `x' = a·x + c·y + e`, `y' = b·x + d·y + f` (y down, mm).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Affine {
+    pub a: f64,
+    pub b: f64,
+    pub c: f64,
+    pub d: f64,
+    pub e: f64,
+    pub f: f64,
+}
+
+impl Affine {
+    pub const IDENTITY: Affine = Affine {
+        a: 1.0,
+        b: 0.0,
+        c: 0.0,
+        d: 1.0,
+        e: 0.0,
+        f: 0.0,
+    };
+    pub fn translate(x: f64, y: f64) -> Self {
+        Affine {
+            e: x,
+            f: y,
+            ..Self::IDENTITY
+        }
+    }
+    /// Clockwise rotation in a y-down frame.
+    pub fn rotate_deg(deg: f64) -> Self {
+        let r = deg.to_radians();
+        let (s, c) = r.sin_cos();
+        Affine {
+            a: c,
+            b: s,
+            c: -s,
+            d: c,
+            e: 0.0,
+            f: 0.0,
+        }
+    }
+    pub fn scale(s: f64) -> Self {
+        Affine {
+            a: s,
+            d: s,
+            ..Self::IDENTITY
+        }
+    }
+    /// `self × o` (apply `o` first).
+    pub fn then_local(&self, o: &Affine) -> Affine {
+        Affine {
+            a: self.a * o.a + self.c * o.b,
+            b: self.b * o.a + self.d * o.b,
+            c: self.a * o.c + self.c * o.d,
+            d: self.b * o.c + self.d * o.d,
+            e: self.a * o.e + self.c * o.f + self.e,
+            f: self.b * o.e + self.d * o.f + self.f,
+        }
+    }
+    pub fn apply(&self, p: Point) -> Point {
+        [
+            self.a * p[0] + self.c * p[1] + self.e,
+            self.b * p[0] + self.d * p[1] + self.f,
+        ]
+    }
+    pub fn apply_vector(&self, v: Point) -> Point {
+        [self.a * v[0] + self.c * v[1], self.b * v[0] + self.d * v[1]]
+    }
+    pub fn inverse(&self) -> Option<Affine> {
+        let det = self.a * self.d - self.b * self.c;
+        if det.abs() < 1e-15 {
+            return None;
+        }
+        let a = self.d / det;
+        let b = -self.b / det;
+        let c = -self.c / det;
+        let d = self.a / det;
+        Some(Affine {
+            a,
+            b,
+            c,
+            d,
+            e: -(a * self.e + c * self.f),
+            f: -(b * self.e + d * self.f),
+        })
+    }
+    /// Singular values (min, max) of the linear part.
+    pub fn singular_values(&self) -> (f64, f64) {
+        let (a, b, c, d) = (self.a, self.b, self.c, self.d);
+        let s1 = a * a + b * b + c * c + d * d;
+        let det = (a * d - b * c).abs();
+        let disc = (s1 * s1 - 4.0 * det * det).max(0.0).sqrt();
+        let max = ((s1 + disc) / 2.0).sqrt();
+        let min = ((s1 - disc) / 2.0).max(0.0).sqrt();
+        (min, max)
+    }
+    /// Map a local box to its world AABB.
+    pub fn map_box(&self, b: &BoxMm) -> BoxMm {
+        let pts = [
+            self.apply([b.x, b.y]),
+            self.apply([b.max_x(), b.y]),
+            self.apply([b.x, b.max_y()]),
+            self.apply([b.max_x(), b.max_y()]),
+        ];
+        aabb_of(&pts).unwrap_or(*b)
+    }
+}
+
+/// `translate(origin) × rotate(clockwise) × scale` (§3).
+pub fn pose_affine(p: &Pose) -> Affine {
+    Affine::translate(p.origin_mm[0], p.origin_mm[1])
+        .then_local(&Affine::rotate_deg(p.rotation_deg))
+        .then_local(&Affine::scale(p.scale))
+}
+
+/// AABB of a point set.
+pub fn aabb_of(pts: &[Point]) -> Option<BoxMm> {
+    let first = pts.first()?;
+    let (mut x0, mut y0, mut x1, mut y1) = (first[0], first[1], first[0], first[1]);
+    for p in pts {
+        x0 = x0.min(p[0]);
+        y0 = y0.min(p[1]);
+        x1 = x1.max(p[0]);
+        y1 = y1.max(p[1]);
+    }
+    Some(BoxMm {
+        x: x0,
+        y: y0,
+        w: x1 - x0,
+        h: y1 - y0,
+    })
+}
+
+fn inflate(b: BoxMm, r: f64) -> BoxMm {
+    BoxMm {
+        x: b.x - r,
+        y: b.y - r,
+        w: b.w + 2.0 * r,
+        h: b.h + 2.0 * r,
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Text metrics
+// ---------------------------------------------------------------------------------------------
+
+/// Supplies local text boxes. Core does not bundle a shaper; `figsmith-export` provides the
+/// harfrust/Arimo implementation. Box is relative to the first-baseline alignment anchor.
+pub trait TextMetrics {
+    fn text_box(&self, node: &TextNode) -> BoxMm;
+    /// True when boxes come from real shaping (required for FIG-005 completeness).
+    fn is_shaped(&self) -> bool;
+}
+
+/// Deterministic non-shaping estimate (fixed advance per scalar). Used for interactive
+/// bounds before shaping is available; auditor rules never treat it as shaped evidence.
+#[derive(Debug, Clone, Copy)]
+pub struct HeuristicTextMetrics {
+    pub advance_em: f64,
+    pub ascent_em: f64,
+    pub descent_em: f64,
+}
+
+impl Default for HeuristicTextMetrics {
+    fn default() -> Self {
+        // Arimo-like vertical metrics; 0.55 em mean advance.
+        Self {
+            advance_em: 0.55,
+            ascent_em: 0.905,
+            descent_em: 0.212,
+        }
+    }
+}
+
+/// Text lines (explicit LF breaks only) as scalar counts.
+pub fn text_lines(node: &TextNode) -> Vec<usize> {
+    let joined: String = node.runs.iter().map(|r| r.text.as_str()).collect();
+    joined.split('\n').map(|l| l.chars().count()).collect()
+}
+
+impl TextMetrics for HeuristicTextMetrics {
+    fn text_box(&self, node: &TextNode) -> BoxMm {
+        let em = node.font_pt * MM_PER_PT;
+        let lines = text_lines(node);
+        let max_chars = lines.iter().copied().max().unwrap_or(0) as f64;
+        let w = max_chars * self.advance_em * em;
+        let n = lines.len().max(1) as f64;
+        let top = -self.ascent_em * em;
+        let h = self.ascent_em * em + (n - 1.0) * 1.2 * em + self.descent_em * em;
+        let x = match node.align {
+            TextAlign::Left => 0.0,
+            TextAlign::Center => -w / 2.0,
+            TextAlign::Right => -w,
+        };
+        BoxMm { x, y: top, w, h }
+    }
+    fn is_shaped(&self) -> bool {
+        false
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Scene geometry
+// ---------------------------------------------------------------------------------------------
+
+/// Resolved world geometry for every node.
+#[derive(Debug, Clone, Default)]
+pub struct SceneGeometry {
+    /// World transform of posed nodes (and parent transform for derived nodes).
+    pub world: BTreeMap<Id, Affine>,
+    /// Local (pre-pose) boxes of posed leaf nodes.
+    pub local: BTreeMap<Id, BoxMm>,
+    /// World AABB of every node whose geometry is resolvable.
+    pub bounds: BTreeMap<Id, BoxMm>,
+    /// Connector routes in world mm (polyline, or 4 Bézier points for `curve`).
+    pub routes: BTreeMap<Id, Vec<Point>>,
+}
+
+fn spine_box(s: &Spine) -> Option<BoxMm> {
+    let mut pts = vec![s.start];
+    for seg in &s.segments {
+        pts.extend([seg.c1, seg.c2, seg.end]);
+    }
+    aabb_of(&pts)
+}
+
+/// Icon local box height from its credit viewBox aspect (square if unresolved).
+pub fn icon_height(doc: &FigSmithDocV1, icon_id: &Id, width: f64) -> f64 {
+    doc.attribution
+        .get(icon_id)
+        .map(|c| width * c.view_box[1] / c.view_box[0])
+        .unwrap_or(width)
+}
+
+/// Local box of a posed leaf node (None for groups and derived nodes).
+pub fn local_box(
+    doc: &FigSmithDocV1,
+    node: &SceneNode,
+    metrics: &dyn TextMetrics,
+) -> Option<BoxMm> {
+    let b = |w: f64, h: f64| BoxMm {
+        x: 0.0,
+        y: 0.0,
+        w,
+        h,
+    };
+    match node {
+        SceneNode::Icon(n) => Some(b(n.width_mm, icon_height(doc, &n.icon_id, n.width_mm))),
+        SceneNode::Membrane(n) => spine_box(&n.spine).map(|x| inflate(x, n.thickness_mm / 2.0)),
+        SceneNode::Dna(n) => spine_box(&n.spine).map(|x| inflate(x, n.amplitude_mm)),
+        SceneNode::Microplate(n) => Some(b(n.width_mm, n.width_mm / PLATE_ASPECT)),
+        SceneNode::Labware(n) => Some(b(n.width_mm, n.height_mm)),
+        SceneNode::Text(n) => Some(metrics.text_box(n)),
+        SceneNode::Shape(n) => Some(b(n.width_mm, n.height_mm)),
+        SceneNode::LinkedPanel(n) => Some(b(n.width_mm, n.height_mm)),
+        SceneNode::Group(_) | SceneNode::Connector(_) | SceneNode::ScaleBar(_) => None,
+    }
+}
+
+/// Scale bar local box within its panel (needs calibrated PNG media).
+pub fn scale_bar_local_box(
+    doc: &FigSmithDocV1,
+    bar: &crate::schema::ScaleBarNode,
+) -> Option<BoxMm> {
+    let SceneNode::LinkedPanel(panel) = doc.nodes.get(&bar.panel_id)? else {
+        return None;
+    };
+    let media = &doc.provenance.get(&panel.source_id)?.current()?.media;
+    let um_per_px = media.um_per_px?;
+    let native = media.native_px?;
+    let w = bar.length_um / um_per_px * panel.width_mm / native[0] as f64;
+    let h = bar.stroke_pt * MM_PER_PT + bar.font_pt * MM_PER_PT * 1.2;
+    let [ix, iy] = bar.inset_mm;
+    let (x, y) = match bar.corner {
+        Corner::Tl => (ix, iy),
+        Corner::Tr => (panel.width_mm - ix - w, iy),
+        Corner::Bl => (ix, panel.height_mm - iy - h),
+        Corner::Br => (panel.width_mm - ix - w, panel.height_mm - iy - h),
+    };
+    Some(BoxMm { x, y, w, h })
+}
+
+impl SceneGeometry {
+    /// Resolve world transforms and bounds (paint order; groups union their children).
+    pub fn build(
+        doc: &FigSmithDocV1,
+        tree: &SceneTree,
+        metrics: &dyn TextMetrics,
+    ) -> SceneGeometry {
+        let mut g = SceneGeometry::default();
+        // Pass 1: transforms (parents precede children in paint order).
+        for nid in &tree.order {
+            let parent_t = match tree.parent.get(nid) {
+                Some(crate::schema::ParentRef::Group(p)) => {
+                    g.world.get(p).copied().unwrap_or(Affine::IDENTITY)
+                }
+                _ => Affine::IDENTITY,
+            };
+            let node = &doc.nodes[nid];
+            let t = match node.pose() {
+                Some(p) => parent_t.then_local(&pose_affine(&p)),
+                None => parent_t,
+            };
+            g.world.insert(nid.clone(), t);
+            if let Some(lb) = local_box(doc, node, metrics) {
+                g.local.insert(nid.clone(), lb);
+                g.bounds.insert(nid.clone(), t.map_box(&lb));
+            }
+        }
+        // Pass 2: derived scale bars (need panel world transforms).
+        for nid in &tree.order {
+            if let SceneNode::ScaleBar(bar) = &doc.nodes[nid] {
+                if let (Some(lb), Some(pt)) =
+                    (scale_bar_local_box(doc, bar), g.world.get(&bar.panel_id))
+                {
+                    g.bounds.insert(nid.clone(), pt.map_box(&lb));
+                }
+            }
+        }
+        // Pass 3: groups bottom-up (reverse preorder visits children before parents).
+        for nid in tree.order.iter().rev() {
+            if let SceneNode::Group(grp) = &doc.nodes[nid] {
+                let t = g.world[nid];
+                let b = if let Some(panel) = &grp.panel {
+                    Some(t.map_box(&panel.frame))
+                } else {
+                    grp.children
+                        .iter()
+                        .filter_map(|c| g.bounds.get(c).copied())
+                        .reduce(|a, b| a.union(&b))
+                };
+                if let Some(b) = b {
+                    g.bounds.insert(nid.clone(), b);
+                }
+            }
+        }
+        // Pass 4: connectors.
+        for nid in &tree.order {
+            if let SceneNode::Connector(c) = &doc.nodes[nid] {
+                let a = port_point(doc, &g, &c.from.node_id, c.from.port.as_str());
+                let b = port_point(doc, &g, &c.to.node_id, c.to.port.as_str());
+                if let (Some((pa, na)), Some((pb, nb))) = (a, b) {
+                    let route = connector_route(c.route, pa, na, pb, nb);
+                    if let Some(bx) = aabb_of(&route) {
+                        g.bounds
+                            .insert(nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
+                    }
+                    g.routes.insert(nid.clone(), route);
+                }
+            }
+        }
+        g
+    }
+}
+
+/// Route points: straight `[a,b]`; orthogonal midpoint-x dogleg; curve cubic controls on the
+/// outward normals at one third of the endpoint distance (§3).
+pub fn connector_route(route: Route, a: Point, na: Point, b: Point, nb: Point) -> Vec<Point> {
+    match route {
+        Route::Straight => vec![a, b],
+        Route::Orthogonal => {
+            let mx = (a[0] + b[0]) / 2.0;
+            vec![a, [mx, a[1]], [mx, b[1]], b]
+        }
+        Route::Curve => {
+            let d = ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt() / 3.0;
+            vec![
+                a,
+                [a[0] + na[0] * d, a[1] + na[1] * d],
+                [b[0] + nb[0] * d, b[1] + nb[1] * d],
+                b,
+            ]
+        }
+    }
+}
+
+/// Flatten a route into a polyline (curves sampled at 16 steps).
+pub fn route_polyline(route: Route, pts: &[Point]) -> Vec<Point> {
+    if route == Route::Curve && pts.len() == 4 {
+        (0..=16)
+            .map(|i| cubic_point(pts[0], pts[1], pts[2], pts[3], i as f64 / 16.0))
+            .collect()
+    } else {
+        pts.to_vec()
+    }
+}
+
+fn normalize(v: Point) -> Point {
+    let l = (v[0] * v[0] + v[1] * v[1]).sqrt();
+    if l < 1e-12 {
+        [0.0, 0.0]
+    } else {
+        [v[0] / l, v[1] / l]
+    }
+}
+
+/// All anchor ports of a node: `(name, world point, outward unit normal)`.
+pub fn node_ports(
+    doc: &FigSmithDocV1,
+    geom: &SceneGeometry,
+    nid: &Id,
+) -> Vec<(String, Point, Point)> {
+    let Some(node) = doc.nodes.get(nid) else {
+        return Vec::new();
+    };
+    if node.is_derived() {
+        return Vec::new();
+    }
+    let t = geom.world.get(nid).copied().unwrap_or(Affine::IDENTITY);
+    let (lb, tt) = match geom.local.get(nid) {
+        Some(lb) => (*lb, t),
+        None => match geom.bounds.get(nid) {
+            // Groups: use their world AABB edges.
+            Some(b) => (*b, Affine::IDENTITY),
+            None => return Vec::new(),
+        },
+    };
+    let c = lb.center();
+    let local = [
+        ([c[0], lb.y], [0.0, -1.0]),
+        ([lb.max_x(), c[1]], [1.0, 0.0]),
+        ([c[0], lb.max_y()], [0.0, 1.0]),
+        ([lb.x, c[1]], [-1.0, 0.0]),
+    ];
+    let mut out: Vec<(String, Point, Point)> = STANDARD_PORTS
+        .iter()
+        .zip(local.iter())
+        .map(|(name, (p, n))| {
+            (
+                (*name).to_owned(),
+                tt.apply(*p),
+                normalize(tt.apply_vector(*n)),
+            )
+        })
+        .collect();
+    if let SceneNode::Icon(ic) = node {
+        if let Some(credit) = doc.attribution.get(&ic.icon_id) {
+            let k = ic.width_mm / credit.view_box[0];
+            for p in &credit.ports {
+                let lp = [p.x * k, p.y * k];
+                let n = normalize([lp[0] - c[0], lp[1] - c[1]]);
+                out.push((
+                    p.name.as_str().to_owned(),
+                    t.apply(lp),
+                    normalize(t.apply_vector(n)),
+                ));
+            }
+        }
+    }
+    out
+}
+
+fn port_point(
+    doc: &FigSmithDocV1,
+    geom: &SceneGeometry,
+    nid: &Id,
+    port: &str,
+) -> Option<(Point, Point)> {
+    node_ports(doc, geom, nid)
+        .into_iter()
+        .find(|(n, _, _)| n == port)
+        .map(|(_, p, n)| (p, n))
+}
+
+// ---------------------------------------------------------------------------------------------
+// R-tree index
+// ---------------------------------------------------------------------------------------------
+
+/// Axis-aligned scene node entry stored in the `rstar 0.14` spatial index.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpatialBounds {
+    pub node_id: String,
+    pub min: [f64; 2],
+    pub max: [f64; 2],
+}
+
+impl RTreeObject for SpatialBounds {
+    type Envelope = AABB<[f64; 2]>;
+    fn envelope(&self) -> Self::Envelope {
+        AABB::from_corners(self.min, self.max)
+    }
+}
+
+/// R-tree over effectively visible node bounds plus paint order.
+#[derive(Debug, Clone)]
+pub struct SpatialIndex {
+    pub tree: RTree<SpatialBounds>,
+    pub paint_index: BTreeMap<Id, usize>,
+    pub geometry: SceneGeometry,
+}
+
+/// Magnetic snap target.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PortHit {
+    pub node_id: Id,
+    pub port: String,
+    pub at: Point,
+    pub distance: f64,
+}
+
+/// Guide axis.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GuideAxis {
+    /// Vertical laser line at constant x.
+    X,
+    /// Horizontal laser line at constant y.
+    Y,
+}
+
+/// One smart laser guide.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Guide {
+    pub axis: GuideAxis,
+    /// Constant coordinate of the guide line.
+    pub at: f64,
+    /// Partner node (None for the artboard).
+    pub partner: Option<Id>,
+}
+
+/// Snapped move suggestion.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GuideSnap {
+    pub dx: f64,
+    pub dy: f64,
+    pub guides: Vec<Guide>,
+}
+
+impl SpatialIndex {
+    pub fn build(doc: &FigSmithDocV1, tree: &SceneTree, metrics: &dyn TextMetrics) -> SpatialIndex {
+        let geometry = SceneGeometry::build(doc, tree, metrics);
+        let mut items = Vec::new();
+        let mut paint_index = BTreeMap::new();
+        for (i, nid) in tree.order.iter().enumerate() {
+            paint_index.insert(nid.clone(), i);
+            if !tree.effective_visible(doc, nid) {
+                continue;
+            }
+            if let Some(b) = geometry.bounds.get(nid) {
+                items.push(SpatialBounds {
+                    node_id: nid.as_str().to_owned(),
+                    min: [b.x, b.y],
+                    max: [b.max_x(), b.max_y()],
+                });
+            }
+        }
+        SpatialIndex {
+            tree: RTree::bulk_load(items),
+            paint_index,
+            geometry,
+        }
+    }
+
+    fn order_of(&self, s: &str) -> usize {
+        self.paint_index.get(s).copied().unwrap_or(0)
+    }
+
+    /// Nodes whose bounds lie within `tolerance` of `at`, frontmost first.
+    pub fn hit(&self, at: Point, tolerance: f64) -> Vec<Id> {
+        let env = AABB::from_corners(
+            [at[0] - tolerance, at[1] - tolerance],
+            [at[0] + tolerance, at[1] + tolerance],
+        );
+        let mut hits: Vec<&SpatialBounds> = self
+            .tree
+            .locate_in_envelope_intersecting(env)
+            .filter(|b| {
+                let dx = (b.min[0] - at[0]).max(0.0).max(at[0] - b.max[0]);
+                let dy = (b.min[1] - at[1]).max(0.0).max(at[1] - b.max[1]);
+                dx * dx + dy * dy <= tolerance * tolerance
+            })
+            .collect();
+        hits.sort_by(|a, b| {
+            self.order_of(&b.node_id)
+                .cmp(&self.order_of(&a.node_id))
+                .then_with(|| a.node_id.cmp(&b.node_id))
+        });
+        hits.iter()
+            .filter_map(|b| Id::new(b.node_id.clone()).ok())
+            .collect()
+    }
+
+    /// Visible nodes intersecting the viewport, in paint order (back to front).
+    pub fn cull(&self, viewport: &BoxMm) -> Vec<Id> {
+        let env = AABB::from_corners(
+            [viewport.x, viewport.y],
+            [viewport.max_x(), viewport.max_y()],
+        );
+        let mut ids: Vec<&SpatialBounds> = self.tree.locate_in_envelope_intersecting(env).collect();
+        ids.sort_by_key(|b| self.order_of(&b.node_id));
+        ids.iter()
+            .filter_map(|b| Id::new(b.node_id.clone()).ok())
+            .collect()
+    }
+
+    /// Nearest anchor port within `radius` mm (ties: node ID, then port name).
+    pub fn snap_port(
+        &self,
+        doc: &FigSmithDocV1,
+        at: Point,
+        radius: f64,
+        exclude: &[Id],
+    ) -> Option<PortHit> {
+        let env = AABB::from_corners(
+            [at[0] - radius, at[1] - radius],
+            [at[0] + radius, at[1] + radius],
+        );
+        let mut best: Option<PortHit> = None;
+        let mut cands: Vec<&SpatialBounds> =
+            self.tree.locate_in_envelope_intersecting(env).collect();
+        cands.sort_by(|a, b| a.node_id.cmp(&b.node_id));
+        for c in cands {
+            let Ok(nid) = Id::new(c.node_id.clone()) else {
+                continue;
+            };
+            if exclude.contains(&nid) {
+                continue;
+            }
+            for (name, p, _) in node_ports(doc, &self.geometry, &nid) {
+                let d = ((p[0] - at[0]).powi(2) + (p[1] - at[1]).powi(2)).sqrt();
+                if d > radius {
+                    continue;
+                }
+                let better = match &best {
+                    None => true,
+                    Some(b) => d < b.distance - 1e-12,
+                };
+                if better {
+                    best = Some(PortHit {
+                        node_id: nid.clone(),
+                        port: name,
+                        at: p,
+                        distance: d,
+                    });
+                }
+            }
+        }
+        best
+    }
+
+    /// Smart laser guides: snap the moving box's left/center/right and top/middle/bottom to
+    /// other visible boxes and the artboard within `threshold` mm.
+    pub fn guides(
+        &self,
+        doc: &FigSmithDocV1,
+        moving: &BoxMm,
+        exclude: &[Id],
+        threshold: f64,
+    ) -> GuideSnap {
+        let art = BoxMm {
+            x: 0.0,
+            y: 0.0,
+            w: doc.artboard.width_mm,
+            h: doc.artboard.height_mm,
+        };
+        let mut partners: Vec<(Option<Id>, BoxMm)> = vec![(None, art)];
+        let mut all: Vec<&SpatialBounds> = self.tree.iter().collect();
+        all.sort_by(|a, b| a.node_id.cmp(&b.node_id));
+        for b in all {
+            let Ok(nid) = Id::new(b.node_id.clone()) else {
+                continue;
+            };
+            if exclude.contains(&nid) {
+                continue;
+            }
+            partners.push((
+                Some(nid),
+                BoxMm {
+                    x: b.min[0],
+                    y: b.min[1],
+                    w: b.max[0] - b.min[0],
+                    h: b.max[1] - b.min[1],
+                },
+            ));
+        }
+        let lines = |b: &BoxMm, axis: GuideAxis| match axis {
+            GuideAxis::X => [b.x, b.x + b.w / 2.0, b.max_x()],
+            GuideAxis::Y => [b.y, b.y + b.h / 2.0, b.max_y()],
+        };
+        let mut snap = GuideSnap {
+            dx: 0.0,
+            dy: 0.0,
+            guides: Vec::new(),
+        };
+        for axis in [GuideAxis::X, GuideAxis::Y] {
+            let mine = lines(moving, axis);
+            let mut best: Option<(f64, f64, Option<Id>)> = None;
+            for (pid, pb) in &partners {
+                for target in lines(pb, axis) {
+                    for m in mine {
+                        let delta = target - m;
+                        if delta.abs() <= threshold
+                            && best
+                                .as_ref()
+                                .map(|b| delta.abs() < b.0.abs() - 1e-12)
+                                .unwrap_or(true)
+                        {
+                            best = Some((delta, target, pid.clone()));
+                        }
+                    }
+                }
+            }
+            if let Some((delta, at, partner)) = best {
+                match axis {
+                    GuideAxis::X => snap.dx = delta,
+                    GuideAxis::Y => snap.dy = delta,
+                }
+                snap.guides.push(Guide { axis, at, partner });
+            }
+        }
+        snap
+    }
+}

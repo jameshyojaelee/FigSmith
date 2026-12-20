@@ -1,0 +1,870 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 112,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "niaid_765": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_765",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Signaling Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 20.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 108.5
+        },
+        {
+          "name": "west",
+          "x": 5.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 122.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "sha256_raw": "6c3dbfc283e87a76c85f4612de025d9769457f96c73ef2b64dce9ef59ece505d",
+      "sha256_verbatim": "7f63158a6f18668339c04cc611038704c9213d4d94a237a97b9f25438e40b0b5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/765",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "Line Art",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein"
+      ],
+      "title": "Signaling Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_873": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_873",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Linker Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 51.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 76.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "sha256_raw": "2565b3d6296701903680754913264e557a26eab7cd5c35f9b054d15728c6db71",
+      "sha256_verbatim": "bb805a085c9acf570820f4e678967922ed84b4473a7d4d9027a00ee968cb6fe7",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/873",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "Cryo-EM",
+        "DNA",
+        "GO:0003674",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "NHEJ",
+        "Proteins",
+        "RT-qPCR",
+        "SO:0000352",
+        "Vector",
+        "cytokine",
+        "dsDNA",
+        "enzyme",
+        "kinase",
+        "plasmid",
+        "protein",
+        "proteomics"
+      ],
+      "title": "Linker Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_891": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_891",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 169B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "MHC TCR by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 49.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 78.5
+        },
+        {
+          "name": "west",
+          "x": 47.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 81.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 112.5,
+          "y": 12.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 61.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 16.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "184947b1bec3f9b984b3f4e696be6812a2a0801a81b361660a7b84d055678be5",
+      "sha256_raw": "10a00eecc75ed4d809c5a1f048cae93040232891c0fd1f4aa5654524509742da",
+      "sha256_verbatim": "184947b1bec3f9b984b3f4e696be6812a2a0801a81b361660a7b84d055678be5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/891",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MESH:D013601",
+        "NHEJ",
+        "RT-qPCR"
+      ],
+      "title": "MHC TCR",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "reactome_r_ico_012594": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_012594",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 49B metadata, canonicalized to 128x256 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Cytokine receptor by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 23.5
+        },
+        {
+          "name": "west",
+          "x": 42.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 85.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 7.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 58.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 52.5,
+          "y": 248.5
+        }
+      ],
+      "sha256_norm": "2166826835f0d702c85998f9d592e48685876e4e744be8643f52b69a04b013c8",
+      "sha256_raw": "207f10255b7958ba7e0d7696848c9930d1882c56c28409bfd797f56631bf70ab",
+      "sha256_verbatim": "2166826835f0d702c85998f9d592e48685876e4e744be8643f52b69a04b013c8",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-012594",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "Cas9",
+        "Cryo-EM",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-1280215",
+        "R-HSA-168256",
+        "R-HSA-5260271",
+        "RTK",
+        "TCR",
+        "cytokine",
+        "enzyme",
+        "ion channel",
+        "kinase",
+        "protein",
+        "proteomics",
+        "receptor"
+      ],
+      "title": "Cytokine receptor",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    },
+    "reactome_r_ico_014832": {
+      "author": "Reactome Icon Library (Cristoffer Sevilla)",
+      "id": "reactome_r_ico_014832",
+      "modifications_history": [
+        "Ingested verbatim from Reactome Icon Library v99",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizePreserveShading, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizePreserveShading",
+      "notice": "CD8 by Reactome Icon Library (Cristoffer Sevilla) (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 24.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 231.5
+        },
+        {
+          "name": "west",
+          "x": 10.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 117.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 44.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 44.5,
+          "y": 249.5
+        }
+      ],
+      "sha256_norm": "3e2589df5254827cf0f523191d8bf147f3f5d83089d989d427b5f6394a7b6448",
+      "sha256_raw": "2f0049d2de3a63a8a6d1dbd34d84a468c70942a43dd610b3a697bcbad21fda67",
+      "sha256_verbatim": "3e2589df5254827cf0f523191d8bf147f3f5d83089d989d427b5f6394a7b6448",
+      "source": "reactome",
+      "source_url": "https://reactome.org/icon-lib/R-ICO-014832",
+      "spdx": "CC-BY-4.0",
+      "tags": [
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "MESH:D011956",
+        "MESH:D013601",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "R-HSA-9945266",
+        "RTK",
+        "T cell",
+        "T lymphocyte",
+        "TCR",
+        "TIL",
+        "Th1",
+        "Th17",
+        "Treg"
+      ],
+      "title": "CD8",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
+  "captionPanelRefs": null,
+  "documentId": "tpl_pathway_cart_tcr",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Pathway",
+      "roots": [
+        "title",
+        "tcr_rec",
+        "cyto_rec",
+        "pm",
+        "cd8",
+        "sig1",
+        "sig2",
+        "dna_nuc",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "p_badge",
+        "p_badge2",
+        "nuc_lbl"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "tcr_rec",
+        "port": "intracellular"
+      },
+      "id": "c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "sig1",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "cd8",
+        "port": "east"
+      },
+      "id": "c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "sig1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "cyto_rec",
+        "port": "intracellular"
+      },
+      "id": "c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "sig2",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "sig1",
+        "port": "south"
+      },
+      "id": "c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_nuc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "sig2",
+        "port": "south"
+      },
+      "id": "c5",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "dna_nuc",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "cd8": {
+      "creditIds": [
+        "reactome_r_ico_014832"
+      ],
+      "iconId": "reactome_r_ico_014832",
+      "id": "cd8",
+      "locked": false,
+      "name": "CD8 Coreceptor",
+      "opacity": 1,
+      "originMm": [
+        36,
+        48
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "cyto_rec": {
+      "creditIds": [
+        "reactome_r_ico_012594"
+      ],
+      "iconId": "reactome_r_ico_012594",
+      "id": "cyto_rec",
+      "locked": false,
+      "name": "Cytokine Receptor",
+      "opacity": 1,
+      "originMm": [
+        118,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "dna_nuc": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "dna_nuc",
+      "locked": false,
+      "name": "IL-2 / IFNG Promoter DNA",
+      "opacity": 1,
+      "originMm": [
+        52,
+        92
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              27.06,
+              0
+            ],
+            "c2": [
+              54.94,
+              0
+            ],
+            "end": [
+              82,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "nuc_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "nuc_lbl",
+      "locked": false,
+      "name": "Label: NFAT / NF-κB Cytokine Tr",
+      "opacity": 1,
+      "originMm": [
+        60,
+        105
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "NFAT / NF-κB Cytokine Transcription"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "p_badge": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p_badge",
+      "locked": false,
+      "name": "Label: +P",
+      "opacity": 1,
+      "originMm": [
+        74,
+        50
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "+P"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "p_badge2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "p_badge2",
+      "locked": false,
+      "name": "Label: +P",
+      "opacity": 1,
+      "originMm": [
+        124,
+        50
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot3",
+          "italic": false,
+          "text": "+P"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 10,
+          "iconId": "tcr_rec",
+          "side": "left",
+          "t": 0.34
+        },
+        {
+          "gapMm": 9,
+          "iconId": "cyto_rec",
+          "side": "left",
+          "t": 0.72
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "pm",
+      "locked": false,
+      "name": "T-Cell Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        12,
+        36
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              52.14,
+              -4
+            ],
+            "c2": [
+              105.86,
+              -4
+            ],
+            "end": [
+              158,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "sig1": {
+      "creditIds": [
+        "niaid_765"
+      ],
+      "iconId": "niaid_765",
+      "id": "sig1",
+      "locked": false,
+      "name": "ZAP70 / LAT Kinase",
+      "opacity": 1,
+      "originMm": [
+        64,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "sig2": {
+      "creditIds": [
+        "niaid_873"
+      ],
+      "iconId": "niaid_873",
+      "id": "sig2",
+      "locked": false,
+      "name": "STAT5 Effector",
+      "opacity": 1,
+      "originMm": [
+        112,
+        56
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "tcr_rec": {
+      "creditIds": [
+        "niaid_891"
+      ],
+      "iconId": "niaid_891",
+      "id": "tcr_rec",
+      "locked": false,
+      "name": "MHC-TCR Complex",
+      "opacity": 1,
+      "originMm": [
+        56,
+        20
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "title",
+      "locked": false,
+      "name": "Label: TCR / CAR-T Activation &",
+      "opacity": 1,
+      "originMm": [
+        10,
+        10
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "TCR / CAR-T Activation & Cytolytic Signaling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "CAR-T & TCR Immunological Synapse Signaling"
+}

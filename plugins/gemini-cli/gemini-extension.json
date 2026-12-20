@@ -1,0 +1,17 @@
+{
+  "name": "figsmith",
+  "version": "0.1.0",
+  "description": "FigSmith scientific figure harness extension for Gemini CLI: connects 28 vetted-vector MCP tools with Reviewer #2 preflight (FIG-001..FIG-015) and 3-tier Privacy Shield.",
+  "contextFileName": "../../skills/figsmith-figure-harness/SKILL.md",
+  "mcpServers": {
+    "figsmith-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@figsmith/cli",
+        "mcp",
+        "stdio"
+      ]
+    }
+  }
+}

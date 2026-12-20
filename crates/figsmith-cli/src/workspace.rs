@@ -1,0 +1,191 @@
+//! Workspace grant, R-03 sidecar cache and atomic file replacement.
+//!
+//! Every MCP file argument is a workspace-relative path validated by the Scene §7 `$defs.file`
+//! rules (core `is_valid_workspace_file`), resolved strictly inside one explicitly granted root,
+//! with symlink components refused. Writes go to an owner-only sibling temp file, fsync, then
+//! atomic rename. Existing files are never overwritten without the caller's explicit consent.
+
+use std::fs::{self, File, OpenOptions};
+use std::io::Write;
+use std::path::{Component, Path, PathBuf};
+
+use figsmith_core::schema::{is_valid_workspace_file, HashHex};
+use figsmith_core::{sha256_hex, Failure, FailureCode};
+
+/// The single granted workspace root.
+#[derive(Debug, Clone)]
+pub struct Workspace {
+    root: PathBuf,
+}
+
+fn forbidden(pointer: &str) -> Failure {
+    Failure::new(FailureCode::Forbidden, pointer)
+}
+
+impl Workspace {
+    pub fn new(root: impl Into<PathBuf>) -> Workspace {
+        let root = root.into();
+        let root = fs::canonicalize(&root).unwrap_or(root);
+        Workspace { root }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// Resolve a workspace-relative file. Rejects invalid syntax, symlinked components and
+    /// anything that escapes the root.
+    pub fn resolve(&self, file: &str, pointer: &str) -> Result<PathBuf, Failure> {
+        if !is_valid_workspace_file(file) {
+            return Err(Failure::invalid(pointer));
+        }
+        let rel = Path::new(file);
+        if rel
+            .components()
+            .any(|c| !matches!(c, Component::Normal(_)))
+        {
+            return Err(Failure::invalid(pointer));
+        }
+        let mut cur = self.root.clone();
+        for c in rel.components() {
+            cur.push(c);
+            if let Ok(md) = fs::symlink_metadata(&cur) {
+                if md.file_type().is_symlink() {
+                    return Err(forbidden(pointer));
+                }
+            }
+        }
+        if !cur.starts_with(&self.root) {
+            return Err(forbidden(pointer));
+        }
+        Ok(cur)
+    }
+
+    /// Read a granted file (bounded).
+    pub fn read(&self, file: &str, pointer: &str, max: u64) -> Result<Vec<u8>, Failure> {
+        let p = self.resolve(file, pointer)?;
+        let md = fs::metadata(&p).map_err(|_| Failure::new(FailureCode::NotFound, pointer))?;
+        if !md.is_file() {
+            return Err(Failure::new(FailureCode::NotFound, pointer));
+        }
+        if md.len() > max {
+            return Err(Failure::new(FailureCode::Limit, pointer));
+        }
+        fs::read(&p).map_err(|_| Failure::new(FailureCode::Io, pointer))
+    }
+
+    /// `.figsmith-cache/` directory inside the workspace.
+    pub fn cache_dir(&self) -> PathBuf {
+        self.root.join(figsmith_core::io::CACHE_DIR)
+    }
+
+    /// Store a blob by exact digest (no extension). Idempotent.
+    pub fn cache_put(&self, bytes: &[u8]) -> Result<HashHex, Failure> {
+        let hash = sha256_hex(bytes);
+        let dir = self.cache_dir();
+        fs::create_dir_all(&dir).map_err(|_| Failure::new(FailureCode::Io, ""))?;
+        let path = dir.join(&hash);
+        if !path.exists() {
+            atomic_write(&path, bytes).map_err(|_| Failure::new(FailureCode::Io, ""))?;
+        }
+        HashHex::new(hash).map_err(|_| Failure::new(FailureCode::Io, ""))
+    }
+
+    /// Cached blob bytes, verified against the digest.
+    pub fn cache_get(&self, hash: &HashHex) -> CacheRead {
+        let path = self.cache_dir().join(hash.as_str());
+        match fs::read(&path) {
+            Err(_) => CacheRead::Missing,
+            Ok(b) if sha256_hex(&b) == hash.as_str() => CacheRead::Ok(b),
+            Ok(_) => CacheRead::Mismatch,
+        }
+    }
+}
+
+/// Result of a verified cache read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CacheRead {
+    Ok(Vec<u8>),
+    Missing,
+    Mismatch,
+}
+
+/// Owner-only (0600) sibling temp file, fsync, atomic rename, directory sync.
+pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let dir = path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(dir)?;
+    let name = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "out".into());
+    let mut n = 0u32;
+    let (tmp, mut f) = loop {
+        let tmp = dir.join(format!(".{name}.figsmith-tmp-{}-{n}", std::process::id()));
+        match create_new_private(&tmp) {
+            Ok(f) => break (tmp, f),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && n < 1000 => n += 1,
+            Err(e) => return Err(e),
+        }
+    };
+    let res = (|| {
+        f.write_all(bytes)?;
+        f.sync_all()?;
+        drop(f);
+        fs::rename(&tmp, path)?;
+        if let Ok(d) = File::open(dir) {
+            let _ = d.sync_all();
+        }
+        Ok(())
+    })();
+    if res.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    res
+}
+
+/// Exclusive create with owner-only permissions.
+pub fn create_new_private(path: &Path) -> std::io::Result<File> {
+    let mut o = OpenOptions::new();
+    o.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        o.mode(0o600);
+    }
+    o.open(path)
+}
+
+/// Create a directory (and parents) restricted to the owner (0700) where newly created.
+pub fn create_private_dir(path: &Path) -> std::io::Result<()> {
+    if path.is_dir() {
+        return Ok(());
+    }
+    fs::create_dir_all(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolve_rejects_escapes_and_symlinks() {
+        let dir = tempfile::tempdir().unwrap();
+        let ws = Workspace::new(dir.path());
+        assert!(ws.resolve("figs/a.figsmith", "/file").is_ok());
+        for bad in ["/etc/passwd", "../x", "a/../b", "a//b", "a\\b", "C:/x", "a/"] {
+            assert!(ws.resolve(bad, "/file").is_err(), "{bad}");
+        }
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("/tmp", dir.path().join("link")).unwrap();
+            let e = ws.resolve("link/x.svg", "/file").unwrap_err();
+            assert_eq!(e.code, FailureCode::Forbidden);
+        }
+    }
+}

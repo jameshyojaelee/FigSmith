@@ -1,0 +1,310 @@
+// Platform adapter: shell detection, Tauri v2 IPC wiring (R-06, R-09, R-10, R-18),
+// and local browser file I/O (R-12 honest Browser Draft state).
+
+export type PrivacyTier = "open_local_default" | "metrics_only_redaction" | "airgapped_local_only";
+
+export type DesktopRuntimeInfo = {
+  app: string;
+  identifier: string;
+  version: string;
+  pid: number;
+  host: string;
+  port: number;
+  wsUrl: string;
+  mcpHttpUrl: string;
+  runtimeFile: string;
+  protocolScheme: string;
+  biosuitePorts: {
+    figsmith: number;
+    pstash: number;
+    flowcyto: number;
+    sigcurve: number;
+    pixelogy: number;
+  };
+  ownedRuntimeFile: boolean;
+};
+
+export type VerifiedBioSuitePeer = {
+  app: string;
+  port: number;
+  pid: number;
+  wsUrl: string;
+  protocols: string[];
+};
+
+export type CopilotProviderId = "claude" | "codex" | "gemini" | "ollama";
+
+export type CopilotProviderInfo = {
+  provider: CopilotProviderId;
+  displayName: string;
+  localOnly: boolean;
+  available: boolean;
+  binaryPath: string | null;
+  allowedUnderPrivacy: boolean;
+  blockedReason: string | null;
+};
+
+export type CopilotProvidersReport = {
+  privacyTier: PrivacyTier;
+  mcpHttpUrl: string;
+  skillAvailable: boolean;
+  providers: CopilotProviderInfo[];
+};
+
+export type CopilotPromptRequest = {
+  provider: CopilotProviderId | string;
+  prompt: string;
+  model?: string | null;
+  privacyTier?: PrivacyTier | null;
+  hasImageAttachment?: boolean;
+  timeoutMs?: number | null;
+  dryRun?: boolean;
+};
+
+export type CopilotPromptResponse = {
+  provider: CopilotProviderId;
+  binaryPath: string | null;
+  args: string[];
+  privacyTier: PrivacyTier;
+  executed: boolean;
+  exitCode: number | null;
+  timedOut: boolean;
+  stdout: string;
+  stderr: string;
+};
+
+export type ClipboardCopyMode = "standard" | "editable_svg" | "png300_dpi";
+
+export type ClipboardSelectionPayload = {
+  selectionJson: string;
+  svgBytes?: number[] | null;
+  pdfBytes?: number[] | null;
+  pngBytes?: number[] | null;
+};
+
+type TauriInternals = { invoke: (cmd: string, args?: unknown) => Promise<unknown> };
+type W = Window & {
+  __TAURI_INTERNALS__?: TauriInternals;
+  showSaveFilePicker?: (opts: unknown) => Promise<FileSystemFileHandleLike>;
+  showOpenFilePicker?: (opts: unknown) => Promise<FileSystemFileHandleLike[]>;
+};
+export type FileSystemFileHandleLike = {
+  name: string;
+  getFile(): Promise<File>;
+  createWritable(): Promise<{ write(data: Blob | string): Promise<void>; close(): Promise<void> }>;
+};
+
+const w = (typeof window !== "undefined" ? window : undefined) as W | undefined;
+
+export const env = {
+  isTauri: !!w?.__TAURI_INTERNALS__,
+  isMac: typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent),
+  canSaveInPlace: !!w?.showSaveFilePicker,
+  canOpenPicker: !!w?.showOpenFilePicker,
+  userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
+};
+export const macTauri = env.isTauri && env.isMac;
+export const modKey = env.isMac ? "⌘" : "Ctrl+";
+
+function tauriInvoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (!w?.__TAURI_INTERNALS__) return Promise.reject(new Error("Not running inside Tauri Desktop"));
+  return w.__TAURI_INTERNALS__.invoke(cmd, args) as Promise<T>;
+}
+
+/** Probe for real Tauri v2 desktop IPC commands (`apps/desktop/src-tauri/src/lib.rs`). */
+let nativeProbe: Promise<boolean> | null = null;
+export function hasNativeCommands(): Promise<boolean> {
+  if (!env.isTauri) return Promise.resolve(false);
+  nativeProbe ??= tauriInvoke("get_platform_capabilities").then(
+    () => true,
+    () => false,
+  );
+  return nativeProbe;
+}
+
+export async function getDesktopRuntimeInfo(): Promise<DesktopRuntimeInfo | null> {
+  if (!(await hasNativeCommands())) return null;
+  try {
+    return await tauriInvoke<DesktopRuntimeInfo>("get_desktop_runtime_info");
+  } catch {
+    return null;
+  }
+}
+
+export async function getNativePrivacyTier(): Promise<PrivacyTier | null> {
+  if (!(await hasNativeCommands())) return null;
+  try {
+    return await tauriInvoke<PrivacyTier>("get_privacy_tier");
+  } catch {
+    return null;
+  }
+}
+
+export async function setNativePrivacyTier(tier: PrivacyTier): Promise<PrivacyTier | null> {
+  if (!(await hasNativeCommands())) return null;
+  return await tauriInvoke<PrivacyTier>("set_privacy_tier", { tier });
+}
+
+export async function updateNativeDocumentSensitivity(sensitivity: {
+  hasRasterNode: boolean;
+  hasLinkedPanelNode: boolean;
+  hasUnknownMedia: boolean;
+  hasUserTextOrBoundValues: boolean;
+}): Promise<void> {
+  if (!(await hasNativeCommands())) return;
+  try {
+    await tauriInvoke("update_document_sensitivity", { sensitivity });
+  } catch {
+    // non-fatal
+  }
+}
+
+export async function discoverNativeBioSuitePeers(): Promise<VerifiedBioSuitePeer[]> {
+  if (!(await hasNativeCommands())) return [];
+  try {
+    return await tauriInvoke<VerifiedBioSuitePeer[]>("discover_biosuite_peers");
+  } catch {
+    return [];
+  }
+}
+
+export async function copyNativeClipboard(
+  mode: "standard" | "editable_svg" | "png_300dpi",
+  payload: ClipboardSelectionPayload,
+): Promise<boolean> {
+  if (!(await hasNativeCommands())) return false;
+  try {
+    if (mode === "editable_svg") {
+      await tauriInvoke("copy_as_editable_svg", { payload });
+    } else if (mode === "png_300dpi") {
+      await tauriInvoke("copy_as_png_300dpi", { payload });
+    } else {
+      await tauriInvoke("copy_selection_to_clipboard", { mode: "standard", payload });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function detectCopilotProviders(): Promise<CopilotProvidersReport | null> {
+  if (!(await hasNativeCommands())) return null;
+  try {
+    return await tauriInvoke<CopilotProvidersReport>("copilot_detect_providers");
+  } catch {
+    return null;
+  }
+}
+
+export async function runCopilotPrompt(request: CopilotPromptRequest): Promise<CopilotPromptResponse> {
+  return await tauriInvoke<CopilotPromptResponse>("copilot_run_prompt", { request });
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
+}
+
+export type SaveOutcome =
+  | { kind: "disk"; name: string; handle: FileSystemFileHandleLike | null }
+  | { kind: "download"; name: string }
+  | { kind: "cancelled" };
+
+const TYPES: Record<string, { description: string; accept: Record<string, string[]> }> = {
+  figsmith: { description: "FigSmith scene", accept: { "application/vnd.figsmith.scene+json": [".figsmith"] } },
+  figsmithz: { description: "FigSmith portable bundle", accept: { "application/zip": [".figsmithz"] } },
+  svg: { description: "SVG figure", accept: { "image/svg+xml": [".svg"] } },
+  png: { description: "PNG figure", accept: { "image/png": [".png"] } },
+  pdf: { description: "Vector PDF figure", accept: { "application/pdf": [".pdf"] } },
+  tiff: { description: "PLOS-PACE LZW TIFF figure", accept: { "image/tiff": [".tif", ".tiff"] } },
+};
+
+export async function saveFile(
+  blob: Blob,
+  suggestedName: string,
+  kind: keyof typeof TYPES,
+  handle?: FileSystemFileHandleLike | null,
+): Promise<SaveOutcome> {
+  if (await hasNativeCommands()) {
+    try {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const res = await tauriInvoke<{ path: string; byteLen: number } | null>("save_export_file", {
+        suggestedName,
+        bytesBase64: bytesToBase64(bytes),
+      });
+      if (!res) return { kind: "cancelled" };
+      const name = res.path.split(/[\\/]/).pop() || suggestedName;
+      return { kind: "disk", name, handle: null };
+    } catch {
+      // Fall through to browser File System Access / download
+    }
+  }
+  if (w?.showSaveFilePicker) {
+    try {
+      const h = handle ?? (await w.showSaveFilePicker({ suggestedName, types: [TYPES[kind]] }));
+      const ws = await h.createWritable();
+      await ws.write(blob);
+      await ws.close();
+      return { kind: "disk", name: h.name, handle: h };
+    } catch (e) {
+      if ((e as DOMException)?.name === "AbortError") return { kind: "cancelled" };
+    }
+  }
+  downloadBlob(blob, suggestedName);
+  return { kind: "download", name: suggestedName };
+}
+
+export function downloadBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export async function openFile(accept: string): Promise<{ file: File; handle: FileSystemFileHandleLike | null } | null> {
+  if (w?.showOpenFilePicker && accept.includes(".figsmith")) {
+    try {
+      const [h] = await w.showOpenFilePicker({
+        types: [
+          {
+            description: "FigSmith scene or portable bundle",
+            accept: { "application/json": [".figsmith"], "application/zip": [".figsmithz"] },
+          },
+        ],
+      });
+      return { file: await h.getFile(), handle: h };
+    } catch {
+      return null;
+    }
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.onchange = () => resolve(input.files?.[0] ? { file: input.files[0], handle: null } : null);
+    input.click();
+  });
+}
+
+export async function sha256Hex(bytes: ArrayBuffer | Uint8Array): Promise<string> {
+  const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const d = await crypto.subtle.digest("SHA-256", buf as unknown as ArrayBuffer);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}

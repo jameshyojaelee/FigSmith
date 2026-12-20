@@ -1,0 +1,923 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 148,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {},
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "tpl_plate_science_2col_aav",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_map": {
+      "creditIds": [],
+      "heightMm": 52,
+      "id": "a_map",
+      "locked": false,
+      "name": "pStash AAV8 Vector",
+      "opacity": 1,
+      "originMm": [
+        4,
+        10
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "a_map",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 54
+    },
+    "b_bar": {
+      "corner": "bl",
+      "creditIds": [],
+      "fontPt": 6,
+      "id": "b_bar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        2.5,
+        2.5
+      ],
+      "lengthUm": 100,
+      "locked": false,
+      "name": "Scale Bar (100 µm)",
+      "opacity": 1,
+      "panelId": "b_hist",
+      "strokePt": 1.25,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
+    "b_hist": {
+      "creditIds": [],
+      "heightMm": 52,
+      "id": "b_hist",
+      "locked": false,
+      "name": "Pixelogy Liver Section",
+      "opacity": 1,
+      "originMm": [
+        64,
+        10
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_hist",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 54
+    },
+    "c_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl",
+      "locked": false,
+      "name": "Label: Transgene ELISA (96-well",
+      "opacity": 1,
+      "originMm": [
+        5,
+        132
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Transgene ELISA (96-well)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_plate": {
+      "creditIds": [],
+      "format": 96,
+      "id": "c_plate",
+      "locked": false,
+      "name": "SigCurve 96-Well ELISA",
+      "opacity": 1,
+      "originMm": [
+        5,
+        84
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "c_plate",
+      "type": "microplate",
+      "visible": true,
+      "wells": [
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot3",
+          "status": "overflow",
+          "value": null
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.982
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0082
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.018
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0392
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9168
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.9608
+        },
+        {
+          "fill": null,
+          "status": "missing",
+          "value": null
+        }
+      ],
+      "widthMm": 52
+    },
+    "d_plot": {
+      "creditIds": [],
+      "heightMm": 56,
+      "id": "d_plot",
+      "locked": false,
+      "name": "SigCurve EC50 Potency",
+      "opacity": 1,
+      "originMm": [
+        64,
+        82
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "d_plot",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 54
+    },
+    "panel_a": {
+      "children": [
+        "a_map"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 66,
+          "w": 57,
+          "x": 2,
+          "y": 2
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_hist",
+        "b_bar"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 66,
+          "w": 57,
+          "x": 62,
+          "y": 2
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_plate",
+        "c_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 72,
+          "w": 57,
+          "x": 2,
+          "y": 72
+        },
+        "labelPt": 9,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_plot"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 72,
+          "w": 57,
+          "x": 62,
+          "y": 72
+        },
+        "labelPt": 9,
+        "letter": "D",
+        "offsetMm": [
+          1.5,
+          1.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {
+    "a_map": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "163c5529ce4ce4288445b58c689303bf6442d7a69d11a8845c46c44ffe8bddc2",
+            "umPerPx": null
+          },
+          "modality": "map",
+          "rawInputSha256s": [
+            "11b5ac4781dce7916b941874404842c59536b06671db0e349ba1474ae4c3c337"
+          ],
+          "reproScriptSha256": "6311b407f32878ac397f9287a39f4f1201650d8c59edc78eb9a182c0dd0ad06a",
+          "sourceSha256": "e7c5505ed65327cb023b389d8349c786128abfb3855f9550bfde8d398bf992a8"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 52,
+        "preset": "science-2col",
+        "widthMm": 54
+      },
+      "selector": {
+        "app": "pstash",
+        "file": "data/plasmids/aav8_transgene.gbk",
+        "key": "aav8_itr",
+        "kind": "map"
+      }
+    },
+    "b_hist": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 65536,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1800,
+              1730
+            ],
+            "sha256": "85831131066bd3c499e5dacd2a651b006df4733f546f52ef9ecf78fa8b2ebfed",
+            "umPerPx": 0.5
+          },
+          "modality": "histology",
+          "rawInputSha256s": [
+            "94d00d9ec460a3d65dfbe402f2a0f821a95adb89e90fde1ecc15a3802c71cbb1"
+          ],
+          "reproScriptSha256": "705948181f788cb9b22ee5ec57c4e4c3379707235ef4e3494ec3c6f3efc7d361",
+          "sourceSha256": "74f4c6abb42de00b5bc5d6e73b96f0c0a8f50e80e641b0e94128ebbeb6e08792"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "png",
+        "heightMm": 52,
+        "preset": "science-2col",
+        "widthMm": 54
+      },
+      "selector": {
+        "app": "pixelogy",
+        "file": "data/microscopy/liver_he_gfp.tiff",
+        "key": "liver_hist",
+        "kind": "panel"
+      }
+    },
+    "c_plate": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "application/json",
+            "nativePx": null,
+            "sha256": "3b166811ae8c00d08728494db8a8d3bc1069b67c4be3eeed62164cc21912b7db",
+            "umPerPx": null
+          },
+          "modality": "plate",
+          "rawInputSha256s": [
+            "88040e6239ecfd06349ccd9cad07a2122b75bcb2266f4f3110718541b85a9fcb"
+          ],
+          "reproScriptSha256": "71347253ad1d72a7edfb1471cc5785fd3131b4cc0718334f755b5a79f239093d",
+          "sourceSha256": "0e401e0dd25fcfe29f9bb079d83f10e3631117c5c37e48126089e47b7b0f45f1"
+        }
+      ],
+      "render": {
+        "dpi": 300,
+        "format": "plate",
+        "heightMm": 35,
+        "preset": "science-2col",
+        "widthMm": 52
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/aav_elisa_96w.json",
+        "key": "elisa_plate1",
+        "kind": "plate"
+      }
+    },
+    "d_plot": {
+      "history": [
+        {
+          "appVersion": "1.0.0",
+          "audit": [],
+          "media": {
+            "bytes": 18432,
+            "embeddedBarVerified": false,
+            "mime": "image/svg+xml",
+            "nativePx": null,
+            "sha256": "76abe8d1bb2b693c13f6803bce76893fd81c047b8b0ff75ae44eba3d878168d2",
+            "umPerPx": null
+          },
+          "modality": "plot",
+          "rawInputSha256s": [
+            "689b87daf9973ac51980eeabc8bd99694590ff3aef7394462e557ea5be43b305"
+          ],
+          "reproScriptSha256": "745435e3986551eba205837ea7d37ebf4a78d07907ba3518533e9716786c12fe",
+          "sourceSha256": "20b280ae175e83df425eabc7d01c68d251b51ebadf297388963759872330cf6a"
+        }
+      ],
+      "render": {
+        "dpi": 600,
+        "format": "svg",
+        "heightMm": 56,
+        "preset": "science-2col",
+        "widthMm": 54
+      },
+      "selector": {
+        "app": "sigcurve",
+        "file": "data/assays/aav_potency.csv",
+        "key": "ec50_fit",
+        "kind": "plot"
+      }
+    }
+  },
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Science 2-Col: AAV Vector & Liver Potency"
+}

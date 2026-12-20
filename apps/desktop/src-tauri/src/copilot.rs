@@ -24,10 +24,10 @@ use std::time::{Duration, Instant, SystemTime};
 
 const MAX_PROMPT_BYTES: usize = 1024 * 1024;
 const MAX_OUTPUT_BYTES: usize = 2 * 1024 * 1024;
-const DEFAULT_TIMEOUT_MS: u64 = 60_000;
+const DEFAULT_TIMEOUT_MS: u64 = 120_000;
 const MIN_TIMEOUT_MS: u64 = 5_000;
-const MAX_TIMEOUT_MS: u64 = 120_000;
-const DEFAULT_OLLAMA_MODEL: &str = "qwen2.5:7b";
+const MAX_TIMEOUT_MS: u64 = 300_000;
+const DEFAULT_OLLAMA_MODEL: &str = "qwen2.5:14b";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -87,6 +87,8 @@ pub struct CopilotProviderInfo {
     pub binary_path: Option<String>,
     pub allowed_under_privacy: bool,
     pub blocked_reason: Option<String>,
+    #[serde(default)]
+    pub detected_models: Vec<String>,
 }
 
 /// Summary returned by `copilot_detect_providers`.
@@ -107,6 +109,9 @@ pub struct CopilotPromptRequest {
     pub prompt: String,
     #[serde(default)]
     pub model: Option<String>,
+    /// Optional reasoning effort (`low`, `medium`, `high`, `xhigh`, `max`).
+    #[serde(default)]
+    pub effort: Option<String>,
     /// Optional client-requested privacy tier (combined monotonically with server `PrivacyState`).
     #[serde(default)]
     pub privacy_tier: Option<PrivacyTier>,
@@ -217,6 +222,30 @@ pub fn resolve_binary_in_dirs(bin_name: &str, search_dirs: &[PathBuf]) -> Option
     None
 }
 
+fn probe_ollama_models(binary: &Path) -> Vec<String> {
+    let Ok(out) = Command::new(binary)
+        .arg("list")
+        .env("OLLAMA_HOST", "http://127.0.0.1:11434")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .output()
+    else {
+        return Vec::new();
+    };
+    if !out.status.success() {
+        return Vec::new();
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    text.lines()
+        .skip(1)
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|name| validate_model_name(name).is_ok())
+        .take(24)
+        .map(str::to_string)
+        .collect()
+}
+
 /// Detect all 4 personal AI CLI providers in `search_dirs` with Privacy Shield allowance flags.
 pub fn detect_providers_in_dirs(
     privacy_tier: PrivacyTier,
@@ -235,6 +264,10 @@ pub fn detect_providers_in_dirs(
             } else {
                 Some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED".to_string())
             };
+            let detected_models = match (&provider, &resolved) {
+                (CopilotProvider::Ollama, Some(bin)) => probe_ollama_models(bin),
+                _ => Vec::new(),
+            };
             CopilotProviderInfo {
                 provider,
                 display_name: provider.display_name().to_string(),
@@ -243,6 +276,7 @@ pub fn detect_providers_in_dirs(
                 binary_path: resolved.map(|p| p.to_string_lossy().to_string()),
                 allowed_under_privacy,
                 blocked_reason,
+                detected_models,
             }
         })
         .collect();
@@ -308,13 +342,28 @@ pub fn validate_model_name(raw: &str) -> Result<String, DesktopError> {
     Ok(trimmed.to_string())
 }
 
+/// Validate optional reasoning effort against strict allowlist (zero flag injection).
+pub fn validate_effort_level(raw: &str) -> Result<String, DesktopError> {
+    let normalized = raw.trim().to_ascii_lowercase();
+    match normalized.as_str() {
+        "low" | "medium" | "high" | "xhigh" | "max" => Ok(normalized),
+        other => Err(DesktopError::BadRequest(format!(
+            "Unsupported effort level '{other}'. Allowed: low, medium, high, xhigh, max."
+        ))),
+    }
+}
+
 fn prompt_contains_embedded_pixels(text: &str) -> bool {
     let lower = text.to_ascii_lowercase();
     lower.contains("data:image/") || lower.contains("base64,ivborw0kggo")
 }
 
 /// Build non-interactive CLI arguments for each supported provider (zero shell).
-pub fn build_provider_args(provider: CopilotProvider, model: Option<&str>) -> Vec<String> {
+pub fn build_provider_args(
+    provider: CopilotProvider,
+    model: Option<&str>,
+    effort: Option<&str>,
+) -> Vec<String> {
     match provider {
         CopilotProvider::Claude => {
             let mut args = vec![
@@ -326,6 +375,10 @@ pub fn build_provider_args(provider: CopilotProvider, model: Option<&str>) -> Ve
                 args.push("--model".to_string());
                 args.push(m.to_string());
             }
+            if let Some(e) = effort {
+                args.push("--effort".to_string());
+                args.push(e.to_string());
+            }
             args
         }
         CopilotProvider::Codex => {
@@ -334,10 +387,15 @@ pub fn build_provider_args(provider: CopilotProvider, model: Option<&str>) -> Ve
                 args.push("-m".to_string());
                 args.push(m.to_string());
             }
+            if let Some(e) = effort {
+                let mapped = if e == "max" { "xhigh" } else { e };
+                args.push("-c".to_string());
+                args.push(format!("model_reasoning_effort={mapped}"));
+            }
             args
         }
         CopilotProvider::Gemini => {
-            let mut args = vec!["-p".to_string(), "-".to_string()];
+            let mut args = vec!["-p".to_string(), String::new()];
             if let Some(m) = model {
                 args.push("-m".to_string());
                 args.push(m.to_string());
@@ -456,6 +514,11 @@ pub fn run_copilot_prompt_with_policy(
         _ => None,
     };
 
+    let validated_effort = match req.effort.as_deref() {
+        Some(e) if !e.trim().is_empty() => Some(validate_effort_level(e)?),
+        _ => None,
+    };
+
     // Monotonic strictest privacy tier: caller may tighten, NEVER relax server policy.
     let effective_tier = match req.privacy_tier {
         Some(client_tier) => PrivacyTier::strictest(server_tier, client_tier),
@@ -488,7 +551,11 @@ pub fn run_copilot_prompt_with_policy(
         )));
     }
 
-    let args = build_provider_args(provider, validated_model.as_deref());
+    let args = build_provider_args(
+        provider,
+        validated_model.as_deref(),
+        validated_effort.as_deref(),
+    );
     let resolved = resolve_binary_in_dirs(provider.binary_name(), search_dirs);
 
     if req.dry_run {
@@ -683,6 +750,7 @@ mod tests {
                 provider: cloud.to_string(),
                 prompt: "Design a 2-column Nature figure".to_string(),
                 model: None,
+                effort: None,
                 // Attempt to downgrade privacy below server policy -> MUST BE IGNORED!
                 privacy_tier: Some(PrivacyTier::OpenLocalDefault),
                 has_image_attachment: false,
@@ -723,6 +791,7 @@ mod tests {
             provider: "ollama".to_string(),
             prompt: "Build a CRISPR schematic".to_string(),
             model: Some("qwen2.5:7b".to_string()),
+            effort: None,
             privacy_tier: None,
             has_image_attachment: false,
             timeout_ms: None,
@@ -777,6 +846,7 @@ mod tests {
             provider: "claude".to_string(),
             prompt: "Inspect this blot data:image/png;base64,iVBORw0KGgo=".to_string(),
             model: None,
+            effort: None,
             privacy_tier: None,
             has_image_attachment: false,
             timeout_ms: None,
@@ -798,6 +868,7 @@ mod tests {
             provider: "claude".to_string(),
             prompt: "Hello".to_string(),
             model: Some("--dangerously-skip-permissions".to_string()),
+            effort: None,
             privacy_tier: None,
             has_image_attachment: false,
             timeout_ms: None,
@@ -813,5 +884,72 @@ mod tests {
         )
         .unwrap_err();
         assert_eq!(err2.code(), "INVALID");
+
+        // Model + effort flags propagate cleanly for Claude and Codex, while bad effort is rejected.
+        let claude_ok = run_copilot_prompt_with_policy(
+            &CopilotPromptRequest {
+                provider: "claude".to_string(),
+                prompt: "Design CRISPRi workflow".to_string(),
+                model: Some("sonnet".to_string()),
+                effort: Some("high".to_string()),
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: None,
+                dry_run: true,
+            },
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(
+            claude_ok.args,
+            vec!["-p", "--output-format", "text", "--model", "sonnet", "--effort", "high"]
+        );
+
+        let codex_ok = run_copilot_prompt_with_policy(
+            &CopilotPromptRequest {
+                provider: "codex".to_string(),
+                prompt: "Design CRISPRi workflow".to_string(),
+                model: Some("gpt-6.3-astra".to_string()),
+                effort: Some("xhigh".to_string()),
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: None,
+                dry_run: true,
+            },
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(
+            codex_ok.args,
+            vec!["exec", "-", "-m", "gpt-6.3-astra", "-c", "model_reasoning_effort=xhigh"]
+        );
+
+        let bad_effort = run_copilot_prompt_with_policy(
+            &CopilotPromptRequest {
+                provider: "claude".to_string(),
+                prompt: "Hello".to_string(),
+                model: Some("sonnet".to_string()),
+                effort: Some("--yolo".to_string()),
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: None,
+                dry_run: true,
+            },
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+        )
+        .unwrap_err();
+        assert_eq!(bad_effort.code(), "INVALID");
     }
 }

@@ -7,6 +7,7 @@ import {
   env,
   getDesktopRuntimeInfo,
   runCopilotPrompt,
+  type CopilotEffort,
   type CopilotProviderId,
   type CopilotProviderInfo,
   type DesktopRuntimeInfo,
@@ -17,6 +18,109 @@ import { docStore, studio, toast, useDoc, useStudio } from "../state/studio";
 import { Picker, type PickerOption } from "./Picker";
 
 const INSTALL_CMD = "npx @figsmith/cli install-agent --host all";
+const CLI_DEFAULT_MODEL = "__cli_default__";
+const CUSTOM_MODEL = "__custom__";
+const PREFS_KEY = "figsmith.copilot.prefs.v1";
+
+type ProviderModelPreset = {
+  value: string;
+  label: string;
+  badge?: string;
+  subtitle?: string;
+};
+
+const PROVIDER_MODELS: Record<CopilotProviderId, ProviderModelPreset[]> = {
+  claude: [
+    { value: "sonnet", label: "Claude Sonnet", badge: "Latest", subtitle: "Fast, reliable alias (--model sonnet)" },
+    { value: "opus", label: "Claude Opus", badge: "Flagship", subtitle: "Deepest synthesis alias (--model opus)" },
+    { value: "haiku", label: "Claude Haiku", badge: "Fast", subtitle: "Lightweight edits alias (--model haiku)" },
+    { value: CLI_DEFAULT_MODEL, label: "CLI default", subtitle: "Inherit ~/.claude/settings.json" },
+    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any exact Claude model name" },
+  ],
+  codex: [
+    { value: "gpt-6.3-astra", label: "GPT-6.3 Astra", badge: "Flagship", subtitle: "Highest-craft scientific & visual reasoning" },
+    { value: "gpt-6.2-astra", label: "GPT-6.2 Astra", subtitle: "Balanced Astra reasoning" },
+    { value: "gpt-6.1-terra", label: "GPT-6.1 Terra", subtitle: "Fast high-throughput model" },
+    { value: "gpt-5.4", label: "GPT-5.4", subtitle: "General-purpose Codex model" },
+    { value: CLI_DEFAULT_MODEL, label: "CLI default", subtitle: "Inherit ~/.codex/config.toml" },
+    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any exact Codex model name" },
+  ],
+  gemini: [
+    { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro", badge: "Pro", subtitle: "Strongest reasoning via Gemini CLI" },
+    { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash", badge: "Fast", subtitle: "Low-latency figure edits" },
+    { value: CLI_DEFAULT_MODEL, label: "CLI default", subtitle: "Inherit ~/.gemini/settings.json" },
+    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any exact Gemini model name" },
+  ],
+  ollama: [
+    { value: "qwen2.5:14b", label: "qwen2.5:14b", badge: "Local", subtitle: "Air-gap 14B local model" },
+    { value: "qwen2.5:7b", label: "qwen2.5:7b", badge: "Fast", subtitle: "Lightweight local model" },
+    { value: "llama3.3", label: "llama3.3", badge: "Local", subtitle: "Meta Llama 3.3 local" },
+    { value: "deepseek-r1:14b", label: "deepseek-r1:14b", badge: "Reason", subtitle: "Local reasoning model" },
+    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any installed `ollama list` tag" },
+  ],
+};
+
+const PROVIDER_EFFORTS: Partial<Record<CopilotProviderId, { id: CopilotEffort; label: string }[]>> = {
+  claude: [
+    { id: "low", label: "Low" },
+    { id: "medium", label: "Med" },
+    { id: "high", label: "High" },
+    { id: "xhigh", label: "XHigh" },
+    { id: "max", label: "Max" },
+  ],
+  codex: [
+    { id: "low", label: "Low" },
+    { id: "medium", label: "Med" },
+    { id: "high", label: "High" },
+    { id: "xhigh", label: "XHigh" },
+  ],
+};
+
+type CopilotPrefs = {
+  provider: CopilotProviderId;
+  models: Partial<Record<CopilotProviderId, string>>;
+  customModels: Partial<Record<CopilotProviderId, string>>;
+  efforts: Partial<Record<CopilotProviderId, CopilotEffort>>;
+};
+
+const DEFAULT_PREFS: CopilotPrefs = {
+  provider: "claude",
+  models: {
+    claude: "sonnet",
+    codex: "gpt-6.3-astra",
+    gemini: "gemini-2.5-pro",
+    ollama: "qwen2.5:14b",
+  },
+  customModels: {},
+  efforts: {
+    claude: "high",
+    codex: "medium",
+  },
+};
+
+function loadCopilotPrefs(): CopilotPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_PREFS;
+    const parsed = JSON.parse(raw) as Partial<CopilotPrefs>;
+    return {
+      provider: parsed.provider ?? DEFAULT_PREFS.provider,
+      models: { ...DEFAULT_PREFS.models, ...(parsed.models ?? {}) },
+      customModels: { ...(parsed.customModels ?? {}) },
+      efforts: { ...DEFAULT_PREFS.efforts, ...(parsed.efforts ?? {}) },
+    };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+function saveCopilotPrefs(prefs: CopilotPrefs) {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 const CHAT_PLUGINS: { id: string; name: string; path: string; snippet: string }[] = [
   { id: "claude-code", name: "Claude Code", path: ".claude-plugin/plugin.json", snippet: "npx @figsmith/cli install-agent --host claude-code" },
@@ -41,11 +145,21 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const [runtime, setRuntime] = useState<DesktopRuntimeInfo | null>(null);
   const [mcpConnected, setMcpConnected] = useState(false);
   const [providers, setProviders] = useState<CopilotProviderInfo[]>(DEFAULT_PROVIDERS);
-  const [selectedProvider, setSelectedProvider] = useState<CopilotProviderId>("claude");
+  const [prefs, setPrefs] = useState<CopilotPrefs>(() => loadCopilotPrefs());
   const [prompt, setPrompt] = useState("");
   const [running, setRunning] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const selectedProvider = prefs.provider;
+
+  const updatePrefs = useCallback((updater: (cur: CopilotPrefs) => CopilotPrefs) => {
+    setPrefs((cur) => {
+      const next = updater(cur);
+      saveCopilotPrefs(next);
+      return next;
+    });
+  }, []);
 
   const closeDrawer = useCallback(() => {
     studio.set({ aiDrawerOpen: false });
@@ -63,11 +177,18 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       setMcpConnected(verified);
       if (report && report.providers.length > 0) {
         setProviders(report.providers);
-        const firstAllowed =
-          report.providers.find((p) => p.available && p.allowedUnderPrivacy) ??
-          report.providers.find((p) => p.allowedUnderPrivacy) ??
-          report.providers[0];
-        if (firstAllowed) setSelectedProvider(firstAllowed.provider);
+        setPrefs((cur) => {
+          const curInfo = report.providers.find((p) => p.provider === cur.provider);
+          if (curInfo && curInfo.available && curInfo.allowedUnderPrivacy) return cur;
+          const firstAllowed =
+            report.providers.find((p) => p.available && p.allowedUnderPrivacy) ??
+            report.providers.find((p) => p.allowedUnderPrivacy) ??
+            report.providers[0];
+          if (!firstAllowed || firstAllowed.provider === cur.provider) return cur;
+          const next = { ...cur, provider: firstAllowed.provider };
+          saveCopilotPrefs(next);
+          return next;
+        });
       } else {
         setProviders(
           DEFAULT_PROVIDERS.map((p) => ({
@@ -95,6 +216,45 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     [providers],
   );
 
+  const activeProvider = providers.find((p) => p.provider === selectedProvider) ?? providers[0];
+
+  const modelOptions = useMemo<PickerOption<string>[]>(() => {
+    const base = PROVIDER_MODELS[selectedProvider] ?? [];
+    const detected = activeProvider?.detectedModels ?? [];
+    if (!detected.length) return base;
+    const seen = new Set<string>();
+    const merged: PickerOption<string>[] = [];
+    for (const m of detected) {
+      if (seen.has(m)) continue;
+      seen.add(m);
+      merged.push({ value: m, label: m, badge: "Installed", subtitle: "Detected via `ollama list`" });
+    }
+    for (const preset of base) {
+      if (seen.has(preset.value)) continue;
+      seen.add(preset.value);
+      merged.push(preset);
+    }
+    return merged;
+  }, [selectedProvider, activeProvider]);
+
+  const selectedModelChoice =
+    prefs.models[selectedProvider] ??
+    modelOptions[0]?.value ??
+    DEFAULT_PREFS.models[selectedProvider] ??
+    CLI_DEFAULT_MODEL;
+  const customModelValue = prefs.customModels[selectedProvider] ?? "";
+  const effectiveModel: string | null =
+    selectedModelChoice === CLI_DEFAULT_MODEL
+      ? null
+      : selectedModelChoice === CUSTOM_MODEL
+        ? customModelValue.trim() || null
+        : selectedModelChoice;
+
+  const effortChoices = PROVIDER_EFFORTS[selectedProvider] ?? null;
+  const selectedEffort: CopilotEffort | null = effortChoices
+    ? (prefs.efforts[selectedProvider] ?? effortChoices[Math.min(2, effortChoices.length - 1)].id)
+    : null;
+
   if (!open) return null;
 
   const copySnippet = async (id: string, text: string, label: string) => {
@@ -108,12 +268,16 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     }
   };
 
-  const activeProvider = providers.find((p) => p.provider === selectedProvider) ?? providers[0];
   const cloudBlockedByAirgap = privacyTier === "airgapped_local_only" && !activeProvider?.localOnly;
+  const customMissing = selectedModelChoice === CUSTOM_MODEL && !customModelValue.trim();
 
   const handleRunPrompt = async () => {
     const text = prompt.trim();
     if (!text) return;
+    if (customMissing) {
+      toast("Enter a custom model ID or choose a preset model.", "warn");
+      return;
+    }
     if (cloudBlockedByAirgap) {
       setOutput("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED: Switch provider to local Ollama or relax Privacy Shield in Desktop.");
       toast("Blocked by airgapped_local_only (PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED).", "error");
@@ -134,13 +298,15 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         const res = await runCopilotPrompt({
           provider: selectedProvider,
           prompt: enrichedPrompt,
+          model: effectiveModel,
+          effort: selectedEffort,
           privacyTier,
           hasImageAttachment,
         });
         setOutput(
-          res.stdout ||
-            res.stderr ||
-            (res.timedOut ? "Copilot timed out." : `Completed (exit ${res.exitCode ?? "unknown"}).`),
+          res.stdout.trim() ||
+            res.stderr.trim() ||
+            (res.timedOut ? "Copilot timed out. Try a faster model or lower effort." : `Completed (exit ${res.exitCode ?? "unknown"}).`),
         );
       } catch (e) {
         const msg = (e as Error).message;
@@ -155,6 +321,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     const brief = [
       `# FigSmith Semantic Figure Brief (Vetted-Vector MCP)`,
       `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}×${d.artboard.heightMm} mm) | Privacy: ${privacyTier}`,
+      `Target: ${activeProvider?.displayName ?? selectedProvider} · model=${effectiveModel ?? "cli-default"}${selectedEffort ? ` · effort=${selectedEffort}` : ""}`,
       `Nodes currently on canvas: ${Object.keys(d.nodes).length}`,
       `Request: ${text}`,
       `Instructions: Use FigSmith's 28 vetted-vector MCP tools and run_reviewer_audit before export.`,
@@ -171,6 +338,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   ];
 
   const badgeLabel = !env.isTauri ? "Copy brief only" : mcpConnected ? "MCP connected" : "MCP disconnected";
+  const modelSummary = effectiveModel ?? "CLI default";
 
   return (
     <aside
@@ -206,8 +374,78 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             ariaLabel="Personal AI provider"
             value={selectedProvider}
             options={providerOptions}
-            onChange={setSelectedProvider}
+            onChange={(nextProvider) => updatePrefs((cur) => ({ ...cur, provider: nextProvider }))}
           />
+
+          <h4 style={{ marginTop: 12, marginBottom: 6 }}>Model</h4>
+          <Picker
+            id="ai-model-select"
+            triggerTestId="ai-model-picker"
+            ariaLabel="Personal AI model"
+            value={selectedModelChoice}
+            options={modelOptions}
+            onChange={(val) =>
+              updatePrefs((cur) => ({
+                ...cur,
+                models: { ...cur.models, [selectedProvider]: val },
+              }))
+            }
+          />
+          {selectedModelChoice === CUSTOM_MODEL && (
+            <input
+              type="text"
+              className="ai-custom-model"
+              data-testid="ai-custom-model-input"
+              aria-label="Custom model identifier"
+              value={customModelValue}
+              placeholder="e.g. claude-sonnet-4-6 or gpt-6.3-astra"
+              style={{
+                width: "100%",
+                marginTop: 6,
+                height: 30,
+                padding: "0 9px",
+                borderRadius: 5,
+                border: "1px solid var(--line)",
+                background: "var(--lift)",
+                color: "var(--text)",
+                fontSize: 12,
+                fontFamily: "var(--mono)",
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+              onChange={(e) =>
+                updatePrefs((cur) => ({
+                  ...cur,
+                  customModels: { ...cur.customModels, [selectedProvider]: e.target.value },
+                }))
+              }
+            />
+          )}
+
+          {effortChoices && (
+            <>
+              <h4 style={{ marginTop: 12, marginBottom: 6 }}>Reasoning effort</h4>
+              <div className="segment" role="radiogroup" aria-label="Reasoning effort" data-testid="ai-effort-segment">
+                {effortChoices.map((eff) => (
+                  <button
+                    key={eff.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedEffort === eff.id}
+                    data-testid={`ai-effort-${eff.id}`}
+                    className={selectedEffort === eff.id ? "active" : ""}
+                    onClick={() =>
+                      updatePrefs((cur) => ({
+                        ...cur,
+                        efforts: { ...cur.efforts, [selectedProvider]: eff.id },
+                      }))
+                    }
+                  >
+                    {eff.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
           <h4 style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 14, marginBottom: 6 }}>
             <Shield size={12} /> Privacy Shield (R-18)
@@ -261,13 +499,14 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             }}
           />
           <div className="row" style={{ marginTop: 10 }}>
-            <small className="grow mono">
-              {activeProvider?.displayName} · {snap.doc.journalPreset}
+            <small className="grow mono truncate" title={`${activeProvider?.displayName} · ${modelSummary}${selectedEffort ? ` · ${selectedEffort}` : ""}`}>
+              {modelSummary}
+              {selectedEffort ? ` · ${selectedEffort}` : ""} · {snap.doc.journalPreset}
             </small>
             <button
               type="button"
               className="primary sm"
-              disabled={running || !prompt.trim() || cloudBlockedByAirgap}
+              disabled={running || !prompt.trim() || cloudBlockedByAirgap || customMissing}
               onClick={() => void handleRunPrompt()}
             >
               <Send size={12} />

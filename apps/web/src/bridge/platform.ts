@@ -33,6 +33,7 @@ export type VerifiedBioSuitePeer = {
 };
 
 export type CopilotProviderId = "claude" | "codex" | "gemini" | "ollama";
+export type CopilotEffort = "low" | "medium" | "high" | "xhigh" | "max";
 
 export type CopilotProviderInfo = {
   provider: CopilotProviderId;
@@ -42,6 +43,7 @@ export type CopilotProviderInfo = {
   binaryPath: string | null;
   allowedUnderPrivacy: boolean;
   blockedReason: string | null;
+  detectedModels?: string[];
 };
 
 export type CopilotProvidersReport = {
@@ -55,6 +57,7 @@ export type CopilotPromptRequest = {
   provider: CopilotProviderId | string;
   prompt: string;
   model?: string | null;
+  effort?: CopilotEffort | null;
   privacyTier?: PrivacyTier | null;
   hasImageAttachment?: boolean;
   timeoutMs?: number | null;

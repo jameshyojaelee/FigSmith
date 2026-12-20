@@ -189,6 +189,11 @@ test("Copilot drawer swaps into right track via >_ Copilot ⌘J with zero stage 
   });
   expect(geom.aiLeft).toBeGreaterThanOrEqual(geom.stageRight - 1);
 
+  await expect(drawer.getByTestId("ai-model-picker")).toBeVisible();
+  await expect(drawer.getByTestId("ai-effort-segment")).toBeVisible();
+  await drawer.getByTestId("ai-effort-xhigh").click();
+  await expect(drawer.getByTestId("ai-effort-xhigh")).toHaveAttribute("aria-checked", "true");
+
   await drawer.getByRole("radio", { name: "Air-Gapped" }).click();
   await expect(drawer).toContainText("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED");
 

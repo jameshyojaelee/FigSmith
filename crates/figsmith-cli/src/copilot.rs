@@ -189,17 +189,37 @@ fn validate_model_name(model: &str) -> Result<(), Failure> {
     Ok(())
 }
 
+fn validate_effort_level(effort: &str) -> Result<String, Failure> {
+    let e = effort.trim().to_ascii_lowercase();
+    match e.as_str() {
+        "low" | "medium" | "high" | "xhigh" | "max" => Ok(e),
+        _ => Err(Failure::invalid("/effort")),
+    }
+}
+
 /// Build direct non-interactive argv for each provider (zero shell invocation).
-fn build_provider_args(provider: CopilotProvider, model: Option<&str>) -> Result<Vec<String>, Failure> {
+fn build_provider_args(
+    provider: CopilotProvider,
+    model: Option<&str>,
+    effort: Option<&str>,
+) -> Result<Vec<String>, Failure> {
     if let Some(m) = model {
         validate_model_name(m)?;
     }
+    let clean_effort = match effort {
+        Some(e) if !e.trim().is_empty() => Some(validate_effort_level(e)?),
+        _ => None,
+    };
     let args = match provider {
         CopilotProvider::Claude => {
             let mut a = vec!["-p".to_owned()];
             if let Some(m) = model {
                 a.push("--model".to_owned());
                 a.push(m.to_owned());
+            }
+            if let Some(e) = clean_effort {
+                a.push("--effort".to_owned());
+                a.push(e);
             }
             a
         }
@@ -209,10 +229,15 @@ fn build_provider_args(provider: CopilotProvider, model: Option<&str>) -> Result
                 a.push("--model".to_owned());
                 a.push(m.to_owned());
             }
+            if let Some(e) = clean_effort {
+                let mapped = if e == "max" { "xhigh" } else { e.as_str() };
+                a.push("-c".to_owned());
+                a.push(format!("model_reasoning_effort={mapped}"));
+            }
             a
         }
         CopilotProvider::Gemini => {
-            let mut a = vec!["-p".to_owned()];
+            let mut a = vec!["-p".to_owned(), String::new()];
             if let Some(m) = model {
                 a.push("-m".to_owned());
                 a.push(m.to_owned());
@@ -238,6 +263,18 @@ pub fn run_prompt(
     dry_run: bool,
     extra_dirs: &[PathBuf],
 ) -> Result<CopilotRunReport, Failure> {
+    run_prompt_with_effort(provider, prompt, model, None, policy, dry_run, extra_dirs)
+}
+
+pub fn run_prompt_with_effort(
+    provider: CopilotProvider,
+    prompt: &str,
+    model: Option<&str>,
+    effort: Option<&str>,
+    policy: PrivacyPolicy,
+    dry_run: bool,
+    extra_dirs: &[PathBuf],
+) -> Result<CopilotRunReport, Failure> {
     if prompt.trim().is_empty() || prompt.chars().count() > 32_768 {
         return Err(Failure::invalid("/prompt"));
     }
@@ -255,7 +292,7 @@ pub fn run_prompt(
         return Err(Failure::new(FailureCode::PrivacyPixelRedacted, "/prompt"));
     }
 
-    let args = build_provider_args(provider, model)?;
+    let args = build_provider_args(provider, model, effort)?;
     let bin = find_provider_binary(provider, extra_dirs)
         .ok_or_else(|| Failure::new(FailureCode::Unavailable, "/provider"))?;
 

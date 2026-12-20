@@ -222,6 +222,8 @@ pub enum CopilotOp {
         #[arg(long)]
         model: Option<String>,
         #[arg(long)]
+        effort: Option<String>,
+        #[arg(long)]
         dry_run: bool,
         #[arg(long)]
         json: bool,
@@ -883,6 +885,7 @@ pub fn execute(cli: Cli) -> i32 {
                 provider,
                 prompt,
                 model,
+                effort,
                 dry_run,
                 json: as_json,
             } => {
@@ -893,7 +896,15 @@ pub fn execute(cli: Cli) -> i32 {
                         return 2;
                     }
                 };
-                match copilot::run_prompt(prov, &prompt, model.as_deref(), policy, dry_run, &[]) {
+                match copilot::run_prompt_with_effort(
+                    prov,
+                    &prompt,
+                    model.as_deref(),
+                    effort.as_deref(),
+                    policy,
+                    dry_run,
+                    &[],
+                ) {
                     Ok(rep) => {
                         if as_json {
                             println!("{}", serde_json::to_string_pretty(&rep).unwrap());

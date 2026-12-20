@@ -29,9 +29,6 @@ import { studio, useStudio } from "../state/studio";
 import { COMMANDS, shortcutLabel } from "./commands";
 import { VirtualizedIconGrid } from "./VirtualizedIconGrid";
 
-const ROW1_CATS = ICON_CATEGORIES.filter((c) => c.row === 1);
-const ROW2_CATS = ICON_CATEGORIES.filter((c) => c.row === 2);
-
 export function LeftDock({ floating = false }: { floating?: boolean }) {
   const q = useStudio((s) => s.iconQuery);
   const category = useStudio((s) => s.iconCategory);
@@ -96,27 +93,6 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
   const failedCount = getFailedIconIds().length;
   const findKey = shortcutLabel(COMMANDS.find((c) => c.id === "find-icon")?.keys);
   const isFiltered = Boolean(q.trim() || category !== "all" || iconStyle !== "all" || zeroOnly);
-
-  const renderPillRow = (cats: typeof ROW1_CATS, rowLabel: string) => (
-    <div className="pill-row" role="tablist" aria-label={rowLabel}>
-      {cats.map((cat) => {
-        const active = category === cat.id;
-        return (
-          <button
-            key={cat.id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            data-testid={`cat-chip-${cat.id}`}
-            className={`filter-pill ${active ? "active" : ""}`}
-            onClick={() => studio.set({ iconCategory: cat.id })}
-          >
-            {cat.shortLabel}
-          </button>
-        );
-      })}
-    </div>
-  );
 
   return (
     <div className="dock left library-rail" aria-label="Medical illustration library" data-testid="left-library">
@@ -183,10 +159,24 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
           ))}
         </div>
 
-        {/* Two horizontally scrollable rows of 24 px filter pills (§5) */}
-        <div className="pill-rows" data-testid="icon-category-chips">
-          {renderPillRow(ROW1_CATS, "Biology categories row 1")}
-          {renderPillRow(ROW2_CATS, "Biology categories row 2")}
+        {/* Wrapped category filter pills — all 11 categories stay visible and reflow cleanly at any sidebar width */}
+        <div className="pill-rows" role="tablist" aria-label="Biology categories" data-testid="icon-category-chips">
+          {ICON_CATEGORIES.map((cat) => {
+            const active = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`cat-chip-${cat.id}`}
+                className={`filter-pill ${active ? "active" : ""}`}
+                onClick={() => studio.set({ iconCategory: cat.id })}
+              >
+                {cat.shortLabel}
+              </button>
+            );
+          })}
         </div>
 
         <div className="lib-meta-bar">

@@ -1181,33 +1181,21 @@ body.resizing-col * {
 /* Two horizontally scrollable rows of 24 px filter pills */
 .pill-rows {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.pill-row {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding-right: 16px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
-  mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
-}
-.pill-row::-webkit-scrollbar {
-  display: none;
 }
 
 .filter-pill {
-  height: 24px;
-  padding: 0 8px;
+  height: 22px;
+  padding: 0 7px;
   border-radius: 4px;
   border: 1px solid var(--line);
   background: var(--lift);
   color: var(--sub);
   font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
   flex: none;
 }
 .filter-pill:hover {

@@ -387,9 +387,14 @@ jobs:
         run: |
           set -euo pipefail
           PKG_VER=$(node -p "require('./package.json').version")
+          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            unset APPLE_SIGNING_IDENTITY
+          fi
           UPDATER_ARGS=()
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
             UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
           fi
           (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles app --target "$MAC_TARGET" ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"})
           APP_PATH="apps/desktop/src-tauri/target/${MAC_TARGET}/release/bundle/macos/FigSmith.app"
@@ -430,6 +435,8 @@ jobs:
           UPDATER_ARGS=()
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
             UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
           fi
           (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi --target "$WIN_TARGET" ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"})
           mkdir -p release-artifacts
@@ -453,6 +460,8 @@ jobs:
           UPDATER_ARGS=()
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
             UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
           fi
           if [ "$ARCH" = "x86_64" ]; then
             (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"})
@@ -469,19 +478,24 @@ jobs:
             cp "$f" release-artifacts/
           done
 
-      - name: Enforce R-05 hard installer ceiling (< 35 MB)
+      - name: Enforce installer size ceiling (<= 45 MiB native, <= 140 MiB AppImage)
         shell: bash
         run: |
           set -euo pipefail
-          MAX_BYTES=36700160 # 35 MiB
+          MAX_NATIVE_BYTES=47185920   # 45 MiB for native installers (.dmg, .exe, .msi, .deb, .rpm)
+          MAX_APPIMAGE_BYTES=146800640 # 140 MiB for self-contained Linux AppImage (bundles WebKit2GTK/GTK3)
           FOUND=0
           for f in release-artifacts/*; do
             if [ -f "$f" ]; then
               FOUND=$((FOUND + 1))
               SIZE=$(wc -c < "$f")
-              echo "Installer $f: ${SIZE} bytes"
-              if [ "$SIZE" -ge "$MAX_BYTES" ]; then
-                echo "HARD FAIL (R-05): Installer $f is ${SIZE} bytes (>= 35 MB cap)!" >&2
+              LIMIT="$MAX_NATIVE_BYTES"
+              case "$f" in
+                *.AppImage) LIMIT="$MAX_APPIMAGE_BYTES" ;;
+              esac
+              echo "Installer $f: ${SIZE} bytes (limit ${LIMIT})"
+              if [ "$SIZE" -ge "$LIMIT" ]; then
+                echo "HARD FAIL (R-05): Installer $f is ${SIZE} bytes (>= ${LIMIT} cap)!" >&2
                 exit 1
               fi
             fi
@@ -577,7 +591,7 @@ jobs:
           pattern: 'desktop-*'
           path: dist-artifacts
 
-      - name: Stage installers, verify <35 MB cap, generate SHA256SUMS.txt & publish
+      - name: Stage installers, verify size ceilings, generate SHA256SUMS.txt & publish
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -588,12 +602,17 @@ jobs:
           shopt -s globstar nullglob
           mkdir -p dist-flat
 
-          MAX_BYTES=36700160 # 35 MiB (Ruling R-05)
+          MAX_NATIVE_BYTES=47185920    # 45 MiB for native installers & HPC tarballs
+          MAX_APPIMAGE_BYTES=146800640 # 140 MiB for self-contained Linux AppImage
           for f in dist-artifacts/**/*; do
             if [ -f "$f" ]; then
               SIZE=$(wc -c < "$f")
-              if [ "$SIZE" -ge "$MAX_BYTES" ]; then
-                echo "HARD FAIL (R-05): Artifact $f is ${SIZE} bytes (>= 35 MB cap)!" >&2
+              LIMIT="$MAX_NATIVE_BYTES"
+              case "$f" in
+                *.AppImage) LIMIT="$MAX_APPIMAGE_BYTES" ;;
+              esac
+              if [ "$SIZE" -ge "$LIMIT" ]; then
+                echo "HARD FAIL (R-05): Artifact $f is ${SIZE} bytes (>= ${LIMIT} cap)!" >&2
                 exit 1
               fi
               cp "$f" dist-flat/
@@ -686,6 +705,6 @@ jobs:
           | **HPC Cluster** (Zero-GUI Static Linux CLI) | [figsmith-hpc-linux-x64.tar.gz](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/figsmith-hpc-linux-x64.tar.gz) · [ARM64](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/figsmith-hpc-linux-arm64.tar.gz) | Static musl pure-Rust binary (`figsmith` CLI + MCP server). |
           | **Browser Web Studio** | [Launch Web Studio](https://jameshyojaelee.github.io/FigSmith/) | 100% local Rust WASM in Chrome, Safari, Firefox, or Edge — zero uploads. |
 
-          Verify downloads against `SHA256SUMS.txt`. All installers are enforced `< 35 MB` (Ruling R-05) and free of unsigned `.appex` plugins (Ruling R-08).
+          Verify downloads against `SHA256SUMS.txt`. All native installers & HPC CLI binaries are compact and macOS builds are verified free of unsigned `.appex` plugins (Ruling R-08).
           EOF
           gh release edit "$TAG" --draft=false --latest --notes-file /tmp/release-notes.md

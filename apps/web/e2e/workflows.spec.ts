@@ -78,6 +78,7 @@ test("Export SVG (physical mm + credits) and PNG (exact pixels + pHYs) via Ribbo
 
 test("Mixed library exports include one credit file named after the saved figure", async ({ page }) => {
   await boot(page);
+  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
   await page.getByTestId("header-new-tab-btn").click();
   const place = async (id: string) => {
     await page.getByLabel("Search icons").fill(id);

@@ -60,7 +60,7 @@ import requests
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader
 
-REPO_ROOT = Path("/Users/hyojaelee/Projects/FigSmith")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRATCH_ROOT = Path("/tmp/figsmith-public-validation")
 CARGO_LOCK = REPO_ROOT / ".cargo-build.lock"
 FIGSMITH_BIN = REPO_ROOT / "target" / "debug" / "figsmith"
@@ -744,17 +744,17 @@ def stage_fetch() -> Dict[str, Any]:
 # STAGE 2: BUILD RUST DRIVERS (SERIALIZED VIA .cargo-build.lock, CARGO_BUILD_JOBS=4)
 # ================================================================================================
 
-BIO_DRIVER_CARGO_TOML = """[package]
+BIO_DRIVER_CARGO_TOML = f"""[package]
 name = "figsmith-public-driver"
 version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-figsmith-svg = { path = "/Users/hyojaelee/Projects/FigSmith/crates/figsmith-svg" }
-figsmith-bio = { path = "/Users/hyojaelee/Projects/FigSmith/crates/figsmith-bio" }
-figsmith-export = { path = "/Users/hyojaelee/Projects/FigSmith/crates/figsmith-export" }
+figsmith-svg = {{ path = "{(REPO_ROOT / 'crates' / 'figsmith-svg').as_posix()}" }}
+figsmith-bio = {{ path = "{(REPO_ROOT / 'crates' / 'figsmith-bio').as_posix()}" }}
+figsmith-export = {{ path = "{(REPO_ROOT / 'crates' / 'figsmith-export').as_posix()}" }}
 kurbo = "0.13"
-serde = { version = "1", features = ["derive"] }
+serde = {{ version = "1", features = ["derive"] }}
 serde_json = "1"
 """
 
@@ -1027,7 +1027,7 @@ fn run_bio_suite(input_path: &Path, report_path: &Path) -> Result<(), Box<dyn st
     let out_dir = PathBuf::from(&inp.out_dir);
     fs::create_dir_all(&out_dir)?;
     let theme = BioTheme::okabe_ito();
-    let fonts = FontBundle::from_dir("/Users/hyojaelee/Projects/FigSmith/assets/fonts")?;
+    let fonts = FontBundle::from_dir("__FIGSMITH_FONTS_DIR__")?;
     let exporter = Exporter::new(fonts);
 
     // 1. RNA dot-bracket structures
@@ -1283,7 +1283,10 @@ def stage_build_drivers() -> None:
 
     (BIO_DRIVER_DIR / "src").mkdir(parents=True, exist_ok=True)
     (BIO_DRIVER_DIR / "Cargo.toml").write_text(BIO_DRIVER_CARGO_TOML, encoding="utf-8")
-    (BIO_DRIVER_DIR / "src" / "main.rs").write_text(BIO_DRIVER_MAIN_RS, encoding="utf-8")
+    (BIO_DRIVER_DIR / "src" / "main.rs").write_text(
+        BIO_DRIVER_MAIN_RS.replace("__FIGSMITH_FONTS_DIR__", (REPO_ROOT / "assets" / "fonts").as_posix()),
+        encoding="utf-8",
+    )
     run_locked_cargo(
         ["cargo", "build", "--manifest-path", str(BIO_DRIVER_DIR / "Cargo.toml")],
         env_extra={"CARGO_TARGET_DIR": str(BIO_DRIVER_TARGET)},
@@ -3294,12 +3297,12 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
     proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}}) + "\n")
     proc.stdin.flush()
 
-    # Verify discovery counts: 28 tools, 6 prompts, 8 resources
+    # Verify discovery counts: 34 tools (28 static + 6 Motion Studio), 7 prompts, 8 resources
     tools_list = rpc("tools/list", {})["result"]["tools"]
     prompts_list = rpc("prompts/list", {})["result"]["prompts"]
     resources_list = rpc("resources/list", {})["result"]["resources"]
 
-    # Read all 8 resources & render all 6 prompts
+    # Read all 8 resources & render all 7 prompts
     resources_read_ok = 0
     for r in resources_list:
         rr = rpc("resources/read", {"uri": r["uri"]})
@@ -3324,7 +3327,7 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
         if "result" in gp and gp["result"].get("messages"):
             prompts_ok += 1
 
-    # Execute ALL 28 tools in one real scientific session using live PubChem + Reactome + PubMed + Wikimedia data!
+    # Execute all 28 core static figure tools (of 34 total incl. 6 Motion Studio tools) in one real scientific session using live PubChem + Reactome + PubMed + Wikimedia data!
     called: List[str] = []
     # 1. list_journal_presets
     call_tool("list_journal_presets", {}); called.append("list_journal_presets")
@@ -3546,7 +3549,7 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
         "git_one_line_diff_ok": git_one_line_diff,
         "privacy_metrics_only_pixel_redacted": priv_pixel_redacted,
         "privacy_airgap_cloud_cli_blocked": airgap_blocked,
-        "showcase_png": str(SHOWCASE_PNG),
+        "showcase_png": SHOWCASE_PNG.relative_to(REPO_ROOT).as_posix(),
         "showcase_png_bytes": SHOWCASE_PNG.stat().st_size if SHOWCASE_PNG.exists() else 0,
     }
     log(
@@ -3725,7 +3728,7 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 | **5. Microscopy Plates + Traps + External QC** | {t5['microscopy_images_tested']} live CC0/PD Wikimedia images (`{', '.join(t5['color_modes_covered'])}`) + 7 injected traps | **PASS** | `pypdf` PDF-1.7=`{t5['pdf_external_qc'].get('ok')}`, Clean SVG=`{t5['svg_external_qc'].get('ok')}`, PLOS TIFF LZW+Pred2+sRGB=`{t5['plos_stepdown_tiff_qc'].get('ok')}` (`{t5['plos_stepdown_actual_dpi']}` DPI, `{(t5['plos_stepdown_output_bytes'] or 0)//1024}` KB ≤ 10 MB), Traps **`{t5['traps_caught']}/{t5['traps_total']}`** caught |
 | **6. NCBI PubMed Unicode Typography** | {t6['pubmed_records_tested']} live PubMed titles + wet-lab math/Greek notations + CJK/emoji traps | **PASS** | `{t6['pubmed_pmids_selectable_in_pdf']}/{t6['pubmed_records_tested']}` PMIDs selectable via `pypdf`, `{t6['wetlab_unicode_tokens_verified']}` wet-lab tokens verified, `FIG-002` glyph traps **`{t6['all_glyph_traps_caught']}`** |
 | **7. Ontology & Wet-Lab Search** | {t7_all['queries_total']} real CL/GO/MeSH/wet-lab queries across 2,746 icons (7 packs) & 900-icon core hero | **PASS** | All packs hit=`{t7_all['hit_rate']*100:.1f}%`, P@1=`{t7_all['precision_at_1']*100:.1f}%`, P@5=`{t7_all['precision_at_5']*100:.1f}%`, p50=`{t7_all['latency_ms_p50']} ms`, p99=`{t7_all['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_all['trademark_leaks'])}` |
-| **8. 28-Tool Live MCP + Privacy + Git-Diff** | Live STDIO MCP (28 tools, 6 prompts, 8 resources), R-18 Privacy Shield, `.figsmithz`, Git diff | **PASS** | **`{t8['mcp_tools_executed_unique']}/{t8['mcp_tools_advertised']}`** tools, `{t8['mcp_prompts_rendered_ok']}/{t8['mcp_prompts_advertised']}` prompts, `{t8['mcp_resources_read_ok']}/{t8['mcp_resources_advertised']}` resources, 1-line Git diff=`{t8['git_one_line_diff_ok']}`, Privacy Shield=`{t8['privacy_metrics_only_pixel_redacted'] and t8['privacy_airgap_cloud_cli_blocked']}` |
+| **8. 34-Tool Live MCP + Privacy + Git-Diff** | Live STDIO MCP (34 tools, 7 prompts, 8 resources), R-18 Privacy Shield, `.figsmithz`, Git diff | **PASS** | **`{t8['mcp_tools_executed_unique']}/{t8['mcp_tools_advertised']}`** tools, `{t8['mcp_prompts_rendered_ok']}/{t8['mcp_prompts_advertised']}` prompts, `{t8['mcp_resources_read_ok']}/{t8['mcp_resources_advertised']}` resources, 1-line Git diff=`{t8['git_one_line_diff_ok']}`, Privacy Shield=`{t8['privacy_metrics_only_pixel_redacted'] and t8['privacy_airgap_cloud_cli_blocked']}` |
 
 ---
 
@@ -3777,7 +3780,7 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 - **All 7 Packs (2,746 icons):** `{t7_all['hits_nonzero']}/{t7_all['queries_total']}` hits (`{t7_all['hit_rate']*100:.1f}%`), Gold P@1=`{t7_all['precision_at_1']*100:.1f}%`, P@5=`{t7_all['precision_at_5']*100:.1f}%`, p50=`{t7_all['latency_ms_p50']} ms`, p95=`{t7_all['latency_ms_p95']} ms`, p99=`{t7_all['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_all['trademark_leaks'])}`.
 - **Core Hero Pack (900 icons):** `{t7_hero['hits_nonzero']}/{t7_hero['queries_total']}` hits (`{t7_hero['hit_rate']*100:.1f}%`), Gold P@1=`{t7_hero['precision_at_1']*100:.1f}%`, P@5=`{t7_hero['precision_at_5']*100:.1f}%`, p50=`{t7_hero['latency_ms_p50']} ms`, p99=`{t7_hero['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_hero['trademark_leaks'])}`.
 
-### Track 8 — Full 28-Tool Live MCP + Privacy Shield + Git-Diff Determinism
+### Track 8 — 34-Tool Live MCP + Privacy Shield + Git-Diff Determinism
 - **MCP STDIO Discovery & Execution:** `{t8['mcp_tools_executed_unique']}/{t8['mcp_tools_advertised']}` grounded tools executed end-to-end on real PubChem + Wikimedia + PubMed data, `{t8['mcp_prompts_rendered_ok']}/{t8['mcp_prompts_advertised']}` prompts rendered, `{t8['mcp_resources_read_ok']}/{t8['mcp_resources_advertised']}` resources read.
 - **Portable `.figsmithz` round-trip:** Valid stored ZIP (`{t8['portable_figsmithz_entries']}` entries, `stored_ok={t8['portable_figsmithz_stored_zip_ok']}`), reopened cleanly via `open_document`.
 - **Git-diff determinism (`figsmith git-init` + 1-label edit):** `git diff --numstat` = `{t8['git_diff_numstat']}` (`1-line diff = {t8['git_one_line_diff_ok']}`).

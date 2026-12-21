@@ -21,7 +21,8 @@ const HEX_RE = /^#[0-9A-F]{6}$/;
 const TINT_HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const HASH_RE = /^[0-9a-f]{64}$/;
 const PAINT_RE = /^(#[0-9A-F]{6}|slot[1-6]|stroke)$/;
-const CTRL_RE = /[\x00-\x1F\x7F]/;
+const CTRL_RE = /[\x00-\x1F\x7F-\x9F]/;
+const MULTILINE_CTRL_RE = /[\x00-\x09\x0B-\x1F\x7F-\x9F]/;
 const MAX_ABS = 100000;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -45,6 +46,11 @@ const cleanStr = (maxChars: number): Spec => (v, p) => {
   if (typeof v !== "string") fail("expected string", p);
   const s = v as string;
   if ([...s].length > maxChars || CTRL_RE.test(s)) fail("invalid string value", p);
+};
+const cleanMultilineStr = (maxChars: number): Spec => (v, p) => {
+  if (typeof v !== "string") fail("expected string", p);
+  const s = v as string;
+  if ([...s].length > maxChars || MULTILINE_CTRL_RE.test(s)) fail("invalid multiline string value", p);
 };
 const hash: Spec = (v, p) => {
   if (typeof v !== "string" || !HASH_RE.test(v)) fail("invalid sha256", p);
@@ -237,14 +243,76 @@ const source = obj({
   history: arr(evidence, 1),
 });
 
-const docShape = obj({
-  schemaVersion: lit("figsmith-v1.0.0"), documentId: id, title: str, journalPreset: presetSpec,
-  artboard: obj({ unit: lit("mm"), widthMm: mmPos, heightMm: mmPos, bleedMm: mmNonNeg, backgroundHex: lit("#FFFFFF", "#0F172A") }),
-  theme: obj({ paletteId: lit(...Object.keys(PALETTES)), slots: tuple(hex, hex, hex, hex, hex, hex), stroke: hex }),
-  layers: arr(obj({ id, name: str, visible: bool, locked: bool, roots: arr(id) }), 1),
-  nodes: record(node), attribution: record(credit), provenance: record(source),
-  captionPanelRefs: nullable(arr(str)),
+const motionPreset = lit(
+  "tweet-16x9",
+  "social-square-1x1",
+  "reel-9x16",
+  "journal-abstract-16x9",
+  "talk-slide-16x9",
+);
+const motionBackdrop = lit("paper", "obsidian", "warm-desk");
+const motionEasing = lit("linear", "ease_out", "ease_in_out", "spring");
+const motionCamera = tuple(mm, mm, num({ min: 1.0, max: 8.0 }));
+const motionCitation = obj({ title: nullable(cleanStr(240)), doi: nullable(cleanStr(255)) });
+const motionSpotlight = obj({ nodeIds: arr(id, 1, 4096), dimOpacity: num({ min: 0.1, max: 1.0 }) });
+const motionBeat = obj({
+  id,
+  title: cleanStr(80),
+  caption: cleanMultilineStr(180),
+  startS: num({ min: 0, max: 120 }),
+  endS: num({ min: 0, max: 120, minExclusive: true }),
+  camera: nullable(motionCamera),
+  spotlight: nullable(motionSpotlight),
 });
+const motionTiming = {
+  startS: num({ min: 0, max: 120 }),
+  durationS: num({ min: 0, max: 120, minExclusive: true }),
+  easing: motionEasing,
+};
+const MOTION_ACTION_SPECS: Record<string, Spec> = {
+  reveal: obj({ ...motionTiming, kind: lit("reveal") }),
+  fade_in: obj({ ...motionTiming, kind: lit("fade_in") }),
+  fade_out: obj({ ...motionTiming, kind: lit("fade_out") }),
+  draw_connector: obj({ ...motionTiming, kind: lit("draw_connector") }),
+  scale_pop: obj({ ...motionTiming, kind: lit("scale_pop"), fromScale: num({ min: 0.05, max: 4.0 }) }),
+  slide_in: obj({ ...motionTiming, kind: lit("slide_in"), offsetMm: tuple(mm, mm) }),
+  pulse_highlight: obj({ ...motionTiming, kind: lit("pulse_highlight"), strength: num({ min: 0, max: 1.0 }) }),
+  focus_spotlight: obj({ ...motionTiming, kind: lit("focus_spotlight"), dimOpacity: num({ min: 0.1, max: 1.0 }) }),
+  style_toggle: obj({ ...motionTiming, kind: lit("style_toggle"), to: lit("editorial", "studio") }),
+  caption_type: obj({ ...motionTiming, kind: lit("caption_type"), beatId: id }),
+  camera_move: obj({ ...motionTiming, kind: lit("camera_move"), camera: motionCamera }),
+};
+const motionAction: Spec = (v, p) => {
+  if (!isObj(v)) return fail("expected motion action object", p);
+  const k = v.kind;
+  const s = typeof k === "string" ? MOTION_ACTION_SPECS[k] : undefined;
+  if (!s) return fail(`unknown motion action kind "${String(k)}"`, `${p}/kind`);
+  s(v, p);
+};
+const nodeTrack = obj({ nodeId: id, actions: arr(motionAction, 1, 16384) });
+const motionSpec = obj({
+  version: lit(1),
+  preset: motionPreset,
+  durationS: num({ min: 1.0, max: 120.0 }),
+  seamlessLoop: bool,
+  backdrop: motionBackdrop,
+  citation: nullable(motionCitation),
+  beats: arr(motionBeat, 0, 128),
+  tracks: arr(nodeTrack, 0, 4096),
+});
+
+const docShape = obj(
+  {
+    schemaVersion: lit("figsmith-v1.0.0"), documentId: id, title: str, journalPreset: presetSpec,
+    artboard: obj({ unit: lit("mm"), widthMm: mmPos, heightMm: mmPos, bleedMm: mmNonNeg, backgroundHex: lit("#FFFFFF", "#0F172A") }),
+    theme: obj({ paletteId: lit(...Object.keys(PALETTES)), slots: tuple(hex, hex, hex, hex, hex, hex), stroke: hex }),
+    layers: arr(obj({ id, name: str, visible: bool, locked: bool, roots: arr(id) }), 1),
+    nodes: record(node), attribution: record(credit), provenance: record(source),
+    captionPanelRefs: nullable(arr(str)),
+    motion: motionSpec,
+  },
+  ["motion"],
+);
 
 /** Validate shape + semantic constraints. Throws ValidationError with a JSON pointer. */
 export function validateDoc(v: unknown): FigSmithDocV1 {
@@ -324,5 +392,58 @@ export function checkSemantics(doc: FigSmithDocV1): void {
   for (const [k, s] of Object.entries(doc.provenance)) {
     if (!(k in doc.nodes)) fail("provenance key must match an owning node", `/provenance/${escapePointer(k)}`);
     void s;
+  }
+  if (doc.motion) {
+    const m = doc.motion;
+    const beatIds = new Set<string>();
+    let prevEnd = -1;
+    m.beats.forEach((b, i) => {
+      const bp = `/motion/beats/${i}`;
+      if (beatIds.has(b.id)) fail(`duplicate beat id "${b.id}"`, `${bp}/id`);
+      beatIds.add(b.id);
+      if (!(b.startS < b.endS)) fail("beat startS must be less than endS", bp);
+      if (b.endS > m.durationS + 1e-6) fail("beat endS exceeds motion durationS", `${bp}/endS`);
+      if (b.startS < prevEnd - 1e-6) fail("beats must be sorted and non-overlapping", `${bp}/startS`);
+      prevEnd = b.endS;
+      if (b.spotlight) {
+        const seenSpot = new Set<string>();
+        b.spotlight.nodeIds.forEach((nid, j) => {
+          if (seenSpot.has(nid)) fail(`duplicate spotlight node "${nid}"`, `${bp}/spotlight/nodeIds/${j}`);
+          seenSpot.add(nid);
+          if (!(nid in doc.nodes)) fail(`spotlight references dangling node "${nid}"`, `${bp}/spotlight/nodeIds/${j}`);
+        });
+      }
+    });
+    const seenTrackNodes = new Set<string>();
+    let totalActions = 0;
+    m.tracks.forEach((tr, i) => {
+      const tp = `/motion/tracks/${i}`;
+      if (seenTrackNodes.has(tr.nodeId)) fail(`duplicate motion track for node "${tr.nodeId}"`, `${tp}/nodeId`);
+      seenTrackNodes.add(tr.nodeId);
+      const targetNode = doc.nodes[tr.nodeId];
+      if (!targetNode) fail(`motion track references dangling node "${tr.nodeId}"`, `${tp}/nodeId`);
+      tr.actions.forEach((a, j) => {
+        totalActions++;
+        const ap = `${tp}/actions/${j}`;
+        if (a.startS + a.durationS > m.durationS + 1e-6) {
+          fail("motion action exceeds motion durationS", ap);
+        }
+        if (a.kind === "caption_type" && !beatIds.has(a.beatId)) {
+          fail(`caption_type references unknown beat "${a.beatId}"`, `${ap}/beatId`);
+        }
+        if (
+          a.kind === "draw_connector" &&
+          targetNode.type !== "connector" &&
+          targetNode.type !== "parametric_membrane" &&
+          targetNode.type !== "parametric_dna"
+        ) {
+          fail(`draw_connector requires a connector or spine node`, `${ap}/kind`);
+        }
+        if (targetNode.type === "scale_bar" && (a.kind === "scale_pop" || a.kind === "slide_in")) {
+          fail(`independent transform "${a.kind}" is forbidden on scale_bar`, `${ap}/kind`);
+        }
+      });
+    });
+    if (totalActions > 16384) fail("total motion actions exceed 16384", "/motion/tracks");
   }
 }

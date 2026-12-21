@@ -1032,9 +1032,11 @@ impl WasmSession {
             return Ok((thumb, pdf));
         }
 
-        // Minimal valid 1x1 white PNG and empty PDF-1.4 preview when interactive-only WASM has no fonts.
+        // Valid 512x512 solid-white sRGB PNG and minimal PDF-1.4 preview when interactive-only
+        // WASM has no fonts loaded (satisfies `io::check_bundle_contents` 512 px longest-edge rule).
         let _ = (doc, TargetFormat::Pdf);
-        Ok((MINIMAL_1X1_PNG.to_vec(), MINIMAL_PREVIEW_PDF.to_vec()))
+        let fallback_thumb = encode_solid_white_png_512()?;
+        Ok((fallback_thumb, MINIMAL_PREVIEW_PDF.to_vec()))
     }
 
     fn op_cancel(&mut self, req: &RequestV1) -> Result<(Value, Vec<Vec<u8>>), Failure> {
@@ -1062,14 +1064,33 @@ impl WasmSession {
     }
 }
 
-/// Minimal valid 1×1 sRGB PNG fallback for interactive-only `.figsmithz` saves without fonts.
-const MINIMAL_1X1_PNG: &[u8] = &[
-    0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, b'I', b'H', b'D',
-    b'R', 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90,
-    0x77, 0x53, 0xDE, 0x00, 0x00, 0x00, 0x0C, b'I', b'D', b'A', b'T', 0x08, 0xD7, 0x63, 0xF8,
-    0xFF, 0xFF, 0x3F, 0x00, 0x05, 0xFE, 0x02, 0xFE, 0xDC, 0xCC, 0x59, 0xE7, 0x00, 0x00, 0x00,
-    0x00, b'I', b'E', b'N', b'D', 0xAE, 0x42, 0x60, 0x82,
-];
+/// Encode a valid 512×512 solid-white sRGB PNG fallback for `.figsmithz` saves without fonts.
+fn encode_solid_white_png_512() -> Result<Vec<u8>, Failure> {
+    #[cfg(feature = "export")]
+    {
+        let mut out = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut out, 512, 512);
+            enc.set_color(png::ColorType::Rgb);
+            enc.set_depth(png::BitDepth::Eight);
+            let mut writer = enc
+                .write_header()
+                .map_err(|_| Failure::new(FailureCode::Io, "/preview/thumbnail.png"))?;
+            let pixels = vec![255u8; 512 * 512 * 3];
+            writer
+                .write_image_data(&pixels)
+                .map_err(|_| Failure::new(FailureCode::Io, "/preview/thumbnail.png"))?;
+        }
+        Ok(out)
+    }
+    #[cfg(not(feature = "export"))]
+    {
+        Err(Failure::new(
+            FailureCode::Unavailable,
+            "/preview/thumbnail.png",
+        ))
+    }
+}
 
 const MINIMAL_PREVIEW_PDF: &[u8] = b"%PDF-1.4\n%%EOF\n";
 
@@ -1150,6 +1171,9 @@ fn ingest_asset_bytes(
         }
         "image/png" => {
             let (w, h) = png_dimensions(bytes).ok_or_else(|| Failure::invalid("/params"))?;
+            if w == 0 || h == 0 {
+                return Err(Failure::invalid("/params"));
+            }
             if u64::from(w).saturating_mul(u64::from(h)) > MAX_IMAGE_PIXELS {
                 return Err(Failure::new(FailureCode::Limit, "/params"));
             }
@@ -1168,6 +1192,9 @@ fn ingest_asset_bytes(
 #[cfg(feature = "export")]
 fn crop_png_tile(raw_png: &[u8], tile: &TileSrc) -> Result<Vec<u8>, Failure> {
     let (nw, nh) = png_dimensions(raw_png).ok_or_else(|| Failure::invalid("/params/key"))?;
+    if nw == 0 || nh == 0 {
+        return Err(Failure::invalid("/params/key"));
+    }
     if u64::from(nw).saturating_mul(u64::from(nh)) > MAX_IMAGE_PIXELS {
         return Err(Failure::new(FailureCode::Limit, "/params/key"));
     }
@@ -1176,46 +1203,75 @@ fn crop_png_tile(raw_png: &[u8], tile: &TileSrc) -> Result<Vec<u8>, Failure> {
     let mut reader = decoder
         .read_info()
         .map_err(|_| Failure::invalid("/params/key"))?;
-    let info = reader.info();
-    let w = info.width;
-    let h = info.height;
-    let color = info.color_type;
-    let mut buf = vec![0u8; reader.output_buffer_size().unwrap_or(0)];
+    let out_buf_size = reader
+        .output_buffer_size()
+        .ok_or_else(|| Failure::invalid("/params/key"))?;
+    let mut buf = vec![0u8; out_buf_size];
     let frame = reader
         .next_frame(&mut buf)
         .map_err(|_| Failure::invalid("/params/key"))?;
+    let w = frame.width;
+    let h = frame.height;
+    if w == 0 || h == 0 {
+        return Err(Failure::invalid("/params/key"));
+    }
+    if u64::from(w).saturating_mul(u64::from(h)) > MAX_IMAGE_PIXELS {
+        return Err(Failure::new(FailureCode::Limit, "/params/key"));
+    }
     let src = &buf[..frame.buffer_size()];
-
-    // Normalize decoded pixels into RGBA8.
-    let rgba_len = (w as usize) * (h as usize) * 4;
+    let pixel_count = (w as usize)
+        .checked_mul(h as usize)
+        .ok_or_else(|| Failure::new(FailureCode::Limit, "/params/key"))?;
+    let rgba_len = pixel_count
+        .checked_mul(4)
+        .ok_or_else(|| Failure::new(FailureCode::Limit, "/params/key"))?;
     let mut rgba = vec![0u8; rgba_len];
-    match color {
-        png::ColorType::Rgba => rgba.copy_from_slice(&src[..rgba_len]),
+
+    // Match on post-expansion `frame.color_type` (handles RGB+tRNS, Grayscale+tRNS, Indexed safely).
+    match frame.color_type {
+        png::ColorType::Rgba => {
+            if src.len() != rgba_len {
+                return Err(Failure::invalid("/params/key"));
+            }
+            rgba.copy_from_slice(src);
+        }
         png::ColorType::Rgb => {
-            for (i, px) in src.as_chunks::<3>().0.iter().enumerate() {
-                let o = i * 4;
-                rgba[o] = px[0];
-                rgba[o + 1] = px[1];
-                rgba[o + 2] = px[2];
-                rgba[o + 3] = 255;
+            let expected = pixel_count
+                .checked_mul(3)
+                .ok_or_else(|| Failure::new(FailureCode::Limit, "/params/key"))?;
+            if src.len() != expected {
+                return Err(Failure::invalid("/params/key"));
+            }
+            for (px, dst) in src.as_chunks::<3>().0.iter().zip(rgba.as_chunks_mut::<4>().0.iter_mut()) {
+                dst[0] = px[0];
+                dst[1] = px[1];
+                dst[2] = px[2];
+                dst[3] = 255;
             }
         }
         png::ColorType::GrayscaleAlpha => {
-            for (i, px) in src.as_chunks::<2>().0.iter().enumerate() {
-                let o = i * 4;
-                rgba[o] = px[0];
-                rgba[o + 1] = px[0];
-                rgba[o + 2] = px[0];
-                rgba[o + 3] = px[1];
+            let expected = pixel_count
+                .checked_mul(2)
+                .ok_or_else(|| Failure::new(FailureCode::Limit, "/params/key"))?;
+            if src.len() != expected {
+                return Err(Failure::invalid("/params/key"));
+            }
+            for (px, dst) in src.as_chunks::<2>().0.iter().zip(rgba.as_chunks_mut::<4>().0.iter_mut()) {
+                dst[0] = px[0];
+                dst[1] = px[0];
+                dst[2] = px[0];
+                dst[3] = px[1];
             }
         }
         png::ColorType::Grayscale => {
-            for (i, &g) in src.iter().enumerate() {
-                let o = i * 4;
-                rgba[o] = g;
-                rgba[o + 1] = g;
-                rgba[o + 2] = g;
-                rgba[o + 3] = 255;
+            if src.len() != pixel_count {
+                return Err(Failure::invalid("/params/key"));
+            }
+            for (&g, dst) in src.iter().zip(rgba.as_chunks_mut::<4>().0.iter_mut()) {
+                dst[0] = g;
+                dst[1] = g;
+                dst[2] = g;
+                dst[3] = 255;
             }
         }
         _ => return Err(Failure::invalid("/params/key")),
@@ -1968,11 +2024,12 @@ mod tests {
         assert!(save_reply.take_buffer(0).is_none());
     }
 
+    #[cfg(feature = "export")]
     #[test]
     fn t16_link_hydrates_linked_panel_with_verified_png_media() {
         let mut sess = WasmSession::new();
         let mut doc_v: Value = serde_json::from_slice(&sample_doc_json()).unwrap();
-        let png = MINIMAL_1X1_PNG.to_vec();
+        let png = encode_solid_white_png_512().unwrap();
         let png_sha = sha256_hex(&png);
         doc_v["layers"][0]["roots"].as_array_mut().unwrap().push(json!("panel1"));
         doc_v["nodes"]["panel1"] = json!({
@@ -2003,7 +2060,7 @@ mod tests {
                     "mime": "image/png",
                     "sha256": png_sha,
                     "bytes": png.len(),
-                    "nativePx": [1, 1],
+                    "nativePx": [512, 512],
                     "umPerPx": null,
                     "embeddedBarVerified": false
                 },
@@ -2361,5 +2418,50 @@ mod tests {
         assert!(saved_str.contains("\"showColorbar\": true"));
         assert!(saved_str.contains("\"units\": \"% viability\""));
         assert!(!saved_str.contains("\"flipY\": false"));
+    }
+
+    #[cfg(feature = "export")]
+    #[test]
+    fn t20_portable_save_without_fonts_produces_valid_bundle_and_indexed_png_crop_is_safe() {
+        // 1. Portable save without fonts must satisfy io::load_any (>=512px preview rule)
+        let mut sess = WasmSession::new();
+        let doc_bytes = sample_doc_json();
+        let open_req = make_req(
+            1,
+            "doc1",
+            0,
+            1,
+            "open",
+            json!({
+                "file": { "index": 0, "bytes": doc_bytes.len(), "sha256": sha256_hex(&doc_bytes), "mime": "application/json" },
+                "assets": []
+            }),
+        );
+        let ov: Value = serde_json::from_str(&sess.dispatch_wire(&open_req, &[doc_bytes]).json).unwrap();
+        assert_eq!(ov["ok"], true);
+        let save = sess.dispatch_wire(&make_req(2, "doc1", 0, 1, "save", json!({ "portable": true })), &[]);
+        let sv: Value = serde_json::from_str(&save.json).unwrap();
+        assert_eq!(sv["ok"], true, "portable save without fonts failed: {sv}");
+        let loaded = figsmith_core::io::load_any(&save.buffers[0]).expect("portable bundle must validate");
+        assert_eq!(loaded.document().document_id.as_str(), "doc1");
+
+        // 2. Indexed/palette PNG crops cleanly without panicking (uses post-expansion frame.color_type)
+        let mut buf = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut buf, 4, 4);
+            enc.set_color(png::ColorType::Indexed);
+            enc.set_depth(png::BitDepth::Eight);
+            enc.set_palette(vec![255, 0, 0, 0, 255, 0]);
+            let mut writer = enc.write_header().unwrap();
+            writer.write_image_data(&[0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0]).unwrap();
+        }
+        let tile = crate::frame::TileSrc {
+            digest: HashHex::new("a".repeat(64)).unwrap(),
+            level: 0,
+            x: 0,
+            y: 0,
+        };
+        let cropped = crop_png_tile(&buf, &tile).expect("indexed PNG crop must succeed");
+        assert_eq!(figsmith_core::io::png_dimensions(&cropped), Some((4, 4)));
     }
 }

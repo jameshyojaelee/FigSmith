@@ -103,6 +103,13 @@ jobs:
       - name: Test @figsmith/cli npm wrapper & <15 KB size gate (R-07)
         run: node --test packages/cli/test/*.test.mjs
 
+      - name: Validate all 48 curated .figsmith templates against schema & core pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y zstd)
+          python3 scripts/validate_templates.py
+
   verify-desktop:
     name: Tauri v2 Desktop Shell (License, Clippy & Tests)
     runs-on: ubuntu-latest
@@ -130,7 +137,9 @@ jobs:
           workspaces: apps/desktop/src-tauri
 
       - name: Install cargo-deny
-        uses: taiki-e/install-action@cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
 
       - name: Enforce desktop license firewall, Clippy & tests (R-02, R-06, R-13)
         run: |

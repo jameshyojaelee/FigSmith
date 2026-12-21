@@ -323,6 +323,6 @@ def export_synonym_dictionary(out_path: Path) -> Dict[str, object]:
 
 
 if __name__ == "__main__":
-    out = Path("/Users/hyojaelee/Projects/FigSmith/corpus/ontology_synonyms.json")
+    out = Path(__file__).resolve().parents[1] / "corpus" / "ontology_synonyms.json"
     d = export_synonym_dictionary(out)
     print(f"Exported {d['rules_count']} ontology/wet-lab synonym rules -> {out}")

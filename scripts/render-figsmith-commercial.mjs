@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 /**
- * FigSmith Cinema Commercial — 30.000 s at 60 Hz (1920x1080, 1,800 frames, silent).
+ * FigSmith Cinema Commercial V2 — 40.000 s at 60 Hz (1920x1080, 2,400 frames, silent).
  * Hybrid 2x Supersampled Canvas2D (3840x2160) + WebGL2 RGBA16F Paper-Safe Selective Bloom.
  *
- * Implements docs/FIGSMITH_COMMERCIAL_BLUEPRINT.md (timing, copy, legal disclosures, asset whitelist,
- * 20-tile 4x5 contact sheet, poster f96, pure-SVG group assembly & unconditional CLI audit) +
- * docs/FIGSMITH_COMMERCIAL_SHADERS.md (dual-FBO selective bloom isolation, stationary IGN dither,
- * BT.709 VUI pinning, exact-30s direct-RGB full-keyframe WebP).
+ * 5-Act Calm Cinema Cut:
+ *   Act I   (0.0–6.5 s,   f0..390)    Emerald mark, bilayer + GPCR + B-DNA, clean hero poster f120, BioRender alternative hold
+ *   Act II  (6.5–15.0 s,  f390..900)  2,020 illustrations grid, Editorial Flat <-> Studio 3D wipe, 16 presets + caliper + CVD + 3x loupe
+ *   Act III (15.0–31.0 s, f900..1860) Bring Your Own AI Subscription + Build Figure (34 local MCP tools) + In-App Scientific Animation Studio
+ *   Act IV  (31.0–36.0 s, f1860..2160) Your figure. Your file. + Free. Local. Open source.
+ *   Act V   (36.0–40.0 s, f2160..2400) FigSmith emblem lockup, cleared optical rings, legal disclosures, loop seam fade to #07090D
  *
  * Usage:
  *   node scripts/render-figsmith-commercial.mjs --proof           # Render 20 QC stills + contact sheet (~12s)
- *   node scripts/render-figsmith-commercial.mjs --proof=1.6,18.45 # Render selected seconds
- *   node scripts/render-figsmith-commercial.mjs                   # Full 30s 1080p60 master + WebP + poster + QC
+ *   node scripts/render-figsmith-commercial.mjs --proof=2.0,28.4  # Render selected seconds
+ *   node scripts/render-figsmith-commercial.mjs                   # Full 40s 1080p60 master + WebP + poster + QC
  *   node scripts/render-figsmith-commercial.mjs --qc              # Re-verify master & rebuild contact sheet
  */
 import assert from 'node:assert/strict';
@@ -40,16 +42,16 @@ const webpOut = 'figsmith-commercial.webp';
 const poster = 'figsmith-commercial-poster.png';
 const sheet = 'contact-sheet.png';
 
-const W = 1920, H = 1080, FPS = 60, DURATION = 30, frames = DURATION * FPS;
-const POSTER_FRAME = Math.round(1.60 * FPS); // Frame 96 (Act I complete biological hero, zero competitor text)
-const WEBP_STRIDE = 4; // Every 4th 60 Hz frame -> 15 fps direct uncompressed RGB -> exact 30,000 ms WebP
+const W = 1920, H = 1080, FPS = 60, DURATION = 40, frames = DURATION * FPS;
+const POSTER_FRAME = Math.round(2.00 * FPS); // Frame 120 (Act I complete biological hero at 2.00 s, zero competitor text)
+const WEBP_STRIDE = 4; // Every 4th 60 Hz frame -> 15 fps direct uncompressed RGB -> exact 40,000 ms WebP
 
 const checks = [
-  0.85,  1.60,  2.40,  5.95,
-  7.10,  8.35,  9.05,  9.55,
-  10.15, 11.55, 13.85, 14.35,
-  15.65, 17.20, 18.45, 19.55,
-  21.80, 23.50, 25.50, 28.80,
+  1.10,  2.00,  3.50,  7.60,
+  9.20,  9.95, 10.80, 11.80,
+ 14.40, 17.35, 18.10, 19.65,
+ 21.45, 23.20, 25.55, 26.90,
+ 28.40, 32.20, 34.80, 38.20,
 ];
 
 const proof = process.argv.find((a) => a.startsWith('--proof'));
@@ -1183,14 +1185,15 @@ async function studio({ fonts, W, H, FPS }) {
   }
 
   // =========================================================================
-  // ACT I (0–312): Identify the tool — Emerald mark, bilayer + GPCR + B-DNA, BioRender alternative
+  // ACT I (0–390, 0.0–6.5 s): Identify the tool — Emerald mark, bilayer + GPCR + B-DNA,
+  // clean hero poster at f120 (2.00 s), calmer 3.8 s BioRender alternative hold (f150..378)
   // =========================================================================
   function renderAct1(f) {
     g.fillStyle = COL.obsidian;
     g.fillRect(0, 0, W, H);
 
     // Subtle atmospheric emerald studio glow on right drafting bay (gated cleanly at f0)
-    const openU = arr(f, 0, 14);
+    const openU = arr(f, 0, 18);
     const bgGlow = g.createRadialGradient(1372, 480, 40, 1372, 480, 620);
     bgGlow.addColorStop(0, `rgba(16, 185, 129, ${(0.085 * openU).toFixed(4)})`);
     bgGlow.addColorStop(0.55, `rgba(56, 189, 248, ${(0.025 * openU).toFixed(4)})`);
@@ -1199,11 +1202,11 @@ async function studio({ fonts, W, H, FPS }) {
     g.fillRect(0, 0, W, H);
 
     // Right blueprint bay (920, 96, 904, 888)
-    drawBlueprintGrid(920, 96, 904, 888, arr(f, 0, 18));
+    drawBlueprintGrid(920, 96, 904, 888, arr(f, 0, 22));
 
     // Mark reveal (112 px centered at 176, 190) + `FigSmith` J134/700 (120, 410)
-    const markEnter = arr(f, 0, 18);
-    const pointLeft = f >= 6;
+    const markEnter = arr(f, 0, 22);
+    const pointLeft = f >= 8;
     drawFigSmithMark(176, 190, 112, {
       alpha: markEnter,
       arcRotRad: (1 - markEnter) * 0.28,
@@ -1212,28 +1215,28 @@ async function studio({ fonts, W, H, FPS }) {
     });
     drawJ('FigSmith', 120, 410 + 24 * (1 - markEnter), 134, 700, COL.ice, 'left', markEnter);
 
-    // Bilayer spine: Blueprint exact cubic (978,482) via (1110, 326->250), (1540,688) to (1770,386)
-    const bendU = S(f, 36, 66);
+    // Bilayer spine: exact cubic (978,482) via (1110, 326->250), (1540,688) to (1770,386)
+    const bendU = S(f, 44, 82);
     const c1y = lerp(326, 250, bendU);
     const Pmem = [[978, 482], [1110, c1y], [1540, 688], [1770, 386]];
 
-    // Synchronize membrane gap opening smoothly with GPCR arrival at f60..68 (zero lipid overlap!)
-    const draftU = S(f, 8, 36);
-    const dockGapAnim = f >= 60 ? 48 * arr(f, 60, 8) : 0;
+    // Synchronize membrane gap opening smoothly with GPCR arrival at f72..82 (zero lipid overlap!)
+    const draftU = S(f, 10, 46);
+    const dockGapAnim = f >= 72 ? 48 * arr(f, 72, 10) : 0;
     const lut = drawBilayer(Pmem, {
       progress: draftU,
       pitch: 17.5,
       halfThick: 24,
       headR: 6.0,
       style: 'blueprint',
-      dockT: f >= 60 ? 0.27 : null,
+      dockT: f >= 72 ? 0.27 : null,
       dockGap: dockGapAnim,
       darkBg: true,
     });
 
-    // Both Bezier tangent handles (P0->P1 and P3->P2) during vector manipulation f20..84 (spotless before poster f96)
-    if (f >= 20 && f < 86) {
-      const hAlpha = S(f, 20, 32) * (1 - S(f, 68, 86));
+    // Both Bezier tangent handles (P0->P1 and P3->P2) during vector manipulation f24..102 (spotless before poster f120!)
+    if (f >= 24 && f < 104) {
+      const hAlpha = S(f, 24, 38) * (1 - S(f, 84, 104));
       g.save();
       g.globalAlpha = hAlpha;
       g.strokeStyle = COL.mint;
@@ -1242,7 +1245,6 @@ async function studio({ fonts, W, H, FPS }) {
       g.beginPath(); g.moveTo(Pmem[0][0], Pmem[0][1]); g.lineTo(Pmem[1][0], Pmem[1][1]); g.stroke();
       g.beginPath(); g.moveTo(Pmem[3][0], Pmem[3][1]); g.lineTo(Pmem[2][0], Pmem[2][1]); g.stroke();
       g.setLineDash([]);
-      // Hollow 8x8 anchor squares at P0 & P3
       g.fillStyle = COL.obsidian;
       g.strokeStyle = COL.mint;
       g.lineWidth = 2;
@@ -1250,19 +1252,18 @@ async function studio({ fonts, W, H, FPS }) {
         g.fillRect(ax - 4, ay - 4, 8, 8);
         g.strokeRect(ax - 4, ay - 4, 8, 8);
       }
-      // Circular handle rings at P1 & P2
       for (const [hx, hy] of [Pmem[1], Pmem[2]]) {
         g.beginPath(); g.arc(hx, hy, 5.5, 0, Math.PI * 2); g.fill(); g.stroke();
       }
       g.restore();
-      if (f >= 36 && f < 84) {
+      if (f >= 44 && f < 102) {
         emitGlowDot(Pmem[1][0], Pmem[1][1], 7.5, COL.mint, hAlpha, 38, 1.9);
       }
     }
 
-    // Dock GPCR receptor (`niaid_651.svg`, US-Gov-PD) at t = 0.27 perpendicular to membrane normal at f60..68
-    if (f >= 60 && lut) {
-      const dockU = arr(f, 60, 10);
+    // Dock GPCR receptor (`niaid_651.svg`, US-Gov-PD) at t = 0.27 perpendicular to membrane normal at f72..84
+    if (f >= 72 && lut) {
+      const dockU = arr(f, 72, 12);
       const u = lut.uAt(0.27 * lut.total);
       const pt = cubicPt(Pmem, u);
       const [tx, ty] = cubicTan(Pmem, u);
@@ -1277,18 +1278,18 @@ async function studio({ fonts, W, H, FPS }) {
       g.restore();
     }
 
-    // Trace B-DNA from (1020, 730) to (1724, 730): 4 turns of 176 px, ±52 px amplitude (f36..84)
-    const dnaU = S(f, 36, 84);
+    // Trace B-DNA from (1020, 730) to (1724, 730): 4 turns of 176 px, ±52 px amplitude (f44..104, complete well before f120!)
+    const dnaU = S(f, 44, 104);
     drawBDna(1020, 730, 704, 4, 52, dnaU, 0.35);
 
-    // Sub-beats copy (strictly NO overlapping headlines)
-    if (f >= 36 && f < 114) {
-      const u1 = arr(f, 36, 12);
-      const u2 = arr(f, 44, 12);
+    // Sub-beats copy (strictly NO overlapping headlines; poster at f120 has ZERO competitor text!)
+    if (f >= 44 && f < 150) {
+      const u1 = arr(f, 44, 14);
+      const u2 = arr(f, 54, 14);
       drawJ('Biological figures.', 120, 535 + 24 * (1 - u1), 72, 700, COL.ice, 'left', u1);
       drawJ('Editable vectors.', 120, 625 + 24 * (1 - u2), 72, 700, COL.mint, 'left', u2);
-    } else if (f >= 114 && f < 300) {
-      // Static legal-hardened comparison cut — identical weight & color, zero emphasis on BioRender!
+    } else if (f >= 150 && f < 378) {
+      // Calmer 3.80 s readable hold (cleared cleanly before shutter at f378..390)
       drawJ('An alternative to BioRender', 120, 535, 50, 600, COL.ice, 'left', 1);
       drawJ('for biological figures.', 120, 601, 50, 600, COL.ice, 'left', 1);
       drawJ('No affiliation or endorsement.', 120, 699, 34, 500, COL.secondary, 'left', 1);
@@ -1297,16 +1298,16 @@ async function studio({ fonts, W, H, FPS }) {
 
     // Moving green point throughline in Act I — snapped cleanly onto the exact spline centerline!
     const midPt = lut ? cubicPt(Pmem, lut.uAt(0.50 * lut.total)) : [1372, 470];
-    if (f < 36) {
-      const pu = S(f, 0, 36);
+    if (f < 44) {
+      const pu = S(f, 0, 44);
       const [px, py] = cubicPt([[176, 190], [470, 80], [850, 140], midPt], pu);
-      emitGlowDot(px, py, 8.5, COL.mint, arr(f, 0, 8), 44, 1.9);
-    } else if (f < 114) {
-      if (f >= 66) {
+      emitGlowDot(px, py, 8.5, COL.mint, arr(f, 0, 10), 44, 1.9);
+    } else if (f < 150) {
+      if (f >= 82) {
         emitGlowDot(midPt[0], midPt[1], 7.5, COL.mint, 0.92, 34, 1.8);
       }
-    } else if (f < 300 && lut) {
-      const gu = S(f, 114, 168);
+    } else if (f < 378 && lut) {
+      const gu = S(f, 150, 222);
       const u = lut.uAt(lerp(0.50, 0.92, gu) * lut.total);
       const [px, py] = cubicPt(Pmem, u);
       emitGlowDot(px, py, 7.5, COL.mint, 0.95, 36, 1.8);
@@ -1314,22 +1315,26 @@ async function studio({ fonts, W, H, FPS }) {
   }
 
   // =========================================================================
-  // ACT II (312–732): Draw and measure — 2,020 illustrations, Dual Style, 16 Presets & Caliper, CVD & 3x Vector Loupe
+  // ACT II (390–900, 6.5–15.0 s): Draw and measure —
+  //   2A (f390..522, 2.2 s): 2,020 illustrations · 48 templates 6-figure grid
+  //   2B (f522..684, 2.7 s): Editorial Flat <-> Studio 3D diagonal wipe (all 4 CC0/PD specimens)
+  //   2C (f684..888, 3.4 s): 16 layout presets + Swiss caliper + Okabe-Ito CVD + 3x vector loupe
+  //   Shutter (f888..900)
   // =========================================================================
   function renderAct2(f) {
     g.fillStyle = COL.desk;
     g.fillRect(0, 0, W, H);
 
-    if (f < 396) {
-      // 312..396: 6 real Editorial Flat pure-SVG sheets (ed01..06.svg) in 3x2 grid
-      const enter = arr(f, 312, 12);
+    if (f < 522) {
+      // 390..522 (2.20 s): 6 real Editorial Flat pure-SVG sheets (ed01..06.svg) in 3x2 grid
+      const enter = arr(f, 390, 14);
       drawJ('2,020 illustrations', 120, 184 + 24 * (1 - enter), 82, 700, COL.ink, 'left', enter);
       drawM('48 templates', 1800, 174 + 24 * (1 - enter), 32, COL.graphite, 'right', enter);
 
       for (let idx = 0; idx < 6; idx++) {
         const c = idx % 3, r = Math.floor(idx / 3);
-        const startF = 316 + c * 3 + r * 4;
-        const u = arr(f, startF, 12);
+        const startF = 396 + c * 5 + r * 6;
+        const u = arr(f, startF, 14);
         if (u <= 0.001) continue;
         const bx = 144 + 552 * c;
         const by = 236 + 362 * r;
@@ -1356,11 +1361,11 @@ async function studio({ fonts, W, H, FPS }) {
       return;
     }
 
-    if (f < 522) {
-      // 396..522: Editorial Flat <-> Studio 3D diagonal sweep on white specimen sheet (120,240,1680,630)
+    if (f < 684) {
+      // 522..684 (2.70 s): Editorial Flat <-> Studio 3D diagonal sweep on white specimen sheet (120,240,1680,630)
       drawJ('2,020 illustrations', 120, 184, 82, 700, COL.ink, 'left', 1);
 
-      const sweepU = S(f, 444, 468);
+      const sweepU = S(f, 576, 618); // 0.90 s Flat hold -> 0.70 s calm diagonal wipe -> 1.10 s Studio 3D hold
       const flatActive = sweepU < 0.5;
       drawJ('Editorial Flat', 1315, 169, 32, 600, flatActive ? COL.ink : '#7B8794', 'center', 1);
       drawJ('Studio 3D', 1650, 169, 32, 600, !flatActive ? COL.ink : '#7B8794', 'center', 1);
@@ -1410,7 +1415,7 @@ async function studio({ fonts, W, H, FPS }) {
         g.drawImage(IM[isStudio ? 'st_pipette.svg' : 'ed_pipette.svg'], 1440 - 101, 721 - 101, 202, 202);
       };
 
-      // Clip ALL art cleanly to the rounded specimen card (zero square corner erase or top-right notch!)
+      // Clip ALL art cleanly to the rounded specimen card
       g.save();
       g.beginPath(); g.roundRect(120, 240, 1680, 630, 8); g.clip();
       if (sweepU >= 0.999) {
@@ -1418,7 +1423,6 @@ async function studio({ fonts, W, H, FPS }) {
       } else {
         drawStageArt(false);
         if (sweepU > 0.001) {
-          // Extend sweep travel past full skewed width (0.18 * 315 = 56.7 px) so diagonal fully clears all 4 corners
           const cxSweep = lerp(120 - 64, 1800 + 64, sweepU);
           const xTop = cxSweep + 0.18 * (240 - 555);
           const xBot = cxSweep + 0.18 * (870 - 555);
@@ -1435,7 +1439,6 @@ async function studio({ fonts, W, H, FPS }) {
           drawStageArt(true);
           g.restore();
 
-          // Clip diagonal laser glow strictly inside the rounded card
           em.save();
           em.beginPath(); em.roundRect(120, 240, 1680, 630, 8); em.clip();
           emitGlowLine(xTop, 240, xBot, 870, COL.mint, 3.0, 1, 16, 'butt');
@@ -1445,7 +1448,6 @@ async function studio({ fonts, W, H, FPS }) {
       }
       g.restore();
 
-      // Re-stroke crisp rounded card bezel on top so all 4 corners remain flawless
       g.save();
       g.strokeStyle = '#D5DCE4';
       g.lineWidth = 1.5;
@@ -1454,18 +1456,18 @@ async function studio({ fonts, W, H, FPS }) {
       return;
     }
 
-    // 522..720: 16 layout presets + Swiss millimeter caliper + Okabe-Ito CVD preview + true-vector 3x loupe
-    const activeIdx = f < 558 ? 0 : f < 594 ? 1 : 2;
+    // 684..888 (3.40 s): 16 layout presets + Swiss millimeter caliper + Okabe-Ito CVD preview + true-vector 3x loupe
+    const activeIdx = f < 732 ? 0 : f < 780 ? 1 : 2;
     const widthsMm = [183, 184, 174];
     const presetImgs = [IM['ed01.svg'], IM['ed03.svg'], IM['ed04.svg']];
     const presetNativeH = [116, 112, 112];
 
     let curMm = 183;
-    if (f >= 558 && f < 594) curMm = lerp(183, 184, S(f, 558, 566));
-    else if (f >= 594) curMm = lerp(184, 174, S(f, 594, 602));
+    if (f >= 732 && f < 780) curMm = lerp(183, 184, S(f, 732, 744));
+    else if (f >= 780) curMm = lerp(184, 174, S(f, 780, 792));
 
-    if (f < 720) {
-      const enter = arr(f, 522, 12);
+    if (f < 888) {
+      const enter = arr(f, 684, 14);
       drawJ('16 layout presets', 120, 178 + 24 * (1 - enter), 70, 700, COL.ink, 'left', enter);
 
       const rows = [
@@ -1482,10 +1484,10 @@ async function studio({ fonts, W, H, FPS }) {
         drawM(txt, 120, y, 30, on ? COL.ink : '#6B7785', 'left', 1);
       });
 
-      // Okabe-Ito + locked `CVD preview` copy (swatches morph live under Viénot 1999 deuteranopia matrix f660..676)
-      if (f >= 624) {
-        const cvdEnter = arr(f, 624, 12);
-        const deutanU = S(f, 660, 676);
+      // Okabe-Ito + `CVD preview` (swatches morph smoothly under Viénot 1999 deuteranopia matrix f838..858)
+      if (f >= 804) {
+        const cvdEnter = arr(f, 804, 14);
+        const deutanU = S(f, 838, 858);
         drawJ('Okabe-Ito', 120, 790 + 18 * (1 - cvdEnter), 38, 600, COL.ink, 'left', cvdEnter);
         drawM(
           'CVD preview',
@@ -1514,13 +1516,12 @@ async function studio({ fonts, W, H, FPS }) {
     }
 
     // Active real pure-SVG figure centered at (1248, 550), scaled EXACTLY 6 px/mm
-    const snapStart = activeIdx === 0 ? 522 : activeIdx === 1 ? 558 : 594;
-    const snapU = arr(f, snapStart, 10);
+    const snapStart = activeIdx === 0 ? 684 : activeIdx === 1 ? 732 : 780;
+    const snapU = arr(f, snapStart, 12);
     const sheetW = widthsMm[activeIdx] * 6;
     const sheetH = presetNativeH[activeIdx] * 6;
     const sheetTop = Math.round(550 - sheetH * 0.5);
     const sheetBot = Math.round(550 + sheetH * 0.5);
-    const sheetLeft = Math.round(1248 - sheetW * 0.5);
 
     g.save();
     const sc = lerp(0.976, 1.0, snapU);
@@ -1538,9 +1539,9 @@ async function studio({ fonts, W, H, FPS }) {
     g.lineWidth = 1.5;
     g.strokeRect(-sheetW * 0.5, -sheetH * 0.5, sheetW, sheetH);
 
-    // Subtle source target reticle on ed04 during 3x loupe (links magnified glass directly to 7 pt source label)
-    if (activeIdx === 2 && f >= 624 && f < 720) {
-      const lU = arr(f, 624, 12);
+    // Subtle source target reticle on ed04 during 3x loupe
+    if (activeIdx === 2 && f >= 804 && f < 888) {
+      const lU = arr(f, 804, 14);
       const rx = -sheetW * 0.5 + 128.8 * 6 - 44;
       const ry = -sheetH * 0.5 + 69.7 * 6 - 44;
       g.strokeStyle = `rgba(0, 102, 78, ${(0.34 * lU).toFixed(3)})`;
@@ -1572,7 +1573,7 @@ async function studio({ fonts, W, H, FPS }) {
     g.beginPath(); g.moveTo(jawL, 174); g.lineTo(jawL, 206); g.stroke();
     g.beginPath(); g.moveTo(jawR, 174); g.lineTo(jawR, 206); g.stroke();
 
-    // Subtle 10 mm (60 px) micrometer scale ticks along the y=190 rail (zero added text)
+    // Subtle 10 mm (60 px) micrometer scale ticks along the y=190 rail
     g.strokeStyle = 'rgba(0, 102, 78, 0.42)';
     g.lineWidth = 1.2;
     for (let tx = jawL + 60; tx < jawR - 10; tx += 60) {
@@ -1580,7 +1581,7 @@ async function studio({ fonts, W, H, FPS }) {
       g.beginPath(); g.moveTo(tx, 190); g.lineTo(tx, 196); g.stroke();
     }
 
-    // Vertical dashed guides above & below sheet (4 px clear of card edges — zero z-fighting!)
+    // Vertical dashed guides above & below sheet (4 px clear of card edges)
     g.strokeStyle = 'rgba(0, 102, 78, 0.34)';
     g.lineWidth = 1.6;
     g.setLineDash([5, 5]);
@@ -1597,14 +1598,13 @@ async function studio({ fonts, W, H, FPS }) {
     g.fillRect(1248 - 96, 168, 192, 42);
     g.restore();
     drawM(`${curMm.toFixed(0)} mm`, 1248, 199, 26, COL.accentLight, 'center', 1);
-    if (f < 720) {
+    if (f < 888) {
       drawPaperFocalPin(jawR, 190, 1);
     }
 
-    // True-Vector 3x Circular Loupe on ed04 (f624..720), radius 132 at (1400, 554)
-    // Draws native 1024x1024 pure-vector `ed04_loupe.svg` centered on (128.8, 69.7) mm (~38 px clear left of `W`!)
-    if (f >= 624 && f < 720) {
-      const lU = arr(f, 624, 12);
+    // True-Vector 3x Circular Loupe on ed04 (f804..888), radius 132 at (1400, 554)
+    if (f >= 804 && f < 888) {
+      const lU = arr(f, 804, 14);
       const cx = 1400, cy = 554, r = 132 * lerp(0.84, 1.0, lU);
 
       g.save();
@@ -1621,7 +1621,6 @@ async function studio({ fonts, W, H, FPS }) {
       g.imageSmoothingQuality = 'high';
       g.drawImage(IM['ed04_loupe.svg'], cx - r, cy - r, r * 2, r * 2);
 
-      // Ultra-subtle optical glass top-left specular sheen
       const sheen = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.05, cx, cy, r);
       sheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
       sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
@@ -1631,14 +1630,12 @@ async function studio({ fonts, W, H, FPS }) {
       g.fillRect(cx - r, cy - r, r * 2, r * 2);
       g.restore();
 
-      // Precision metallic + emerald bezel
       g.strokeStyle = COL.ink;
       g.lineWidth = 3.5;
       g.beginPath(); g.arc(cx, cy, r + 1.5, 0, Math.PI * 2); g.stroke();
       g.strokeStyle = COL.accentLight;
       g.lineWidth = 2;
       g.beginPath(); g.arc(cx, cy, r + 5.5, 0, Math.PI * 2); g.stroke();
-      // Small 3x pill at bottom of loupe
       g.fillStyle = COL.ink;
       g.beginPath(); g.roundRect(cx - 30, cy + r - 14, 60, 28, 14); g.fill();
       g.restore();
@@ -1647,25 +1644,37 @@ async function studio({ fonts, W, H, FPS }) {
   }
 
   // =========================================================================
-  // ACT III (732–1344): Build a figure with Copilot & Live 28-Tool Local MCP (True SVG Groups!)
+  // ACT III (900–1860, 15.0–31.0 s — 16 FULL SECONDS HERO CENTERPIECE!)
+  //   Part A (f900..1440,  15.0–24.0 s): Bring Your Own AI Subscription + Build Figure (34 local MCP tools)
+  //   Part B (f1440..1860, 24.0–31.0 s): In-App Scientific Animation Studio (Animate Figure + Motion Timeline + Live Spotlight!)
   // =========================================================================
+  function spotlightPos(u) {
+    const seg = clamp(u) * 5;
+    const i = Math.min(4, Math.floor(seg));
+    const frac = seg - i;
+    if (i >= 4) return 4;
+    return i + smooth((frac - 0.68) / 0.32);
+  }
+
   function renderAct3(f) {
     g.fillStyle = COL.obsidian;
     g.fillRect(0, 0, W, H);
 
-    // Persistent top-right disclosure (`Animated demo · time compressed`) full contrast f732..1343
-    drawJ('FigSmith Copilot', 120, 132, 42, 700, COL.ice, 'left', 1);
+    const isPartB = f >= 1440;
+    const tabSlide = S(f, 1440, 1458);
+
+    // Persistent top-right disclosure (`Animated demo · time compressed`) FULL CONTRAST throughout Act III (f900..1859)
+    drawJ('FigSmith Copilot', 120, 126, 40, 700, COL.ice, 'left', 1);
     drawJ('Animated demo · time compressed', 1800, 120, 30, 600, COL.ice, 'right', 1);
 
-    // Left Copilot Drawer (96, 154, 560, 830) & Right Artboard Well (704, 154, 1120, 830) with obsidian glass depth
-    for (const [x, y, w, h] of [[96, 154, 560, 830], [704, 154, 1120, 830]]) {
+    // Left Copilot Drawer (96, 152, 560, 840) & Right Studio Well (704, 152, 1120, 840)
+    for (const [x, y, w, h] of [[96, 152, 560, 840], [704, 152, 1120, 840]]) {
       g.fillStyle = COL.well;
       g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill();
       g.strokeStyle = COL.border;
       g.lineWidth = 2;
       g.stroke();
 
-      // Subtle 1 px top-edge specular gradient
       const rim = g.createLinearGradient(x + 20, y, x + w - 20, y);
       rim.addColorStop(0, 'rgba(238, 246, 255, 0)');
       rim.addColorStop(0.5, 'rgba(238, 246, 255, 0.11)');
@@ -1677,363 +1686,903 @@ async function studio({ fonts, W, H, FPS }) {
 
     // Subtle 24 px studio canvas dot-grid inside right well
     g.save();
-    g.beginPath(); g.roundRect(706, 156, 1116, 826, 12); g.clip();
+    g.beginPath(); g.roundRect(706, 154, 1116, 836, 12); g.clip();
     g.fillStyle = 'rgba(148, 163, 184, 0.068)';
     for (let dx = 724; dx < 1810; dx += 24) {
-      for (let dy = 176; dy < 974; dy += 24) {
+      for (let dy = 174; dy < 982; dy += 24) {
         g.fillRect(dx, dy, 1.5, 1.5);
       }
     }
     g.restore();
 
-    // Prompt input box inside drawer (112, 184, 528, 128)
-    g.fillStyle = COL.lift;
-    g.beginPath(); g.roundRect(112, 184, 528, 128, 10); g.fill();
-    g.strokeStyle = f < 843 ? COL.mint : '#2B3647';
-    g.lineWidth = f < 843 ? 2 : 1.5;
+    // --- 1. Mode Segmented Tabs: [ Build Figure | Animate Figure ] (x=112, y=170, w=528, h=46) ---
+    g.fillStyle = '#080B10';
+    g.beginPath(); g.roundRect(112, 170, 528, 46, 10); g.fill();
+    g.strokeStyle = '#243041';
+    g.lineWidth = 1.5;
     g.stroke();
 
-    // Type prompt by grapheme f741..819 with cap-centered 3x34 px emerald cursor
-    const line1Full = 'CRISPRi pooled screen workflow';
-    const line2Full = '— Nature 2-col';
-    const fullPrompt = line1Full + '\n' + line2Full;
-    const typedCount = f < 741 ? 0 : f >= 819 ? fullPrompt.length : Math.floor(iv(f, 741, 819) * fullPrompt.length);
-    const l1 = line1Full.slice(0, Math.min(typedCount, line1Full.length));
-    const l2 = typedCount > line1Full.length + 1 ? line2Full.slice(0, typedCount - line1Full.length - 1) : '';
-    const w1 = drawJ(l1, 128, 237, 30, 600, COL.ice, 'left', 1);
-    const w2 = l2 ? drawJ(l2, 128, 283, 30, 600, COL.ice, 'left', 1) : 0;
-
-    if (f < 843) {
-      const cx = typedCount <= line1Full.length ? 128 + w1 + 6 : 128 + w2 + 6;
-      const cy = typedCount <= line1Full.length ? 208 : 254;
-      g.fillStyle = COL.mint;
-      g.fillRect(Math.round(cx), cy, 3, 34);
-      emitGlowLine(cx + 1.5, cy, cx + 1.5, cy + 34, COL.mint, 3, 0.9, 14);
+    const pillX = lerp(116, 376, tabSlide);
+    g.fillStyle = '#0E241C';
+    g.beginPath(); g.roundRect(pillX, 174, 260, 38, 8); g.fill();
+    g.strokeStyle = COL.mint;
+    g.lineWidth = 1.8;
+    g.stroke();
+    if (f >= 1440 && f < 1468) {
+      const flashA = Math.sin(iv(f, 1440, 1468) * Math.PI) * 0.55;
+      emitGlowLine(pillX + 16, 174, pillX + 244, 174, COL.mint, 2.5, flashA, 14);
     }
+    drawJ('Build Figure', 246, 200, 21, 600, tabSlide < 0.5 ? COL.ice : '#8897AC', 'center', 1);
+    drawJ('Animate Figure', 506, 200, 21, 600, tabSlide >= 0.5 ? COL.ice : '#8897AC', 'center', 1);
 
-    // 6 MCP tool rows inside drawer: baselines y = 382 + 86j (j = 0..5), active/check aligned to x = 620
-    const toolRows = [
-      { label: 'search_icons',         start: 843,  end: 873,  target: [856, 539] },
-      { label: 'create_journal_plate', start: 873,  end: 906,  target: [760, 404] },
-      { label: 'place_icon ×5',        start: 906,  end: 1041, target: [856, 524] },
-      { label: 'connect_nodes ×4',     start: 1041, end: 1119, target: [958, 524] },
-      { label: 'add_text_label ×5',    start: 1119, end: 1179, target: [856, 650] },
-      { label: 'run_reviewer_audit',   start: 1179, end: 1260, target: [730, 380] },
-    ];
+    // --- 2. Prominent BYO AI Subscription Value Pill (x=112, y=228, w=528, h=40) ---
+    g.fillStyle = 'rgba(16, 185, 129, 0.13)';
+    g.beginPath(); g.roundRect(112, 228, 528, 40, 20); g.fill();
+    g.strokeStyle = 'rgba(52, 211, 153, 0.58)';
+    g.lineWidth = 1.5;
+    g.stroke();
+    const byoText = 'Your AI subscription · $0 FigSmith AI fees';
+    const byoW = measureJ(byoText, 19, 600);
+    const byoDotX = 376 - (byoW + 18) * 0.5 + 4.5;
+    g.fillStyle = COL.mint;
+    g.beginPath(); g.arc(byoDotX, 248, 4.5, 0, Math.PI * 2); g.fill();
+    drawJ(byoText, byoDotX + 13, 255, 19, 600, COL.mintHi, 'left', 1);
 
-    // Delicate 1.5 px vertical spine linking completed/active tool rows at x = 620
-    const visibleCount = toolRows.filter((r) => f >= r.start).length;
-    if (visibleCount >= 2) {
-      g.save();
-      g.strokeStyle = '#1F2B3B';
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.moveTo(620, 382 - 9 + 18);
-      g.lineTo(620, 382 + 86 * (visibleCount - 1) - 9 - 18);
-      g.stroke();
-      g.restore();
-    }
+    // --- 3. Prompt Input Box (x=112, y=280, w=528, h=110) ---
+    const isTypingA = !isPartB && f < 1068;
+    const isTypingB = isPartB && f >= 1456 && f < 1545;
+    g.fillStyle = COL.lift;
+    g.beginPath(); g.roundRect(112, 280, 528, 110, 10); g.fill();
+    g.strokeStyle = isTypingA || isTypingB ? COL.mint : '#2B3647';
+    g.lineWidth = isTypingA || isTypingB ? 2 : 1.5;
+    g.stroke();
 
-    toolRows.forEach((row, j) => {
-      if (f < row.start) return;
-      const by = 382 + 86 * j;
-      const active = f >= row.start && f < row.end;
-      const done = f >= row.end;
-      const uIn = arr(f, row.start, 8);
+    if (!isPartB) {
+      // Part A calm typing: f912..1032 (2.00 s typing) + f1032..1068 (0.60 s reading beat!)
+      const line1Full = 'CRISPRi pooled screen workflow';
+      const line2Full = '— Nature 2-col';
+      const fullPrompt = line1Full + '\n' + line2Full;
+      const typedCount = f < 912 ? 0 : f >= 1032 ? fullPrompt.length : Math.floor(iv(f, 912, 1032) * fullPrompt.length);
+      const l1 = line1Full.slice(0, Math.min(typedCount, line1Full.length));
+      const l2 = typedCount > line1Full.length + 1 ? line2Full.slice(0, typedCount - line1Full.length - 1) : '';
+      const w1 = drawJ(l1, 128, 325, 26, 600, COL.ice, 'left', 1);
+      const w2 = l2 ? drawJ(l2, 128, 363, 26, 600, COL.ice, 'left', 1) : 0;
 
-      g.save();
-      g.globalAlpha = uIn;
-      g.fillStyle = active ? '#121C26' : '#0E131B';
-      g.beginPath(); g.roundRect(112, by - 40, 528, 62, 9); g.fill();
-      if (active) {
-        // Left-to-right faint emerald active wash + crisp 2 px vertical accent bar
-        g.save();
-        g.beginPath(); g.roundRect(112, by - 40, 528, 62, 9); g.clip();
-        const wash = g.createLinearGradient(112, 0, 420, 0);
-        wash.addColorStop(0, 'rgba(52, 211, 153, 0.09)');
-        wash.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        g.fillStyle = wash;
-        g.fillRect(112, by - 40, 528, 62);
+      if (f < 1068) {
+        const cx = typedCount <= line1Full.length ? 128 + w1 + 5 : 128 + w2 + 5;
+        const cy = typedCount <= line1Full.length ? 299 : 337;
         g.fillStyle = COL.mint;
-        g.fillRect(112, by - 40, 3, 62);
+        g.fillRect(Math.round(cx), cy, 3, 30);
+        emitGlowLine(cx + 1.5, cy, cx + 1.5, cy + 30, COL.mint, 3, 0.85, 12);
+      }
+    } else {
+      // Part B calm typing: f1458..1530 (1.20 s typing) + f1530..1545 (0.25 s beat)
+      const fadeOld = 1 - S(f, 1440, 1452);
+      if (fadeOld > 0.01) {
+        drawJ('CRISPRi pooled screen workflow', 128, 325, 26, 600, COL.ice, 'left', fadeOld);
+        drawJ('— Nature 2-col', 128, 363, 26, 600, COL.ice, 'left', fadeOld);
+      }
+      if (f >= 1454) {
+        const line1Full = 'Animate for a 15s paper post';
+        const line2Full = '— 16:9';
+        const fullPrompt = line1Full + '\n' + line2Full;
+        const typedCount = f < 1458 ? 0 : f >= 1530 ? fullPrompt.length : Math.floor(iv(f, 1458, 1530) * fullPrompt.length);
+        const l1 = line1Full.slice(0, Math.min(typedCount, line1Full.length));
+        const l2 = typedCount > line1Full.length + 1 ? line2Full.slice(0, typedCount - line1Full.length - 1) : '';
+        const w1 = drawJ(l1, 128, 325, 26, 600, COL.ice, 'left', 1);
+        const w2 = l2 ? drawJ(l2, 128, 363, 26, 600, COL.ice, 'left', 1) : 0;
+
+        if (f < 1545) {
+          const cx = typedCount <= line1Full.length ? 128 + w1 + 5 : 128 + w2 + 5;
+          const cy = typedCount <= line1Full.length ? 299 : 337;
+          g.fillStyle = COL.mint;
+          g.fillRect(Math.round(cx), cy, 3, 30);
+          emitGlowLine(cx + 1.5, cy, cx + 1.5, cy + 30, COL.mint, 3, 0.85, 12);
+        }
+      }
+    }
+
+    // --- 4. Bottom Drawer Connection Footer (y=908..976) ---
+    g.strokeStyle = '#1E2838';
+    g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(112, 908); g.lineTo(640, 908); g.stroke();
+    g.fillStyle = COL.mint;
+    g.beginPath(); g.arc(124, 944, 4.5, 0, Math.PI * 2); g.fill();
+    drawM('Claude Code · Local MCP', 138, 951, 18, COL.secondary, 'left', 1);
+    drawM('34 tools', 636, 951, 18, COL.mint, 'right', 1);
+
+    // Helper to draw a left-drawer MCP tool row + comet pulse into right studio well
+    const drawToolRows = (rows, fadeMult = 1) => {
+      if (fadeMult <= 0.005) return;
+      const visibleCount = rows.filter((r) => f >= r.start).length;
+      if (visibleCount >= 2) {
+        g.save();
+        g.globalAlpha = fadeMult;
+        g.strokeStyle = '#1F2B3B';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(620, 441 + 16);
+        g.lineTo(620, 441 + 78 * (visibleCount - 1) - 16);
+        g.stroke();
         g.restore();
       }
-      g.strokeStyle = active ? COL.mint : '#243040';
-      g.lineWidth = active ? 2 : 1.5;
-      g.stroke();
-      g.restore();
+      rows.forEach((row, j) => {
+        if (f < row.start) return;
+        const topY = 412 + 78 * j;
+        const baseY = 450 + 78 * j;
+        const dotY = topY + 29;
+        const active = f >= row.start && f < row.end;
+        const done = f >= row.end;
+        const uIn = arr(f, row.start, 8) * fadeMult;
 
-      drawM(row.label, 128, by, 26, active ? COL.ice : COL.secondary, 'left', uIn);
-      if (active) {
-        emitGlowDot(620, by - 9, 6.5, COL.mint, uIn, 26, 2.0);
-      } else if (done) {
-        drawCheckPath(g, 620, by - 9, 18, COL.mint, 2.8);
+        g.save();
+        g.globalAlpha = uIn;
+        g.fillStyle = active ? '#121C26' : '#0E131B';
+        g.beginPath(); g.roundRect(112, topY, 528, 58, 9); g.fill();
+        if (active) {
+          g.save();
+          g.beginPath(); g.roundRect(112, topY, 528, 58, 9); g.clip();
+          const wash = g.createLinearGradient(112, 0, 420, 0);
+          wash.addColorStop(0, 'rgba(52, 211, 153, 0.10)');
+          wash.addColorStop(1, 'rgba(52, 211, 153, 0)');
+          g.fillStyle = wash;
+          g.fillRect(112, topY, 528, 58);
+          g.fillStyle = COL.mint;
+          g.fillRect(112, topY, 3, 58);
+          g.restore();
+        }
+        g.strokeStyle = active ? COL.mint : '#243040';
+        g.lineWidth = active ? 2 : 1.5;
+        g.stroke();
+        g.restore();
+
+        drawM(row.label, 128, baseY, 24, active ? COL.ice : COL.secondary, 'left', uIn);
+        if (active) {
+          emitGlowDot(620, dotY, 6.2, COL.mint, uIn, 24, 2.0);
+        } else if (done) {
+          g.save();
+          g.globalAlpha = uIn;
+          drawCheckPath(g, 620, dotY, 17, COL.mint, 2.8);
+          g.restore();
+        }
+      });
+    };
+
+    const drawComets = (rows) => {
+      rows.forEach((row, j) => {
+        if (f < row.start || f >= row.start + 30) return;
+        const srcY = 441 + 78 * j;
+        const [tx, ty] = row.target;
+        const P = [[620, srcY], [700, srcY], [tx - 80, ty - 64], [tx, ty]];
+
+        if (f < row.start + 18) {
+          const pu = S(f, row.start, row.start + 16);
+          const [hx, hy] = cubicPt(P, pu);
+
+          g.save();
+          g.beginPath(); g.rect(620, 152, 1204, 840); g.clip();
+          const trailGrd = g.createLinearGradient(620, srcY, hx, hy);
+          trailGrd.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+          trailGrd.addColorStop(0.55, 'rgba(56, 189, 248, 0.45)');
+          trailGrd.addColorStop(1, 'rgba(52, 211, 153, 0.85)');
+          g.strokeStyle = trailGrd;
+          g.lineWidth = 2.6;
+          g.lineCap = 'round';
+          g.beginPath();
+          const segs = 24;
+          for (let k = 0; k <= segs; k++) {
+            const s = (pu * k) / segs;
+            const pt = cubicPt(P, s);
+            if (k === 0) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]);
+          }
+          g.stroke();
+          g.restore();
+
+          em.save();
+          em.beginPath(); em.rect(620, 152, 1204, 840); em.clip();
+          const emGrd = em.createLinearGradient(620, srcY, hx, hy);
+          emGrd.addColorStop(0, '#38BDF8');
+          emGrd.addColorStop(1, '#34D399');
+          em.strokeStyle = emGrd;
+          em.lineWidth = 8;
+          em.lineCap = 'round';
+          em.beginPath();
+          for (let k = 0; k <= segs; k++) {
+            const s = Math.max(0, pu - 0.38 + (0.38 * k) / segs);
+            const pt = cubicPt(P, s);
+            if (k === 0) em.moveTo(pt[0], pt[1]); else em.lineTo(pt[0], pt[1]);
+          }
+          em.stroke();
+          em.restore();
+
+          emitGlowDot(hx, hy, 7.2, COL.mint, 1 - clamp((f - (row.start + 14)) / 4), 38, 2.0);
+        }
+
+        if (f >= row.start + 14 && f < row.start + 28) {
+          emitLandingRipple(tx, ty, iv(f, row.start + 14, row.start + 28), 40, COL.mint);
+        }
+      });
+    };
+
+    const partARows = [
+      { label: 'search_icons',         start: 1068, end: 1102, target: [856, 536] },
+      { label: 'create_journal_plate', start: 1102, end: 1134, target: [760, 384] },
+      { label: 'place_icon ×5',        start: 1134, end: 1214, target: [856, 512] },
+      { label: 'connect_nodes ×4',     start: 1214, end: 1264, target: [958, 512] },
+      { label: 'add_text_label ×5',    start: 1264, end: 1296, target: [856, 628] },
+      { label: 'run_reviewer_audit',   start: 1296, end: 1344, target: [730, 360] },
+    ];
+
+    const partBRows = [
+      { label: 'configure_motion',     start: 1545, end: 1567, target: [1264, 672] },
+      { label: 'add_motion_beat',      start: 1567, end: 1589, target: [1060, 732] },
+      { label: 'animate_nodes',        start: 1589, end: 1611, target: [1120, 796] },
+      { label: 'validate_motion',      start: 1611, end: 1632, target: [1264, 434] },
+    ];
+
+    // =====================================================================
+    // PART A (f900..1440): Bring Your Own AI Subscription + Build Figure
+    // =====================================================================
+    if (!isPartB) {
+      drawToolRows(partARows, 1);
+
+      // Phase A0 (f900..1067, 2.80 s calm hold): BYO AI Subscription Selector Card!
+      if (f < 1068) {
+        const cardIn = arr(f, 900, 14);
+        drawJ('Bring your own AI subscription', 1264, 344 + 14 * (1 - cardIn), 38, 700, COL.ice, 'center', cardIn);
+        drawJ('Connect your local CLI — zero extra AI plan.', 1264, 392 + 12 * (1 - cardIn), 24, 500, COL.mintHi, 'center', cardIn);
+
+        // Clean 4-provider selector row (`Claude Code` active pill + Codex CLI · Gemini CLI · Local Ollama)
+        const providers = [
+          { name: 'Claude Code', active: true },
+          { name: 'Codex CLI', active: false },
+          { name: 'Gemini CLI', active: false },
+          { name: 'Local Ollama', active: false },
+        ];
+        const gapP = 16;
+        const pWidths = providers.map((p) => Math.round(measureJ(p.name, 21, 600) + (p.active ? 56 : 44)));
+        const rowW = pWidths.reduce((a, b) => a + b, 0) + gapP * (providers.length - 1);
+        let px = Math.round(1264 - rowW * 0.5);
+        const py = 442;
+        const ph = 58;
+
+        providers.forEach((p, idx) => {
+          const pw = pWidths[idx];
+          g.save();
+          g.globalAlpha = cardIn;
+          if (p.active) {
+            g.fillStyle = '#0D261D';
+            g.beginPath(); g.roundRect(px, py, pw, ph, 12); g.fill();
+            g.strokeStyle = COL.mint;
+            g.lineWidth = 2.2;
+            g.stroke();
+            g.fillStyle = COL.mint;
+            g.beginPath(); g.arc(px + 22, py + ph * 0.5, 5, 0, Math.PI * 2); g.fill();
+            drawJ(p.name, px + 36, py + 36, 21, 600, COL.ice, 'left', cardIn);
+            emitGlowDot(px + 22, py + ph * 0.5, 5.2, COL.mint, cardIn * 0.85, 22, 1.8);
+          } else {
+            g.fillStyle = '#111722';
+            g.beginPath(); g.roundRect(px, py, pw, ph, 12); g.fill();
+            g.strokeStyle = '#293548';
+            g.lineWidth = 1.5;
+            g.stroke();
+            drawJ(p.name, px + pw * 0.5, py + 36, 21, 600, idx === 3 ? COL.mintHi : COL.secondary, 'center', cardIn);
+          }
+          g.restore();
+          px += pw + gapP;
+        });
+
+        // Subtle divider + local MCP / privacy specs + static disclosure
+        g.save();
+        g.globalAlpha = cardIn;
+        g.strokeStyle = '#253142';
+        g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(960, 550); g.lineTo(1568, 550); g.stroke();
+        g.restore();
+
+        drawM('3 privacy tiers · 34 local MCP tools', 1264, 604, 24, COL.ice, 'center', cardIn);
+        drawM('127.0.0.1:47861/mcp', 1264, 648, 22, COL.mint, 'center', cardIn);
+        drawJ('Provider fees may apply.', 1264, 736, 28, 500, COL.secondary, 'center', 1);
+        return;
       }
-    });
 
-    // Right well content — Phase 0 (f732..842): Static provider & privacy qualification
-    if (f < 843) {
-      drawM('Claude Code · Codex CLI · Gemini CLI', 1264, 420, 25, COL.ice, 'center', 1);
-      drawM('Local Ollama', 1264, 478, 25, COL.mintHi, 'center', 1);
-      g.strokeStyle = '#253142';
-      g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(1060, 528); g.lineTo(1468, 528); g.stroke();
-      drawM('3 privacy tiers', 1264, 584, 26, COL.ice, 'center', 1);
-      drawJ('Provider fees may apply.', 1264, 666, 30, 500, COL.secondary, 'center', 1);
+      // Draw MCP comet pulses BEFORE header text (keeps type strictly above effects!)
+      drawComets(partARows);
+
+      // Active MCP session header inside right well (f >= 1068)
+      drawM('Claude Code · 34 local MCP tools', 736, 206, 26, COL.ice, 'left', 1);
+      drawM('127.0.0.1:47861/mcp', 736, 246, 22, COL.mint, 'left', 1);
+      drawM('Local · $0 AI fees', 1792, 206, 20, COL.mintHi, 'right', 1);
+
+      // Phase A1 (f1068..1102): Staggered 5 CC0 thumbnails from search_icons
+      if (f >= 1068 && f < 1102) {
+        for (let i = 0; i < 5; i++) {
+          const thU = arr(f, 1070 + 3 * i, 10);
+          if (thU <= 0.001) continue;
+          const cx = 856 + 204 * i, cy = 536;
+          const sc = lerp(0.90, 1.0, thU);
+          g.save();
+          g.globalAlpha = thU;
+          g.translate(cx, cy);
+          g.scale(sc, sc);
+          g.shadowColor = 'rgba(0, 0, 0, 0.36)';
+          g.shadowBlur = 18;
+          g.shadowOffsetY = 6;
+          g.fillStyle = COL.paper;
+          g.beginPath(); g.roundRect(-56, -56, 112, 112, 10); g.fill();
+          g.shadowColor = 'transparent';
+          g.strokeStyle = 'rgba(52, 211, 153, 0.62)';
+          g.lineWidth = 1.6;
+          g.stroke();
+          g.drawImage(IM[`ci${i}.svg`], -42, -42, 84, 84);
+          g.restore();
+        }
+      }
+
+      // Phase A2+ (f >= 1102): Real 183 x 64 mm Nature 2-col white artboard from genuine audited SVG groups!
+      if (f >= 1102) {
+        drawM('Nature 2-col · 183 mm', 744, 314, 24, COL.secondary, 'left', 1);
+
+        const sheetSnap = arr(f, 1102, 12);
+        const sx = 715, sy = 340, sw = 1098, sh = 384; // Exact 6 px/mm (183*6 = 1098, 64*6 = 384)
+        const sc = lerp(0.976, 1.0, sheetSnap);
+        const dy = 26 * (1 - sheetSnap);
+
+        g.save();
+        g.translate(sx + sw * 0.5, sy + sh * 0.5 + dy);
+        g.scale(sc, sc);
+        g.translate(-(sx + sw * 0.5), -(sy + sh * 0.5));
+
+        g.save();
+        g.shadowColor = 'rgba(0, 0, 0, 0.44)';
+        g.shadowBlur = 28;
+        g.shadowOffsetY = 12;
+        g.fillStyle = COL.paper;
+        g.fillRect(sx, sy, sw, sh);
+        g.restore();
+
+        // Authentic panel letter `a` (`panel-1` group)
+        g.drawImage(IM['crispri_panel.svg'], sx, sy, sw, sh);
+
+        // Genuine audited SVG icon groups `i0..i4` with crisp corner selection handles
+        for (let i = 0; i < 5; i++) {
+          const t0 = 1138 + 14 * i;
+          if (f < t0) continue;
+          const dt = f - t0;
+          let isc = 1.0;
+          if (dt < 8) isc = lerp(0.88, 1.025, S(f, t0, t0 + 8));
+          else if (dt < 14) isc = lerp(1.025, 1.0, S(f, t0 + 8, t0 + 14));
+          const ia = clamp(dt / 4);
+
+          const ix = sx + (11.5 + 34 * i) * 6;
+          const iy = sy + 15 * 6;
+          const iw = 144, ih = 144;
+          const icx = ix + iw * 0.5, icy = iy + ih * 0.5;
+
+          g.save();
+          g.globalAlpha = ia;
+          g.translate(icx, icy);
+          g.scale(isc, isc);
+          g.translate(-icx, -icy);
+          g.drawImage(IM[`crispri_i${i}.svg`], sx, sy, sw, sh);
+          g.restore();
+
+          if (dt >= 4 && dt < 16) {
+            emitLandingRipple(icx, icy, (dt - 4) / 12, 34, COL.accentLight);
+          }
+
+          if (dt < 18) {
+            const ba = 1 - clamp((dt - 6) / 12);
+            const bx = ix + 4, by = iy + 4, bw = iw - 8, bh = ih - 8;
+            g.save();
+            g.globalAlpha = ba * 0.88;
+            g.strokeStyle = COL.mint;
+            g.lineWidth = 1.8;
+            g.strokeRect(bx, by, bw, bh);
+            g.fillStyle = COL.paper;
+            g.strokeStyle = COL.accentLight;
+            g.lineWidth = 1.6;
+            for (const [hx, hy] of [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]]) {
+              g.fillRect(hx - 3.5, hy - 3.5, 7, 7);
+              g.strokeRect(hx - 3.5, hy - 3.5, 7, 7);
+            }
+            g.restore();
+          }
+        }
+
+        // Genuine audited SVG connectors `c0..c3`
+        for (let i = 0; i < 4; i++) {
+          const t0 = 1214 + 10 * i;
+          if (f < t0) continue;
+          const x1 = sx + (35.5 + 34 * i) * 6;
+          const x2 = sx + (45.5 + 34 * i) * 6;
+          const cy = sy + 27 * 6;
+          const cu = S(f, t0, t0 + 14);
+          if (cu < 0.999) {
+            const xCur = lerp(x1, x2, cu);
+            g.save();
+            g.strokeStyle = COL.accentLight;
+            g.lineWidth = 2.4;
+            g.setLineDash([8, 6]);
+            g.lineDashOffset = -(f - t0) * 1.4;
+            g.beginPath(); g.moveTo(x1, cy); g.lineTo(xCur, cy); g.stroke();
+            g.restore();
+            drawPaperFocalPin(xCur, cy, 0.95);
+          } else {
+            g.drawImage(IM[`crispri_c${i}.svg`], sx, sy, sw, sh);
+          }
+        }
+
+        // Genuine audited SVG live Arimo Bold 9 pt labels `t0..t4`
+        for (let i = 0; i < 5; i++) {
+          const t0 = 1264 + 5 * i;
+          if (f < t0) continue;
+          const lu = arr(f, t0, 8);
+          g.save();
+          g.globalAlpha = lu;
+          g.drawImage(IM[`crispri_t${i}.svg`], sx, sy + 8 * (1 - lu), sw, sh);
+          g.restore();
+        }
+
+        // Reviewer #2 dual-tone emerald-amber horizontal laser sweep (f1302..1344, clipped strictly inside sheet!)
+        if (f >= 1302 && f < 1344) {
+          const scanU = S(f, 1302, 1344);
+          const scanY = lerp(sy, sy + sh, scanU);
+          const lOp = clamp(scanU / 0.08) * clamp((1 - scanU) / 0.10);
+          g.save();
+          g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
+          const tail = g.createLinearGradient(0, scanY - 18, 0, scanY);
+          tail.addColorStop(0, 'rgba(245, 158, 11, 0)');
+          tail.addColorStop(0.42, `rgba(245, 158, 11, ${(0.14 * lOp).toFixed(3)})`);
+          tail.addColorStop(1, `rgba(52, 211, 153, ${(0.28 * lOp).toFixed(3)})`);
+          g.fillStyle = tail;
+          g.fillRect(sx, scanY - 18, sw, 18);
+
+          em.save();
+          em.beginPath(); em.rect(sx, sy, sw, sh); em.clip();
+          emitGlowLine(sx, scanY, sx + sw, scanY, COL.mint, 2.8, lOp, 14, 'butt');
+          em.restore();
+          g.restore();
+        }
+
+        g.restore();
+      }
+
+      // Bottom preflight caption & stationary `✓ 100 PASS · 0 errors` (1.60 s calm hold f1344..1440!)
+      if (f >= 1296) {
+        drawM('Reviewer #2 · SVG preflight', 744, 804, 26, COL.secondary, 'left', arr(f, 1296, 8));
+      }
+      if (f >= 1344) {
+        const passU = arr(f, 1344, 8);
+        const py = 894 + 12 * (1 - passU);
+        g.save();
+        g.globalAlpha = passU;
+        drawCheckPath(g, 766, py - 18, 40, COL.mint, 6.2);
+        g.restore();
+        drawJ('100 PASS · 0 errors', 804, py, 52, 700, COL.mint, 'left', passU);
+        if (f < 1352) {
+          const gOp = (1 - iv(f, 1344, 1352)) * 0.9;
+          emitGlowDot(766, py - 18, 8.5, COL.mint, gOp, 44, 1.9);
+        }
+      }
       return;
     }
 
-    // Draw MCP cubic comet pulses BEFORE right-well header typography (strictly keeping type above effects!)
-    toolRows.forEach((row, j) => {
-      if (f < row.start || f >= row.start + 30) return;
-      const srcY = 382 + 86 * j - 9;
-      const [tx, ty] = row.target;
-      const P = [[620, srcY], [700, srcY], [tx - 80, ty - 70], [tx, ty]];
+    // =====================================================================
+    // PART B (f1440..1860, 24.0–31.0 s): In-App Scientific Animation Studio
+    // =====================================================================
+    const fadePartA = 1 - S(f, 1440, 1452);
+    if (fadePartA > 0.005) {
+      drawToolRows(partARows, fadePartA);
+    }
+    drawToolRows(partBRows, 1);
 
-      if (f < row.start + 18) {
-        const pu = S(f, row.start, row.start + 16);
-        const [hx, hy] = cubicPt(P, pu);
+    // Animation Ready summary card in left drawer after `validate_motion` completes (f >= 1632)
+    if (f >= 1632) {
+      const cardU = arr(f, 1632, 12);
+      g.save();
+      g.globalAlpha = cardU;
+      g.fillStyle = '#0C1B16';
+      g.beginPath(); g.roundRect(112, 734, 528, 144, 10); g.fill();
+      g.strokeStyle = 'rgba(52, 211, 153, 0.52)';
+      g.lineWidth = 1.6;
+      g.stroke();
+      drawCheckPath(g, 140, 772, 20, COL.mint, 3.2);
+      g.restore();
+      drawJ('Motion valid · 5 beats', 162, 780, 23, 700, COL.mint, 'left', cardU);
+      drawM('16:9 · 15.0 s · 60 fps · Local', 128, 822, 19, COL.ice, 'left', cardU);
+      drawM('4 zero-AI offline recipes included', 128, 856, 18, COL.secondary, 'left', cardU);
+    }
 
-        g.save();
-        g.beginPath(); g.rect(620, 154, 1204, 830); g.clip();
-        const trailGrd = g.createLinearGradient(620, srcY, hx, hy);
-        trailGrd.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-        trailGrd.addColorStop(0.55, 'rgba(56, 189, 248, 0.45)');
-        trailGrd.addColorStop(1, 'rgba(52, 211, 153, 0.85)');
-        g.strokeStyle = trailGrd;
-        g.lineWidth = 2.6;
-        g.lineCap = 'round';
+    // Draw Motion MCP comet pulses into the right well (before header text!)
+    drawComets(partBRows);
+
+    // Right studio well transition geometry (lifts seamlessly into 16:9 stage when `configure_motion` fires at f1545!)
+    const dockU = S(f, 1545, 1572);
+    const playU = f < 1632 ? 0 : iv(f, 1632, 1848);
+    const isPlaying = f >= 1632;
+    const focusPos = isPlaying ? spotlightPos(playU) : 0;
+    const activeStepIdx = Math.min(4, Math.round(focusPos));
+    const stepNames = ['Library', 'Cells', 'Screen', 'Readout', 'Analysis'];
+
+    // Right studio well header (aligned to 736..1792 Swiss rail)
+    drawM('Motion Studio · Animate Figure', 736, 204, 25, COL.ice, 'left', 1);
+    drawM('127.0.0.1:47861/mcp · 4 motion tools', 736, 236, 20, COL.mint, 'left', 1);
+
+    // Live timecode readout on top-right once timeline configures
+    if (dockU > 0.01) {
+      const curSec = playU * 15.0;
+      const tc = `00:${String(Math.floor(curSec)).padStart(2, '0')}.${Math.floor((curSec % 1) * 10)} / 00:15.0`;
+      drawM(tc, 1792, 204, 22, isPlaying ? COL.mintHi : COL.secondary, 'right', dockU);
+      drawM('16:9 · 1080p60', 1792, 236, 18, COL.secondary, 'right', dockU);
+    } else {
+      drawM('Local · $0 AI fees', 1792, 204, 20, COL.mintHi, 'right', 1);
+    }
+
+    // Subtle dark 16:9 preview matte frame aligned cleanly to 736..1792 matching timeline & format pills
+    if (dockU > 0.01) {
+      g.save();
+      g.globalAlpha = dockU;
+      g.fillStyle = '#070A0F';
+      g.beginPath(); g.roundRect(736, 248, 1056, 396, 10); g.fill();
+      g.strokeStyle = isPlaying ? 'rgba(52, 211, 153, 0.42)' : '#253244';
+      g.lineWidth = 1.6;
+      g.stroke();
+      g.restore();
+    }
+
+    // Interpolated CRISPRi artboard frame (smoothly lifts from Part A placement into the Motion preview stage)
+    const sx = lerp(715, 784, dockU);
+    const sy = lerp(340, 264, dockU);
+    const sw = lerp(1098, 960, dockU);
+    const sh = lerp(384, 336, dockU);
+    const pxPerMm = sw / 183;
+
+    // Pure white CRISPRi sheet
+    g.save();
+    g.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    g.shadowBlur = 24;
+    g.shadowOffsetY = 10;
+    g.fillStyle = COL.paper;
+    g.fillRect(sx, sy, sw, sh);
+    g.restore();
+
+    // Draw pure-SVG panel letter `a`
+    g.save();
+    g.globalAlpha = isPlaying ? 0.55 : 1.0;
+    g.drawImage(IM['crispri_panel.svg'], sx, sy, sw, sh);
+    g.restore();
+
+    // Draw each pure-SVG icon `i0..i4` and label `t0..t4` with live per-layer spotlight dimming & subtle focal pop!
+    const playIntro = arr(f, 1632, 12);
+    for (let i = 0; i < 5; i++) {
+      const dist = Math.abs(i - focusPos);
+      const fw = clamp(1 - dist);
+      const layerAlpha = isPlaying ? lerp(1.0, lerp(0.28, 1.0, fw), playIntro) : 1.0;
+      const popSc = isPlaying ? lerp(1.0, lerp(1.0, 1.045, fw), playIntro) : 1.0;
+
+      const icx = sx + (23.5 + 34 * i) * pxPerMm;
+      const icy = sy + 27 * pxPerMm;
+
+      g.save();
+      g.globalAlpha = layerAlpha;
+      g.translate(icx, icy);
+      g.scale(popSc, popSc);
+      g.translate(-icx, -icy);
+      g.drawImage(IM[`crispri_i${i}.svg`], sx, sy, sw, sh);
+      g.drawImage(IM[`crispri_t${i}.svg`], sx, sy, sw, sh);
+      g.restore();
+    }
+
+    // Draw each pure-SVG connector `c0..c3` (illuminating along the pathway as the spotlight glides!)
+    for (let i = 0; i < 4; i++) {
+      let cAlpha = 1.0;
+      if (isPlaying) {
+        const traversed = focusPos >= i + 0.95;
+        const bridging = focusPos > i && focusPos < i + 1;
+        const targetA = bridging ? 1.0 : traversed ? 0.72 : 0.25;
+        cAlpha = lerp(1.0, targetA, playIntro);
+      }
+      g.save();
+      g.globalAlpha = cAlpha;
+      g.drawImage(IM[`crispri_c${i}.svg`], sx, sy, sw, sh);
+      g.restore();
+
+      // Subtle emerald directional flow pin gliding across connector `i` during beat transition
+      if (isPlaying && focusPos > i + 0.02 && focusPos < i + 0.98) {
+        const cu = clamp(focusPos - i);
+        const x1 = sx + (35.5 + 34 * i) * pxPerMm;
+        const x2 = sx + (45.5 + 34 * i) * pxPerMm;
+        const cy = sy + 27 * pxPerMm;
+        drawPaperFocalPin(lerp(x1, x2, cu), cy, Math.sin(cu * Math.PI) * 0.95);
+      }
+    }
+
+    // Gliding Emerald Spotlight Ring + 4 Corner Crop Brackets on active CRISPRi step (f >= 1632)
+    if (isPlaying) {
+      const spotX = sx + (23.5 + 34 * focusPos) * pxPerMm;
+      const spotY = sy + 30.8 * pxPerMm;
+      const boxW = 160;
+      const boxH = 224;
+      const bx = spotX - boxW * 0.5;
+      const by = spotY - boxH * 0.5;
+      const ringR = 76;
+
+      g.save();
+      g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
+      g.globalAlpha = playIntro;
+
+      // Soft translucent emerald spotlight disc
+      const spGrd = g.createRadialGradient(spotX, spotY - 8, 8, spotX, spotY - 8, ringR * 1.15);
+      spGrd.addColorStop(0, 'rgba(16, 185, 129, 0.13)');
+      spGrd.addColorStop(0.7, 'rgba(16, 185, 129, 0.05)');
+      spGrd.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      g.fillStyle = spGrd;
+      g.beginPath(); g.arc(spotX, spotY - 8, ringR * 1.15, 0, Math.PI * 2); g.fill();
+
+      // Crisp emerald optical spotlight ring
+      g.strokeStyle = 'rgba(0, 102, 78, 0.72)';
+      g.lineWidth = 2.0;
+      g.beginPath(); g.arc(spotX, spotY - 8, ringR, 0, Math.PI * 2); g.stroke();
+
+      // 4 crisp corner crop brackets framing the active step + label
+      const br = 18;
+      g.strokeStyle = COL.accentLight;
+      g.lineWidth = 3.0;
+      g.lineCap = 'square';
+      for (const [cx, cy, dx, dy] of [
+        [bx, by, 1, 1],
+        [bx + boxW, by, -1, 1],
+        [bx, by + boxH, 1, -1],
+        [bx + boxW, by + boxH, -1, -1],
+      ]) {
         g.beginPath();
-        const segs = 24;
-        for (let k = 0; k <= segs; k++) {
-          const s = (pu * k) / segs;
-          const pt = cubicPt(P, s);
-          if (k === 0) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]);
+        g.moveTo(cx + dx * br, cy);
+        g.lineTo(cx, cy);
+        g.lineTo(cx, cy + dy * br);
+        g.stroke();
+      }
+
+      // Subtle inner emerald hair-frame
+      g.strokeStyle = 'rgba(16, 185, 129, 0.34)';
+      g.lineWidth = 1.2;
+      g.strokeRect(bx + 1, by + 1, boxW - 2, boxH - 2);
+      g.restore();
+
+      // Restrained emissive glow along top/bottom crop corner hints (paper-safe!)
+      em.save();
+      em.beginPath(); em.rect(sx, sy, sw, sh); em.clip();
+      em.globalAlpha = playIntro * 0.36;
+      em.strokeStyle = COL.mint;
+      em.lineWidth = 4;
+      em.beginPath(); em.arc(spotX, spotY - 8, ringR, 0, Math.PI * 2); em.stroke();
+      em.restore();
+    }
+
+    // Subtle Lower-Third Caption inside the dark 16:9 preview matte (y=606..640, completely clear of white sheet!)
+    if (dockU > 0.05) {
+      const capA = dockU;
+      const stepNum = String(activeStepIdx + 1).padStart(2, '0');
+      const capPrefix = `${stepNum} / 05`;
+      const capBody = ' · Pooled CRISPRi screen workflow';
+      const wPref = drawM(capPrefix, 760, 629, 19, COL.mintHi, 'left', capA);
+      drawJ(capBody, 760 + wPref + 4, 629, 19, 600, COL.ice, 'left', capA);
+
+      // Right-aligned active step chip inside lower-third matte
+      const stepTag = stepNames[activeStepIdx];
+      const tagW = Math.round(measureJ(stepTag, 17, 600) + 28);
+      g.save();
+      g.globalAlpha = capA;
+      g.fillStyle = isPlaying ? '#0D291F' : '#131A24';
+      g.beginPath(); g.roundRect(1768 - tagW, 608, tagW, 28, 6); g.fill();
+      g.strokeStyle = isPlaying ? 'rgba(52, 211, 153, 0.65)' : '#2B3647';
+      g.lineWidth = 1.2;
+      g.stroke();
+      g.restore();
+      drawJ(stepTag, 1768 - tagW * 0.5, 628, 17, 600, isPlaying ? COL.mintHi : COL.secondary, 'center', capA);
+    }
+
+    // Fade out Part A bottom badge cleanly during Part B intro (f1440..1458), show calm readiness note until timeline slides up
+    if (f < 1548) {
+      if (fadePartA > 0.01) {
+        drawM('Reviewer #2 · SVG preflight', 744, 804, 26, COL.secondary, 'left', fadePartA);
+        g.save();
+        g.globalAlpha = fadePartA;
+        drawCheckPath(g, 766, 876, 40, COL.mint, 6.2);
+        g.restore();
+        drawJ('100 PASS · 0 errors', 804, 894, 52, 700, COL.mint, 'left', fadePartA);
+      } else {
+        const hintA = arr(f, 1456, 12) * (1 - S(f, 1536, 1548));
+        drawM('14 verified SVG nodes ready to animate', 744, 808, 24, COL.secondary, 'left', hintA);
+      }
+    }
+
+    // --- Sleek Bottom Motion Timeline Strip (slides up cleanly at f1545..1572) ---
+    if (dockU > 0.005) {
+      const tlX = 736, tlW = 1056, tlH = 224;
+      const tlY = lerp(1004, 660, dockU);
+      const trackX = 898, trackW = 876;
+
+      g.save();
+      g.beginPath(); g.roundRect(706, 154, 1116, 836, 12); g.clip();
+      g.globalAlpha = dockU;
+
+      // Timeline housing
+      g.fillStyle = '#090D13';
+      g.beginPath(); g.roundRect(tlX, tlY, tlW, tlH, 10); g.fill();
+      g.strokeStyle = '#253244';
+      g.lineWidth = 1.6;
+      g.stroke();
+
+      // Top timeline ruler header bar (h=36)
+      g.fillStyle = '#0F151E';
+      g.beginPath(); g.roundRect(tlX + 1, tlY + 1, tlW - 2, 35, [9, 9, 0, 0]); g.fill();
+      g.strokeStyle = '#1E2A3A';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(tlX, tlY + 36); g.lineTo(tlX + tlW, tlY + 36); g.stroke();
+
+      // Play icon + compact Timeline gutter label (zero overlap with 0s ruler tick!)
+      g.fillStyle = isPlaying ? COL.mint : '#64748B';
+      g.beginPath();
+      g.moveTo(tlX + 18, tlY + 11);
+      g.lineTo(tlX + 30, tlY + 18);
+      g.lineTo(tlX + 18, tlY + 25);
+      g.closePath();
+      g.fill();
+      drawJ('Timeline', tlX + 39, tlY + 24, 16, 600, COL.ice, 'left', dockU);
+
+      // Ruler ticks 0s..15s (cleanly above playhead diamond)
+      for (let s = 0; s <= 15; s += 3) {
+        const tx = trackX + (s / 15) * (trackW - 4);
+        g.strokeStyle = '#2A394D';
+        g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(tx, tlY + 28); g.lineTo(tx, tlY + 36); g.stroke();
+        drawM(`${s}s`, s === 0 ? tx + 10 : s === 15 ? tx - 2 : tx + 5, tlY + 22, 14, '#7E90A6', s === 15 ? 'right' : 'left', dockU);
+      }
+
+      // Vertical gutter divider
+      g.strokeStyle = '#1F2B3B';
+      g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(trackX - 12, tlY + 36); g.lineTo(trackX - 12, tlY + tlH); g.stroke();
+
+      // 3 Track Lanes: `Beats & Cam`, `i0..i4`, `c0..c3`
+      const laneLabels = ['Beats & Cam', 'i0..i4', 'c0..c3'];
+      const laneH = 48, laneGap = 10;
+      laneLabels.forEach((lbl, li) => {
+        const ly = tlY + 48 + li * (laneH + laneGap);
+        g.fillStyle = li % 2 === 0 ? 'rgba(20, 27, 38, 0.55)' : 'rgba(15, 21, 30, 0.45)';
+        g.beginPath(); g.roundRect(trackX - 4, ly, trackW, laneH, 6); g.fill();
+        drawM(lbl, tlX + 16, ly + 30, 17, li === 0 ? COL.ice : COL.secondary, 'left', dockU);
+      });
+
+      // Lane 0 (`Beats & Cam`) clips populated by `add_motion_beat` (f >= 1567)
+      const beatW = (trackW - 32) / 5;
+      if (f >= 1567) {
+        for (let i = 0; i < 5; i++) {
+          const bu = arr(f, 1567 + 3 * i, 10);
+          if (bu <= 0.01) continue;
+          const bx = trackX + 2 + i * (beatW + 6);
+          const by = tlY + 54;
+          const bh = 36;
+          const isCur = isPlaying && activeStepIdx === i;
+          g.save();
+          g.globalAlpha = dockU * bu;
+          g.fillStyle = isCur ? '#113628' : '#0E241C';
+          g.beginPath(); g.roundRect(bx, by, beatW, bh, 6); g.fill();
+          g.strokeStyle = isCur ? COL.mintHi : 'rgba(52, 211, 153, 0.52)';
+          g.lineWidth = isCur ? 2.0 : 1.3;
+          g.stroke();
+          g.restore();
+          drawJ(stepNames[i], bx + beatW * 0.5, by + 24, 16, 600, isCur ? COL.ice : COL.mintHi, 'center', dockU * bu);
         }
+      }
+
+      // Lane 1 (`i0..i4`) clips populated by `animate_nodes` (f >= 1589)
+      if (f >= 1589) {
+        for (let i = 0; i < 5; i++) {
+          const nu = arr(f, 1589 + 2 * i, 10);
+          if (nu <= 0.01) continue;
+          const bx = trackX + 8 + i * (beatW + 6);
+          const by = tlY + 54 + (laneH + laneGap);
+          const bw = beatW - 12;
+          const bh = 36;
+          const isCur = isPlaying && activeStepIdx === i;
+          g.save();
+          g.globalAlpha = dockU * nu;
+          g.fillStyle = isCur ? '#13323E' : '#10212B';
+          g.beginPath(); g.roundRect(bx, by, bw, bh, 6); g.fill();
+          g.strokeStyle = isCur ? COL.mint : 'rgba(56, 189, 248, 0.55)';
+          g.lineWidth = isCur ? 1.8 : 1.2;
+          g.stroke();
+          g.restore();
+          drawM(`i${i} · focus`, bx + bw * 0.5, by + 24, 15, isCur ? COL.ice : COL.secondary, 'center', dockU * nu);
+        }
+      }
+
+      // Lane 2 (`c0..c3`) connector draw clips populated by `animate_nodes` (f >= 1595)
+      if (f >= 1595) {
+        for (let i = 0; i < 4; i++) {
+          const cu = arr(f, 1595 + 2 * i, 10);
+          if (cu <= 0.01) continue;
+          const cxStart = trackX + 2 + (i + 0.66) * (beatW + 6);
+          const cw = beatW * 0.52;
+          const by = tlY + 54 + 2 * (laneH + laneGap);
+          const bh = 36;
+          const activeConn = isPlaying && focusPos > i + 0.05 && focusPos < i + 0.95;
+          g.save();
+          g.globalAlpha = dockU * cu;
+          g.fillStyle = activeConn ? '#163547' : '#111E2B';
+          g.beginPath(); g.roundRect(cxStart, by, cw, bh, 6); g.fill();
+          g.strokeStyle = activeConn ? COL.cyan : 'rgba(56, 189, 248, 0.48)';
+          g.lineWidth = activeConn ? 1.8 : 1.2;
+          g.stroke();
+          g.restore();
+          drawM(`c${i}`, cxStart + cw * 0.5, by + 24, 15, activeConn ? COL.ice : COL.cyan, 'center', dockU * cu);
+        }
+      }
+
+      // Glowing Emerald Playhead Needle sweeping smoothly left-to-right across the timeline!
+      const phX = lerp(trackX + 2, trackX + trackW - 8, playU);
+      g.strokeStyle = COL.mint;
+      g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(phX, tlY + 37); g.lineTo(phX, tlY + tlH - 6); g.stroke();
+      g.fillStyle = COL.mintHi;
+      g.beginPath();
+      g.moveTo(phX, tlY + 30);
+      g.lineTo(phX + 6.5, tlY + 37);
+      g.lineTo(phX, tlY + 44);
+      g.lineTo(phX - 6.5, tlY + 37);
+      g.closePath();
+      g.fill();
+
+      em.save();
+      em.beginPath(); em.roundRect(706, 154, 1116, 836, 12); em.clip();
+      emitGlowLine(phX, tlY + 37, phX, tlY + tlH - 6, COL.mint, 2.4, dockU * (isPlaying ? 0.95 : 0.45), 14);
+      em.restore();
+
+      g.restore();
+    }
+
+    // --- Output Format Pills & Use-Case Strip (y=904..968, fades in cleanly as `validate_motion` completes at f >= 1616) ---
+    if (f >= 1616) {
+      const outU = arr(f, 1616, 14);
+      const formats = ['MP4', 'WebP', 'GIF', 'WebM'];
+      let fx = 736;
+      const fy = 910;
+      const fh = 46;
+      formats.forEach((fmt) => {
+        const fw = Math.round(measureJ(fmt, 20, 600) + 38);
+        g.save();
+        g.globalAlpha = outU;
+        g.fillStyle = '#0D211A';
+        g.beginPath(); g.roundRect(fx, fy, fw, fh, 9); g.fill();
+        g.strokeStyle = 'rgba(52, 211, 153, 0.56)';
+        g.lineWidth = 1.5;
         g.stroke();
         g.restore();
+        drawM(fmt, fx + fw * 0.5, fy + 30, 20, COL.mintHi, 'center', outU);
+        fx += fw + 12;
+      });
 
-        em.save();
-        em.beginPath(); em.rect(620, 154, 1204, 830); em.clip();
-        const emGrd = em.createLinearGradient(620, srcY, hx, hy);
-        emGrd.addColorStop(0, '#38BDF8');
-        emGrd.addColorStop(1, '#34D399');
-        em.strokeStyle = emGrd;
-        em.lineWidth = 8;
-        em.lineCap = 'round';
-        em.beginPath();
-        for (let k = 0; k <= segs; k++) {
-          const s = Math.max(0, pu - 0.38 + (0.38 * k) / segs);
-          const pt = cubicPt(P, s);
-          if (k === 0) em.moveTo(pt[0], pt[1]); else em.lineTo(pt[0], pt[1]);
-        }
-        em.stroke();
-        em.restore();
-
-        emitGlowDot(hx, hy, 7.2, COL.mint, 1 - clamp((f - (row.start + 14)) / 4), 38, 2.0);
-      }
-
-      // Crisp 14-frame expanding emerald landing ripple on arrival at row.target
-      if (f >= row.start + 14 && f < row.start + 28) {
-        emitLandingRipple(tx, ty, iv(f, row.start + 14, row.start + 28), 42, COL.mint);
-      }
-    });
-
-    // Active MCP session header inside right well (f >= 843) — strictly above packet effects!
-    drawM('Claude Code · 28 local MCP tools', 744, 213, 28, COL.ice, 'left', 1);
-    drawM('127.0.0.1:47861/mcp', 744, 264, 24, COL.mint, 'left', 1);
-
-    // Phase 1 (843..873): Staggered 5 CC0 thumbnails from search_icons
-    if (f >= 843 && f < 873) {
-      for (let i = 0; i < 5; i++) {
-        const thU = arr(f, 845 + 3 * i, 10);
-        if (thU <= 0.001) continue;
-        const cx = 856 + 204 * i, cy = 539;
-        const sc = lerp(0.90, 1.0, thU);
-        g.save();
-        g.globalAlpha = thU;
-        g.translate(cx, cy);
-        g.scale(sc, sc);
-        g.shadowColor = 'rgba(0, 0, 0, 0.36)';
-        g.shadowBlur = 18;
-        g.shadowOffsetY = 6;
-        g.fillStyle = COL.paper;
-        g.beginPath(); g.roundRect(-56, -56, 112, 112, 10); g.fill();
-        g.shadowColor = 'transparent';
-        g.strokeStyle = 'rgba(52, 211, 153, 0.62)';
-        g.lineWidth = 1.6;
-        g.stroke();
-        g.drawImage(IM[`ci${i}.svg`], -42, -42, 84, 84);
-        g.restore();
-      }
-    }
-
-    // Phase 2+ (f >= 873): Real 183 x 64 mm Nature 2-col white artboard assembled from genuine audited SVG groups!
-    if (f >= 873) {
-      drawM('Nature 2-col · 183 mm', 744, 331, 26, COL.secondary, 'left', 1);
-
-      const sheetSnap = arr(f, 873, 12);
-      const sx = 715, sy = 362, sw = 1098, sh = 384; // Exact 6 px/mm (183*6 = 1098, 64*6 = 384)
-      const sc = lerp(0.976, 1.0, sheetSnap);
-      const dy = 28 * (1 - sheetSnap);
-
-      g.save();
-      g.translate(sx + sw * 0.5, sy + sh * 0.5 + dy);
-      g.scale(sc, sc);
-      g.translate(-(sx + sw * 0.5), -(sy + sh * 0.5));
-
-      // Pure crisp ungraded #FFFFFF journal sheet with soft obsidian elevation shadow
-      g.save();
-      g.shadowColor = 'rgba(0, 0, 0, 0.44)';
-      g.shadowBlur = 28;
-      g.shadowOffsetY = 12;
-      g.fillStyle = COL.paper;
-      g.fillRect(sx, sy, sw, sh);
-      g.restore();
-
-      // Authentic panel letter `a` (`panel-1` group directly from live_crispri-pooled-screen.svg)
-      g.drawImage(IM['crispri_panel.svg'], sx, sy, sw, sh);
-
-      // Genuine audited SVG icon groups `i0..i4` (ZERO PNG crops, ZERO arrow dot leakage!)
-      for (let i = 0; i < 5; i++) {
-        const t0 = 924 + 21 * i;
-        if (f < t0) continue;
-        const dt = f - t0;
-        let isc = 1.0;
-        if (dt < 8) isc = lerp(0.88, 1.025, S(f, t0, t0 + 8));
-        else if (dt < 14) isc = lerp(1.025, 1.0, S(f, t0 + 8, t0 + 14));
-        const ia = clamp(dt / 4);
-
-        const ix = sx + (11.5 + 34 * i) * 6;
-        const iy = sy + 15 * 6;
-        const iw = 144, ih = 144;
-        const icx = ix + iw * 0.5, icy = iy + ih * 0.5;
-
-        g.save();
-        g.globalAlpha = ia;
-        g.translate(icx, icy);
-        g.scale(isc, isc);
-        g.translate(-icx, -icy);
-        g.drawImage(IM[`crispri_i${i}.svg`], sx, sy, sw, sh);
-        g.restore();
-
-        // Subtle landing micro-ripple on icon arrival
-        if (dt >= 4 && dt < 16) {
-          emitLandingRipple(icx, icy, (dt - 4) / 12, 34, COL.accentLight);
-        }
-
-        // Crisp vector selection bounding box + 4 small hollow square selection handles (16-frame editable cue)
-        if (dt < 16) {
-          const ba = 1 - clamp((dt - 4) / 12);
-          const bx = ix + 4, by = iy + 4, bw = iw - 8, bh = ih - 8;
-          g.save();
-          g.globalAlpha = ba * 0.88;
-          g.strokeStyle = COL.mint;
-          g.lineWidth = 1.8;
-          g.strokeRect(bx, by, bw, bh);
-          g.fillStyle = COL.paper;
-          g.strokeStyle = COL.accentLight;
-          g.lineWidth = 1.6;
-          for (const [hx, hy] of [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]]) {
-            g.fillRect(hx - 3.5, hy - 3.5, 7, 7);
-            g.strokeRect(hx - 3.5, hy - 3.5, 7, 7);
-          }
-          g.restore();
-        }
-      }
-
-      // Genuine audited SVG connectors `c0..c3`: animated dashed guide -> verbatim SVG vector arrow!
-      for (let i = 0; i < 4; i++) {
-        const t0 = 1041 + 16 * i;
-        if (f < t0) continue;
-        const x1 = sx + (35.5 + 34 * i) * 6;
-        const x2 = sx + (45.5 + 34 * i) * 6;
-        const cy = sy + 27 * 6;
-        const cu = S(f, t0, t0 + 14);
-        if (cu < 0.999) {
-          const xCur = lerp(x1, x2, cu);
-          g.save();
-          g.strokeStyle = COL.accentLight;
-          g.lineWidth = 2.4;
-          g.setLineDash([8, 6]);
-          g.lineDashOffset = -(f - t0) * 1.4;
-          g.beginPath(); g.moveTo(x1, cy); g.lineTo(xCur, cy); g.stroke();
-          g.restore();
-          drawPaperFocalPin(xCur, cy, 0.95);
-        } else {
-          g.drawImage(IM[`crispri_c${i}.svg`], sx, sy, sw, sh);
-        }
-      }
-
-      // Genuine audited SVG live Arimo Bold 9 pt labels `t0..t4`
-      for (let i = 0; i < 5; i++) {
-        const t0 = 1119 + 7 * i;
-        if (f < t0) continue;
-        const lu = arr(f, t0, 8);
-        g.save();
-        g.globalAlpha = lu;
-        g.drawImage(IM[`crispri_t${i}.svg`], sx, sy + 8 * (1 - lu), sw, sh);
-        g.restore();
-      }
-
-      // Reviewer #2 dual-tone emerald-amber horizontal laser sweep (strictly clipped inside white sheet on BOTH g and em!)
-      if (f >= 1200 && f < 1260) {
-        const scanU = S(f, 1200, 1260);
-        const scanY = lerp(sy, sy + sh, scanU);
-        const lOp = clamp(scanU / 0.08) * clamp((1 - scanU) / 0.10);
-        g.save();
-        g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
-        const tail = g.createLinearGradient(0, scanY - 18, 0, scanY);
-        tail.addColorStop(0, 'rgba(245, 158, 11, 0)');
-        tail.addColorStop(0.42, `rgba(245, 158, 11, ${(0.14 * lOp).toFixed(3)})`);
-        tail.addColorStop(1, `rgba(52, 211, 153, ${(0.28 * lOp).toFixed(3)})`);
-        g.fillStyle = tail;
-        g.fillRect(sx, scanY - 18, sw, 18);
-
-        em.save();
-        em.beginPath(); em.rect(sx, sy, sw, sh); em.clip();
-        emitGlowLine(sx, scanY, sx + sw, scanY, COL.mint, 2.8, lOp, 14, 'butt');
-        em.restore();
-        g.restore();
-      }
-
-      g.restore();
-    }
-
-    // Bottom preflight caption & verified `✓ 100 PASS · 0 errors` (dot glow ends strictly at f1268 -> 76f stationary hold!)
-    if (f >= 1179) {
-      drawM('Reviewer #2 · SVG preflight', 744, 822, 28, COL.secondary, 'left', arr(f, 1179, 8));
-    }
-    if (f >= 1260) {
-      const passU = arr(f, 1260, 8);
-      const py = 912 + 12 * (1 - passU);
-      g.save();
-      g.globalAlpha = passU;
-      drawCheckPath(g, 766, py - 18, 42, COL.mint, 6.5);
-      g.restore();
-      drawJ('100 PASS · 0 errors', 804, py, 54, 700, COL.mint, 'left', passU);
-      if (f < 1268) {
-        const gOp = (1 - iv(f, 1260, 1268)) * 0.9;
-        emitGlowDot(766, py - 18, 8.5, COL.mint, gOp, 44, 1.9);
-      }
+      drawJ('Paper threads · Video abstracts · Talks', 1792, 941, 22, 600, COL.ice, 'right', outU);
     }
   }
 
   // =========================================================================
-  // ACT IV (1344–1584): Take the file with you — Open formats & Free. Local. Open source.
+  // ACT IV (1860–2160, 31.0–36.0 s): Take the file with you —
+  //   4A (f1860..2010, 2.5 s): Your figure. Your file. (including MP4 / WebP / GIF!)
+  //   4B (f2010..2160, 2.5 s): Free. Local. Open source.
   // =========================================================================
   function renderAct4(f) {
     g.fillStyle = COL.obsidian;
     g.fillRect(0, 0, W, H);
 
-    if (f < 1464) {
-      // 1344..1464: Your figure. Your file. + snapped pure-SVG CRISPRi sheet with 5 emerald credit registration ticks
-      const u = arr(f, 1344, 12);
+    if (f < 2010) {
+      const u = arr(f, 1860, 14);
       drawJ('Your figure. Your file.', 120, 273 + 24 * (1 - u), 74, 700, COL.ice, 'left', u);
       drawM('.figsmith · Git-friendly JSON', 120, 390 + 18 * (1 - u), 30, COL.mintHi, 'left', u);
       drawJ('Automatic credits', 120, 500 + 18 * (1 - u), 38, 600, COL.ice, 'left', u);
 
-      // Divider fades cleanly with u (fixes f1345 alpha pop)
       g.save();
       g.globalAlpha = u;
       g.strokeStyle = COL.border;
@@ -2041,13 +2590,13 @@ async function studio({ fonts, W, H, FPS }) {
       g.beginPath(); g.moveTo(120, 588); g.lineTo(840, 588); g.stroke();
       g.restore();
 
-      drawM('SVG · Type-42 PDF', 120, 676, 30, COL.secondary, 'left', u);
-      drawM('600 dpi PNG · PLOS-PACE TIFF', 120, 735, 30, COL.secondary, 'left', u);
+      drawM('SVG · Type-42 PDF · 600 dpi PNG', 120, 676, 28, COL.secondary, 'left', u);
+      drawM('MP4 / WebP / GIF', 120, 735, 28, COL.mintHi, 'left', u);
 
       // Subtle blueprint grid vignette behind right floating sheet
       drawBlueprintGrid(918, 324, 934, 424, u * 0.78);
 
-      // Pure-SVG paper snaps into (962, 380, 846, 296) with crisp 1 px emerald outer rim
+      // Pure-SVG paper snaps into (962, 380, 846, 296) with crisp emerald outer rim
       const sc = lerp(0.976, 1.0, u);
       const dy = 28 * (1 - u);
       g.save();
@@ -2069,9 +2618,9 @@ async function studio({ fonts, W, H, FPS }) {
       g.beginPath(); g.roundRect(-423, -148, 846, 296, 8); g.stroke();
       g.restore();
 
-      // 5 registration hairlines + checkmarks connecting sheet bottom (y=676) cleanly to each asset credit
+      // 5 registration hairlines + checkmarks connecting sheet bottom to automatic credits
       for (let i = 0; i < 5; i++) {
-        const tu = arr(f, 1356 + 6 * i, 10);
+        const tu = arr(f, 1874 + 6 * i, 12);
         if (tu <= 0.001) continue;
         const tx = 962 + ((23.5 + 34 * i) / 183) * 846;
         g.save();
@@ -2085,7 +2634,7 @@ async function studio({ fonts, W, H, FPS }) {
       return;
     }
 
-    // 1464..1584: Free. Local. Open source. (subtle cinema emerald studio wash + crisp emerald `Local.` period!)
+    // 2010..2160 (2.50 s): Free. Local. Open source.
     const stageWash = g.createRadialGradient(960, 480, 40, 960, 480, 680);
     stageWash.addColorStop(0, 'rgba(16, 185, 129, 0.075)');
     stageWash.addColorStop(0.55, 'rgba(16, 185, 129, 0.02)');
@@ -2100,10 +2649,9 @@ async function studio({ fonts, W, H, FPS }) {
     let curX = (W - totalW) * 0.5;
 
     phrases.forEach((s, i) => {
-      const pu = arr(f, 1464 + 5 * i, 12);
+      const pu = arr(f, 2010 + 6 * i, 14);
       const yBase = 457 + 32 * (1 - pu);
       if (i === 1) {
-        // Draw 'Local' without its white period, then render the period itself in solid mint matching exact glyph scale
         const wWord = measureJ('Local', 106, 700);
         const dotW = widths[1] - wWord;
         drawJ('Local', curX, yBase, 106, 700, COL.ice, 'left', pu);
@@ -2129,26 +2677,25 @@ async function studio({ fonts, W, H, FPS }) {
       curX += widths[i] + gap;
     });
 
-    // Static qualifications & platform line
     drawM('FigSmith license · $0 · MIT', 960, 572, 36, COL.mint, 'center', 1);
     drawM('macOS · Windows · Linux · Web WASM · CLI', 960, 715, 30, COL.ice, 'center', 1);
     drawJ('Optional AI services may cost extra.', 960, 843, 30, 500, COL.secondary, 'center', 1);
   }
 
   // =========================================================================
-  // ACT V (1584–1800): Sign the page — FigSmith emblem lockup & legal footer
+  // ACT V (2160–2400, 36.0–40.0 s): Sign the page — FigSmith emblem lockup & legal footer
   // =========================================================================
   function renderAct5(f) {
     g.fillStyle = COL.obsidian;
     g.fillRect(0, 0, W, H);
 
-    const markU = arr(f, 1584, 24);
-    const nameU = arr(f, 1584, 16);
-    const domU = arr(f, 1596, 16);
-    const suiteU = arr(f, 1608, 16);
+    const markU = arr(f, 2160, 26);
+    const nameU = arr(f, 2160, 18);
+    const domU = arr(f, 2174, 18);
+    const suiteU = arr(f, 2188, 18);
 
     // Point moves into mark center (960, 334) while original arcs rotate into register from ±18 deg
-    const arcRot = (1 - S(f, 1584, 1620)) * (18 * Math.PI / 180);
+    const arcRot = (1 - S(f, 2160, 2202)) * (18 * Math.PI / 180);
     drawFigSmithMark(960, 334, 152, {
       alpha: markU,
       arcRotRad: arcRot,
@@ -2156,10 +2703,10 @@ async function studio({ fonts, W, H, FPS }) {
       glow: 0.78 * markU,
     });
 
-    // `FigSmith` J118/700 C(960, 556) with crisp additive silver-mint specular sheen during f1632..1704
+    // `FigSmith` J118/700 C(960, 556) with crisp additive silver-mint specular sheen during f2214..2298
     drawJ('FigSmith', 960, 556 + 24 * (1 - nameU), 118, 700, COL.ice, 'center', nameU);
-    if (f >= 1632 && f <= 1704) {
-      const shU = S(f, 1632, 1704);
+    if (f >= 2214 && f <= 2298) {
+      const shU = S(f, 2214, 2298);
       const sx = lerp(660, 1260, shU);
       const shAlpha = Math.sin(shU * Math.PI);
       g.save();
@@ -2193,8 +2740,8 @@ async function studio({ fonts, W, H, FPS }) {
     drawM('openscienceinfra.com', 960, 659 + 18 * (1 - domU), 36, COL.mintHi, 'center', domU);
     drawM('Open BioSuite · Open Science Infra', 960, 728 + 14 * (1 - suiteU), 26, COL.secondary, 'center', suiteU);
 
-    // Legal disclosures static from f1620 through fade
-    if (f >= 1620) {
+    // Legal disclosures static from f2196 through fade (> 3.0 s readable hold)
+    if (f >= 2196) {
       drawJ('Research use only.', 960, 912, 28, 500, COL.secondary, 'center', 1);
       drawJ(
         'Third-party names identify their owners’ products. No affiliation or endorsement.',
@@ -2210,31 +2757,30 @@ async function studio({ fonts, W, H, FPS }) {
   }
 
   // =========================================================================
-  // Master Frame Director (Strict half-open intervals, exact f0==f1799 obsidian loop seam!)
+  // Master Frame Director (Strict half-open intervals, exact f0==f2399 obsidian loop seam!)
   // =========================================================================
   function directFrame(f) {
     em.fillStyle = '#000000';
     em.fillRect(0, 0, W, H);
 
     let ringsAmt = 0;
-    let fade = f < 8 ? S(f, 0, 8) : 1.0; // Ensures f0 == f1799 == pure solid #07090D!
+    let fade = f < 8 ? S(f, 0, 8) : 1.0; // Ensures f0 == f2399 == pure solid #07090D!
     let bloomMask = [0, 0, 1, 1];
 
-    if (f < 300) {
+    if (f < 378) {
       renderAct1(f);
-    } else if (f < 312) {
+    } else if (f < 390) {
       // Right-to-left vertical shutter from Obsidian (Act I cleared) into Warm Editorial Desk
-      const su = S(f, 300, 312);
+      const su = S(f, 378, 390);
       const edgeX = W * (1 - su);
       const edgeVis = clamp(su / 0.08) * clamp((1 - su) / 0.08);
-      renderAct1(300);
+      renderAct1(378);
       g.save();
       g.beginPath(); g.rect(edgeX, 0, W - edgeX, H); g.clip();
       g.fillStyle = COL.desk;
       g.fillRect(edgeX, 0, W - edgeX, H);
       g.restore();
 
-      // Clear incoming region of emissive buffer AND mask compositor bloom so zero ghost leaks onto warm paper!
       em.fillStyle = '#000000';
       em.fillRect(edgeX, 0, W - edgeX, H);
       bloomMask = [0, 0, clamp((edgeX + 20) / W), 1];
@@ -2242,14 +2788,14 @@ async function studio({ fonts, W, H, FPS }) {
         emitGlowLine(edgeX, 0, edgeX, H, COL.mint, 3.5, edgeVis, 20, 'butt');
         emitGlowDot(edgeX, 540, 8.5, COL.mint, edgeVis, 42, 1.9);
       }
-    } else if (f < 720) {
+    } else if (f < 888) {
       renderAct2(f);
-    } else if (f < 732) {
+    } else if (f < 900) {
       // Caliper top rail sweeps down from y=190 to y=1080 revealing Obsidian Studio above
-      const su = S(f, 720, 732);
+      const su = S(f, 888, 900);
       const edgeY = lerp(190, H, su);
       const edgeVis = clamp(su / 0.08) * clamp((1 - su) / 0.08);
-      renderAct2(720);
+      renderAct2(888);
       g.save();
       g.beginPath(); g.rect(0, 0, W, edgeY); g.clip();
       g.fillStyle = COL.obsidian;
@@ -2263,15 +2809,15 @@ async function studio({ fonts, W, H, FPS }) {
         emitGlowLine(0, edgeY, W, edgeY, COL.mint, 3.5, edgeVis, 20, 'butt');
         emitGlowDot(960, edgeY, 8.5, COL.mint, edgeVis, 40, 1.9);
       }
-    } else if (f < 1344) {
+    } else if (f < 1860) {
       renderAct3(f);
-    } else if (f < 1584) {
+    } else if (f < 2160) {
       renderAct4(f);
     } else {
       renderAct5(f);
-      ringsAmt = S(f, 1584, 1624) * 0.88;
-      if (f >= 1782) {
-        fade = 1 - S(f, 1782, 1800);
+      ringsAmt = S(f, 2160, 2204) * 0.88;
+      if (f >= 2376) {
+        fade = 1 - S(f, 2376, 2400);
       }
     }
 
@@ -2406,12 +2952,12 @@ total_ms = int(sys.argv[5])
 paths = sorted(raw_dir.glob('f_*.png'))
 assert len(paths) > 0, f'No direct RGB frames in {raw_dir}'
 
-# Lock 960x540 first for crisp README/social delivery; exact 30,000 ms per-frame durations + kmax=1
+# Lock 960x540 first for crisp README/social delivery; exact 40,000 ms per-frame durations + kmax=1 (<= 7.0 MB cap)
 candidates = [
-    (960, 540, 15.0, 82),
-    (960, 540, 15.0, 80),
-    (960, 540, 12.0, 84),
     (960, 540, 12.0, 80),
+    (960, 540, 12.0, 76),
+    (960, 540, 10.0, 78),
+    (854, 480, 10.0, 78),
 ]
 
 for w, h, target_fps, q in candidates:
@@ -2492,7 +3038,23 @@ function verify() {
   assert.equal(s.level, 42);
   const file = readFileSync(master);
   assert(file.indexOf('moov') > 0 && file.indexOf('moov') < file.indexOf('mdat'));
-  console.log(`Verified silent H.264 High@4.2 1080p60 BT.709 tv-range faststart, ${DURATION}.000s, ${(Number(format.size) / 1048576).toFixed(2)} MB`);
+
+  // Decode-verify exact loop seam (f0 === f2399) directly from the encoded H.264 master!
+  const seamRgb = 'scale=in_color_matrix=bt709:in_range=tv:out_range=full,format=rgb24';
+  const f0Buf = execFileSync(
+    'ffmpeg',
+    ['-hide_banner', '-loglevel', 'error', '-i', master, '-vf', `select=eq(n\\,0),${seamRgb}`, '-fps_mode', 'passthrough', '-f', 'rawvideo', 'pipe:1'],
+    { maxBuffer: W * H * 3 + 1024 },
+  );
+  const fLastBuf = execFileSync(
+    'ffmpeg',
+    ['-hide_banner', '-loglevel', 'error', '-i', master, '-vf', `select=eq(n\\,${frames - 1}),${seamRgb}`, '-fps_mode', 'passthrough', '-f', 'rawvideo', 'pipe:1'],
+    { maxBuffer: W * H * 3 + 1024 },
+  );
+  assert.equal(f0Buf.length, W * H * 3, 'Unexpected f0 byte size');
+  assert.equal(fLastBuf.length, W * H * 3, 'Unexpected fLast byte size');
+  assert.equal(Buffer.compare(f0Buf, fLastBuf), 0, `Loop seam mismatch: decoded f0 !== f${frames - 1}`);
+  console.log(`Verified silent H.264 High@4.2 1080p60 BT.709 tv-range faststart, ${DURATION}.000s (${frames} frames), f0===f${frames - 1}, ${(Number(format.size) / 1048576).toFixed(2)} MB`);
 
   const selection = checks.map((t) => 'eq(n\\,' + Math.round(t * FPS) + ')').join('+');
   const rgb = 'scale=in_color_matrix=bt709:in_range=tv:out_range=full,format=rgb24,setparams=color_trc=iec61966-2-1:color_primaries=bt709:colorspace=gbr';
@@ -2616,7 +3178,7 @@ try {
   console.log(
     proof
       ? 'Proof 4x5 contact sheet ready: ' + join(out, sheet)
-      : '30s FigSmith 1080p60 master + direct-RGB WebP + poster + contact sheet ready!',
+      : '40s FigSmith V2 1080p60 master + direct-RGB WebP + poster + contact sheet ready!',
   );
 } finally {
   encoder?.stdin.end();

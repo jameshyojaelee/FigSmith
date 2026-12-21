@@ -1,5 +1,30 @@
 // FigSmithDocV1 — TypeScript mirror of docs/SCENE_SCHEMA_V1.md §2–§5 and §8.
 // Every field is required, even when nullable. Records are closed except explicit maps.
+import type {
+  Motion,
+  MotionAction,
+  MotionBackdrop,
+  MotionBeat,
+  MotionCitation,
+  MotionEasing,
+  MotionPreset,
+  MotionSpotlight,
+  MotionTiming,
+  NodeTrack,
+} from "../motion/types";
+
+export type {
+  Motion,
+  MotionAction,
+  MotionBackdrop,
+  MotionBeat,
+  MotionCitation,
+  MotionEasing,
+  MotionPreset,
+  MotionSpotlight,
+  MotionTiming,
+  NodeTrack,
+};
 
 export type Id = string;
 export type Hash = string;
@@ -36,6 +61,7 @@ export type FigSmithDocV1 = {
   artboard: Artboard; theme: Theme; layers: Layer[]; nodes: Record<Id, SceneNode>;
   attribution: Record<Id, Credit>; provenance: Record<Id, Source>;
   captionPanelRefs: string[] | null;
+  motion?: Motion;
 };
 
 export type Base = { id: Id; name: string; visible: boolean; locked: boolean; opacity: Unit; creditIds: Id[] };
@@ -140,7 +166,8 @@ export type Edit =
   | { op: "layout"; preset: Preset; artboard: Artboard }
   | { op: "theme"; theme: Theme }
   | { op: "title"; title: string }
-  | { op: "caption"; refs: string[] | null };
+  | { op: "caption"; refs: string[] | null }
+  | { op: "motion"; motion: Motion | null };
 export type Camera = { world: Box; cssPx: Size; dpr: number };
 export type Cmd = ["M" | "L", number, number] | ["C", number, number, number, number, number, number] | ["Z"];
 export type Draw =

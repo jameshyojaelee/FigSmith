@@ -90,7 +90,16 @@ The standalone Tauri v2 desktop wrapper in `apps/desktop/src-tauri/` is audited 
 
 ---
 
-## 4. Open Biological SVG Icon Corpus (Rulings R-05, R-17)
+## 4. Frontend Dependencies (Web Studio & Desktop UI)
+
+Production JavaScript dependencies bundled into `apps/web/dist` (verified via `package-lock.json`; `0%` GPL, LGPL, AGPL, CC-BY-NC, or CC-BY-SA):
+
+- **`react` (`^19.1.0`) & `react-dom` (`^19.1.0`)** — `MIT` (<https://github.com/facebook/react>, Copyright © Meta Platforms, Inc. and affiliates)
+- **`lucide-react` (`^0.545.0`)** — `ISC` (<https://github.com/lucide-icons/lucide>, Copyright © Lucide Contributors)
+
+---
+
+## 5. Open Biological SVG Icon Corpus (Rulings R-05, R-17)
 
 V1.0 icon packs (`.fspack`) strictly enforce a fail-closed license firewall (`0%` `CC-BY-NC`, `CC-BY-SA`, `ND`, `GPL`, or trademarked hardware/software logos) and preserve append-only `modifications_history` per CC-BY 4.0 §3(a)(1)(B):
 

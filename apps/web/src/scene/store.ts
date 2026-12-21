@@ -43,6 +43,15 @@ export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: Cr
         for (const n of Object.values(doc.nodes)) {
           if (n.type === "group" && n.children.includes(e.nodeId)) doc.nodes[n.id] = { ...n, children: n.children.filter((c) => c !== e.nodeId) };
         }
+        if (doc.motion) {
+          const prunedTracks = doc.motion.tracks.filter((tr) => tr.nodeId !== e.nodeId);
+          const prunedBeats = doc.motion.beats.map((b) => {
+            if (!b.spotlight || !b.spotlight.nodeIds.includes(e.nodeId)) return b;
+            const rest = b.spotlight.nodeIds.filter((id) => id !== e.nodeId);
+            return { ...b, spotlight: rest.length ? { ...b.spotlight, nodeIds: rest } : null };
+          });
+          doc.motion = { ...doc.motion, tracks: prunedTracks, beats: prunedBeats };
+        }
         break;
       }
       case "layers":
@@ -61,6 +70,13 @@ export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: Cr
         break;
       case "caption":
         doc.captionPanelRefs = e.refs;
+        break;
+      case "motion":
+        if (e.motion === null) {
+          delete doc.motion;
+        } else {
+          doc.motion = e.motion;
+        }
         break;
     }
   }
@@ -159,7 +175,17 @@ export class DocStore {
       return { ok: false, error: ve ? ve.message : String(e), pointer: ve?.pointer ?? "", currentRev: this._rev };
     }
     const changed = changedIds(this._doc, next);
-    const meta = this._doc.title !== next.title || this._doc.journalPreset !== next.journalPreset || this._doc.artboard !== next.artboard || this._doc.layers !== next.layers || this._doc.captionPanelRefs !== next.captionPanelRefs || this._doc.theme !== next.theme;
+    const motionChanged =
+      this._doc.motion !== next.motion &&
+      JSON.stringify(this._doc.motion ?? null) !== JSON.stringify(next.motion ?? null);
+    const meta =
+      this._doc.title !== next.title ||
+      this._doc.journalPreset !== next.journalPreset ||
+      this._doc.artboard !== next.artboard ||
+      this._doc.layers !== next.layers ||
+      this._doc.captionPanelRefs !== next.captionPanelRefs ||
+      this._doc.theme !== next.theme ||
+      motionChanged;
     this._preview = null;
     if (!changed.length && !meta) {
       this.emit();

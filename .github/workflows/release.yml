@@ -66,11 +66,24 @@ jobs:
             'packages/cli/package.json',
             'apps/web/package.json',
             'apps/desktop/src-tauri/tauri.conf.json',
+            '.claude-plugin/plugin.json',
+            'plugins/gemini-cli/gemini-extension.json',
           ];
           const versions = {};
           for (const p of jsonPaths) {
             versions[p] = JSON.parse(fs.readFileSync(p, 'utf8')).version;
           }
+          const marketplace = JSON.parse(fs.readFileSync('.claude-plugin/marketplace.json', 'utf8'));
+          versions['.claude-plugin/marketplace.json (metadata)'] = marketplace.metadata?.version;
+          versions['.claude-plugin/marketplace.json (plugins[0])'] = marketplace.plugins?.[0]?.version;
+
+          const brewCask = fs.readFileSync('packaging/homebrew/figsmith.rb', 'utf8');
+          const brewMatch = brewCask.match(/^\s*version\s+"([^"]+)"/m);
+          if (!brewMatch) {
+            console.error('Could not find version in packaging/homebrew/figsmith.rb');
+            process.exit(1);
+          }
+          versions['packaging/homebrew/figsmith.rb'] = brewMatch[1];
           const cargoToml = fs.readFileSync('Cargo.toml', 'utf8');
           const wsPkg = cargoToml.split(/^\[/m).find((s) => s.startsWith('workspace.package]')) || '';
           const wsMatch = wsPkg.match(/^\s*version\s*=\s*"([^"]+)"/m);
@@ -129,14 +142,18 @@ jobs:
           done
           cargo check --target wasm32-unknown-unknown -p figsmith-svg -p figsmith-bio -p figsmith-core -p figsmith-pdf -p figsmith-export -p figsmith-wasm
 
-      - name: Run Clippy & tests (workspace, desktop & @figsmith/cli)
+      - name: Run Clippy, tests & template validation (workspace, desktop, @figsmith/cli & 48 templates)
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p apps/web/dist
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
           cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
           cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
           node --test packages/cli/test/*.test.mjs
+          command -v zstd >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y zstd)
+          python3 scripts/validate_templates.py
 
       - name: Build WASM + Web Studio & run web checks
         run: |
@@ -257,30 +274,41 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: macOS Universal
+          - label: macOS Apple Silicon (ARM64)
             platform: macos-latest
-            rust_targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
-            artifact_name: 'desktop-macos-universal'
+            rust_targets: 'aarch64-apple-darwin'
+            artifact_name: 'desktop-macos-arm64'
+            mac_arch: 'arm64'
+            win_target: ''
+          - label: macOS Intel (x64)
+            platform: macos-latest
+            rust_targets: 'x86_64-apple-darwin'
+            artifact_name: 'desktop-macos-x64'
+            mac_arch: 'x64'
             win_target: ''
           - label: Windows x64
             platform: windows-latest
             rust_targets: 'x86_64-pc-windows-msvc'
             artifact_name: 'desktop-windows-x64'
+            mac_arch: ''
             win_target: 'x86_64-pc-windows-msvc'
           - label: Windows ARM64
             platform: windows-latest
             rust_targets: 'aarch64-pc-windows-msvc'
             artifact_name: 'desktop-windows-arm64'
+            mac_arch: ''
             win_target: 'aarch64-pc-windows-msvc'
           - label: Linux x64
             platform: ubuntu-22.04
             rust_targets: ''
             artifact_name: 'desktop-linux-x64'
+            mac_arch: ''
             win_target: ''
           - label: Linux ARM64
             platform: ubuntu-24.04-arm
             rust_targets: ''
             artifact_name: 'desktop-linux-arm64'
+            mac_arch: ''
             win_target: ''
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 45
@@ -347,10 +375,12 @@ jobs:
           set -euo pipefail
           test -f apps/web/dist/index.html
 
-      - name: Build macOS Universal app bundle, enforce R-08 Gatekeeper check & deterministic DMG
+      - name: Build macOS app bundle (${{ matrix.mac_arch }}), enforce R-08 Gatekeeper check & deterministic DMG
         if: runner.os == 'macOS'
         shell: bash
         env:
+          MAC_TARGET: ${{ matrix.rust_targets }}
+          MAC_ARCH: ${{ matrix.mac_arch }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -361,8 +391,8 @@ jobs:
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
             UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
           fi
-          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles app --target universal-apple-darwin "${UPDATER_ARGS[@]}")
-          APP_PATH="apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/FigSmith.app"
+          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles app --target "$MAC_TARGET" ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"})
+          APP_PATH="apps/desktop/src-tauri/target/${MAC_TARGET}/release/bundle/macos/FigSmith.app"
           test -d "$APP_PATH"
           lipo -info "$APP_PATH/Contents/MacOS/figsmith-desktop"
 
@@ -382,10 +412,10 @@ jobs:
           cp -R "$APP_PATH" "$STAGE_DIR/"
           ln -s /Applications "$STAGE_DIR/Applications"
           mkdir -p release-artifacts
-          hdiutil create -volname "FigSmith" -srcfolder "$STAGE_DIR" -ov -format UDZO "release-artifacts/FigSmith_${PKG_VER}_universal.dmg"
+          hdiutil create -volname "FigSmith" -srcfolder "$STAGE_DIR" -ov -format UDZO "release-artifacts/FigSmith_${PKG_VER}_${MAC_ARCH}.dmg"
           if [ -f "${APP_PATH}.tar.gz" ] && [ -f "${APP_PATH}.tar.gz.sig" ]; then
-            cp "${APP_PATH}.tar.gz" "release-artifacts/FigSmith_${PKG_VER}_universal.app.tar.gz"
-            cp "${APP_PATH}.tar.gz.sig" "release-artifacts/FigSmith_${PKG_VER}_universal.app.tar.gz.sig"
+            cp "${APP_PATH}.tar.gz" "release-artifacts/FigSmith_${PKG_VER}_${MAC_ARCH}.app.tar.gz"
+            cp "${APP_PATH}.tar.gz.sig" "release-artifacts/FigSmith_${PKG_VER}_${MAC_ARCH}.app.tar.gz.sig"
           fi
 
       - name: Build Windows installers (NSIS .exe + WiX .msi)
@@ -401,7 +431,7 @@ jobs:
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
             UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
           fi
-          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi --target "$WIN_TARGET" "${UPDATER_ARGS[@]}")
+          (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi --target "$WIN_TARGET" ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"})
           mkdir -p release-artifacts
           shopt -s nullglob
           cp "apps/desktop/src-tauri/target/${WIN_TARGET}/release/bundle/nsis/"*.exe release-artifacts/
@@ -425,7 +455,7 @@ jobs:
             UPDATER_ARGS=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
           fi
           if [ "$ARCH" = "x86_64" ]; then
-            (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage "${UPDATER_ARGS[@]}")
+            (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"})
           else
             (cd apps/desktop && npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm)
           fi
@@ -522,7 +552,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.prepare_release.outputs.tag }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
         run: |
           set -euo pipefail
           shopt -s globstar nullglob
@@ -551,7 +581,8 @@ jobs:
             cp "${matches[0]}" "dist-flat/${alias_name}"
           }
 
-          copy_alias "dist-artifacts/**/FigSmith_*_universal.dmg" "FigSmith-macOS.dmg"
+          copy_alias "dist-artifacts/**/FigSmith_*_arm64.dmg" "FigSmith-macOS-arm64.dmg"
+          copy_alias "dist-artifacts/**/FigSmith_*_x64.dmg" "FigSmith-macOS-x64.dmg"
           copy_alias "dist-artifacts/**/*_x64-setup.exe" "FigSmith-Windows-x64-Setup.exe"
           copy_alias "dist-artifacts/**/*_x64_en-US.msi" "FigSmith-Windows-x64.msi"
           copy_alias "dist-artifacts/**/*_arm64-setup.exe" "FigSmith-Windows-arm64-Setup.exe"
@@ -582,9 +613,8 @@ jobs:
             const signature = readSig(file);
             if (signature) platforms[key] = { signature, url: `${base}/${file}` };
           };
-          const macTar = find(/^FigSmith_.*_universal\.app\.tar\.gz$/);
-          add('darwin-aarch64', macTar);
-          add('darwin-x86_64', macTar);
+          add('darwin-aarch64', find(/^FigSmith_.*_arm64\.app\.tar\.gz$/));
+          add('darwin-x86_64', find(/^FigSmith_.*_x64\.app\.tar\.gz$/));
           add('windows-x86_64', find(/_x64-setup\.exe$/));
           add('windows-aarch64', find(/_arm64-setup\.exe$/));
           add('linux-x86_64', find(/_amd64\.AppImage$/));
@@ -620,7 +650,7 @@ jobs:
 
           | Platform | Download | Notes |
           | :--- | :--- | :--- |
-          | **macOS** (Apple Silicon & Intel Universal) | [FigSmith-macOS.dmg](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-macOS.dmg) | Drag to Applications, or install via Homebrew (`packaging/homebrew/figsmith.rb`). First launch if unnotarized: **System Settings → Privacy & Security → Open Anyway**, or `xattr -cr /Applications/FigSmith.app`. |
+          | **macOS** (Apple Silicon & Intel) | [FigSmith-macOS-arm64.dmg](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-macOS-arm64.dmg) (Apple Silicon) · [FigSmith-macOS-x64.dmg](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-macOS-x64.dmg) (Intel) | Drag to Applications, or install via Homebrew (`packaging/homebrew/figsmith.rb`). First launch if unnotarized: **System Settings → Privacy & Security → Open Anyway**, or `xattr -cr /Applications/FigSmith.app`. |
           | **Windows** (x64 & ARM64) | [FigSmith-Windows-x64-Setup.exe](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Windows-x64-Setup.exe) · [`.msi`](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Windows-x64.msi) | ARM64 installers: `FigSmith-Windows-arm64-Setup.exe` & `FigSmith-Windows-arm64.msi`. |
           | **Linux** (x64 & ARM64) | [FigSmith-Linux-x64.deb](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Linux-x64.deb) · [`.AppImage`](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Linux-x64.AppImage) · [`.rpm`](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/FigSmith-Linux-x64.rpm) | ARM64 packages: `FigSmith-Linux-arm64.deb`, `FigSmith-Linux-arm64.rpm`. |
           | **HPC Cluster** (Zero-GUI Static Linux CLI) | [figsmith-hpc-linux-x64.tar.gz](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/figsmith-hpc-linux-x64.tar.gz) · [ARM64](https://github.com/jameshyojaelee/FigSmith/releases/download/__TAG__/figsmith-hpc-linux-arm64.tar.gz) | Static musl pure-Rust binary (`figsmith` CLI + MCP server). |

@@ -1,6 +1,6 @@
 # FigSmith for Antigravity & OpenAI Codex CLI
 
-Drop-in setup for connecting FigSmith's **28 vetted-vector MCP tools** and the canonical [`skills/figsmith-figure-harness/SKILL.md`](../../skills/figsmith-figure-harness/SKILL.md) skill to **Google Antigravity** and **OpenAI Codex CLI** — using your own personal subscription with zero extra API keys.
+Drop-in setup for connecting FigSmith's **34 vetted-vector MCP tools** (`28` static + `6` Motion Studio) and **7 bundled prompts** along with the canonical [`skills/figsmith-figure-harness/SKILL.md`](../../skills/figsmith-figure-harness/SKILL.md) skill to **Google Antigravity** and **OpenAI Codex CLI** — using your own personal subscription with zero extra API keys.
 
 ## Automated One-Command Setup (Recommended)
 
@@ -13,7 +13,7 @@ npx -y @figsmith/cli install-agent --host codex --dry-run
 npx -y @figsmith/cli install-agent --host all
 ```
 
-> Replace `npx -y @figsmith/cli` with the absolute path to your native `figsmith` binary (e.g., `/Applications/FigSmith.app/Contents/MacOS/figsmith` or Homebrew/HPC install) for zero-Node startup and offline reliability.
+> Replace `npx -y @figsmith/cli` with the absolute path to your standalone native `figsmith` CLI binary (installed via Homebrew, the static HPC release archive, or `cargo install --path crates/figsmith-cli`) for zero-Node startup and offline reliability.
 
 ---
 

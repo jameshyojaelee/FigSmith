@@ -77,10 +77,13 @@ fn live_claude_builds_sanjana_crispri_workflow_over_desktop_mcp() {
         active_doc_json: None,
         active_doc_rev: None,
         dry_run: false,
+        mode: None,
+        motion_brief: None,
     };
     let auth = McpLaunchAuth {
         bearer_token: Some(handle.handoff_token().to_string()),
         runtime_dir: Some(runtime_dir.clone()),
+        extra_scrub_secrets: Vec::new(),
     };
 
     let res = run_copilot_prompt_with_mcp(
@@ -113,10 +116,10 @@ fn live_claude_builds_sanjana_crispri_workflow_over_desktop_mcp() {
             doc.nodes.len(),
             doc.attribution.len()
         );
-        // Save canonical JSON + rendered PNG to scratch so we can visually inspect!
-        let out_dir = PathBuf::from(
-            "/Users/hyojaelee/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp/brain/92f1bd69-6706-4636-b635-10b05c3b67db/scratch",
-        );
+        // Save canonical JSON to optional FIGSMITH_SMOKE_OUT_DIR or tempdir for inspection
+        let out_dir = std::env::var("FIGSMITH_SMOKE_OUT_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| dir.path().to_path_buf());
         let _ = fs::create_dir_all(&out_dir);
         let _ = fs::write(
             out_dir.join(format!("live_{}.figsmith", m.document_id)),

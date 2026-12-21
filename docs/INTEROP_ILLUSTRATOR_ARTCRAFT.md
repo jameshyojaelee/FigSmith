@@ -1,6 +1,6 @@
 # Zero-Lock-In Vector Ecosystem — Illustrator, Artcraft, Inkscape & Affinity Interop
 
-FigSmith is built to replace BioRender's closed subscription and export lock-in without trapping scientists inside another walled garden. Every figure lives in plain-text canonical JSON (`.figsmith`) or an open stored ZIP bundle (`.figsmithz`), and moves cleanly **both ways** between FigSmith and **Adobe Illustrator**, **Artcraft**, **Inkscape**, **Affinity Designer**, **Apple Keynote**, and **Microsoft PowerPoint** with zero schema breakage and zero proprietary lock-in.
+FigSmith is built as an open alternative to proprietary subscription figure platforms and export lock-in without trapping scientists inside another walled garden. Every figure lives in plain-text canonical JSON (`.figsmith`) or an open stored ZIP bundle (`.figsmithz`), and moves cleanly **both ways** between FigSmith and **Adobe Illustrator**, **Artcraft**, **Inkscape**, **Affinity Designer**, **Apple Keynote**, and **Microsoft PowerPoint** with zero schema breakage and zero proprietary lock-in.
 
 ---
 
@@ -80,3 +80,7 @@ Bring any custom organ, cartoon, assay schematic, or cleaned plot back into FigS
 2. Drop the `.svg` onto your FigSmith canvas or paste with `Mod+V`.
 3. FigSmith sanitizes the vector, preserves your original artist colors verbatim (`style: "original"`), and snaps it cleanly beside your live-linked BioSuite plots and parametric lipid bilayers.
 4. When upstream experimental data updates in `SigCurve`, `FlowCyto`, or `Pixelogy`, refresh the linked panels in FigSmith without ever re-exporting or re-aligning your custom Illustrator artwork.
+
+---
+
+<sub><strong>License:</strong> MIT (core workspace: `0%` GPL, LGPL, AGPL, MPL-2.0, CC-BY-NC, CC-BY-SA). All third-party product names are trademarks of their respective owners. FigSmith is an independent open-source project and is not affiliated with or endorsed by any commercial vendor.</sub>

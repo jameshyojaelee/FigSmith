@@ -197,7 +197,24 @@ fn validate_effort_level(effort: &str) -> Result<String, Failure> {
     }
 }
 
-/// Build direct non-interactive argv for each provider (zero shell invocation).
+/// Detect embedded image data URIs or base64-encoded raster headers even when obfuscated with
+/// whitespace/newlines (shared between CLI and Desktop R-18 Privacy Shield, `#53 #11`).
+pub fn prompt_contains_embedded_pixels(text: &str) -> bool {
+    let compact: String = text
+        .chars()
+        .filter(|c| !c.is_ascii_whitespace())
+        .map(|c| c.to_ascii_lowercase())
+        .collect();
+    compact.contains("data:image/")
+        || compact.contains("base64,ivborw0kggo") // PNG
+        || compact.contains("base64,/9j/") // JPEG
+        || compact.contains("base64,r0lgod") // GIF
+        || compact.contains("base64,uklgr") // WebP
+        || compact.contains("base64,sukq") // TIFF LE
+        || compact.contains("base64,tu0a") // TIFF BE
+}
+
+/// Build direct non-interactive argv for each provider (zero shell invocation, hardened tool lockouts).
 fn build_provider_args(
     provider: CopilotProvider,
     model: Option<&str>,
@@ -212,7 +229,12 @@ fn build_provider_args(
     };
     let args = match provider {
         CopilotProvider::Claude => {
-            let mut a = vec!["-p".to_owned()];
+            let mut a = vec![
+                "-p".to_owned(),
+                "--no-session-persistence".to_owned(),
+                "--tools".to_owned(),
+                String::new(),
+            ];
             if let Some(m) = model {
                 a.push("--model".to_owned());
                 a.push(m.to_owned());
@@ -224,7 +246,24 @@ fn build_provider_args(
             a
         }
         CopilotProvider::Codex => {
-            let mut a = vec!["exec".to_owned(), "-".to_owned()];
+            let mut a = vec![
+                "exec".to_owned(),
+                "-".to_owned(),
+                "--ignore-user-config".to_owned(),
+                "--ephemeral".to_owned(),
+                "--no-subagents".to_owned(),
+                "--skip-git-repo-check".to_owned(),
+                "-s".to_owned(),
+                "read-only".to_owned(),
+                "--disable".to_owned(),
+                "shell_tool".to_owned(),
+                "--disable".to_owned(),
+                "unified_exec".to_owned(),
+                "--disable".to_owned(),
+                "view_image".to_owned(),
+                "--disable".to_owned(),
+                "web_search_request".to_owned(),
+            ];
             if let Some(m) = model {
                 a.push("--model".to_owned());
                 a.push(m.to_owned());
@@ -237,7 +276,12 @@ fn build_provider_args(
             a
         }
         CopilotProvider::Gemini => {
-            let mut a = vec!["-p".to_owned(), String::new()];
+            let mut a = vec![
+                "-p".to_owned(),
+                String::new(),
+                "--extensions".to_owned(),
+                String::new(),
+            ];
             if let Some(m) = model {
                 a.push("-m".to_owned());
                 a.push(m.to_owned());
@@ -287,7 +331,7 @@ pub fn run_prompt_with_effort(
     }
     if provider.is_cloud()
         && policy.metrics_only
-        && prompt.to_ascii_lowercase().contains("data:image/")
+        && prompt_contains_embedded_pixels(prompt)
     {
         return Err(Failure::new(FailureCode::PrivacyPixelRedacted, "/prompt"));
     }
@@ -329,20 +373,83 @@ pub fn run_prompt_with_effort(
     let mut child = cmd
         .spawn()
         .map_err(|_| Failure::new(FailureCode::Unavailable, "/provider"))?;
-    if let Some(mut stdin) = child.stdin.take() {
-        let _ = stdin.write_all(stdin_payload.as_bytes());
+
+    // Drain stdout/stderr past capture cap and write stdin on separate threads BEFORE waiting
+    // with a strict wall-clock timeout so pipe buffers can never deadlock or trigger SIGPIPE (SEC-11).
+    const MAX_CAPTURE: usize = 2 * 1024 * 1024;
+    const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(240);
+
+    fn drain_bounded<R: std::io::Read>(mut r: R, limit: usize) -> String {
+        let mut buf = Vec::new();
+        let mut chunk = [0u8; 4096];
+        loop {
+            match r.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(n) => {
+                    let rem = limit.saturating_sub(buf.len());
+                    if rem > 0 {
+                        buf.extend_from_slice(&chunk[..n.min(rem)]);
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+        String::from_utf8_lossy(&buf).into_owned()
     }
-    let out = child
-        .wait_with_output()
-        .map_err(|_| Failure::new(FailureCode::Io, ""))?;
+
+    let stdout_handle = child
+        .stdout
+        .take()
+        .map(|r| std::thread::spawn(move || drain_bounded(r, MAX_CAPTURE)));
+    let stderr_handle = child
+        .stderr
+        .take()
+        .map(|r| std::thread::spawn(move || drain_bounded(r, MAX_CAPTURE)));
+    let stdin_handle = child.stdin.take().map(|mut stdin| {
+        let payload = stdin_payload.into_bytes();
+        std::thread::spawn(move || {
+            let _ = stdin.write_all(&payload);
+            let _ = stdin.flush();
+        })
+    });
+
+    let started = std::time::Instant::now();
+    let exit_code = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status.code(),
+            Ok(None) => {
+                if started.elapsed() >= TIMEOUT {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break None;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            Err(_) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+        }
+    };
+
+    if let Some(h) = stdin_handle {
+        let _ = h.join();
+    }
+    let stdout = stdout_handle
+        .and_then(|h| h.join().ok())
+        .unwrap_or_default();
+    let stderr = stderr_handle
+        .and_then(|h| h.join().ok())
+        .unwrap_or_default();
 
     Ok(CopilotRunReport {
         provider,
         binary_path: bin.display().to_string(),
         args,
         dry_run: false,
-        exit_code: out.status.code(),
-        stdout: String::from_utf8_lossy(&out.stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
+        exit_code,
+        stdout,
+        stderr,
     })
 }

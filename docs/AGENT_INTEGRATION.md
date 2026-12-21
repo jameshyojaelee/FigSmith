@@ -1,6 +1,6 @@
 # FigSmith Agent & MCP Integration Guide (V1.0)
 
-FigSmith follows the **Vetted-Vector MCP** paradigm: AI assistants never hallucinate raster pixels or inject raw `<svg>` markup. Instead, one authoritative pure-Rust MCP server (`figsmith`, wrapped by the `< 15 KB` `@figsmith/cli` npm launcher) exposes **28 closed-schema tools** that compose 100% editable vector figures strictly from verified open icons, parametric biology primitives, and live BioSuite panels — audited deterministically by Reviewer #2 behind a **3-Tier Air-Gapped Privacy Shield**.
+FigSmith follows the **Vetted-Vector MCP** paradigm: AI assistants never hallucinate raster pixels or inject raw `<svg>` markup. Instead, one authoritative pure-Rust MCP server (`figsmith`, wrapped by the `< 15 KB` `@figsmith/cli` npm launcher) exposes **34 closed-schema tools** (`28` static figure tools + `6` Motion Studio animation tools) and **7 bundled prompts** that compose and animate 100% editable vector figures strictly from verified open icons, parametric biology primitives, and live BioSuite panels — audited deterministically by Reviewer #2 behind a **3-Tier Air-Gapped Privacy Shield**.
 
 ---
 
@@ -27,9 +27,9 @@ figsmith mcp http --port 47862
 
 ---
 
-## 2. The 28 Grounded V1.0 MCP Tools (`SCENE_SCHEMA_V1.md §7`)
+## 2. The 34 Grounded V1.0 MCP Tools (`SCENE_SCHEMA_V1.md §7`)
 
-Every tool input is a closed JSON Schema 2020-12 object (`additionalProperties: false`). No unvalidated SVG, arbitrary JSON patch, freehand path command, remote URL, shell execution, or policy-downgrade parameter exists.
+Every tool input is a closed JSON Schema 2020-12 object (`additionalProperties: false`). No unvalidated SVG, arbitrary JSON patch, freehand path command, remote URL, shell execution, or policy-downgrade parameter exists. Tools `1–28` compose, audit, and export static figures; tools `29–34` direct declarative **Motion Studio** animations without mutating base artwork.
 
 Flags: `R` = `readOnlyHint`, `D` = `destructiveHint`, `I` = `idempotentHint`, `O` = `openWorldHint` (`1` = true, `0` = false).
 
@@ -63,6 +63,12 @@ Flags: `R` = `readOnlyHint`, `D` = `destructiveHint`, `I` = `idempotentHint`, `O
 | 26 | `simulate_cvd_preview` | `1010` | Render `512–1024 px` Viénot/Brettel CVD or grayscale preview — **gated by Privacy Shield** |
 | 27 | `export_figure` | `0000` | Enforce final Reviewer #2 preflight and write SVG/PDF/PNG/TIFF + `<file>.ATTRIBUTION.md` locally (never returns raw file bytes over MCP) |
 | 28 | `generate_attribution_credit` | `1010` | Return sorted credit IDs, deduplicated credit text, and `strictBanner` (`CC-BY-3.0`) flag |
+| 29 | `list_motion_presets` | `1010` | List the 5 immutable FigSmith Motion Studio output presets (dimensions, fps, safe margins) |
+| 30 | `configure_motion` | `0010` | Create or update document motion preset, duration, loop mode, backdrop, and optional citation |
+| 31 | `add_motion_beat` | `0010` | Upsert one narrative beat (timing, title, caption, optional camera and spotlight) into the motion timeline |
+| 32 | `animate_nodes` | `0010` | Atomically set complete declarative motion tracks for one or more existing scene nodes |
+| 33 | `clear_motion` | `0110` | Remove the entire motion timeline or selected node tracks |
+| 34 | `validate_motion` | `1010` | Validate motion structure, timing, loop continuity, and export readiness (including CC-BY credit count) |
 
 ### Recommended Self-Correcting Agent Loop
 1. `search_icons` + `create_journal_plate` (or `open_document`).

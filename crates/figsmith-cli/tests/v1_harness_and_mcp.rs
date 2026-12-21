@@ -1,5 +1,5 @@
 //! Comprehensive V1.0 integration test suite for `figsmith-cli`:
-//! - All 28 grounded MCP tools (zero stubs) + 6 prompts + 8 resources + HTTP 403/401 firewall
+//! - All 34 grounded MCP tools (28 static + 6 Motion Studio, zero stubs) + 7 prompts + 8 resources + HTTP 403/401 firewall
 //! - All 3 semantic composition macros (`plate`, `pathway`, `workflow`)
 //! - 2-round Reviewer #2 `audit -> apply_audit_fixes -> re-audit` convergence + repair advice
 //! - Real `pack-core-hero.fspack` ontology/wet-lab search (`treg`, `cas9`, `lnp`, `aav`, `96-well`)
@@ -75,16 +75,16 @@ fn err_json(res: rmcp::model::CallToolResult) -> Value {
 }
 
 // -------------------------------------------------------------------------------------------------
-// 1. MCP Registry: 28 Tools, 6 Prompts, 8 Resources, HTTP 403/401 Admission Guard
+// 1. MCP Registry: 34 Tools, 7 Prompts, 8 Resources, HTTP 403/401 Admission Guard
 // -------------------------------------------------------------------------------------------------
 
 #[test]
-fn t01_mcp_advertises_exact_28_tools_6_prompts_8_resources() {
+fn t01_mcp_advertises_exact_34_tools_7_prompts_8_resources() {
     let tools = FigSmithMcpServer::tools_list();
-    assert_eq!(tools.len(), 28);
+    assert_eq!(tools.len(), 34);
     let prompts = FigSmithMcpServer::prompts_list();
-    assert_eq!(prompts.len(), 6);
-    assert_eq!(PROMPTS.len(), 6);
+    assert_eq!(prompts.len(), 7);
+    assert_eq!(PROMPTS.len(), 7);
     let resources = FigSmithMcpServer::resources_list();
     assert_eq!(resources.len(), 8);
     assert_eq!(RESOURCES.len(), 8);
@@ -274,11 +274,11 @@ fn t05_search_real_pack_core_hero_wetlab_synonyms_and_zero_only() {
 }
 
 // -------------------------------------------------------------------------------------------------
-// 3. Exercise ALL 28 Grounded MCP Tools End-to-End (Zero Stubs!)
+// 3. Exercise ALL 34 Grounded MCP Tools End-to-End (Zero Stubs!)
 // -------------------------------------------------------------------------------------------------
 
 #[test]
-fn t06_all_28_mcp_tools_execute_real_logic_end_to_end() {
+fn t06_all_34_mcp_tools_execute_real_logic_end_to_end() {
     let td = tempfile::tempdir().unwrap();
     // Seed a real PNG image in workspace for link_biosuite_panel + add_scale_bar + refresh_linked_panels
     fs::create_dir_all(td.path().join("img")).unwrap();
@@ -740,10 +740,129 @@ fn t06_all_28_mcp_tools_execute_real_logic_end_to_end() {
     assert!(tif_bytes.starts_with(b"II*\0") || tif_bytes.starts_with(b"MM\0*"));
     called.push("export_figure");
 
-    // Verify we actually exercised all 28 unique registered tools!
+    // 29. list_motion_presets
+    let m_presets = ok_json(srv.execute_tool_call("list_motion_presets", &json!({})).unwrap());
+    assert_eq!(m_presets["data"]["items"].as_array().unwrap().len(), 5);
+    called.push("list_motion_presets");
+
+    // 30. configure_motion
+    let m_cfg = ok_json(
+        srv.execute_tool_call(
+            "configure_motion",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "preset": "tweet-16x9",
+                "durationS": 15.0,
+                "seamlessLoop": false,
+                "backdrop": "obsidian",
+                "citation": {"title": "Test Motion Study", "doi": "10.1038/s41586-026-00001-1"}
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(m_cfg["data"]["frameCount"], json!(450));
+    rev = m_cfg["rev"].as_u64().unwrap() as u32;
+    called.push("configure_motion");
+
+    // 31. add_motion_beat
+    let m_beat = ok_json(
+        srv.execute_tool_call(
+            "add_motion_beat",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "beat": {
+                    "id": "beat-1",
+                    "title": "Overview",
+                    "caption": "Initial pathway context.",
+                    "startS": 0.0,
+                    "endS": 6.0,
+                    "camera": [91.5, 50.0, 1.0],
+                    "spotlight": {"nodeIds": ["panel-1"], "dimOpacity": 0.25}
+                }
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(m_beat["data"]["beatId"], json!("beat-1"));
+    assert_eq!(m_beat["data"]["beatCount"], json!(1));
+    rev = m_beat["rev"].as_u64().unwrap() as u32;
+    called.push("add_motion_beat");
+
+    // 32. animate_nodes
+    let m_anim = ok_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "tracks": [{
+                    "nodeId": "panel-1",
+                    "actions": [
+                        {"kind": "fade_in", "startS": 0.2, "durationS": 0.8, "easing": "ease_out"},
+                        {"kind": "scale_pop", "startS": 0.2, "durationS": 0.8, "easing": "spring", "fromScale": 0.85}
+                    ]
+                }]
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(m_anim["data"]["actionCount"], json!(2));
+    rev = m_anim["rev"].as_u64().unwrap() as u32;
+    called.push("animate_nodes");
+
+    // 33. validate_motion
+    let m_val = ok_json(
+        srv.execute_tool_call("validate_motion", &json!({"documentId": "doc28", "rev": rev}))
+            .unwrap(),
+    );
+    assert_eq!(m_val["data"]["valid"], json!(true));
+    assert_eq!(m_val["data"]["frameCount"], json!(450));
+    called.push("validate_motion");
+
+    // Verify animated document round-trips through plain .figsmith and get_scene_summary reports motion
+    let _ = ok_json(
+        srv.execute_tool_call(
+            "save_document",
+            &json!({"documentId": "doc28", "rev": rev, "file": "out/doc28_motion.figsmith", "portable": false}),
+        )
+        .unwrap(),
+    );
+    let srv_reopen_motion = make_mcp(td.path(), PrivacyPolicy::default());
+    let op_m = ok_json(
+        srv_reopen_motion
+            .execute_tool_call("open_document", &json!({"file": "out/doc28_motion.figsmith"}))
+            .unwrap(),
+    );
+    assert_eq!(op_m["data"]["motion"]["preset"], json!("tweet-16x9"));
+    assert_eq!(op_m["data"]["motion"]["beatCount"], json!(1));
+    assert_eq!(op_m["data"]["motion"]["trackCount"], json!(1));
+
+    // 34. clear_motion (tracks then all)
+    let m_clr_tracks = ok_json(
+        srv.execute_tool_call(
+            "clear_motion",
+            &json!({"documentId": "doc28", "rev": rev, "scope": "tracks", "nodeIds": ["panel-1"]}),
+        )
+        .unwrap(),
+    );
+    assert_eq!(m_clr_tracks["data"]["removedTracks"], json!(1));
+    rev = m_clr_tracks["rev"].as_u64().unwrap() as u32;
+    let m_clr_all = ok_json(
+        srv.execute_tool_call(
+            "clear_motion",
+            &json!({"documentId": "doc28", "rev": rev, "scope": "all", "nodeIds": null}),
+        )
+        .unwrap(),
+    );
+    assert_eq!(m_clr_all["data"]["removedBeats"], json!(1));
+    called.push("clear_motion");
+
+    // Verify we actually exercised all 34 unique registered tools!
     let unique: std::collections::BTreeSet<&str> = called.into_iter().collect();
     let registered: std::collections::BTreeSet<&str> = registry::TOOLS.iter().map(|(n, _)| *n).collect();
-    assert_eq!(unique, registered, "must exercise all 28 grounded MCP tools");
+    assert_eq!(unique, registered, "must exercise all 34 grounded MCP tools");
 
     // Unknown tool produces protocol error (MethodNotFound), not domain failure
     assert!(srv.execute_tool_call("raw_svg_inject", &json!({})).is_err());
@@ -1125,7 +1244,7 @@ fn t15_install_agent_sandboxed_roundtrip_all_9_hosts_and_non_destructive_bak() {
     assert!(codex_toml.contains("[mcp_servers.other]"));
     assert!(codex_toml.contains("[mcp_servers.figsmith]"));
 
-    // 2. VS Code registers all 28 tool names
+    // 2. VS Code registers all 34 tool names
     let vscode_json: Value = serde_json::from_str(
         &fs::read_to_string(home.join(".copilot/mcp-config.json")).unwrap(),
     )
@@ -1135,7 +1254,7 @@ fn t15_install_agent_sandboxed_roundtrip_all_9_hosts_and_non_destructive_bak() {
             .as_array()
             .unwrap()
             .len(),
-        28
+        34
     );
 
     // 3. Ollama registers airgapped_local_only bridge profile
@@ -1601,4 +1720,436 @@ fn t25_stale_revision_returns_revision_conflict_with_current_rev() {
     );
     assert_eq!(err["error"]["code"], "REVISION_CONFLICT");
     assert_eq!(err["error"]["currentRev"], json!(1));
+}
+
+#[test]
+fn t26_motion_cli_validate_and_r18_summary_redaction() {
+    use clap::Parser;
+    use figsmith_cli::cli::{execute, Cli};
+
+    let td = tempfile::tempdir().unwrap();
+    let srv = make_mcp(
+        td.path(),
+        PrivacyPolicy {
+            metrics_only: true,
+            airgapped: false,
+        },
+    );
+    let created = ok_json(
+        srv.execute_tool_call(
+            "create_journal_plate",
+            &json!({
+                "documentId": "priv_motion", "title": "Confidential Assay", "preset": "nature-1col",
+                "heightMm": 80, "rows": 1, "cols": 1, "marginMm": 3, "gapMm": 2
+            }),
+        )
+        .unwrap(),
+    );
+    // R-18: layer names are redacted under metrics_only_redaction
+    assert_eq!(created["data"]["layers"][0]["name"], json!("layer-1"));
+    assert_eq!(created["data"]["motion"], Value::Null);
+
+    let mut rev = created["rev"].as_u64().unwrap() as u32;
+    let cfg = ok_json(
+        srv.execute_tool_call(
+            "configure_motion",
+            &json!({
+                "documentId": "priv_motion",
+                "rev": rev,
+                "preset": "social-square-1x1",
+                "durationS": 10.0,
+                "seamlessLoop": false,
+                "backdrop": "paper",
+                "citation": null
+            }),
+        )
+        .unwrap(),
+    );
+    rev = cfg["rev"].as_u64().unwrap() as u32;
+    let anim = ok_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "priv_motion",
+                "rev": rev,
+                "tracks": [{
+                    "nodeId": "panel-1",
+                    "actions": [{"kind": "reveal", "startS": 0.0, "durationS": 1.0, "easing": "linear"}]
+                }]
+            }),
+        )
+        .unwrap(),
+    );
+    rev = anim["rev"].as_u64().unwrap() as u32;
+    let summary = ok_json(
+        srv.execute_tool_call("get_scene_summary", &json!({"documentId": "priv_motion", "rev": rev}))
+            .unwrap(),
+    );
+    assert_eq!(summary["data"]["layers"][0]["name"], json!("layer-1"));
+    assert_eq!(summary["data"]["motion"]["preset"], json!("social-square-1x1"));
+    assert_eq!(summary["data"]["motion"]["trackCount"], json!(1));
+
+    // Write valid animated file & static file and run `figsmith motion validate` CLI subcommand
+    let valid_path = td.path().join("animated.figsmith");
+    let static_path = td.path().join("static.figsmith");
+    {
+        let h = srv.harness.lock().unwrap();
+        let animated_doc = &h.branch("priv_motion").unwrap().doc;
+        fs::write(&valid_path, figsmith_core::io::encode_plain(animated_doc).unwrap()).unwrap();
+        let mut static_doc = animated_doc.clone();
+        static_doc.motion = None;
+        fs::write(&static_path, figsmith_core::io::encode_plain(&static_doc).unwrap()).unwrap();
+    }
+
+    let cli_ok = Cli::try_parse_from([
+        "figsmith",
+        "motion",
+        "validate",
+        valid_path.to_str().unwrap(),
+        "--json",
+    ])
+    .unwrap();
+    assert_eq!(execute(cli_ok), 0);
+
+    let cli_missing = Cli::try_parse_from([
+        "figsmith",
+        "motion",
+        "validate",
+        static_path.to_str().unwrap(),
+        "--json",
+    ])
+    .unwrap();
+    assert_eq!(execute(cli_missing), 4);
+}
+
+#[test]
+fn t27_motion_mcp_error_paths_and_cli_binary_validate() {
+    use std::process::Command;
+
+    let td = tempfile::tempdir().unwrap();
+    let srv = make_mcp(td.path(), PrivacyPolicy::default());
+    let created = ok_json(
+        srv.execute_tool_call(
+            "create_journal_plate",
+            &json!({
+                "documentId": "merr", "title": "Motion Error Paths", "preset": "nature-2col",
+                "heightMm": 100, "rows": 1, "cols": 1, "marginMm": 3, "gapMm": 2
+            }),
+        )
+        .unwrap(),
+    );
+    let mut rev = created["rev"].as_u64().unwrap() as u32;
+
+    // 1. add_motion_beat / animate_nodes before configure_motion fail with NOT_FOUND
+    let e_beat_early = err_json(
+        srv.execute_tool_call(
+            "add_motion_beat",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "beat": {"id": "b1", "title": "T", "caption": "C", "startS": 0.0, "endS": 3.0, "camera": null, "spotlight": null}
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_beat_early["error"]["code"], "NOT_FOUND");
+
+    let e_anim_early = err_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "tracks": [{"nodeId": "panel-1", "actions": [{"kind": "fade_in", "startS": 0.0, "durationS": 1.0, "easing": "ease_out"}]}]
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_anim_early["error"]["code"], "NOT_FOUND");
+
+    // 2. Integer schema rejects `.0` float; camera zoom outside [1, 8] rejected; oneOf error points at failing field
+    let e_int_float = err_json(
+        srv.execute_tool_call(
+            "configure_motion",
+            &json!({
+                "documentId": "merr",
+                "rev": 0.0,
+                "preset": "tweet-16x9",
+                "durationS": 10.0,
+                "seamlessLoop": false,
+                "backdrop": "obsidian",
+                "citation": null
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_int_float["error"]["code"], "INVALID_INPUT");
+
+    // Configure motion properly
+    let cfg = ok_json(
+        srv.execute_tool_call(
+            "configure_motion",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "preset": "tweet-16x9",
+                "durationS": 10.0,
+                "seamlessLoop": false,
+                "backdrop": "obsidian",
+                "citation": null
+            }),
+        )
+        .unwrap(),
+    );
+    rev = cfg["rev"].as_u64().unwrap() as u32;
+
+    // 3. Stale rev returns REVISION_CONFLICT BEFORE node/beat validation
+    let e_stale = err_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "merr",
+                "rev": 0,
+                "tracks": [{"nodeId": "does-not-exist", "actions": [{"kind": "fade_in", "startS": 0.0, "durationS": 1.0, "easing": "ease_out"}]}]
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_stale["error"]["code"], "REVISION_CONFLICT");
+    assert_eq!(e_stale["error"]["currentRev"], json!(rev));
+
+    // 4. Camera zoom > 8 rejected by prefixItems schema
+    let e_zoom = err_json(
+        srv.execute_tool_call(
+            "add_motion_beat",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "beat": {"id": "b1", "title": "Zoom", "caption": "C", "startS": 0.0, "endS": 4.0, "camera": [50.0, 50.0, 12.0], "spotlight": null}
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_zoom["error"]["code"], "INVALID_INPUT");
+
+    // 5. Discriminator-filtered oneOf error reports exact field pointer (`#52 #5`)
+    let e_oneof = err_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "tracks": [{"nodeId": "panel-1", "actions": [{"kind": "fade_in", "startS": 0.0, "durationS": -1.0, "easing": "ease_out"}]}]
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_oneof["error"]["code"], "INVALID_INPUT");
+    let e_oneof_str = e_oneof.to_string();
+    assert!(
+        e_oneof_str.contains("/tracks/0/actions/0/durationS"),
+        "expected discriminator-filtered pointer to /tracks/0/actions/0/durationS, got: {e_oneof_str}"
+    );
+
+    // Unknown action `kind` must report `/tracks/0/actions/0/kind` (not `dimOpacity`)
+    let e_unknown_kind = err_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "tracks": [{"nodeId": "panel-1", "actions": [{"kind": "slide_out", "startS": 0.0, "durationS": 1.0, "easing": "linear"}]}]
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_unknown_kind["error"]["pointer"], json!("/tracks/0/actions/0/kind"));
+
+    // Target format discriminator (`svg` with non-null `dpi`) must report `/target/dpi`
+    let e_target_dpi = err_json(
+        srv.execute_tool_call(
+            "run_reviewer_audit",
+            &json!({"documentId": "merr", "rev": rev, "target": {"format": "svg", "dpi": 300}}),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_target_dpi["error"]["pointer"], json!("/target/dpi"));
+
+    // Stale rev on `place_icon` must return REVISION_CONFLICT BEFORE unknown icon lookup (`#52 #6`)
+    let e_place_stale = err_json(
+        srv.execute_tool_call(
+            "place_icon",
+            &json!({
+                "documentId": "merr", "rev": 0, "nodeId": "ic_stale", "layerId": "main",
+                "originMm": [10, 10], "iconId": "nonexistent_icon_xyz", "widthMm": 10, "style": "studio"
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_place_stale["error"]["code"], "REVISION_CONFLICT");
+    assert_eq!(e_place_stale["error"]["currentRev"], json!(rev));
+
+    // Shared CLI pixel-sniff detects whitespace-obfuscated data URI & raw base64 PNG header (`#53 #11`)
+    assert!(copilot::prompt_contains_embedded_pixels("look at da ta : image / png;base64,abc"));
+    assert!(copilot::prompt_contains_embedded_pixels("inline base64,iVBORw0KGgoAAAANS"));
+    assert!(!copilot::prompt_contains_embedded_pixels("draw a TCR pathway with 3 steps"));
+
+    // 6. Add beat, upsert same beat, reject overlapping beat, reject shrinking durationS below beat
+    let b1 = ok_json(
+        srv.execute_tool_call(
+            "add_motion_beat",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "beat": {"id": "b1", "title": "Intro", "caption": "First", "startS": 0.0, "endS": 6.0, "camera": [91.5, 50.0, 1.0], "spotlight": null}
+            }),
+        )
+        .unwrap(),
+    );
+    rev = b1["rev"].as_u64().unwrap() as u32;
+
+    // Upsert b1
+    let b1_up = ok_json(
+        srv.execute_tool_call(
+            "add_motion_beat",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "beat": {"id": "b1", "title": "Intro Updated", "caption": "First", "startS": 0.0, "endS": 6.0, "camera": [91.5, 50.0, 1.0], "spotlight": null}
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(b1_up["data"]["beatCount"], json!(1));
+    rev = b1_up["rev"].as_u64().unwrap() as u32;
+
+    // Overlapping b2 fails
+    let e_overlap = err_json(
+        srv.execute_tool_call(
+            "add_motion_beat",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "beat": {"id": "b2", "title": "Overlap", "caption": "Bad", "startS": 4.0, "endS": 8.0, "camera": null, "spotlight": null}
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_overlap["error"]["code"], "INVALID_INPUT");
+
+    // Shrinking durationS below beat endS fails
+    let e_shrink = err_json(
+        srv.execute_tool_call(
+            "configure_motion",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "preset": "tweet-16x9",
+                "durationS": 4.0,
+                "seamlessLoop": false,
+                "backdrop": "obsidian",
+                "citation": null
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_shrink["error"]["code"], "INVALID_INPUT");
+
+    // 7. clear_motion invalid scope:"all"+nodeIds rejected; scope:"tracks"+nodeIds:null clears tracks only
+    let e_clear_all = err_json(
+        srv.execute_tool_call(
+            "clear_motion",
+            &json!({"documentId": "merr", "rev": rev, "scope": "all", "nodeIds": ["panel-1"]}),
+        )
+        .unwrap(),
+    );
+    assert_eq!(e_clear_all["error"]["code"], "INVALID_INPUT");
+
+    let cleared_tracks = ok_json(
+        srv.execute_tool_call(
+            "clear_motion",
+            &json!({"documentId": "merr", "rev": rev, "scope": "tracks", "nodeIds": null}),
+        )
+        .unwrap(),
+    );
+    assert_eq!(cleared_tracks["data"]["removedBeats"], json!(0));
+    rev = cleared_tracks["rev"].as_u64().unwrap() as u32;
+
+    // 8. Spawn real `figsmith` binary for `motion validate` across valid plain, .figsmithz,
+    //    structurally-invalid motion (exit 4 + MotionValidationReport), and corrupt/missing (exit 1).
+    let bin = env!("CARGO_BIN_EXE_figsmith");
+    let anim = ok_json(
+        srv.execute_tool_call(
+            "animate_nodes",
+            &json!({
+                "documentId": "merr",
+                "rev": rev,
+                "tracks": [{"nodeId": "panel-1", "actions": [{"kind": "fade_in", "startS": 0.2, "durationS": 0.8, "easing": "ease_out"}]}]
+            }),
+        )
+        .unwrap(),
+    );
+    rev = anim["rev"].as_u64().unwrap() as u32;
+    let _ = ok_json(
+        srv.execute_tool_call(
+            "save_document",
+            &json!({"documentId": "merr", "rev": rev, "file": "ok.figsmith", "portable": false}),
+        )
+        .unwrap(),
+    );
+    let _ = ok_json(
+        srv.execute_tool_call(
+            "save_document",
+            &json!({"documentId": "merr", "rev": rev, "file": "ok.figsmithz", "portable": true}),
+        )
+        .unwrap(),
+    );
+
+    // Plain valid -> exit 0 + valid:true JSON
+    let out_plain = Command::new(bin)
+        .args(["motion", "validate", td.path().join("ok.figsmith").to_str().unwrap(), "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(out_plain.status.code(), Some(0));
+    let j_plain: Value = serde_json::from_slice(&out_plain.stdout).unwrap();
+    assert_eq!(j_plain["valid"], json!(true));
+    assert_eq!(j_plain["frameCount"], json!(300));
+
+    // Portable .figsmithz valid -> exit 0
+    let out_zip = Command::new(bin)
+        .args(["motion", "validate", td.path().join("ok.figsmithz").to_str().unwrap(), "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(out_zip.status.code(), Some(0));
+    let j_zip: Value = serde_json::from_slice(&out_zip.stdout).unwrap();
+    assert_eq!(j_zip["valid"], json!(true));
+
+    // Structurally invalid motion (dangling track nodeId + seamlessLoop mismatch) -> exit 4 + full report
+    let mut bad_doc_val: Value =
+        serde_json::from_slice(&fs::read(td.path().join("ok.figsmith")).unwrap()).unwrap();
+    bad_doc_val["motion"]["seamlessLoop"] = json!(true);
+    bad_doc_val["motion"]["tracks"][0]["nodeId"] = json!("ghost-node");
+    let bad_motion_path = td.path().join("bad_motion.figsmith");
+    fs::write(&bad_motion_path, serde_json::to_vec(&bad_doc_val).unwrap()).unwrap();
+    let out_bad = Command::new(bin)
+        .args(["motion", "validate", bad_motion_path.to_str().unwrap(), "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(out_bad.status.code(), Some(4));
+    let j_bad: Value = serde_json::from_slice(&out_bad.stdout).unwrap();
+    assert_eq!(j_bad["valid"], json!(false));
+    let codes: Vec<&str> = j_bad["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|i| i["code"].as_str())
+        .collect();
+    assert!(codes.contains(&"STRUCTURAL_INVALID"), "got codes: {codes:?}");
+
+    // Missing file -> exit 1
+    let out_missing = Command::new(bin)
+        .args(["motion", "validate", td.path().join("no_such.figsmith").to_str().unwrap(), "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(out_missing.status.code(), Some(1));
 }

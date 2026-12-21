@@ -89,5 +89,9 @@ To avoid mangling complex shaded organs, CPK chemistry, or translucent labware, 
 
 ## 5. Journal Color Themes & Smart Anchor Ports
 
-- **Built-In Oklab Themes:** `BioRender Classic`, `Nature Pastel`, `Cell Vibrant`, `Okabe-Ito CVD-Safe` (verified under Viénot/Brettel simulation), `Monochrome Print`, and `Dark Presentation`.
+- **Built-In Oklab Themes:** `FigSmith Editorial` (`editorial`), `Classic` (`classic`), `Nature Pastel` (`nature-pastel`), `Cell Vibrant` (`cell-vibrant`), `Okabe-Ito CVD-Safe` (`okabe-ito`, verified under Viénot/Brettel simulation), `Monochrome Print` (`monochrome`), and `Dark Presentation` (`dark-presentation`).
 - **Smart Anchor Ports:** Every normalized icon records 4–8 deterministic snap ports in `manifest.v1.json` (cardinal bbox contacts `N/S/E/W` projected onto actual opaque path boundaries via raycast, plus optional domain-specific `membrane_mid`, `extracellular`, `intracellular` ports for transmembrane receptors).
+
+---
+
+<sub><strong>License:</strong> MIT (core workspace: `0%` GPL, LGPL, AGPL, MPL-2.0, CC-BY-NC, CC-BY-SA). All third-party product names are trademarks of their respective owners. FigSmith is an independent open-source project and is not affiliated with or endorsed by any commercial vendor.</sub>

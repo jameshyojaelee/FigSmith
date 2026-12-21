@@ -357,6 +357,127 @@ hardware_trade_dress = ["hyper-seq"]
             Err(FirewallError::UnsafeUriOrHandler { .. })
         ));
 
+        // SEC-06: CSS comment delimiter inside quoted string MUST NOT swallow trailing url(...)
+        let css_string_smuggle = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.x { --a: "/*"; background: url(https://evil.example/leak.png); --b: "*/"; }</style><rect class="x" width="10" height="10"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(css_string_smuggle, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+
+        // SEC-06: Unclosed CSS comment fails closed
+        let css_unclosed = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.x { fill: red; /* unclosed</style><rect class="x" width="10" height="10"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(css_unclosed, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+
+        // SEC-07: Dual xlink:href + href on <use> rejected
+        let dual_use = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><circle id="a" r="2"/><circle id="b" r="2"/></defs><use href="#a" xlink:href="#b"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(dual_use, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+
+        // SEC-08: Relative href on <use>, active data:application/xhtml+xml, and <feImage> raster blocked
+        let rel_use = r##"<svg xmlns="http://www.w3.org/2000/svg"><use href="other.svg#id"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(rel_use, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let xhtml_data = r##"<svg xmlns="http://www.w3.org/2000/svg"><a href="data:application/xhtml+xml;base64,PGh0bWwvPg=="><rect width="5" height="5"/></a></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(xhtml_data, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let fe_image_raster = r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="f"><feImage href="data:image/png;base64,iVBORw0KGgo="/></filter></defs><rect width="5" height="5"/></svg>"##;
+        let allow_raster = FirewallConfig {
+            allow_embedded_raster: true,
+            ..Default::default()
+        };
+        assert!(matches!(
+            sanitize_and_validate(fe_image_raster, &allow_raster),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+
+        // SEC-12: Multiple <!DOCTYPE declarations rejected
+        let multi_doctype = r##"<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg"><rect width="5" height="5"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(multi_doctype, &FirewallConfig::default()),
+            Err(FirewallError::DtdDisallowed)
+        ));
+
+        // Loop 2 #53 #1: XML-comment splitting inside <style> and element children inside <style>
+        let split_style_url = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.x { background: ur<!-- -->l(https://evil.example/x.png); }</style><rect width="5" height="5"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(split_style_url, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let split_style_import = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>@im<!-- -->port "https://evil.example/x.css";</style><rect width="5" height="5"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(split_style_import, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let style_child_el = r##"<svg xmlns="http://www.w3.org/2000/svg"><style><rect/></style><rect width="5" height="5"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(style_child_el, &FirewallConfig::default()),
+            Err(FirewallError::ForbiddenElement(_))
+        ));
+
+        // Loop 2 #53 #2: Namespaced x:id is dropped (never promoted to unprefixed id), duplicate id rejected
+        let ns_id_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="http://example.invalid/x"><defs><g x:id="g30"><circle r="2"/></g></defs><use href="#g30"/></svg>"##;
+        let ns_clean = sanitize_and_validate(ns_id_svg, &FirewallConfig::default()).unwrap();
+        assert!(
+            !ns_clean.clean_xml.contains("id=\"g30\""),
+            "unknown namespace attribute x:id must NOT be promoted to unprefixed id: {}",
+            ns_clean.clean_xml
+        );
+        let dup_id_bomb = r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><g id="g30"><circle r="1"/><g id="g30"/></g></defs><use href="#g30"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(dup_id_bomb, &FirewallConfig::default()),
+            Err(FirewallError::XmlParse(_))
+        ));
+
+        // Loop 2 #53 #3: CSS newline string desync, unclosed CSS quote, and image-set() blocked
+        let css_nl_desync = "<svg xmlns=\"http://www.w3.org/2000/svg\"><style>.x { --a: \"x\n\"/*; background: url(https://evil.example/leak); --b: \"*/\"; }</style><rect width=\"5\" height=\"5\"/></svg>";
+        assert!(matches!(
+            sanitize_and_validate(css_nl_desync, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let css_unclosed_quote = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.x { --a: "unclosed }</style><rect width="5" height="5"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(css_unclosed_quote, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let css_image_set = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.x { background-image: image-set("https://evil.example/a.png" 1x); }</style><rect width="5" height="5"/></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(css_image_set, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+
+        // Loop 2 #53 #4: UTF-8 BOM + multi-byte chars never panic; unclosed <metadata> fails closed in O(N)
+        let bom_svg = "\u{FEFF}<svg xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"5\" height=\"5\"/></svg>";
+        assert!(sanitize_and_validate(bom_svg, &FirewallConfig::default()).is_ok());
+        let unclosed_meta = format!(
+            "{}<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+            "<metadata>".repeat(1000)
+        );
+        assert!(matches!(
+            sanitize_and_validate(&unclosed_meta, &FirewallConfig::default()),
+            Err(FirewallError::XmlParse(_))
+        ));
+
+        // Loop 2 #53 #9: Raw href smuggling (`/*x*/#y`, `\23 /path`) rejected
+        let raw_href_comment = r##"<svg xmlns="http://www.w3.org/2000/svg"><a href="/*x*/#y"><rect width="5" height="5"/></a></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(raw_href_comment, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let raw_href_hex = r##"<svg xmlns="http://www.w3.org/2000/svg"><a href="\23 /evil"><rect width="5" height="5"/></a></svg>"##;
+        assert!(matches!(
+            sanitize_and_validate(raw_href_hex, &FirewallConfig::default()),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+
         // Safe internal url(#grad) inside <style> is allowed
         let safe_style = r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0%" stop-color="#ff0000"/></linearGradient></defs><style>.ok { fill: url(#g); }</style><rect class="ok" width="10" height="10"/></svg>"##;
         assert!(sanitize_and_validate(safe_style, &FirewallConfig::default()).is_ok());

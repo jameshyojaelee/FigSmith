@@ -12,7 +12,7 @@
     {
       "name": "figsmith",
       "source": "./",
-      "description": "Compose, revise, audit, and export publication-grade scientific figures via FigSmith's 28 vetted-vector MCP tools, Reviewer #2 preflight (FIG-001..FIG-015), and 3-tier Air-Gapped Privacy Shield.",
+      "description": "Compose, animate, revise, audit, and export publication-grade scientific figures via FigSmith's 34 vetted-vector MCP tools (28 static + 6 Motion Studio), 7 prompts, Reviewer #2 preflight (FIG-001..FIG-015), and 3-tier Air-Gapped Privacy Shield.",
       "version": "0.1.0",
       "license": "MIT",
       "category": "science",

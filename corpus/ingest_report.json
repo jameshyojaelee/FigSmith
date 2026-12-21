@@ -34,7 +34,7 @@
     {
       "pack_id": "pack-core-hero",
       "filename": "pack-core-hero.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
+      "path": "corpus/packs/pack-core-hero.fspack",
       "icon_count": 900,
       "compressed_bytes": 2939580,
       "compressed_mb": 2.803,
@@ -63,7 +63,7 @@
     {
       "pack_id": "pack-niaid-bioart",
       "filename": "pack-niaid-bioart.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
+      "path": "corpus/packs/pack-niaid-bioart.fspack",
       "icon_count": 214,
       "compressed_bytes": 9759421,
       "compressed_mb": 9.307,
@@ -84,7 +84,7 @@
     {
       "pack_id": "pack-reactome-molecular",
       "filename": "pack-reactome-molecular.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
+      "path": "corpus/packs/pack-reactome-molecular.fspack",
       "icon_count": 318,
       "compressed_bytes": 2192401,
       "compressed_mb": 2.091,
@@ -104,7 +104,7 @@
     {
       "pack_id": "pack-health-clinical-cc0",
       "filename": "pack-health-clinical-cc0.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
+      "path": "corpus/packs/pack-health-clinical-cc0.fspack",
       "icon_count": 260,
       "compressed_bytes": 241583,
       "compressed_mb": 0.23,
@@ -124,7 +124,7 @@
     {
       "pack_id": "pack-scidraw-models",
       "filename": "pack-scidraw-models.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
+      "path": "corpus/packs/pack-scidraw-models.fspack",
       "icon_count": 159,
       "compressed_bytes": 2427623,
       "compressed_mb": 2.315,
@@ -145,7 +145,7 @@
     {
       "pack_id": "pack-bioicons-community",
       "filename": "pack-bioicons-community.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
+      "path": "corpus/packs/pack-bioicons-community.fspack",
       "icon_count": 255,
       "compressed_bytes": 3305531,
       "compressed_mb": 3.152,
@@ -169,7 +169,7 @@
     {
       "pack_id": "pack-zero-attribution-cc0",
       "filename": "pack-zero-attribution-cc0.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
+      "path": "corpus/packs/pack-zero-attribution-cc0.fspack",
       "icon_count": 640,
       "compressed_bytes": 11117581,
       "compressed_mb": 10.603,
@@ -192,14 +192,14 @@
     }
   ],
   "contact_sheets": [
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_hero_before_raw.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_hero_after_editorial.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_hero_okabe_ito.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_niaid_bioart.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_reactome_v99.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_healthicons_cc0.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_scidraw.png",
-    "/Users/hyojaelee/Projects/FigSmith/corpus/qa/contact_bioicons.png"
+    "corpus/qa/contact_hero_before_raw.png",
+    "corpus/qa/contact_hero_after_editorial.png",
+    "corpus/qa/contact_hero_okabe_ito.png",
+    "corpus/qa/contact_niaid_bioart.png",
+    "corpus/qa/contact_reactome_v99.png",
+    "corpus/qa/contact_healthicons_cc0.png",
+    "corpus/qa/contact_scidraw.png",
+    "corpus/qa/contact_bioicons.png"
   ],
   "rejects": [
     {

@@ -91,7 +91,7 @@ FLAGSHIP_STUDIO_HERO_IDS = frozenset({
     "fs_studio_c57bl_6_mouse",
 })
 
-# 15 mandatory Home Showcase IDs (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md) — MUST be inline for instant paint!
+# 15 mandatory Home Showcase IDs — MUST be inline for instant paint!
 MANDATORY_SHOWCASE_IDS = frozenset({
     "bioicons_servier_servier_t_lymphocyte",
     "bioicons_servier_servier_cancerous_cell_1",
@@ -392,13 +392,13 @@ def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, An
         {"name": p["name"], "x": round(float(p["x"]), 1), "y": round(float(p["y"]), 1)}
         for p in (ic.get("anchor_ports") or [])
     ]
-    # Compact attribution modification line keeps gzip payload <250 KB across 3,500+ icons
-    mods = ic.get("modifications_history") or []
-    compact_mods = [mods[0]] if mods else ["Normalized by FigSmith"]
+    # Preserve full append-only modifications_history (CC-BY 4.0 §3(a)(1)(B) / CC-BY 3.0)
+    mods = list(ic.get("modifications_history") or []) or ["Normalized by FigSmith"]
     row: Dict[str, Any] = {
         "id": ic["id"],
         "title": ic["title"],
         "source": ic["source"],
+        "source_url": ic["source_url"],
         "author": ic["author"],
         "spdx": ic["spdx"],
         "zero_attribution_eligible": bool(ic["zero_attribution_eligible"]),
@@ -408,7 +408,7 @@ def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, An
         "viewbox": [round(float(ic["viewbox_width"]), 2), round(float(ic["viewbox_height"]), 2)],
         "tags": tags,
         "anchor_ports": ports,
-        "modifications_history": compact_mods,
+        "modifications_history": mods,
         "has_inline_svg": has_inline,
     }
     if hidden_aliases:
@@ -468,7 +468,12 @@ def validate_catalog(
             assert not row["zero_attribution_eligible"], f"NIAID HRA PD leak: {iid}"
         if not (row["source"] == "figsmith_studio" and iid == "fs_studio_protein_nanopore"):
             assert check_trademark(iid, row["title"], row["author"]) is None, f"Trademark leak: {iid}"
-        assert len(row["modifications_history"]) >= 1
+        assert row.get("source_url") == hc["source_url"] and row["source_url"].startswith("https://"), (
+            f"Missing or mismatched source_url on {iid}: {row.get('source_url')!r}"
+        )
+        assert row["modifications_history"] == hc["modifications_history"] and len(row["modifications_history"]) >= 1, (
+            f"Truncated or missing modifications_history on {iid}"
+        )
         minor = min(float(row["viewbox"][0]), float(row["viewbox"][1]))
         assert abs(minor - 128.0) <= 0.5, f"Non-128 canonical viewbox on {iid}: {row['viewbox']}"
         if row["has_inline_svg"]:

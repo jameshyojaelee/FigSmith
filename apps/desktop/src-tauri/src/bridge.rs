@@ -30,7 +30,7 @@ use figsmith_cli::workspace::Workspace;
 use figsmith_core::biosuite::PrivacyPolicy;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -38,7 +38,11 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+const MAX_HTTP_CONNS: usize = 64;
+const MAX_PUSH_REPLAYS: usize = 256;
+const HTTP_TOTAL_DEADLINE: Duration = Duration::from_secs(15);
 
 pub const DEFAULT_BRIDGE_PORT: u16 = 47861;
 pub const HEADLESS_FALLBACK_PORT: u16 = 47862;
@@ -199,24 +203,59 @@ fn privacy_tier_to_policy(tier: PrivacyTier) -> PrivacyPolicy {
 struct BridgeSessionState {
     /// Replay cache keyed by `request_id` -> `(payload_sha256, ack)` per `SCENE_SCHEMA_V1.md §6`.
     push_replays: HashMap<String, (String, PushAck)>,
+    /// FIFO order of `push_replays` keys for bounded eviction (`SEC-13`).
+    push_replay_order: VecDeque<String>,
     /// Current document sensitivity used to enforce `PRIVACY_PIXEL_REDACTED` on `/mcp`.
     document_sensitivity: DocumentSensitivity,
     /// Optional callback invoked when an MCP tool creates or mutates a document.
     on_doc_sync: Option<McpDocSyncCallback>,
     /// Optional callback invoked after every MCP `tools/call` for live Copilot status ticker.
     on_tool_activity: Option<McpToolActivityCallback>,
+    /// Active per-run Animate-mode scoped bearer tokens (`token -> pinned documentId`, `C1`).
+    animate_scopes: HashMap<String, Option<String>>,
+}
+
+/// RAII guard for a per-run server-enforced Animate-mode MCP bearer token (`SEC-01`, `C1`, `#53 #7`).
+///
+/// On drop, removes the token from `session.animate_scopes` AND waits for any in-flight Animate
+/// MCP dispatch holding `animate_rw.read()` to finish before returning, eliminating any TOCTOU
+/// race between token revocation and rollback.
+pub struct ScopedAnimateToken {
+    token: String,
+    session: Arc<Mutex<BridgeSessionState>>,
+    animate_rw: Arc<std::sync::RwLock<()>>,
+}
+
+impl ScopedAnimateToken {
+    pub fn token(&self) -> &str {
+        &self.token
+    }
+}
+
+impl Drop for ScopedAnimateToken {
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.session.lock() {
+            guard.animate_scopes.remove(&self.token);
+        }
+        // Barrier: wait for any in-flight scoped `/mcp` dispatch to complete before returning.
+        let _drain = self.animate_rw.write();
+    }
 }
 
 /// Lifecycle guard for the bound loopback bridge server and `~/.figsmith/desktop-runtime.json`.
 pub struct DesktopRuntimeHandle {
     pub info: DesktopRuntimeInfo,
+    runtime_dir: PathBuf,
     runtime_file_path: PathBuf,
+    started_at: String,
+    protocols: Vec<String>,
     handoff_token: String,
     owned_runtime_file: bool,
     shutdown: Arc<AtomicBool>,
     listener_port: Option<u16>,
     thread: Option<JoinHandle<()>>,
     session: Arc<Mutex<BridgeSessionState>>,
+    animate_rw: Arc<std::sync::RwLock<()>>,
     mcp_server: FigSmithMcpServer,
 }
 
@@ -231,6 +270,107 @@ impl DesktopRuntimeHandle {
     /// Server-side session handoff token (NEVER expose to frontend renderer or logs!).
     pub fn handoff_token(&self) -> &str {
         &self.handoff_token
+    }
+
+    /// Register a temporary scoped bearer token restricted strictly to `ANIMATE_MODE_MCP_TOOLS`
+    /// and optionally pinned to `document_id`. Automatically revoked on drop (`SEC-01`, `C1`).
+    pub fn register_animate_scope(
+        &self,
+        document_id: Option<String>,
+    ) -> Result<ScopedAnimateToken, DesktopError> {
+        let token = generate_random_hex(32)?;
+        if let Ok(mut guard) = self.session.lock() {
+            guard.animate_scopes.insert(token.clone(), document_id);
+        }
+        Ok(ScopedAnimateToken {
+            token,
+            session: Arc::clone(&self.session),
+            animate_rw: Arc::clone(&self.animate_rw),
+        })
+    }
+
+    /// Atomically update `privacyMode` in `~/.figsmith/desktop-runtime.json` when owned (`SEC-04`).
+    pub fn update_runtime_privacy_mode(&self, tier: PrivacyTier) -> Result<(), DesktopError> {
+        if !self.owned_runtime_file {
+            return Ok(());
+        }
+        let file_record = DesktopRuntimeFile {
+            version: 1,
+            app: "figsmith".to_string(),
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            pid: std::process::id(),
+            started_at: self.started_at.clone(),
+            ws_url: self.info.ws_url.clone(),
+            mcp_http_url: self.info.mcp_http_url.clone(),
+            handoff_token: self.handoff_token.clone(),
+            privacy_mode: tier,
+            protocols: self.protocols.clone(),
+        };
+        let _ = write_desktop_runtime_file_atomic(&self.runtime_dir, &file_record)?;
+        Ok(())
+    }
+
+    /// Snapshot one document & rev from the live MCP `Harness` (for Animate-mode rollback, `H1`).
+    pub fn snapshot_doc(&self, doc_id: &str) -> Option<(figsmith_core::FigSmithDocV1, u32)> {
+        self.mcp_server
+            .harness
+            .lock()
+            .ok()
+            .and_then(|h| h.docs.get(doc_id).map(|b| (b.doc.clone(), b.rev)))
+    }
+
+    /// Restore ONLY `doc.motion` on the live branch when it differs from `pre_motion`,
+    /// preserving any concurrent non-motion edits and monotonically incrementing `branch.rev`
+    /// so UI `docStore` and Harness never desync (`#48 #1`). Returns `true` if rolled back.
+    pub fn restore_motion_snapshot(
+        &self,
+        doc_id: &str,
+        pre_motion: Option<figsmith_core::motion::Motion>,
+        tool_label: &str,
+    ) -> bool {
+        let mut sync_event: Option<McpDocSyncEvent> = None;
+        if let Ok(mut h) = self.mcp_server.harness.lock() {
+            if let Some(branch) = h.docs.get_mut(doc_id) {
+                if branch.doc.motion == pre_motion {
+                    return false;
+                }
+                let mut restored_doc = branch.doc.clone();
+                restored_doc.motion = pre_motion;
+                if figsmith_core::schema::validate(&restored_doc).is_ok() {
+                    let next_rev = branch.rev.saturating_add(1);
+                    let encoded = figsmith_core::io::encode_plain(&restored_doc)
+                        .ok()
+                        .and_then(|b| String::from_utf8(b).ok());
+                    if let Ok(mut next_branch) = Branch::open(restored_doc) {
+                        next_branch.rev = next_rev;
+                        next_branch.file = branch.file.clone();
+                        next_branch.portable = branch.portable;
+                        *branch = next_branch;
+                        if let Some(doc_json) = encoded {
+                            sync_event = Some(McpDocSyncEvent {
+                                document_id: doc_id.to_string(),
+                                rev: next_rev,
+                                tool: tool_label.to_string(),
+                                created: false,
+                                doc_json,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(ev) = sync_event {
+            let cb = self
+                .session
+                .lock()
+                .ok()
+                .and_then(|g| g.on_doc_sync.clone());
+            if let Some(cb) = cb {
+                cb(ev);
+            }
+            return true;
+        }
+        false
     }
 
     #[cfg(test)]
@@ -464,7 +604,7 @@ pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 }
 
 #[cfg(unix)]
-fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
+pub(crate) fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
     use std::os::unix::fs::MetadataExt;
     let meta = fs::symlink_metadata(path)?;
     if meta.file_type().is_symlink() {
@@ -486,7 +626,7 @@ fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
 }
 
 #[cfg(not(unix))]
-fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
+pub(crate) fn verify_owner_and_not_symlink(path: &Path) -> Result<(), DesktopError> {
     let meta = fs::symlink_metadata(path)?;
     if meta.file_type().is_symlink() {
         return Err(DesktopError::Forbidden(format!(
@@ -505,7 +645,7 @@ fn current_unix_uid() -> Option<u32> {
     Some(unsafe { geteuid() })
 }
 
-fn ensure_private_runtime_dir(dir: &Path) -> Result<(), DesktopError> {
+pub(crate) fn ensure_private_runtime_dir(dir: &Path) -> Result<(), DesktopError> {
     if dir.exists() || fs::symlink_metadata(dir).is_ok() {
         verify_owner_and_not_symlink(dir)?;
         let meta = fs::symlink_metadata(dir)?;
@@ -760,6 +900,10 @@ pub fn start_loopback_bridge(
 
     let mut protocols = vec!["figsmith-panel-push-v1".to_string()];
     protocols.sort();
+    let started_at = format_utc_rfc3339(SystemTime::now());
+
+    // Always harden runtime_dir ownership & 0700 permissions regardless of port ownership (SEC-09).
+    ensure_private_runtime_dir(&runtime_dir)?;
 
     if owned_runtime_file {
         let file_record = DesktopRuntimeFile {
@@ -767,7 +911,7 @@ pub fn start_loopback_bridge(
             app: "figsmith".to_string(),
             app_version: env!("CARGO_PKG_VERSION").to_string(),
             pid: std::process::id(),
-            started_at: format_utc_rfc3339(SystemTime::now()),
+            started_at: started_at.clone(),
             ws_url: ws_url.clone(),
             mcp_http_url: mcp_http_url.clone(),
             handoff_token: handoff_token.clone(),
@@ -778,7 +922,7 @@ pub fn start_loopback_bridge(
     }
 
     let workspace_dir = runtime_dir.join("workspace");
-    let _ = fs::create_dir_all(&workspace_dir);
+    ensure_private_runtime_dir(&workspace_dir)?;
     let initial_policy = privacy_tier_to_policy(
         privacy_state
             .get()
@@ -794,7 +938,9 @@ pub fn start_loopback_bridge(
 
     let shutdown = Arc::new(AtomicBool::new(false));
     let session = Arc::new(Mutex::new(BridgeSessionState::default()));
+    let animate_rw = Arc::new(std::sync::RwLock::new(()));
     let active_ws = Arc::new(AtomicUsize::new(0));
+    let active_http = Arc::new(AtomicUsize::new(0));
 
     let thread = spawn_listener_thread(
         listener,
@@ -804,7 +950,9 @@ pub fn start_loopback_bridge(
         mcp_server.clone(),
         privacy_state,
         Arc::clone(&session),
+        Arc::clone(&animate_rw),
         Arc::clone(&active_ws),
+        Arc::clone(&active_http),
         Arc::clone(&shutdown),
     )?;
 
@@ -828,15 +976,26 @@ pub fn start_loopback_bridge(
 
     Ok(DesktopRuntimeHandle {
         info,
+        runtime_dir,
         runtime_file_path,
+        started_at,
+        protocols,
         handoff_token,
         owned_runtime_file,
         shutdown,
         listener_port: Some(bound_port),
         thread: Some(thread),
         session,
+        animate_rw,
         mcp_server,
     })
+}
+
+struct ActiveConnGuard(Arc<AtomicUsize>);
+impl Drop for ActiveConnGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -848,7 +1007,9 @@ fn spawn_listener_thread(
     mcp_server: FigSmithMcpServer,
     privacy_state: PrivacyState,
     session: Arc<Mutex<BridgeSessionState>>,
+    animate_rw: Arc<std::sync::RwLock<()>>,
     active_ws: Arc<AtomicUsize>,
+    active_http: Arc<AtomicUsize>,
     shutdown: Arc<AtomicBool>,
 ) -> Result<JoinHandle<()>, DesktopError> {
     listener.set_nonblocking(true)?;
@@ -862,15 +1023,23 @@ fn spawn_listener_thread(
                         if !peer_addr.ip().is_loopback() {
                             continue;
                         }
+                        if active_http.fetch_add(1, Ordering::AcqRel) >= MAX_HTTP_CONNS {
+                            active_http.fetch_sub(1, Ordering::AcqRel);
+                            drop(stream);
+                            continue;
+                        }
+                        let conn_guard = ActiveConnGuard(Arc::clone(&active_http));
                         let token = bearer_token.clone();
                         let sess_id = mcp_session_id.clone();
                         let mcp = mcp_server.clone();
                         let privacy = privacy_state.clone();
                         let sess = Arc::clone(&session);
+                        let anim_rw = Arc::clone(&animate_rw);
                         let ws_cnt = Arc::clone(&active_ws);
-                        let _ = thread::Builder::new()
+                        let spawn_res = thread::Builder::new()
                             .name("figsmith-bridge-conn".to_string())
                             .spawn(move || {
+                                let _guard = conn_guard;
                                 handle_connection(
                                     stream,
                                     bound_port,
@@ -879,9 +1048,13 @@ fn spawn_listener_thread(
                                     &mcp,
                                     &privacy,
                                     &sess,
+                                    &anim_rw,
                                     &ws_cnt,
                                 );
                             });
+                        if spawn_res.is_err() {
+                            // `conn_guard` drops automatically here.
+                        }
                     }
                     Err(err) if err.kind() == ErrorKind::WouldBlock => {
                         thread::sleep(Duration::from_millis(15));
@@ -905,12 +1078,15 @@ struct ParsedHeaders {
     body_prefix: Vec<u8>,
 }
 
-fn read_http_headers(stream: &mut TcpStream) -> Result<ParsedHeaders, u16> {
-    let _ = stream.set_read_timeout(Some(WS_HANDSHAKE_TIMEOUT));
+fn read_http_headers(stream: &mut TcpStream, deadline: Instant) -> Result<ParsedHeaders, u16> {
     let mut raw = Vec::with_capacity(4096);
     let mut chunk = [0u8; 4096];
     let header_end;
     loop {
+        let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
+            return Err(408);
+        };
+        let _ = stream.set_read_timeout(Some(rem.min(WS_HANDSHAKE_TIMEOUT)));
         match stream.read(&mut chunk) {
             Ok(0) => return Err(400),
             Ok(n) => {
@@ -1006,12 +1182,17 @@ fn read_chunked_body(
     stream: &mut TcpStream,
     mut buf: Vec<u8>,
     max_bytes: usize,
+    deadline: Instant,
 ) -> Result<Vec<u8>, u16> {
     let mut decoded = Vec::new();
     let mut cursor = 0usize;
     let mut tmp = [0u8; 8192];
 
     let mut read_more = |stream: &mut TcpStream, buf: &mut Vec<u8>, max_raw: usize| -> Result<usize, u16> {
+        let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
+            return Err(408);
+        };
+        let _ = stream.set_read_timeout(Some(rem.min(WS_HANDSHAKE_TIMEOUT)));
         match stream.read(&mut tmp) {
             Ok(0) => Ok(0),
             Ok(n) => {
@@ -1067,13 +1248,14 @@ fn read_bounded_body(
     headers: &[(String, String)],
     mut body: Vec<u8>,
     max_bytes: usize,
+    deadline: Instant,
 ) -> Result<Vec<u8>, u16> {
     let te_vals = header_values(headers, "transfer-encoding");
     if te_vals
         .iter()
         .any(|v| v.to_ascii_lowercase().contains("chunked"))
     {
-        return read_chunked_body(stream, body, max_bytes);
+        return read_chunked_body(stream, body, max_bytes, deadline);
     }
     let cl_vals = header_values(headers, "content-length");
     if cl_vals.len() > 1 {
@@ -1088,6 +1270,10 @@ fn read_bounded_body(
     }
     let mut chunk = [0u8; 8192];
     while body.len() < content_length {
+        let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
+            return Err(408);
+        };
+        let _ = stream.set_read_timeout(Some(rem.min(WS_HANDSHAKE_TIMEOUT)));
         match stream.read(&mut chunk) {
             Ok(0) => break,
             Ok(n) => {
@@ -1103,6 +1289,14 @@ fn read_bounded_body(
     Ok(body)
 }
 
+enum AuthScope {
+    Full,
+    Animate {
+        token: String,
+        pinned_document_id: Option<String>,
+    },
+}
+
 #[allow(clippy::too_many_arguments)]
 fn handle_connection(
     mut stream: TcpStream,
@@ -1112,15 +1306,26 @@ fn handle_connection(
     mcp_server: &FigSmithMcpServer,
     privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
+    animate_rw: &Arc<std::sync::RwLock<()>>,
     active_ws: &Arc<AtomicUsize>,
 ) {
-    let parsed = match read_http_headers(&mut stream) {
+    let deadline = Instant::now() + HTTP_TOTAL_DEADLINE;
+    let parsed = match read_http_headers(&mut stream, deadline) {
         Ok(p) => p,
         Err(431) => {
             write_json_response(
                 &mut stream,
                 "431 Request Header Fields Too Large",
                 r#"{"error":{"code":"LIMIT","message":"Headers too large"}}"#,
+                None,
+            );
+            return;
+        }
+        Err(408) => {
+            write_json_response(
+                &mut stream,
+                "408 Request Timeout",
+                r#"{"error":{"code":"TIMEOUT","message":"Request deadline exceeded"}}"#,
                 None,
             );
             return;
@@ -1151,15 +1356,48 @@ fn handle_connection(
     let allowed_origin = origin_vals.first().copied();
 
     // 2. Constant-time Authorization: Bearer <token> check on ALL endpoints (`401` on failure).
+    // Supports either the full-session token or a temporary per-run Animate-mode scoped token.
     let auth_vals = header_values(&parsed.headers, "authorization");
     let expected_auth = format!("Bearer {bearer_token}");
-    let auth_ok = auth_vals.len() == 1
-        && constant_time_eq(auth_vals[0].as_bytes(), expected_auth.as_bytes());
-    if !auth_ok {
+    let auth_scope = if auth_vals.len() == 1
+        && constant_time_eq(auth_vals[0].as_bytes(), expected_auth.as_bytes())
+    {
+        Some(AuthScope::Full)
+    } else if auth_vals.len() == 1 {
+        let supplied = auth_vals[0].as_bytes();
+        session.lock().ok().and_then(|g| {
+            let mut matched: Option<(String, Option<String>)> = None;
+            for (tok, pinned) in &g.animate_scopes {
+                let candidate = format!("Bearer {tok}");
+                if constant_time_eq(supplied, candidate.as_bytes()) {
+                    matched = Some((tok.clone(), pinned.clone()));
+                }
+            }
+            matched.map(|(token, pinned_document_id)| AuthScope::Animate {
+                token,
+                pinned_document_id,
+            })
+        })
+    } else {
+        None
+    };
+
+    let Some(auth_scope) = auth_scope else {
         write_json_response(
             &mut stream,
             "401 Unauthorized",
             r#"{"error":{"code":"UNAUTHORIZED","message":"Missing or invalid Bearer token"}}"#,
+            allowed_origin,
+        );
+        return;
+    };
+
+    // Animate-mode scoped tokens are ONLY permitted on `/mcp` (never `/ws` or `/api/biosuite/push`).
+    if matches!(auth_scope, AuthScope::Animate { .. }) && parsed.path != "/mcp" {
+        write_json_response(
+            &mut stream,
+            "403 Forbidden",
+            r#"{"error":{"code":"FORBIDDEN","message":"Animate-mode token restricted to /mcp"}}"#,
             allowed_origin,
         );
         return;
@@ -1185,6 +1423,7 @@ fn handle_connection(
                 &parsed.headers,
                 parsed.body_prefix,
                 MAX_PUSH_REQUEST_BYTES,
+                deadline,
             ) {
                 Ok(b) => b,
                 Err(413) => {
@@ -1233,6 +1472,7 @@ fn handle_connection(
                 &parsed.headers,
                 parsed.body_prefix,
                 MAX_ORDINARY_JSON_BYTES,
+                deadline,
             ) {
                 Ok(b) => b,
                 Err(413) => {
@@ -1254,8 +1494,21 @@ fn handle_connection(
                     return;
                 }
             };
-            let (status_line, json_body) =
-                process_mcp_http(&body, privacy_state, session, mcp_server);
+            let animate_ctx = match &auth_scope {
+                AuthScope::Full => None,
+                AuthScope::Animate {
+                    token,
+                    pinned_document_id,
+                } => Some((token.as_str(), pinned_document_id.as_deref())),
+            };
+            let (status_line, json_body) = process_mcp_http(
+                &body,
+                privacy_state,
+                session,
+                animate_rw,
+                mcp_server,
+                animate_ctx,
+            );
             write_http_response(
                 &mut stream,
                 status_line,
@@ -1351,6 +1604,12 @@ fn process_biosuite_push(
         node_id: req.node_id,
         status: "inserted".to_string(),
     };
+    if guard.push_replays.len() >= MAX_PUSH_REPLAYS {
+        if let Some(oldest) = guard.push_replay_order.pop_front() {
+            guard.push_replays.remove(&oldest);
+        }
+    }
+    guard.push_replay_order.push_back(req.request_id.clone());
     guard
         .push_replays
         .insert(req.request_id, (digest, ack.clone()));
@@ -1360,12 +1619,77 @@ fn process_biosuite_push(
     )
 }
 
+fn derive_server_doc_sensitivity(
+    mcp_server: &FigSmithMcpServer,
+    doc_id: Option<&str>,
+    ui_sensitivity: DocumentSensitivity,
+) -> DocumentSensitivity {
+    let mut sens = ui_sensitivity;
+    if let Ok(h) = mcp_server.harness.lock() {
+        let target_doc = doc_id
+            .and_then(|id| h.docs.get(id))
+            .or_else(|| h.current.as_ref().and_then(|id| h.docs.get(id)));
+        if let Some(branch) = target_doc {
+            for item in figsmith_core::biosuite::pixel_sensitivity(&branch.doc) {
+                match item {
+                    figsmith_core::biosuite::Sensitivity::LinkedPanel(_) => {
+                        sens.has_linked_panel_node = true;
+                    }
+                    figsmith_core::biosuite::Sensitivity::RasterMedia(_) => {
+                        sens.has_raster_node = true;
+                    }
+                    figsmith_core::biosuite::Sensitivity::BoundValues(_)
+                    | figsmith_core::biosuite::Sensitivity::UserText(_) => {
+                        sens.has_user_text_or_bound_values = true;
+                    }
+                }
+            }
+        }
+    }
+    sens
+}
+
 fn process_mcp_http(
     raw_body: &[u8],
     privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
+    animate_rw: &Arc<std::sync::RwLock<()>>,
     mcp_server: &FigSmithMcpServer,
+    animate_ctx: Option<(&str, Option<&str>)>,
 ) -> (&'static str, Option<String>) {
+    // Acquire Animate read barrier and re-verify token membership right before dispatch so a
+    // request stalled during body read can NEVER execute after `ScopedAnimateToken` drops (`#53 #7`).
+    let _animate_read_guard = if let Some((tok, _)) = animate_ctx {
+        let read_guard = match animate_rw.read() {
+            Ok(g) => g,
+            Err(_) => {
+                return (
+                    "503 Service Unavailable",
+                    Some(
+                        r#"{"error":{"code":"UNAVAILABLE","message":"Animate dispatch lock poisoned"}}"#
+                            .to_string(),
+                    ),
+                );
+            }
+        };
+        let still_active = session
+            .lock()
+            .ok()
+            .is_some_and(|g| g.animate_scopes.contains_key(tok));
+        if !still_active {
+            return (
+                "401 Unauthorized",
+                Some(
+                    r#"{"error":{"code":"UNAUTHORIZED","message":"Animate-mode bearer token was revoked"}}"#
+                        .to_string(),
+                ),
+            );
+        }
+        Some(read_guard)
+    } else {
+        None
+    };
+    let animate_pin = animate_ctx.map(|(_, pin)| pin);
     let req: serde_json::Value = match serde_json::from_slice(raw_body) {
         Ok(v) => v,
         Err(e) => {
@@ -1391,21 +1715,16 @@ fn process_mcp_http(
     let method = req.get("method").and_then(|v| v.as_str()).unwrap_or("");
     let id = req.get("id").cloned().unwrap_or(serde_json::Value::Null);
 
-    // Pre-dispatch R-18 preview sensitivity barrier (preserves hard 403 PRIVACY_PIXEL_REDACTED).
-    if method == "tools/call" {
-        let tool_name = req
-            .pointer("/params/name")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        if matches!(tool_name, "render_preview_png" | "simulate_cvd_preview") {
-            let sensitivity = session
-                .lock()
-                .map(|g| g.document_sensitivity)
-                .unwrap_or(DocumentSensitivity {
-                    has_unknown_media: true,
-                    ..Default::default()
-                });
-            if let Err(err) = enforce_preview_privacy(tier, None, sensitivity, false) {
+    // Server-side Animate-mode enforcement (`SEC-01`, `C1`):
+    // - Filter `tools/list` to `ANIMATE_MODE_MCP_TOOLS` (7 tools only).
+    // - Reject non-allowlisted `tools/call` or unpinned `documentId` with 403 / JSON-RPC -32001.
+    if let Some(pinned_doc_id) = animate_pin {
+        if method == "tools/call" {
+            let tool_name = req
+                .pointer("/params/name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if !crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&tool_name) {
                 return (
                     "403 Forbidden",
                     Some(
@@ -1414,14 +1733,76 @@ fn process_mcp_http(
                             "id": id,
                             "error": {
                                 "code": -32001,
-                                "message": err.to_string(),
-                                "data": { "code": err.code() }
+                                "message": format!("Tool '{tool_name}' is not permitted in Animate mode"),
+                                "data": { "code": "FORBIDDEN" }
                             }
                         })
                         .to_string(),
                     ),
                 );
             }
+            if let Some(pin) = pinned_doc_id {
+                if let Some(arg_doc) = req
+                    .pointer("/params/arguments/documentId")
+                    .and_then(|v| v.as_str())
+                {
+                    if arg_doc != pin {
+                        return (
+                            "403 Forbidden",
+                            Some(
+                                serde_json::json!({
+                                    "jsonrpc": "2.0",
+                                    "id": id,
+                                    "error": {
+                                        "code": -32001,
+                                        "message": "Animate mode is pinned to the active documentId",
+                                        "data": { "code": "FORBIDDEN" }
+                                    }
+                                })
+                                .to_string(),
+                            ),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // Pre-dispatch R-18 preview sensitivity barrier (derives sensitivity server-side from Harness
+    // merged with UI sensitivity; preserves hard 403 PRIVACY_PIXEL_REDACTED, `SEC-05`).
+    let is_preview_call = method == "tools/call"
+        && matches!(
+            req.pointer("/params/name").and_then(|v| v.as_str()),
+            Some("render_preview_png" | "simulate_cvd_preview")
+        );
+    let preview_doc_id = req
+        .pointer("/params/arguments/documentId")
+        .and_then(|v| v.as_str());
+    if is_preview_call {
+        let ui_sens = session
+            .lock()
+            .map(|g| g.document_sensitivity)
+            .unwrap_or(DocumentSensitivity {
+                has_unknown_media: true,
+                ..Default::default()
+            });
+        let sensitivity = derive_server_doc_sensitivity(mcp_server, preview_doc_id, ui_sens);
+        if let Err(err) = enforce_preview_privacy(tier, None, sensitivity, false) {
+            return (
+                "403 Forbidden",
+                Some(
+                    serde_json::json!({
+                        "jsonrpc": "2.0",
+                        "id": id,
+                        "error": {
+                            "code": -32001,
+                            "message": err.to_string(),
+                            "data": { "code": err.code() }
+                        }
+                    })
+                    .to_string(),
+                ),
+            );
         }
     }
 
@@ -1446,7 +1827,54 @@ fn process_mcp_http(
         (None, HashMap::new())
     };
 
-    let (status_code, resp_val) = mcp_server.handle_jsonrpc_value(&req);
+    let (status_code, mut resp_val) = mcp_server.handle_jsonrpc_value(&req);
+
+    // Filter `tools/list` response under Animate-mode scoped token (`SEC-01`, `C1`).
+    if animate_pin.is_some() && method == "tools/list" {
+        if let Some(arr) = resp_val
+            .as_mut()
+            .and_then(|v| v.pointer_mut("/result/tools"))
+            .and_then(|v| v.as_array_mut())
+        {
+            arr.retain(|t| {
+                t.get("name")
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|name| crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&name))
+            });
+        }
+    }
+
+    // Re-check R-18 privacy tier before returning preview bytes (prevents mid-call tightening race, `SEC-05`).
+    if is_preview_call {
+        let post_tier = privacy_state
+            .get()
+            .unwrap_or(PrivacyTier::MetricsOnlyRedaction);
+        let ui_sens = session
+            .lock()
+            .map(|g| g.document_sensitivity)
+            .unwrap_or(DocumentSensitivity {
+                has_unknown_media: true,
+                ..Default::default()
+            });
+        let sensitivity = derive_server_doc_sensitivity(mcp_server, preview_doc_id, ui_sens);
+        if let Err(err) = enforce_preview_privacy(post_tier, None, sensitivity, false) {
+            return (
+                "403 Forbidden",
+                Some(
+                    serde_json::json!({
+                        "jsonrpc": "2.0",
+                        "id": id,
+                        "error": {
+                            "code": -32001,
+                            "message": err.to_string(),
+                            "data": { "code": err.code() }
+                        }
+                    })
+                    .to_string(),
+                ),
+            );
+        }
+    }
 
     // Emit live tool activity + document sync callbacks after every `tools/call`.
     if let Some(tool_name) = tool_name_opt {
@@ -1971,11 +2399,11 @@ mod tests {
     }
 
     #[test]
-    fn real_mcp_http_exposes_28_tools_handles_chunked_and_emits_live_doc_sync() {
+    fn real_mcp_http_exposes_34_tools_handles_chunked_and_emits_live_doc_sync() {
         let dir = tempdir().unwrap();
         let runtime_dir = dir.path().join(".figsmith");
         let privacy = PrivacyState::new(PrivacyTier::OpenLocalDefault);
-        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy.clone()).unwrap();
         let port = handle.info.port;
         let token = handle.handoff_token_for_test().to_string();
 
@@ -2017,12 +2445,12 @@ mod tests {
         assert!(r_get.starts_with("HTTP/1.1 405 Method Not Allowed"));
         assert!(r_get.contains("Allow: POST, DELETE"));
 
-        // 4. tools/list returns all 28 grounded V1 tools
+        // 4. tools/list returns all 34 grounded V1 tools (28 static + 6 Motion Studio)
         let r_list = post_mcp(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
         assert!(r_list.starts_with("HTTP/1.1 200 OK"));
         let list_body = r_list.split("\r\n\r\n").nth(1).unwrap();
         let list_json: serde_json::Value = serde_json::from_str(list_body).unwrap();
-        assert_eq!(list_json["result"]["tools"].as_array().unwrap().len(), 28);
+        assert_eq!(list_json["result"]["tools"].as_array().unwrap().len(), 34);
 
         // 5. Chunked Transfer-Encoding create_journal_plate triggers live doc sync callback!
         let create_body = serde_json::json!({
@@ -2095,12 +2523,296 @@ mod tests {
         }
         assert_eq!(activities.lock().unwrap().len(), 2);
 
+        // 6b. Motion MCP mutations increment rev and emit live `figsmith:mcp-doc-sync` callbacks
+        let cfg_motion_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+                "name": "configure_motion",
+                "arguments": {
+                    "documentId": "crispri-demo",
+                    "rev": 1,
+                    "preset": "tweet-16x9",
+                    "durationS": 15.0,
+                    "seamlessLoop": false,
+                    "backdrop": "obsidian",
+                    "citation": null
+                }
+            }
+        })
+        .to_string();
+        let r_cfg = post_mcp(&cfg_motion_body);
+        assert!(r_cfg.starts_with("HTTP/1.1 200 OK"));
+        {
+            let evs = synced.lock().unwrap();
+            assert_eq!(evs.len(), 3);
+            assert_eq!(evs[2].rev, 2);
+            assert_eq!(evs[2].tool, "configure_motion");
+            assert!(evs[2].doc_json.contains("tweet-16x9"));
+        }
+
+        let anim_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+                "name": "animate_nodes",
+                "arguments": {
+                    "documentId": "crispri-demo",
+                    "rev": 2,
+                    "tracks": [{
+                        "nodeId": "title-1",
+                        "actions": [{
+                            "kind": "fade_in",
+                            "startS": 0.2,
+                            "durationS": 0.8,
+                            "easing": "ease_out"
+                        }]
+                    }]
+                }
+            }
+        })
+        .to_string();
+        let r_anim = post_mcp(&anim_body);
+        assert!(r_anim.starts_with("HTTP/1.1 200 OK"));
+        {
+            let evs = synced.lock().unwrap();
+            assert_eq!(evs.len(), 4);
+            assert_eq!(evs[3].rev, 3);
+            assert_eq!(evs[3].tool, "animate_nodes");
+            assert!(evs[3].doc_json.contains("fade_in"));
+        }
+
+        let val_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+                "name": "validate_motion",
+                "arguments": {
+                    "documentId": "crispri-demo",
+                    "rev": 3
+                }
+            }
+        })
+        .to_string();
+        let r_val = post_mcp(&val_body);
+        assert!(r_val.starts_with("HTTP/1.1 200 OK"));
+        assert!(r_val.contains("\"valid\":true"));
+        assert_eq!(synced.lock().unwrap().len(), 4, "read-only validate_motion must not emit doc sync");
+
+        // 6c. R-18 metrics_only_redaction redacts layer names in get_scene_summary while keeping motion metrics
+        privacy.set(PrivacyTier::MetricsOnlyRedaction).unwrap();
+        let sum_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+                "name": "get_scene_summary",
+                "arguments": {
+                    "documentId": "crispri-demo",
+                    "rev": 3
+                }
+            }
+        })
+        .to_string();
+        let r_sum = post_mcp(&sum_body);
+        assert!(r_sum.starts_with("HTTP/1.1 200 OK"));
+        assert!(!r_sum.contains("\"Main\""), "layer names must be redacted under R-18");
+        assert!(r_sum.contains("\"layer-1\""));
+        assert!(r_sum.contains("\"tweet-16x9\""));
+
         // 7. DELETE /mcp -> 200 OK
         let r_del = send_raw_http(
             port,
             &format!("DELETE /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"),
         );
         assert!(r_del.starts_with("HTTP/1.1 200 OK"));
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn animate_scope_enforces_7_tools_doc_pin_rollback_and_runtime_privacy_sync() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::OpenLocalDefault);
+        let mut handle = start_loopback_bridge(runtime_dir.clone(), 0, privacy.clone()).unwrap();
+        let port = handle.info.port;
+        let full_token = handle.handoff_token_for_test().to_string();
+
+        let synced: Arc<Mutex<Vec<McpDocSyncEvent>>> = Arc::new(Mutex::new(Vec::new()));
+        let synced_c = Arc::clone(&synced);
+        handle.set_mcp_callbacks(
+            Arc::new(move |ev| synced_c.lock().unwrap().push(ev)),
+            Arc::new(|_| {}),
+        );
+
+        let post_with = |tok: &str, path: &str, body: &str| -> String {
+            send_raw_http(
+                port,
+                &format!(
+                    "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {tok}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                ),
+            )
+        };
+
+        // Seed a document with full token
+        let create_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "create_journal_plate",
+                "arguments": {
+                    "documentId": "doc-pinned",
+                    "title": "Pinned Assay",
+                    "preset": "nature-2col",
+                    "heightMm": 100,
+                    "rows": 1,
+                    "cols": 1,
+                    "marginMm": 3,
+                    "gapMm": 2
+                }
+            }
+        })
+        .to_string();
+        assert!(post_with(&full_token, "/mcp", &create_body).starts_with("HTTP/1.1 200 OK"));
+        let (snap_doc, snap_rev) = handle.snapshot_doc("doc-pinned").expect("snapshot exists");
+        assert_eq!(snap_rev, 0);
+
+        // Register per-run Animate-mode scoped bearer token pinned to `doc-pinned`
+        let scoped_token_str;
+        {
+            let scoped = handle
+                .register_animate_scope(Some("doc-pinned".to_string()))
+                .unwrap();
+            scoped_token_str = scoped.token().to_string();
+
+            // 1. tools/list returns strictly the 7 ANIMATE_MODE_MCP_TOOLS
+            let r_list = post_with(
+                scoped.token(),
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
+            );
+            assert!(r_list.starts_with("HTTP/1.1 200 OK"));
+            let list_body = r_list.split("\r\n\r\n").nth(1).unwrap();
+            let list_json: serde_json::Value = serde_json::from_str(list_body).unwrap();
+            let names: Vec<&str> = list_json["result"]["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|t| t["name"].as_str())
+                .collect();
+            assert_eq!(names.len(), 7);
+            for tool in crate::copilot::ANIMATE_MODE_MCP_TOOLS {
+                assert!(names.contains(&tool), "missing allowlisted tool {tool}");
+            }
+
+            // 2. Non-animate tool (`delete_nodes` & `create_journal_plate`) rejected with 403 / -32001
+            let r_del = post_with(
+                scoped.token(),
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"delete_nodes","arguments":{"documentId":"doc-pinned","rev":0,"nodeIds":["panel-1"],"cascade":true}}}"#,
+            );
+            assert!(r_del.starts_with("HTTP/1.1 403 Forbidden"));
+            assert!(r_del.contains("-32001"));
+
+            // 3. Wrong documentId rejected with 403
+            let r_wrong_doc = post_with(
+                scoped.token(),
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"configure_motion","arguments":{"documentId":"other-doc","rev":0,"preset":"tweet-16x9","durationS":10.0,"seamlessLoop":false,"backdrop":"obsidian","citation":null}}}"#,
+            );
+            assert!(r_wrong_doc.starts_with("HTTP/1.1 403 Forbidden"));
+
+            // 4. Scoped token cannot access /api/biosuite/push (403)
+            let r_push = post_with(scoped.token(), "/api/biosuite/push", "{}");
+            assert!(r_push.starts_with("HTTP/1.1 403 Forbidden"));
+
+            // 5. Allowed configure_motion succeeds & emits live doc sync
+            let r_cfg = post_with(
+                scoped.token(),
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"configure_motion","arguments":{"documentId":"doc-pinned","rev":0,"preset":"tweet-16x9","durationS":12.0,"seamlessLoop":false,"backdrop":"obsidian","citation":null}}}"#,
+            );
+            assert!(r_cfg.starts_with("HTTP/1.1 200 OK"));
+            assert!(handle
+                .snapshot_doc("doc-pinned")
+                .unwrap()
+                .0
+                .motion
+                .is_some());
+        }
+
+        // 6. After ScopedAnimateToken drop, token is revoked -> 401 Unauthorized
+        let r_revoked = post_with(
+            &scoped_token_str,
+            "/mcp",
+            r#"{"jsonrpc":"2.0","id":6,"method":"tools/list"}"#,
+        );
+        assert!(r_revoked.starts_with("HTTP/1.1 401 Unauthorized"));
+
+        // 7. Rollback restores ONLY `motion` on live branch, increments rev monotonically, and emits sync
+        let before_syncs = synced.lock().unwrap().len();
+        assert!(handle.restore_motion_snapshot(
+            "doc-pinned",
+            snap_doc.motion.clone(),
+            "copilot_animate_rollback"
+        ));
+        let (restored, restored_rev) = handle.snapshot_doc("doc-pinned").unwrap();
+        assert_eq!(restored_rev, 2, "rollback rev must increment monotonically past rev 1");
+        assert!(restored.motion.is_none());
+        assert_eq!(synced.lock().unwrap().len(), before_syncs + 1);
+        // Repeating rollback when motion already matches is a no-op (no spurious sync/rev bump)
+        assert!(!handle.restore_motion_snapshot(
+            "doc-pinned",
+            snap_doc.motion.clone(),
+            "copilot_animate_rollback"
+        ));
+        assert_eq!(handle.snapshot_doc("doc-pinned").unwrap().1, 2);
+
+        // 8. `sync_document_from_ui` round-trips a document carrying `motion`
+        let mut with_motion = restored.clone();
+        with_motion.motion = Some(figsmith_core::motion::Motion {
+            version: 1,
+            preset: figsmith_core::motion::MotionPreset::SocialSquare1x1,
+            duration_s: 8.0,
+            seamless_loop: false,
+            backdrop: figsmith_core::motion::MotionBackdrop::Paper,
+            citation: None,
+            beats: vec![],
+            tracks: vec![],
+        });
+        let raw_with_motion =
+            String::from_utf8(figsmith_core::io::encode_plain(&with_motion).unwrap()).unwrap();
+        let (synced_id, synced_rev) = handle.sync_document_from_ui(&raw_with_motion, 2).unwrap();
+        assert_eq!(synced_id, "doc-pinned");
+        assert_eq!(synced_rev, 2);
+        assert_eq!(
+            handle
+                .snapshot_doc("doc-pinned")
+                .unwrap()
+                .0
+                .motion
+                .as_ref()
+                .unwrap()
+                .preset,
+            figsmith_core::motion::MotionPreset::SocialSquare1x1
+        );
+
+        // 9. `update_runtime_privacy_mode` atomically updates `desktop-runtime.json`
+        handle
+            .update_runtime_privacy_mode(PrivacyTier::AirgappedLocalOnly)
+            .unwrap();
+        let parsed: DesktopRuntimeFile = serde_json::from_str(
+            &fs::read_to_string(runtime_dir.join("desktop-runtime.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(parsed.privacy_mode, PrivacyTier::AirgappedLocalOnly);
 
         handle.shutdown_and_cleanup();
     }

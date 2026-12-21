@@ -2,8 +2,8 @@
 //! Streamable HTTP (`127.0.0.1:47862` fallback / `:47861` desktop priority, Ruling R-06).
 //!
 //! Exposes:
-//! - All 28 grounded V1.0 tools (`registry::TOOLS`) with closed JSON Schema 2020-12 inputs.
-//! - All 6 bundled MCP prompts (`AI_FIGURE_HARNESS.md §3`).
+//! - All 34 grounded V1.0 tools (`registry::TOOLS`: 28 static + 6 Motion Studio) with closed JSON Schema 2020-12 inputs.
+//! - All 7 bundled MCP prompts (`AI_FIGURE_HARNESS.md §3` + `animate_figure`).
 //! - 8 read-only MCP resources respecting the 3-Tier Air-Gapped Privacy Shield (Ruling R-18).
 //! - Pre-auth loopback `Host`/`Origin` HTTP 403 guard + constant-time `Authorization: Bearer` 401.
 
@@ -11,6 +11,7 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::net::{IpAddr, SocketAddr};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use base64::Engine as _;
@@ -38,8 +39,8 @@ use crate::tools::{canonical_text, Harness, UnknownTool};
 pub const EMBEDDED_SKILL_MD: &str =
     include_str!("../../../skills/figsmith-figure-harness/SKILL.md");
 
-/// Six bundled V1.0 MCP prompt definitions (`AI_FIGURE_HARNESS.md §3`).
-pub const PROMPTS: [(&str, &str); 6] = [
+/// Seven bundled V1.0 MCP prompt definitions (`AI_FIGURE_HARNESS.md §3` + Motion Studio).
+pub const PROMPTS: [(&str, &str); 7] = [
     (
         "draft_pathway",
         "Confirm evidence, search entities and ports, compose pathway, verify directions.",
@@ -64,6 +65,10 @@ pub const PROMPTS: [(&str, &str); 6] = [
         "audit_and_fix",
         "Report exact target, preview native fixes, run bounded repair and hand off residuals.",
     ),
+    (
+        "animate_figure",
+        "Direct a publication-grade scientific animation of the open figure using the 6 Motion MCP tools without altering base artwork.",
+    ),
 ];
 
 /// Eight read-only MCP resources advertised on both STDIO and Streamable HTTP.
@@ -77,7 +82,7 @@ pub const RESOURCES: [(&str, &str, &str, &str); 8] = [
     (
         "figsmith://schema/mcp-inputs-v1",
         "mcp-inputs-v1",
-        "Closed JSON Schema 2020-12 input registry for all 28 grounded V1.0 MCP tools.",
+        "Closed JSON Schema 2020-12 input registry for all 34 grounded V1.0 MCP tools.",
         "application/json",
     ),
     (
@@ -137,7 +142,7 @@ impl FigSmithMcpServer {
         Self { harness }
     }
 
-    /// Build the exact list of 28 `rmcp::model::Tool` descriptors.
+    /// Build the exact list of 34 `rmcp::model::Tool` descriptors.
     pub fn tools_list() -> Vec<Tool> {
         registry::TOOLS
             .iter()
@@ -162,7 +167,7 @@ impl FigSmithMcpServer {
             .collect()
     }
 
-    /// Build the 6 bundled MCP prompt descriptors.
+    /// Build the 7 bundled MCP prompt descriptors.
     pub fn prompts_list() -> Vec<Prompt> {
         PROMPTS
             .iter()
@@ -229,6 +234,7 @@ impl FigSmithMcpServer {
             "polish_for_journal" => "Call `list_journal_presets`, `get_scene_summary`, `run_reviewer_audit`, then apply approved fixes.",
             "recolor_for_cvd" => "Call `apply_theme` (`okabe-ito` or `monochrome`), `run_reviewer_audit`, and (if permitted by privacy tier) `simulate_cvd_preview`.",
             "audit_and_fix" => "Call `run_reviewer_audit` on the exact export target, apply native `apply_audit_fixes` in <=2 rounds, and report residuals.",
+            "animate_figure" => "Call `get_scene_summary` and `list_motion_presets`, then `configure_motion`, `add_motion_beat`, `animate_nodes`, and finish with `validate_motion`. Never modify base figure nodes.",
             _ => "",
         };
 
@@ -390,7 +396,7 @@ impl FigSmithMcpServer {
     /// Returns `(http_status_code, Option<json_body>)`:
     /// - Notifications (no `id` field, e.g. `notifications/initialized`) return `(202, None)`.
     /// - Standard MCP methods (`initialize`, `ping`, `tools/*`, `prompts/*`, `resources/*`)
-    ///   execute directly against the real 28-tool `Harness` and return `(200, Some(response))`.
+    ///   execute directly against the real 34-tool `Harness` and return `(200, Some(response))`.
     pub fn handle_jsonrpc_value(&self, req: &Value) -> (u16, Option<Value>) {
         let Some(id) = req.get("id").cloned() else {
             return (202, None);
@@ -447,7 +453,7 @@ impl FigSmithMcpServer {
                         "prompts": {},
                         "resources": {},
                     },
-                    "instructions": "FigSmith V1.0 Vetted-Vector MCP Server: 28 grounded tools, 6 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
+                    "instructions": "FigSmith V1.0 Vetted-Vector MCP Server: 34 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
                 }))
             }
             "ping" => ok(json!({})),
@@ -459,6 +465,7 @@ impl FigSmithMcpServer {
                 };
                 let args = params
                     .and_then(|p| p.get("arguments"))
+                    .filter(|v| !v.is_null())
                     .cloned()
                     .unwrap_or_else(|| json!({}));
                 match self.execute_tool_call(tool_name, &args) {
@@ -529,7 +536,7 @@ impl ServerHandler for FigSmithMcpServer {
         ServerConfig::new(caps)
             .with_server_info(Implementation::new("figsmith", crate::CLI_VERSION))
             .with_instructions(
-                "FigSmith V1.0 Vetted-Vector MCP Server: 28 grounded tools, 6 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures.",
+                "FigSmith V1.0 Vetted-Vector MCP Server: 34 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures.",
             )
     }
 
@@ -732,6 +739,18 @@ fn plain_response(status: StatusCode, body: Value) -> Response<BoxBody<Bytes, In
     resp
 }
 
+/// Maximum concurrent HTTP connections accepted by headless `mcp http` (SEC-13).
+const MAX_HTTP_CONNECTIONS: usize = 64;
+/// Maximum HTTP request body size accepted by headless `mcp http` (4 MiB, §6).
+const MAX_MCP_HTTP_BODY_BYTES: usize = 4 * 1024 * 1024;
+
+struct ConnCounterGuard(Arc<AtomicUsize>);
+impl Drop for ConnCounterGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
 /// Run the Streamable HTTP MCP server on `127.0.0.1:<port>` (default `:47862` fallback per R-06).
 /// Desktop owns `:47861`; headless CLI binds `:47862` (or requested port) and never overwrites Desktop discovery.
 pub async fn run_http(
@@ -750,6 +769,7 @@ pub async fn run_http(
         StreamableHttpServerConfig::default(),
     ));
     let token = Arc::new(bearer_token);
+    let active_conns = Arc::new(AtomicUsize::new(0));
 
     eprintln!(
         "FigSmith headless MCP Streamable HTTP listening on http://127.0.0.1:{bound_port}/mcp (loopback-only, pre-auth Host/Origin 403 + Bearer 401)"
@@ -757,12 +777,20 @@ pub async fn run_http(
 
     loop {
         let (stream, peer_addr) = listener.accept().await?;
+        let cur = active_conns.fetch_add(1, Ordering::AcqRel);
+        if cur >= MAX_HTTP_CONNECTIONS {
+            active_conns.fetch_sub(1, Ordering::AcqRel);
+            drop(stream);
+            continue;
+        }
+        let guard = ConnCounterGuard(Arc::clone(&active_conns));
         let io = TokioIo::new(stream);
         let svc = Arc::clone(&mcp_service);
         let tok = Arc::clone(&token);
         let h_ref = Arc::clone(&harness);
 
         tokio::spawn(async move {
+            let _guard = guard;
             let service = service_fn(move |req: hyper::Request<Incoming>| {
                 let svc = Arc::clone(&svc);
                 let tok = Arc::clone(&tok);
@@ -801,7 +829,32 @@ pub async fn run_http(
                     }
 
                     if path == "/mcp" {
-                        let mut resp = svc.handle(req).await;
+                        if let Some(cl) = req
+                            .headers()
+                            .get(header::CONTENT_LENGTH)
+                            .and_then(|v| v.to_str().ok())
+                            .and_then(|s| s.trim().parse::<usize>().ok())
+                        {
+                            if cl > MAX_MCP_HTTP_BODY_BYTES {
+                                return Ok(plain_response(
+                                    StatusCode::PAYLOAD_TOO_LARGE,
+                                    json!({"error": {"code": "LIMIT"}}),
+                                ));
+                            }
+                        }
+                        let (parts, body) = req.into_parts();
+                        let limited = http_body_util::Limited::new(body, MAX_MCP_HTTP_BODY_BYTES);
+                        let collected = match limited.collect().await {
+                            Ok(c) => c.to_bytes(),
+                            Err(_) => {
+                                return Ok(plain_response(
+                                    StatusCode::PAYLOAD_TOO_LARGE,
+                                    json!({"error": {"code": "LIMIT"}}),
+                                ));
+                            }
+                        };
+                        let bounded_req = hyper::Request::from_parts(parts, Full::new(collected));
+                        let mut resp = svc.handle(bounded_req).await;
                         resp.headers_mut()
                             .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
                         resp.headers_mut()
@@ -816,9 +869,11 @@ pub async fn run_http(
                 }
             });
 
-            let _ = hyper::server::conn::http1::Builder::new()
-                .serve_connection(io, service)
-                .await;
+            let _ = tokio::time::timeout(
+                std::time::Duration::from_secs(60),
+                hyper::server::conn::http1::Builder::new().serve_connection(io, service),
+            )
+            .await;
         });
     }
 }

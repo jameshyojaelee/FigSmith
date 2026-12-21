@@ -1351,7 +1351,7 @@
     "git_one_line_diff_ok": true,
     "privacy_metrics_only_pixel_redacted": true,
     "privacy_airgap_cloud_cli_blocked": true,
-    "showcase_png": "/Users/hyojaelee/Projects/FigSmith/corpus/qa/public_validation_showcase.png",
+    "showcase_png": "corpus/qa/public_validation_showcase.png",
     "showcase_png_bytes": 856116
   },
   "total_run_seconds": 254.04,

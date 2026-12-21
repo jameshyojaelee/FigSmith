@@ -6,7 +6,7 @@
 //! atomic rename. Existing files are never overwritten without the caller's explicit consent.
 
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 
 use figsmith_core::schema::{is_valid_workspace_file, HashHex};
@@ -61,17 +61,102 @@ impl Workspace {
         Ok(cur)
     }
 
-    /// Read a granted file (bounded).
-    pub fn read(&self, file: &str, pointer: &str, max: u64) -> Result<Vec<u8>, Failure> {
-        let p = self.resolve(file, pointer)?;
-        let md = fs::metadata(&p).map_err(|_| Failure::new(FailureCode::NotFound, pointer))?;
+    fn open_no_follow(path: &Path, pointer: &str) -> Result<File, Failure> {
+        let mut opts = OpenOptions::new();
+        opts.read(true);
+        // Combine O_NOFOLLOW + O_NONBLOCK on Unix so FIFOs/named pipes never deadlock `open()`
+        // before the `md.is_file()` check (`#53 #10`).
+        #[cfg(target_os = "macos")]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.custom_flags(0x0100 | 0x0004); // O_NOFOLLOW | O_NONBLOCK on macOS
+        }
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.custom_flags(0x20000 | 0x800); // O_NOFOLLOW | O_NONBLOCK on Linux x86_64
+        }
+        #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.custom_flags(0x10000 | 0x800); // O_NOFOLLOW | O_NONBLOCK on Linux aarch64
+        }
+        let file = opts.open(path).map_err(|e| match e.kind() {
+            std::io::ErrorKind::NotFound => Failure::new(FailureCode::NotFound, pointer),
+            std::io::ErrorKind::PermissionDenied => forbidden(pointer),
+            _ => {
+                // ELOOP on symlink with O_NOFOLLOW maps to Forbidden.
+                #[cfg(unix)]
+                if matches!(e.raw_os_error(), Some(40) | Some(62)) {
+                    return forbidden(pointer);
+                }
+                Failure::new(FailureCode::Io, pointer)
+            }
+        })?;
+        let md = file
+            .metadata()
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
         if !md.is_file() {
             return Err(Failure::new(FailureCode::NotFound, pointer));
         }
+        Ok(file)
+    }
+
+    /// Single-open atomic container sniff + bounded read (`#53 #10`, zero TOCTOU between
+    /// magic-byte sniff and full file read).
+    pub fn read_sniffed<F>(
+        &self,
+        file: &str,
+        pointer: &str,
+        prefix_len: usize,
+        max_for_prefix: F,
+    ) -> Result<Vec<u8>, Failure>
+    where
+        F: FnOnce(&[u8]) -> Result<u64, Failure>,
+    {
+        let p = self.resolve(file, pointer)?;
+        let f = Self::open_no_follow(&p, pointer)?;
+        let md = f
+            .metadata()
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
+
+        let mut out = Vec::with_capacity(prefix_len.min(4096));
+        (&f).take(prefix_len as u64)
+            .read_to_end(&mut out)
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
+        let max = max_for_prefix(&out)?;
+        if md.len() > max || out.len() as u64 > max {
+            return Err(Failure::new(FailureCode::Limit, pointer));
+        }
+        let rem = max.saturating_sub(out.len() as u64).saturating_add(1);
+        f.take(rem)
+            .read_to_end(&mut out)
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
+        if out.len() as u64 > max {
+            return Err(Failure::new(FailureCode::Limit, pointer));
+        }
+        Ok(out)
+    }
+
+    /// Read a granted file (symlink-safe `O_NOFOLLOW` + bounded `.take(max + 1)`).
+    pub fn read(&self, file: &str, pointer: &str, max: u64) -> Result<Vec<u8>, Failure> {
+        let p = self.resolve(file, pointer)?;
+        let f = Self::open_no_follow(&p, pointer)?;
+        let md = f
+            .metadata()
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
         if md.len() > max {
             return Err(Failure::new(FailureCode::Limit, pointer));
         }
-        fs::read(&p).map_err(|_| Failure::new(FailureCode::Io, pointer))
+        let cap = max.saturating_add(1);
+        let mut out = Vec::with_capacity(md.len().min(1024 * 1024) as usize);
+        f.take(cap)
+            .read_to_end(&mut out)
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
+        if out.len() as u64 > max {
+            return Err(Failure::new(FailureCode::Limit, pointer));
+        }
+        Ok(out)
     }
 
     /// `.figsmith-cache/` directory inside the workspace.

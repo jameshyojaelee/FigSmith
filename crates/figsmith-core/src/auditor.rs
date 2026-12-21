@@ -173,9 +173,32 @@ pub struct Report {
     pub status: GateStatus,
 }
 
+static FALLBACK_CHECKS: [Check; 15] = [
+    Check { rule: Rule::Fig001, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig002, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig003, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig004, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig005, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig006, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig007, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig008, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig009, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig010, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig011, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig012, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig013, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig014, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+    Check { rule: Rule::Fig015, status: CheckStatus::Incomplete, reason: Some(Reason::MissingEngine) },
+];
+
 impl Report {
     pub fn check(&self, r: Rule) -> &Check {
-        &self.checks[r.number() - 1]
+        let idx = r.number().saturating_sub(1);
+        self.checks
+            .get(idx)
+            .filter(|c| c.rule == r)
+            .or_else(|| self.checks.iter().find(|c| c.rule == r))
+            .unwrap_or(&FALLBACK_CHECKS[idx])
     }
     pub fn all_findings(&self) -> impl Iterator<Item = &Finding> {
         self.errors.iter().chain(&self.warnings).chain(&self.info)
@@ -2239,10 +2262,9 @@ pub fn apply_fixes(
         match fix.action {
             FixAction::FontFloor => {
                 for nid in &f.node_ids {
-                    let mut n = nodes
-                        .get(nid)
-                        .cloned()
-                        .unwrap_or_else(|| doc.nodes[nid].clone());
+                    let Some(mut n) = nodes.get(nid).or_else(|| doc.nodes.get(nid)).cloned() else {
+                        continue;
+                    };
                     match &mut n {
                         SceneNode::Text(t) => {
                             t.font_pt = round_dp(
@@ -2273,10 +2295,9 @@ pub fn apply_fixes(
             }
             FixAction::StrokeFloor => {
                 for nid in &f.node_ids {
-                    let mut n = nodes
-                        .get(nid)
-                        .cloned()
-                        .unwrap_or_else(|| doc.nodes[nid].clone());
+                    let Some(mut n) = nodes.get(nid).or_else(|| doc.nodes.get(nid)).cloned() else {
+                        continue;
+                    };
                     let parent_scale = match tree.parent.get(nid) {
                         Some(crate::schema::ParentRef::Group(g)) => scale(g),
                         _ => 1.0,
@@ -2301,10 +2322,12 @@ pub fn apply_fixes(
                 let mut panels: Vec<(Id, BoxMm)> = Vec::new();
                 let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
                 for nid in &tree.order {
-                    if let SceneNode::Group(g) = &doc.nodes[nid] {
+                    if let Some(SceneNode::Group(g)) = doc.nodes.get(nid) {
                         if let Some(p) = &g.panel {
                             if tree.effective_visible(&doc, nid) {
-                                panels.push((nid.clone(), geom.world[nid].map_box(&p.frame)));
+                                if let Some(tf) = geom.world.get(nid) {
+                                    panels.push((nid.clone(), tf.map_box(&p.frame)));
+                                }
                             }
                         }
                     }
@@ -2316,10 +2339,9 @@ pub fn apply_fixes(
                         .then_with(|| a.0.as_str().as_bytes().cmp(b.0.as_str().as_bytes()))
                 });
                 for (i, (nid, _)) in panels.iter().enumerate() {
-                    let mut n = nodes
-                        .get(nid)
-                        .cloned()
-                        .unwrap_or_else(|| doc.nodes[nid].clone());
+                    let Some(mut n) = nodes.get(nid).or_else(|| doc.nodes.get(nid)).cloned() else {
+                        continue;
+                    };
                     let s = scale(nid);
                     if let SceneNode::Group(g) = &mut n {
                         if let Some(p) = &mut g.panel {
@@ -2332,10 +2354,9 @@ pub fn apply_fixes(
             }
             FixAction::Isotropic => {
                 for nid in &f.node_ids {
-                    let mut n = nodes
-                        .get(nid)
-                        .cloned()
-                        .unwrap_or_else(|| doc.nodes[nid].clone());
+                    let Some(mut n) = nodes.get(nid).or_else(|| doc.nodes.get(nid)).cloned() else {
+                        continue;
+                    };
                     if let SceneNode::LinkedPanel(p) = &mut n {
                         if let Some([w, h]) = doc
                             .provenance

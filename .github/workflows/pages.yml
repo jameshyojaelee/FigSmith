@@ -1,0 +1,107 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/web/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'assets/fonts/**'
+      - 'corpus/templates/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build FigSmith Web Studio & Download Portal
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build WASM + FigSmith Web Studio and Download Portal
+        run: npm run build
+
+      - name: Inject Cloudflare Web Analytics (GitHub Pages only)
+        if: ${{ vars.CF_WEB_ANALYTICS_TOKEN != '' }}
+        env:
+          CF_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from "node:fs";
+          const token = (process.env.CF_TOKEN || "").trim();
+          if (!/^[a-f0-9]{16,64}$/i.test(token)) {
+            throw new Error("CF_WEB_ANALYTICS_TOKEN must be a 16-64 character hex token");
+          }
+          const beacon = `    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`;
+          for (const file of ["apps/web/dist/index.html", "apps/web/dist/download/index.html"]) {
+            if (!fs.existsSync(file)) continue;
+            const html = fs.readFileSync(file, "utf8");
+            if (html.includes("static.cloudflareinsights.com/beacon.min.js")) continue;
+            if (!html.includes("</head>")) {
+              throw new Error(`Missing </head> tag in ${file}`);
+            }
+            fs.writeFileSync(file, html.replace("</head>", beacon), "utf8");
+            console.log(`Injected Cloudflare Web Analytics into ${file}`);
+          }
+          EOF
+
+      - name: Prepare Pages artifact
+        run: |
+          test -f apps/web/dist/index.html
+          touch apps/web/dist/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: ${{ !github.event.repository.private }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

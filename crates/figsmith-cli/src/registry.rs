@@ -1,4 +1,4 @@
-//! The exact Scene §7 MCP registry (28 tools) and the AI_FIGURE_HARNESS §1 wire schema, copied
+//! The exact Scene §7 MCP registry (34 tools: 28 static + 6 Motion Studio) and the AI_FIGURE_HARNESS §1 wire schema, copied
 //! verbatim from the binding docs (a test diffs them), plus a closed JSON Schema 2020-12
 //! validator for exactly the keyword subset those documents use. Every `pattern` maps to a
 //! hand-written matcher (the file pattern needs look-ahead, which `regex` lacks); an unknown
@@ -13,7 +13,7 @@ pub const MCP_INPUTS_JSON: &str = include_str!("../schemas/mcp_inputs_v1.json");
 pub const HARNESS_JSON: &str = include_str!("../schemas/harness_v1.json");
 
 /// Tool names with their `readOnly/destructive/idempotent/openWorld` flags (Scene §7 table).
-pub const TOOLS: [(&str, &str); 28] = [
+pub const TOOLS: [(&str, &str); 34] = [
     ("search_icons", "1010"),
     ("list_journal_presets", "1010"),
     ("create_journal_plate", "0000"),
@@ -42,6 +42,12 @@ pub const TOOLS: [(&str, &str); 28] = [
     ("simulate_cvd_preview", "1010"),
     ("export_figure", "0000"),
     ("generate_attribution_credit", "1010"),
+    ("list_motion_presets", "1010"),
+    ("configure_motion", "0010"),
+    ("add_motion_beat", "0010"),
+    ("animate_nodes", "0010"),
+    ("clear_motion", "0110"),
+    ("validate_motion", "1010"),
 ];
 
 /// One-line descriptions shown to hosts.
@@ -75,6 +81,12 @@ pub fn description(name: &str) -> &'static str {
         "simulate_cvd_preview" => "Render a color-vision-deficiency simulated PNG proof.",
         "export_figure" => "Export SVG/PDF/PNG/TIFF after final preflight, with an attribution sidecar.",
         "generate_attribution_credit" => "Generate the attribution credit ledger text and banner state.",
+        "list_motion_presets" => "List the 5 immutable FigSmith Motion Studio output presets (dimensions, fps, safe margins).",
+        "configure_motion" => "Create or update document motion preset, duration, loop mode, backdrop, and optional citation.",
+        "add_motion_beat" => "Upsert one narrative beat (timing, title, caption, optional camera and spotlight) into the motion timeline.",
+        "animate_nodes" => "Atomically set complete declarative motion tracks for one or more existing scene nodes.",
+        "clear_motion" => "Remove the entire motion timeline or selected node tracks.",
+        "validate_motion" => "Validate motion structure, timing, loop continuity, and export readiness (including credit count).",
         _ => "",
     }
 }
@@ -200,7 +212,7 @@ impl<'a> Validator<'a> {
                 "array" => inst.is_array(),
                 "string" => inst.is_string(),
                 "number" => inst.is_number(),
-                "integer" => inst.as_i64().is_some() || inst.as_u64().is_some() || inst.as_f64().is_some_and(|f| f.fract() == 0.0),
+                "integer" => inst.as_i64().is_some() || inst.as_u64().is_some(),
                 "boolean" => inst.is_boolean(),
                 "null" => inst.is_null(),
                 _ => false,
@@ -259,6 +271,13 @@ impl<'a> Validator<'a> {
                     }
                 }
             }
+            if let Some(prefix) = s.get("prefixItems").and_then(Value::as_array) {
+                for (i, sub) in prefix.iter().enumerate() {
+                    if let Some(v) = arr.get(i) {
+                        self.check(sub, v, &format!("{p}/{i}"))?;
+                    }
+                }
+            }
             if let Some(items) = s.get("items") {
                 for (i, v) in arr.iter().enumerate() {
                     self.check(items, v, &format!("{p}/{i}"))?;
@@ -297,8 +316,87 @@ impl<'a> Validator<'a> {
         if let Some(one) = s.get("oneOf").and_then(Value::as_array) {
             let ok = one.iter().filter(|sub| self.check(sub, inst, p).is_ok()).count();
             if ok != 1 {
-                // Report the deepest pointer from the best candidate for actionable feedback.
-                let deepest = one
+                // Resolve `$ref` on each candidate before discriminator matching (`#52 #5`).
+                let resolved_one: Vec<&Value> = one
+                    .iter()
+                    .map(|sub| {
+                        sub.get("$ref")
+                            .and_then(Value::as_str)
+                            .and_then(|r| self.resolve(r))
+                            .unwrap_or(sub)
+                    })
+                    .collect();
+
+                let mut matched_candidates: Vec<&Value> = Vec::new();
+                if let Some(obj) = inst.as_object() {
+                    // Check standard tagged-union discriminator keys first; if present on instance
+                    // and declared by any candidate, filter strictly or point directly at the key
+                    // when its value matches 0 candidates.
+                    const DISC_KEYS: [&str; 4] = ["kind", "format", "macro", "ok"];
+                    let mut used_discriminator = false;
+                    for dk in DISC_KEYS {
+                        let Some(inst_val) = obj.get(dk) else {
+                            continue;
+                        };
+                        let any_declares = resolved_one.iter().any(|sub| {
+                            sub.get("properties")
+                                .and_then(Value::as_object)
+                                .and_then(|pp| pp.get(dk))
+                                .is_some_and(|prop| {
+                                    prop.get("const").is_some()
+                                        || prop.get("enum").and_then(Value::as_array).is_some()
+                                })
+                        });
+                        if !any_declares {
+                            continue;
+                        }
+                        used_discriminator = true;
+                        matched_candidates = one
+                            .iter()
+                            .zip(resolved_one.iter())
+                            .filter(|(_, res)| {
+                                let Some(prop) = res
+                                    .get("properties")
+                                    .and_then(Value::as_object)
+                                    .and_then(|pp| pp.get(dk))
+                                else {
+                                    return false;
+                                };
+                                prop.get("const").is_some_and(|c| json_eq(c, inst_val))
+                                    || prop
+                                        .get("enum")
+                                        .and_then(Value::as_array)
+                                        .is_some_and(|arr| arr.iter().any(|c| json_eq(c, inst_val)))
+                            })
+                            .map(|(orig, _)| orig)
+                            .collect();
+                        if matched_candidates.is_empty() {
+                            return Err(Violation {
+                                pointer: ptr_push(p, dk),
+                            });
+                        }
+                        break;
+                    }
+                    if !used_discriminator && obj.len() == 1 {
+                        let only_key = obj.keys().next().unwrap();
+                        matched_candidates = one
+                            .iter()
+                            .zip(resolved_one.iter())
+                            .filter(|(_, res)| {
+                                res.get("properties")
+                                    .and_then(Value::as_object)
+                                    .is_some_and(|pp| pp.contains_key(only_key))
+                            })
+                            .map(|(orig, _)| orig)
+                            .collect();
+                    }
+                }
+                let pool: Vec<&Value> = if matched_candidates.is_empty() {
+                    one.iter().collect()
+                } else {
+                    matched_candidates
+                };
+                let deepest = pool
                     .iter()
                     .filter_map(|sub| self.check(sub, inst, p).err())
                     .max_by_key(|v| v.pointer.len())
@@ -396,7 +494,7 @@ mod tests {
             .collect();
         let ours: BTreeSet<&str> = TOOLS.iter().map(|t| t.0).collect();
         assert_eq!(names, ours);
-        assert_eq!(ours.len(), 28);
+        assert_eq!(ours.len(), 34);
         all_patterns_supported().unwrap();
     }
 

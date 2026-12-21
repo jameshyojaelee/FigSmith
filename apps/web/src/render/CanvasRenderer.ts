@@ -4,6 +4,8 @@
 import { assets } from "../bridge/assets";
 import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/catalog";
 import { recolorSvg } from "../color/recolor";
+import { paintMotionBackdrop, paintMotionHud, type HudViewportRect } from "../motion/hudPainter";
+import type { EvaluatedFrame } from "../motion/types";
 import { PT_TO_MM } from "../scene/registry";
 import type { Artboard, Cmd, Hex } from "../scene/types";
 import { tintSvg, type LocalDraw, type PathDraw, type RecolorSpec, type ShadowSpec, type SpriteDraw, type TextDraw } from "./displayList";
@@ -80,12 +82,12 @@ function applyShadow(ctx: CanvasRenderingContext2D, sh: ShadowSpec | null | unde
 
 async function rasterize(src: Blob, w: number, h: number): Promise<ImageBitmap> {
   const url = URL.createObjectURL(src);
+  const c = document.createElement("canvas");
   try {
     const img = new Image();
     img.decoding = "async";
     img.src = url;
     await img.decode();
-    const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
     const ctx = c.getContext("2d")!;
@@ -93,6 +95,8 @@ async function rasterize(src: Blob, w: number, h: number): Promise<ImageBitmap> 
     ctx.drawImage(img, 0, 0, w, h);
     return await createImageBitmap(c);
   } finally {
+    c.width = 0;
+    c.height = 0;
     URL.revokeObjectURL(url);
   }
 }
@@ -112,9 +116,12 @@ export class CanvasRenderer {
   private sources = new Map<string, SpriteSource>();
   private settleTimer = 0;
   private interacting = false;
+  private animating = false;
   private cssW = 0;
   private cssH = 0;
   private dpr = 1;
+  private spriteWaiters = new Set<() => void>();
+  private prewarmCleanups = new Set<() => void>();
   camera: CameraState = { cx: 90, cy: 70, zoom: 1 };
   stats: PaintStats = { frames: 0, lastFrameMs: 0, draws: 0 };
   onFrame: (() => void) | null = null;
@@ -124,7 +131,10 @@ export class CanvasRenderer {
     this.cache = new SpriteCache<ImageBitmap>({
       capBytes: cacheCapFor(navigator.userAgent),
       decode: (baseKey, _lod, px) => this.decode(baseKey, px),
-      onReady: () => this.invalidate(),
+      onReady: () => {
+        for (const w of this.spriteWaiters) w();
+        if (!this.animating) this.invalidate();
+      },
     });
   }
 
@@ -166,12 +176,102 @@ export class CanvasRenderer {
   setScene(list: LocalDraw[], artboard: Artboard): void {
     this.list = list;
     this.artboard = artboard;
+    this.registerSpriteSources(list);
+    this.invalidate();
+  }
+
+  private registerSpriteSources(list: LocalDraw[]): void {
     for (const d of list) {
       if (d.op === "sprite" && !this.sources.has(d.key)) {
         this.sources.set(d.key, { iconId: d.iconId, recolor: d.recolor, tintHex: d.tintHex, tintAmount: d.tintAmount, media: d.media });
       }
     }
-    this.invalidate();
+  }
+
+  /** Toggle active animation playback mode: reuses cached nearest LOD to prevent mid-frame flashes; settles on pause. */
+  setAnimating(active: boolean): void {
+    if (this.animating === active) return;
+    this.animating = active;
+    if (!active) {
+      this.invalidate();
+    }
+  }
+
+  /** Pre-decode every unique SpriteDraw in `list` at the target backing px/mm before playback or offline export. */
+  async prewarmSprites(list: LocalDraw[], targetPxPerMm: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) return;
+    this.registerSpriteSources(list);
+    const needed = new Map<string, { baseKey: string; lod: number; w: number; h: number }>();
+    for (const d of list) {
+      if (d.op !== "sprite") continue;
+      const longest = Math.max(d.box.w, d.box.h) * Math.max(0.5, targetPxPerMm);
+      const lod = lodFor(longest);
+      const cacheKey = SpriteCache.key(d.key, lod);
+      if (this.cache.has(d.key, lod) || needed.has(cacheKey)) continue;
+      const aspect = d.box.h / Math.max(1e-4, d.box.w) || 1;
+      const w = aspect <= 1 ? lod : Math.max(1, Math.round(lod / aspect));
+      const h = aspect <= 1 ? Math.max(1, Math.round(lod * aspect)) : lod;
+      needed.set(cacheKey, { baseKey: d.key, lod, w, h });
+    }
+    if (needed.size === 0) return;
+
+    for (const item of needed.values()) {
+      this.cache.request(item.baseKey, item.lod, item.w, item.h);
+    }
+
+    await new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearInterval(poll);
+        clearTimeout(timeout);
+        this.spriteWaiters.delete(check);
+        this.prewarmCleanups.delete(finish);
+        signal?.removeEventListener("abort", finish);
+        resolve();
+      };
+      const check = () => {
+        if (signal?.aborted) {
+          finish();
+          return;
+        }
+        const st = this.cache.stats();
+        const allHot = [...needed.values()].every((item) => this.cache.has(item.baseKey, item.lod));
+        if (allHot || (st.inFlight === 0 && st.queued === 0)) {
+          finish();
+        }
+      };
+      this.spriteWaiters.add(check);
+      this.prewarmCleanups.add(finish);
+      signal?.addEventListener("abort", finish, { once: true });
+      const poll = setInterval(check, 25);
+      const timeout = setTimeout(finish, 4000);
+      check();
+    });
+  }
+
+  /**
+   * Synchronous paint entry point (zero rAF scheduling) used by 60Hz playback and offline 2x video exporter.
+   * `viewportRect` (optional, in CSS pixels) clips HUD passes cleanly inside the broadcast framing guide.
+   */
+  paintImmediate(
+    list: LocalDraw[],
+    artboard: Artboard,
+    cam: CameraState,
+    motionHud?: EvaluatedFrame | null,
+    viewportRect?: HudViewportRect | null,
+  ): void {
+    if (this.raf) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
+    this.dirty = false;
+    this.list = list;
+    this.artboard = artboard;
+    this.camera = { ...cam, zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom)) };
+    this.registerSpriteSources(list);
+    this.renderFrame(motionHud ?? null, viewportRect ?? null);
   }
 
   setCamera(c: CameraState, interacting = false): void {
@@ -205,15 +305,33 @@ export class CanvasRenderer {
     this.raf = 0;
     if (!this.dirty) return; // stop rAF when clean (0 Hz idle)
     this.dirty = false;
+    this.renderFrame(null, null);
+  };
+
+  private renderFrame(motionHud: EvaluatedFrame | null, viewportRectCss: HudViewportRect | null): void {
     const t0 = performance.now();
     const ctx = this.ctx;
     const k = this.pxPerMm * this.dpr;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    const ab = this.artboard;
+    if (motionHud && ab) {
+      paintMotionBackdrop(
+        ctx,
+        motionHud.backdrop,
+        this.canvas.width,
+        this.canvas.height,
+        ab,
+        k,
+        this.camera.cx,
+        this.camera.cy,
+      );
+    }
+
     ctx.setTransform(k, 0, 0, k, (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr, (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    const ab = this.artboard;
     if (ab) {
       ctx.fillStyle = ab.backgroundHex;
       ctx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
@@ -249,9 +367,28 @@ export class CanvasRenderer {
           break;
       }
     }
+    if (motionHud) {
+      const backingVp: HudViewportRect | null = viewportRectCss
+        ? {
+            x: viewportRectCss.x * this.dpr,
+            y: viewportRectCss.y * this.dpr,
+            w: viewportRectCss.w * this.dpr,
+            h: viewportRectCss.h * this.dpr,
+          }
+        : null;
+      paintMotionHud(ctx, motionHud, {
+        widthPx: this.canvas.width,
+        heightPx: this.canvas.height,
+        pxPerMm: k,
+        cameraCxMm: this.camera.cx,
+        cameraCyMm: this.camera.cy,
+        dpr: this.dpr,
+        viewportRect: backingVp,
+      });
+    }
     this.stats = { frames: this.stats.frames + 1, lastFrameMs: performance.now() - t0, draws };
     this.onFrame?.();
-  };
+  }
 
   private drawPath(d: PathDraw, k: number) {
     const ctx = this.ctx;
@@ -320,8 +457,10 @@ export class CanvasRenderer {
       ctx.strokeStyle = d.stroke;
       ctx.lineWidth = d.strokePt * PT_TO_MM;
       ctx.setLineDash(d.dash ? d.dash.map((x) => x * PT_TO_MM) : []);
+      ctx.lineDashOffset = (d.dashOffset ?? 0) * PT_TO_MM;
       ctx.stroke(p);
       ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
       if (needsSave) ctx.restore();
     }
   }
@@ -335,7 +474,7 @@ export class CanvasRenderer {
     if (!exact) {
       const near = this.cache.nearest(d.key, lod);
       bmp = near?.bmp;
-      if (!near || !this.interacting) {
+      if (!near || (!this.interacting && !this.animating)) {
         const aspect = d.box.h / d.box.w || 1;
         const w = aspect <= 1 ? lod : Math.max(1, Math.round(lod / aspect));
         const h = aspect <= 1 ? Math.max(1, Math.round(lod * aspect)) : lod;
@@ -404,7 +543,11 @@ export class CanvasRenderer {
 
   dispose(): void {
     cancelAnimationFrame(this.raf);
+    this.raf = 0;
     clearTimeout(this.settleTimer);
+    for (const cleanup of [...this.prewarmCleanups]) cleanup();
+    this.prewarmCleanups.clear();
+    this.spriteWaiters.clear();
     this.cache.dispose();
   }
 }

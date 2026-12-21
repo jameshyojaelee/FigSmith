@@ -1,6 +1,7 @@
 // Personal AI Copilot & MCP Hub — Pixelogy monochrome obsidian craft (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §2).
-import { Check, ClipboardCopy, Send, Shield, Terminal, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+// Supports both Build Figure and Animate Figure modes using the user's own AI CLI subscription ($0 FigSmith AI fees).
+import { Check, Clapperboard, ClipboardCopy, Repeat, Send, Shield, Sparkles, Terminal, Wand2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   copyText,
   detectCopilotProviders,
@@ -9,12 +10,22 @@ import {
   listenTauriEvent,
   runCopilotPrompt,
   type CopilotEffort,
+  type CopilotMotionBrief,
   type CopilotProviderId,
   type CopilotProviderInfo,
   type DesktopRuntimeInfo,
   type McpToolActivityEvent,
   type PrivacyTier,
 } from "../bridge/platform";
+import { playbackStore } from "../motion/playbackStore";
+import { generateMotionRecipe } from "../motion/recipes";
+import {
+  MOTION_PRESETS,
+  MOTION_PRESET_LIST,
+  type MotionBackdrop,
+  type MotionPreset,
+  type MotionRecipeId,
+} from "../motion/types";
 import { encodeCanonical } from "../scene/canonical";
 import * as A from "../state/actions";
 import {
@@ -149,8 +160,35 @@ const DEFAULT_PROVIDERS: CopilotProviderInfo[] = [
   { provider: "ollama", displayName: "Ollama (Local)", localOnly: true, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null },
 ];
 
+const ANIMATE_PROMPT_CHIPS: { id: string; label: string; recipe: MotionRecipeId; prompt: string }[] = [
+  {
+    id: "pathway",
+    label: "Pathway Walkthrough",
+    recipe: "pathway",
+    prompt:
+      "Animate this figure as a clear step-by-step Pathway Walkthrough: reveal membranes/background first, pop in each biological stage in sequence, draw SBGN connectors smoothly from source to target, spotlight each active mechanism step, and add concise lower-third captions.",
+  },
+  {
+    id: "panels",
+    label: "Panel-by-Panel Reveal",
+    recipe: "panels",
+    prompt:
+      "Create a Panel-by-Panel paper walkthrough: open with a 1.6s full-figure establishing shot, smoothly pan and zoom into each panel in reading order with emerald spotlight focus, reveal internal elements cleanly, and finish with a full-plate overview.",
+  },
+  {
+    id: "loop",
+    label: "Seamless Tweet Loop",
+    recipe: "loop",
+    prompt:
+      "Build a crisp seamless looping graphical abstract for social media: keep the full artwork legible from frame 0, add staggered emphasis pulses along key pathway nodes, draw signaling connectors rhythmically, and match the end state cleanly to t=0.",
+  },
+];
+
 export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" }) {
   const open = useStudio((s) => s.aiDrawerOpen);
+  const drawerMode = useStudio((s) => s.aiDrawerMode);
+  const aiAnimatePrefill = useStudio((s) => s.aiAnimatePrefill);
+  const hasActiveDoc = useStudio((s) => s.hasActiveDoc);
   const privacyTier = useStudio((s) => s.privacyTier);
   const snap = useDoc();
   const [runtime, setRuntime] = useState<DesktopRuntimeInfo | null>(null);
@@ -163,7 +201,73 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const [output, setOutput] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  // Animate mode structured brief state (resets per active document tab)
+  const [animPreset, setAnimPreset] = useState<MotionPreset>(snap.doc.motion?.preset ?? "tweet-16x9");
+  const [animDurationS, setAnimDurationS] = useState<number>(snap.doc.motion?.durationS ?? 15);
+  const [animDurationDraft, setAnimDurationDraft] = useState<string>(String(snap.doc.motion?.durationS ?? 15));
+  const [animLoop, setAnimLoop] = useState<boolean>(snap.doc.motion?.seamlessLoop ?? false);
+  const [animBackdrop, setAnimBackdrop] = useState<MotionBackdrop>(snap.doc.motion?.backdrop ?? "obsidian");
+  const [paperTitle, setPaperTitle] = useState<string>(snap.doc.motion?.citation?.title ?? "");
+  const [paperDoi, setPaperDoi] = useState<string>(snap.doc.motion?.citation?.doi ?? "");
+  const [keyFinding, setKeyFinding] = useState<string>("");
+  const promptRef = useRef<HTMLTextAreaElement | null>(null);
+
   const selectedProvider = prefs.provider;
+
+  // Reset per-document Animate brief, stale output, and stale auto-prefilled prompt on tab switch
+  useEffect(() => {
+    const m = docStore.doc.motion;
+    const nextPreset: MotionPreset = m?.preset ?? "tweet-16x9";
+    const nextDur = m?.durationS ?? MOTION_PRESETS[nextPreset].defaultDurationS;
+    setAnimPreset(nextPreset);
+    setAnimDurationS(nextDur);
+    setAnimDurationDraft(String(nextDur));
+    setAnimLoop(m?.seamlessLoop ?? false);
+    setAnimBackdrop(m?.backdrop ?? MOTION_PRESETS[nextPreset].defaultBackdrop);
+    setPaperTitle(m?.citation?.title ?? "");
+    setPaperDoi(m?.citation?.doi ?? "");
+    setKeyFinding("");
+    setOutput(null);
+    setLiveActivity(null);
+    if (!studio.get().aiAnimatePrefill) {
+      setPrompt("");
+    }
+  }, [snap.doc.documentId]);
+
+  // Consume one-shot Animate prefill coming from MotionDock's "AI Animate…" CTA
+  useEffect(() => {
+    if (!open || !aiAnimatePrefill) return;
+    setPrompt(aiAnimatePrefill);
+    if (snap.doc.motion) {
+      setAnimPreset(snap.doc.motion.preset);
+      setAnimDurationS(snap.doc.motion.durationS);
+      setAnimDurationDraft(String(snap.doc.motion.durationS));
+      setAnimLoop(snap.doc.motion.seamlessLoop);
+      setAnimBackdrop(snap.doc.motion.backdrop);
+    }
+    studio.set({ aiAnimatePrefill: null });
+    requestAnimationFrame(() => promptRef.current?.focus());
+  }, [open, aiAnimatePrefill, snap.doc.motion]);
+
+  const commitDurationDraft = (raw: string): number => {
+    const parsed = Number(raw);
+    const clamped =
+      Number.isFinite(parsed) && raw.trim() !== "" ? Math.round(Math.max(1, Math.min(120, parsed)) * 1000) / 1000 : animDurationS;
+    setAnimDurationS(clamped);
+    setAnimDurationDraft(String(clamped));
+    return clamped;
+  };
+
+  const animPresetOptions = useMemo<PickerOption<MotionPreset>[]>(
+    () =>
+      MOTION_PRESET_LIST.map((spec) => ({
+        value: spec.preset,
+        label: spec.label,
+        badge: `${spec.widthPx}×${spec.heightPx}`,
+        subtitle: `${spec.fps} fps · ${spec.defaultDurationS}s default`,
+      })),
+    [],
+  );
 
   const updatePrefs = useCallback((updater: (cur: CopilotPrefs) => CopilotPrefs) => {
     setPrefs((cur) => {
@@ -309,20 +413,43 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
 
     const st = studio.get();
     const d = docStore.doc;
+    const isAnimateMode = drawerMode === "animate";
+    if (isAnimateMode && (!st.hasActiveDoc || Object.keys(d.nodes).length === 0)) {
+      toast("Open or build a non-empty figure before animating.", "warn");
+      return;
+    }
+
     const hasImageAttachment = /data:image\//i.test(text);
     const styleHint =
       st.renderStyle === "editorial"
         ? "Editorial Flat (prefer matte fs_ed_* Nature Reviews icons)"
         : "Studio 3D (shaded fs_studio_* / niaid_* / servier_* icons, or fs_ed_* if editorial flat is requested)";
+    const redactStrings = privacyTier !== "open_local_default";
     const contextHeader = st.hasActiveDoc
-      ? `Active document: ${d.documentId} (rev ${docStore.rev}) | Title: "${d.title}" | Preset: ${d.journalPreset} (${d.artboard.widthMm}x${d.artboard.heightMm} mm) | Layers: ${d.layers.map((l) => l.id).join(", ")} | Nodes: ${Object.keys(d.nodes).length} | Style: ${styleHint}`
+      ? redactStrings
+        ? `Active document: ${d.documentId} (rev ${docStore.rev}) | Preset: ${d.journalPreset} (${d.artboard.widthMm}x${d.artboard.heightMm} mm) | Nodes: ${Object.keys(d.nodes).length} | Style: ${styleHint} | Privacy: ${privacyTier} (titles/layers redacted)`
+        : `Active document: ${d.documentId} (rev ${docStore.rev}) | Title: "${d.title}" | Preset: ${d.journalPreset} (${d.artboard.widthMm}x${d.artboard.heightMm} mm) | Layers: ${d.layers.map((l) => l.id).join(", ")} | Nodes: ${Object.keys(d.nodes).length} | Style: ${styleHint}`
       : `Active document: none (Home screen) | Preferred style: ${styleHint} — call create_journal_plate to open a new figure in Studio.`;
+
+    const clampedDur = commitDurationDraft(animDurationDraft);
+    const motionBrief: CopilotMotionBrief | null = isAnimateMode
+      ? {
+          preset: animPreset,
+          durationS: clampedDur,
+          seamlessLoop: animLoop,
+          backdrop: animBackdrop,
+          paperTitle: redactStrings ? null : paperTitle.trim() || null,
+          doi: redactStrings ? null : paperDoi.trim() || null,
+          keyFinding: redactStrings ? null : keyFinding.trim() || null,
+        }
+      : null;
+
     const enrichedPrompt = [contextHeader, text].join("\n");
 
     if (mcpConnected && runtime) {
       const runKey = `copilot-${Date.now().toString(36)}`;
       setRunning(true);
-      setLiveActivity({ count: 0, lastTool: "connecting…", ok: true });
+      setLiveActivity({ count: 0, lastTool: isAnimateMode ? "reading scene…" : "connecting…", ok: true });
       setOutput(null);
       setActiveCopilotRunKey(runKey);
       try {
@@ -336,12 +463,22 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           hasImageAttachment,
           activeDocJson,
           activeDocRev: st.hasActiveDoc ? docStore.rev : null,
+          mode: isAnimateMode ? "animate" : "build",
+          motionBrief,
         });
         const modified = res.modifiedDocs ?? [];
         for (const ev of modified) {
           applyMcpDocSync(ev, runKey);
         }
-        if (modified.length > 0) {
+        if (isAnimateMode) {
+          if (res.exitCode === 0 && !res.timedOut && modified.length > 0) {
+            studio.set({ motionDockOpen: true });
+            playbackStore.seek(0);
+            toast(`Animation ready for “${docStore.doc.title}” — Motion Timeline opened.`);
+          } else if (res.timedOut || (res.exitCode !== null && res.exitCode !== 0)) {
+            toast("Copilot Animate run did not produce a valid animation.", "warn");
+          }
+        } else if (modified.length > 0) {
           const last = modified[modified.length - 1];
           toast(
             last.created
@@ -365,17 +502,59 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       return;
     }
 
-    const brief = [
-      `# FigSmith Semantic Figure Brief (Vetted-Vector MCP)`,
-      `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}×${d.artboard.heightMm} mm) | Privacy: ${privacyTier}`,
-      `Target: ${activeProvider?.displayName ?? selectedProvider} · model=${effectiveModel ?? "cli-default"}${selectedEffort ? ` · effort=${selectedEffort}` : ""}`,
-      `Nodes currently on canvas: ${Object.keys(d.nodes).length}`,
-      `Request: ${text}`,
-      `Instructions: Use FigSmith's 28 vetted-vector MCP tools and run_reviewer_audit before export.`,
-    ].join("\n");
+    const brief = isAnimateMode
+      ? [
+          `# FigSmith Scientific Animation Brief (Motion MCP)`,
+          `Document: ${d.documentId} | Preset: ${animPreset} (${MOTION_PRESETS[animPreset].widthPx}×${MOTION_PRESETS[animPreset].heightPx}) | Duration: ${clampedDur}s | Loop: ${animLoop ? "Yes" : "No"} | Backdrop: ${animBackdrop}`,
+          `Target: ${activeProvider?.displayName ?? selectedProvider} · model=${effectiveModel ?? "cli-default"}${selectedEffort ? ` · effort=${selectedEffort}` : ""} | Privacy: ${privacyTier}`,
+          ...(motionBrief?.paperTitle ? [`Paper Title: ${motionBrief.paperTitle}`] : []),
+          ...(motionBrief?.doi ? [`DOI: ${motionBrief.doi}`] : []),
+          ...(motionBrief?.keyFinding ? [`Key Finding: ${motionBrief.keyFinding}`] : []),
+          `Direction: ${text}`,
+          `Instructions: Call get_scene_summary and list_motion_presets, then configure_motion, add_motion_beat, animate_nodes, and validate_motion without altering the base figure.`,
+        ].join("\n")
+      : [
+          `# FigSmith Semantic Figure Brief (Vetted-Vector MCP)`,
+          `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}×${d.artboard.heightMm} mm) | Privacy: ${privacyTier}`,
+          `Target: ${activeProvider?.displayName ?? selectedProvider} · model=${effectiveModel ?? "cli-default"}${selectedEffort ? ` · effort=${selectedEffort}` : ""}`,
+          `Nodes currently on canvas: ${Object.keys(d.nodes).length}`,
+          `Request: ${text}`,
+          `Instructions: Use FigSmith's 34 vetted-vector MCP tools and run_reviewer_audit before export.`,
+        ].join("\n");
     setOutput(brief);
     await copyText(brief);
-    toast("Semantic brief copied — paste into Claude Code, Codex, Antigravity, Cursor, or Ollama.");
+    toast(
+      isAnimateMode
+        ? "Animation brief copied — paste into your AI CLI, or click Auto-Animate below."
+        : "Semantic brief copied — paste into Claude Code, Codex, Antigravity, Cursor, or Ollama.",
+    );
+  };
+
+  const applyZeroAiRecipe = (recipeId: MotionRecipeId) => {
+    const st = studio.get();
+    if (!st.hasActiveDoc || Object.keys(docStore.doc.nodes).length === 0) {
+      toast("Open or build a non-empty figure before animating.", "warn");
+      return;
+    }
+    const clampedDur = commitDurationDraft(animDurationDraft);
+    const generated = generateMotionRecipe(docStore.doc, recipeId, {
+      preset: animPreset,
+      durationS: clampedDur,
+      backdrop: animBackdrop,
+      citation:
+        paperTitle.trim() || paperDoi.trim()
+          ? { title: paperTitle.trim() || null, doi: paperDoi.trim() || null }
+          : docStore.doc.motion?.citation ?? null,
+    });
+    const res = docStore.commit([{ op: "motion", motion: generated }], `Auto-Animate (${recipeId})`);
+    if (res.ok) {
+      studio.set({ view: "studio", motionDockOpen: true, motionSelectedBeatId: generated.beats[0]?.id ?? null });
+      playbackStore.configure(generated.durationS, MOTION_PRESETS[generated.preset].fps, generated.seamlessLoop);
+      playbackStore.seek(0);
+      toast(`Generated ${generated.beats.length} beats & ${generated.tracks.length} tracks offline.`);
+    } else {
+      toast(`Auto-Animate failed: ${res.error}`, "error");
+    }
   };
 
   const tiers: { id: PrivacyTier; label: string; desc: string }[] = [
@@ -403,7 +582,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       }}
     >
       <div className="ai-header">
-        <Terminal size={15} />
+        {drawerMode === "animate" ? <Clapperboard size={15} className="green" /> : <Terminal size={15} />}
         <strong className="grow truncate">Copilot &amp; MCP</strong>
         <span className={`tag ${mcpConnected ? "green" : ""}`} data-testid="mcp-bridge-badge">
           {badgeLabel}
@@ -413,7 +592,38 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         </button>
       </div>
 
+      <div className="ai-byoa-strip" data-testid="ai-byoa-subtitle">
+        <span className="led on" aria-hidden="true" />
+        <span className="truncate">Your CLI subscription · $0 FigSmith AI fees</span>
+      </div>
+
       <div className="dock-body scroll">
+        <div className="ai-mode-bar">
+          <div className="segment ai-mode-tabs" role="tablist" aria-label="Copilot mode" data-testid="ai-mode-tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={drawerMode === "build"}
+              data-testid="ai-mode-build"
+              className={drawerMode === "build" ? "active" : ""}
+              onClick={() => studio.set({ aiDrawerMode: "build" })}
+            >
+              Build Figure
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={drawerMode === "animate"}
+              data-testid="ai-mode-animate"
+              className={drawerMode === "animate" ? "active" : ""}
+              onClick={() => studio.set({ aiDrawerMode: "animate" })}
+            >
+              <Sparkles size={11} />
+              Animate Figure
+            </button>
+          </div>
+        </div>
+
         <section className="insp-section">
           <h4 style={{ marginBottom: 6 }}>Provider</h4>
           <Picker
@@ -520,15 +730,120 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             </small>
           )}
 
+          {drawerMode === "animate" && (
+            <div className="ai-animate-brief" data-testid="ai-animate-brief">
+              <h4 style={{ marginTop: 14, marginBottom: 6 }}>Animation format &amp; timing</h4>
+              <Picker
+                ariaLabel="Animation format preset"
+                triggerTestId="ai-animate-preset-picker"
+                value={animPreset}
+                options={animPresetOptions}
+                onChange={(nextP) => {
+                  const defDur = MOTION_PRESETS[nextP].defaultDurationS;
+                  setAnimPreset(nextP);
+                  setAnimDurationS(defDur);
+                  setAnimDurationDraft(String(defDur));
+                  setAnimBackdrop(MOTION_PRESETS[nextP].defaultBackdrop);
+                }}
+              />
+              <div className="row" style={{ marginTop: 8, gap: 6 }}>
+                <label className="field grow">
+                  <span className="k">Dur</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    step="any"
+                    aria-label="Animation duration seconds"
+                    data-testid="ai-animate-duration"
+                    value={animDurationDraft}
+                    onKeyDown={(e) => {
+                      e.stopPropagation();
+                      if (e.key === "Enter") {
+                        commitDurationDraft(animDurationDraft);
+                        (e.target as HTMLInputElement).blur();
+                      }
+                    }}
+                    onChange={(e) => setAnimDurationDraft(e.target.value)}
+                    onBlur={() => commitDurationDraft(animDurationDraft)}
+                  />
+                  <span className="u">s</span>
+                </label>
+                <button
+                  type="button"
+                  className={`secondary xs ${animLoop ? "active" : ""}`}
+                  aria-pressed={animLoop}
+                  data-testid="ai-animate-loop-btn"
+                  onClick={() => setAnimLoop((v) => !v)}
+                >
+                  <Repeat size={11} />
+                  Loop
+                </button>
+              </div>
+
+              <div className="stack" style={{ gap: 6, marginTop: 10 }}>
+                <input
+                  type="text"
+                  className="ai-brief-input"
+                  aria-label="Paper title (optional)"
+                  data-testid="ai-animate-paper-title"
+                  placeholder="Paper title (optional credit footer)"
+                  value={paperTitle}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  onChange={(e) => setPaperTitle(e.target.value)}
+                />
+                <input
+                  type="text"
+                  className="ai-brief-input"
+                  aria-label="DOI (optional)"
+                  data-testid="ai-animate-doi"
+                  placeholder="DOI (optional, e.g. 10.1038/...)"
+                  value={paperDoi}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  onChange={(e) => setPaperDoi(e.target.value)}
+                />
+                <input
+                  type="text"
+                  className="ai-brief-input"
+                  aria-label="Key finding (approved scientific wording)"
+                  data-testid="ai-animate-key-finding"
+                  placeholder="Key finding (optional approved wording)"
+                  value={keyFinding}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  onChange={(e) => setKeyFinding(e.target.value)}
+                />
+              </div>
+
+              <div className="ai-motion-chips" style={{ marginTop: 10 }}>
+                {ANIMATE_PROMPT_CHIPS.map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    className="filter-pill"
+                    data-testid={`ai-motion-chip-${chip.id}`}
+                    onClick={() => setPrompt(chip.prompt)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <label className="field-label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 14, marginBottom: 6 }}>
-            Figure prompt
+            {drawerMode === "animate" ? "Animation direction" : "Figure prompt"}
           </label>
           <textarea
+            ref={promptRef}
             id="ai-prompt-textarea"
-            aria-label="Personal AI figure prompt"
+            aria-label={drawerMode === "animate" ? "Personal AI animation prompt" : "Personal AI figure prompt"}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder={`Describe an edit for ${snap.doc.journalPreset} (e.g. "Dock GPCR on curved bilayer, add +P signaling arrow, run Reviewer #2")…`}
+            placeholder={
+              drawerMode === "animate"
+                ? `Describe how to animate "${snap.doc.title}" (e.g. "Start with full overview, zoom into receptor binding, draw +P signaling arrows, finish with credits")…`
+                : `Describe an edit for ${snap.doc.journalPreset} (e.g. "Dock GPCR on curved bilayer, add +P signaling arrow, run Reviewer #2")…`
+            }
             rows={4}
             className="ai-textarea"
             onKeyDown={(e) => {
@@ -548,8 +863,25 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           <div className="row" style={{ marginTop: 10 }}>
             <small className="grow mono truncate" title={`${activeProvider?.displayName} · ${modelSummary}${selectedEffort ? ` · ${selectedEffort}` : ""}`}>
               {modelSummary}
-              {selectedEffort ? ` · ${selectedEffort}` : ""} · {snap.doc.journalPreset}
+              {selectedEffort ? ` · ${selectedEffort}` : ""} · {drawerMode === "animate" ? animPreset : snap.doc.journalPreset}
             </small>
+            {drawerMode === "animate" && (
+              <button
+                type="button"
+                className="secondary sm"
+                data-testid="ai-animate-zero-ai-btn"
+                disabled={!hasActiveDoc || Object.keys(snap.doc.nodes).length === 0}
+                title={
+                  hasActiveDoc && Object.keys(snap.doc.nodes).length > 0
+                    ? "Generate instant deterministic animation offline (no AI)"
+                    : "Open a non-empty figure first"
+                }
+                onClick={() => applyZeroAiRecipe(animLoop ? "loop" : "pathway")}
+              >
+                <Wand2 size={12} />
+                Auto
+              </button>
+            )}
             <button
               type="button"
               className="primary sm"
@@ -557,7 +889,13 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               onClick={() => void handleRunPrompt()}
             >
               <Send size={12} />
-              {running ? "Running…" : mcpConnected ? "Run Copilot" : "Copy Brief"}
+              {running
+                ? "Running…"
+                : mcpConnected
+                  ? drawerMode === "animate"
+                    ? "Animate"
+                    : "Run Copilot"
+                  : "Copy Brief"}
             </button>
           </div>
           {running && liveActivity && (
@@ -572,7 +910,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           <details className="qc-details" data-testid="ai-setup-disclosure">
             <summary>CLI &amp; MCP host setup (Claude, Codex, Cursor, Ollama)</summary>
             <small style={{ marginBottom: 8 }}>
-              Bring your own local agent CLI — zero extra API keys, 28 vetted-vector MCP tools.
+              Bring your own local agent CLI — zero extra API keys, 34 vetted-vector MCP tools (including 6 Motion tools).
             </small>
             <div className="card" style={{ padding: "6px 8px", display: "flex", alignItems: "center", gap: 6 }}>
               <code className="grow truncate" title={INSTALL_CMD}>

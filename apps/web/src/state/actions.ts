@@ -2,7 +2,7 @@
 // (R-14: no stubs). Full-stack wired to pure-Rust figsmith-wasm (PDF/TIFF/.figsmithz/audit)
 // and Tauri v2 Desktop IPC (lazy macOS NSPasteboard, Privacy Shield, native dialogs).
 import { editsForFix, resequenceEdits } from "../audit/fixes";
-import { creditText, legendCredits } from "../audit/presentation";
+import { ccBy3NoticeMarkdown, creditText, legendCredits } from "../audit/presentation";
 import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
 import {
@@ -701,35 +701,61 @@ export async function openDocument() {
 export async function exportFigure(format: "svg" | "png" | "pdf" | "tiff", dpi = 300) {
   const d = doc();
   const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
+  const credits = creditText(d);
+  const ccBy3Notice = ccBy3NoticeMarkdown(d);
+  const legend = legendCredits(d);
+  const attributionMarkdown = credits
+    ? `# Credits for ${base}\n\n${ccBy3Notice}${legend ? `${legend}\n\n` : ""}${credits}`
+    : null;
+  const ext = format === "tiff" ? "tif" : format;
   try {
+    let outcome: import("../bridge/platform").SaveOutcome;
     if (format === "pdf") {
       const { bytes } = await wasmRuntime.exportFigure(d, { format: "pdf", dpi: null }, true);
-      const r = await saveFile(new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }), `${base}.pdf`, "pdf");
-      if (r.kind !== "cancelled") {
+      outcome = await saveFile(
+        new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
+        `${base}.pdf`,
+        "pdf",
+        null,
+        { attributionMarkdown },
+      );
+      if (outcome.kind !== "cancelled") {
         toast(`Exported Type-42 Vector PDF via Rust krilla (${(bytes.byteLength / 1024).toFixed(1)} KB, editable Arimo + STIX Two Math text).`);
       }
     } else if (format === "tiff") {
       const { bytes } = await wasmRuntime.exportFigure(d, { format: "tiff", dpi }, true);
-      const r = await saveFile(new Blob([bytes as unknown as BlobPart], { type: "image/tiff" }), `${base}.tif`, "tiff");
-      if (r.kind !== "cancelled") {
+      outcome = await saveFile(
+        new Blob([bytes as unknown as BlobPart], { type: "image/tiff" }),
+        `${base}.tif`,
+        "tiff",
+        null,
+        { attributionMarkdown },
+      );
+      if (outcome.kind !== "cancelled") {
         toast(`Exported PLOS-PACE LZW TIFF via Rust (${dpi} DPI, ${(bytes.byteLength / 1024).toFixed(1)} KB, Predictor=2 RGB8).`);
       }
     } else if (format === "svg") {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
       const svg = await exportSvg(d, list);
-      const r = await saveFile(new Blob([svg], { type: "image/svg+xml" }), `${base}.svg`, "svg");
-      if (r.kind !== "cancelled") toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
+      outcome = await saveFile(
+        new Blob([svg], { type: "image/svg+xml" }),
+        `${base}.svg`,
+        "svg",
+        null,
+        { attributionMarkdown },
+      );
+      if (outcome.kind !== "cancelled") toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
     } else {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
       const png = await exportPng(d, list, dpi);
-      const r = await saveFile(png, `${base}.png`, "png");
-      if (r.kind !== "cancelled") toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
+      outcome = await saveFile(png, `${base}.png`, "png", null, { attributionMarkdown });
+      if (outcome.kind !== "cancelled") toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
     }
-    const credits = creditText(d);
-    if (credits) {
+    // Only emit browser attribution download in plain browser download mode (never on cancel, Desktop, or showSaveFilePicker)
+    if (attributionMarkdown && outcome.kind === "download" && !env.isTauri) {
       downloadBlob(
-        new Blob([`# Credits for ${base}\n\n${credits}`], { type: "text/markdown" }),
-        `${base}.${format}.ATTRIBUTION.md`,
+        new Blob([attributionMarkdown], { type: "text/markdown" }),
+        `${base}.${ext}.ATTRIBUTION.md`,
       );
     }
   } catch (e) {

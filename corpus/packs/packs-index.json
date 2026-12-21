@@ -25,7 +25,7 @@
         "US-Gov-PD": 582
       },
       "pack_id": "pack-core-hero",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
+      "path": "corpus/packs/pack-core-hero.fspack",
       "ruzstd_verified": true,
       "sha256": "993af55a44528f66d2da7cd5367c40622c7d53ef4ab5e5dac8b1392204762802",
       "source_counts": {
@@ -61,7 +61,7 @@
         "US-Gov-PD": 810
       },
       "pack_id": "pack-niaid-bioart",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
+      "path": "corpus/packs/pack-niaid-bioart.fspack",
       "ruzstd_verified": true,
       "sha256": "1c158db7c4c869e86c2b415d2923af84f0ea2ff184a319102d6eaa5292699c9c",
       "source_counts": {
@@ -90,7 +90,7 @@
         "CC-BY-4.0": 647
       },
       "pack_id": "pack-reactome-molecular",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
+      "path": "corpus/packs/pack-reactome-molecular.fspack",
       "ruzstd_verified": true,
       "sha256": "200abf243ce65055c295192adacbb8ee1a10e05ffc52b3371f7b3f53cc9bffcc",
       "source_counts": {
@@ -121,7 +121,7 @@
         "CC0-1.0": 484
       },
       "pack_id": "pack-health-clinical-cc0",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
+      "path": "corpus/packs/pack-health-clinical-cc0.fspack",
       "ruzstd_verified": true,
       "sha256": "a17da47c08b29f6c64512c85bc35104764eae3072f253c34b45a1dc842701de7",
       "source_counts": {
@@ -153,7 +153,7 @@
         "CC0-1.0": 70
       },
       "pack_id": "pack-scidraw-models",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
+      "path": "corpus/packs/pack-scidraw-models.fspack",
       "ruzstd_verified": true,
       "sha256": "5092ed6a8bb553846c4fcd796ffa778ff6b729515e427f515da3b02e305156cd",
       "source_counts": {
@@ -188,7 +188,7 @@
         "MIT": 8
       },
       "pack_id": "pack-bioicons-community",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
+      "path": "corpus/packs/pack-bioicons-community.fspack",
       "ruzstd_verified": true,
       "sha256": "5a57cff15f0341cf037846ac95d8148654262cef45aecb653cd5be93f6971d46",
       "source_counts": {
@@ -222,7 +222,7 @@
         "US-Gov-PD": 810
       },
       "pack_id": "pack-zero-attribution-cc0",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
+      "path": "corpus/packs/pack-zero-attribution-cc0.fspack",
       "ruzstd_verified": true,
       "sha256": "ff13d14103acfa80470c31395e6f900ea11da98e12c92ba1485722d0f4901a72",
       "source_counts": {

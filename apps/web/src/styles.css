@@ -424,12 +424,21 @@ input[type="range"]::-moz-range-thumb {
   min-height: 0;
   height: 100%;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Native-feeling draggable sidebar resize sashes (left library & right inspector) */
 body.resizing-col,
 body.resizing-col * {
   cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+body.resizing-row,
+body.resizing-row * {
+  cursor: row-resize !important;
   user-select: none !important;
   -webkit-user-select: none !important;
 }
@@ -868,6 +877,36 @@ body.resizing-col * {
   z-index: 15;
   overflow: visible;
 }
+.canvas-ribbon.compact {
+  gap: 2px;
+  padding: 0 6px;
+}
+.canvas-ribbon.compact .icon {
+  width: 26px;
+  height: 26px;
+}
+.canvas-ribbon.compact .divider {
+  margin: 0 2px;
+}
+.canvas-ribbon.compact .ribbon-zoom-pct {
+  min-width: 38px;
+  font-size: 10.5px;
+}
+.canvas-ribbon.compact .ribbon-fit {
+  padding: 0 5px;
+}
+.canvas-ribbon.compact .reviewer-pill {
+  padding: 0 6px;
+  font-size: 11px;
+}
+.canvas-ribbon.compact .animate-pill {
+  padding: 0 6px;
+}
+.canvas-ribbon.compact .ribbon-export {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
 
 .mode-switch {
   display: flex;
@@ -984,6 +1023,27 @@ body.resizing-col * {
   padding: 0 10px;
   font-size: 12px;
   gap: 6px;
+}
+
+.animate-pill {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--lift);
+  color: var(--sub);
+  font-size: 11.5px;
+  gap: 5px;
+}
+.animate-pill:hover:not(:disabled) {
+  border-color: var(--rim);
+  color: var(--text);
+}
+.animate-pill.active {
+  border-color: color-mix(in srgb, var(--green) 44%, var(--rim));
+  background: color-mix(in srgb, var(--green) 11%, var(--panel));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 18%, transparent);
 }
 
 /* =========================================================================
@@ -1366,6 +1426,7 @@ body.resizing-col * {
   background: var(--panel);
   min-width: 0;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1646,6 +1707,8 @@ body.resizing-col * {
   top: calc(var(--ribbon) + 8px);
   bottom: 8px;
   z-index: 30;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--rim);
   border-radius: 8px;
   box-shadow: var(--shadow);
@@ -1654,8 +1717,20 @@ body.resizing-col * {
 }
 
 /* =========================================================================
-   7. CLEAN UNOBSTRUCTED CANVAS WELL STAGE
+   7. CLEAN UNOBSTRUCTED CANVAS WELL STAGE + COLLAPSIBLE MOTION DOCK COLUMN
    ========================================================================= */
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--well);
+}
+.stage-column > .stage-shell {
+  flex: 1 1 auto;
+}
+
 .stage-shell {
   position: relative;
   min-width: 0;
@@ -2160,6 +2235,10 @@ body.resizing-col * {
   left: 0;
   right: auto;
 }
+.menu.menu-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
 .menu button {
   width: 100%;
   justify-content: flex-start;
@@ -2403,13 +2482,51 @@ body.resizing-col * {
 
 /* Personal AI Dock & Sheet */
 .ai-header {
-  height: 44px;
-  padding: 0 12px;
+  min-height: 46px;
+  padding: 6px 12px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   gap: 8px;
   flex: none;
+}
+.ai-byoa-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--green) 7%, var(--panel));
+  color: var(--green);
+  font-size: 10.5px;
+  font-weight: 500;
+  flex: none;
+  min-width: 0;
+}
+.ai-mode-bar {
+  padding: 10px 18px 0;
+}
+.ai-mode-tabs button {
+  gap: 5px;
+  font-weight: 500;
+}
+.ai-brief-input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--lift);
+  color: var(--text);
+  font-size: 11.5px;
+}
+.ai-brief-input:focus-visible {
+  border-color: var(--rim);
+}
+.ai-motion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 .ai-textarea {
   width: 100%;
@@ -2698,26 +2815,553 @@ body.resizing-col * {
   gap: 6px;
 }
 
-/* Toast (Pixelogy top-right crisp instrument toast) */
+/* Toast (Pixelogy bottom-right crisp instrument toast — clears Ribbon, MotionDock tracks, Inspector & Modals!) */
 .toast {
   position: fixed;
-  z-index: 95;
-  top: calc(var(--top) + 12px);
+  z-index: 70;
+  bottom: calc(var(--bottom) + 12px);
   right: 16px;
-  max-width: min(520px, 92vw);
-  padding: 9px 14px;
-  border-radius: 5px;
+  max-width: min(460px, 90vw);
+  padding: 8px 14px;
+  border-radius: 6px;
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--rim);
   box-shadow: var(--shadow);
-  font-size: 12.5px;
+  font-size: 12px;
+  pointer-events: none;
 }
 .toast.warn {
   border-left: 3px solid var(--amber);
 }
 .toast.error {
   border-left: 3px solid var(--red);
+}
+
+/* =========================================================================
+   9b. MOTION STUDIO TIMELINE DOCK & VIDEO EXPORT MODAL
+   ========================================================================= */
+.motion-dock {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-top: 1px solid var(--rim);
+  min-width: 0;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 12;
+}
+
+.resize-sash-h {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 9px;
+  cursor: row-resize;
+  z-index: 30;
+  touch-action: none;
+  outline: none;
+}
+.resize-sash-h::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 2px;
+  background: transparent;
+  transition: background-color 110ms ease;
+}
+.resize-sash-h:hover::after,
+.resize-sash-h:focus-visible::after,
+.resize-sash-h.dragging::after {
+  background: var(--green);
+}
+
+.motion-toolbar {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  flex: none;
+  min-width: 0;
+}
+.motion-toolbar.compact {
+  gap: 4px;
+  padding: 0 7px;
+}
+.motion-toolbar.compact .motion-format-picker {
+  min-width: 82px;
+  max-width: 124px;
+}
+.motion-toolbar.compact .motion-timecode {
+  padding: 0 5px;
+  font-size: 10.5px;
+}
+.motion-toolbar.compact .divider {
+  margin: 0 2px;
+}
+
+.motion-cluster {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.motion-cluster-right {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.motion-play-btn.active {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 36%, var(--rim));
+  background: color-mix(in srgb, var(--green) 12%, var(--panel));
+}
+
+.motion-timecode {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--well);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+.motion-timecode:hover {
+  border-color: var(--rim);
+}
+
+.motion-format-picker {
+  width: auto;
+  min-width: 112px;
+  max-width: 176px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 11px;
+  gap: 5px;
+}
+.motion-picker-val {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.motion-backdrop-btn {
+  border: 1px solid var(--line);
+  background: var(--lift);
+  color: var(--sub);
+  gap: 5px;
+}
+.motion-backdrop-btn:hover {
+  border-color: var(--rim);
+  color: var(--text);
+}
+
+.motion-beat-editor {
+  min-height: 30px;
+  padding: 3px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--lift);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+  min-width: 0;
+}
+.motion-inline-input {
+  height: 23px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  min-width: 0;
+}
+.motion-inline-input.title {
+  flex: 0 1 118px;
+  min-width: 64px;
+  font-weight: 500;
+}
+.motion-cam-picker {
+  width: auto;
+  min-width: 108px;
+  max-width: 148px;
+  min-height: 23px;
+  height: 23px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.motion-beat-editor.compact {
+  gap: 4px;
+  padding: 3px 6px;
+}
+.motion-beat-editor.compact .motion-cam-picker {
+  min-width: 72px;
+  max-width: 96px;
+}
+.motion-delete-btn:hover:not(:disabled) {
+  color: var(--red);
+}
+
+.motion-timeline {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--well);
+}
+
+.motion-ruler-row {
+  height: 26px;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 8;
+}
+
+.motion-gutter {
+  width: 162px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 11px;
+  color: var(--sub);
+  min-width: 0;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+}
+.motion-gutter-head {
+  justify-content: space-between;
+  padding: 0 6px;
+  z-index: 9;
+}
+.motion-zoom-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.motion-zoom-fit {
+  height: 20px;
+  padding: 0 4px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.motion-ruler {
+  position: relative;
+  flex: none;
+  height: 100%;
+  cursor: ew-resize;
+  background:
+    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 10%) left bottom / 100% 6px no-repeat;
+}
+.motion-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--rim);
+  pointer-events: none;
+}
+.motion-tick-label {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: 9.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.motion-playhead-cap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--green);
+  transform: translateX(-1px);
+  pointer-events: none;
+  z-index: 5;
+}
+.motion-playhead-cap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--green);
+}
+
+.motion-tracks-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  position: relative;
+}
+.motion-tracks-inner {
+  position: relative;
+  min-height: 100%;
+}
+.motion-lanes-body {
+  position: relative;
+}
+
+.motion-playhead-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 4;
+}
+.motion-playhead-offset {
+  margin-left: 162px;
+  flex: none;
+  position: relative;
+}
+.motion-playhead-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1.5px;
+  background: var(--green);
+  transform: translateX(-0.75px);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--green) 45%, transparent);
+}
+
+.motion-lane-row {
+  display: flex;
+  align-items: stretch;
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.motion-lane-row.motion-beats-row {
+  height: 30px;
+  background: color-mix(in srgb, var(--panel) 55%, var(--well));
+  position: sticky;
+  top: 26px;
+  z-index: 7;
+}
+.motion-lane-row.motion-beats-row .motion-gutter {
+  z-index: 8;
+}
+.motion-lane-row.selected .motion-gutter {
+  background: var(--selected);
+  color: var(--text);
+}
+.motion-track-gutter {
+  cursor: pointer;
+}
+.motion-track-gutter:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.motion-track-remove {
+  opacity: 0;
+  width: 18px !important;
+  height: 18px !important;
+}
+.motion-track-gutter:hover .motion-track-remove,
+.motion-track-remove:focus-visible {
+  opacity: 0.9;
+}
+.motion-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.motion-lane {
+  flex: none;
+  position: relative;
+}
+
+.motion-bar {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: grab;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: border-color 90ms, box-shadow 90ms;
+}
+.motion-bar:active {
+  cursor: grabbing;
+}
+.motion-bar-label {
+  pointer-events: none;
+  min-width: 0;
+}
+.motion-bar-icon {
+  flex: none;
+  pointer-events: none;
+}
+.motion-bar-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.motion-bar-handle.left {
+  left: 0;
+}
+.motion-bar-handle.right {
+  right: 0;
+}
+.motion-bar-handle:hover {
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+}
+
+.beat-bar {
+  background: color-mix(in srgb, var(--green) 16%, var(--panel));
+  border-color: color-mix(in srgb, var(--green) 42%, var(--rim));
+  color: var(--text);
+}
+.beat-bar.selected {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+
+.action-bar.fam-enter {
+  background: color-mix(in srgb, var(--green) 14%, var(--lift));
+  border-color: color-mix(in srgb, var(--green) 36%, var(--line));
+  color: var(--text);
+}
+.action-bar.fam-draw {
+  background: color-mix(in srgb, var(--focus) 16%, var(--lift));
+  border-color: color-mix(in srgb, var(--focus) 42%, var(--line));
+  color: var(--text);
+}
+.action-bar.fam-focus {
+  background: color-mix(in srgb, var(--amber) 16%, var(--lift));
+  border-color: color-mix(in srgb, var(--amber) 42%, var(--line));
+  color: var(--text);
+}
+.action-bar.fam-meta {
+  background: color-mix(in srgb, #a78bfa 16%, var(--lift));
+  border-color: color-mix(in srgb, #a78bfa 42%, var(--line));
+  color: var(--text);
+}
+.action-bar.selected {
+  border-color: var(--text);
+}
+
+.motion-empty-state {
+  height: 100%;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  text-align: center;
+}
+.motion-empty-copy strong {
+  font-size: 12.5px;
+  display: block;
+}
+.motion-empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.motion-add-track-row {
+  height: 30px;
+  border-bottom: 0;
+}
+
+/* Motion Export Modal */
+.motion-export-dialog {
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+}
+.motion-export-dialog .grid2 {
+  gap: 16px;
+}
+.motion-export-sub {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.motion-credit-locked-card {
+  border-color: color-mix(in srgb, var(--green) 36%, var(--line));
+  background: color-mix(in srgb, var(--green) 6%, var(--lift));
+}
+.locked-toggle-row {
+  cursor: default;
+  opacity: 1;
+}
+.toggle-switch[aria-checked="true"] .switch-track.locked-on {
+  background: var(--green);
+}
+.toggle-switch[aria-checked="true"] .switch-track.locked-on i {
+  transform: translateX(13px);
+  background: #ffffff;
+}
+.motion-export-errors {
+  border-color: color-mix(in srgb, var(--red) 44%, var(--line));
+  background: color-mix(in srgb, var(--red) 7%, var(--lift));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.motion-export-notice {
+  border-color: color-mix(in srgb, var(--green) 30%, var(--line));
+  background: color-mix(in srgb, var(--green) 7%, var(--lift));
+}
+.motion-export-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 4px 2px;
+}
+.motion-export-issues {
+  border-color: color-mix(in srgb, var(--amber) 34%, var(--line));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.motion-export-done {
+  border-color: color-mix(in srgb, var(--green) 42%, var(--line));
+  background: color-mix(in srgb, var(--green) 9%, var(--lift));
 }
 
 /* =========================================================================

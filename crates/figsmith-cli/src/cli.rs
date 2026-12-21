@@ -154,6 +154,21 @@ pub enum Commands {
         #[command(subcommand)]
         op: CopilotOp,
     },
+    /// Inspect or validate declarative Motion Studio timelines (`motion validate <file>`).
+    Motion {
+        #[command(subcommand)]
+        op: MotionOp,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum MotionOp {
+    /// Validate a figure's motion timeline for structure, timing, loop continuity, and export readiness.
+    Validate {
+        file: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -230,21 +245,31 @@ pub enum CopilotOp {
     },
 }
 
-/// Parse active PrivacyPolicy from CLI override or environment (`FIGSMITH_PRIVACY_TIER` / `FIGSMITH_PRIVACY_MODE`).
-/// Unrecognized non-empty values fail closed to `MetricsOnlyRedaction` (Ruling R-18).
-pub fn resolve_privacy_policy(cli_override: Option<&str>) -> PrivacyPolicy {
-    let raw = cli_override
-        .map(str::to_owned)
-        .or_else(|| std::env::var("FIGSMITH_PRIVACY_TIER").ok())
-        .or_else(|| std::env::var("FIGSMITH_PRIVACY_MODE").ok());
-    let lowered = raw.as_deref().map(|s| s.trim().to_ascii_lowercase());
-    let normalized = lowered.as_deref().map(|s| match s {
+/// Parse one privacy tier string (treating unset/empty as `OpenLocalDefault` and failing closed
+/// to `MetricsOnlyRedaction` on unrecognized non-empty values).
+fn parse_privacy_policy_single(raw: Option<&str>) -> PrivacyPolicy {
+    let Some(val) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return PrivacyPolicy::default();
+    };
+    let lowered = val.to_ascii_lowercase();
+    let normalized = match lowered.as_str() {
         "open" => "open_local_default",
         "metrics" => "metrics_only_redaction",
         "airgap" | "airgapped" => "airgapped_local_only",
         other => other,
-    });
-    PrivacyPolicy::from_config(normalized)
+    };
+    PrivacyPolicy::from_config(Some(normalized))
+}
+
+/// Parse active PrivacyPolicy monotonically from BOTH `FIGSMITH_PRIVACY_TIER` and
+/// `FIGSMITH_PRIVACY_MODE` plus optional CLI `--privacy` override (`#53 #6`).
+/// Callers may escalate via `--privacy`, NEVER downgrade below an environment-enforced floor.
+pub fn resolve_privacy_policy(cli_override: Option<&str>) -> PrivacyPolicy {
+    let env_tier = std::env::var("FIGSMITH_PRIVACY_TIER").ok();
+    let env_mode = std::env::var("FIGSMITH_PRIVACY_MODE").ok();
+    let env_floor = parse_privacy_policy_single(env_tier.as_deref())
+        .compose(parse_privacy_policy_single(env_mode.as_deref()));
+    env_floor.compose(parse_privacy_policy_single(cli_override))
 }
 
 fn infer_format(path: &Path) -> Option<TargetFormat> {
@@ -926,6 +951,81 @@ pub fn execute(cli: Cli) -> i32 {
                         }
                         1
                     }
+                }
+            }
+        },
+
+        Commands::Motion { op } => match op {
+            MotionOp::Validate {
+                file,
+                json: as_json,
+            } => {
+                let bytes = match fs::read(&file) {
+                    Ok(b) => b,
+                    Err(e) => {
+                        let msg = format!("read {}: {e}", file.display());
+                        if as_json {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&json!({
+                                    "valid": false,
+                                    "error": msg,
+                                }))
+                                .unwrap()
+                            );
+                        } else {
+                            eprintln!("Error: {msg}");
+                        }
+                        return 1;
+                    }
+                };
+                let doc = match io::load_any_lenient_motion(&bytes) {
+                    Ok(d) => d,
+                    Err(e) => {
+                        let msg = format!(
+                            "decode {}: {} ({})",
+                            file.display(),
+                            e.code.as_str(),
+                            e.pointer
+                        );
+                        if as_json {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&json!({
+                                    "valid": false,
+                                    "error": msg,
+                                }))
+                                .unwrap()
+                            );
+                        } else {
+                            eprintln!("Error: {msg}");
+                        }
+                        return 1;
+                    }
+                };
+                let report = figsmith_core::motion::validate_motion(&doc);
+                if as_json {
+                    println!("{}", serde_json::to_string_pretty(&report).unwrap());
+                } else {
+                    println!(
+                        "motion validate: valid={} frames={} duration={}s credits={} issues={}",
+                        report.valid,
+                        report.frame_count,
+                        report.duration_s,
+                        report.credit_count,
+                        report.issues.len()
+                    );
+                    for issue in &report.issues {
+                        println!(
+                            "  [{:?}] {} ({}): {}",
+                            issue.severity, issue.code, issue.pointer, issue.message
+                        );
+                    }
+                }
+                if report.valid {
+                    0
+                } else {
+                    4
                 }
             }
         },

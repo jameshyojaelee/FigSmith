@@ -2,6 +2,7 @@
 // Mod = Cmd on macOS, Ctrl elsewhere.
 import { wasmRuntime } from "../bridge/engine";
 import { env } from "../bridge/platform";
+import { playbackStore } from "../motion/playbackStore";
 import { JOURNAL_SPECS, PALETTE_LABEL, PRESET_LABEL } from "../scene/registry";
 import type { Palette, Preset } from "../scene/types";
 import * as A from "../state/actions";
@@ -14,6 +15,7 @@ import {
   selectStudioMode,
   studio,
   toast,
+  toggleMotionDock,
   type Tool,
 } from "../state/studio";
 import { viewport } from "../state/viewport";
@@ -52,6 +54,7 @@ export function shortcutLabel(keys?: string): string {
 
 const fitDoc = () => viewport.fit(docStore.doc.artboard.widthMm, docStore.doc.artboard.heightMm);
 const tool = (t: Tool) => () => studio.set({ tool: t });
+const needDoc = () => (studio.get().hasActiveDoc ? null : "Open a figure first");
 const needSel = () => (studio.get().selection.length ? null : "Select an object first");
 const needWasm = () =>
   wasmRuntime.isReady()
@@ -81,6 +84,28 @@ export function buildCommands(): Command[] {
     { id: "export-tiff600", title: "Export PLOS-PACE LZW TIFF · 600 DPI", group: "Export", run: () => void A.exportFigure("tiff", 600), disabled: needWasm },
     { id: "export-png", title: "Export PNG · 300 DPI", group: "Export", run: () => void A.exportFigure("png", 300) },
     { id: "export-png600", title: "Export PNG · 600 DPI", group: "Export", run: () => void A.exportFigure("png", 600) },
+    {
+      id: "export-motion-video",
+      title: "Export Animated Video…",
+      group: "Export",
+      disabled: needDoc,
+      run: () => {
+        if (!studio.get().hasActiveDoc) return;
+        playbackStore.pause();
+        studio.set({ view: "studio", motionDockOpen: true, motionExportOpen: true });
+      },
+    },
+    {
+      id: "toggle-motion-dock",
+      title: "Toggle Motion Studio Timeline",
+      group: "Motion",
+      keys: "Mod+Shift+M",
+      disabled: needDoc,
+      run: () => {
+        if (!studio.get().hasActiveDoc) return;
+        toggleMotionDock();
+      },
+    },
     {
       id: "preflight",
       title: "Open Reviewer #2 (Checks & Credits)",

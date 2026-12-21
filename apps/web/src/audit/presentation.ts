@@ -1,6 +1,6 @@
 // UI bindings for Reviewer #2 and the attribution ledger (pure, unit-tested).
 import { RULE_TITLE } from "./reviewer";
-import type { Box, Credit, FigSmithDocV1, Finding, Id, Metric, Report } from "../scene/types";
+import type { Box, Credit, FigSmithDocV1, Finding, Id, License, Metric, Report } from "../scene/types";
 
 export type DrawerRow = {
   key: string;
@@ -72,6 +72,22 @@ export function gateLabel(r: Report): string {
   }
 }
 
+const ZERO_ATTRIBUTION_SPDX = new Set<License>(["CC0-1.0", "PDM-1.0", "US-Gov-PD"]);
+
+/** Authoritative zero-attribution check derived strictly from SPDX license (never trusts persisted flag). */
+export function isZeroAttributionSpdx(spdx: License): boolean {
+  return ZERO_ATTRIBUTION_SPDX.has(spdx);
+}
+
+const MOD_HISTORY_RE = /\b(normaliz|recolor|canonicaliz|stripped|modif|harmoniz|tier=)/i;
+
+/** Detect whether a credit asset was normalized/modified beyond verbatim pass-through. */
+export function isCreditModified(c: Credit): boolean {
+  if (c.modifications_history.length > 1) return true;
+  if (c.modifications_history.some((entry) => MOD_HISTORY_RE.test(entry))) return true;
+  return c.normalization_tier !== "PreserveVerbatimSanitized";
+}
+
 /** Distinct placed assets per license, including hidden layers and nested groups. */
 export function creditsInUse(doc: FigSmithDocV1): Credit[] {
   const ids = new Set<Id>();
@@ -85,10 +101,21 @@ export function ccBy3Banner(doc: FigSmithDocV1): { show: boolean; count: number 
   return { show: count > 0, count };
 }
 
+/** Markdown callout block warning about CC-BY-3.0 strict attribution requirements (matches Rust CLI/MCP). */
+export function ccBy3NoticeMarkdown(doc: FigSmithDocV1): string {
+  const banner = ccBy3Banner(doc);
+  if (!banner.show) return "";
+  return [
+    `> **CC-BY-3.0 Strict Attribution Notice (${banner.count} asset${banner.count === 1 ? "" : "s"}):**`,
+    "> CC BY 3.0 has no 30-day automatic cure period. Preserve the title, author, source URL, license link (https://creativecommons.org/licenses/by/3.0/), and indication of modifications wherever this figure or animation is distributed.",
+    "",
+  ].join("\n");
+}
+
 /** One LF-terminated line per nonzero-credit asset (§4 credit text). */
 export function creditText(doc: FigSmithDocV1): string {
   return creditsInUse(doc)
-    .filter((c) => !c.zero_attribution_eligible)
+    .filter((c) => !isZeroAttributionSpdx(c.spdx))
     .map((c) => `${c.title} | ${c.author} | ${c.source_url} | ${c.spdx} | ${c.notice} | ${c.modifications_history.join(" → ")}\n`)
     .join("");
 }
@@ -97,9 +124,9 @@ export function creditText(doc: FigSmithDocV1): string {
 export function legendCredits(doc: FigSmithDocV1): string {
   const credits = creditsInUse(doc);
   if (!credits.length) return "";
-  const by = credits.filter((c) => !c.zero_attribution_eligible);
+  const by = credits.filter((c) => !isZeroAttributionSpdx(c.spdx));
   const pd = credits.length - by.length;
-  const parts = by.map((c) => `“${c.title}” by ${c.author} (${c.source}${c.source_url ? `, ${c.source_url}` : ""}), ${c.spdx.replace("CC-BY-", "CC BY ")}${c.modifications_history.length > 1 ? ", modified (recolored/normalized)" : ""}`);
+  const parts = by.map((c) => `“${c.title}” by ${c.author} (${c.source}${c.source_url ? `, ${c.source_url}` : ""}), ${c.spdx.replace("CC-BY-", "CC BY ")}${isCreditModified(c) ? ", modified (recolored/normalized)" : ""}`);
   const lead = by.length ? `Illustrations adapted from ${parts.join("; ")}.` : "";
   const tail = pd ? ` ${pd} additional public-domain/CC0 asset${pd === 1 ? "" : "s"} require no attribution.` : "";
   return (lead + tail).trim() + " Figure assembled with FigSmith (MIT).";

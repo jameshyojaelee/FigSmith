@@ -1,9 +1,19 @@
 cask "figsmith" do
-  version "0.1.0"
-  # Updated automatically from SHA256SUMS.txt on each tagged GitHub Release.
-  sha256 :no_check
+  arch arm: "arm64", intel: "x64"
 
-  url "https://github.com/jameshyojaelee/FigSmith/releases/download/v#{version}/FigSmith_#{version}_universal.dmg"
+  version "0.1.0"
+
+  on_arm do
+    # Updated automatically from SHA256SUMS.txt on each tagged GitHub Release.
+    sha256 :no_check
+  end
+
+  on_intel do
+    # Updated automatically from SHA256SUMS.txt on each tagged GitHub Release.
+    sha256 :no_check
+  end
+
+  url "https://github.com/jameshyojaelee/FigSmith/releases/download/v#{version}/FigSmith-macOS-#{arch}.dmg"
   name "FigSmith"
   desc "Local-first MIT biological schematic & multi-panel manuscript figure studio"
   homepage "https://github.com/jameshyojaelee/FigSmith"
@@ -26,7 +36,7 @@ cask "figsmith" do
   ]
 
   caveats <<~EOS
-    FigSmith ships as a Universal macOS binary (Apple Silicon ARM64 + Intel x64)
+    FigSmith ships native macOS binaries for Apple Silicon (arm64) and Intel (x64)
     with zero unsigned Quick Look/Spotlight .appex plugins (Ruling R-08).
 
     If macOS Gatekeeper flags an unnotarized open-source build on first launch:

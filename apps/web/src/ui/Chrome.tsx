@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Circle,
   CircleHelp,
+  Clapperboard,
   Clock3,
   Dna,
   FileUp,
@@ -69,6 +70,7 @@ import {
   selectStudioMode,
   studio,
   switchTab,
+  toggleMotionDock,
   useDoc,
   useStudio,
   type Tool,
@@ -105,7 +107,7 @@ const PRIVACY_META: Record<PrivacyTier, { short: string; label: string; desc: st
   open_local_default: {
     short: "Open local",
     label: "Open Local Default",
-    desc: "Localhost + approved host; zero telemetry, zero cloud uploads",
+    desc: "Zero FigSmith telemetry or servers (cloud CLIs use your provider; use Air-Gapped + Ollama for offline AI)",
     icon: ShieldCheck,
   },
   metrics_only_redaction: {
@@ -320,7 +322,7 @@ export function Header({ layout }: { layout: StudioLayout }) {
               <div style={{ padding: "2px 6px 6px" }}>
                 <strong>Privacy Shield · {privacyMeta.label}</strong>
                 <small style={{ marginTop: 2 }}>
-                  Zero telemetry, zero cloud uploads. Monotonic R-18 policy:
+                  Zero FigSmith telemetry or servers. Monotonic R-18 policy:
                 </small>
               </div>
               {(Object.keys(PRIVACY_META) as PrivacyTier[]).map((id) => {
@@ -480,8 +482,12 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
   const inspectorHidden = useStudio((s) => s.inspectorHidden);
   const inspectorOpen = useStudio((s) => s.inspectorOpen);
   const reviewerOpen = useStudio((s) => s.reviewerOpen);
+  const motionDockOpen = useStudio((s) => s.motionDockOpen);
   const zoom = useViewport((v) => v.camera.zoom);
   const docSnap = useDoc();
+  const hasMotion = Boolean(
+    docSnap.doc.motion && (docSnap.doc.motion.beats.length > 0 || docSnap.doc.motion.tracks.length > 0),
+  );
   const { report, checking } = useReportState();
 
   const [menu, setMenu] = useState<null | "mode" | "shape" | "plate" | "export" | "more">(null);
@@ -543,7 +549,12 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
   }
 
   return (
-    <div className="canvas-ribbon" role="toolbar" aria-label="Canvas tools" data-testid="canvas-ribbon">
+    <div
+      className={`canvas-ribbon ${layout.ribbon.compact ? "compact" : ""}`}
+      role="toolbar"
+      aria-label="Canvas tools"
+      data-testid="canvas-ribbon"
+    >
       {/* Segmented mode control (Pixelogy signature: active shows icon + label + 2 px underline; inactive shows icon only) */}
       {layout.ribbon.modeMenu ? (
         <div className="menu-anchor">
@@ -553,10 +564,11 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
             data-menu-trigger
             aria-haspopup="menu"
             aria-label={`Studio mode: ${activeMode.label}`}
+            title={`Studio mode: ${activeMode.label}`}
             onClick={() => setMenu(menu === "mode" ? null : "mode")}
           >
             <ActiveModeIcon size={15} />
-            <span>{activeMode.label}</span>
+            {!layout.ribbon.compact && <span>{activeMode.label}</span>}
             <ChevronDown size={12} />
           </button>
           {menu === "mode" && (
@@ -870,6 +882,20 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
           <span className="mono">{scoreText}</span>
         </button>
 
+        <button
+          type="button"
+          className={`animate-pill ${motionDockOpen ? "active" : ""}`}
+          data-testid="ribbon-animate-btn"
+          aria-pressed={motionDockOpen}
+          aria-label="Animate timeline"
+          title={`Motion Studio Timeline (${sc("toggle-motion-dock")})`}
+          onClick={() => toggleMotionDock()}
+        >
+          <Clapperboard size={14} />
+          {!layout.ribbon.modeMenu && <span>Animate</span>}
+          {hasMotion && <i className="led on" aria-hidden="true" />}
+        </button>
+
         <div className="menu-anchor">
           <button
             type="button"
@@ -993,6 +1019,7 @@ function ExportMenu({ close }: { close: () => void }) {
       <MenuItem id="export-tiff600" close={close} />
       <MenuItem id="export-png" close={close} />
       <MenuItem id="export-png600" close={close} />
+      <MenuItem id="export-motion-video" close={close} />
       <hr />
       <MenuItem id="save" close={close} label="Save .figsmith (canonical JSON)" />
       <MenuItem id="export-portable" close={close} label="Export .figsmithz (portable ZIP)" />

@@ -204,11 +204,12 @@ async function ensureDocSynced(
   docJson: string,
   extraAssets: ExtraAsset[],
 ): Promise<void> {
-  const key = `${docId}:${docJson.length}:${extraAssets.length}:${docJson.slice(0, 128)}:${docJson.slice(-128)}`;
-  if (key === lastDocKey) return;
-
+  const assetSig = extraAssets.map((a) => `${a.sha256}:${a.bytes.byteLength}`).join(",");
   const fileBytes = textEncoder.encode(docJson);
   const fileSha = await sha256Hex(fileBytes);
+  const key = `${docId}:${fileSha}:${assetSig}`;
+  if (key === lastDocKey) return;
+
   const buffers: Uint8Array[] = [fileBytes];
   const assetRefs: { index: number; bytes: number; sha256: string; mime: string }[] = [];
 

@@ -15,7 +15,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-REPO_ROOT = Path("/Users/hyojaelee/Projects/FigSmith")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 HERO_PACK = REPO_ROOT / "corpus" / "packs" / "pack-core-hero.fspack"
 TEMPLATES_DIR = REPO_ROOT / "corpus" / "templates"
 

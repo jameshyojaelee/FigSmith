@@ -12,7 +12,10 @@ use std::io::{Cursor, Read, Write};
 
 use crate::canon::{parse_strict, to_canonical_bytes};
 use crate::error::{Failure, FailureCode};
-use crate::schema::{validate, FigSmithDocV1, HashHex, Mime, SceneTree, SCHEMA_VERSION_LITERAL};
+use crate::schema::{
+    validate, validate_without_motion, FigSmithDocV1, HashHex, Mime, SceneTree,
+    SCHEMA_VERSION_LITERAL,
+};
 use crate::sha256_hex;
 
 /// ZIP local file header magic.
@@ -524,6 +527,48 @@ impl Loaded {
         match self {
             Loaded::Plain(d) => d,
             Loaded::Portable(b) => &b.document,
+        }
+    }
+}
+
+/// Decode plain bytes validating the base scene while allowing structurally invalid `motion`
+/// blocks to pass through for `validate_motion` reporting (CLI `figsmith motion validate`).
+pub fn decode_plain_lenient_motion(bytes: &[u8]) -> Result<FigSmithDocV1, Failure> {
+    if bytes.first() != Some(&b'{') {
+        return Err(Failure::invalid(""));
+    }
+    if bytes.len() as u64 > MAX_SCENE_OR_MEDIA_BYTES {
+        return Err(Failure::new(FailureCode::Limit, ""));
+    }
+    let value = parse_strict(bytes).map_err(|_| Failure::invalid(""))?;
+    match value.get("schemaVersion") {
+        Some(serde_json::Value::String(s)) if s == SCHEMA_VERSION_LITERAL => {}
+        Some(serde_json::Value::String(s)) if s.starts_with("figsmith-v") => {
+            return Err(Failure::new(
+                FailureCode::UnsupportedVersion,
+                "/schemaVersion",
+            ))
+        }
+        _ => return Err(Failure::invalid("/schemaVersion")),
+    }
+    let doc: FigSmithDocV1 = serde_json::from_value(value).map_err(|_| Failure::invalid(""))?;
+    validate_without_motion(&doc)?;
+    Ok(doc)
+}
+
+/// Magic-byte loader for `figsmith motion validate`: validates container + base scene without
+/// failing early on structural `motion` issues so full `MotionValidationReport` can be emitted.
+pub fn load_any_lenient_motion(bytes: &[u8]) -> Result<FigSmithDocV1, Failure> {
+    match sniff(bytes)? {
+        FileKind::Plain => decode_plain_lenient_motion(bytes),
+        FileKind::Portable => {
+            let members = read_zip_strict(bytes)?;
+            let scene = members
+                .into_iter()
+                .find(|m| m.name == ENTRY_SCENE)
+                .map(|m| m.data)
+                .ok_or_else(bad)?;
+            decode_plain_lenient_motion(&scene)
         }
     }
 }

@@ -26,6 +26,7 @@ export type ReportState = {
   report: Report;
   fromRust: boolean;
   checking: boolean;
+  auditError?: string | null;
 };
 
 export function useReportState(): ReportState {
@@ -37,6 +38,7 @@ export function useReportState(): ReportState {
     [snap.rev, snap.doc, target],
   );
   const [rustAudit, setRustAudit] = useState<{ key: string; report: Report } | null>(null);
+  const [auditFailure, setAuditFailure] = useState<{ key: string; error: string } | null>(null);
   const auditKey = `${snap.doc.documentId}:${snap.rev}:${snap.doc.journalPreset}:${target.format}:${target.dpi ?? "null"}`;
 
   useEffect(() => {
@@ -46,11 +48,16 @@ export function useReportState(): ReportState {
       .audit(docStore.doc, target)
       .then((rep) => {
         if (!cancelled) {
+          setAuditFailure(null);
           setRustAudit({ key: auditKey, report: { ...rep, rev: snap.rev } });
         }
       })
-      .catch(() => {
-        // Keep synchronous TS report on edge cases
+      .catch((err) => {
+        if (!cancelled) {
+          const msg = (err as Error)?.message ?? String(err);
+          console.warn("[FigSmith Reviewer #2] WASM audit fallback:", msg);
+          setAuditFailure({ key: auditKey, error: msg });
+        }
       });
     return () => {
       cancelled = true;
@@ -58,8 +65,14 @@ export function useReportState(): ReportState {
   }, [auditKey, wasm.status, snap.doc, snap.rev, target]);
 
   const fromRust = Boolean(rustAudit && rustAudit.key === auditKey);
-  const checking = wasm.status === "ready" && !fromRust;
-  return { report: fromRust ? rustAudit!.report : syncReport, fromRust, checking };
+  const failed = Boolean(auditFailure && auditFailure.key === auditKey);
+  const checking = wasm.status === "ready" && !fromRust && !failed;
+  return {
+    report: fromRust ? rustAudit!.report : syncReport,
+    fromRust,
+    checking,
+    auditError: failed ? auditFailure!.error : null,
+  };
 }
 
 export function useReport(): Report {

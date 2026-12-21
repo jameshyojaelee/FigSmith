@@ -46,7 +46,7 @@
     {
       "pack_id": "pack-core-hero",
       "filename": "pack-core-hero.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-core-hero.fspack",
+      "path": "corpus/packs/pack-core-hero.fspack",
       "icon_count": 3500,
       "compressed_bytes": 17881228,
       "compressed_mb": 17.053,
@@ -87,7 +87,7 @@
     {
       "pack_id": "pack-niaid-bioart",
       "filename": "pack-niaid-bioart.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-niaid-bioart.fspack",
+      "path": "corpus/packs/pack-niaid-bioart.fspack",
       "icon_count": 818,
       "compressed_bytes": 24707817,
       "compressed_mb": 23.563,
@@ -120,7 +120,7 @@
     {
       "pack_id": "pack-reactome-molecular",
       "filename": "pack-reactome-molecular.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-reactome-molecular.fspack",
+      "path": "corpus/packs/pack-reactome-molecular.fspack",
       "icon_count": 647,
       "compressed_bytes": 4467200,
       "compressed_mb": 4.26,
@@ -149,7 +149,7 @@
     {
       "pack_id": "pack-health-clinical-cc0",
       "filename": "pack-health-clinical-cc0.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-health-clinical-cc0.fspack",
+      "path": "corpus/packs/pack-health-clinical-cc0.fspack",
       "icon_count": 484,
       "compressed_bytes": 472308,
       "compressed_mb": 0.45,
@@ -180,7 +180,7 @@
     {
       "pack_id": "pack-scidraw-models",
       "filename": "pack-scidraw-models.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-scidraw-models.fspack",
+      "path": "corpus/packs/pack-scidraw-models.fspack",
       "icon_count": 437,
       "compressed_bytes": 7732937,
       "compressed_mb": 7.375,
@@ -212,7 +212,7 @@
     {
       "pack_id": "pack-bioicons-community",
       "filename": "pack-bioicons-community.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-bioicons-community.fspack",
+      "path": "corpus/packs/pack-bioicons-community.fspack",
       "icon_count": 2264,
       "compressed_bytes": 51210177,
       "compressed_mb": 48.838,
@@ -248,7 +248,7 @@
     {
       "pack_id": "pack-zero-attribution-cc0",
       "filename": "pack-zero-attribution-cc0.fspack",
-      "path": "/Users/hyojaelee/Projects/FigSmith/corpus/packs/pack-zero-attribution-cc0.fspack",
+      "path": "corpus/packs/pack-zero-attribution-cc0.fspack",
       "icon_count": 1763,
       "compressed_bytes": 28131268,
       "compressed_mb": 26.828,

@@ -149,6 +149,18 @@ export function CommandPalette() {
 
 export function ShortcutsSheet() {
   const open = useStudio((s) => s.shortcutsOpen);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        studio.set({ shortcutsOpen: false });
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
+
   if (!open) return null;
   const withKeys = COMMANDS.filter((c) => c.keys);
   return (
@@ -160,7 +172,6 @@ export function ShortcutsSheet() {
         aria-label="Keyboard shortcuts"
         data-modal-open="true"
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.key === "Escape" && studio.set({ shortcutsOpen: false })}
       >
         <div className="sheet-title">
           <CommandIcon size={15} />
@@ -176,6 +187,22 @@ export function ShortcutsSheet() {
               <kbd>{shortcutLabel(c.keys)}</kbd>
             </li>
           ))}
+          <li>
+            <span className="t">Motion Studio: Play / Pause (when timeline open)</span>
+            <kbd>Space</kbd>
+          </li>
+          <li>
+            <span className="t">Motion Studio: Rewind to 0.0 s</span>
+            <kbd>Home</kbd>
+          </li>
+          <li>
+            <span className="t">Motion Studio: Step −1 / +1 frame</span>
+            <kbd>, · .</kbd>
+          </li>
+          <li>
+            <span className="t">Motion Studio: Jump to previous / next beat</span>
+            <kbd>[ · ]</kbd>
+          </li>
           <li>
             <span className="t">Nudge 0.1 mm · Shift 1 mm · Alt 0.01 mm</span>
             <kbd>Arrows</kbd>
@@ -200,11 +227,18 @@ export function ShortcutsSheet() {
   );
 }
 
-export function Toast() {
+export function Toast({ bottomOffset = 0, rightOffset = 0 }: { bottomOffset?: number; rightOffset?: number }) {
   const t = useStudio((s) => s.toast);
   if (!t) return null;
   return (
-    <div className={`toast ${t.tone}`} role={t.tone === "error" ? "alert" : "status"}>
+    <div
+      className={`toast ${t.tone}`}
+      role={t.tone === "error" ? "alert" : "status"}
+      style={{
+        bottom: `calc(var(--bottom) + ${bottomOffset}px + 10px)`,
+        right: `${rightOffset + 14}px`,
+      }}
+    >
       {t.text}
     </div>
   );

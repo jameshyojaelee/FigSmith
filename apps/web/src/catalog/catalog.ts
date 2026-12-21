@@ -81,6 +81,7 @@ type WebCatalogEntry = {
   id: string;
   title: string;
   source: string;
+  source_url?: string;
   author: string;
   spdx: License;
   zero_attribution_eligible: boolean;
@@ -112,11 +113,35 @@ const SOURCE_LABELS: Record<string, string> = {
   bioicons_community: "Bioicons Community",
 };
 
+const SOURCE_FALLBACK_URLS: Record<string, string> = {
+  niaid_bioart: "https://bioart.niaid.nih.gov/",
+  bioicons_servier: "https://smart.servier.com/",
+  figsmith_studio: "https://github.com/jameshyojaelee/FigSmith",
+  figsmith_editorial: "https://github.com/jameshyojaelee/FigSmith",
+};
+
 const LICENSE_URLS: Partial<Record<License, string>> = {
   "CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
   "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
   "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
 };
+
+/** 13 legacy V1 icon IDs absent from `pack-core-hero.fspack` — excluded from initial gallery so all icons hydrate from the WASM pack cleanly with zero disk SVGs. */
+const NON_PACK_LEGACY_IDS = new Set<string>([
+  "bioicons_servier_servier_arrow_3d_forward",
+  "niaid_622",
+  "niaid_743",
+  "niaid_744",
+  "niaid_745",
+  "niaid_746",
+  "niaid_747",
+  "niaid_748",
+  "niaid_749",
+  "niaid_750",
+  "niaid_751",
+  "niaid_752",
+  "niaid_753",
+]);
 
 function cleanPublicTags(tags: string[] | undefined, category?: string | null): string[] {
   const out: string[] = [];
@@ -159,17 +184,20 @@ export function isAdmittedCatalogIcon(icon: CatalogIcon): boolean {
   return true;
 }
 
-const BASE_ITEMS: CatalogIcon[] = (raw as unknown as { items: (CatalogIcon & { publicTags?: string[] })[] }).items.map((item) => ({
-  ...item,
-  source: SOURCE_LABELS[item.sourceKey] ?? item.source,
-  publicTags:
-    item.publicTags ??
-    cleanPublicTags(
-      item.aliases?.filter((a) => a.length <= 28 && !/\b(biorender|brand)\b/i.test(a)).slice(0, 6),
-      item.category,
-    ),
-  hasLocalSvgFile: true,
-}));
+const BASE_ITEMS: CatalogIcon[] = (raw as unknown as { items: (CatalogIcon & { publicTags?: string[] })[] }).items
+  .filter((item) => !NON_PACK_LEGACY_IDS.has(item.id))
+  .map((item) => ({
+    ...item,
+    source: SOURCE_LABELS[item.sourceKey] ?? item.source,
+    zero_attribution_eligible: item.spdx === "CC0-1.0" || item.spdx === "PDM-1.0" || item.spdx === "US-Gov-PD",
+    publicTags:
+      item.publicTags ??
+      cleanPublicTags(
+        item.aliases?.filter((a) => a.length <= 28 && !/\b(biorender|brand)\b/i.test(a)).slice(0, 6),
+        item.category,
+      ),
+    hasLocalSvgFile: false,
+  }));
 
 /** All resolvable icons (including legacy IDs for old documents & custom imported SVGs). */
 const BY_ID = new Map<string, CatalogIcon>(BASE_ITEMS.map((i) => [i.id, i]));
@@ -308,12 +336,14 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
         : hit.iconId.startsWith("fs_studio_") || hit.iconId.startsWith("figsmith_")
           ? "figsmith_studio"
           : "unknown";
+  const licUrl = LICENSE_URLS[hit.spdx] ?? "";
+  const fallbackSourceUrl = SOURCE_FALLBACK_URLS[inferredSourceKey] ?? "";
   const icon: CatalogIcon = {
     id: hit.iconId,
     title: hit.title,
     source: SOURCE_LABELS[inferredSourceKey] ?? "FigSmith Core Pack",
     sourceKey: inferredSourceKey,
-    source_url: "https://github.com/jameshyojaelee/FigSmith",
+    source_url: fallbackSourceUrl,
     author: SOURCE_LABELS[inferredSourceKey] ?? "FigSmith Core Pack",
     spdx: hit.spdx,
     zero_attribution_eligible: ZERO_ATTRIBUTION.has(hit.spdx),
@@ -327,7 +357,7 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
     aliases: [],
     publicTags: [],
     modifications_history: [],
-    notice: hit.spdx,
+    notice: licUrl ? `${hit.spdx} (${licUrl})` : hit.spdx,
     hasLocalSvgFile: false,
     reviewedShaded: APPROVED_SOURCES.has(inferredSourceKey),
   };
@@ -815,6 +845,11 @@ export function hydrateWebCatalog(): Promise<number> {
           existing.reviewedShaded = true;
           existing.source = SOURCE_LABELS[entry.source] ?? existing.source;
           existing.sourceKey = entry.source;
+          if (entry.source_url) existing.source_url = entry.source_url;
+          if (entry.modifications_history?.length && entry.modifications_history.length >= existing.modifications_history.length) {
+            existing.modifications_history = [...entry.modifications_history];
+          }
+          existing.zero_attribution_eligible = ZERO_ATTRIBUTION.has(entry.spdx);
           if (entry.category) existing.category = entry.category;
           if (entry.has_inline_svg) existing.featuredHero = true;
           if (pubTags.length > 0) existing.publicTags = pubTags;
@@ -824,15 +859,16 @@ export function hydrateWebCatalog(): Promise<number> {
           continue;
         }
         const licUrl = LICENSE_URLS[entry.spdx] ?? "";
+        const sourceUrl = entry.source_url?.trim() || SOURCE_FALLBACK_URLS[entry.source] || "";
         const icon: CatalogIcon = {
           id: entry.id,
           title: entry.title,
           source: SOURCE_LABELS[entry.source] ?? entry.source,
           sourceKey: entry.source,
-          source_url: "https://github.com/jameshyojaelee/FigSmith",
+          source_url: sourceUrl,
           author: entry.author || SOURCE_LABELS[entry.source] || entry.source,
           spdx: entry.spdx,
-          zero_attribution_eligible: entry.zero_attribution_eligible,
+          zero_attribution_eligible: ZERO_ATTRIBUTION.has(entry.spdx),
           normalization_tier: entry.tier,
           sha256_norm: "0".repeat(64),
           bytes: INLINE_SVGS.get(entry.id)?.length ?? 0,

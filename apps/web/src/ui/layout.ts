@@ -20,6 +20,10 @@ export const INSPECTOR_MIN_W = 240;
 export const INSPECTOR_MAX_W = 560;
 export const MIN_CANVAS_W = 320;
 export const MAC_TITLEBAR_INSET = 78;
+export const MOTION_DOCK_H = 224;
+export const MOTION_DOCK_MIN_H = 190;
+export const MOTION_DOCK_MAX_H = 320;
+export const MIN_STAGE_H = 220;
 
 export type Tier = "full" | "rail" | "sheet" | "compact" | "tiny";
 
@@ -31,11 +35,12 @@ export type StudioLayout = {
   /** Floating 260 px browser drawer when left rail is collapsed. */
   floatingBrowserWidth: number;
   inspector: { mode: "dock" | "sheet"; width: number };
+  motionDock: { open: boolean; height: number };
   canvas: { x: number; y: number; width: number; height: number };
   rows: { header: number; toolbar: number; ribbon: number; notices: number; center: number; status: number; footer: number };
   titlebarInset: number;
   header: { condenseLabels: boolean; showTitle: boolean };
-  ribbon: { modeMenu: boolean; collapseSecondary: boolean };
+  ribbon: { modeMenu: boolean; collapseSecondary: boolean; compact: boolean };
 };
 
 export function computeLayout(
@@ -49,6 +54,8 @@ export function computeLayout(
     inspectorHidden?: boolean;
     leftWidth?: number;
     inspectorWidth?: number;
+    motionDockOpen?: boolean;
+    motionDockHeight?: number;
   } = {},
 ): StudioLayout {
   const w = Math.max(0, Math.floor(width));
@@ -85,7 +92,12 @@ export function computeLayout(
 
   const notices = (opts.noticeHeights ?? []).reduce((a, b) => a + Math.max(0, b), 0);
   const workspaceH = Math.max(0, h - HEADER_H - FOOTER_H - notices);
-  const canvasH = Math.max(0, workspaceH - RIBBON_H);
+  const fullCanvasH = Math.max(0, workspaceH - RIBBON_H);
+  const wantDockH = Math.round(
+    Math.max(MOTION_DOCK_MIN_H, Math.min(MOTION_DOCK_MAX_H, opts.motionDockHeight ?? MOTION_DOCK_H)),
+  );
+  const dockH = opts.motionDockOpen ? Math.min(wantDockH, Math.max(0, fullCanvasH - MIN_STAGE_H)) : 0;
+  const canvasH = Math.max(0, fullCanvasH - dockH);
   const canvasW = Math.max(0, w - left.width - inspector.width);
   const inset = opts.macTauri && !opts.fullscreen ? MAC_TITLEBAR_INSET : 0;
 
@@ -101,6 +113,10 @@ export function computeLayout(
           ? Math.min(LEFT_W, Math.max(0, w - 16))
           : 0,
     inspector,
+    motionDock: {
+      open: Boolean(opts.motionDockOpen) && dockH > 0,
+      height: dockH,
+    },
     canvas: {
       x: left.width,
       y: HEADER_H + notices + RIBBON_H,
@@ -122,8 +138,9 @@ export function computeLayout(
       showTitle: w - inset >= 920,
     },
     ribbon: {
-      modeMenu: w < 1040,
-      collapseSecondary: w < 900,
+      modeMenu: Math.max(0, w - left.width) < 1140,
+      collapseSecondary: Math.max(0, w - left.width) < 1040,
+      compact: Math.max(0, w - left.width) < 920,
     },
   };
 }

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const SCRATCH_DIR =
-  "/Users/hyojaelee/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp/brain/78947cda-c654-49ba-baad-227de47d71ca/scratch";
+const SCRATCH_DIR = process.env.FIGSMITH_E2E_SCREENSHOTS_DIR ?? "";
 
 async function bootWithSaveStub(page: Page, url = "/?view=studio", opts: { chrome?: "dark" | "light"; w?: number; h?: number } = {}) {
   const w = opts.w ?? 1440;
@@ -282,7 +281,7 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
     }, { timeout: 20_000 })
     .toBe(true);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-home-1440x900-dark.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-home-1440x900-dark.png` });
 
   // 1b) Switch Home Showcase to Editorial Flat tab and capture clean matte Nature/Science/Cell gallery!
   await page.getByTestId("showcase-tab-editorial").click();
@@ -295,7 +294,7 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
     }, { timeout: 20_000 })
     .toBe(true);
   await page.waitForTimeout(250);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-home-editorial-1440x900-dark.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-home-editorial-1440x900-dark.png` });
 
   // Open an Editorial Flat Nature figure directly into Studio and capture Editorial Studio view
   await page.getByTestId("showcase-card-ed01_nature_in_vivo_crispr_lnp").click();
@@ -309,7 +308,7 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
     }, { timeout: 15_000 })
     .toBe(true);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-studio-editorial-1440x900-dark.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-studio-editorial-1440x900-dark.png` });
 
   // Return to Home -> Studio 3D tab -> open CAR-T Immune Synapse showcase
   await bootWithSaveStub(page, "/", { chrome: "dark", w: 1440, h: 900 });
@@ -328,7 +327,7 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
     }, { timeout: 15_000 })
     .toBe(true);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-studio-1440x900-dark.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-studio-1440x900-dark.png` });
 
   // 3) Dark Studio with curved +P Connector selected -> rich Design tab controls!
   await page.evaluate(() => {
@@ -338,13 +337,13 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
   });
   await expect(page.getByTestId("design-connector")).toBeVisible();
   await page.waitForTimeout(250);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-design-inspector-1440x900-dark.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-design-inspector-1440x900-dark.png` });
 
   // Bonus: Reviewer #2 400 px Checks | Credits Sheet open
   await page.getByTestId("ribbon-reviewer-pill").click();
   await expect(page.getByTestId("reviewer")).toBeVisible();
   await page.waitForTimeout(200);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-reviewer-sheet-1440x900-dark.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-reviewer-sheet-1440x900-dark.png` });
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("reviewer")).toHaveCount(0);
 
@@ -361,5 +360,5 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
     }, { timeout: 15_000 })
     .toBe(true);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SCRATCH_DIR}/v2-studio-1440x900-light.png` });
+  if (SCRATCH_DIR) await page.screenshot({ path: `${SCRATCH_DIR}/v2-studio-1440x900-light.png` });
 });

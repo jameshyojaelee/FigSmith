@@ -242,9 +242,9 @@ pub fn round_dp(v: f64, dp: u32) -> f64 {
     }
 }
 
-/// True when `v` has at most `dp` fractional decimal places.
+/// True when `v` has at most `dp` fractional decimal places (and is not `-0.0`).
 pub fn has_max_dp(v: f64, dp: u32) -> bool {
-    v.is_finite() && round_dp(v, dp) == v
+    v.is_finite() && !(v == 0.0 && v.is_sign_negative()) && round_dp(v, dp) == v
 }
 
 fn write_string(out: &mut String, s: &str) {

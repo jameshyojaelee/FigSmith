@@ -35,6 +35,7 @@ REQUIRED_DOC_KEYS = frozenset({
     "schemaVersion", "documentId", "title", "journalPreset", "artboard",
     "theme", "layers", "nodes", "attribution", "provenance", "captionPanelRefs",
 })
+OPTIONAL_DOC_KEYS = frozenset({"motion"})
 BASE_KEYS = frozenset({"id", "name", "visible", "locked", "opacity", "creditIds"})
 POSE_KEYS = frozenset({"originMm", "rotationDeg", "scale"})
 POSE_OPT_KEYS = frozenset({"flipX", "flipY", "shadow"})
@@ -116,8 +117,12 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
         assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
     assert hashlib.sha256(raw_bytes).hexdigest() == idx_meta["sha256"], f"{path.name}: index SHA-256 mismatch"
 
-    # Top-level closed keys
-    assert set(doc.keys()) == REQUIRED_DOC_KEYS, f"{path.name}: key mismatch {set(doc.keys()) ^ REQUIRED_DOC_KEYS}"
+    # Top-level closed keys (optional "motion" allowed by FigSmith Motion Studio V1)
+    missing_doc_keys = REQUIRED_DOC_KEYS - set(doc.keys())
+    unknown_doc_keys = set(doc.keys()) - (REQUIRED_DOC_KEYS | OPTIONAL_DOC_KEYS)
+    assert not missing_doc_keys and not unknown_doc_keys, (
+        f"{path.name}: key mismatch missing={missing_doc_keys} unknown={unknown_doc_keys}"
+    )
     assert doc["schemaVersion"] == "figsmith-v1.0.0"
     assert ID_RE.match(doc["documentId"]), f"invalid documentId {doc['documentId']}"
     preset = doc["journalPreset"]
@@ -326,11 +331,11 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 assert n["strokeDash"] in ("solid", "dashed", "dotted")
         elif t == "linked_panel":
             used_sources.add(n["sourceId"])
-            assert n["widthMm"] > 0
+            assert n["widthMm"] > 0 and n["heightMm"] > 0, f"{path.name}: non-positive linked_panel dimensions on {nid}"
             if "tintHex" in n:
                 assert TINT_HEX_RE.match(n["tintHex"]), f"{path.name}: invalid tintHex on {nid}"
             if "tintAmount" in n:
-                assert 0 <= n["tintAmount"] <= 0.25, f"{path.name}: invalid tintAmount on {nid}" and n["heightMm"] > 0
+                assert 0 <= n["tintAmount"] <= 0.25, f"{path.name}: invalid tintAmount on {nid}"
         elif t == "scale_bar":
             pid = n["panelId"]
             assert pid in nodes and nodes[pid]["type"] == "linked_panel"

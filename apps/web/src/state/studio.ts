@@ -13,6 +13,8 @@ import {
 } from "../bridge/platform";
 import { creditFor, type IconCategoryId } from "../catalog/catalog";
 import type { CvdMode } from "../color/color";
+import { playbackStore } from "../motion/playbackStore";
+import { MOTION_PRESETS } from "../motion/types";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
 import { emptyDoc } from "../scene/factory";
 import { DocStore, type DocStoreSnapshot } from "../scene/store";
@@ -52,6 +54,7 @@ export type OpenTab = {
   snapshot: DocStoreSnapshot;
   camera: { cx: number; cy: number; zoom: number } | null;
   fitMode: boolean;
+  motionTimeSec?: number;
 };
 
 export type RecentDocEntry = {
@@ -87,6 +90,14 @@ export type StudioState = {
   reviewerTab: ReviewerTab;
   biosuiteOpen: boolean;
   aiDrawerOpen: boolean;
+  aiDrawerMode: "build" | "animate";
+  aiAnimatePrefill: string | null;
+  motionDockOpen: boolean;
+  motionDockHeight: number;
+  motionShowFramingGuide: boolean;
+  motionExportOpen: boolean;
+  motionSelectedBeatId: string | null;
+  motionSelectedTrackNodeId: string | null;
   privacyTier: PrivacyTier;
   showGrid: boolean;
   snapEnabled: boolean;
@@ -209,6 +220,14 @@ let state: StudioState = {
   reviewerTab: "checks",
   biosuiteOpen: false,
   aiDrawerOpen: false,
+  aiDrawerMode: "build",
+  aiAnimatePrefill: null,
+  motionDockOpen: false,
+  motionDockHeight: Math.max(190, Math.min(320, loadPref<number>("motionDockHeight", 224))),
+  motionShowFramingGuide: true,
+  motionExportOpen: false,
+  motionSelectedBeatId: null,
+  motionSelectedTrackNodeId: null,
   privacyTier: loadPref<PrivacyTier>("privacyTier", "open_local_default"),
   showGrid: false,
   snapEnabled: true,
@@ -268,6 +287,7 @@ function captureActiveTabInList(tabs: OpenTab[]): OpenTab[] {
     snapshot: docStore.exportSnapshot(),
     camera: { ...vp.camera },
     fitMode: vp.fitMode,
+    motionTimeSec: playbackStore.getState().tSec,
   };
   const copy = [...tabs];
   copy[idx] = updated;
@@ -290,10 +310,25 @@ docStore.subscribe(() => {
   notifyStudio();
 });
 
+function configurePlaybackForDoc(doc: FigSmithDocV1) {
+  const m = doc.motion;
+  if (m) {
+    const spec = MOTION_PRESETS[m.preset];
+    playbackStore.configure(m.durationS, spec.fps, m.seamlessLoop);
+  } else {
+    playbackStore.configure(15, 30, false);
+  }
+}
+
 export const studio = {
   get: () => state,
   set(patch: Partial<StudioState>) {
+    const closingMotion = patch.motionDockOpen === false && state.motionDockOpen;
+    const openingExport = patch.motionExportOpen === true && !state.motionExportOpen;
     const next = { ...state, ...patch };
+    if ("motionDockHeight" in patch) {
+      next.motionDockHeight = Math.round(Math.max(190, Math.min(320, next.motionDockHeight)));
+    }
     // §3 contextual Inspector tab switching:
     // Selecting art opens Design unless user is navigating Layers; clearing selection returns Design -> Canvas.
     if ("selection" in patch && !("inspectorTab" in patch)) {
@@ -304,6 +339,9 @@ export const studio = {
         next.inspectorTab = "canvas";
       }
     }
+    if (closingMotion || openingExport) {
+      playbackStore.pause();
+    }
     state = next;
     if ("chrome" in patch) savePref("chrome", state.chrome);
     if ("started" in patch) savePref("started", state.started);
@@ -311,6 +349,7 @@ export const studio = {
     if ("renderStyle" in patch) savePref("renderStyle", state.renderStyle);
     if ("leftWidth" in patch) savePref("leftWidth", state.leftWidth);
     if ("inspectorWidth" in patch) savePref("inspectorWidth", state.inspectorWidth);
+    if ("motionDockHeight" in patch) savePref("motionDockHeight", state.motionDockHeight);
     if ("recentDocs" in patch) savePref("recentDocs", state.recentDocs);
     notifyStudio();
   },
@@ -382,6 +421,9 @@ export function openDocInNewTab(
   }
 
   docStore.replace(doc);
+  playbackStore.pause();
+  configurePlaybackForDoc(doc);
+  playbackStore.seek(0);
   const tabId = nextTabId();
   const mode = opts.mode ?? state.mode;
   const renderStyle = opts.renderStyle ?? state.renderStyle;
@@ -419,6 +461,8 @@ export function openDocInNewTab(
     started: true,
     reviewerOpen: false,
     editingText: null,
+    motionSelectedBeatId: null,
+    motionSelectedTrackNodeId: null,
   };
   if (opts.iconStyle) patch.iconStyle = opts.iconStyle;
 
@@ -436,6 +480,9 @@ export function switchTab(tabId: string) {
   if (!target) return;
 
   docStore.restoreSnapshot(target.snapshot);
+  playbackStore.pause();
+  configurePlaybackForDoc(target.snapshot.doc);
+  playbackStore.seek(target.motionTimeSec ?? 0);
   studio.set({
     view: "studio",
     hasActiveDoc: true,
@@ -450,6 +497,8 @@ export function switchTab(tabId: string) {
     saveState: target.saveState,
     reviewerOpen: false,
     editingText: null,
+    motionSelectedBeatId: null,
+    motionSelectedTrackNodeId: null,
   });
 
   if (target.camera && !target.fitMode) {
@@ -471,6 +520,8 @@ export function closeTab(tabId: string) {
   const closedTabs = [closing, ...state.closedTabs].slice(0, 10);
 
   if (remaining.length === 0) {
+    playbackStore.pause();
+    playbackStore.seek(0);
     studio.set({
       view: "home",
       hasActiveDoc: false,
@@ -480,6 +531,8 @@ export function closeTab(tabId: string) {
       selection: [],
       reviewerOpen: false,
       editingText: null,
+      motionSelectedBeatId: null,
+      motionSelectedTrackNodeId: null,
     });
     toast(`Closed “${closing.title}” · Press ⌘⇧T to reopen.`);
     return;
@@ -488,6 +541,9 @@ export function closeTab(tabId: string) {
   if (state.activeTabId === tabId) {
     const nextTab = remaining[Math.min(idx, remaining.length - 1)];
     docStore.restoreSnapshot(nextTab.snapshot);
+    playbackStore.pause();
+    configurePlaybackForDoc(nextTab.snapshot.doc);
+    playbackStore.seek(nextTab.motionTimeSec ?? 0);
     studio.set({
       tabs: remaining,
       activeTabId: nextTab.tabId,
@@ -500,6 +556,8 @@ export function closeTab(tabId: string) {
       fileHandle: nextTab.fileHandle,
       saveState: nextTab.saveState,
       editingText: null,
+      motionSelectedBeatId: null,
+      motionSelectedTrackNodeId: null,
     });
     if (nextTab.camera && !nextTab.fitMode) {
       viewport.set({ camera: nextTab.camera, fitMode: false });
@@ -518,6 +576,9 @@ export function reopenClosedTab() {
   if (!tab) return;
   const savedTabs = captureActiveTabInList(state.tabs);
   docStore.restoreSnapshot(tab.snapshot);
+  playbackStore.pause();
+  configurePlaybackForDoc(tab.snapshot.doc);
+  playbackStore.seek(tab.motionTimeSec ?? 0);
   studio.set({
     view: "studio",
     hasActiveDoc: true,
@@ -531,6 +592,8 @@ export function reopenClosedTab() {
     fileHandle: tab.fileHandle,
     saveState: tab.saveState,
     editingText: null,
+    motionSelectedBeatId: null,
+    motionSelectedTrackNodeId: null,
   });
   if (tab.camera && !tab.fitMode) {
     viewport.set({ camera: tab.camera, fitMode: false });
@@ -549,9 +612,28 @@ export function cycleTab(delta: 1 | -1) {
 }
 
 export function goHome() {
+  playbackStore.pause();
   const savedTabs = captureActiveTabInList(state.tabs);
   if (state.hasActiveDoc) recordRecentDoc(docStore.doc);
   studio.set({ view: "home", tabs: savedTabs, reviewerOpen: false });
+}
+
+export function toggleMotionDock(force?: boolean) {
+  const next = force ?? !state.motionDockOpen;
+  if (!next) {
+    playbackStore.pause();
+    studio.set({ motionDockOpen: false, motionSelectedBeatId: null, motionSelectedTrackNodeId: null });
+  } else {
+    studio.set({ motionDockOpen: true });
+  }
+}
+
+export function openAnimateCopilot(prefill?: string | null) {
+  studio.set({
+    aiDrawerOpen: true,
+    aiDrawerMode: "animate",
+    aiAnimatePrefill: prefill ?? null,
+  });
 }
 
 export function resumeDocument() {
@@ -763,7 +845,10 @@ export function applyMcpDocSync(ev: McpDocSyncEvent, squashKey?: string): boolea
       iconStyle: hasEditorial && !hasStudio3d ? "editorial" : undefined,
     });
     return true;
-  } catch {
+  } catch (e) {
+    const msg = (e as Error)?.message ?? String(e);
+    console.error(`[FigSmith MCP sync] Failed to apply ${ev.tool} (${ev.documentId} rev ${ev.rev}):`, e);
+    toast(`Live MCP sync rejected (${ev.tool}): ${msg}`, "error");
     return false;
   }
 }

@@ -43,13 +43,17 @@ impl PrivacyTier {
         }
     }
 
-    /// Parse `FIGSMITH_PRIVACY_TIER` / `FIGSMITH_PRIVACY_MODE`, failing CLOSED
-    /// to `MetricsOnlyRedaction` if a non-empty unrecognized value is configured.
+    /// Parse BOTH `FIGSMITH_PRIVACY_TIER` and `FIGSMITH_PRIVACY_MODE` independently and compose
+    /// monotonically (`strictest`) so an empty or `"open"` value in one var can NEVER mask a
+    /// stricter tier in the other (`#53 #6`). Unrecognized non-empty values fail CLOSED to
+    /// `MetricsOnlyRedaction`.
     pub fn from_env_fail_closed() -> Self {
-        let raw = std::env::var("FIGSMITH_PRIVACY_TIER")
-            .ok()
-            .or_else(|| std::env::var("FIGSMITH_PRIVACY_MODE").ok());
-        Self::parse_fail_closed(raw.as_deref())
+        let tier_env = std::env::var("FIGSMITH_PRIVACY_TIER").ok();
+        let mode_env = std::env::var("FIGSMITH_PRIVACY_MODE").ok();
+        Self::strictest(
+            Self::parse_fail_closed(tier_env.as_deref()),
+            Self::parse_fail_closed(mode_env.as_deref()),
+        )
     }
 
     pub fn parse_fail_closed(raw: Option<&str>) -> Self {
@@ -70,22 +74,38 @@ impl PrivacyTier {
 }
 
 /// Authoritative server-side Privacy Shield policy managed in Tauri `State`.
+///
+/// Stores an immutable `min_floor` (from `FIGSMITH_PRIVACY_TIER` / `FIGSMITH_PRIVACY_MODE`)
+/// so runtime IPC calls can escalate privacy protection but can NEVER downgrade below an
+/// environment-enforced floor (`SEC-04`).
 #[derive(Debug, Clone)]
 pub struct PrivacyState {
     tier: Arc<RwLock<PrivacyTier>>,
+    min_floor: PrivacyTier,
 }
 
 impl Default for PrivacyState {
     fn default() -> Self {
-        Self::new(PrivacyTier::from_env_fail_closed())
+        let initial = PrivacyTier::from_env_fail_closed();
+        Self::with_floor(initial, initial)
     }
 }
 
 impl PrivacyState {
     pub fn new(initial: PrivacyTier) -> Self {
+        Self::with_floor(initial, PrivacyTier::OpenLocalDefault)
+    }
+
+    pub fn with_floor(initial: PrivacyTier, min_floor: PrivacyTier) -> Self {
+        let effective = PrivacyTier::strictest(initial, min_floor);
         Self {
-            tier: Arc::new(RwLock::new(initial)),
+            tier: Arc::new(RwLock::new(effective)),
+            min_floor,
         }
+    }
+
+    pub const fn min_floor(&self) -> PrivacyTier {
+        self.min_floor
     }
 
     pub fn get(&self) -> Result<PrivacyTier, DesktopError> {
@@ -96,6 +116,12 @@ impl PrivacyState {
     }
 
     pub fn set(&self, tier: PrivacyTier) -> Result<PrivacyTier, DesktopError> {
+        if tier.strictness_rank() < self.min_floor.strictness_rank() {
+            return Err(DesktopError::Forbidden(format!(
+                "Cannot downgrade privacy tier below environment-enforced floor ({:?})",
+                self.min_floor
+            )));
+        }
         let mut guard = self
             .tier
             .write()
@@ -352,5 +378,22 @@ mod tests {
             let err = append_privacy_audit_log(&symlink_dir, &rec).unwrap_err();
             assert_eq!(err.code(), "FORBIDDEN");
         }
+    }
+
+    #[test]
+    fn privacy_state_blocks_downgrade_below_env_floor() {
+        let state = PrivacyState::with_floor(
+            PrivacyTier::AirgappedLocalOnly,
+            PrivacyTier::MetricsOnlyRedaction,
+        );
+        assert_eq!(state.get().unwrap(), PrivacyTier::AirgappedLocalOnly);
+        // Downgrade to floor allowed
+        assert_eq!(
+            state.set(PrivacyTier::MetricsOnlyRedaction).unwrap(),
+            PrivacyTier::MetricsOnlyRedaction
+        );
+        // Downgrade below floor forbidden
+        let err = state.set(PrivacyTier::OpenLocalDefault).unwrap_err();
+        assert_eq!(err.code(), "FORBIDDEN");
     }
 }

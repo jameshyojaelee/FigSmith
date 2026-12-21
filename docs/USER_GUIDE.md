@@ -1,6 +1,6 @@
 # FigSmith User Guide (V1.0)
 
-FigSmith is a local-first, MIT-licensed biological schematic and multi-panel manuscript figure studio for **macOS**, **Windows**, **Linux**, and **Browser Web Studio** — the 5th open-source instrument in **Bio for Humanity**. Every document starts locally with zero account requirement and zero cloud uploads.
+FigSmith is a local-first, MIT-licensed biological schematic, multi-panel manuscript figure, and scientific animation studio for **macOS**, **Windows**, **Linux**, and **Browser Web Studio** — the 5th open-source instrument in **Bio for Humanity**. Every document starts locally with zero FigSmith account requirement and zero FigSmith telemetry or servers (user-configured cloud AI CLIs talk directly to your provider; switch to **Air-Gapped Local Only** with local Ollama for strictly offline AI).
 
 ---
 
@@ -10,11 +10,11 @@ On launch, choose one of three task-focused Studio Modes (switching modes in an 
 
 | Studio Mode | Best For | Primary Starting Surface | Built-In V1.0 Templates (`corpus/templates/`) |
 | :--- | :--- | :--- | :--- |
-| **Manuscript Multi-Panel Plate** | Journal figures with exact mm widths, lettered cells, scale bars & linked plots | Panels, Journal Specs (`nature-2col` `183 mm` default) | **10 plates** (`Nature 1/2-col`, `Science 1/2-col`, `Cell 1/2-col`, `PNAS`, `eLife`, `PLOS PACE`, `NIH R01`) |
-| **Pathway & Mechanism** | Membranes, docked receptors, B-DNA helices, signaling cascades & SBGN arrows | Icons (`Mod+I`) & Bio-Brushes | **10 pathways** (`CAR-T/TCR`, `CRISPR-Cas9`, `GPCR/MAPK`, `Viral Entry`, `Mito Apoptosis`, `Innate TLR`, `ADC MoA`, `LNP-mRNA`, `Synapse`, `Cell Cycle`) |
-| **Workflow & Graphical Abstract** | Experimental timelines, 6–384-well plates & journal graphical abstracts | Templates & Bio-Brushes | **10 workflows/abstracts** (`Mouse Immunization`, `scRNA-seq/FACS`, `96-Well Dose-Response`, `WB/qPCR`, `Cell 1200×1200`, `Elsevier 1328×531`, `Clinical Trial`, `Organoid`, `Cloning`, `Zero-Attribution CC0`) |
+| **Manuscript Multi-Panel Plate** | Journal figures with exact mm widths, lettered cells, scale bars & linked plots | Panels, Journal Specs (`nature-2col` `183 mm` default) | **11 plates** (`Nature 1/2-col`, `Science 1/2-col`, `Cell 1/2-col`, `PNAS`, `eLife`, `PLOS PACE`, `NIH R01`, plus showcase plate) |
+| **Pathway & Mechanism** | Membranes, docked receptors, B-DNA helices, signaling cascades & SBGN arrows | Icons (`Mod+I`) & Bio-Brushes | **22 pathways** (`CAR-T/TCR`, `CRISPR-Cas9`, `GPCR/MAPK`, `Viral Entry`, `Mito Apoptosis`, `Innate TLR`, `ADC MoA`, `LNP-mRNA`, `Synapse`, `Cell Cycle`, plus 12 Studio & Editorial showcase figures) |
+| **Workflow & Graphical Abstract** | Experimental timelines, 6–384-well plates & journal graphical abstracts | Templates & Bio-Brushes | **15 workflows/abstracts** (`Mouse Immunization`, `scRNA-seq/FACS`, `96-Well Dose-Response`, `WB/qPCR`, `Cell 1200×1200`, `Elsevier 1328×531`, `Clinical Trial`, `Organoid`, `Cloning`, `Zero-Attribution CC0`, plus 5 Editorial & Studio workflows) |
 
-All **30 starter templates** (`12/30` Zero-Attribution CC0/PD eligible) are indexed in `corpus/templates/index.json` and use only verified icons from `pack-core-hero.fspack`.
+All **48 curated templates** (`23/48` Zero-Attribution CC0/PD eligible) are indexed in `corpus/templates/index.json` and use only verified illustrations from the bundled **2,020-icon** core library (`pack-core-hero.fspack`). AI assistants connect locally via **34 closed-schema MCP tools** (`28` static figure tools + `6` Motion Studio animation tools) — see [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md).
 
 ---
 
@@ -81,7 +81,7 @@ In an active text editor: `Mod+B` bold, `Mod+I` italic, `Mod+.` superscript, `Mo
 
 ## 5. Zero-Attribution Mode & CC-BY 3.0 / 4.0 Credits
 
-- **Fail-Closed Open Corpus:** FigSmith admits only `US-Gov-PD` (NIH BioArt Collection 1), `CC0-1.0` (Health Icons, SciDraw CC0), `PDM-1.0`, `MIT`, `BSD-2/3-Clause`, `CC-BY-4.0` (Reactome v99, SciDraw CC-BY, NIH BioArt Collection 2 HRA), and `CC-BY-3.0` (Bioicons Servier subset). All `CC-BY-SA`, `CC-BY-NC`, `CC-BY-ND`, `GPL/LGPL/AGPL`, and trademarked logos are rejected at intake.
+- **Fail-Closed Open Corpus:** The bundled core library (`pack-core-hero.fspack`, **2,020 illustrations**) curates cohesive biomedical art across **4 sources**: FigSmith Studio (`192`, `CC0-1.0`), FigSmith Editorial (`128`, `CC0-1.0`), NIH NIAID BioArt (`586`: Collection 1 `US-Gov-PD` strictly separated from Collection 2 Human Reference Atlas `CC-BY-4.0`), and Servier Medical Art (`1,114`, `CC-BY-3.0`). Optional standalone packs additionally support Reactome v99 (`CC-BY-4.0`), Health Icons (`CC0-1.0`), SciDraw (`CC0-1.0`/`CC-BY-4.0`), and firewall-filtered Bioicons community icons (`MIT`, `CC0-1.0`, `CC-BY-4.0`). All `CC-BY-SA`, `CC-BY-NC`, `CC-BY-ND`, `GPL/LGPL/AGPL`, and trademarked logos are rejected at intake.
 - **Zero-Attribution · CC0/PD Only Mode:** Toggle in the Icons browser to restrict search, templates, paste, and agent icon insertions strictly to `CC0-1.0`, `PDM-1.0`, and verified `US-Gov-PD` (excluding NIH HRA, MIT, BSD, and CC-BY).
 - **Non-Dismissible CC-BY-3.0 Warning (`R-17`):** Because CC-BY 3.0 has **no 30-day automatic cure period**, placing any `CC-BY-3.0` icon (even in a hidden layer or nested group) displays a persistent, non-dismissible **CC-BY-3.0 credit required · Review and copy credits** banner until the last such placement is removed.
 - **Automatic Credits & Append-Only Provenance:** `Export → Copy Credits` generates deduplicated **Figure Legend** and **Methods** text plus `<file>.ATTRIBUTION.md`, SVG `<metadata>`, and PDF XMP `dc:rights`, preserving the full append-only `modifications_history` array required by CC-BY 4.0 §3(a)(1)(B).
@@ -128,3 +128,7 @@ FigSmith's loader sniffs magic bytes (`{` vs. `PK\x03\x04`) automatically and re
 ## 8. Two-Way Interop with Illustrator, Artcraft, Inkscape & Affinity
 
 FigSmith enforces zero lock-in: export physical-mm SVGs with preserved named layers and panels (`data-name` + `inkscape:groupmode="layer"`), export Type-42 editable-text PDFs, copy vectors via lazy macOS `NSPasteboard` / Windows dual-SVG / Linux `0700` clipboard bridges, or drag-and-drop / paste external `.svg` artwork right back into FigSmith with original artist styling preserved verbatim. See [INTEROP_ILLUSTRATOR_ARTCRAFT.md](INTEROP_ILLUSTRATOR_ARTCRAFT.md) for shortcuts, clipboard behavior, and step-by-step round-trip recipes.
+
+---
+
+<sub><strong>License:</strong> MIT (core workspace: `0%` GPL, LGPL, AGPL, MPL-2.0, CC-BY-NC, CC-BY-SA). All third-party product names are trademarks of their respective owners. FigSmith is an independent open-source project and is not affiliated with or endorsed by any commercial vendor.</sub>

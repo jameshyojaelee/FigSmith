@@ -6,7 +6,12 @@ import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
 import { iconById } from "../catalog/catalog";
 import { highChromaMask, proofPixels } from "../color/color";
+import { recolorSpec } from "../color/recolor";
+import { compileMotionPlan, evaluateMotion } from "../motion/evaluator";
+import { playbackStore } from "../motion/playbackStore";
+import { MOTION_PRESETS, type CompiledMotionPlan } from "../motion/types";
 import { BASE_PX_PER_MM, CanvasRenderer, canvasMeasurer } from "../render/CanvasRenderer";
+import { buildDisplayList } from "../render/displayList";
 import { mm3, roundAway } from "../scene/canonical";
 import { insertEdits, makeConnector, makeDna, makeMembrane, makePanel, makeText } from "../scene/factory";
 import { hasPose, nodePorts, parentMap, setTextMeasurer, union, worldBounds } from "../scene/geometry";
@@ -32,6 +37,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const proofRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<CanvasRenderer | null>(null);
+  const paintingMotionRef = useRef(false);
   const snapState = useDoc();
   const doc = snapState.doc;
   const tool = useStudio((s) => s.tool);
@@ -42,6 +48,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const showOriginal = useStudio((s) => s.showOriginal);
   const editingText = useStudio((s) => s.editingText);
   const focusBox = useStudio((s) => s.focusBox);
+  const motionDockOpen = useStudio((s) => s.motionDockOpen);
+  const motionShowFramingGuide = useStudio((s) => s.motionShowFramingGuide);
   const camera = useViewport((v) => v.camera);
   const cssW = useViewport((v) => v.cssW);
   const cssH = useViewport((v) => v.cssH);
@@ -51,7 +59,14 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const [space, setSpace] = useState(false);
   const [dropPanel, setDropPanel] = useState<Id | null>(null);
   const [frameTick, setFrameTick] = useState(0);
-  const k = BASE_PX_PER_MM * camera.zoom;
+  const [motionCam, setMotionCam] = useState<{ cx: number; cy: number; zoom: number } | null>(null);
+  const [motionPlaying, setMotionPlaying] = useState(false);
+  const [creditSlateVisible, setCreditSlateVisible] = useState(false);
+  const motionCamRef = useRef<{ cx: number; cy: number; zoom: number } | null>(null);
+  const creditSlateVisibleRef = useRef(false);
+  const hasMotionContent = Boolean(doc.motion && (doc.motion.beats.length > 0 || doc.motion.tracks.length > 0));
+  const effectiveCam = motionDockOpen && hasMotionContent && motionShowFramingGuide && motionCam ? motionCam : camera;
+  const k = BASE_PX_PER_MM * effectiveCam.zoom;
 
   // Clean unobstructed well insets (zero bottom dock occlusion; only proof pill or floating library drawer).
   useEffect(() => {
@@ -71,7 +86,14 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     const r = new CanvasRenderer(canvasRef.current!);
     rendererRef.current = r;
     setTextMeasurer(canvasMeasurer());
-    r.onFrame = () => setFrameTick((t) => (t + 1) % 1e9);
+    r.onFrame = () => {
+      if (studio.get().proof !== "off" && !playbackStore.getState().playing) {
+        setFrameTick((t) => (t + 1) % 1e9);
+      }
+      if (!paintingMotionRef.current && studio.get().motionDockOpen && docStore.view.motion) {
+        paintMotionAt.current(playbackStore.getState().tSec);
+      }
+    };
     let mounted = false;
     const ro = new ResizeObserver(() => {
       const el = host.current;
@@ -94,6 +116,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       rev: () => docStore.rev,
       sel: () => studio.get().selection,
       studio,
+      docStore,
+      playback: playbackStore,
       wasm: wasmRuntime,
     };
     return () => {
@@ -109,14 +133,202 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     return () => void off();
   }, []);
   const renderStyle = useStudio((s) => s.renderStyle);
+
+  const activeMotionPreset = doc.motion?.preset ?? "tweet-16x9";
+  const motionPresetSpec = MOTION_PRESETS[activeMotionPreset];
+  const hasActiveMotion = motionDockOpen && hasMotionContent;
+
+  const compiledMotionPlan = useMemo<CompiledMotionPlan | null>(() => {
+    if (!hasActiveMotion) return null;
+    return compileMotionPlan(doc);
+  }, [hasActiveMotion, doc]);
+
+  const framingRect = useMemo(() => {
+    if (!motionDockOpen || !motionShowFramingGuide || cssW <= 0 || cssH <= 0) return null;
+    const aspect = motionPresetSpec.widthPx / motionPresetSpec.heightPx;
+    const pad = 14;
+    const availW = Math.max(80, cssW - pad * 2);
+    const availH = Math.max(80, cssH - pad * 2);
+    let w: number;
+    let h: number;
+    if (availW / availH > aspect) {
+      h = availH;
+      w = h * aspect;
+    } else {
+      w = availW;
+      h = w / aspect;
+    }
+    const x = (cssW - w) / 2;
+    const y = (cssH - h) / 2;
+    const [mT, mR, mB, mL] = motionPresetSpec.safeMarginsPx;
+    const sx = w / motionPresetSpec.widthPx;
+    const sy = h / motionPresetSpec.heightPx;
+    const aspectLabel =
+      Math.abs(aspect - 16 / 9) < 0.02
+        ? "16:9"
+        : Math.abs(aspect - 1) < 0.02
+          ? "1:1"
+          : Math.abs(aspect - 9 / 16) < 0.02
+            ? "9:16"
+            : `${motionPresetSpec.widthPx}:${motionPresetSpec.heightPx}`;
+    return {
+      x,
+      y,
+      w,
+      h,
+      safeX: x + mL * sx,
+      safeY: y + mT * sy,
+      safeW: Math.max(0, w - (mL + mR) * sx),
+      safeH: Math.max(0, h - (mT + mB) * sy),
+      aspectLabel,
+    };
+  }, [motionDockOpen, motionShowFramingGuide, cssW, cssH, motionPresetSpec]);
+
+  const planRef = useRef<CompiledMotionPlan | null>(compiledMotionPlan);
+  planRef.current = compiledMotionPlan;
+  const framingRectRef = useRef(framingRect);
+  framingRectRef.current = framingRect;
+
+  const paintMotionAt = useRef<(tSec: number) => void>(() => {});
+  paintMotionAt.current = (tSec: number) => {
+    const r = rendererRef.current;
+    const d = docStore.view;
+    if (!r || !d.motion) return;
+    const spec = MOTION_PRESETS[d.motion.preset];
+    const frame = evaluateMotion(d, tSec, {
+      plan: planRef.current ?? undefined,
+      aspectOverride: spec.widthPx / spec.heightPx,
+    });
+    const list = buildDisplayList(d, {
+      recolor: recolorSpec,
+      mediaFor,
+      renderStyle: studio.get().renderStyle,
+      motion: frame,
+    });
+    let cam = viewport.get().camera;
+    const fr = framingRectRef.current;
+    if (fr && fr.w > 16 && fr.h > 16 && frame.camera?.visibleBoxMm) {
+      const vb = frame.camera.visibleBoxMm;
+      if (vb.w > 0 && vb.h > 0) {
+        const kNeed = Math.min(fr.w / vb.w, fr.h / vb.h);
+        cam = {
+          cx: vb.x + vb.w / 2,
+          cy: vb.y + vb.h / 2,
+          zoom: kNeed / BASE_PX_PER_MM,
+        };
+      }
+    }
+    motionCamRef.current = fr ? cam : null;
+    if (!playbackStore.getState().playing) {
+      setMotionCam((prev) =>
+        fr
+          ? prev &&
+            Math.abs(prev.cx - cam.cx) < 1e-4 &&
+            Math.abs(prev.cy - cam.cy) < 1e-4 &&
+            Math.abs(prev.zoom - cam.zoom) < 1e-4
+            ? prev
+            : cam
+          : prev === null
+            ? null
+            : null,
+      );
+    }
+    const slateNow = Boolean(frame.creditSlate && frame.creditSlate.alpha > 0.05);
+    if (slateNow !== creditSlateVisibleRef.current) {
+      creditSlateVisibleRef.current = slateNow;
+      setCreditSlateVisible(slateNow);
+    }
+    const vpRect = fr && fr.w > 16 && fr.h > 16 ? { x: fr.x, y: fr.y, w: fr.w, h: fr.h } : null;
+    paintingMotionRef.current = true;
+    try {
+      r.paintImmediate(list, d.artboard, cam, frame, vpRect);
+    } finally {
+      paintingMotionRef.current = false;
+    }
+  };
+
+  // Prewarm sprites lazily when MotionDock opens so 60fps playback never flashes
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r || !motionDockOpen) return;
+    const ctrl = new AbortController();
+    const staticList = engine.frame(doc, mediaFor, renderStyle);
+    void r.prewarmSprites(staticList, Math.max(r.pxPerMm, BASE_PX_PER_MM), ctrl.signal).then(() => {
+      if (!ctrl.signal.aborted && studio.get().motionDockOpen && docStore.view.motion) {
+        paintMotionAt.current(playbackStore.getState().tSec);
+      }
+    });
+    return () => {
+      ctrl.abort();
+    };
+  }, [motionDockOpen, doc.documentId, renderStyle]);
+
+  // Static vs paused motion frame rendering (strict 0 Hz idle!)
   useEffect(() => {
     const r = rendererRef.current;
     if (!r) return;
-    r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard);
-  }, [doc, assetTick, renderStyle]);
+    if (hasActiveMotion) {
+      paintMotionAt.current(playbackStore.getState().tSec);
+    } else {
+      motionCamRef.current = null;
+      setMotionCam(null);
+      if (creditSlateVisibleRef.current) {
+        creditSlateVisibleRef.current = false;
+        setCreditSlateVisible(false);
+      }
+      r.setAnimating(false);
+      r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard);
+    }
+  }, [doc, assetTick, renderStyle, hasActiveMotion, compiledMotionPlan, framingRect]);
+
   useEffect(() => {
-    rendererRef.current?.setCamera(camera, viewport.get().interacting);
-  }, [camera]);
+    const r = rendererRef.current;
+    if (!r) return;
+    if (hasActiveMotion) {
+      if (!framingRectRef.current) {
+        paintMotionAt.current(playbackStore.getState().tSec);
+      }
+    } else {
+      r.setCamera(camera, viewport.get().interacting);
+    }
+  }, [camera, hasActiveMotion]);
+
+  // 60 Hz direct playback subscription (only active while MotionDock is open with non-empty doc.motion!)
+  useEffect(() => {
+    if (!hasActiveMotion) {
+      playbackStore.pause();
+      setMotionPlaying(false);
+      return;
+    }
+    let wasPlaying = playbackStore.getState().playing;
+    setMotionPlaying(wasPlaying);
+    if (wasPlaying) rendererRef.current?.setAnimating(true);
+
+    const unsubFrame = playbackStore.subscribeFrame((tSec) => {
+      paintMotionAt.current(tSec);
+    });
+    const unsubUi = playbackStore.subscribeUi(() => {
+      const nowPlaying = playbackStore.getState().playing;
+      if (nowPlaying && !wasPlaying) {
+        wasPlaying = true;
+        setMotionPlaying(true);
+        rendererRef.current?.setAnimating(true);
+      } else if (!nowPlaying && wasPlaying) {
+        wasPlaying = false;
+        setMotionPlaying(false);
+        rendererRef.current?.setAnimating(false);
+        paintMotionAt.current(playbackStore.getState().tSec);
+      }
+    });
+    return () => {
+      unsubFrame();
+      unsubUi();
+      playbackStore.pause();
+      setMotionPlaying(false);
+      rendererRef.current?.setAnimating(false);
+    };
+  }, [hasActiveMotion]);
+
   const themeKey = doc.theme.paletteId + doc.documentId;
   useEffect(() => {
     rendererRef.current?.cache.invalidate();
@@ -219,9 +431,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     };
   }, []);
 
-  // Space-pan + SVG clipboard paste
+  // Clear Space hold-to-pan if MotionDock opens
+  useEffect(() => {
+    if (motionDockOpen) setSpace(false);
+  }, [motionDockOpen]);
+
+  // Space-pan + SVG clipboard paste (Space guarded when MotionDock is open so Space plays/pauses!)
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (studio.get().motionDockOpen) return;
       if (e.code === "Space" && !isTyping(e) && !document.querySelector('[data-modal-open="true"], [data-picker-open="true"]')) {
         setSpace(true);
         e.preventDefault();
@@ -263,13 +481,25 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
 
   const toWorld = (e: { clientX: number; clientY: number }): Point => {
     const r = host.current!.getBoundingClientRect();
-    const c = viewport.get().camera;
-    return [(e.clientX - r.left - cssW / 2) / k + c.cx, (e.clientY - r.top - cssH / 2) / k + c.cy];
+    const st = studio.get();
+    const c =
+      st.motionDockOpen && docStore.view.motion && st.motionShowFramingGuide && motionCamRef.current
+        ? motionCamRef.current
+        : viewport.get().camera;
+    const kk = BASE_PX_PER_MM * c.zoom;
+    return [(e.clientX - r.left - cssW / 2) / kk + c.cx, (e.clientY - r.top - cssH / 2) / kk + c.cy];
   };
-  const toScreen = (p: Point): [number, number] => [(p[0] - camera.cx) * k + cssW / 2, (p[1] - camera.cy) * k + cssH / 2];
+  const toScreen = (p: Point): [number, number] => [
+    (p[0] - effectiveCam.cx) * k + cssW / 2,
+    (p[1] - effectiveCam.cy) * k + cssH / 2,
+  ];
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.button !== 1) return;
+    if (playbackStore.getState().playing) {
+      playbackStore.pause();
+      return;
+    }
     (e.target as Element).setPointerCapture?.(e.pointerId);
     host.current?.focus({ preventScroll: true });
     const p = toWorld(e);
@@ -558,6 +788,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     return { dPath, labels };
   }, [ab.widthMm, ab.heightMm, k, zeroX, zeroY, pTop, pLeft, cssW, cssH]);
 
+  const hideCanvasOverlays = hasActiveMotion && (motionPlaying || creditSlateVisible);
   const poly = (pts: Point[]) => pts.map((q) => toScreen(q).join(",")).join(" ");
 
   return (
@@ -577,37 +808,41 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         onDragLeave={() => setDropPanel(null)}
         onDrop={onDrop}
       >
-        <div
-          className="paper-shadow"
-          aria-hidden="true"
-          style={{
-            left: pLeft,
-            top: pTop,
-            width: Math.max(0, pRight - pLeft),
-            height: Math.max(0, pBottom - pTop),
-          }}
-        />
+        {!hasActiveMotion && (
+          <div
+            className="paper-shadow"
+            aria-hidden="true"
+            style={{
+              left: pLeft,
+              top: pTop,
+              width: Math.max(0, pRight - pLeft),
+              height: Math.max(0, pBottom - pTop),
+            }}
+          />
+        )}
         <canvas ref={canvasRef} className="paint" />
         <canvas ref={proofRef} className="proof" aria-hidden="true" />
         <svg className="overlay" aria-hidden="true" style={{ pointerEvents: "none" }}>
           {/* Edge scale ticks outside paper */}
-          <g className="edge-rulers" data-testid="edge-rulers">
-            <path d={edgeTicks.dPath} stroke="var(--muted)" strokeOpacity={0.38} strokeWidth={1} fill="none" />
-            {edgeTicks.labels.map((lb, idx) => (
-              <text
-                key={idx}
-                x={lb.x}
-                y={lb.y}
-                textAnchor={lb.axis === "x" ? "middle" : "end"}
-                fontSize={9}
-                fill="var(--muted)"
-                fillOpacity={0.55}
-                style={{ fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums" }}
-              >
-                {lb.text}
-              </text>
-            ))}
-          </g>
+          {!hasActiveMotion && (
+            <g className="edge-rulers" data-testid="edge-rulers">
+              <path d={edgeTicks.dPath} stroke="var(--muted)" strokeOpacity={0.38} strokeWidth={1} fill="none" />
+              {edgeTicks.labels.map((lb, idx) => (
+                <text
+                  key={idx}
+                  x={lb.x}
+                  y={lb.y}
+                  textAnchor={lb.axis === "x" ? "middle" : "end"}
+                  fontSize={9}
+                  fill="var(--muted)"
+                  fillOpacity={0.55}
+                  style={{ fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums" }}
+                >
+                  {lb.text}
+                </text>
+              ))}
+            </g>
+          )}
 
           {/* Optional in-paper millimeter grid */}
           {showGrid &&
@@ -685,7 +920,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               ) : null;
             })()}
 
-          {hover &&
+          {!hideCanvasOverlays &&
+            hover &&
             !selection.includes(hover) &&
             tool === "select" &&
             (() => {
@@ -693,12 +929,13 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               return pts ? <polygon points={poly(pts)} fill="none" stroke="var(--focus)" strokeWidth={1} opacity={0.6} /> : null;
             })()}
 
-          {selOutlines.map(({ id, pts }) => (
-            <g key={id}>
-              <polygon points={poly(pts!)} fill="none" stroke="#FFFFFF" strokeWidth={2.5} opacity={0.85} />
-              <polygon points={poly(pts!)} fill="none" stroke="var(--focus)" strokeWidth={1.25} />
-            </g>
-          ))}
+          {!hideCanvasOverlays &&
+            selOutlines.map(({ id, pts }) => (
+              <g key={id}>
+                <polygon points={poly(pts!)} fill="none" stroke="#FFFFFF" strokeWidth={2.5} opacity={0.85} />
+                <polygon points={poly(pts!)} fill="none" stroke="var(--focus)" strokeWidth={1.25} />
+              </g>
+            ))}
 
           {guides.map((g, i) =>
             g.axis === "x" ? (
@@ -742,25 +979,26 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
             ),
           )}
 
-          {portNodes.flatMap((id) =>
-            nodePorts(doc, id, pm).map((p) => {
-              const [x, y] = toScreen(p.point);
-              const mid = p.name === "membrane_mid";
-              return (
-                <rect
-                  key={id + p.name}
-                  x={x - 3.5}
-                  y={y - 3.5}
-                  width={7}
-                  height={7}
-                  rx={mid ? 3.5 : 1.5}
-                  fill={mid ? "#EDB664" : "#38BDF8"}
-                  stroke="#09090B"
-                  strokeWidth={1}
-                />
-              );
-            }),
-          )}
+          {!hideCanvasOverlays &&
+            portNodes.flatMap((id) =>
+              nodePorts(doc, id, pm).map((p) => {
+                const [x, y] = toScreen(p.point);
+                const mid = p.name === "membrane_mid";
+                return (
+                  <rect
+                    key={id + p.name}
+                    x={x - 3.5}
+                    y={y - 3.5}
+                    width={7}
+                    height={7}
+                    rx={mid ? 3.5 : 1.5}
+                    fill={mid ? "#EDB664" : "#38BDF8"}
+                    stroke="#09090B"
+                    strokeWidth={1}
+                  />
+                );
+              }),
+            )}
 
           {drag?.kind === "connect" && (
             <line
@@ -808,10 +1046,88 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                 />
               );
             })()}
+
+          {/* Broadcast Aspect-Ratio Framing Guide (matte + emerald L-brackets + title-safe inner hairline) */}
+          {framingRect && (
+            <g className="motion-framing-guide" data-testid="motion-framing-guide">
+              {/* Outer 4-rect matte */}
+              <rect x={0} y={0} width={cssW} height={Math.max(0, framingRect.y)} fill="var(--well)" fillOpacity={0.58} />
+              <rect
+                x={0}
+                y={framingRect.y + framingRect.h}
+                width={cssW}
+                height={Math.max(0, cssH - (framingRect.y + framingRect.h))}
+                fill="var(--well)"
+                fillOpacity={0.58}
+              />
+              <rect x={0} y={framingRect.y} width={Math.max(0, framingRect.x)} height={framingRect.h} fill="var(--well)" fillOpacity={0.58} />
+              <rect
+                x={framingRect.x + framingRect.w}
+                y={framingRect.y}
+                width={Math.max(0, cssW - (framingRect.x + framingRect.w))}
+                height={framingRect.h}
+                fill="var(--well)"
+                fillOpacity={0.58}
+              />
+
+              {/* Broadcast frame border */}
+              <rect
+                x={framingRect.x}
+                y={framingRect.y}
+                width={framingRect.w}
+                height={framingRect.h}
+                fill="none"
+                stroke="var(--rim)"
+                strokeWidth={1}
+              />
+
+              {/* Safe-area dashed hairline */}
+              <rect
+                x={framingRect.safeX}
+                y={framingRect.safeY}
+                width={framingRect.safeW}
+                height={framingRect.safeH}
+                fill="none"
+                stroke="var(--muted)"
+                strokeOpacity={0.28}
+                strokeWidth={1}
+                strokeDasharray="4 4"
+              />
+
+              {/* 4 Emerald L-shaped registration corner brackets */}
+              <path
+                d={[
+                  `M${framingRect.x} ${framingRect.y + 12}V${framingRect.y}H${framingRect.x + 12}`,
+                  `M${framingRect.x + framingRect.w - 12} ${framingRect.y}H${framingRect.x + framingRect.w}V${framingRect.y + 12}`,
+                  `M${framingRect.x} ${framingRect.y + framingRect.h - 12}V${framingRect.y + framingRect.h}H${framingRect.x + 12}`,
+                  `M${framingRect.x + framingRect.w - 12} ${framingRect.y + framingRect.h}H${framingRect.x + framingRect.w}V${framingRect.y + framingRect.h - 12}`,
+                ].join(" ")}
+                fill="none"
+                stroke="var(--green)"
+                strokeWidth={2}
+                strokeLinecap="square"
+              />
+
+              {/* Top-left monospace aspect/resolution pill */}
+              <g transform={`translate(${framingRect.x + 8}, ${framingRect.y + 8})`}>
+                <rect x={0} y={0} width={174} height={18} rx={4} fill="var(--panel)" fillOpacity={0.88} stroke="var(--rim)" strokeWidth={0.75} />
+                <text
+                  x={7}
+                  y={12.5}
+                  fontSize={9.5}
+                  fill="var(--sub)"
+                  style={{ fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums" }}
+                >
+                  {framingRect.aspectLabel} · {motionPresetSpec.widthPx}×{motionPresetSpec.heightPx} · {motionPresetSpec.fps}fps
+                </text>
+              </g>
+            </g>
+          )}
         </svg>
 
-        {/* Resize & rotate handles */}
-        {singleBox &&
+        {/* Resize & rotate handles (hidden cleanly during active playback or Credit Slate!) */}
+        {!hideCanvasOverlays &&
+          singleBox &&
           resizable &&
           !drag &&
           [0, 1, 2, 3].map((c) => {
@@ -847,7 +1163,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               />
             );
           })}
-        {singleBox &&
+        {!hideCanvasOverlays &&
+          singleBox &&
           rotatable &&
           !drag &&
           (() => {

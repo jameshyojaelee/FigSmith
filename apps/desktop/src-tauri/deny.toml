@@ -20,7 +20,6 @@ allow = [
     "Zlib",
     "CC0-1.0",
     "Unicode-3.0",
-    "Unicode-DFS-2016",
     "BSL-1.0",
     "CDLA-Permissive-2.0",
     "Unlicense",
@@ -43,6 +42,9 @@ deny = [
     { name = "krilla-svg" },
     { name = "memmap2" },
     { name = "tree_magic_db" },
+    # Direct use of Cairo is forbidden; permitted only as a transitive Linux GTK/WebKit2GTK runtime dep of Tauri v2.
+    { name = "cairo-rs", wrappers = ["gdk", "gtk", "webkit2gtk"] },
+    { name = "cairo-sys-rs", wrappers = ["cairo-rs", "gdk-sys", "gdkx11-sys", "gtk-sys", "webkit2gtk-sys"] },
     { name = "openslide" },
     { name = "openslide-rs" },
     { name = "libczi" },

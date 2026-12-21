@@ -10,8 +10,6 @@
     "core:window:allow-internal-toggle-maximize",
     "core:window:allow-minimize",
     "core:window:allow-close",
-    "core:window:allow-set-title",
-    "updater:default",
-    "process:allow-restart"
+    "core:window:allow-set-title"
   ]
 }

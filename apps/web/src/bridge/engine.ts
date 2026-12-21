@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { runReviewer, type AuditContext } from "../audit/reviewer";
 import { ensureIconSvg, inlineIconSvg, onPackReady, registerPackSvgFetcher, searchIcons, toHit } from "../catalog/catalog";
 import { recolorSpec } from "../color/recolor";
+import type { EvaluatedFrame } from "../motion/types";
 import { buildDisplayList, type LocalDraw } from "../render/displayList";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
 import { validateDoc } from "../scene/validate";
@@ -47,7 +48,12 @@ export type WasmRuntimeState = {
 export interface FigSmithEngine {
   readonly kind: "typescript" | "wasm-worker";
   info(): Promise<EngineInfo>;
-  frame(doc: FigSmithDocV1, mediaFor: (sourceId: Id) => { sha256: string } | null, renderStyle?: "studio" | "editorial"): LocalDraw[];
+  frame(
+    doc: FigSmithDocV1,
+    mediaFor: (sourceId: Id) => { sha256: string } | null,
+    renderStyle?: "studio" | "editorial",
+    motion?: EvaluatedFrame | null,
+  ): LocalDraw[];
   search(query: string, zeroOnly: boolean, limit: number): Hit[];
   audit(doc: FigSmithDocV1, rev: number, target: Target, ctx: AuditContext): Report;
   save(doc: FigSmithDocV1): string;
@@ -225,11 +231,10 @@ class WasmWorkerClient {
   async audit(doc: FigSmithDocV1, target: Target): Promise<Report> {
     await this.init();
     if (!this.isReady()) throw new Error("WASM audit unavailable");
-    const docJson = encodeCanonical(doc);
     const extraAssets = await this.collectExtraAssets(doc);
     const { result } = await this.call<Report>({
       op: "sync_and_audit",
-      docJson,
+      docJson: encodeCanonical(doc),
       docId: doc.documentId,
       target,
       extraAssets,
@@ -244,11 +249,10 @@ class WasmWorkerClient {
   ): Promise<{ bytes: Uint8Array; report: Report }> {
     await this.init();
     if (!this.isReady()) throw new Error("WASM export unavailable");
-    const docJson = encodeCanonical(doc);
     const extraAssets = await this.collectExtraAssets(doc);
     const { result, buffer } = await this.call<Report>({
       op: "sync_and_export",
-      docJson,
+      docJson: encodeCanonical(doc),
       docId: doc.documentId,
       target,
       allowWarnings,
@@ -288,10 +292,9 @@ class WasmWorkerClient {
     await this.init();
     if (!this.isReady()) return null;
     try {
-      const docJson = encodeCanonical(doc);
       const { result } = await this.call<string>({
         op: "decode_icon",
-        docJson,
+        docJson: encodeCanonical(doc),
         docId: doc.documentId,
       });
       return result;
@@ -333,8 +336,13 @@ export class TypeScriptEngine implements FigSmithEngine {
       wasm,
     };
   }
-  frame(doc: FigSmithDocV1, mediaFor: (sourceId: Id) => { sha256: string } | null, renderStyle?: "studio" | "editorial"): LocalDraw[] {
-    return buildDisplayList(doc, { recolor: recolorSpec, mediaFor, renderStyle });
+  frame(
+    doc: FigSmithDocV1,
+    mediaFor: (sourceId: Id) => { sha256: string } | null,
+    renderStyle?: "studio" | "editorial",
+    motion?: EvaluatedFrame | null,
+  ): LocalDraw[] {
+    return buildDisplayList(doc, { recolor: recolorSpec, mediaFor, renderStyle, motion });
   }
   search(query: string, zeroOnly: boolean, limit: number): Hit[] {
     return searchIcons(query, { zeroOnly, limit }).map((s) => toHit(s.icon));

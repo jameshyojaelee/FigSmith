@@ -1,4 +1,4 @@
-//! The 28 grounded V1 MCP tools (Scene §7) over one native document owner.
+//! The 34 grounded V1 MCP tools (28 static + 6 Motion Studio, Scene §7) over one native document owner.
 //!
 //! Every call: closed-schema validation against the published registry → typed decode →
 //! privacy barrier (R-18) → real core/bio/export work → canonical `Success` or `ToolError`.
@@ -16,6 +16,10 @@ use figsmith_core::canon::round_dp;
 use figsmith_core::color::CvdMode;
 use figsmith_core::commands::{AlignAction, Changed, Edit};
 use figsmith_core::io::{self, Loaded, PortableBundle};
+use figsmith_core::motion::{
+    motion_preset_registry, validate_motion, Motion, MotionAction, MotionBackdrop, MotionBeat,
+    MotionCitation, MotionPreset, NodeTrack,
+};
 use figsmith_core::pack::Hit;
 use figsmith_core::schema::{
     id, journal_registry, App, BoxMm, ConnectorKind, ConnectorNode, Corner, Dock, Endpoint,
@@ -212,6 +216,14 @@ impl Harness {
             }
             "export_figure" => self.export_figure(a),
             "generate_attribution_credit" => self.generate_attribution_credit(a),
+            "list_motion_presets" => {
+                Ok(success(None, None, json!({ "items": motion_preset_registry() })))
+            }
+            "configure_motion" => self.configure_motion(a),
+            "add_motion_beat" => self.add_motion_beat(a),
+            "animate_nodes" => self.animate_nodes(a),
+            "clear_motion" => self.clear_motion(a),
+            "validate_motion" => self.validate_motion_tool(a),
             _ => Err(Failure::invalid("").into()),
         }
     }
@@ -269,18 +281,32 @@ impl Harness {
                 "link": link,
             }));
         }
+        let redacted = self.policy.metrics_only || self.policy.airgapped;
         let layers: Vec<Value> = doc
             .layers
             .iter()
-            .map(|l| {
+            .enumerate()
+            .map(|(i, l)| {
                 json!({
                     "id": l.id,
-                    "name": l.name,
+                    "name": if redacted { format!("layer-{}", i + 1) } else { l.name.clone() },
                     "visible": l.visible,
                     "locked": l.locked,
                 })
             })
             .collect();
+        let motion_summary = doc.motion.as_ref().map(|m| {
+            json!({
+                "preset": m.preset,
+                "durationS": m.duration_s,
+                "frameCount": m.frame_count(),
+                "seamlessLoop": m.seamless_loop,
+                "backdrop": m.backdrop,
+                "beatCount": m.beats.len(),
+                "trackCount": m.tracks.len(),
+                "hasCitation": m.citation.is_some(),
+            })
+        });
         Ok(json!({
             "artboard": doc.artboard,
             "preset": doc.journal_preset,
@@ -288,6 +314,7 @@ impl Harness {
             "zeroOnly": self.session_zero_only,
             "layers": layers,
             "nodes": nodes,
+            "motion": motion_summary,
         }))
     }
 
@@ -347,9 +374,10 @@ impl Harness {
     // -----------------------------------------------------------------------------------------
 
     fn search_icons(&mut self, a: &Value) -> ToolResult {
-        let q = a["query"].as_str().unwrap_or_default();
-        let zero = a["zeroOnly"].as_bool().unwrap_or(false) || self.session_zero_only;
-        let limit = a["limit"].as_u64().unwrap_or(10) as usize;
+        let q = a["query"].as_str().ok_or_else(|| Failure::invalid("/query"))?;
+        let zero = a["zeroOnly"].as_bool().ok_or_else(|| Failure::invalid("/zeroOnly"))?
+            || self.session_zero_only;
+        let limit = a["limit"].as_u64().ok_or_else(|| Failure::invalid("/limit"))? as usize;
         if self.catalog.is_empty() {
             return Err(Failure::new(FailureCode::Unavailable, "").into());
         }
@@ -445,13 +473,13 @@ impl Harness {
         let preset: Preset = de(&a["preset"])?;
         let (doc, _) = Self::plate_doc(
             doc_id,
-            a["title"].as_str().unwrap_or_default(),
+            a["title"].as_str().ok_or_else(|| Failure::invalid("/title"))?,
             preset,
-            a["heightMm"].as_f64().unwrap_or_default(),
-            a["rows"].as_u64().unwrap_or(1) as u32,
-            a["cols"].as_u64().unwrap_or(1) as u32,
-            a["marginMm"].as_f64().unwrap_or_default(),
-            a["gapMm"].as_f64().unwrap_or_default(),
+            a["heightMm"].as_f64().ok_or_else(|| Failure::invalid("/heightMm"))?,
+            a["rows"].as_u64().ok_or_else(|| Failure::invalid("/rows"))? as u32,
+            a["cols"].as_u64().ok_or_else(|| Failure::invalid("/cols"))? as u32,
+            a["marginMm"].as_f64().ok_or_else(|| Failure::invalid("/marginMm"))?,
+            a["gapMm"].as_f64().ok_or_else(|| Failure::invalid("/gapMm"))?,
             None,
         )?;
         self.docs.insert(id(doc_id), Branch::open(doc)?);
@@ -465,7 +493,13 @@ impl Harness {
         if let Some((k, _)) = self.docs.iter().find(|(_, b)| b.file.as_deref() == Some(file)) {
             return Ok(k.clone());
         }
-        let bytes = self.ws.read(file, "/file", io::MAX_TOTAL_BYTES)?;
+        // Single-handle container magic-byte sniff + bounded read (zero TOCTOU, `#53 #10`).
+        let bytes = self.ws.read_sniffed(file, "/file", 4, |prefix| {
+            Ok(match io::sniff(prefix)? {
+                io::FileKind::Plain => io::MAX_SCENE_OR_MEDIA_BYTES,
+                io::FileKind::Portable => io::MAX_TOTAL_BYTES,
+            })
+        })?;
         let loaded = io::load_any(&bytes)?;
         let portable = matches!(loaded, Loaded::Portable(_));
         if let Loaded::Portable(p) = &loaded {
@@ -501,7 +535,8 @@ impl Harness {
     }
 
     fn deny_sensitive_output(&self, doc: &FigSmithDocV1) -> Result<(), Failure> {
-        if self.policy.metrics_only && !pixel_sensitivity(doc).is_empty() {
+        if (self.policy.metrics_only || self.policy.airgapped) && !pixel_sensitivity(doc).is_empty()
+        {
             return Err(Failure::new(FailureCode::Forbidden, ""));
         }
         Ok(())
@@ -595,6 +630,7 @@ impl Harness {
 
     fn place_icon(&mut self, a: &Value) -> ToolResult {
         let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
         let icon_id = a["iconId"].as_str().unwrap_or_default();
         let credit = self.icon_credit(icon_id)?;
         let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
@@ -685,14 +721,23 @@ impl Harness {
         // Rotation θ maps ext_dir onto n (clockwise degrees, y down).
         let a0 = ext_dir[1].atan2(ext_dir[0]);
         let a1 = n[1].atan2(n[0]);
-        let mut deg = (a1 - a0).to_degrees();
-        while deg >= 180.0 {
-            deg -= 360.0;
-        }
-        while deg < -180.0 {
-            deg += 360.0;
-        }
-        let deg = r3(deg);
+        let wrap_r3_deg = |mut x: f64| -> f64 {
+            while x >= 180.0 {
+                x -= 360.0;
+            }
+            while x < -180.0 {
+                x += 360.0;
+            }
+            let mut rounded = r3(x);
+            if rounded >= 180.0 {
+                rounded -= 360.0;
+            }
+            if rounded == 0.0 {
+                rounded = 0.0;
+            }
+            rounded
+        };
+        let deg = wrap_r3_deg((a1 - a0).to_degrees());
         let (s, c) = deg.to_radians().sin_cos();
         // Membrane local → parent via membrane pose.
         let ms = membrane.scale;
@@ -703,16 +748,7 @@ impl Harness {
         ];
         let sc = icon.scale;
         let rot_mid = [sc * (c * mid_local[0] - s * mid_local[1]), sc * (s * mid_local[0] + c * mid_local[1])];
-        let total = {
-            let mut x = deg + membrane.rotation_deg;
-            while x >= 180.0 {
-                x -= 360.0;
-            }
-            while x < -180.0 {
-                x += 360.0;
-            }
-            r3(x)
-        };
+        let total = wrap_r3_deg(deg + membrane.rotation_deg);
         if (membrane.rotation_deg).abs() > 0.0 {
             let (s2, c2) = total.to_radians().sin_cos();
             let rm = [sc * (c2 * mid_local[0] - s2 * mid_local[1]), sc * (s2 * mid_local[0] + c2 * mid_local[1])];
@@ -840,9 +876,10 @@ impl Harness {
 
     fn create_microplate(&mut self, a: &Value) -> ToolResult {
         let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
         let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
-        let format = a["format"].as_u64().unwrap_or(96) as u32;
-        let width = a["widthMm"].as_f64().unwrap_or_default();
+        let format = a["format"].as_u64().ok_or_else(|| Failure::invalid("/format"))? as u32;
+        let width = a["widthMm"].as_f64().ok_or_else(|| Failure::invalid("/widthMm"))?;
         let wells: Vec<Well> = de(&a["wells"])?;
         let binding: Option<Selector> = de(&a["binding"])?;
         let doc = self.branch(&d)?.doc.clone();
@@ -985,6 +1022,7 @@ impl Harness {
 
     fn connect_nodes(&mut self, a: &Value) -> ToolResult {
         let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
         let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
         let from: Endpoint = de(&a["from"])?;
         let to: Endpoint = de(&a["to"])?;
@@ -1023,6 +1061,7 @@ impl Harness {
 
     fn add_scale_bar(&mut self, a: &Value) -> ToolResult {
         let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
         let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
         let panel_id = id(a["panelId"].as_str().unwrap_or_default());
         let doc = self.branch(&d)?.doc.clone();
@@ -1090,7 +1129,8 @@ impl Harness {
         if self.policy.airgapped && selector.app != App::Local {
             figsmith_core::biosuite::enforce_egress(self.policy, "http://127.0.0.1:47841/")?;
         }
-        let spec = self.render_spec(&doc, w, h, a["dpi"].as_u64().unwrap_or(300) as u32, format);
+        let dpi = a["dpi"].as_u64().ok_or_else(|| Failure::invalid("/dpi"))? as u32;
+        let spec = self.render_spec(&doc, w, h, dpi, format);
         let v = self.fetch_rendition(&selector, &spec, nid.as_str())?;
         let want = if format == RenderFormat::Png { Mime::Png } else { Mime::Svg };
         if v.evidence.media.mime != want {
@@ -1200,6 +1240,7 @@ impl Harness {
 
     fn update_node(&mut self, a: &Value) -> ToolResult {
         let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
         let nid = a["nodeId"].as_str().unwrap_or_default();
         let doc = self.branch(&d)?.doc.clone();
         let mut node = doc.nodes.get(nid).cloned().ok_or_else(|| not_found("/nodeId"))?;
@@ -1354,7 +1395,7 @@ impl Harness {
         if !low.quarantined.is_empty() {
             return Err(Failure::new(FailureCode::HashMismatch, "").into());
         }
-        let max_dim = a["maxDim"].as_u64().unwrap_or(1024) as u32;
+        let max_dim = a["maxDim"].as_u64().ok_or_else(|| Failure::invalid("/maxDim"))? as u32;
         let (png, px) = render::preview_png(&doc, &low.svg, max_dim, cvd)?;
         let mut ok = success(Some(&doc), Some(self.branch(&d)?.rev), json!({"sha256": hash_of(&png), "bytes": png.len(), "mime": "image/png", "px": px}));
         ok.image_png = Some(png);
@@ -1416,6 +1457,290 @@ impl Harness {
         b.check_rev(rev)?;
         let credits = generate_credits(&b.doc);
         Ok(success(Some(&b.doc), Some(b.rev), serde_json::to_value(credits).unwrap_or_default()))
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // 29–34 FigSmith Motion Studio tools
+    // -----------------------------------------------------------------------------------------
+
+    fn round_motion_action(act: &mut MotionAction) {
+        match act {
+            MotionAction::Reveal { start_s, duration_s, .. }
+            | MotionAction::FadeIn { start_s, duration_s, .. }
+            | MotionAction::FadeOut { start_s, duration_s, .. }
+            | MotionAction::DrawConnector { start_s, duration_s, .. }
+            | MotionAction::StyleToggle { start_s, duration_s, .. }
+            | MotionAction::CaptionType { start_s, duration_s, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+            }
+            MotionAction::ScalePop { start_s, duration_s, from_scale, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                *from_scale = r6(*from_scale);
+            }
+            MotionAction::SlideIn { start_s, duration_s, offset_mm, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                offset_mm[0] = r3(offset_mm[0]);
+                offset_mm[1] = r3(offset_mm[1]);
+            }
+            MotionAction::PulseHighlight { start_s, duration_s, strength, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                *strength = r6(*strength);
+            }
+            MotionAction::FocusSpotlight { start_s, duration_s, dim_opacity, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                *dim_opacity = r6(*dim_opacity);
+            }
+            MotionAction::CameraMove { start_s, duration_s, camera, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                camera[0] = r3(camera[0]);
+                camera[1] = r3(camera[1]);
+                camera[2] = r6(camera[2]);
+            }
+        }
+    }
+
+    fn round_motion_beat(beat: &mut MotionBeat) {
+        beat.start_s = r6(beat.start_s);
+        beat.end_s = r6(beat.end_s);
+        if let Some(cam) = &mut beat.camera {
+            cam[0] = r3(cam[0]);
+            cam[1] = r3(cam[1]);
+            cam[2] = r6(cam[2]);
+        }
+        if let Some(sp) = &mut beat.spotlight {
+            sp.dim_opacity = r6(sp.dim_opacity);
+        }
+    }
+
+    fn configure_motion(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
+        let preset: MotionPreset = de(&a["preset"]).map_err(|_| Failure::invalid("/preset"))?;
+        let duration_s = r6(a["durationS"].as_f64().ok_or_else(|| Failure::invalid("/durationS"))?);
+        let seamless_loop = a["seamlessLoop"].as_bool().ok_or_else(|| Failure::invalid("/seamlessLoop"))?;
+        let backdrop: MotionBackdrop = de(&a["backdrop"]).map_err(|_| Failure::invalid("/backdrop"))?;
+        let citation: Option<MotionCitation> = if a["citation"].is_null() {
+            None
+        } else {
+            Some(de(&a["citation"]).map_err(|_| Failure::invalid("/citation"))?)
+        };
+
+        let existing = {
+            let b = self.branch(&d)?;
+            b.check_rev(rev)?;
+            b.doc.motion.clone()
+        };
+        let next = match existing {
+            Some(mut m) => {
+                m.preset = preset;
+                m.duration_s = duration_s;
+                m.seamless_loop = seamless_loop;
+                m.backdrop = backdrop;
+                m.citation = citation;
+                m
+            }
+            None => Motion {
+                version: 1,
+                preset,
+                duration_s,
+                seamless_loop,
+                backdrop,
+                citation,
+                beats: Vec::new(),
+                tracks: Vec::new(),
+            },
+        };
+        let frame_count = next.frame_count();
+        let edits = vec![Edit::Motion { motion: Some(next) }];
+        let b = self.branch_mut(&d)?;
+        b.commit(rev, &[], |s| s.apply(0, &edits))?;
+        let b = self.branch(&d)?;
+        Ok(success(
+            Some(&b.doc),
+            Some(b.rev),
+            json!({
+                "durationS": duration_s,
+                "frameCount": frame_count,
+                "preset": preset,
+            }),
+        ))
+    }
+
+    fn add_motion_beat(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
+        let mut beat: MotionBeat = de(&a["beat"]).map_err(|_| Failure::invalid("/beat"))?;
+        Self::round_motion_beat(&mut beat);
+
+        let mut motion = {
+            let b = self.branch(&d)?;
+            b.check_rev(rev)?;
+            b.doc
+                .motion
+                .clone()
+                .ok_or_else(|| not_found("/motion"))?
+        };
+        let beat_id = beat.id.clone();
+        if let Some(slot) = motion.beats.iter_mut().find(|x| x.id == beat.id) {
+            *slot = beat;
+        } else {
+            motion.beats.push(beat);
+        }
+        motion.beats.sort_by(|x, y| {
+            x.start_s
+                .total_cmp(&y.start_s)
+                .then_with(|| x.id.as_str().as_bytes().cmp(y.id.as_str().as_bytes()))
+        });
+        for pair in motion.beats.windows(2) {
+            if pair[0].end_s > pair[1].start_s + 1e-6 {
+                return Err(Failure::invalid("/beat/startS").into());
+            }
+        }
+        let beat_count = motion.beats.len();
+        let edits = vec![Edit::Motion { motion: Some(motion) }];
+        let b = self.branch_mut(&d)?;
+        b.commit(rev, &[], |s| s.apply(0, &edits))?;
+        let b = self.branch(&d)?;
+        Ok(success(
+            Some(&b.doc),
+            Some(b.rev),
+            json!({
+                "beatId": beat_id,
+                "beatCount": beat_count,
+            }),
+        ))
+    }
+
+    fn animate_nodes(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
+        let mut incoming: Vec<NodeTrack> = de(&a["tracks"]).map_err(|_| Failure::invalid("/tracks"))?;
+        let mut seen = BTreeSet::new();
+        let mut action_count = 0usize;
+        for (i, tr) in incoming.iter_mut().enumerate() {
+            if !seen.insert(tr.node_id.clone()) {
+                return Err(Failure::invalid(format!("/tracks/{i}/nodeId")).into());
+            }
+            for act in &mut tr.actions {
+                Self::round_motion_action(act);
+            }
+            tr.actions.sort_by(|x, y| {
+                x.start_s()
+                    .total_cmp(&y.start_s())
+                    .then_with(|| x.kind_name().cmp(y.kind_name()))
+            });
+            action_count += tr.actions.len();
+        }
+
+        let mut motion = {
+            let b = self.branch(&d)?;
+            b.check_rev(rev)?;
+            b.doc
+                .motion
+                .clone()
+                .ok_or_else(|| not_found("/motion"))?
+        };
+        for tr in incoming {
+            if let Some(slot) = motion.tracks.iter_mut().find(|x| x.node_id == tr.node_id) {
+                *slot = tr;
+            } else {
+                motion.tracks.push(tr);
+            }
+        }
+        motion
+            .tracks
+            .sort_by(|x, y| x.node_id.as_str().as_bytes().cmp(y.node_id.as_str().as_bytes()));
+
+        let edits = vec![Edit::Motion { motion: Some(motion) }];
+        let b = self.branch_mut(&d)?;
+        b.commit(rev, &[], |s| s.apply(0, &edits))?;
+        let b = self.branch(&d)?;
+        let mut node_ids: Vec<Id> = seen.into_iter().collect();
+        node_ids.sort_by(|x, y| x.as_str().as_bytes().cmp(y.as_str().as_bytes()));
+        Ok(success(
+            Some(&b.doc),
+            Some(b.rev),
+            json!({
+                "nodeIds": node_ids,
+                "actionCount": action_count,
+            }),
+        ))
+    }
+
+    fn clear_motion(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
+        let scope = a["scope"].as_str().unwrap_or_default();
+        let node_ids: Option<Vec<Id>> = if a["nodeIds"].is_null() {
+            None
+        } else {
+            Some(Self::ids(a, "nodeIds"))
+        };
+
+        let existing = {
+            let b = self.branch(&d)?;
+            b.check_rev(rev)?;
+            b.doc.motion.clone()
+        };
+
+        let (removed_beats, removed_tracks, next_motion) = match scope {
+            "all" => {
+                if node_ids.is_some() {
+                    return Err(Failure::invalid("/nodeIds").into());
+                }
+                match existing {
+                    Some(m) => (m.beats.len(), m.tracks.len(), None),
+                    None => (0, 0, None),
+                }
+            }
+            "tracks" => match existing {
+                None => (0, 0, None),
+                Some(mut m) => {
+                    let before = m.tracks.len();
+                    match node_ids {
+                        None => m.tracks.clear(),
+                        Some(ids) => {
+                            let set: BTreeSet<Id> = ids.into_iter().collect();
+                            m.tracks.retain(|t| !set.contains(&t.node_id));
+                        }
+                    }
+                    let removed = before - m.tracks.len();
+                    (0, removed, Some(m))
+                }
+            },
+            _ => return Err(Failure::invalid("/scope").into()),
+        };
+
+        let edits = vec![Edit::Motion { motion: next_motion }];
+        let b = self.branch_mut(&d)?;
+        b.commit(rev, &[], |s| s.apply(0, &edits))?;
+        let b = self.branch(&d)?;
+        Ok(success(
+            Some(&b.doc),
+            Some(b.rev),
+            json!({
+                "removedBeats": removed_beats,
+                "removedTracks": removed_tracks,
+            }),
+        ))
+    }
+
+    fn validate_motion_tool(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        let b = self.branch(&d)?;
+        b.check_rev(rev)?;
+        let report = validate_motion(&b.doc);
+        Ok(success(
+            Some(&b.doc),
+            Some(b.rev),
+            serde_json::to_value(report).unwrap_or_default(),
+        ))
     }
 }
 

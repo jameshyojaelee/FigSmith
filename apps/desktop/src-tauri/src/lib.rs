@@ -14,6 +14,7 @@ pub mod copilot;
 pub mod error;
 pub mod macos;
 pub mod menu;
+pub mod motion_export;
 pub mod privacy;
 pub mod protocol;
 pub mod updater;
@@ -24,14 +25,14 @@ pub use figsmith_core;
 pub use figsmith_export;
 
 use crate::bridge::{
-    default_figsmith_dir, discover_all_biosuite_peers, start_loopback_bridge, DesktopRuntimeHandle,
-    DesktopRuntimeInfo, VerifiedBioSuitePeer, DEFAULT_BRIDGE_PORT,
+    default_figsmith_dir, discover_all_biosuite_peers, format_utc_rfc3339, start_loopback_bridge,
+    DesktopRuntimeHandle, DesktopRuntimeInfo, VerifiedBioSuitePeer, DEFAULT_BRIDGE_PORT,
 };
 use crate::clipboard::{
     ClipboardCopyMode, ClipboardSelectionPayload, ClipboardWriteReport, DesktopClipboardManager,
 };
 use crate::copilot::{
-    default_cli_search_dirs, detect_providers_in_dirs, locate_figure_harness_skill,
+    default_cli_search_dirs, detect_providers_in_dirs, is_animate_mode, locate_figure_harness_skill,
     run_copilot_prompt_with_mcp, CopilotPromptRequest, CopilotPromptResponse,
     CopilotProvidersReport, McpLaunchAuth,
 };
@@ -40,7 +41,10 @@ use crate::macos::{
     current_macos_version, evaluate_promotion_120hz_policy, MacOsVersion, ProMotionHookDisposition,
 };
 use crate::menu::{build_app_menu, dispatch_menu_event};
-use crate::privacy::{DocumentSensitivity, PrivacyState, PrivacyTier};
+use crate::motion_export::{atomic_write_companion_attribution, MotionExportState};
+use crate::privacy::{
+    append_privacy_audit_log, DocumentSensitivity, PrivacyAuditRecord, PrivacyState, PrivacyTier,
+};
 use crate::protocol::{handle_figasset_request, AssetProtocolStore, FIGASSET_SCHEME};
 use crate::updater::{
     check_for_update, download_and_install_update, AppUpdateInfo, PendingUpdateState,
@@ -55,6 +59,7 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{Emitter, Manager, RunEvent, State};
 
 /// Desktop application identifier.
@@ -106,6 +111,8 @@ pub struct SyncedDocAck {
 pub struct SaveExportResponse {
     pub path: String,
     pub byte_len: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attribution_path: Option<String>,
 }
 
 pub mod commands {
@@ -135,9 +142,27 @@ pub mod commands {
     #[tauri::command]
     pub fn set_privacy_tier(
         privacy: State<'_, PrivacyState>,
+        bridge: State<'_, ManagedRuntimeBridge>,
         tier: PrivacyTier,
     ) -> Result<PrivacyTier, DesktopError> {
-        privacy.set(tier)
+        let updated = privacy.set(tier)?;
+        if let Ok(dir) = default_figsmith_dir() {
+            let _ = append_privacy_audit_log(
+                &dir,
+                &PrivacyAuditRecord {
+                    timestamp_utc: format_utc_rfc3339(SystemTime::now()),
+                    tier: updated,
+                    action: "set_privacy_tier".to_string(),
+                    outcome: "updated".to_string(),
+                },
+            );
+        }
+        if let Ok(guard) = bridge.0.lock() {
+            if let Some(handle) = guard.as_ref() {
+                let _ = handle.update_runtime_privacy_mode(updated);
+            }
+        }
+        Ok(updated)
     }
 
     #[tauri::command]
@@ -247,33 +272,73 @@ pub mod commands {
         request: CopilotPromptRequest,
     ) -> Result<CopilotPromptResponse, DesktopError> {
         let server_tier = privacy.get()?;
+        let animate_mode = is_animate_mode(request.mode.as_deref())?;
         let mcp_url = runtime.mcp_http_url.clone();
         let audit_dir = default_figsmith_dir().ok();
 
-        let (bearer_token, before_revs) = {
-            let guard = bridge
-                .0
-                .lock()
-                .map_err(|_| DesktopError::ToolError("Runtime bridge lock poisoned".to_string()))?;
-            if let Some(handle) = guard.as_ref() {
-                if let Some(doc_json) = request.active_doc_json.as_deref() {
-                    let _ = handle.sync_document_from_ui(
-                        doc_json,
-                        request.active_doc_rev.unwrap_or(0),
-                    );
+        let is_dry_run = request.dry_run;
+        let (bearer_token, extra_scrub_secrets, before_revs, animate_scope_guard, pre_motion_snap) =
+            {
+                let guard = bridge.0.lock().map_err(|_| {
+                    DesktopError::ToolError("Runtime bridge lock poisoned".to_string())
+                })?;
+                if let Some(handle) = guard.as_ref() {
+                    let handoff = handle.handoff_token().to_string();
+                    let mut synced_doc_id: Option<String> = None;
+                    // Skip mutating Harness on dry_run (`L2`, `#48 #8`).
+                    if !is_dry_run {
+                        if let Some(doc_json) = request.active_doc_json.as_deref() {
+                            let sync_res = handle.sync_document_from_ui(
+                                doc_json,
+                                request.active_doc_rev.unwrap_or(0),
+                            );
+                            if animate_mode {
+                                let (doc_id, _) = sync_res?;
+                                synced_doc_id = Some(doc_id);
+                            } else if let Ok((doc_id, _)) = sync_res {
+                                synced_doc_id = Some(doc_id);
+                            }
+                        } else if animate_mode {
+                            return Err(DesktopError::BadRequest(
+                                "Animate mode requires an open document snapshot".to_string(),
+                            ));
+                        }
+                    }
+                    let pre_snap = if animate_mode && !is_dry_run {
+                        synced_doc_id.as_deref().and_then(|id| {
+                            handle
+                                .snapshot_doc(id)
+                                .map(|(doc, _)| (id.to_string(), doc.motion))
+                        })
+                    } else {
+                        None
+                    };
+                    let (tok, scope_guard) = if animate_mode && !is_dry_run {
+                        let scoped = handle.register_animate_scope(synced_doc_id.clone())?;
+                        let tok_str = scoped.token().to_string();
+                        (Some(tok_str), Some(scoped))
+                    } else {
+                        (Some(handoff.clone()), None)
+                    };
+                    let revs = if is_dry_run {
+                        std::collections::HashMap::new()
+                    } else {
+                        handle.snapshot_doc_revs()
+                    };
+                    (tok, vec![handoff], revs, scope_guard, pre_snap)
+                } else if animate_mode {
+                    return Err(DesktopError::ToolError(
+                        "Runtime bridge not active for animate mode".to_string(),
+                    ));
+                } else {
+                    (None, Vec::new(), std::collections::HashMap::new(), None, None)
                 }
-                (
-                    Some(handle.handoff_token().to_string()),
-                    handle.snapshot_doc_revs(),
-                )
-            } else {
-                (None, std::collections::HashMap::new())
-            }
-        };
+            };
 
         let mcp_auth = McpLaunchAuth {
             bearer_token,
             runtime_dir: audit_dir.clone(),
+            extra_scrub_secrets,
         };
 
         let mut resp = tauri::async_runtime::spawn_blocking(move || {
@@ -292,9 +357,53 @@ pub mod commands {
         .await
         .map_err(|e| DesktopError::ToolError(format!("Copilot runner worker failed: {e}")))??;
 
-        if let Ok(guard) = bridge.0.lock() {
-            if let Some(handle) = guard.as_ref() {
-                resp.modified_docs = handle.collect_modified_docs_since(&before_revs);
+        // Revoke per-run Animate-mode bearer token and wait for any in-flight scoped `/mcp`
+        // dispatch to finish BEFORE evaluating rollback (`#53 #7`).
+        drop(animate_scope_guard);
+
+        if !is_dry_run {
+            if let Ok(guard) = bridge.0.lock() {
+                if let Some(handle) = guard.as_ref() {
+                    // Roll back ONLY `doc.motion` when it actually changed AND the run failed or
+                    // produced invalid motion, incrementing `rev` monotonically (`#48 #1`).
+                    let mut rolled_back = false;
+                    if let Some((doc_id, pre_motion)) = pre_motion_snap {
+                        let run_failed = resp.timed_out || resp.exit_code != Some(0);
+                        let (motion_changed, motion_invalid) = handle
+                            .snapshot_doc(&doc_id)
+                            .map(|(cur_doc, _)| {
+                                let changed = cur_doc.motion != pre_motion;
+                                let invalid = changed
+                                    && !figsmith_core::motion::validate_motion(&cur_doc).valid;
+                                (changed, invalid)
+                            })
+                            .unwrap_or((false, false));
+                        if motion_changed && (run_failed || motion_invalid) {
+                            rolled_back = handle.restore_motion_snapshot(
+                                &doc_id,
+                                pre_motion,
+                                "copilot_animate_rollback",
+                            );
+                            if rolled_back {
+                                let reason = if motion_invalid {
+                                    "Generated animation failed motion validation; rolled back motion changes."
+                                } else {
+                                    "Copilot Animate run did not complete cleanly; rolled back partial motion changes."
+                                };
+                                if !resp.stderr.is_empty() && !resp.stderr.ends_with('\n') {
+                                    resp.stderr.push('\n');
+                                }
+                                resp.stderr.push_str(reason);
+                                if motion_invalid && resp.exit_code == Some(0) {
+                                    resp.exit_code = Some(4);
+                                }
+                            }
+                        }
+                    }
+                    if !rolled_back {
+                        resp.modified_docs = handle.collect_modified_docs_since(&before_revs);
+                    }
+                }
             }
         }
         Ok(resp)
@@ -305,7 +414,15 @@ pub mod commands {
         last_dir: State<'_, LastExportDir>,
         suggested_name: String,
         bytes_base64: String,
+        attribution_markdown: Option<String>,
     ) -> Result<Option<SaveExportResponse>, DesktopError> {
+        // Bound encoded payload to <= 256 MiB (SEC-09).
+        const MAX_EXPORT_BASE64_BYTES: usize = 256 * 1024 * 1024;
+        if bytes_base64.len() > MAX_EXPORT_BASE64_BYTES {
+            return Err(DesktopError::BadRequest(
+                "Export payload exceeds 256 MiB limit".to_string(),
+            ));
+        }
         let bytes = base64::engine::general_purpose::STANDARD
             .decode(bytes_base64.trim())
             .map_err(|e| DesktopError::BadRequest(format!("Invalid base64 payload: {e}")))?;
@@ -334,23 +451,65 @@ pub mod commands {
 
         let target_clone = target.clone();
         let byte_len = bytes.len();
-        tauri::async_runtime::spawn_blocking(move || -> Result<(), DesktopError> {
-            let parent = target_clone
-                .parent()
-                .ok_or_else(|| DesktopError::BadRequest("Missing parent dir".to_string()))?;
-            let tmp = parent.join(format!(".figsmith-save.tmp.{}", std::process::id()));
-            let mut f = OpenOptions::new().write(true).create_new(true).open(&tmp)?;
-            f.write_all(&bytes)?;
-            f.sync_all()?;
-            fs::rename(&tmp, &target_clone)?;
-            Ok(())
-        })
+        let attribution_path = tauri::async_runtime::spawn_blocking(
+            move || -> Result<Option<String>, DesktopError> {
+                let parent = target_clone
+                    .parent()
+                    .ok_or_else(|| DesktopError::BadRequest("Missing parent dir".to_string()))?;
+                let mut raw = [0u8; 8];
+                let nonce = if getrandom::fill(&mut raw).is_ok() {
+                    raw.iter().map(|b| format!("{b:02x}")).collect::<String>()
+                } else {
+                    format!(
+                        "{:x}",
+                        SystemTime::now()
+                            .duration_since(UNIX_EPOCH)
+                            .map(|d| d.as_nanos())
+                            .unwrap_or(0)
+                    )
+                };
+                let tmp = parent.join(format!(
+                    ".figsmith-save.tmp.{}.{nonce}",
+                    std::process::id()
+                ));
+                let write_res: Result<(), DesktopError> = (|| {
+                    let mut opts = OpenOptions::new();
+                    opts.write(true).create_new(true);
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::OpenOptionsExt;
+                        opts.mode(0o600);
+                    }
+                    let mut f = opts.open(&tmp)?;
+                    f.write_all(&bytes)?;
+                    f.sync_all()?;
+                    drop(f);
+                    fs::rename(&tmp, &target_clone)?;
+                    Ok(())
+                })();
+                if let Err(err) = write_res {
+                    let _ = fs::remove_file(&tmp);
+                    return Err(err);
+                }
+
+                if let Some(md) = attribution_markdown
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    let attr_p = atomic_write_companion_attribution(&target_clone, md)?;
+                    return Ok(Some(attr_p.to_string_lossy().to_string()));
+                }
+                Ok(None)
+            },
+        )
         .await
         .map_err(|e| DesktopError::ToolError(format!("Save worker failed: {e}")))??;
 
         Ok(Some(SaveExportResponse {
             path: target.to_string_lossy().to_string(),
             byte_len,
+            attribution_path,
         }))
     }
 
@@ -386,7 +545,8 @@ pub fn run() {
     let window_registry = WindowRegistry::default();
     let _promotion_disposition = evaluate_promotion_120hz_policy();
 
-    let runtime_dir = default_figsmith_dir().unwrap_or_else(|_| PathBuf::from(".figsmith"));
+    let runtime_dir = default_figsmith_dir()
+        .expect("failed to resolve private user runtime directory (HOME/USERPROFILE unset)");
     let bridge_handle = start_loopback_bridge(
         runtime_dir,
         DEFAULT_BRIDGE_PORT,
@@ -403,6 +563,7 @@ pub fn run() {
         .manage(clipboard_manager)
         .manage(window_registry)
         .manage(LastExportDir::default())
+        .manage(MotionExportState::default())
         .manage(PendingUpdateState::default())
         .manage(runtime_info)
         .manage(ManagedRuntimeBridge(Mutex::new(Some(bridge_handle))))
@@ -419,15 +580,27 @@ pub fn run() {
             let reg = app.state::<WindowRegistry>();
             reg.register_window("main", None, FigSmithFileFormat::SceneJson);
 
-            // Load embedded 2,020-icon pack into the live MCP server and wire real-time
-            // document sync + tool activity events straight back to the Studio canvas.
+            // Load verified 2,020-icon pack into the live MCP server (prefer bundle resource_dir
+            // if shipped via `bundle.resources`, falling back to embedded frontendDist asset) and
+            // wire real-time document sync + tool activity events straight back to Studio canvas.
             if let Ok(guard) = app.state::<ManagedRuntimeBridge>().0.lock() {
                 if let Some(handle) = guard.as_ref() {
-                    if let Some(asset) = app
-                        .asset_resolver()
-                        .get("packs/pack-core-hero.fspack".to_string())
-                    {
-                        let _ = handle.load_embedded_pack("pack-core-hero.fspack", asset.bytes());
+                    let loaded_from_res = app
+                        .path()
+                        .resource_dir()
+                        .ok()
+                        .map(|d| d.join("packs").join("pack-core-hero.fspack"))
+                        .filter(|p| p.is_file())
+                        .and_then(|p| fs::read(&p).ok())
+                        .map(|bytes| handle.load_embedded_pack("pack-core-hero.fspack", &bytes) > 0)
+                        .unwrap_or(false);
+                    if !loaded_from_res {
+                        if let Some(asset) = app
+                            .asset_resolver()
+                            .get("packs/pack-core-hero.fspack".to_string())
+                        {
+                            let _ = handle.load_embedded_pack("pack-core-hero.fspack", asset.bytes());
+                        }
                     }
                     let doc_handle = app.handle().clone();
                     let act_handle = app.handle().clone();
@@ -462,6 +635,11 @@ pub fn run() {
             commands::save_export_file,
             commands::check_for_app_update,
             commands::install_app_update,
+            motion_export::motion_export_probe,
+            motion_export::motion_export_start,
+            motion_export::motion_export_push_frame,
+            motion_export::motion_export_finish,
+            motion_export::motion_export_cancel,
         ])
         .build(tauri::generate_context!())
         .expect("error while building FigSmith desktop application");
@@ -476,6 +654,9 @@ pub fn run() {
             handle_opened_file_paths(app_handle, &paths);
         }
         RunEvent::ExitRequested { .. } | RunEvent::Exit => {
+            app_handle
+                .state::<MotionExportState>()
+                .cancel_all_on_exit();
             app_handle
                 .state::<DesktopClipboardManager>()
                 .flush_and_cleanup_on_exit();
@@ -539,5 +720,14 @@ mod tests {
                 "capabilities/default.json missing required permission '{required}'"
             );
         }
+        // SEC-02: Updater and process-restart permissions must NOT be exposed to webview renderer.
+        assert!(
+            !perms.contains(&"updater:default"),
+            "updater:default must not be granted to renderer capability"
+        );
+        assert!(
+            !perms.contains(&"process:allow-restart"),
+            "process:allow-restart must not be granted to renderer capability"
+        );
     }
 }

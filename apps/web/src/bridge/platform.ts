@@ -1,5 +1,20 @@
 // Platform adapter: shell detection, Tauri v2 IPC wiring (R-06, R-09, R-10, R-18),
 // and local browser file I/O (R-12 honest Browser Draft state).
+import type {
+  CopilotMotionBrief,
+  MotionExportCapabilities,
+  MotionExportFinishResult,
+  MotionExportSession,
+  MotionExportStartRequest,
+} from "../motion/types";
+
+export type {
+  CopilotMotionBrief,
+  MotionExportCapabilities,
+  MotionExportFinishResult,
+  MotionExportSession,
+  MotionExportStartRequest,
+};
 
 export type PrivacyTier = "open_local_default" | "metrics_only_redaction" | "airgapped_local_only";
 
@@ -79,6 +94,8 @@ export type CopilotPromptRequest = {
   activeDocJson?: string | null;
   activeDocRev?: number | null;
   dryRun?: boolean;
+  mode?: "build" | "animate";
+  motionBrief?: CopilotMotionBrief | null;
 };
 
 export type CopilotPromptResponse = {
@@ -122,7 +139,8 @@ export type ClipboardSelectionPayload = {
   pngBytes?: number[] | null;
 };
 
-type TauriInternals = { invoke: (cmd: string, args?: unknown) => Promise<unknown> };
+type TauriInvokeOptions = { headers?: Record<string, string> };
+type TauriInternals = { invoke: (cmd: string, args?: unknown, options?: TauriInvokeOptions) => Promise<unknown> };
 type TauriEventGlobal = {
   event?: {
     listen?: <T = unknown>(
@@ -258,6 +276,74 @@ export async function runCopilotPrompt(request: CopilotPromptRequest): Promise<C
   return await tauriInvoke<CopilotPromptResponse>("copilot_run_prompt", { request });
 }
 
+// ---- Native Desktop Motion Video Export IPC (Tauri v2 raw binary frame streaming) ----
+
+const EMPTY_MOTION_EXPORT_CAPS: MotionExportCapabilities = {
+  ffmpegAvailable: false,
+  ffmpegPath: null,
+  ffmpegVersion: null,
+  encoders: { h264: false, webp: false, gif: false, webm: false },
+};
+
+export async function probeMotionExport(): Promise<MotionExportCapabilities> {
+  if (!(await hasNativeCommands())) {
+    return { ...EMPTY_MOTION_EXPORT_CAPS, encoders: { ...EMPTY_MOTION_EXPORT_CAPS.encoders } };
+  }
+  try {
+    return await tauriInvoke<MotionExportCapabilities>("motion_export_probe");
+  } catch {
+    return { ...EMPTY_MOTION_EXPORT_CAPS, encoders: { ...EMPTY_MOTION_EXPORT_CAPS.encoders } };
+  }
+}
+
+export async function startMotionExport(
+  req: MotionExportStartRequest,
+): Promise<MotionExportSession | null> {
+  if (!(await hasNativeCommands())) {
+    throw new Error("Native Desktop video export requires Tauri Desktop");
+  }
+  return await tauriInvoke<MotionExportSession | null>("motion_export_start", { ...req });
+}
+
+export async function pushMotionExportFrame(
+  sessionId: string,
+  frameIndex: number,
+  rgba: Uint8Array,
+): Promise<void> {
+  if (!w?.__TAURI_INTERNALS__) {
+    throw new Error("Not running inside Tauri Desktop");
+  }
+  const payload =
+    rgba.byteOffset === 0 && rgba.byteLength === rgba.buffer.byteLength
+      ? rgba
+      : new Uint8Array(rgba);
+  await w.__TAURI_INTERNALS__.invoke("motion_export_push_frame", payload, {
+    headers: {
+      "x-session-id": sessionId,
+      "x-frame-index": String(frameIndex),
+    },
+  });
+}
+
+export async function finishMotionExport(
+  sessionId: string,
+  attributionMarkdown?: string | null,
+): Promise<MotionExportFinishResult> {
+  return await tauriInvoke<MotionExportFinishResult>("motion_export_finish", {
+    sessionId,
+    attributionMarkdown: attributionMarkdown ?? null,
+  });
+}
+
+export async function cancelMotionExport(sessionId: string): Promise<void> {
+  if (!(await hasNativeCommands())) return;
+  try {
+    await tauriInvoke<void>("motion_export_cancel", { sessionId });
+  } catch {
+    // non-fatal cleanup
+  }
+}
+
 export async function checkForAppUpdate(): Promise<AppUpdateInfo | null> {
   if (!(await hasNativeCommands())) return null;
   return await tauriInvoke<AppUpdateInfo>("check_for_app_update");
@@ -296,7 +382,7 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 export type SaveOutcome =
-  | { kind: "disk"; name: string; handle: FileSystemFileHandleLike | null }
+  | { kind: "disk"; name: string; handle: FileSystemFileHandleLike | null; attributionPath?: string | null }
   | { kind: "download"; name: string }
   | { kind: "cancelled" };
 
@@ -307,6 +393,11 @@ const TYPES: Record<string, { description: string; accept: Record<string, string
   png: { description: "PNG figure", accept: { "image/png": [".png"] } },
   pdf: { description: "Vector PDF figure", accept: { "application/pdf": [".pdf"] } },
   tiff: { description: "PLOS-PACE LZW TIFF figure", accept: { "image/tiff": [".tif", ".tiff"] } },
+  mp4: { description: "MP4 video", accept: { "video/mp4": [".mp4"] } },
+  webp: { description: "Animated WebP", accept: { "image/webp": [".webp"] } },
+  gif: { description: "Animated GIF", accept: { "image/gif": [".gif"] } },
+  webm: { description: "WebM video", accept: { "video/webm": [".webm"] } },
+  zip: { description: "PNG frame sequence archive", accept: { "application/zip": [".zip"] } },
 };
 
 export async function saveFile(
@@ -314,20 +405,18 @@ export async function saveFile(
   suggestedName: string,
   kind: keyof typeof TYPES,
   handle?: FileSystemFileHandleLike | null,
+  opts?: { attributionMarkdown?: string | null },
 ): Promise<SaveOutcome> {
   if (await hasNativeCommands()) {
-    try {
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const res = await tauriInvoke<{ path: string; byteLen: number } | null>("save_export_file", {
-        suggestedName,
-        bytesBase64: bytesToBase64(bytes),
-      });
-      if (!res) return { kind: "cancelled" };
-      const name = res.path.split(/[\\/]/).pop() || suggestedName;
-      return { kind: "disk", name, handle: null };
-    } catch {
-      // Fall through to browser File System Access / download
-    }
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const res = await tauriInvoke<{ path: string; byteLen: number; attributionPath?: string | null } | null>("save_export_file", {
+      suggestedName,
+      bytesBase64: bytesToBase64(bytes),
+      attributionMarkdown: opts?.attributionMarkdown ?? null,
+    });
+    if (!res) return { kind: "cancelled" };
+    const name = res.path.split(/[\\/]/).pop() || suggestedName;
+    return { kind: "disk", name, handle: null, attributionPath: res.attributionPath ?? null };
   }
   if (w?.showSaveFilePicker) {
     try {

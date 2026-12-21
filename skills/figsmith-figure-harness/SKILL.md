@@ -14,7 +14,7 @@ Keep the source editable. Work on a private proposal. The scientist owns every b
 - Confirm the approved host, workspace, privacy tier and zeroOnly setting before sharing data. A local MCP connection can feed a cloud model. Never read tokens, alter policy or transmit sensitive labels to obtain help.
 - Set one target. SVG/PDF require null dpi. PNG/TIFF require an allowed integer dpi. Use exact pixel dimensions at 300 dpi for graphical abstracts. PLOS requires white lossless TIFF under its preset.
 - Use the registry's print dimensions. Nature single/double = 89/183 mm. Science single/compact = 57/55 mm. Cell single/double = 85/174 mm. Presets do not certify journal acceptance.
-- Optional prompt shortcuts are `draft_pathway`, `assemble_manuscript_plate`, `draft_workflow`, `polish_for_journal`, `recolor_for_cvd` and `audit_and_fix`. Retrieving a prompt performs no edits.
+- Optional prompt shortcuts are `draft_pathway`, `assemble_manuscript_plate`, `draft_workflow`, `polish_for_journal`, `recolor_for_cvd`, `audit_and_fix` and `animate_figure`. Retrieving a prompt performs no edits.
 
 ## 2. Search vetted icons
 
@@ -78,3 +78,14 @@ Use Arimo with STIX Two Math fallback, preset body type, explicit line breaks, â
 - Run `generate_attribution_credit`. Preserve the persistent CC-BY-3.0 banner, all required notices, modification history, SVG/PDF metadata and nonempty attribution sidecar. Never certify license compliance from a filter.
 - With separate write grants use `save_document` for editable .figsmith or portable .figsmithz and `export_figure` for requested output. Under restricted egress hand off locally in Studio. Never return raw files through MCP.
 - Report actual state, physical dimensions, target and actual DPI, audit status, remaining caveats, credits and permitted local receipt. Distinguish editable schematic objects from linked source art and raster evidence.
+
+## 7. Animate figures (Motion Studio)
+
+Animate existing open figures non-destructively via the top-level `motion` timeline extension using the 6 Motion MCP tools (prompt shortcut: `animate_figure`). Motion changes presentation and timing only â€” never modify base artwork, never invent measurements, conclusions, citations or experimental dynamics, and never disable mandatory CC-BY attribution.
+
+1. Inspect the open figure with `get_scene_summary` and inspect output presets with `list_motion_presets` (`tweet-16x9`, `social-square-1x1`, `reel-9x16`, `journal-abstract-16x9`, `talk-slide-16x9`).
+2. Call `configure_motion` with `documentId`, latest `rev`, `preset`, `durationS` (`1..120`), `seamlessLoop`, `backdrop` (`paper` | `obsidian` | `warm-desk`), and `citation` (`{title, doi}` or `null`).
+3. Upsert ordered, non-overlapping narrative beats with `add_motion_beat` (`id`, `title`, `caption`, `startS`, `endS`, optional `camera: [cx, cy, zoom]`, optional `spotlight: {nodeIds, dimOpacity}`).
+4. Batch declarative per-node actions with `animate_nodes` (`reveal`, `fade_in`, `fade_out`, `draw_connector`, `scale_pop`, `slide_in`, `pulse_highlight`, `focus_spotlight`, `style_toggle`, `caption_type`, `camera_move`). Only reference existing node IDs; keep scale bars rigidly attached to their panels.
+5. Use `clear_motion` (`scope: "all" | "tracks"`) to reset the timeline or selected tracks cleanly.
+6. Always finish with `validate_motion` and repair any blocking errors (at most twice) before handing back to Studio for playback and video export.

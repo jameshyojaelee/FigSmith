@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download FigSmith — Biological Figure &amp; Scientific Animation Studio</title>
+    <meta
+      name="description"
+      content="Download FigSmith Desktop for macOS (Apple Silicon &amp; Intel), Windows (x64 &amp; ARM64), Linux (.deb, .AppImage, .rpm), or Static HPC CLI — or launch the zero-install Web Studio."
+    />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+        --font-mono: 'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+        --bg: #f4f7f5;
+        --panel: #ebf1ee;
+        --surface: #ffffff;
+        --line: rgba(12, 20, 18, 0.08);
+        --edge: rgba(12, 20, 18, 0.14);
+        --soft: rgba(12, 20, 18, 0.22);
+        --ink: #0b1412;
+        --text: #24312d;
+        --mute: #556660;
+        --inverse: #ffffff;
+        --accent: #059669;
+        --accent-hover: #047857;
+        --accent-soft: rgba(5, 150, 105, 0.09);
+        --accent-line: rgba(5, 150, 105, 0.26);
+        --ok: #15803d;
+        --code-bg: #0c1311;
+        --code-ink: #ecfdf5;
+        --shadow: 0 1px 2px rgba(11, 20, 18, 0.05), 0 14px 36px -18px rgba(11, 20, 18, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          color-scheme: dark;
+          --bg: #0a0d0c;
+          --panel: #101614;
+          --surface: #151d1b;
+          --line: rgba(255, 255, 255, 0.08);
+          --edge: rgba(255, 255, 255, 0.13);
+          --soft: rgba(255, 255, 255, 0.22);
+          --ink: #f1f7f5;
+          --text: #cfddd8;
+          --mute: #8fa39c;
+          --inverse: #031912;
+          --accent: #10b981;
+          --accent-hover: #34d399;
+          --accent-soft: rgba(16, 185, 129, 0.14);
+          --accent-line: rgba(16, 185, 129, 0.34);
+          --ok: #4ade80;
+          --code-bg: #070a09;
+          --code-ink: #ecfdf5;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -20px rgba(0, 0, 0, 0.72);
+        }
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #0a0d0c;
+        --panel: #101614;
+        --surface: #151d1b;
+        --line: rgba(255, 255, 255, 0.08);
+        --edge: rgba(255, 255, 255, 0.13);
+        --soft: rgba(255, 255, 255, 0.22);
+        --ink: #f1f7f5;
+        --text: #cfddd8;
+        --mute: #8fa39c;
+        --inverse: #031912;
+        --accent: #10b981;
+        --accent-hover: #34d399;
+        --accent-soft: rgba(16, 185, 129, 0.14);
+        --accent-line: rgba(16, 185, 129, 0.34);
+        --ok: #4ade80;
+        --code-bg: #070a09;
+        --code-ink: #ecfdf5;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -20px rgba(0, 0, 0, 0.72);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .topbar {
+        max-width: 900px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 20px 24px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .brand img {
+        width: 26px;
+        height: 26px;
+        display: block;
+      }
+      .top-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .nav-btn {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        padding: 7px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--edge);
+        background: var(--surface);
+        cursor: pointer;
+        transition: border-color 0.14s, color 0.14s;
+      }
+      .nav-btn:hover {
+        color: var(--ink);
+        border-color: var(--soft);
+      }
+      .nav-btn-accent {
+        border-color: var(--accent-line);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .nav-btn-accent:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      main {
+        max-width: 860px;
+        width: 100%;
+        margin: 16px auto 44px;
+        padding: 0 20px;
+        flex: 1;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 34px 36px 32px;
+      }
+      .hero-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .detected-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-line);
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+      }
+      .detected-badge i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 34px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        line-height: 1.12;
+        margin-bottom: 10px;
+      }
+      h1 .dot {
+        color: var(--accent);
+      }
+      .lead {
+        font-size: 15px;
+        color: var(--mute);
+        max-width: 600px;
+        margin-bottom: 24px;
+      }
+      .os-tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 4px;
+        border-radius: 8px;
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        gap: 4px;
+        margin-bottom: 24px;
+      }
+      .os-tab {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--mute);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 13px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.14s, color 0.14s, border-color 0.14s;
+      }
+      .os-tab:hover {
+        color: var(--ink);
+      }
+      .os-tab.active {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--edge);
+        box-shadow: inset 3px 0 0 var(--accent);
+        padding-left: 15px;
+      }
+      .cta-box {
+        width: 100%;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 26px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: var(--accent);
+        color: var(--inverse);
+        font-weight: 700;
+        font-size: 15.5px;
+        letter-spacing: -0.01em;
+        padding: 13px 28px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        transition: background 0.14s, transform 0.12s;
+      }
+      .primary-btn:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+      }
+      .primary-meta {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .primary-meta strong {
+        color: var(--ink);
+        font-weight: 600;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+      }
+      .alt-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .alt-chip {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--edge);
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: border-color 0.14s, color 0.14s;
+      }
+      .alt-chip:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .secondary-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        width: 100%;
+      }
+      .sec-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--edge);
+        padding: 7px 14px;
+        border-radius: 6px;
+        transition: border-color 0.14s, color 0.14s;
+      }
+      .sec-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .steps-title {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--mute);
+        margin-bottom: 12px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .step {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 15px 15px 14px;
+        display: flex;
+        flex-direction: column;
+      }
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 22px;
+        border-radius: 4px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-line);
+        color: var(--accent);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .step h3 {
+        font-size: 13.5px;
+        font-weight: 650;
+        color: var(--ink);
+        margin-bottom: 5px;
+      }
+      .step p {
+        font-size: 12.5px;
+        color: var(--mute);
+        line-height: 1.48;
+      }
+      .step code,
+      .privacy code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 1px 5px;
+        border-radius: 3px;
+        color: var(--ink);
+      }
+      .cmd-box {
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+      }
+      .cmd-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .cmd-label {
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .cmd-note {
+        font-size: 12px;
+        color: var(--mute);
+        margin-top: 8px;
+      }
+      .cmd-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border-radius: 6px;
+        padding: 9px 10px 9px 12px;
+      }
+      .cmd-row code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+        flex: 1;
+        color: var(--code-ink);
+      }
+      .copy-btn {
+        flex-shrink: 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: #f1f7f5;
+        background: #1b2824;
+        border: 1px solid #2e453e;
+        border-radius: 4px;
+        padding: 4px 10px;
+        cursor: pointer;
+        transition: border-color 0.14s, color 0.14s;
+      }
+      .copy-btn:hover {
+        border-color: var(--accent);
+      }
+      .copy-btn.copied {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      .all-files {
+        margin-bottom: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 12px 15px;
+      }
+      .all-files summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .all-files summary::-webkit-details-marker {
+        display: none;
+      }
+      .file-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 12.5px;
+      }
+      .file-table th,
+      .file-table td {
+        text-align: left;
+        padding: 7px 8px;
+        border-top: 1px solid var(--line);
+      }
+      .file-table th {
+        color: var(--mute);
+        font-family: var(--font-mono);
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .file-table a {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .verify-block {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .verify-block p {
+        font-size: 12px;
+        color: var(--mute);
+        margin-bottom: 6px;
+      }
+      .privacy {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--mute);
+        padding: 12px 15px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .privacy svg {
+        flex-shrink: 0;
+        margin-top: 2px;
+        color: var(--accent);
+      }
+      footer {
+        max-width: 860px;
+        width: 100%;
+        margin: 0 auto 28px;
+        padding: 0 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12.5px;
+        color: var(--mute);
+      }
+      footer a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      @media (max-width: 700px) {
+        .card {
+          padding: 24px 18px;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../favicon.svg" alt="FigSmith" />
+        <span>FigSmith</span>
+      </a>
+      <div class="top-actions">
+        <a class="nav-btn nav-btn-accent" href="../">Launch Web Studio</a>
+        <button type="button" class="nav-btn" id="theme-toggle" aria-label="Toggle Light Paper and Dark Obsidian theme">
+          Theme
+        </button>
+        <a class="nav-btn" href="https://github.com/jameshyojaelee/FigSmith">GitHub →</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="hero-head">
+          <div class="detected-badge" id="detected-badge">
+            <i aria-hidden="true"></i>
+            <span id="detected-text">Detecting your platform…</span>
+          </div>
+          <h1>Download FigSmith<span class="dot">.</span></h1>
+          <p class="lead">
+            Local-first, MIT-licensed biological schematic, manuscript plate, and scientific animation studio.
+            2,020 license-audited illustrations, 48 templates, Reviewer #2 preflight, and 34 local MCP tools — zero accounts, zero telemetry.
+          </p>
+
+          <div class="os-tabs" role="tablist" aria-label="Operating system and architecture">
+            <button type="button" class="os-tab" role="tab" data-os="macos-arm64" id="tab-macos-arm64">macOS Apple Silicon</button>
+            <button type="button" class="os-tab" role="tab" data-os="macos-x64" id="tab-macos-x64">macOS Intel</button>
+            <button type="button" class="os-tab" role="tab" data-os="windows" id="tab-windows">Windows</button>
+            <button type="button" class="os-tab" role="tab" data-os="linux" id="tab-linux">Linux</button>
+            <button type="button" class="os-tab" role="tab" data-os="hpc" id="tab-hpc">HPC CLI</button>
+          </div>
+        </div>
+
+        <div class="cta-box">
+          <a
+            class="primary-btn"
+            id="primary-btn"
+            href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-macOS-arm64.dmg"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span id="primary-label">Download FigSmith for macOS (Apple Silicon)</span>
+          </a>
+          <p class="primary-meta" id="primary-meta">
+            <strong>FigSmith-macOS-arm64.dmg</strong> · Native Apple Silicon (M1–M4, macOS 13+)
+          </p>
+          <div class="alt-links" id="alt-links"></div>
+          <div class="secondary-row">
+            <a class="sec-btn" href="../">Launch Web Studio (Zero Install)</a>
+            <a class="sec-btn" href="https://github.com/jameshyojaelee/FigSmith/releases/latest">Release Notes</a>
+            <a class="sec-btn" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            <a class="sec-btn" href="https://github.com/jameshyojaelee/FigSmith#quick-start">CLI &amp; MCP Setup</a>
+          </div>
+        </div>
+
+        <div class="steps-title" id="steps-heading">How to install on macOS Apple Silicon (3 quick steps)</div>
+        <div class="steps" id="steps-grid"></div>
+
+        <div class="cmd-box" id="cmd-box">
+          <div class="cmd-head">
+            <span class="cmd-label" id="cmd-label">macOS First-Launch Gatekeeper Command (Unsigned MIT Build)</span>
+          </div>
+          <div class="cmd-row">
+            <code id="cmd-code">xattr -cr /Applications/FigSmith.app</code>
+            <button type="button" class="copy-btn" id="cmd-copy">Copy</button>
+          </div>
+          <p class="cmd-note" id="cmd-note">
+            Prefer GUI? Open <strong>System Settings → Privacy &amp; Security → Open Anyway</strong> after dragging FigSmith to Applications.
+          </p>
+        </div>
+
+        <details class="all-files">
+          <summary>
+            <span>All Direct Installers, Static HPC CLI &amp; SHA-256 Verification</span>
+            <span aria-hidden="true">▾</span>
+          </summary>
+          <table class="file-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Format</th>
+                <th>Direct Download</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>macOS Apple Silicon (M1–M4)</td>
+                <td>DMG Disk Image</td>
+                <td>
+                  <a data-asset="FigSmith-macOS-arm64.dmg" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-macOS-arm64.dmg">
+                    FigSmith-macOS-arm64.dmg
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>macOS Intel (x86_64)</td>
+                <td>DMG Disk Image</td>
+                <td>
+                  <a data-asset="FigSmith-macOS-x64.dmg" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-macOS-x64.dmg">
+                    FigSmith-macOS-x64.dmg
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Windows 10 / 11 (x64)</td>
+                <td>NSIS Setup Installer</td>
+                <td>
+                  <a data-asset="FigSmith-Windows-x64-Setup.exe" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Windows-x64-Setup.exe">
+                    FigSmith-Windows-x64-Setup.exe
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Windows 10 / 11 (x64)</td>
+                <td>Enterprise WiX MSI</td>
+                <td>
+                  <a data-asset="FigSmith-Windows-x64.msi" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Windows-x64.msi">
+                    FigSmith-Windows-x64.msi
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Windows 11 (ARM64)</td>
+                <td>NSIS Setup / MSI</td>
+                <td>
+                  <a data-asset="FigSmith-Windows-arm64-Setup.exe" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Windows-arm64-Setup.exe">
+                    FigSmith-Windows-arm64-Setup.exe
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Linux x64 (Ubuntu / Debian)</td>
+                <td>DEB Package</td>
+                <td>
+                  <a data-asset="FigSmith-Linux-x64.deb" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-x64.deb">
+                    FigSmith-Linux-x64.deb
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Linux x64 (Portable)</td>
+                <td>AppImage</td>
+                <td>
+                  <a data-asset="FigSmith-Linux-x64.AppImage" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-x64.AppImage">
+                    FigSmith-Linux-x64.AppImage
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Linux x64 (Fedora / RHEL)</td>
+                <td>RPM Package</td>
+                <td>
+                  <a data-asset="FigSmith-Linux-x64.rpm" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-x64.rpm">
+                    FigSmith-Linux-x64.rpm
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Linux ARM64 (Debian / Fedora)</td>
+                <td>DEB / RPM Packages</td>
+                <td>
+                  <a data-asset="FigSmith-Linux-arm64.deb" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-arm64.deb">
+                    FigSmith-Linux-arm64.deb
+                  </a>
+                  ·
+                  <a data-asset="FigSmith-Linux-arm64.rpm" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-arm64.rpm">
+                    .rpm
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Static HPC CLI (Linux x64)</td>
+                <td>Zero-GUI musl tar.gz</td>
+                <td>
+                  <a data-asset="figsmith-hpc-linux-x64.tar.gz" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/figsmith-hpc-linux-x64.tar.gz">
+                    figsmith-hpc-linux-x64.tar.gz
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Static HPC CLI (Linux ARM64)</td>
+                <td>Zero-GUI musl tar.gz</td>
+                <td>
+                  <a data-asset="figsmith-hpc-linux-arm64.tar.gz" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/figsmith-hpc-linux-arm64.tar.gz">
+                    figsmith-hpc-linux-arm64.tar.gz
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Verification</td>
+                <td>SHA-256 Checksums</td>
+                <td>
+                  <a data-asset="SHA256SUMS.txt" href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/SHA256SUMS.txt">
+                    SHA256SUMS.txt
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="verify-block">
+            <p id="verify-caption">Verify your downloaded installer against <strong>SHA256SUMS.txt</strong>:</p>
+            <div class="cmd-row">
+              <code id="verify-code">shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code>
+              <button type="button" class="copy-btn" id="verify-copy">Copy</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="privacy">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>
+            <strong>100% Local-First &amp; Air-Gap Ready:</strong> Open <code>.figsmith</code> and <code>.figsmithz</code>
+            projects, live-link BioSuite panels over loopback <code>:47861</code>, export Type-42 PDF / layered SVG / MP4 / WebP,
+            and run your own Claude, Codex, Gemini, or local Ollama workflow behind a 3-tier Privacy Shield — unpublished figures never leave your machine.
+          </span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span id="release-status">Latest release on GitHub · MIT Open Source</span>
+      <span>
+        <a href="https://github.com/jameshyojaelee/FigSmith/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> ·
+        <a href="https://github.com/jameshyojaelee/FigSmith/releases/latest">Release Notes</a> ·
+        <a href="https://github.com/jameshyojaelee/FigSmith/blob/main/THIRD_PARTY_NOTICES.md">Third-Party Notices</a> ·
+        <a href="https://github.com/jameshyojaelee/FigSmith/blob/main/LICENSE">MIT License</a> ·
+        <a href="https://openscienceinfra.com">Open Science Infra</a>
+      </span>
+    </footer>
+
+    <script type="module">
+      const REPO = 'jameshyojaelee/FigSmith';
+      const LATEST_DL = `https://github.com/${REPO}/releases/latest/download/`;
+
+      const CONFIGS = {
+        'macos-arm64': {
+          detectedLabel: 'macOS Apple Silicon detected',
+          buttonLabel: 'Download FigSmith for macOS (Apple Silicon)',
+          file: 'FigSmith-macOS-arm64.dmg',
+          matcher: (n) => n === 'FigSmith-macOS-arm64.dmg' || n.endsWith('_arm64.dmg'),
+          meta: 'Native Apple Silicon (M1–M4) · macOS 13+ · Offline icons &amp; Motion Studio',
+          alts: [
+            { label: 'Intel Mac (.dmg x64)', switchOs: 'macos-x64' },
+          ],
+          stepsTitle: 'How to install on macOS Apple Silicon (3 quick steps)',
+          steps: [
+            {
+              title: 'Open the DMG',
+              body: 'Double-click <code>FigSmith-macOS-arm64.dmg</code> in your Downloads folder.',
+            },
+            {
+              title: 'Drag to Applications',
+              body: 'Drag <strong>FigSmith.app</strong> onto the <strong>Applications</strong> folder shortcut.',
+            },
+            {
+              title: 'Allow first launch',
+              body: 'Unsigned MIT build: run the quarantine clear command below, or click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.',
+            },
+          ],
+          cmdLabel: 'macOS Gatekeeper First-Launch Command (Terminal)',
+          cmdCode: 'xattr -cr /Applications/FigSmith.app',
+          cmdNote: 'Clears the macOS download quarantine flag on unsigned open-source builds. Safe to run once after copying to /Applications.',
+          verifyCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing',
+        },
+        'macos-x64': {
+          detectedLabel: 'macOS Intel (x64) detected',
+          buttonLabel: 'Download FigSmith for macOS (Intel)',
+          file: 'FigSmith-macOS-x64.dmg',
+          matcher: (n) => n === 'FigSmith-macOS-x64.dmg' || n.endsWith('_x64.dmg'),
+          meta: 'Intel x86_64 Mac · macOS 13+ · Offline icons &amp; Motion Studio',
+          alts: [
+            { label: 'Apple Silicon Mac (M1–M4 .dmg)', switchOs: 'macos-arm64' },
+          ],
+          stepsTitle: 'How to install on macOS Intel (3 quick steps)',
+          steps: [
+            {
+              title: 'Open the DMG',
+              body: 'Double-click <code>FigSmith-macOS-x64.dmg</code> in your Downloads folder.',
+            },
+            {
+              title: 'Drag to Applications',
+              body: 'Drag <strong>FigSmith.app</strong> onto the <strong>Applications</strong> folder shortcut.',
+            },
+            {
+              title: 'Allow first launch',
+              body: 'Unsigned MIT build: run the quarantine clear command below, or click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.',
+            },
+          ],
+          cmdLabel: 'macOS Gatekeeper First-Launch Command (Terminal)',
+          cmdCode: 'xattr -cr /Applications/FigSmith.app',
+          cmdNote: 'Clears the macOS download quarantine flag on unsigned open-source builds. Safe to run once after copying to /Applications.',
+          verifyCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing',
+        },
+        windows: {
+          detectedLabel: 'Windows detected',
+          buttonLabel: 'Download FigSmith for Windows (x64)',
+          file: 'FigSmith-Windows-x64-Setup.exe',
+          matcher: (n) => n === 'FigSmith-Windows-x64-Setup.exe' || n.endsWith('_x64-setup.exe'),
+          meta: 'Windows 10 / 11 64-bit NSIS Setup · Enterprise MSI &amp; ARM64 below',
+          alts: [
+            {
+              label: 'Enterprise MSI (x64)',
+              file: 'FigSmith-Windows-x64.msi',
+              matcher: (n) => n === 'FigSmith-Windows-x64.msi' || n.endsWith('_x64_en-US.msi'),
+            },
+            {
+              label: 'Windows ARM64 (.exe)',
+              file: 'FigSmith-Windows-arm64-Setup.exe',
+              matcher: (n) => n === 'FigSmith-Windows-arm64-Setup.exe' || n.endsWith('_arm64-setup.exe'),
+            },
+            {
+              label: 'Windows ARM64 (.msi)',
+              file: 'FigSmith-Windows-arm64.msi',
+              matcher: (n) => n === 'FigSmith-Windows-arm64.msi' || n.endsWith('_arm64_en-US.msi'),
+            },
+          ],
+          stepsTitle: 'How to install on Windows (3 quick steps)',
+          steps: [
+            {
+              title: 'Run the installer',
+              body: 'Double-click <code>FigSmith-Windows-x64-Setup.exe</code> in your Downloads folder.',
+            },
+            {
+              title: 'Windows SmartScreen',
+              body: 'On unsigned MIT releases, click <strong>More info</strong> and then <strong>Run anyway</strong> to proceed.',
+            },
+            {
+              title: 'Launch FigSmith',
+              body: 'Open from the Start Menu. Includes bundled icon packs, 48 templates, Motion Studio, and local <code>:47861/mcp</code>.',
+            },
+          ],
+          cmdLabel: 'Verify SHA-256 Checksum in PowerShell (Optional)',
+          cmdCode: 'Get-FileHash .\\FigSmith-Windows-x64-Setup.exe -Algorithm SHA256',
+          cmdNote: 'Compare the output hash against the matching line in SHA256SUMS.txt from the GitHub release.',
+          verifyCode: 'Get-FileHash .\\FigSmith-Windows-x64-Setup.exe -Algorithm SHA256',
+        },
+        linux: {
+          detectedLabel: 'Linux detected',
+          buttonLabel: 'Download for Ubuntu / Debian (.deb)',
+          file: 'FigSmith-Linux-x64.deb',
+          matcher: (n) => n === 'FigSmith-Linux-x64.deb' || n.endsWith('_amd64.deb'),
+          meta: 'Ubuntu 22.04+ / Debian x86_64 · AppImage, RPM &amp; ARM64 below',
+          alts: [
+            {
+              label: 'Portable AppImage (x64)',
+              file: 'FigSmith-Linux-x64.AppImage',
+              matcher: (n) => n === 'FigSmith-Linux-x64.AppImage' || n.endsWith('_amd64.AppImage'),
+            },
+            {
+              label: 'Fedora / RHEL (.rpm x64)',
+              file: 'FigSmith-Linux-x64.rpm',
+              matcher: (n) => n === 'FigSmith-Linux-x64.rpm' || n.endsWith('.x86_64.rpm'),
+            },
+            {
+              label: 'Linux ARM64 (.deb)',
+              file: 'FigSmith-Linux-arm64.deb',
+              matcher: (n) => n === 'FigSmith-Linux-arm64.deb' || n.endsWith('_arm64.deb'),
+            },
+            {
+              label: 'Linux ARM64 (.rpm)',
+              file: 'FigSmith-Linux-arm64.rpm',
+              matcher: (n) => n === 'FigSmith-Linux-arm64.rpm' || n.endsWith('.aarch64.rpm'),
+            },
+          ],
+          stepsTitle: 'How to install on Linux (3 quick steps)',
+          steps: [
+            {
+              title: 'Ubuntu / Debian (.deb)',
+              body: 'Install with <code>sudo apt install ./FigSmith-Linux-x64.deb</code> (resolves WebKitGTK dependencies automatically).',
+            },
+            {
+              title: 'Portable AppImage or RPM',
+              body: 'Run <code>chmod +x FigSmith-Linux-x64.AppImage &amp;&amp; ./FigSmith-Linux-x64.AppImage</code> (pass <code>--appimage-extract-and-run</code> without FUSE2), or <code>sudo dnf install ./FigSmith-Linux-x64.rpm</code>.',
+            },
+            {
+              title: 'Wayland &amp; NVIDIA ready',
+              body: 'Built-in WebKitGTK DMA-BUF guard handles NVIDIA Wayland and headless DRI environments cleanly.',
+            },
+          ],
+          cmdLabel: 'Install Ubuntu / Debian Package (Terminal)',
+          cmdCode: 'sudo apt install ./FigSmith-Linux-x64.deb',
+          cmdNote: 'Need a zero-GUI cluster binary for Slurm / Nextflow / Snakemake? Switch to the HPC CLI tab above.',
+          verifyCode: 'sha256sum -c SHA256SUMS.txt --ignore-missing',
+        },
+        hpc: {
+          detectedLabel: 'Static Zero-GUI HPC CLI',
+          buttonLabel: 'Download Static HPC CLI (Linux x64)',
+          file: 'figsmith-hpc-linux-x64.tar.gz',
+          matcher: (n) => n === 'figsmith-hpc-linux-x64.tar.gz',
+          meta: 'Static musl pure-Rust binary · Zero GUI / X11 / glibc dependencies',
+          alts: [
+            {
+              label: 'Static HPC CLI (Linux ARM64)',
+              file: 'figsmith-hpc-linux-arm64.tar.gz',
+              matcher: (n) => n === 'figsmith-hpc-linux-arm64.tar.gz',
+            },
+          ],
+          stepsTitle: 'How to run the static HPC CLI (3 quick steps)',
+          steps: [
+            {
+              title: 'Extract binary',
+              body: 'Unpack <code>figsmith-hpc-linux-x64.tar.gz</code> onto any cluster node or container image.',
+            },
+            {
+              title: 'Render &amp; preflight in CI',
+              body: 'Run <code>./figsmith audit fig1.figsmith</code> (exit code <code>4</code> on blocking issues) and <code>./figsmith export fig1.figsmith --format pdf</code>.',
+            },
+            {
+              title: 'Run MCP over stdio',
+              body: 'Start <code>./figsmith mcp stdio</code> to expose all 34 grounded vector &amp; motion tools to AI agents.',
+            },
+          ],
+          cmdLabel: 'Extract &amp; Verify Static HPC Binary',
+          cmdCode: 'tar -xzf figsmith-hpc-linux-x64.tar.gz && ./figsmith --version',
+          cmdNote: 'Fully static musl build with embedded SIL OFL-1.1 Arimo &amp; STIX Two Math fonts for deterministic headless PDF/SVG/PNG/TIFF rendering.',
+          verifyCode: 'sha256sum -c SHA256SUMS.txt --ignore-missing',
+        },
+      };
+
+      function guessMacArchSync() {
+        try {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+          if (gl) {
+            const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+            if (dbg) {
+              const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '').toLowerCase();
+              if (renderer.includes('intel') && !renderer.includes('apple')) {
+                return 'macos-x64';
+              }
+            }
+          }
+        } catch {
+          // ignore WebGL restrictions
+        }
+        return 'macos-arm64';
+      }
+
+      function detectOSFromSync() {
+        const hash = window.location.hash.replace('#', '').toLowerCase();
+        if (hash === 'macos-x64' || hash === 'mac-x64' || hash === 'mac-intel') return 'macos-x64';
+        if (hash === 'macos-arm64' || hash === 'mac-arm64') return 'macos-arm64';
+        if (hash === 'mac' || hash === 'macos') return guessMacArchSync();
+        if (hash === 'win' || hash === 'windows') return 'windows';
+        if (hash === 'linux' || hash === 'linux-x64' || hash === 'linux-arm64') return 'linux';
+        if (hash === 'hpc' || hash === 'cli') return 'hpc';
+
+        const platform = (
+          (navigator.userAgentData && navigator.userAgentData.platform) ||
+          navigator.platform ||
+          ''
+        ).toLowerCase();
+        const ua = (navigator.userAgent || '').toLowerCase();
+
+        if (platform.includes('win') || ua.includes('windows')) return 'windows';
+        if ((platform.includes('linux') || ua.includes('linux')) && !ua.includes('android')) {
+          return 'linux';
+        }
+        return guessMacArchSync();
+      }
+
+      function hasExplicitHash(rawHash) {
+        const hash = String(rawHash || '').replace('#', '').toLowerCase();
+        return [
+          'macos-x64',
+          'mac-x64',
+          'mac-intel',
+          'macos-arm64',
+          'mac-arm64',
+          'win',
+          'windows',
+          'linux',
+          'linux-x64',
+          'linux-arm64',
+          'hpc',
+          'cli',
+        ].includes(hash);
+      }
+
+      let detectedOS = detectOSFromSync();
+      let activeOS = detectedOS;
+      let userSelectedTab = hasExplicitHash(window.location.hash);
+      let releaseData = null;
+
+      function fmtMb(bytes) {
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function resolveAsset(matcher, fallbackFile) {
+        if (releaseData && Array.isArray(releaseData.assets)) {
+          const match = releaseData.assets.find((a) => matcher(a.name));
+          if (match) {
+            return { url: match.browser_download_url, name: match.name, size: match.size };
+          }
+        }
+        return { url: `${LATEST_DL}${fallbackFile}`, name: fallbackFile, size: null };
+      }
+
+      function wireCopyButton(btnId, codeId) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', async () => {
+          const text = document.getElementById(codeId).textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          btn.textContent = 'Copied ✓';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1800);
+        });
+      }
+
+      function render() {
+        const cfg = CONFIGS[activeOS] || CONFIGS['macos-arm64'];
+        const detectedCfg = CONFIGS[detectedOS] || CONFIGS['macos-arm64'];
+
+        document.getElementById('detected-text').textContent =
+          detectedCfg.detectedLabel + (releaseData ? ` · ${releaseData.tag_name}` : '');
+
+        document.querySelectorAll('.os-tab').forEach((btn) => {
+          const isActive = btn.dataset.os === activeOS;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        const primary = resolveAsset(cfg.matcher, cfg.file);
+        document.getElementById('primary-btn').href = primary.url;
+        document.getElementById('primary-label').textContent = cfg.buttonLabel;
+        document.getElementById('primary-meta').innerHTML =
+          `<strong>${primary.name}</strong>` +
+          (primary.size ? ` (${fmtMb(primary.size)})` : '') +
+          ` · ${cfg.meta}`;
+
+        const altContainer = document.getElementById('alt-links');
+        altContainer.innerHTML = '';
+        cfg.alts.forEach((alt) => {
+          if (alt.switchOs) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'alt-chip';
+            btn.textContent = alt.label;
+            btn.addEventListener('click', () => {
+              userSelectedTab = true;
+              activeOS = alt.switchOs;
+              history.replaceState(null, '', `#${activeOS}`);
+              render();
+            });
+            altContainer.appendChild(btn);
+            return;
+          }
+          const item = resolveAsset(alt.matcher, alt.file);
+          const a = document.createElement('a');
+          a.className = 'alt-chip';
+          a.href = item.url;
+          a.textContent = alt.label + (item.size ? ` · ${fmtMb(item.size)}` : '');
+          altContainer.appendChild(a);
+        });
+
+        document.getElementById('steps-heading').textContent = cfg.stepsTitle;
+        const stepsGrid = document.getElementById('steps-grid');
+        stepsGrid.innerHTML = '';
+        cfg.steps.forEach((st, i) => {
+          const card = document.createElement('div');
+          card.className = 'step';
+          card.innerHTML =
+            `<span class="step-num">0${i + 1}</span>` +
+            `<h3>${st.title}</h3>` +
+            `<p>${st.body}</p>`;
+          stepsGrid.appendChild(card);
+        });
+
+        document.getElementById('cmd-label').textContent = cfg.cmdLabel;
+        document.getElementById('cmd-code').textContent = cfg.cmdCode;
+        document.getElementById('cmd-note').textContent = cfg.cmdNote;
+        document.getElementById('verify-code').textContent = cfg.verifyCode;
+
+        if (releaseData && Array.isArray(releaseData.assets)) {
+          document.querySelectorAll('a[data-asset]').forEach((a) => {
+            const name = a.dataset.asset;
+            const found = releaseData.assets.find((item) => item.name === name);
+            if (found) {
+              a.href = found.browser_download_url;
+              if (found.size && name !== 'SHA256SUMS.txt' && a.textContent.trim() !== '.rpm') {
+                a.textContent = `${found.name} (${fmtMb(found.size)})`;
+              }
+            }
+          });
+        }
+      }
+
+      const themeBtn = document.getElementById('theme-toggle');
+      const rootEl = document.documentElement;
+      function getEffectiveTheme() {
+        const explicit = rootEl.getAttribute('data-theme');
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+      }
+      function updateThemeButton() {
+        themeBtn.textContent = getEffectiveTheme() === 'dark' ? 'Light Paper' : 'Dark Obsidian';
+      }
+      try {
+        const saved = localStorage.getItem('figsmith:theme');
+        if (saved === 'light' || saved === 'dark') {
+          rootEl.setAttribute('data-theme', saved);
+        }
+      } catch {
+        // ignore storage errors
+      }
+      updateThemeButton();
+      themeBtn.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        rootEl.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('figsmith:theme', next);
+        } catch {
+          // ignore
+        }
+        updateThemeButton();
+      });
+
+      wireCopyButton('cmd-copy', 'cmd-code');
+      wireCopyButton('verify-copy', 'verify-code');
+
+      document.querySelectorAll('.os-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          userSelectedTab = true;
+          activeOS = btn.dataset.os;
+          history.replaceState(null, '', `#${activeOS}`);
+          render();
+        });
+      });
+
+      window.addEventListener('hashchange', () => {
+        userSelectedTab = hasExplicitHash(window.location.hash);
+        activeOS = detectOSFromSync();
+        render();
+      });
+
+      if (
+        (detectedOS === 'macos-arm64' || detectedOS === 'macos-x64') &&
+        navigator.userAgentData &&
+        typeof navigator.userAgentData.getHighEntropyValues === 'function'
+      ) {
+        const uaPlatform = String(navigator.userAgentData.platform || '').toLowerCase();
+        if (!uaPlatform || uaPlatform.includes('mac')) {
+          navigator.userAgentData
+            .getHighEntropyValues(['architecture'])
+            .then((hints) => {
+              if (hints && typeof hints.architecture === 'string') {
+                const arch = hints.architecture.toLowerCase();
+                const refined = arch.includes('arm') ? 'macos-arm64' : arch.includes('x86') ? 'macos-x64' : detectedOS;
+                if (refined !== detectedOS) {
+                  detectedOS = refined;
+                  if (!userSelectedTab) {
+                    activeOS = refined;
+                  }
+                  render();
+                }
+              }
+            })
+            .catch(() => {});
+        }
+      }
+
+      render();
+
+      fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json && json.tag_name) {
+            releaseData = json;
+            document.getElementById('release-status').textContent =
+              `Latest version: ${json.tag_name} · MIT Open Source`;
+            render();
+          }
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

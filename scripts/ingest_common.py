@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-REPO_ROOT = Path("/Users/hyojaelee/Projects/FigSmith")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 CORPUS_DIR = REPO_ROOT / "corpus"
 # Disk safety (R-15): default raw upstream staging lives in /tmp/figsmith-corpus-v11/ (NOT inside the repo!)
 RAW_DIR = Path(os.environ.get("FIGSMITH_RAW_DIR", "/tmp/figsmith-corpus-v11"))

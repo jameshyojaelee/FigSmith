@@ -282,19 +282,32 @@ fn short_source(source: &str) -> &'static str {
     }
 }
 
+/// Convert a generated file path into a forward-slash repo-relative string whenever
+/// it sits under `repo_root`, preventing machine-local absolute paths from leaking into JSON reports.
+fn repo_relative_display(path: &Path, repo_root: Option<&Path>) -> String {
+    if let Some(root) = repo_root.filter(|r| !r.as_os_str().is_empty()) {
+        if let Ok(rel) = path.strip_prefix(root) {
+            return rel.to_string_lossy().replace('\\', "/");
+        }
+        if let (Ok(abs_p), Ok(abs_r)) = (fs::canonicalize(path), fs::canonicalize(root)) {
+            if let Ok(rel) = abs_p.strip_prefix(&abs_r) {
+                return rel.to_string_lossy().replace('\\', "/");
+            }
+        }
+    }
+    path.to_string_lossy().replace('\\', "/")
+}
+
 /// Load and OWASP-sanitize all bespoke `figsmith_studio` CC0-1.0 SVG icons described in
-/// `docs/ART_BIBLE_AND_ICON_PACKS.json` from `corpus/bespoke_studio/batch_<batch_id>/<id>.svg`.
+/// `corpus/bespoke_studio/ART_BIBLE_AND_ICON_PACKS.json` from `corpus/bespoke_studio/batch_<batch_id>/<id>.svg`.
 /// Runs every SVG through `figsmith_svg::firewall::sanitize_and_validate` verbatim without
 /// flattening or mutating studio gradients.
 fn load_bespoke_studio_records(
     corpus_dir: &Path,
 ) -> Result<BespokeStudioLoad, Box<dyn std::error::Error>> {
     let corpus_abs = fs::canonicalize(corpus_dir).unwrap_or_else(|_| corpus_dir.to_path_buf());
-    let repo_root = corpus_abs
-        .parent()
-        .ok_or_else(|| format!("corpus_dir '{}' has no parent directory", corpus_abs.display()))?;
-    let art_bible_path = repo_root
-        .join("docs")
+    let art_bible_path = corpus_abs
+        .join("bespoke_studio")
         .join("ART_BIBLE_AND_ICON_PACKS.json");
     let art_bible: ArtBibleFile = serde_json::from_str(&fs::read_to_string(&art_bible_path)?)?;
 
@@ -406,17 +419,14 @@ fn load_bespoke_studio_records(
 }
 
 /// Load and OWASP-sanitize all 128 matte Editorial Flat-Scientific (`figsmith_editorial`) CC0-1.0 SVG icons
-/// described in `docs/EDITORIAL_SCIENTIFIC_BIBLE.json` from `corpus/editorial_scientific/batch_{01..16}/<id>.svg`.
+/// described in `corpus/editorial_scientific/EDITORIAL_SCIENTIFIC_BIBLE.json` from `corpus/editorial_scientific/batch_{01..16}/<id>.svg`.
 /// Runs every SVG through `figsmith_svg::firewall::sanitize_and_validate` verbatim (`PreserveVerbatimSanitized`).
 fn load_editorial_scientific_records(
     corpus_dir: &Path,
 ) -> Result<BespokeStudioLoad, Box<dyn std::error::Error>> {
     let corpus_abs = fs::canonicalize(corpus_dir).unwrap_or_else(|_| corpus_dir.to_path_buf());
-    let repo_root = corpus_abs
-        .parent()
-        .ok_or_else(|| format!("corpus_dir '{}' has no parent directory", corpus_abs.display()))?;
-    let bible_path = repo_root
-        .join("docs")
+    let bible_path = corpus_abs
+        .join("editorial_scientific")
         .join("EDITORIAL_SCIENTIFIC_BIBLE.json");
     let bible: ArtBibleFile = serde_json::from_str(&fs::read_to_string(&bible_path)?)?;
 
@@ -877,6 +887,7 @@ fn render_sheet_to_file(
     cols: u32,
     split_backdrop: bool,
     out_path: &Path,
+    repo_root: Option<&Path>,
 ) -> Result<String, Box<dyn std::error::Error>> {
     let refs: Vec<ContactTile<'_>> = tiles
         .iter()
@@ -892,7 +903,7 @@ fn render_sheet_to_file(
         fs::create_dir_all(p)?;
     }
     fs::write(out_path, png)?;
-    Ok(out_path.display().to_string())
+    Ok(repo_relative_display(out_path, repo_root))
 }
 
 fn run_build_corpus(
@@ -903,6 +914,7 @@ fn run_build_corpus(
     report_path: Option<&Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let raw_dir = manifest_path.parent().unwrap_or_else(|| Path::new("."));
+    let repo_root = out_dir.parent();
     let norm_dir = out_dir.join("normalized");
     let qa_dir = out_dir.join("qa");
     let packs_dir = out_dir.join("packs");
@@ -1092,7 +1104,8 @@ fn run_build_corpus(
     }
     let hero_records =
         select_curated_hero_records(&hero_pool_records, &svg_sources, hero_target, &required_tpl_ids);
-    let hero_summary = build_fspack(
+    let hero_pack_path = packs_dir.join("pack-core-hero.fspack");
+    let mut hero_summary = build_fspack(
         &PackSpec {
             pack_id: "pack-core-hero",
             title: "FigSmith Core Medical Art Pack (Studio Shaded + Editorial Flat-Scientific Library)",
@@ -1102,8 +1115,9 @@ fn run_build_corpus(
         },
         &hero_records,
         &svg_sources,
-        &packs_dir.join("pack-core-hero.fspack"),
+        &hero_pack_path,
     )?;
+    hero_summary.path = repo_relative_display(&hero_pack_path, repo_root);
     eprintln!(
         "  [pack] {} -> {} icons, {:.3} MB (<= {:.1} MB), ruzstd=OK, sha256={}",
         hero_summary.filename,
@@ -1188,7 +1202,8 @@ fn run_build_corpus(
         if recs.is_empty() {
             continue;
         }
-        let s = build_fspack(
+        let spec_pack_path = packs_dir.join(format!("{pid}.fspack"));
+        let mut s = build_fspack(
             &PackSpec {
                 pack_id: pid,
                 title,
@@ -1198,8 +1213,9 @@ fn run_build_corpus(
             },
             &recs,
             &svg_sources,
-            &packs_dir.join(format!("{pid}.fspack")),
+            &spec_pack_path,
         )?;
+        s.path = repo_relative_display(&spec_pack_path, repo_root);
         eprintln!(
             "  [pack] {} -> {} icons, {:.3} MB, ruzstd=OK, sha256={}",
             s.filename,
@@ -1249,6 +1265,7 @@ fn run_build_corpus(
             8,
             true,
             &qa_dir.join("contact_hero_before_raw.png"),
+            repo_root,
         )?);
 
         let after_tiles: Vec<TileData> = hero_sheet_idxs
@@ -1275,6 +1292,7 @@ fn run_build_corpus(
             8,
             true,
             &qa_dir.join("contact_hero_after_editorial.png"),
+            repo_root,
         )?);
 
         let mut okabe_tiles: Vec<TileData> = Vec::new();
@@ -1296,6 +1314,7 @@ fn run_build_corpus(
             8,
             false,
             &qa_dir.join("contact_hero_okabe_ito.png"),
+            repo_root,
         )?);
 
         // Per-source split-backdrop QA sheets (up to 64 icons per source)
@@ -1363,6 +1382,7 @@ fn run_build_corpus(
                     8,
                     true,
                     &qa_dir.join(fname),
+                    repo_root,
                 )?);
             }
         }
@@ -1528,7 +1548,7 @@ fn run_build_curated_hero(
     }
 
     let out_pack = packs_dir.join("pack-core-hero.fspack");
-    let hero_summary = build_fspack(
+    let mut hero_summary = build_fspack(
         &PackSpec {
             pack_id: "pack-core-hero",
             title: "FigSmith Core Medical Art Pack (Studio Shaded + Editorial Flat-Scientific Library)",
@@ -1540,6 +1560,7 @@ fn run_build_curated_hero(
         &svg_sources,
         &out_pack,
     )?;
+    hero_summary.path = repo_relative_display(&out_pack, corpus_dir.parent());
 
     // Update packs-index.json entry for pack-core-hero in place
     let idx_path = packs_dir.join("packs-index.json");
@@ -1723,5 +1744,20 @@ mod curation_tests {
         assert!(!is_curated_medical_art(&mk_rec("niaid_372", "niaid_bioart", "Mouse Silhouette"), shaded));
         assert!(!is_curated_medical_art(&mk_rec("niaid_802", "niaid_bioart", "Bracket"), flat_black));
         assert!(!is_curated_medical_art(&mk_rec("niaid_999", "niaid_bioart", "Flat Glyph"), flat_black));
+    }
+
+    #[test]
+    fn repo_relative_display_strips_repo_root() {
+        let root = Path::new("/tmp/figsmith-repo");
+        let pack = root.join("corpus/packs/pack-core-hero.fspack");
+        assert_eq!(
+            repo_relative_display(&pack, Some(root)),
+            "corpus/packs/pack-core-hero.fspack"
+        );
+        let rel_pack = Path::new("corpus/packs/pack-core-hero.fspack");
+        assert_eq!(
+            repo_relative_display(rel_pack, Some(Path::new(""))),
+            "corpus/packs/pack-core-hero.fspack"
+        );
     }
 }

@@ -11,7 +11,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Failure, FailureCode};
-use crate::schema::{is_valid_hash, App, FigSmithDocV1, HashHex, Id, Mime, SceneNode, Source};
+use crate::schema::{
+    is_valid_hash, App, FigSmithDocV1, HashHex, Id, Mime, SceneNode, Source, WellStatus,
+};
 use crate::sha256_hex;
 
 /// Privacy tiers (§6 `Privacy`).
@@ -33,14 +35,15 @@ pub struct PrivacyPolicy {
 impl PrivacyPolicy {
     /// Unset → open; malformed → at least metrics_only_redaction (§7).
     pub fn from_config(raw: Option<&str>) -> PrivacyPolicy {
-        match raw.map(str::trim) {
+        let normalized = raw.map(|s| s.trim().to_ascii_lowercase());
+        match normalized.as_deref() {
             None | Some("") | Some("open_local_default") => PrivacyPolicy::default(),
             Some("metrics_only_redaction") => PrivacyPolicy {
                 metrics_only: true,
                 airgapped: false,
             },
             Some("airgapped_local_only") => PrivacyPolicy {
-                metrics_only: false,
+                metrics_only: true,
                 airgapped: true,
             },
             Some(_) => PrivacyPolicy {
@@ -57,8 +60,8 @@ impl PrivacyPolicy {
                 ..self
             },
             Privacy::AirgappedLocalOnly => PrivacyPolicy {
+                metrics_only: true,
                 airgapped: true,
-                ..self
             },
         }
     }
@@ -98,7 +101,10 @@ pub fn pixel_sensitivity(doc: &FigSmithDocV1) -> Vec<Sensitivity> {
     for (id, n) in &doc.nodes {
         match n {
             SceneNode::LinkedPanel(_) => out.push(Sensitivity::LinkedPanel(id.clone())),
-            SceneNode::Microplate(m) if m.source_id.is_some() => {
+            SceneNode::Microplate(m)
+                if m.source_id.is_some()
+                    || m.wells.iter().any(|w| w.status == WellStatus::Ok) =>
+            {
                 out.push(Sensitivity::BoundValues(id.clone()))
             }
             SceneNode::Text(_) => out.push(Sensitivity::UserText(id.clone())),
@@ -116,7 +122,7 @@ pub fn pixel_sensitivity(doc: &FigSmithDocV1) -> Vec<Sensitivity> {
 /// Gate for `render_preview_png` / `simulate_cvd_preview`, evaluated before decode, cache
 /// lookup or renderer invocation. No crop/thumbnail/wireframe exception.
 pub fn enforce_pixel_preview(doc: &FigSmithDocV1, policy: PrivacyPolicy) -> Result<(), Failure> {
-    if policy.metrics_only && !pixel_sensitivity(doc).is_empty() {
+    if (policy.metrics_only || policy.airgapped) && !pixel_sensitivity(doc).is_empty() {
         return Err(Failure::new(FailureCode::PrivacyPixelRedacted, ""));
     }
     if policy.airgapped {

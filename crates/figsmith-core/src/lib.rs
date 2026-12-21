@@ -15,6 +15,7 @@ pub mod color;
 pub mod commands;
 pub mod error;
 pub mod io;
+pub mod motion;
 pub mod pack;
 pub mod schema;
 pub mod spatial;

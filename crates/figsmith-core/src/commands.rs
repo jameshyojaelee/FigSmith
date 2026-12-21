@@ -50,6 +50,10 @@ pub enum Edit {
         #[serde(deserialize_with = "crate::schema::nullable")]
         refs: Option<Vec<String>>,
     },
+    Motion {
+        #[serde(deserialize_with = "crate::schema::nullable")]
+        motion: Option<crate::motion::Motion>,
+    },
 }
 
 /// `Changed = {ids}`: affected node IDs incl. derived dependencies and deletions, sorted.
@@ -433,6 +437,17 @@ impl Session {
                 }
             }
         }
+        // Check or prune motion timeline references to doomed nodes.
+        if let Some(motion) = &self.doc.motion {
+            if doomed.iter().any(|nid| motion.references_node(nid)) {
+                if !cascade {
+                    return Err(Failure::invalid("/motion"));
+                }
+                edits.push(Edit::Motion {
+                    motion: Some(motion.without_nodes(&doomed)),
+                });
+            }
+        }
         self.apply(base_rev, &edits)
     }
 }
@@ -522,6 +537,13 @@ fn apply_edit(
                     g.children.retain(|c| c != node_id);
                 }
             }
+            if let Some(motion) = &cand.motion {
+                if motion.references_node(node_id) {
+                    let mut single = BTreeSet::new();
+                    single.insert(node_id.clone());
+                    cand.motion = Some(motion.without_nodes(&single));
+                }
+            }
         }
         Edit::Layers { layers } => {
             for l in &base.layers {
@@ -544,6 +566,7 @@ fn apply_edit(
         Edit::Theme { theme } => cand.theme = theme.clone(),
         Edit::Title { title } => cand.title = title.clone(),
         Edit::Caption { refs } => cand.caption_panel_refs = refs.clone(),
+        Edit::Motion { motion } => cand.motion = motion.clone(),
     }
     Ok(())
 }

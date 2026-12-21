@@ -35,6 +35,16 @@ where
     Option::<T>::deserialize(d)
 }
 
+/// Deserialize an optional non-nullable top-level `motion` block: omitted key becomes `None`
+/// via `#[serde(default)]`, while explicit `"motion": null` is rejected to preserve one canonical
+/// wire representation.
+fn non_null_motion<'de, D>(d: D) -> Result<Option<crate::motion::Motion>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    crate::motion::Motion::deserialize(d).map(Some)
+}
+
 fn is_false(b: &bool) -> bool {
     !*b
 }
@@ -638,6 +648,12 @@ pub struct FigSmithDocV1 {
     pub provenance: BTreeMap<Id, Source>,
     #[serde(deserialize_with = "nullable")]
     pub caption_panel_refs: Option<Vec<String>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "non_null_motion"
+    )]
+    pub motion: Option<crate::motion::Motion>,
 }
 
 impl FigSmithDocV1 {
@@ -663,6 +679,7 @@ impl FigSmithDocV1 {
             attribution: BTreeMap::new(),
             provenance: BTreeMap::new(),
             caption_panel_refs: None,
+            motion: None,
         }
     }
 
@@ -1591,7 +1608,7 @@ impl<'a> V<'a> {
                     }
                 }
                 if let Some(amt) = x.tint_amount {
-                    self.finite(&format!("{p}/tintAmount"), amt)?;
+                    self.other(&format!("{p}/tintAmount"), amt)?;
                     if !(0.0..=0.25).contains(&amt) {
                         return Err(fail(format!("{p}/tintAmount")));
                     }
@@ -1695,6 +1712,11 @@ impl<'a> V<'a> {
                     if let Some(mx) = ramp.max {
                         self.other(&format!("{p}/colorRamp/max"), mx)?;
                     }
+                    if let (Some(mn), Some(mx)) = (ramp.min, ramp.max) {
+                        if mn >= mx {
+                            return Err(fail(format!("{p}/colorRamp/max")));
+                        }
+                    }
                 }
                 if let Some(units) = &x.units {
                     if units.chars().count() > 64 || units.chars().any(|c| c.is_control()) {
@@ -1725,7 +1747,7 @@ impl<'a> V<'a> {
             SceneNode::Connector(x) => {
                 self.pt(&format!("{p}/strokePt"), x.stroke_pt)?;
                 if let Some(bend) = x.bend_mm {
-                    self.finite(&format!("{p}/bendMm"), bend)?;
+                    self.other(&format!("{p}/bendMm"), bend)?;
                     if !(-120.0..=120.0).contains(&bend) {
                         return Err(fail(format!("{p}/bendMm")));
                     }
@@ -1786,7 +1808,7 @@ impl<'a> V<'a> {
                     false,
                 )?;
                 self.finite(&format!("{p}/strokePt"), x.stroke_pt)?;
-                if x.stroke_pt < 0.0 || !has_max_dp(x.stroke_pt, 3) {
+                if !(0.0..=10_000.0).contains(&x.stroke_pt) || !has_max_dp(x.stroke_pt, 3) {
                     return Err(fail(format!("{p}/strokePt")));
                 }
                 match x.kind {
@@ -2053,9 +2075,8 @@ pub fn spine_arc_length(s: &Spine) -> f64 {
     len
 }
 
-/// Validate an entire document against §§1–4. Returns the first violation (stable order:
-/// header, layers, tree, nodes by ID, attribution by ID, provenance by ID).
-pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
+/// Validate the base document against §§1–4 (excluding `motion`).
+pub fn validate_without_motion(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
     let v = V { doc };
     // Artboard
     let a = &doc.artboard;
@@ -2100,5 +2121,13 @@ pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
     for (k, s) in &doc.provenance {
         v.source(k, s)?;
     }
+    Ok(tree)
+}
+
+/// Validate an entire document against §§1–4 including `motion`. Returns the first violation
+/// (stable order: header, layers, tree, nodes by ID, attribution by ID, provenance by ID, motion).
+pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
+    let tree = validate_without_motion(doc)?;
+    crate::motion::validate_motion_structural(doc, &tree)?;
     Ok(tree)
 }

@@ -23,6 +23,7 @@ import {
   type ShadowSpec,
 } from "../bio/primitives";
 import { hexToOklab, oklabToHex } from "../color/color";
+import type { EvaluatedFrame, NodeMotionState } from "../motion/types";
 import {
   apply,
   connectorEnds,
@@ -59,6 +60,7 @@ export type PathDraw = {
   strokeOpacity?: number;
   strokeCap?: "round" | "butt" | "square";
   dash?: number[];
+  dashOffset?: number;
   shadow?: ShadowSpec | null;
   ui?: boolean;
 };
@@ -166,13 +168,129 @@ export type DisplayOptions = {
   recolor: Recolorer;
   mediaFor: (sourceId: Id) => { sha256: string } | null;
   renderStyle?: "studio" | "editorial";
+  motion?: EvaluatedFrame | null;
 };
 
+// WeakMap cache of static procedural LocalOp[] keyed on SceneNode (immutable per edit) so:
+// - unrelated docStore.preview() / drag edits hit cache 100%
+// - in-place doc.nodes[id] replacement misses immediately (zero stale geometry).
+const proceduralOpsCache = new WeakMap<SceneNode, Map<string, LocalOp[]>>();
+
+function getCachedProceduralOps(node: SceneNode, key: string, build: () => LocalOp[]): LocalOp[] {
+  let map = proceduralOpsCache.get(node);
+  if (!map) {
+    map = new Map();
+    proceduralOpsCache.set(node, map);
+  }
+  let ops = map.get(key);
+  if (!ops) {
+    ops = build();
+    map.set(key, ops);
+  }
+  return ops;
+}
+
+function centerPivotAnimMatrix(lb: Box, nm: NodeMotionState): Mat {
+  if (nm.scale === 1 && nm.rotationDeg === 0) return IDENTITY;
+  const cx = lb.x + lb.w / 2;
+  const cy = lb.y + lb.h / 2;
+  const r = (nm.rotationDeg * Math.PI) / 180;
+  const c = Math.cos(r) * nm.scale;
+  const s = Math.sin(r) * nm.scale;
+  return [c, s, -s, c, cx - (c * cx - s * cy), cy - (s * cx + c * cy)];
+}
+
+function worldTranslateMatrix(tx: number, ty: number): Mat {
+  return tx === 0 && ty === 0 ? IDENTITY : [1, 0, 0, 1, tx, ty];
+}
+
+function animatedWorldMatrix(
+  doc: FigSmithDocV1,
+  id: Id,
+  pm: ParentMap,
+  motion: EvaluatedFrame | null,
+): Mat {
+  if (!motion) return worldMatrix(doc, id, pm);
+  const chain: SceneNode[] = [];
+  let cur: Id | null = id;
+  while (cur) {
+    const n: SceneNode | undefined = doc.nodes[cur];
+    if (!n) break;
+    chain.unshift(n);
+    cur = pm.get(cur)?.parent ?? null;
+  }
+  let m: Mat = IDENTITY;
+  for (const n of chain) {
+    if (!hasPose(n)) continue;
+    const base = mul(m, poseMatrix(n));
+    const nm = motion.nodes.get(n.id);
+    if (nm && (nm.translateMm[0] !== 0 || nm.translateMm[1] !== 0 || nm.scale !== 1 || nm.rotationDeg !== 0)) {
+      const lb = localBox(doc, n);
+      m = mul(
+        worldTranslateMatrix(nm.translateMm[0], nm.translateMm[1]),
+        mul(base, centerPivotAnimMatrix(lb, nm)),
+      );
+    } else {
+      m = base;
+    }
+  }
+  return m;
+}
+
+const PORT_ALIAS_ANIM: Record<string, string> = {
+  N: "north", north: "N",
+  E: "east", east: "E",
+  S: "south", south: "S",
+  W: "west", west: "W",
+};
+
+function animatedPortPoint(
+  doc: FigSmithDocV1,
+  id: Id,
+  port: Id,
+  pm: ParentMap,
+  motion: EvaluatedFrame,
+): Point | null {
+  const n = doc.nodes[id];
+  if (!n || !hasPose(n)) return null;
+  const b = localBox(doc, n);
+  const m = mul(animatedWorldMatrix(doc, id, pm, motion), localFlipMatrix(b, n.flipX, n.flipY));
+  let ports: { name: Id; point: Point }[];
+  if (n.type === "icon") {
+    const c = doc.attribution[n.iconId];
+    const vb = c?.viewBox ?? [128, 128];
+    const k = n.widthMm / vb[0];
+    const pList = c?.ports?.length
+      ? c.ports
+      : [
+          { name: "N", x: vb[0] / 2, y: 0 },
+          { name: "E", x: vb[0], y: vb[1] / 2 },
+          { name: "S", x: vb[0] / 2, y: vb[1] },
+          { name: "W", x: 0, y: vb[1] / 2 },
+        ];
+    ports = pList.map((p) => ({ name: p.name, point: apply(m, [p.x * k, p.y * k]) }));
+  } else {
+    ports = [
+      { name: "N", point: apply(m, [b.x + b.w / 2, b.y]) },
+      { name: "E", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
+      { name: "S", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
+      { name: "W", point: apply(m, [b.x, b.y + b.h / 2]) },
+    ];
+  }
+  const exact = ports.find((p) => p.name === port);
+  if (exact) return exact.point;
+  const alt = PORT_ALIAS_ANIM[port];
+  return alt ? ports.find((p) => p.name === alt)?.point ?? null : null;
+}
+
 export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): LocalDraw[] {
-  const flatEditorial = opts.renderStyle === "editorial";
+  const motion = opts.motion ?? null;
+  const effectiveRenderStyle = motion?.renderStyleOverride ?? opts.renderStyle;
+  const flatEditorial = effectiveRenderStyle === "editorial";
   const out: LocalDraw[] = [];
   const pm = parentMap(doc);
   const theme = doc.theme;
+  const themeSig = `${theme.paletteId}:${theme.stroke}:${theme.slots.join(",")}`;
   const paint = (p: Paint) => resolvePaint(theme, p);
 
   const emitPath = (id: Id, m: Mat, p: LocalPath, scalePt: number) => {
@@ -225,13 +343,39 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
     if (!n) return;
     const visible = inheritedVisible && n.visible;
     if (!visible) return;
-    const poseM = hasPose(n) ? mul(parent, poseMatrix(n)) : parent;
-    const flipM = hasPose(n) && (n.flipX || n.flipY) ? localFlipMatrix(localBox(doc, n), n.flipX, n.flipY) : IDENTITY;
+    const nm = motion?.nodes.get(id) ?? null;
+    if (nm && !nm.visible) return;
+
+    const lb = hasPose(n) ? localBox(doc, n) : null;
+    let poseM = hasPose(n) ? mul(parent, poseMatrix(n)) : parent;
+    if (nm && hasPose(n) && lb) {
+      if (nm.scale !== 1 || nm.rotationDeg !== 0) {
+        poseM = mul(poseM, centerPivotAnimMatrix(lb, nm));
+      }
+      if (nm.translateMm[0] !== 0 || nm.translateMm[1] !== 0) {
+        poseM = mul(worldTranslateMatrix(nm.translateMm[0], nm.translateMm[1]), poseM);
+      }
+    }
+    const flipM = hasPose(n) && lb && (n.flipX || n.flipY) ? localFlipMatrix(lb, n.flipX, n.flipY) : IDENTITY;
     const m = hasPose(n) && n.type !== "icon" && n.type !== "text" && n.type !== "group" ? mul(poseM, flipM) : poseM;
     const s = scaleOf(poseM);
     const nodeShadow = hasPose(n) && n.shadow ? DEFAULT_DROP_SHADOW : null;
-    const needsPush = n.opacity < 1 || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
-    if (needsPush) out.push({ op: "push", opacity: n.opacity, clip: null, shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null });
+    const effOpacity = n.opacity * (nm ? nm.opacity : 1);
+    const needsRevealClip = Boolean(nm && nm.revealProgress < 0.999 && hasPose(n) && lb && lb.w > 0 && lb.h > 0);
+    const needsPush = effOpacity < 1 || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
+    const nodeFlatEditorial = nm?.styleOverride ? nm.styleOverride === "editorial" : flatEditorial;
+
+    if (needsPush) out.push({ op: "push", opacity: effOpacity, clip: null, shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null });
+    if (needsRevealClip && lb && nm) {
+      const rw = lb.w * nm.revealProgress;
+      const clipPoly: Point[] = [
+        apply(poseM, [lb.x, lb.y]),
+        apply(poseM, [lb.x + rw, lb.y]),
+        apply(poseM, [lb.x + rw, lb.y + lb.h]),
+        apply(poseM, [lb.x, lb.y + lb.h]),
+      ];
+      out.push({ op: "push", opacity: 1, clip: clipPoly });
+    }
 
     switch (n.type) {
       case "icon": {
@@ -240,7 +384,14 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         const h = (n.widthMm * vb[1]) / vb[0];
         const tl = apply(poseM, [0, 0]);
         const isProtectedVerbatim = credit?.normalization_tier === "PreserveVerbatimSanitized" && credit?.source !== "Imported Vector SVG";
-        const recolor = n.style === "studio" && !isProtectedVerbatim ? opts.recolor(theme, n.overrides) : null;
+        const iconStyleOverride = nm?.styleOverride ?? motion?.renderStyleOverride ?? null;
+        const useStudioRecolor =
+          iconStyleOverride === "studio"
+            ? !isProtectedVerbatim
+            : iconStyleOverride === "editorial"
+              ? false
+              : n.style === "studio" && !isProtectedVerbatim;
+        const recolor = useStudioRecolor ? opts.recolor(theme, n.overrides) : null;
         const tintAmt = !isProtectedVerbatim && !recolor && n.tintHex && n.tintAmount && n.tintAmount > 0 ? Math.min(0.25, n.tintAmount) : 0;
         const tintHex = tintAmt > 0 && n.tintHex ? n.tintHex : null;
         const key = `${n.iconId}:${credit?.sha256_norm ?? "none"}|${recolor ? Object.values(recolor).join("") : "orig"}${tintHex ? `|t:${tintHex}:${tintAmt.toFixed(3)}` : ""}`;
@@ -260,26 +411,43 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         });
         break;
       }
-      case "parametric_membrane":
-        emitOps(id, m, membraneRenderOps(n, paint(n.head), paint(n.tail), flatEditorial), s);
+      case "parametric_membrane": {
+        const ops = getCachedProceduralOps(
+          n,
+          `mem:${nodeFlatEditorial ? 1 : 0}:${themeSig}`,
+          () => membraneRenderOps(n, paint(n.head), paint(n.tail), nodeFlatEditorial),
+        );
+        const emitted =
+          nm && nm.drawProgress < 0.999 ? ops.slice(0, Math.max(1, Math.ceil(ops.length * nm.drawProgress))) : ops;
+        emitOps(id, m, emitted, s);
         break;
-      case "parametric_dna":
-        emitOps(id, m, dnaRenderOps(n.spine, n.pitchMm, n.amplitudeMm, n.rungs, paint(n.strands[0]), paint(n.strands[1]), flatEditorial), s);
+      }
+      case "parametric_dna": {
+        const ops = getCachedProceduralOps(
+          n,
+          `dna:${nodeFlatEditorial ? 1 : 0}:${themeSig}`,
+          () => dnaRenderOps(n.spine, n.pitchMm, n.amplitudeMm, n.rungs, paint(n.strands[0]), paint(n.strands[1]), nodeFlatEditorial),
+        );
+        const emitted =
+          nm && nm.drawProgress < 0.999 ? ops.slice(0, Math.max(1, Math.ceil(ops.length * nm.drawProgress))) : ops;
+        emitOps(id, m, emitted, s);
         break;
+      }
       case "microplate": {
         const fill = (w: Well) => (w.fill ? paint(w.fill) : theme.slots[0]);
-        emitOps(
-          id,
-          m,
-          plateRenderOps(n.format, n.widthMm, n.wells.length ? n.wells : [], fill, theme.stroke, {
-            colorEncoding: n.colorEncoding,
-            colorRamp: n.colorRamp,
-            showColorbar: n.showColorbar,
-            units: n.units,
-            flatEditorial,
-          }),
-          s,
+        const ops = getCachedProceduralOps(
+          n,
+          `plate:${nodeFlatEditorial ? 1 : 0}:${themeSig}`,
+          () =>
+            plateRenderOps(n.format, n.widthMm, n.wells.length ? n.wells : [], fill, theme.stroke, {
+              colorEncoding: n.colorEncoding,
+              colorRamp: n.colorRamp,
+              showColorbar: n.showColorbar,
+              units: n.units,
+              flatEditorial: nodeFlatEditorial,
+            }),
         );
+        emitOps(id, m, ops, s);
         break;
       }
       case "labware": {
@@ -357,7 +525,10 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
           n.children.forEach((c) => drawNode(c, gm, visible));
           out.push({ op: "pop" });
           const at = apply(poseM, [f.x + n.panel.offsetMm[0], f.y + n.panel.offsetMm[1]]);
+          const labelDim = nm ? nm.labelDimFactor : 1;
+          if (labelDim < 0.999) out.push({ op: "push", opacity: labelDim, clip: null });
           out.push({ op: "text", id, at, rotationDeg: rotationOf(poseM), scale: s, fontPt: n.panel.labelPt, align: "left", lines: [[{ text: n.panel.letter, bold: true, italic: false, baseline: "normal", ink: theme.stroke === "#E2E8F0" ? "#E2E8F0" : "#000000", math: false }]] });
+          if (labelDim < 0.999) out.push({ op: "pop" });
           out.push({ op: "pop" });
         } else {
           out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: n.name });
@@ -367,14 +538,14 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
       case "connector":
-        drawConnector(doc, n, pm, paint, out);
+        drawConnector(doc, n, pm, paint, out, motion, nm);
         break;
       case "scale_bar": {
         const panel = doc.nodes[n.panelId];
         const src = panel?.type === "linked_panel" ? doc.provenance[panel.sourceId] : undefined;
         const media = src?.history[src.history.length - 1]?.media;
         if (!panel || panel.type !== "linked_panel" || !media?.umPerPx || !media.nativePx) break;
-        const pmx = worldMatrix(doc, panel.id, pm);
+        const pmx = animatedWorldMatrix(doc, panel.id, pm, motion);
         const wLocal = (n.lengthUm / media.umPerPx) * (panel.widthMm / media.nativePx[0]);
         const ink = paint(n.ink);
         const [ix, iy] = n.insetMm;
@@ -386,6 +557,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
     }
+    if (needsRevealClip) out.push({ op: "pop" });
     if (needsPush) out.push({ op: "pop" });
   };
 
@@ -460,6 +632,147 @@ function evalPathPoint(cmds: Cmd[], frac: number): { p: Point; tangent: Point } 
   const f = (target - cum[lo]) / seg;
   const a = pts[lo], b = pts[hi];
   return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], tangent: norm([b[0] - a[0], b[1] - a[1]]) };
+}
+
+/**
+ * Generalized De Casteljau / arc-length path slicer returning sub-path over fraction [f0, f1].
+ * Supports single cubic segments with exact De Casteljau subdivision and arbitrary polylines.
+ */
+export function slicePathByFraction(
+  cmds: Cmd[],
+  f0Raw: number,
+  f1Raw: number,
+): { cmds: Cmd[]; startPoint: Point; endPoint: Point; beforeEndPoint: Point; totalLenMm: number } {
+  const safe0 = Number.isFinite(f0Raw) ? f0Raw : 0;
+  const safe1 = Number.isFinite(f1Raw) ? f1Raw : 0;
+  const f0 = Math.max(0, Math.min(1, safe0));
+  const f1 = Math.max(f0, Math.min(1, safe1));
+  const lerpPt = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const splitCubic = (a: Point, b: Point, c: Point, d: Point, t: number) => {
+    const ab = lerpPt(a, b, t), bc = lerpPt(b, c, t), cd = lerpPt(c, d, t);
+    const abc = lerpPt(ab, bc, t), bcd = lerpPt(bc, cd, t);
+    const abcd = lerpPt(abc, bcd, t);
+    return { left: [a, ab, abc, abcd] as const, right: [abcd, bcd, cd, d] as const };
+  };
+
+  // Single cubic segment: exact De Casteljau subdivision by arc-length fraction
+  if (cmds.length === 2 && cmds[0][0] === "M" && cmds[1][0] === "C") {
+    const p0: Point = [cmds[0][1], cmds[0][2]];
+    const c1: Point = [cmds[1][1], cmds[1][2]];
+    const c2: Point = [cmds[1][3], cmds[1][4]];
+    const p3: Point = [cmds[1][5], cmds[1][6]];
+    const steps = 48;
+    const cum: number[] = [0];
+    let prev = p0;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      const q: Point = [
+        u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0],
+        u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1],
+      ];
+      cum.push(cum[i - 1] + Math.hypot(q[0] - prev[0], q[1] - prev[1]));
+      prev = q;
+    }
+    const totalLenMm = cum[steps];
+    if (totalLenMm <= 1e-6 || f1 - f0 <= 1e-6) {
+      return { cmds: [], startPoint: p0, endPoint: p0, beforeEndPoint: p0, totalLenMm };
+    }
+    if (f0 <= 1e-6 && f1 >= 1 - 1e-6) {
+      return { cmds, startPoint: p0, endPoint: p3, beforeEndPoint: c2, totalLenMm };
+    }
+    const tAt = (dist: number): number => {
+      let lo = 0, hi = steps;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (cum[mid] < dist) lo = mid;
+        else hi = mid;
+      }
+      const span = cum[hi] - cum[lo] || 1;
+      return (lo + (dist - cum[lo]) / span) / steps;
+    };
+    const t0 = f0 <= 0 ? 0 : tAt(f0 * totalLenMm);
+    const t1 = f1 >= 1 ? 1 : tAt(f1 * totalLenMm);
+    if (t1 <= t0 + 1e-9) {
+      return { cmds: [], startPoint: p0, endPoint: p0, beforeEndPoint: p0, totalLenMm };
+    }
+    let [q0, q1, q2, q3] = [p0, c1, c2, p3];
+    if (t1 < 1) {
+      const s = splitCubic(q0, q1, q2, q3, t1);
+      [q0, q1, q2, q3] = [s.left[0], s.left[1], s.left[2], s.left[3]];
+    }
+    if (t0 > 0) {
+      const s = splitCubic(q0, q1, q2, q3, t0 / t1);
+      [q0, q1, q2, q3] = [s.right[0], s.right[1], s.right[2], s.right[3]];
+    }
+    return {
+      cmds: [["M", q0[0], q0[1]], ["C", q1[0], q1[1], q2[0], q2[1], q3[0], q3[1]]],
+      startPoint: q0,
+      endPoint: q3,
+      beforeEndPoint: Math.hypot(q3[0] - q2[0], q3[1] - q2[1]) > 1e-4 ? q2 : q0,
+      totalLenMm,
+    };
+  }
+
+  // Polyline / general multi-command fallback
+  const pts: Point[] = [];
+  let cur: Point = [0, 0];
+  for (const c of cmds) {
+    if (c[0] === "M" || c[0] === "L") {
+      cur = [c[1], c[2]];
+      pts.push(cur);
+    } else if (c[0] === "C") {
+      const p0 = cur, c1: Point = [c[1], c[2]], c2: Point = [c[3], c[4]], p3: Point = [c[5], c[6]];
+      for (let i = 1; i <= 24; i++) {
+        const t = i / 24, u = 1 - t;
+        pts.push([
+          u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0],
+          u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1],
+        ]);
+      }
+      cur = p3;
+    }
+  }
+  if (pts.length < 2) {
+    const p = pts[0] ?? ([0, 0] as Point);
+    return { cmds: [], startPoint: p, endPoint: p, beforeEndPoint: p, totalLenMm: 0 };
+  }
+  const cum: number[] = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  }
+  const totalLenMm = cum[cum.length - 1];
+  if (totalLenMm <= 1e-6 || f1 - f0 <= 1e-6) {
+    return { cmds: [], startPoint: pts[0], endPoint: pts[0], beforeEndPoint: pts[0], totalLenMm };
+  }
+  const d0 = f0 * totalLenMm;
+  const d1 = f1 * totalLenMm;
+  const sliced: Point[] = [];
+  const sampleAt = (d: number): Point => {
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (cum[mid] < d) lo = mid;
+      else hi = mid;
+    }
+    const span = cum[hi] - cum[lo] || 1;
+    return lerpPt(pts[lo], pts[hi], (d - cum[lo]) / span);
+  };
+  sliced.push(sampleAt(d0));
+  for (let i = 1; i < pts.length - 1; i++) {
+    if (cum[i] > d0 + 1e-6 && cum[i] < d1 - 1e-6) sliced.push(pts[i]);
+  }
+  sliced.push(sampleAt(d1));
+  return {
+    cmds: polyline(sliced),
+    startPoint: sliced[0],
+    endPoint: sliced[sliced.length - 1],
+    beforeEndPoint: sliced[sliced.length - 2] ?? sliced[0],
+    totalLenMm,
+  };
+}
+
+function scaleAround(anchor: Point, scale: number): Mat {
+  return [scale, 0, 0, scale, anchor[0] * (1 - scale), anchor[1] * (1 - scale)];
 }
 
 /** Exact De Casteljau trim of a single cubic or polyline shaft so caps never protrude past arrowheads/hollow tips. */
@@ -568,6 +881,11 @@ function route(
     return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
   }
   if (c.route === "orthogonal") {
+    // Axis-aligned endpoints (vertical or horizontal) collapse to a direct segment so zero-length
+    // corners never rotate arrowheads 90° or break shaft trimming.
+    if (Math.abs(a[0] - b[0]) < 1e-4 || Math.abs(a[1] - b[1]) < 1e-4) {
+      return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
+    }
     const mx = (a[0] + b[0]) / 2;
     return { a, b, path: polyline([a, [mx, a[1]], [mx, b[1]], b]), tangentFrom: [mx, a[1]], tangentTo: [mx, b[1]] };
   }
@@ -613,8 +931,32 @@ export function connectorPath(
   return a === raw.a && b === raw.b ? raw : route(doc, c, a, b);
 }
 
-function drawConnector(doc: FigSmithDocV1, c: ConnectorNode, pm: ParentMap, paint: (p: Paint) => Hex, out: LocalDraw[]) {
-  const geo = connectorPath(doc, c, pm);
+function connectorPathAnimated(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  pm: ParentMap,
+  motion: EvaluatedFrame | null,
+): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } | null {
+  if (!motion) return connectorPath(doc, c, pm);
+  const pa = animatedPortPoint(doc, c.from.nodeId, c.from.port, pm, motion);
+  const pb = animatedPortPoint(doc, c.to.nodeId, c.to.port, pm, motion);
+  if (!pa || !pb) return null;
+  const raw = route(doc, c, pa, pb);
+  const a = doc.nodes[c.from.nodeId]?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
+  const b = doc.nodes[c.to.nodeId]?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
+  return a === raw.a && b === raw.b ? raw : route(doc, c, a, b);
+}
+
+function drawConnector(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  pm: ParentMap,
+  paint: (p: Paint) => Hex,
+  out: LocalDraw[],
+  motion: EvaluatedFrame | null = null,
+  nm: NodeMotionState | null = null,
+) {
+  const geo = connectorPathAnimated(doc, c, pm, motion);
   if (!geo) return;
   const ink = paint(c.stroke);
   // Publication 2.2 × 1.5 mm tip scale (scales gently when strokePt > 0.85)
@@ -652,51 +994,129 @@ function drawConnector(doc: FigSmithDocV1, c: ConnectorNode, pm: ParentMap, pain
   }
 
   const shaft = trimPathEnds(geo.path, trimStart, trimEnd);
-  out.push({
-    op: "path",
-    id: c.id,
-    path: shaft,
-    fill: null,
-    stroke: ink,
-    strokePt: c.strokePt,
-    dash: c.kind === "transport" ? [Math.max(2.8, c.strokePt * 4.2), Math.max(2.0, c.strokePt * 3.0)] : undefined,
-  });
+  const transportDash =
+    c.kind === "transport"
+      ? [Math.max(2.8, c.strokePt * 4.2), Math.max(2.0, c.strokePt * 3.0)]
+      : undefined;
+  const transportDashOffset =
+    motion && c.kind === "transport" ? -(motion.tSec * 12) : undefined;
 
-  switch (c.kind) {
-    case "activation":
-    case "transport":
-      out.push({ op: "path", id: c.id, path: arrowHead(b, beforeB, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
-      break;
-    case "inhibition":
-      out.push({ op: "path", id: c.id, path: barHead(b, beforeB, tipLen), fill: null, stroke: ink, strokePt: Math.max(c.strokePt * 1.45, 0.95) });
-      break;
-    case "catalysis": {
-      const r = tipLen * 0.39;
-      const center = toward(b, beforeB, r);
-      out.push({ op: "path", id: c.id, path: circle(center[0], center[1], r), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
-      break;
+  const drawProgress = nm ? nm.drawProgress : 1;
+  const tipScale = nm ? nm.tipScale : 1;
+
+  if (nm && drawProgress < 0.999) {
+    const drawn = slicePathByFraction(shaft, 0, drawProgress);
+    if (nm.drawMode === "dashed-to-solid" && drawProgress < 0.98 && nm.dashMorph < 0.99) {
+      const guide = slicePathByFraction(shaft, drawProgress, Math.min(1, drawProgress + 0.24));
+      if (guide.cmds.length > 0) {
+        out.push({
+          op: "path",
+          id: c.id,
+          path: guide.cmds,
+          fill: null,
+          stroke: ink,
+          strokePt: c.strokePt,
+          strokeOpacity: 0.35 * (1 - nm.dashMorph),
+          dash: [2.4, 1.8],
+        });
+      }
     }
-    case "binding":
-      out.push({ op: "path", id: c.id, path: diamondHead(b, beforeB, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
-      break;
-    case "bidirectional":
-      out.push({ op: "path", id: c.id, path: arrowHead(b, beforeB, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
-      out.push({ op: "path", id: c.id, path: arrowHead(a, afterA, tipLen, tipWid), fill: ink, stroke: null, strokePt: 0 });
-      break;
-    case "stimulation":
-      out.push({ op: "path", id: c.id, path: openTriangleHead(b, beforeB, tipLen, tipWid), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
-      break;
-    case "modulation":
-      out.push({ op: "path", id: c.id, path: diamondHead(b, beforeB, tipLen, tipWid), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
-      break;
-    case "necessary_stimulation":
-      out.push({ op: "path", id: c.id, path: necessaryBarHead(b, beforeB, tipLen, tipWid * 1.25, 0.65), fill: null, stroke: ink, strokePt: Math.max(c.strokePt * 1.25, 0.75) });
-      out.push({ op: "path", id: c.id, path: openTriangleHead(b, beforeB, tipLen, tipWid), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
-      break;
+    if (drawn.cmds.length > 0) {
+      const morphDash =
+        transportDash ??
+        (nm.drawMode === "dashed-to-solid" && nm.dashMorph < 0.99
+          ? [3.0 + 18 * nm.dashMorph, Math.max(0.05, 2.2 * (1 - nm.dashMorph))]
+          : undefined);
+      out.push({
+        op: "path",
+        id: c.id,
+        path: drawn.cmds,
+        fill: null,
+        stroke: ink,
+        strokePt: c.strokePt,
+        dash: morphDash,
+        dashOffset: transportDashOffset,
+      });
+      // Subtle glowing signal bead at the advancing tip
+      if (drawProgress > 0.04 && drawProgress < 0.96) {
+        const beadR = Math.max(1.15, c.strokePt * PT_TO_MM * 2.8);
+        const [bx, by] = drawn.endPoint;
+        out.push({
+          op: "path",
+          id: c.id,
+          path: circle(bx, by, beadR),
+          fill: null,
+          fillPaint: {
+            kind: "radial",
+            cx: bx,
+            cy: by,
+            r: beadR,
+            stops: [
+              { offset: 0, color: "#34D399", opacity: 0.95 },
+              { offset: 0.45, color: "#38BDF8", opacity: 0.55 },
+              { offset: 1, color: "#38BDF8", opacity: 0 },
+            ],
+          },
+          stroke: null,
+          strokePt: 0,
+        });
+      }
+    }
+  } else {
+    out.push({
+      op: "path",
+      id: c.id,
+      path: shaft,
+      fill: null,
+      stroke: ink,
+      strokePt: c.strokePt,
+      dash: transportDash,
+      dashOffset: transportDashOffset,
+    });
+  }
+
+  const txTipB = (cmds: Cmd[]): Cmd[] =>
+    Math.abs(tipScale - 1) > 1e-4 ? txPath(scaleAround(b, tipScale), cmds) : cmds;
+  const txTipA = (cmds: Cmd[]): Cmd[] =>
+    Math.abs(tipScale - 1) > 1e-4 ? txPath(scaleAround(a, tipScale), cmds) : cmds;
+
+  if (tipScale > 0.02) {
+    switch (c.kind) {
+      case "activation":
+      case "transport":
+        out.push({ op: "path", id: c.id, path: txTipB(arrowHead(b, beforeB, tipLen, tipWid)), fill: ink, stroke: null, strokePt: 0 });
+        break;
+      case "inhibition":
+        out.push({ op: "path", id: c.id, path: txTipB(barHead(b, beforeB, tipLen)), fill: null, stroke: ink, strokePt: Math.max(c.strokePt * 1.45, 0.95) });
+        break;
+      case "catalysis": {
+        const r = tipLen * 0.39;
+        const center = toward(b, beforeB, r);
+        out.push({ op: "path", id: c.id, path: txTipB(circle(center[0], center[1], r)), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+        break;
+      }
+      case "binding":
+        out.push({ op: "path", id: c.id, path: txTipB(diamondHead(b, beforeB, tipLen, tipWid)), fill: ink, stroke: null, strokePt: 0 });
+        break;
+      case "bidirectional":
+        out.push({ op: "path", id: c.id, path: txTipB(arrowHead(b, beforeB, tipLen, tipWid)), fill: ink, stroke: null, strokePt: 0 });
+        out.push({ op: "path", id: c.id, path: txTipA(arrowHead(a, afterA, tipLen, tipWid)), fill: ink, stroke: null, strokePt: 0 });
+        break;
+      case "stimulation":
+        out.push({ op: "path", id: c.id, path: txTipB(openTriangleHead(b, beforeB, tipLen, tipWid)), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+        break;
+      case "modulation":
+        out.push({ op: "path", id: c.id, path: txTipB(diamondHead(b, beforeB, tipLen, tipWid)), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+        break;
+      case "necessary_stimulation":
+        out.push({ op: "path", id: c.id, path: txTipB(necessaryBarHead(b, beforeB, tipLen, tipWid * 1.25, 0.65)), fill: null, stroke: ink, strokePt: Math.max(c.strokePt * 1.25, 0.75) });
+        out.push({ op: "path", id: c.id, path: txTipB(openTriangleHead(b, beforeB, tipLen, tipWid)), fill: "#FFFFFF", stroke: ink, strokePt: Math.max(c.strokePt, 0.6) });
+        break;
+    }
   }
 
   // Midpoint badge pill (+P, -P, Ub, Ac, etc.) with 1 mm horizontal padding & 0.5 mm white halo
-  if (c.badge && c.badge.trim().length > 0) {
+  if (c.badge && c.badge.trim().length > 0 && drawProgress >= 0.5) {
     const label = c.badge.trim();
     const badgePt = 6.0;
     const textW = measureText(label, badgePt, true, false);
@@ -761,32 +1181,39 @@ function drawConnector(doc: FigSmithDocV1, c: ConnectorNode, pm: ParentMap, pain
 }
 
 function lastBefore(path: Cmd[], b: Point): Point {
-  const last = path[path.length - 1];
-  if (last[0] === "C") {
-    const c2: Point = [last[3], last[4]];
-    if (Math.hypot(b[0] - c2[0], b[1] - c2[1]) > 1e-4) return c2;
-    const c1: Point = [last[1], last[2]];
-    if (Math.hypot(b[0] - c1[0], b[1] - c1[1]) > 1e-4) return c1;
-  }
-  const prev = path[path.length - 2];
-  if (prev && prev[0] !== "Z") {
-    const p: Point = prev[0] === "C" ? [prev[5], prev[6]] : [prev[1], prev[2]];
-    if (p[0] !== b[0] || p[1] !== b[1]) return p;
+  for (let i = path.length - 1; i >= 0; i--) {
+    const cmd = path[i];
+    if (cmd[0] === "Z") continue;
+    if (cmd[0] === "C") {
+      const c2: Point = [cmd[3], cmd[4]];
+      if (Math.hypot(b[0] - c2[0], b[1] - c2[1]) > 1e-4) return c2;
+      const c1: Point = [cmd[1], cmd[2]];
+      if (Math.hypot(b[0] - c1[0], b[1] - c1[1]) > 1e-4) return c1;
+    } else {
+      const p: Point = [cmd[1], cmd[2]];
+      if (Math.hypot(b[0] - p[0], b[1] - p[1]) > 1e-4) return p;
+    }
   }
   return [b[0] - 1, b[1]];
 }
 
 function firstAfter(path: Cmd[], a: Point): Point {
-  const n = path[1];
-  if (!n || n[0] === "Z") return [a[0] + 1, a[1]];
-  if (n[0] === "C") {
-    const c1: Point = [n[1], n[2]];
-    if (Math.hypot(c1[0] - a[0], c1[1] - a[1]) > 1e-4) return c1;
-    const c2: Point = [n[3], n[4]];
-    if (Math.hypot(c2[0] - a[0], c2[1] - a[1]) > 1e-4) return c2;
-    return [n[5], n[6]];
+  for (let i = 1; i < path.length; i++) {
+    const cmd = path[i];
+    if (cmd[0] === "Z") continue;
+    if (cmd[0] === "C") {
+      const c1: Point = [cmd[1], cmd[2]];
+      if (Math.hypot(c1[0] - a[0], c1[1] - a[1]) > 1e-4) return c1;
+      const c2: Point = [cmd[3], cmd[4]];
+      if (Math.hypot(c2[0] - a[0], c2[1] - a[1]) > 1e-4) return c2;
+      const p3: Point = [cmd[5], cmd[6]];
+      if (Math.hypot(p3[0] - a[0], p3[1] - a[1]) > 1e-4) return p3;
+    } else {
+      const p: Point = [cmd[1], cmd[2]];
+      if (Math.hypot(p[0] - a[0], p[1] - a[1]) > 1e-4) return p;
+    }
   }
-  return [n[1], n[2]];
+  return [a[0] + 1, a[1]];
 }
 
 /** Effective print pt of a text node (nominal × accumulated minimum singular scale). */

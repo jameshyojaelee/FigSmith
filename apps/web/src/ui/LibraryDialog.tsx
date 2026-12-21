@@ -26,7 +26,11 @@ import { Picker, type PickerOption } from "./Picker";
 import { VirtualizedIconGrid } from "./VirtualizedIconGrid";
 
 const LICENSE_OPTIONS: PickerOption<"all" | "zero">[] = [
-  { value: "all", label: "All approved licenses", subtitle: "NIH BioArt (PD/CC0), Servier (CC BY 3.0), FigSmith Studio" },
+  {
+    value: "all",
+    label: "All approved licenses",
+    subtitle: "NIH BioArt (PD/CC0 & HRA CC BY 4.0), Servier (CC BY 3.0), FigSmith Studio & Editorial (CC0)",
+  },
   { value: "zero", label: "Zero-Attribution (CC0 / PD)", subtitle: "No figure-legend credit required" },
 ];
 

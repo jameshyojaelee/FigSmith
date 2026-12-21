@@ -14,6 +14,7 @@ import {
   type McpDocSyncEvent,
   type UpdateProgressPayload,
 } from "../bridge/platform";
+import { playbackStore } from "../motion/playbackStore";
 import { encodeCanonical, mm3 } from "../scene/canonical";
 import * as A from "../state/actions";
 import {
@@ -36,6 +37,8 @@ import { Inspector } from "./Inspector";
 import { computeLayout, INSPECTOR_MAX_W, INSPECTOR_MIN_W, INSPECTOR_W, LEFT_MAX_W, LEFT_MIN_W, LEFT_W } from "./layout";
 import { LeftDock, Rail } from "./LeftDock";
 import { LibraryDialog } from "./LibraryDialog";
+import { MotionDock } from "./MotionDock";
+import { MotionExportDialog } from "./MotionExportDialog";
 import { CommandPalette, ShortcutsSheet, Toast } from "./Overlays";
 import { PersonalAiDrawer } from "./PersonalAiDrawer";
 import { PlateBuilderDialog } from "./PlateBuilderDialog";
@@ -156,16 +159,28 @@ export function App() {
   const reviewerOpen = useStudio((s) => s.reviewerOpen);
   const biosuiteOpen = useStudio((s) => s.biosuiteOpen);
   const updateDialogOpen = useStudio((s) => s.updateDialogOpen);
+  const motionDockOpen = useStudio((s) => s.motionDockOpen);
+  const motionDockHeight = useStudio((s) => s.motionDockHeight);
+  const motionExportOpen = useStudio((s) => s.motionExportOpen);
   const tabCount = useStudio((s) => s.tabs.length);
   const docSnap = useDoc();
 
   const layout = computeLayout(w, h, {
     macTauri,
+    noticeHeights: tabCount >= 2 ? [32] : [],
     leftCollapsed,
     inspectorHidden: inspectorHidden && !aiDrawerOpen,
     leftWidth,
     inspectorWidth,
+    motionDockOpen,
+    motionDockHeight,
   });
+
+  useEffect(() => {
+    if (!motionDockOpen || !layout.motionDock.open) {
+      playbackStore.pause();
+    }
+  }, [motionDockOpen, layout.motionDock.open]);
 
   const shellRef = useRef<HTMLDivElement>(null);
   const inspectorBodyRef = useRef<HTMLDivElement | null>(null);
@@ -181,11 +196,11 @@ export function App() {
   useEffect(() => {
     const el = shellRef.current as (HTMLDivElement & { inert?: boolean }) | null;
     if (!el) return;
-    const isModal = libraryOpen || plateBuilderOpen || reviewerOpen || biosuiteOpen || updateDialogOpen;
+    const isModal = libraryOpen || plateBuilderOpen || reviewerOpen || biosuiteOpen || updateDialogOpen || motionExportOpen;
     el.inert = isModal;
     if (isModal) el.setAttribute("aria-hidden", "true");
     else el.removeAttribute("aria-hidden");
-  }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen]);
+  }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen, motionExportOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.chrome = chrome;
@@ -273,7 +288,18 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       const st = studio.get();
-      if (st.paletteOpen || st.editingText || st.libraryOpen || st.plateBuilderOpen || st.reviewerOpen || st.biosuiteOpen || st.updateDialogOpen) return;
+      if (
+        st.paletteOpen ||
+        st.editingText ||
+        st.libraryOpen ||
+        st.plateBuilderOpen ||
+        st.reviewerOpen ||
+        st.biosuiteOpen ||
+        st.updateDialogOpen ||
+        st.motionExportOpen ||
+        st.shortcutsOpen
+      )
+        return;
       if (document.querySelector('[data-picker-open="true"]')) return;
       const typing = isTyping(e);
       if (e.key === "Escape") {
@@ -292,6 +318,96 @@ export function App() {
         e.preventDefault();
         studio.set({ shortcutsOpen: !st.shortcutsOpen });
         return;
+      }
+      // Motion Studio timeline shortcuts when MotionDock is open and user is not typing
+      if (!typing && st.view === "studio" && st.motionDockOpen && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const motion = docStore.doc.motion;
+        const hasMotionContent = Boolean(motion && (motion.beats.length > 0 || motion.tracks.length > 0));
+        if (e.code === "Space" || e.key === " ") {
+          e.preventDefault();
+          if (hasMotionContent) playbackStore.togglePlay();
+          return;
+        }
+        if (e.key === "Home" || (e.shiftKey && e.key === "0")) {
+          e.preventDefault();
+          playbackStore.stop();
+          return;
+        }
+        if (e.key === "," && !e.shiftKey) {
+          e.preventDefault();
+          playbackStore.pause();
+          playbackStore.stepFrame(-1);
+          return;
+        }
+        if (e.key === "." && !e.shiftKey) {
+          e.preventDefault();
+          playbackStore.pause();
+          playbackStore.stepFrame(1);
+          return;
+        }
+        if ((e.key === "[" || e.key === "]") && !e.shiftKey && motion && motion.beats.length > 0) {
+          e.preventDefault();
+          const curT = playbackStore.getState().tSec;
+          const starts = motion.beats.map((b) => b.startS).sort((a, b) => a - b);
+          if (e.key === "[") {
+            const prev = [...starts].reverse().find((s) => s < curT - 0.05) ?? starts[0];
+            playbackStore.pause();
+            playbackStore.seek(prev);
+          } else {
+            const next = starts.find((s) => s > curT + 0.05) ?? starts[starts.length - 1];
+            playbackStore.pause();
+            playbackStore.seek(next);
+          }
+          return;
+        }
+        if (e.key === "Backspace" || e.key === "Delete") {
+          const inMotionDock = Boolean((e.target as HTMLElement | null)?.closest('[data-testid="motion-dock"]'));
+          if (inMotionDock) {
+            e.preventDefault();
+            if (!motion) return;
+            const refocusDock = () => {
+              document.querySelector<HTMLElement>('[data-testid="motion-dock"]')?.focus({ preventScroll: true });
+            };
+            if (st.motionSelectedBeatId) {
+              const delId = st.motionSelectedBeatId;
+              const remaining = motion.beats.filter((b) => b.id !== delId);
+              const cleanedTracks = motion.tracks
+                .map((tr) => ({
+                  ...tr,
+                  actions: tr.actions.filter((a) => !(a.kind === "caption_type" && a.beatId === delId)),
+                }))
+                .filter((tr) => tr.actions.length > 0);
+              const maxEnd = Math.max(
+                1.0,
+                ...remaining.map((b) => b.endS),
+                ...cleanedTracks.flatMap((tr) => tr.actions.map((a) => a.startS + a.durationS)),
+              );
+              const nextDur =
+                remaining.length > 0 || cleanedTracks.length > 0
+                  ? Math.min(motion.durationS, Math.round(maxEnd * 1_000_000) / 1_000_000)
+                  : motion.durationS;
+              docStore.commit(
+                [{ op: "motion", motion: { ...motion, durationS: nextDur, beats: remaining, tracks: cleanedTracks } }],
+                "Delete beat",
+              );
+              studio.set({ motionSelectedBeatId: remaining[remaining.length - 1]?.id ?? null });
+              refocusDock();
+              return;
+            }
+            if (st.motionSelectedTrackNodeId) {
+              const delNodeId = st.motionSelectedTrackNodeId;
+              const nextTracks = motion.tracks.filter((tr) => tr.nodeId !== delNodeId);
+              docStore.commit([{ op: "motion", motion: { ...motion, tracks: nextTracks } }], "Remove animation track");
+              studio.set({
+                motionSelectedTrackNodeId: null,
+                selection: st.selection.filter((id) => id !== delNodeId),
+              });
+              refocusDock();
+              return;
+            }
+            return;
+          }
+        }
       }
       // Multi-document tab shortcuts: ⌘T (new tab), ⌘⇧T (reopen closed), ⌘W (close tab), ⌘⇧]/[ (cycle)
       const mod = e.metaKey || e.ctrlKey;
@@ -376,6 +492,7 @@ export function App() {
             "--bottom": `${layout.rows.footer}px`,
             "--left": `${layout.left.width}px`,
             "--right": `${rightWidth}px`,
+            "--motion-dock": `${view === "studio" && layout.motionDock.open ? layout.motionDock.height : 0}px`,
             gridTemplateRows: `${layout.rows.header}px minmax(0, 1fr) ${layout.rows.footer}px`,
             gridTemplateColumns: "minmax(0, 1fr)",
           } as React.CSSProperties
@@ -443,7 +560,10 @@ export function App() {
               {tabCount >= 2 && <DocumentTabBar />}
               <CanvasRibbon layout={layout} />
 
-              <Stage floatingLibraryInset={floatingLibraryInset} />
+              <div className="stage-column">
+                <Stage floatingLibraryInset={floatingLibraryInset} />
+                {motionDockOpen && layout.motionDock.open && <MotionDock height={layout.motionDock.height} />}
+              </div>
 
               {layout.inspector.mode === "dock" && rightWidth > 0 ? (
                 <div className="right-track">
@@ -477,6 +597,7 @@ export function App() {
                   className="floating-browser"
                   style={{
                     left: 8,
+                    top: tabCount >= 2 ? "calc(32px + var(--ribbon) + 8px)" : undefined,
                     width: layout.floatingBrowserWidth,
                   }}
                 >
@@ -512,15 +633,19 @@ export function App() {
 
         <CommandPalette />
         <ShortcutsSheet />
-        <Toast />
       </div>
 
-      {/* Top-level modals & sheets mounted outside inert .studio shell */}
+      {/* Top-level modals, sheets & non-inert Toast mounted outside inert .studio shell */}
+      <Toast
+        bottomOffset={view === "studio" && layout.motionDock.open ? layout.motionDock.height : 0}
+        rightOffset={view === "studio" ? rightWidth : 0}
+      />
       <ReviewerSheet />
       <BioSuiteSheet />
       <LibraryDialog />
       <PlateBuilderDialog />
       <UpdateDialog />
+      <MotionExportDialog />
     </>
   );
 }

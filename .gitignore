@@ -22,6 +22,7 @@ test-results/
 corpus/raw/
 corpus/work/
 spike/out/
+out/
 
 # OS & editor files
 .DS_Store

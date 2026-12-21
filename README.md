@@ -3,11 +3,21 @@
   <p><strong>Local-first, MIT-licensed biological schematic &amp; multi-panel manuscript figure studio for Desktop, Browser WASM, and HPC CLI.</strong><br/>
   5th open-source instrument in <strong>Bio for Humanity</strong> — connecting live panels from <a href="https://github.com/jameshyojaelee/pStash"><code>pStash</code></a> (<code>:47821</code>), <a href="https://github.com/jameshyojaelee/FlowCyto"><code>FlowCyto</code></a> (<code>:47831</code>), <a href="https://github.com/jameshyojaelee/SigCurve"><code>SigCurve</code></a> (<code>:47841</code>), and <a href="https://github.com/jameshyojaelee/Pixelogy"><code>Pixelogy</code></a> (<code>:47851</code>) over loopback <code>:47861</code>.</p>
 
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/figsmith-commercial-poster.png" />
+    <img src="assets/figsmith-commercial.webp" alt="FigSmith commercial: local-first MIT biological figure studio with 2,020 illustrations, Editorial Flat and Studio 3D styles, 16 journal layout presets, Copilot with 28 local MCP tools, and Reviewer #2 preflight." width="100%" />
+  </picture>
+
+  <p>
+    <sub><strong>30 s Film</strong> — Biological vectors &amp; B-DNA → 2,020 illustrations &amp; Editorial Flat / Studio 3D → 16 journal layout presets &amp; Okabe-Ito CVD preview → Copilot + 28 local MCP tools + Reviewer #2 preflight → Open <code>.figsmith</code> / SVG / Type-42 PDF · Part of <a href="https://openscienceinfra.com"><strong>Open Science Infra</strong></a></sub>
+  </p>
+
   <p>
     <img src="https://img.shields.io/badge/license-MIT-1d4ed8.svg" alt="MIT License" />
     <img src="https://img.shields.io/badge/copyleft-0%25%20GPL%2FLGPL%2FNC%2FSA-0f766e.svg" alt="Zero GPL, LGPL, NC, or SA" />
     <img src="https://img.shields.io/badge/Rust-MSRV%201.92-b45309.svg" alt="Rust MSRV 1.92" />
-    <img src="https://img.shields.io/badge/Core%20Icon%20Pack-900%20Icons%20%C2%B7%202.80%20MB-166534.svg" alt="900 Hero Icons · 2.80 MB" />
+    <img src="https://img.shields.io/badge/Core%20Icon%20Pack-2%2C020%20Icons%20%C2%B7%2048%20Templates-166534.svg" alt="2,020 Icons · 48 Templates" />
+    <img src="https://img.shields.io/badge/MCP-28%20Local%20Tools-0f766e.svg" alt="28 Local MCP Tools" />
     <img src="https://img.shields.io/badge/Installer%20Cap-%3C%2035%20MB-1d4ed8.svg" alt="Hard Installer Cap < 35 MB" />
   </p>
 </div>

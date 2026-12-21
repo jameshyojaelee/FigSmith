@@ -156,12 +156,6 @@ export function oklabLerp(low: Hex, high: Hex, t: number): Hex {
 // ---------------- 3D Studio-Shaded Lipid Bilayer ----------------
 export type MembraneParams = { spine: Spine; thicknessMm: number; headRadiusMm: number; spacingMm: number; docks: Dock[] };
 
-function inWrapped(d: number, a: number, b: number, L: number): boolean {
-  const norm = (x: number) => ((x % L) + L) % L;
-  const na = norm(a), nb = norm(b), nd = norm(d);
-  return na <= nb ? nd >= na && nd <= nb : nd >= na || nd <= nb;
-}
-
 function headSphereColors(head: Hex): { hi: Hex; mid: Hex; shade: Hex; outline: Hex; coreTint: Hex; tailColor: Hex } {
   const up = head.toUpperCase();
   // Default editorial blue-teal palette specified in V2 craft spec §4
@@ -237,16 +231,20 @@ type LeafletSample = { hc: Point; spinePt: Point; t: Point; n: Point; side: numb
 /** Sample one leaflet along its own offset arc length so inner bends never crush heads. */
 function sampleLeaflet(
   s: ReturnType<typeof sampleSpine>,
-  half: number,
-  r: number,
-  spacing: number,
+  m: MembraneParams,
   side: number,
-  closed: boolean,
-  inGap: (d: number) => boolean,
 ): LeafletSample[] {
   const L = s.length;
-  const fineSteps = Math.max(48, Math.ceil(L / 0.2));
-  const offsetDist = half - r;
+  const { headRadiusMm: r, spacingMm: spacing, docks, spine: { closed } } = m;
+  // Even the narrowest dock must interrupt the sample grid.
+  const resolution = docks.reduce((step, dock) => Math.min(step, dock.gapMm), 0.2);
+  const fineSteps = Math.max(48, Math.ceil(L / Math.max(0.1, resolution)));
+  const offsetDist = m.thicknessMm / 2 - r;
+  const inGap = (d: number) => docks.some((dock) => {
+    const distance = Math.abs(d - dock.t * L);
+    return (closed ? Math.min(distance, L - distance) : distance) <= dock.gapMm / 2;
+  });
+
   // Build contiguous non-gap runs on this offset curve
   type PtRec = { hc: Point; spinePt: Point; t: Point; n: Point; d: number };
   const runs: PtRec[][] = [];
@@ -254,7 +252,7 @@ function sampleLeaflet(
   for (let i = 0; i <= fineSteps; i++) {
     const d = (i / fineSteps) * L;
     if (inGap(d)) {
-      if (cur.length > 1) runs.push(cur);
+      if (cur.length) runs.push(cur);
       cur = [];
       continue;
     }
@@ -263,9 +261,15 @@ function sampleLeaflet(
     const hc: Point = [p[0] + n[0] * side * offsetDist, p[1] + n[1] * side * offsetDist];
     cur.push({ hc, spinePt: p, t, n, d });
   }
-  if (cur.length > 1) runs.push(cur);
+  // A gap opens the loop. Join the pieces of a run that crosses the spine seam.
+  if (closed && cur.length && runs[0]?.[0].d === 0) {
+    runs[0] = cur.concat(runs[0]);
+  } else if (cur.length) {
+    runs.push(cur);
+  }
 
-  const minCenterDist = Math.max(spacing * 0.94, 2.08 * r);
+  const loop = closed && docks.length === 0;
+  const minCenterDist = Math.max(spacing * 0.94, 2.08 * r) * 0.92;
   const effSpacing = Math.max(spacing, 2.12 * r);
   const placed: LeafletSample[] = [];
 
@@ -277,9 +281,10 @@ function sampleLeaflet(
     }
     const runLen = cum[cum.length - 1];
     if (runLen < r * 0.5) continue;
-    const nHeads = Math.max(1, Math.round(runLen / effSpacing));
-    const step = closed && runs.length === 1 ? runLen / nHeads : nHeads > 0 ? runLen / nHeads : runLen;
-    const endIdx = closed && runs.length === 1 ? nHeads - 1 : nHeads;
+    // Avoid rounding up to a step that the collision guard would reject.
+    const intervals = Math.max(1, Math.min(Math.round(runLen / effSpacing), Math.floor(runLen / minCenterDist)));
+    const step = runLen / intervals;
+    const endIdx = loop ? intervals - 1 : intervals;
     for (let k = 0; k <= endIdx; k++) {
       const target = Math.min(runLen, k * step);
       let lo = 0, hi = cum.length - 1;
@@ -300,7 +305,7 @@ function sampleLeaflet(
       const nVec: Point = [-tVec[1], tVec[0]];
       const d = a.d + (b.d - a.d) * frac;
       // Guard against tight-curvature collisions with any already-placed head on this leaflet
-      if (placed.some((prev) => Math.hypot(prev.hc[0] - hc[0], prev.hc[1] - hc[1]) < minCenterDist * 0.92)) continue;
+      if (placed.some((prev) => Math.hypot(prev.hc[0] - hc[0], prev.hc[1] - hc[1]) < minCenterDist)) continue;
       placed.push({ hc, spinePt, t: tVec, n: nVec, side, d });
     }
   }
@@ -312,9 +317,6 @@ export function membraneRenderOps(m: MembraneParams, head: string, tail: string,
   const L = s.length;
   const half = m.thicknessMm / 2;
   const r = m.headRadiusMm;
-  const gaps = m.docks.map((d) => [d.t * L - d.gapMm / 2, d.t * L + d.gapMm / 2] as const);
-  const inGap = (d: number) =>
-    gaps.some(([a, b]) => (m.spine.closed ? inWrapped(d, a, b, L) : d >= a && d <= b));
 
   const pal = headSphereColors(head);
   const coreHalf = Math.max(half * 0.45, half - r * 0.72);
@@ -346,8 +348,8 @@ export function membraneRenderOps(m: MembraneParams, head: string, tail: string,
   });
 
   // 2. Sample both leaflets with dock footprint reservation & anti-overlap packing
-  const outerHeads = sampleLeaflet(s, half, r, m.spacingMm, 1, m.spine.closed, inGap);
-  const innerHeads = sampleLeaflet(s, half, r, m.spacingMm, -1, m.spine.closed, inGap);
+  const outerHeads = sampleLeaflet(s, m, 1);
+  const innerHeads = sampleLeaflet(s, m, -1);
   const allHeads = [...outerHeads, ...innerHeads];
 
   // 3. Clipped inward hydrophobic tails stopping short of midline

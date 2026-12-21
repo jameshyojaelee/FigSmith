@@ -1,13 +1,76 @@
 {
   "byMode": {
     "manuscript-plate": 10,
-    "pathway": 22,
+    "pathway": 24,
     "plate": 1,
-    "workflow": 5,
+    "workflow": 6,
     "workflow-abstract": 10
   },
   "schemaVersion": "figsmith.templates_index.v1",
   "templates": [
+    {
+      "bytes": 115681,
+      "category": "showcase_v2",
+      "documentId": "lnp_crispr_in_vivo_3d_motion",
+      "featured": true,
+      "file": "showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
+      "hasCcBy3Warning": false,
+      "hasMotion": true,
+      "iconCount": 6,
+      "id": "lnp_crispr_in_vivo_3d_motion",
+      "journalPreset": "nature-2col",
+      "linkedApps": [],
+      "mode": "pathway",
+      "nodeCount": 189,
+      "preset": "nature-2col",
+      "sha256": "d7ce186a43128e1694ea905fb0dc91e63f99700a1071b99b31915d265e9490c7",
+      "style": "editorial",
+      "title": "In vivo LNP–CRISPR base editing in liver",
+      "uniqueCredits": 6,
+      "zeroAttributionEligible": true
+    },
+    {
+      "bytes": 139191,
+      "category": "showcase_v2",
+      "documentId": "crispri_pooled_screen_3d_motion",
+      "featured": true,
+      "file": "showcase_v2/crispri_pooled_screen_3d_motion.figsmith",
+      "hasCcBy3Warning": false,
+      "hasMotion": true,
+      "iconCount": 10,
+      "id": "crispri_pooled_screen_3d_motion",
+      "journalPreset": "nature-2col",
+      "linkedApps": [],
+      "mode": "workflow",
+      "nodeCount": 217,
+      "preset": "nature-2col",
+      "sha256": "4241432bfc429ebaf9f021b2917501ef56f32a7c3caff0241970e7a92ac15e6a",
+      "style": "editorial",
+      "title": "Pooled CRISPRi screen, dCas9–KRAB silencing & MAGeCK hits",
+      "uniqueCredits": 10,
+      "zeroAttributionEligible": true
+    },
+    {
+      "bytes": 182014,
+      "category": "showcase_v2",
+      "documentId": "car_t_solid_tumor_3d_motion",
+      "featured": true,
+      "file": "showcase_v2/car_t_solid_tumor_3d_motion.figsmith",
+      "hasCcBy3Warning": false,
+      "hasMotion": true,
+      "iconCount": 8,
+      "id": "car_t_solid_tumor_3d_motion",
+      "journalPreset": "nature-2col",
+      "linkedApps": [],
+      "mode": "pathway",
+      "nodeCount": 316,
+      "preset": "nature-2col",
+      "sha256": "cb0eae46307238fecb77a557633d2173038467bf30e902800ac29635d9e81917",
+      "style": "editorial",
+      "title": "CAR-T infiltration, anti-PD-1 checkpoint blockade & tumor lysis",
+      "uniqueCredits": 7,
+      "zeroAttributionEligible": true
+    },
     {
       "bytes": 84534,
       "category": "editorial_v2",
@@ -831,6 +894,6 @@
       "zeroAttributionEligible": true
     }
   ],
-  "totalTemplates": 48,
-  "zeroAttributionTemplateCount": 23
+  "totalTemplates": 51,
+  "zeroAttributionTemplateCount": 26
 }

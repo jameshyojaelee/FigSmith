@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict validator for all 48 starter, Nature/Cell/Science Studio & Editorial Flat `.figsmith` templates in `corpus/templates/`
+"""Strict validator for all 51 starter, Nature/Cell/Science Studio & Editorial Flat `.figsmith` templates in `corpus/templates/`
 against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2 optional node extensions, and `corpus/packs/pack-core-hero.fspack`.
 """
 from __future__ import annotations
@@ -111,7 +111,7 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     doc = parse_no_duplicate_keys(text)
 
     is_showcase_v2 = idx_meta["file"].startswith("showcase_v2/")
-    # Exact canonical byte-for-byte check (§1) on V1 canonical starters & Editorial V2; SHA-256 integrity on all 48
+    # Exact canonical byte-for-byte check (§1) on V1 canonical starters & Editorial V2; SHA-256 integrity on all 51
     if not is_showcase_v2:
         re_encoded = to_canonical_bytes(doc)
         assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
@@ -408,7 +408,7 @@ def main() -> int:
     hero_catalog = load_hero_manifest()
     index_path = TEMPLATES_DIR / "index.json"
     idx = parse_no_duplicate_keys(index_path.read_text(encoding="utf-8"))
-    expected_total = 48
+    expected_total = 51
     assert idx["totalTemplates"] == expected_total, f"Expected {expected_total} templates, got {idx['totalTemplates']}"
     assert len(idx["templates"]) == expected_total, f"Expected {expected_total} template entries, got {len(idx['templates'])}"
 

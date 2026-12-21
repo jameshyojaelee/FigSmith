@@ -36,12 +36,13 @@ import {
   openEditorialFigure,
   openRecentDoc,
   openShowcase,
+  openStudioMotionFigure,
   resumeDocument,
   studio,
   switchTab,
   useStudio,
 } from "../state/studio";
-import { SHOWCASE_STARTERS, type ShowcaseStarter } from "../templates/templates";
+import { SHOWCASE_STARTERS, type ShowcaseStarter, type StudioMode } from "../templates/templates";
 
 export type EditorialShowcaseItem = {
   id: string;
@@ -51,6 +52,50 @@ export type EditorialShowcaseItem = {
   sizeLabel: string;
   file: string;
 };
+
+export type FeaturedMotionShowcaseItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  presetLabel: string;
+  sizeLabel: string;
+  motionBadge: string;
+  mode: StudioMode;
+  file: string;
+};
+
+const FEATURED_MOTION_SHOWCASES: readonly FeaturedMotionShowcaseItem[] = [
+  {
+    id: "lnp_crispr_in_vivo_3d_motion",
+    title: "In vivo LNP–CRISPR base editing",
+    subtitle: "Editorial Scientific 3-panel Nature plate · phospholipid bilayer, 130° B-DNA, dose-response & safety curves",
+    presetLabel: "Nature 2-col",
+    sizeLabel: "183 × 116 mm",
+    motionBadge: "4 beats · 16 s · 100% CC0",
+    mode: "pathway",
+    file: "templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
+  },
+  {
+    id: "crispri_pooled_screen_3d_motion",
+    title: "CRISPRi pooled screen & dCas9–KRAB",
+    subtitle: "Editorial Scientific 3-panel Nature plate · lentiviral transduction, FACS/NGS, promoter silencing & MAGeCK volcano hits",
+    presetLabel: "Nature 2-col",
+    sizeLabel: "183 × 116 mm",
+    motionBadge: "4 beats · 16 s · 100% CC0",
+    mode: "workflow",
+    file: "templates/showcase_v2/crispri_pooled_screen_3d_motion.figsmith",
+  },
+  {
+    id: "car_t_solid_tumor_3d_motion",
+    title: "CAR-T solid tumor & anti-PD-1 lysis",
+    subtitle: "Editorial Scientific 3-panel Nature plate · vascular extravasation, checkpoint blockade, perforin/granzyme lysis & regression",
+    presetLabel: "Nature 2-col",
+    sizeLabel: "183 × 116 mm",
+    motionBadge: "4 beats · 16 s · 100% CC0",
+    mode: "pathway",
+    file: "templates/showcase_v2/car_t_solid_tumor_3d_motion.figsmith",
+  },
+];
 
 const EDITORIAL_SHOWCASES: readonly EditorialShowcaseItem[] = [
   {
@@ -208,11 +253,13 @@ function ShowcaseCard({ starter }: { starter: ShowcaseStarter }) {
     }
     void (async () => {
       await hydrateWebCatalog();
+      if (!active) return;
       try {
         await document.fonts?.ready;
       } catch {
         /* ignore in headless edge cases */
       }
+      if (!active) return;
       const doc = starter.build();
       const list = buildDisplayList(doc, { recolor: recolorSpec, mediaFor: () => null });
       const svg = await exportSvg(doc, list);
@@ -269,18 +316,23 @@ function EditorialShowcaseCard({ item }: { item: EditorialShowcaseItem }) {
       setSvgUrl(showcaseSvgCache.get(item.id)!);
       return;
     }
+    const controller = new AbortController();
     void (async () => {
       try {
         await hydrateWebCatalog();
+        if (!active) return;
         try {
           await document.fonts?.ready;
         } catch {
           /* ignore */
         }
+        if (!active) return;
         const base = import.meta.env?.BASE_URL ?? "./";
-        const resp = await fetch(`${base}${item.file}`);
-        if (!resp.ok) return;
-        const doc = validateDoc(parseStrict(await resp.text()));
+        const resp = await fetch(`${base}${item.file}`, { signal: controller.signal });
+        if (!resp.ok || !active) return;
+        const text = await resp.text();
+        if (!active) return;
+        const doc = validateDoc(parseStrict(text));
         const list = buildDisplayList(doc, {
           recolor: recolorSpec,
           mediaFor: () => null,
@@ -292,11 +344,12 @@ function EditorialShowcaseCard({ item }: { item: EditorialShowcaseItem }) {
         showcaseSvgCache.set(item.id, url);
         setSvgUrl(url);
       } catch {
-        /* ignore preview fetch failure */
+        /* ignore preview fetch failure or abort */
       }
     })();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [item, catalogVer]);
 
@@ -325,6 +378,118 @@ function EditorialShowcaseCard({ item }: { item: EditorialShowcaseItem }) {
         </div>
       </div>
     </button>
+  );
+}
+
+function MotionShowcaseCard({ item }: { item: FeaturedMotionShowcaseItem }) {
+  const wasm = useWasmStatus();
+  const catalogVer = useCatalogVersion();
+  const cacheKey = `${item.id}:${wasm.status === "ready" ? "wasm" : "pre"}`;
+  const [svgUrl, setSvgUrl] = useState<string | null>(() => showcaseSvgCache.get(cacheKey) ?? null);
+
+  useEffect(() => {
+    let active = true;
+    const cached = showcaseSvgCache.get(cacheKey);
+    if (cached) {
+      setSvgUrl(cached);
+      return;
+    }
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        await hydrateWebCatalog();
+        if (!active) return;
+        try {
+          await document.fonts?.ready;
+        } catch {
+          /* ignore */
+        }
+        if (!active) return;
+        const base = import.meta.env?.BASE_URL ?? "./";
+        const resp = await fetch(`${base}${item.file}`, { signal: controller.signal });
+        if (!resp.ok || !active) return;
+        const text = await resp.text();
+        if (!active) return;
+        const doc = validateDoc(parseStrict(text));
+        const list = buildDisplayList(doc, {
+          recolor: recolorSpec,
+          mediaFor: () => null,
+          renderStyle: "editorial",
+        });
+        const svg = await exportSvg(doc, list);
+        if (!active) return;
+        const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        if (wasm.status === "ready") {
+          showcaseSvgCache.set(cacheKey, url);
+        }
+        setSvgUrl(url);
+      } catch {
+        /* ignore preview fetch failure or abort */
+      }
+    })();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [cacheKey, catalogVer, item.file, wasm.status]);
+
+  return (
+    <button
+      type="button"
+      className="showcase-motion-card"
+      data-testid={`showcase-card-${item.id}`}
+      onClick={() => void openStudioMotionFigure(item.id, item.title, item.file, item.mode)}
+      title={`${item.title} — ${item.subtitle}`}
+    >
+      <div className="showcase-motion-cover">
+        {svgUrl ? (
+          <img
+            src={svgUrl}
+            alt={item.title}
+            className="showcase-img"
+            draggable={false}
+          />
+        ) : (
+          <div className="asset-shimmer" aria-hidden="true" />
+        )}
+      </div>
+      <div className="showcase-motion-body">
+        <div className="showcase-featured-badges">
+          <span className="motion-ready-pill">
+            <Play size={9.5} fill="currentColor" strokeWidth={1.8} />
+            {item.motionBadge}
+          </span>
+        </div>
+        <strong className="truncate">{item.title}</strong>
+        <div className="showcase-motion-meta">
+          <small className="mono truncate">
+            {item.presetLabel} · {item.sizeLabel}
+          </small>
+          <span className="showcase-featured-cta">
+            Animate <ArrowRight size={11} />
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function MotionShowcasesRow() {
+  return (
+    <section className="showcase-motion-section" aria-label="Motion Studio Showcases">
+      <div className="showcase-motion-header">
+        <span className="showcase-motion-label">
+          <Play size={11} fill="currentColor" strokeWidth={1.8} />
+          Motion Studio Showcases
+        </span>
+        <small className="mono muted">Editorial Scientific · Nature 2-col · Space to play</small>
+      </div>
+      <div className="showcase-motion-grid" data-testid="motion-showcase-grid">
+        {FEATURED_MOTION_SHOWCASES.map((item) => (
+          <MotionShowcaseCard key={item.id} item={item} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -581,6 +746,8 @@ export function HomeView() {
                 {engineLabel}
               </small>
             </div>
+
+            <MotionShowcasesRow />
 
             <div className="showcase-grid" data-testid="showcase-grid">
               {showcaseTab === "editorial"

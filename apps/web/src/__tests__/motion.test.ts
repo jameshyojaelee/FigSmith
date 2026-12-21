@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import lnpMotionRaw from "../../public/templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith?raw";
+import crispriMotionRaw from "../../public/templates/showcase_v2/crispri_pooled_screen_3d_motion.figsmith?raw";
+import carTMotionRaw from "../../public/templates/showcase_v2/car_t_solid_tumor_3d_motion.figsmith?raw";
 import { ccBy3NoticeMarkdown, creditText, isCreditModified, isZeroAttributionSpdx, legendCredits } from "../audit/presentation";
 import { CATALOG, upsertPackIcon } from "../catalog/catalog";
 import { recolorSpec } from "../color/recolor";
@@ -1364,5 +1367,119 @@ describe("Loop 2 Regressions — SPDX Firewall, Catalog URLs, Multi-Action Re-En
     // Must anchor at safeTop (180), NEVER below safeBottom (1920 - 320 = 1600)!
     expect(citeCall!.y).toBe(180);
     expect(citeCall!.x).toBe(1080 - 144);
+  });
+
+  it("validates all 3 flagship matte Editorial Scientific animated Nature templates across t=0s, 4s, 8s, 12s, 16s with active camera & node motion", () => {
+    const showcases = [
+      {
+        id: "lnp_crispr_in_vivo_3d_motion",
+        raw: lnpMotionRaw,
+        requiredNodeIds: [
+          "grp_iv_dose", "grp_lnp_circ", "grp_liver", "grp_membrane", "grp_endosome",
+          "grp_mrna_escape", "grp_nucleus", "grp_base_editor", "grp_bdna_target", "grp_edit_locus",
+          "conn_iv_lnp", "conn_lnp_liver", "conn_liver_endo", "conn_endo_mrna", "conn_mrna_editor", "conn_editor_dna",
+          "panel_b_frame", "panel_b_curve", "panel_b_points", "panel_c_frame", "panel_c_offtarget", "panel_c_alt",
+        ],
+        beatProbes: [
+          [2.0, "beat_1_delivery"],
+          [6.0, "beat_2_escape"],
+          [10.5, "beat_3_editing"],
+          [14.0, "beat_4_readouts"],
+        ] as const,
+        highlightProbe: { t: 11.55, nodeId: "grp_edit_locus" },
+      },
+      {
+        id: "crispri_pooled_screen_3d_motion",
+        raw: crispriMotionRaw,
+        requiredNodeIds: [
+          "grp_plasmid_pool", "grp_lentivirus", "grp_transduced", "grp_selection", "grp_facs",
+          "grp_pcr", "grp_ngs", "grp_b_nucleus", "grp_b_dna", "grp_b_dcas9", "grp_b_silencing_locus",
+          "grp_b_h3k9", "grp_b_pol2", "panel_c_frame", "panel_c_depleted", "panel_c_enriched",
+        ],
+        beatProbes: [
+          [2.0, "beat_1_transduction"],
+          [6.0, "beat_2_facs_ngs"],
+          [10.0, "beat_3_silencing"],
+          [14.0, "beat_4_volcano"],
+        ] as const,
+        highlightProbe: { t: 10.9, nodeId: "grp_b_silencing_locus" },
+      },
+      {
+        id: "car_t_solid_tumor_3d_motion",
+        raw: carTMotionRaw,
+        requiredNodeIds: [
+          "grp_vessel", "grp_cart_blood", "grp_membrane", "grp_stroma_ecm", "grp_caf", "grp_car",
+          "grp_synapse_zone", "grp_cart_synapse", "grp_checkpoint", "grp_anti_pd1",
+          "grp_tumor_lysis", "grp_lysis_callout", "panel_b_frame", "panel_b_combo", "panel_c_frame", "panel_c_combo",
+        ],
+        beatProbes: [
+          [2.0, "beat_1_extravasation"],
+          [6.0, "beat_2_blockade"],
+          [10.0, "beat_3_lysis"],
+          [14.0, "beat_4_regression"],
+        ] as const,
+        highlightProbe: { t: 11.1, nodeId: "grp_lysis_callout" },
+      },
+    ];
+
+    for (const sc of showcases) {
+      const doc = validateDoc(parseStrict(sc.raw));
+      expect(doc.documentId).toBe(sc.id);
+      expect(doc.journalPreset).toBe("nature-2col");
+      expect(doc.motion?.durationS).toBe(16);
+      expect(doc.motion?.beats).toHaveLength(4);
+      expect(doc.motion!.tracks.length).toBeGreaterThanOrEqual(20);
+      expect(Object.values(doc.attribution).every((c) => c.zero_attribution_eligible)).toBe(true);
+
+      for (const reqId of sc.requiredNodeIds) {
+        expect(doc.nodes[reqId], `${sc.id}: missing semantic node ${reqId}`).toBeDefined();
+      }
+
+      // Strict local motion validation: valid, 480 frames, 0 required CC-BY credits, 0 issues
+      const rep = validateMotionLocal(doc);
+      expect(rep.valid, `${sc.id}: ${JSON.stringify(rep.issues)}`).toBe(true);
+      expect(rep.frameCount).toBe(480);
+      expect(rep.creditCount).toBe(0);
+      expect(rep.issues).toEqual([]);
+
+      const plan = compileMotionPlan(doc);
+
+      // Evaluate across t = 0s, 4s, 8s, 12s, 16s and verify active camera & node motion + displayList rendering
+      const sampleTimes = [0, 4, 8, 12, 16];
+      const frames = sampleTimes.map((t) => {
+        const frame = evaluateMotion(doc, t, { plan });
+        expect(Number.isFinite(frame.camera.zoom) && frame.camera.zoom > 0, `${sc.id} @ ${t}s zoom`).toBe(true);
+        expect(Number.isFinite(frame.camera.centerMm[0]) && Number.isFinite(frame.camera.centerMm[1])).toBe(true);
+        const dl = buildDisplayList(doc, {
+          recolor: recolorSpec,
+          mediaFor: noMedia,
+          renderStyle: "editorial",
+          motion: frame,
+        });
+        expect(dl.length, `${sc.id} @ ${t}s displayList`).toBeGreaterThan(20);
+        return frame;
+      });
+
+      // Active camera motion across the 5 timeline keyframes
+      const cameraPoses = new Set(
+        frames.map((f) => `${f.camera.centerMm[0].toFixed(1)},${f.camera.centerMm[1].toFixed(1)},${f.camera.zoom.toFixed(2)}`),
+      );
+      expect(cameraPoses.size, `${sc.id}: expected distinct camera poses`).toBeGreaterThanOrEqual(4);
+      expect(frames[4].camera.zoom, `${sc.id}: final overview zoom at t=16s`).toBeCloseTo(1.0, 2);
+
+      // Active node motion: tracked nodes progressively appear/animate between t=0s and t=16s
+      const trackedIds = doc.motion!.tracks.map((tr) => tr.nodeId);
+      const visibleAt0 = trackedIds.filter((id) => frames[0].nodes.get(id)?.visible).length;
+      const visibleAt16 = trackedIds.filter((id) => frames[4].nodes.get(id)?.visible).length;
+      expect(visibleAt0, `${sc.id}: some tracked nodes should start hidden at t=0s`).toBeLessThan(visibleAt16);
+      expect(visibleAt16, `${sc.id}: all tracked nodes should be revealed by t=16s`).toBe(trackedIds.length);
+
+      // Mid-beat IDs & signature highlight ring probe
+      for (const [t, beatId] of sc.beatProbes) {
+        expect(evaluateMotion(doc, t, { plan }).activeBeatId, `${sc.id} @ ${t}s`).toBe(beatId);
+      }
+      const fHi = evaluateMotion(doc, sc.highlightProbe.t, { plan });
+      expect(fHi.nodes.get(sc.highlightProbe.nodeId)?.highlightRing, `${sc.id}: highlightRing`).not.toBeNull();
+    }
   });
 });

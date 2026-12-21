@@ -756,6 +756,37 @@ export async function openEditorialFigure(id: string, title: string, filePath: s
   }
 }
 
+export async function openStudioMotionFigure(
+  id: string,
+  title: string,
+  filePath: string,
+  mode: StudioMode = "pathway",
+) {
+  try {
+    const base = import.meta.env?.BASE_URL ?? "./";
+    const resp = await fetch(`${base}${filePath.replace(/^\/+/, "")}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const text = await resp.text();
+    const parsed = validateDoc(parseStrict(text));
+    const forked: FigSmithDocV1 = {
+      ...parsed,
+      documentId: `${id}-${Date.now().toString(36)}`,
+    };
+    openDocInNewTab(forked, {
+      fileName: `${title}.figsmith`,
+      saveState: "new",
+      mode,
+      renderStyle: "editorial",
+      iconStyle: "editorial",
+    });
+    if (forked.motion) {
+      studio.set({ motionDockOpen: true });
+    }
+  } catch (e) {
+    toast(`Could not load motion showcase figure: ${(e as Error).message}`, "error");
+  }
+}
+
 export function openRecentDoc(entry: RecentDocEntry) {
   try {
     const parsed = validateDoc(parseStrict(entry.docJson));
@@ -856,13 +887,20 @@ export function applyMcpDocSync(ev: McpDocSyncEvent, squashKey?: string): boolea
 export async function openCuratedTemplate(entry: CuratedTemplateEntry) {
   try {
     const nextDoc = await fetchCuratedTemplateDoc(entry);
-    const isEditorial = entry.file.includes("editorial_v2") || entry.documentId.startsWith("ed0");
+    const isEditorial =
+      entry.style === "editorial" ||
+      entry.file.includes("editorial_v2") ||
+      entry.documentId.startsWith("ed0");
     openDocInNewTab(nextDoc, {
       fileName: `${entry.documentId}.figsmith`,
       saveState: "new",
       mode: curatedModeToStudioMode(entry.mode),
       renderStyle: isEditorial ? "editorial" : "studio",
+      iconStyle: isEditorial ? "editorial" : undefined,
     });
+    if (entry.hasMotion && nextDoc.motion) {
+      studio.set({ motionDockOpen: true });
+    }
     toast(`Loaded curated template: ${entry.title}`);
   } catch (e) {
     toast(`Could not load template: ${(e as Error).message}`, "error");

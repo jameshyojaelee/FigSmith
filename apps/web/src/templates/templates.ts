@@ -63,11 +63,17 @@ export type ShowcaseStarter = {
 };
 
 export type CuratedTemplateEntry = {
+  id?: string;
   documentId: string;
   file: string;
   title: string;
-  mode: "manuscript-plate" | "pathway" | "workflow-abstract";
+  mode: "manuscript-plate" | "pathway" | "plate" | "workflow" | "workflow-abstract";
   journalPreset: string;
+  preset?: string;
+  category?: string;
+  featured?: boolean;
+  style?: "studio" | "editorial";
+  hasMotion?: boolean;
   nodeCount: number;
   iconCount: number;
   uniqueCredits: number;

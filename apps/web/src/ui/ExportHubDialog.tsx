@@ -60,6 +60,38 @@ export type ExportRequest =
   | { format: "figsmith" }
   | { format: "figsmithz" };
 
+/**
+ * How an export ended. Only "done" may be shown as a success. "downloaded" means the
+ * browser was asked for the file but cannot confirm that it reached the disk.
+ */
+export type ExportOutcome =
+  | { status: "done" }
+  | { status: "downloaded"; message: string }
+  | { status: "cancelled" }
+  | { status: "failed"; message: string };
+
+export type ExportFeedback = { kind: "ok" | "info" | "error"; text: string };
+
+/** Banner for a finished export, or null when the user cancelled it. */
+export function exportFeedback(outcome: ExportOutcome, doneText: string): ExportFeedback | null {
+  switch (outcome.status) {
+    case "done":
+      return { kind: "ok", text: doneText };
+    case "downloaded":
+      return { kind: "info", text: outcome.message };
+    case "cancelled":
+      return null;
+    case "failed":
+      return { kind: "error", text: outcome.message };
+  }
+}
+
+const FEEDBACK_COLOR: Record<ExportFeedback["kind"], string> = {
+  ok: "var(--green)",
+  info: "var(--amber)",
+  error: "var(--red)",
+};
+
 export interface ExportHubDialogProps {
   open: boolean;
   onClose: () => void;
@@ -67,9 +99,9 @@ export interface ExportHubDialogProps {
   report: Report;
   isDesktop: boolean;
   detectedApps: DetectedVectorApp[];
-  onExport: (req: ExportRequest) => void | Promise<boolean | void>;
+  onExport: (req: ExportRequest) => Promise<ExportOutcome>;
   onCopyIllustrator: () => void | Promise<boolean | void>;
-  onOpenExternal: (app: ExternalVectorAppId) => void | Promise<void>;
+  onOpenExternal: (app: ExternalVectorAppId) => Promise<ExportOutcome>;
   onOpenMotionExport: () => void;
   onOpenReviewer: () => void;
   /** Optional initial active tab when opening the hub. */
@@ -193,7 +225,7 @@ export function ExportHubDialog({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [copiedIllustrator, setCopiedIllustrator] = useState(false);
   const [copiedLatex, setCopiedLatex] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<ExportFeedback | null>(null);
 
   const prevFocusRef = useRef<HTMLElement | null>(null);
   const tabButtonRefs = useRef<Record<ExportHubTab, HTMLButtonElement | null>>({
@@ -257,12 +289,12 @@ export function ExportHubDialog({
   const slideH = computePixels(doc.artboard.heightMm, rasterSlideDpi);
   const isBusy = busyKey !== null;
 
-  const runAction = async (key: string, label: string, fn: () => void | Promise<unknown>) => {
+  const runAction = async (key: string, label: string, fn: () => Promise<ExportOutcome>) => {
     if (isBusy) return;
     setBusyKey(key);
     setFeedback(null);
     try {
-      if ((await fn()) !== false) setFeedback({ kind: "ok", text: label });
+      setFeedback(exportFeedback(await fn(), label));
     } catch (err) {
       const msg = (err as Error)?.message || String(err);
       setFeedback({ kind: "error", text: msg });
@@ -1434,23 +1466,20 @@ export function ExportHubDialog({
             <div
               role="status"
               data-testid="export-hub-feedback"
+              data-kind={feedback.kind}
               className="card row"
               style={{
                 gap: 8,
                 justifyContent: "flex-start",
                 padding: "9px 12px",
-                background:
-                  feedback.kind === "ok"
-                    ? "color-mix(in srgb, var(--green) 10%, var(--lift))"
-                    : "color-mix(in srgb, var(--red) 10%, var(--lift))",
-                borderColor:
-                  feedback.kind === "ok"
-                    ? "color-mix(in srgb, var(--green) 28%, transparent)"
-                    : "color-mix(in srgb, var(--red) 30%, transparent)",
+                background: `color-mix(in srgb, ${FEEDBACK_COLOR[feedback.kind]} 10%, var(--lift))`,
+                borderColor: `color-mix(in srgb, ${FEEDBACK_COLOR[feedback.kind]} 30%, transparent)`,
               }}
             >
               {feedback.kind === "ok" ? (
                 <CheckCircle2 size={14} style={{ color: "var(--green)", flex: "none" }} />
+              ) : feedback.kind === "info" ? (
+                <Download size={14} style={{ color: "var(--amber)", flex: "none" }} />
               ) : (
                 <AlertTriangle size={14} style={{ color: "var(--red)", flex: "none" }} />
               )}

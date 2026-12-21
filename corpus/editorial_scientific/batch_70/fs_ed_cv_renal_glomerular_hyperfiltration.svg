@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_renal_glomerular_hyperfiltration: Glomerular hyperfiltration stress -->
+  <circle cx="64" cy="64" r="42" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="34" fill="#FFFFFF" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="78" cy="64" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="71" cy="76.12" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="57" cy="76.12" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="64" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="57" cy="51.88" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="71" cy="51.88" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="8" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="24" y1="64" x2="38" y2="64" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 35.14 65.65 L 38 64 L 35.14 62.35" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="90" y1="64" x2="104" y2="64" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 101.14 65.65 L 104 64 L 101.14 62.35" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

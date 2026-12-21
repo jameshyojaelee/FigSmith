@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- L-lactate metabolite (fs_ed_met_lactate_molecule_3c) -->
+  <polyline points="46,58 64,72 82,58" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="58" r="5.8" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="72" r="5.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="58" r="7" fill="#A14D3A" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="82" y1="51" x2="88" y2="42" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="89" cy="40" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="82" y1="65" x2="88" y2="74" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="89" cy="76" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="40" y1="58" x2="32" y2="58" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="31" cy="58" r="2.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="20" cy="24" r="3.8" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="24" r="3.8" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

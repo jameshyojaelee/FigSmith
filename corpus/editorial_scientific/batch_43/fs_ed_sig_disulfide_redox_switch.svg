@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Reversible disulfide bond redox switch (fs_ed_sig_disulfide_redox_switch) -->
+  <circle cx="38" cy="64" r="18" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="64" r="8" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="90" cy="64" r="18" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="64" r="8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="60" x2="72" y2="60" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="56" y1="68" x2="72" y2="68" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="60" cy="64" r="3.5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="64" r="3.5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

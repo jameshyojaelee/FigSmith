@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Cohort assignment (stratification) (fs_ed_clin_cohort_assignment_stratification) | Palette: dusty_plum -->
+  <circle cx="31" cy="38" r="8" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="51" cy="38" r="8" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="31" cy="62" r="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="51" cy="62" r="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 31 71 V 87 H 89 V 79" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 51 71 V 87" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75" cy="43" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="87" cy="43" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="43" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75" cy="55" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="87" cy="55" r="4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="55" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75" cy="67" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="87" cy="67" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="67" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

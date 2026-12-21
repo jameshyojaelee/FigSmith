@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_fission_yeast_pombe: Fission yeast (Schizosaccharomyces pombe) (slate_blue) -->
+  <rect x="20" y="46" width="88" height="36" rx="18" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="25" y="51" width="78" height="26" rx="13" fill="#FFFFFF" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <rect x="61" y="46" width="6" height="36" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="64" r="8.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="64" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="86" cy="64" r="8.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="86" cy="64" r="3" fill="#DCE7F3" stroke="none" />
+  <line x1="64" y1="46" x2="64" y2="82" stroke="#DCE7F3" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="5.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="2.2" fill="#3F648C" stroke="none" />
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ablation (cryoablation) (fs_ed_clin_ablation_cryoablation) | Palette: dusty_plum -->
+  <path d="M 37 24 Q 64 20 68 41" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 31 25 H 45 L 43 63 L 54 74 L 22 80 L 29 64 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 80 L 54 74 L 55 84 L 23 90 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 27 95 L 52 90" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 33 100 L 49 97" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="37" cy="38" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 88 49 V 85" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 72 58 L 104 76" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 72 76 L 104 58" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 82 53 L 88 58 L 94 53" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 82 81 L 88 76 L 94 81" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 74 65 L 80 62 L 79 55" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 97 79 L 96 72 L 102 69" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88" cy="67" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_alveolar_pneumocyte_organoid: Alveolar type-II lung organoid (slate_blue) -->
+  <circle cx="64" cy="64" r="24" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="94" cy="64" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="64" r="5" fill="#DCE7F3" stroke="none" />
+  <circle cx="79" cy="89.98" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="79" cy="89.98" r="5" fill="#DCE7F3" stroke="none" />
+  <circle cx="49" cy="89.98" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="49" cy="89.98" r="5" fill="#DCE7F3" stroke="none" />
+  <circle cx="34" cy="64" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="64" r="5" fill="#DCE7F3" stroke="none" />
+  <circle cx="49" cy="38.02" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="49" cy="38.02" r="5" fill="#DCE7F3" stroke="none" />
+  <circle cx="79" cy="38.02" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="79" cy="38.02" r="5" fill="#DCE7F3" stroke="none" />
+  <circle cx="99" cy="22" r="2.6" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="107" cy="22" r="2.6" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

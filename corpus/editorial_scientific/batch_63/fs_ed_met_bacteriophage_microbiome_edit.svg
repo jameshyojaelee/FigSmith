@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Precision phage pathobiont targeting (fs_ed_met_bacteriophage_microbiome_edit) -->
+  <rect x="20" y="32" width="28" height="12" rx="6" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(-20 34 38)" />
+  <path d="M 48 38 C 54 32, 56 44, 60 38" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="54" y="40" width="28" height="12" rx="6" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(15 68 46)" />
+  <path d="M 82 46 C 88 40, 90 52, 94 46" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="28" y="70" width="28" height="12" rx="6" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(10 42 76)" />
+  <path d="M 56 76 C 62 70, 64 82, 68 76" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="64" y="76" width="28" height="12" rx="6" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(-15 78 82)" />
+  <path d="M 92 82 C 98 76, 100 88, 104 82" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="8" fill="#E6DFEE" stroke="#634C7C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="97.5" y1="19.5" x2="106.5" y2="28.5" stroke="#634C7C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

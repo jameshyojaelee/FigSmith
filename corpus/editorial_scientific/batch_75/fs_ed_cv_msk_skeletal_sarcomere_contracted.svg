@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_msk_skeletal_sarcomere_contracted: Cross-bridge power stroke -->
+  <rect x="32" y="28" width="64" height="72" rx="4" fill="#F3DDD7" stroke="none" />
+  <rect x="30" y="26" width="4.5" height="76" rx="1.5" fill="#A14D3A" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="93.5" y="26" width="4.5" height="76" rx="1.5" fill="#A14D3A" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="28" x2="64" y2="100" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <rect x="44" y="39" width="40" height="6" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="44" y="61" width="40" height="6" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="44" y="83" width="40" height="6" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="34.5" y1="34" x2="59" y2="34" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="34" x2="93.5" y2="34" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="34.5" y1="53" x2="59" y2="53" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="53" x2="93.5" y2="53" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="34.5" y1="75" x2="59" y2="75" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="75" x2="93.5" y2="75" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="34.5" y1="94" x2="59" y2="94" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="94" x2="93.5" y2="94" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="34" y1="64" x2="46" y2="64" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 43.14 65.65 L 46 64 L 43.14 62.35" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="94" y1="64" x2="82" y2="64" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 84.86 62.35 L 82 64 L 84.86 65.65" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

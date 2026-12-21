@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Arterial spin labeling CBF perfusion (fs_ed_neu_arterial_spin_labeling_perfusion) -->
+  <path d="M64 18 C42 18 24 38 24 64 C24 90 42 110 64 110 C86 110 104 90 104 64 C104 38 86 18 64 18 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M64 26 C47 26 33 42 33 64 C33 86 47 102 64 102 C81 102 95 86 95 64 C95 42 81 26 64 26 Z" fill="#D6ECE8" stroke="#36766D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="19" x2="64" y2="109" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="46" x2="39" y2="49" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="46" x2="89" y2="49" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="82" x2="39" y2="79" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="82" x2="89" y2="79" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M56 50 C60 48 63 54 62 64 C63 74 60 80 56 78 C53 74 54 68 57 64 C54 60 53 54 56 50 Z" fill="#FFFFFF" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M72 50 C68 48 65 54 66 64 C65 74 68 80 72 78 C75 74 74 68 71 64 C74 60 75 54 72 50 Z" fill="#FFFFFF" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="20" y1="22" x2="34" y2="22" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="32.4,23.74 36,22 32.4,20.26" fill="#24534C" stroke="none" />
+</svg>

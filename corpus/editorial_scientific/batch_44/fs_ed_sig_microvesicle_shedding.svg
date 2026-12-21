@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Plasma-membrane microvesicle shedding (fs_ed_sig_microvesicle_shedding) -->
+  <circle cx="30" cy="64" r="16" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="30" cy="64" r="8" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="98" cy="64" r="16" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="56" cy="56" r="5.5" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="56" cy="56" r="2" fill="#634C7C" stroke="none" />
+  <circle cx="66" cy="66" r="5.5" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="66" r="2" fill="#634C7C" stroke="none" />
+  <circle cx="76" cy="58" r="5.5" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="58" r="2" fill="#634C7C" stroke="none" />
+  <circle cx="24" cy="24" r="5.2" fill="#E6DFEE" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

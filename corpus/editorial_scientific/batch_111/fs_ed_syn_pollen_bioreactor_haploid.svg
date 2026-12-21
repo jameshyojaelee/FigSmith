@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_pollen_bioreactor_haploid: Doubled-haploid microspore culture (muted_ochre) -->
+  <circle cx="44" cy="44" r="18" fill="#C99A49" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="62" y1="44" x2="67" y2="44" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56.73" y1="56.73" x2="60.26" y2="60.26" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44" y1="62" x2="44" y2="67" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="31.27" y1="56.73" x2="27.74" y2="60.26" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="44" x2="21" y2="44" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="31.27" y1="31.27" x2="27.74" y2="27.74" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44" y1="26" x2="44" y2="21" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56.73" y1="31.27" x2="60.26" y2="27.74" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 56 56 C 72 68 78 86 96 98" fill="none" stroke="#73531D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="78" cy="80" r="4.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="94" r="5.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 98 23 A 5.5 5.5 0 1 1 107 26" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 108.04 22.09 L 107 26 L 110.91 24.96" fill="none" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

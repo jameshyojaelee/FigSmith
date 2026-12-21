@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Sectioning (frozen section) (fs_ed_clin_sectioning_frozen_section) | Palette: muted_ochre -->
+  <rect x="22" y="82" width="83" height="21" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="25" y="29" width="23" height="53" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="42" r="8" fill="#FFFFFF" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="42" r="3" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 73 L 105 62 L 92 79 H 48 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 49 76 L 100 68" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 31 91 H 63" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 82 24 V 60" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 66 33 L 98 51" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 66 51 L 98 33" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 76 28 L 82 33 L 88 28" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 76 56 L 82 51 L 88 56" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68 40 L 74 37 L 73 30" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 91 54 L 90 47 L 96 44" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="42" r="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

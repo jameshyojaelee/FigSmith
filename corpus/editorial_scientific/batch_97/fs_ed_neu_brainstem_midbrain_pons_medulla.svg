@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Brainstem midbrain pons and medulla (fs_ed_neu_brainstem_midbrain_pons_medulla) -->
+  <path d="M44 20 C54 17 74 17 84 20 L80 42 C86 50 86 64 78 72 L74 110 L54 110 L50 72 C42 64 42 50 48 42 Z" fill="#EFE8DF" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="22" x2="64" y2="108" stroke="#64748B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <ellipse cx="56" cy="34" rx="6.5" ry="4" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="72" cy="34" rx="6.5" ry="4" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="56" cy="56" rx="8" ry="4" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="72" cy="56" rx="8" ry="4" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="56" cy="82" rx="5.5" ry="4" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="72" cy="82" rx="5.5" ry="4" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

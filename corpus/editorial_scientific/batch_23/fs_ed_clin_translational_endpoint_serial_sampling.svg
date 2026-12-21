@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Translational endpoint (serial sampling) (fs_ed_clin_translational_endpoint_serial_sampling) | Palette: terracotta -->
+  <rect x="21" y="31" width="86" height="65" rx="4" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="22" y="32" width="17" height="63" rx="2" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="45" y="39" width="54" height="48" rx="3" fill="#FFFFFF" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="71" cy="64" r="17" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 71 51 V 64 L 81 69" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 58 64 H 61" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 81 64 H 84" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 71 74 V 77" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="71" cy="64" r="3" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="66" y="44" width="10" height="4" rx="1" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 26 41 H 35" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 26 48 H 33" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 26 55 H 35" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 49 91 H 79" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

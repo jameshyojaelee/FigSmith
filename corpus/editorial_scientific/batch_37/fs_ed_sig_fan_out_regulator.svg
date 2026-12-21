@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Master regulator fan-out hub (fs_ed_sig_fan_out_regulator) -->
+  <polygon points="45,64 39.5,73.53 28.5,73.53 23,64 28.5,54.47 39.5,54.47" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="39.72,64 36.86,68.95 31.14,68.95 28.28,64 31.14,59.05 36.86,59.05" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="28" r="7.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="28" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="46" y1="64" x2="84" y2="28" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="84,28 82.17,34.39 80.9,30.93 77.52,29.48" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="52" r="7.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="52" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="46" y1="64" x2="84" y2="52" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="84,52 79.56,56.95 79.93,53.28 77.53,50.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="76" r="7.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="76" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="46" y1="64" x2="84" y2="76" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="84,76 77.53,77.5 79.93,74.72 79.56,71.05" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="100" r="7.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="100" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="46" y1="64" x2="84" y2="100" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="84,100 77.52,98.52 80.9,97.07 82.17,93.61" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

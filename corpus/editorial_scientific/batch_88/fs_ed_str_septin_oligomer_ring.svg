@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_septin_oligomer_ring: Oligomeric ring complex -->
+  <circle cx="64" cy="33" r="9.8" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="33" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="85.92" cy="42.08" r="9.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="85.92" cy="42.08" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="95" cy="64" r="9.8" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="95" cy="64" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="85.92" cy="85.92" r="9.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="85.92" cy="85.92" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="64" cy="95" r="9.8" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="95" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="42.08" cy="85.92" r="9.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42.08" cy="85.92" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="33" cy="64" r="9.8" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="33" cy="64" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="42.08" cy="42.08" r="9.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42.08" cy="42.08" r="3.53" fill="#A14D3A" stroke="none" />
+  <circle cx="64" cy="64" r="10.5" fill="#FFFFFF" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+</svg>

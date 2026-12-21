@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pulse oximeter (plethysmography) (fs_ed_clin_pulse_oximeter_plethysmography) | Palette: dusty_plum -->
+  <rect x="22" y="58" width="84" height="31" rx="15" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 62 L 31 28 Q 35 22 47 24 L 96 34 Q 106 36 106 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="63" r="8" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="45" y="33" width="40" height="21" rx="4" fill="#FFFFFF" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 49 45 H 57 L 61 37 L 66 50 L 71 43 H 79" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 67 97 Q 71 97 74 74 Q 77 73 81 86 L 85 83 L 88 97 Q 93 97 96 74 L 101 87 L 105 85" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68 102 H 104" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="74" cy="74" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

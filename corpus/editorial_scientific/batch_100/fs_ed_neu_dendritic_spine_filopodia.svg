@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Exploratory dendritic filopodium (fs_ed_neu_dendritic_spine_filopodia) -->
+  <rect x="16" y="86" width="96" height="22" rx="6" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="24" y1="97" x2="104" y2="97" stroke="#634C7C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="5 3" />
+  <path d="M60 86 L58 26 C60 20 68 20 70 26 L68 86 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="82" x2="64" y2="30" stroke="#E6DFEE" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="36" r="1.8" fill="#634C7C" stroke="none" />
+  <circle cx="64" cy="52" r="1.8" fill="#634C7C" stroke="none" />
+  <circle cx="64" cy="68" r="1.8" fill="#634C7C" stroke="none" />
+  <circle cx="40" cy="97" r="2.8" fill="#846B9E" stroke="none" />
+  <circle cx="88" cy="97" r="2.8" fill="#846B9E" stroke="none" />
+</svg>

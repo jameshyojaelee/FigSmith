@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_ef_hand_calcium_motif: EF-hand calcium-binding motif -->
+  <path d="M 105.63 58.91 Q 106.84 64 105.63 69.09 Q 104.43 74.17 101.15 78.35 Q 97.87 82.53 93.37 85.29 Q 88.87 88.04 84.08 89.42 Q 79.29 90.79 74.8 91.26 Q 70.3 91.72 66.15 91.8 Q 62 91.88 57.85 91.8 Q 53.7 91.72 49.2 91.26 Q 44.71 90.79 39.92 89.42 Q 35.13 88.04 30.63 85.29 Q 26.13 82.53 22.85 78.35 Q 19.57 74.17 18.37 69.09 Q 17.16 64 18.37 58.91 Q 19.57 53.83 22.85 49.65 Q 26.13 45.47 30.63 42.71 Q 35.13 39.96 39.92 38.58 Q 44.71 37.21 49.2 36.74 Q 53.7 36.28 57.85 36.2 Q 62 36.12 66.15 36.2 Q 70.3 36.28 74.8 36.74 Q 79.29 37.21 84.08 38.58 Q 88.87 39.96 93.37 42.71 Q 97.87 45.47 101.15 49.65 Q 104.43 53.83 105.63 58.91 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 31.41 50.45 L 47.41 80.45 A 5.2 5.2 0 0 1 56.59 75.55 L 40.59 45.55 A 5.2 5.2 0 0 1 31.41 50.45 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="58.46,83.23 72.43,55.28 74.22,56.17 74,46 65.73,51.93 67.52,52.82 53.54,80.77" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="28" r="10.5" fill="#FFFFFF" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <polygon points="70.2,28 68.38,32.38 64,34.2 59.62,32.38 57.8,28 59.62,23.62 64,21.8 68.38,23.62" fill="#4E9A8F" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="50" y1="28" x2="56" y2="28" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 30 56 C 28 64 28 72 32 78" fill="none" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="28" r="2" fill="#D6ECE8" stroke="none" />
+</svg>

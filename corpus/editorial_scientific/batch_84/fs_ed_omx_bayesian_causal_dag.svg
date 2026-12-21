@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bayesian directed acyclic causal graph -->
+  <line x1="35.27" y1="57.13" x2="56" y2="37.55" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M54.94,41.62 L56,37.55 L51.89,38.38" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="35.27" y1="70.87" x2="56" y2="90.45" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M51.89,89.62 L56,90.45 L54.94,86.38" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="71.27" y1="36.87" x2="92" y2="56.45" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M87.89,55.62 L92,56.45 L90.94,52.38" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="71.27" y1="91.13" x2="92" y2="71.55" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M90.94,75.62 L92,71.55 L87.89,72.38" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="40" x2="64" y2="87" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M61.77,83.44 L64,87 L66.23,83.44" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="64" r="9.5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="30" r="9.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="98" r="9.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100" cy="64" r="9.5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

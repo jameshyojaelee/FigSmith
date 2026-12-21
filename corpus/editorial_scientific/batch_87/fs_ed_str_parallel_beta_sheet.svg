@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_parallel_beta_sheet: Parallel beta-sheet -->
+  <line x1="36" y1="42" x2="49.33" y2="42" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="36" y1="64" x2="49.33" y2="64" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="36" y1="86" x2="49.33" y2="86" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="57.33" y1="42" x2="70.67" y2="42" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="57.33" y1="64" x2="70.67" y2="64" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="57.33" y1="86" x2="70.67" y2="86" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="78.67" y1="42" x2="92" y2="42" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="78.67" y1="64" x2="92" y2="64" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="78.67" y1="86" x2="92" y2="86" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <path d="M 32 100 C 32 111 53.33 17 53.33 28" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <path d="M 53.33 100 C 53.33 111 74.67 17 74.67 28" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <path d="M 74.67 100 C 74.67 111 96 17 96 28" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <polygon points="35.5,98 35.5,40 38.5,40 32,28 25.5,40 28.5,40 28.5,98" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="56.83,98 56.83,40 59.83,40 53.33,28 46.83,40 49.83,40 49.83,98" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="78.17,98 78.17,40 81.17,40 74.67,28 68.17,40 71.17,40 71.17,98" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="99.5,98 99.5,40 102.5,40 96,28 89.5,40 92.5,40 92.5,98" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_nuc_stress_granule: Cytoplasmic stress granule G3BP1 -->
+  <polygon points="103.5,64 92.38,77.67 88.63,94.88 71.01,94.71 55.21,102.51 44.36,88.63 28.41,81.14 32.5,64 28.41,46.86 44.36,39.37 55.21,25.49 71.01,33.29 88.63,33.12 92.38,50.33" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="56" r="9" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="56" r="3.78" fill="#A14D3A" stroke="none" />
+  <circle cx="74" cy="68" r="8.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="74" cy="68" r="3.57" fill="#A14D3A" stroke="none" />
+  <circle cx="56" cy="76" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="56" cy="76" r="2.73" fill="#A14D3A" stroke="none" />
+  <line x1="54" y1="56" x2="74" y2="68" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="68" x2="56" y2="76" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="76" x2="54" y2="56" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="46" cy="46" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="46" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="86" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="22" cy="22" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="20" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="20" cy="28" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

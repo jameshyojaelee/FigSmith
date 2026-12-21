@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Somatic clonal mutation phylogeny -->
+  <circle cx="64" cy="24" r="6.5" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M64,30.5 V40 H40 V46" fill="none" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="40" cy="52" r="5.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M64,30.5 V40 H88 V46" fill="none" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="88" cy="52" r="5.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M40,57.5 V68 H26 V79" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26" cy="84" r="5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="19" y="94" width="14" height="10" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="24" y1="94" x2="24" y2="104" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M40,57.5 V68 H52 V79" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="84" r="5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="45" y="94" width="14" height="10" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="52" y1="94" x2="52" y2="104" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M88,57.5 V68 H76 V79" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="84" r="5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="69" y="94" width="14" height="10" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78" y1="94" x2="78" y2="104" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M88,57.5 V68 H102 V79" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="84" r="5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="95" y="94" width="14" height="10" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="100" y1="94" x2="100" y2="104" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="5.5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

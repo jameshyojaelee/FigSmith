@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_spec_mast_cell_granule: Mast cell histamine secretory granule -->
+  <circle cx="64" cy="64" r="35" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="29" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="64" x2="104" y2="64" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="91.51" y1="83.98" x2="96.36" y2="87.51" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74.51" y1="96.34" x2="76.36" y2="102.04" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="53.49" y1="96.34" x2="51.64" y2="102.04" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="36.49" y1="83.98" x2="31.64" y2="87.51" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="30" y1="64" x2="24" y2="64" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="36.49" y1="44.02" x2="31.64" y2="40.49" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="53.49" y1="31.66" x2="51.64" y2="25.96" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74.51" y1="31.66" x2="76.36" y2="25.96" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="91.51" y1="44.02" x2="96.36" y2="40.49" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="52" cy="54" r="5.5" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="56" r="4.8" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="74" r="6" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="72" r="3.6" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="74" r="3.8" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

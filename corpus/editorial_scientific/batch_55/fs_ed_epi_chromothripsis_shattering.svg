@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Chromothripsis catastrophic shattering (fs_ed_epi_chromothripsis_shattering) | Palette: terracotta -->
+  <rect x="22" y="24" width="14" height="26" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="44" y="32" width="16" height="14" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="68" y="22" width="18" height="14" rx="2.5" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="92" y="34" width="14" height="20" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="78" width="20" height="14" rx="3" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="42" y="78" width="22" height="14" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="66" y="78" width="18" height="14" rx="3" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="86" y="78" width="22" height="14" rx="3" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="54" x2="64" y2="72" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="64,74 66.75,69 61.25,69" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

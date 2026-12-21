@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_boronic_acid_warhead: Boronic acid reversible warhead -->
+  <polygon points="64,36 88.25,50 88.25,78 64,92 39.75,78 39.75,50" fill="#E6DFEE" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48.32 64 A 15.68 15.68 0 1 0 79.68 64 A 15.68 15.68 0 1 0 48.32 64 Z" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="36" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88.25" cy="50" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88.25" cy="78" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="92" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39.75" cy="78" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39.75" cy="50" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="36" x2="64" y2="20" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="64" cy="20" r="3.6" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="88.25" y1="50" x2="102.11" y2="42" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="102.11" cy="42" r="3.6" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="39.75" y1="50" x2="25.89" y2="42" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="25.89" cy="42" r="3.6" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

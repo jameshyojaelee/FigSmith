@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_designed_protein_fiber: Self-assembling protein nanofiber -->
+  <polygon points="26,27.1 92,27.1 92,29.25 102,24 92,18.75 92,20.9 26,20.9" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="28" x2="48" y2="35" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="76" y1="28" x2="76" y2="35" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="29.13,43.1 95.13,43.1 95.13,45.25 105.13,40 95.13,34.75 95.13,36.9 29.13,36.9" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="51.13" y1="44" x2="51.13" y2="51" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="79.13" y1="44" x2="79.13" y2="51" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="29.9,59.1 95.9,59.1 95.9,61.25 105.9,56 95.9,50.75 95.9,52.9 29.9,52.9" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="51.9" y1="60" x2="51.9" y2="67" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="79.9" y1="60" x2="79.9" y2="67" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="27.71,75.1 93.71,75.1 93.71,77.25 103.71,72 93.71,66.75 93.71,68.9 27.71,68.9" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.71" y1="76" x2="49.71" y2="83" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="77.71" y1="76" x2="77.71" y2="83" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="24.23,91.1 90.23,91.1 90.23,93.25 100.23,88 90.23,82.75 90.23,84.9 24.23,84.9" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="46.23" y1="92" x2="46.23" y2="99" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="74.23" y1="92" x2="74.23" y2="99" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="22.09,107.1 88.09,107.1 88.09,109.25 98.09,104 88.09,98.75 88.09,100.9 22.09,100.9" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

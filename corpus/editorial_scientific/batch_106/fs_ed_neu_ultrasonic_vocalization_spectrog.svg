@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Rodent ultrasonic vocalization bouts (fs_ed_neu_ultrasonic_vocalization_spectrog) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="24" y="92" width="7.2" height="12" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="31.8" y="90" width="7.2" height="14" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="39.6" y="86" width="7.2" height="18" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="47.4" y="62" width="7.2" height="42" rx="1" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="55.2" y="36" width="7.2" height="68" rx="1" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="63" y="28" width="7.2" height="76" rx="1" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70.8" y="46" width="7.2" height="58" rx="1" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="78.6" y="70" width="7.2" height="34" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="86.4" y="82" width="7.2" height="22" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="94.2" y="88" width="7.2" height="16" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="102" y="90" width="7.2" height="14" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="20" x2="48" y2="104" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <polyline points="88,23 89.43,20.26 90.86,19.59 92.29,21.48 93.71,24.52 95.14,26.41 96.57,25.74 98,23 99.43,20.26 100.86,19.59 102.29,21.48 103.71,24.52 105.14,26.41 106.57,25.74 108,23" fill="none" stroke="#36766D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

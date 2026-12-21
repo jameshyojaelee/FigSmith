@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Incoherent feedforward loop (fs_ed_sig_incoherent_ffl) -->
+  <circle cx="64" cy="26" r="9.5" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="26" r="4.28" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="30" cy="74" r="9.5" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="30" cy="74" r="4.28" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="98" cy="96" r="9.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98" cy="96" r="4.28" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="34" x2="37" y2="63" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="36,64 36.19,56.34 38.61,59.83 42.8,60.47" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="71" y1="34" x2="92" y2="84" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="98.01" y1="83.98" x2="87.99" y2="88.02" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="95.24" y1="82.72" x2="89.12" y2="85.2" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="78" x2="86" y2="93" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="87,93 79.52,94.67 82.32,91.48 81.93,87.25" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

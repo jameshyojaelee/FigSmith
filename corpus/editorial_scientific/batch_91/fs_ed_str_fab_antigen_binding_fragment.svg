@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_fab_antigen_binding_fragment: Fab antibody fragment -->
+  <path d="M 37.5 30 L 37.5 56 A 8.5 8.5 0 0 1 54.5 56 L 54.5 30 A 8.5 8.5 0 0 1 37.5 30 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 37.5 70 L 37.5 98 A 8.5 8.5 0 0 1 54.5 98 L 54.5 70 A 8.5 8.5 0 0 1 37.5 70 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 69.5 30 L 69.5 56 A 8.5 8.5 0 0 1 86.5 56 L 86.5 30 A 8.5 8.5 0 0 1 69.5 30 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 69.5 70 L 69.5 98 A 8.5 8.5 0 0 1 86.5 98 L 86.5 70 A 8.5 8.5 0 0 1 69.5 70 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="55" y1="90" x2="69" y2="90" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46" y1="59" x2="46" y2="67" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="78" y1="59" x2="78" y2="67" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46" y1="36" x2="46" y2="50" stroke="#DCE7F3" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="78" y1="36" x2="78" y2="50" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

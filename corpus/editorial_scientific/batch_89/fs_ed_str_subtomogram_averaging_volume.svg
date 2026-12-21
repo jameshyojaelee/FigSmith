@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_subtomogram_averaging_volume: Subtomogram averaging slice -->
+  <polygon points="64,18 34,54 94,54" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="20,62 104,48 108,74 24,88" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="70" r="6.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="66" r="7.5" fill="#36766D" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="86" cy="62" r="5.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 40 96 Q 64 110 88 96" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <line x1="64" y1="18" x2="64" y2="54" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <circle cx="64" cy="18" r="3" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Injection pen (needle guard) (fs_ed_clin_injection_pen_needle_guard) | Palette: muted_ochre -->
+  <rect x="31" y="27" width="22" height="65" rx="5" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="31" y="22" width="22" height="21" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="35" y="49" width="14" height="26" rx="2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="35" y="91" width="14" height="8" rx="1" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42 99 V 108" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 35 55 H 42" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 35 61 H 39" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 35 67 H 42" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 36 80 H 48" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 67 52 L 84 46 L 101 52 Q 101 75 84 82 Q 67 75 67 52 Z" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 73 64 L 77 60 L 82 65 L 92 55 L 96 59 L 82 73 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 84 49 L 96 53" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

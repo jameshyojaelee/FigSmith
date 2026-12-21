@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Damped transient oscillation (fs_ed_sig_damped_oscillation) -->
+  <line x1="18" y1="96" x2="110" y2="96" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="96" x2="18" y2="26" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="40" x2="18" y2="40" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="62" x2="18" y2="62" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="84" x2="18" y2="84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="20,62 22.05,52.58 24.09,45.44 26.14,41.23 28.19,40.15 30.23,41.98 32.28,46.16 34.33,51.88 36.37,58.25 38.42,64.37 40.47,69.49 42.51,73.07 44.56,74.83 46.6,74.75 48.65,73.05 50.7,70.14 52.74,66.52 54.79,62.73 56.84,59.28 58.88,56.58 60.93,54.87 62.98,54.27 65.02,54.72 67.07,56.05 69.12,57.99 71.16,60.22 73.21,62.42 75.26,64.32 77.3,65.71 79.35,66.46 81.4,66.56 83.44,66.07 85.49,65.11 87.53,63.86 89.58,62.52 91.63,61.27 93.67,60.25 95.72,59.57 97.77,59.28 99.81,59.37 101.86,59.78 103.91,60.43 105.95,61.21 108,62" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="20" y1="62" x2="108" y2="62" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <circle cx="42.51" cy="73.07" r="3.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="85.49" cy="65.11" r="3.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Porcupine Wnt acyltransferase export (fs_ed_sig_porcupine_wnt_palmitoyl) -->
+  <path d="M 22 86 C 28 104, 100 104, 106 86 L 98 78 C 90 92, 38 92, 30 78 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="66" r="11" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="66" r="11" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="48" width="24" height="28" rx="6" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="62" x2="72" y2="62" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="58" cy="40" r="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="70" cy="40" r="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="64" cy="32" r="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="24" cy="24" r="5.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

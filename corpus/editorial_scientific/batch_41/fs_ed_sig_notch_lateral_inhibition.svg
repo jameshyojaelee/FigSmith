@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Delta-Notch lateral inhibition switch (fs_ed_sig_notch_lateral_inhibition) -->
+  <polygon points="43,64 37.5,73.53 26.5,73.53 21,64 26.5,54.47 37.5,54.47" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="37.72,64 34.86,68.95 29.14,68.95 26.28,64 29.14,59.05 34.86,59.05" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="107,64 101.5,73.53 90.5,73.53 85,64 90.5,54.47 101.5,54.47" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="101.72,64 98.86,68.95 93.14,68.95 90.28,64 93.14,59.05 98.86,59.05" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 54 C 54 34, 74 34, 86 52" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 86 74 C 74 94, 54 94, 42 76" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="91.14" y1="49.86" x2="82.86" y2="58.14" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="87.97" y1="49.92" x2="82.92" y2="54.97" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="36.86" y1="78.14" x2="45.14" y2="69.86" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="40.03" y1="78.08" x2="45.08" y2="73.03" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="4" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="38" y1="110" x2="90" y2="110" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="4 3" />
+</svg>

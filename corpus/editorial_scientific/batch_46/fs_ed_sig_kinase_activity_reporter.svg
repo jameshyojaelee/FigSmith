@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- FRET kinase activity biosensor (fs_ed_sig_kinase_activity_reporter) -->
+  <rect x="36" y="46" width="22" height="34" rx="7" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="47" y1="52" x2="47" y2="74" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="70" y="46" width="22" height="34" rx="7" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="81" y1="52" x2="81" y2="74" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 48 80 C 48 102, 80 102, 80 80" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 42 Q 56 26 64 36 Q 72 44 80 34" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="81,33 78.36,38.82 77.64,35.35 74.63,33.49" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="96" r="5.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="29.5,24 26.75,28.76 21.25,28.76 18.5,24 21.25,19.24 26.75,19.24" fill="#C86D58" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

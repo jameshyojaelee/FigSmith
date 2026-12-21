@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Differential ion mobility CV filter -->
+  <ellipse cx="64" cy="64" rx="44" ry="28" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="34" ry="19" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <ellipse cx="64" cy="64" rx="24" ry="9" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="44" cy="64" rx="3.2" ry="16" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="54" cy="64" rx="3.2" ry="16" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="64" rx="3.2" ry="16" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="74" cy="64" rx="3.2" ry="16" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="84" cy="64" rx="3.2" ry="16" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="20" y1="64" x2="108" y2="64" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <rect x="96" y="18" width="12" height="12" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

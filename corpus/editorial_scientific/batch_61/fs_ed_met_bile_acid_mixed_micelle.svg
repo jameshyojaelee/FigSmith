@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Biliary mixed lipid micelle (fs_ed_met_bile_acid_mixed_micelle) -->
+  <circle cx="64" cy="64" r="23" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="16.5" fill="#C99A49" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="83.8" cy="64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="80.02" cy="75.64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="70.12" cy="82.83" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="57.88" cy="82.83" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="47.98" cy="75.64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="44.2" cy="64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="47.98" cy="52.36" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="57.88" cy="45.17" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="70.12" cy="45.17" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="80.02" cy="52.36" r="2" fill="#9E742B" stroke="none" />
+  <ellipse cx="71.78" cy="66.83" rx="5" ry="3.2" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="57.66" cy="69.32" rx="5" ry="3.2" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="62.56" cy="55.85" rx="5" ry="3.2" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

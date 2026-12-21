@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_cullin_ring_e3_ligase: Cullin-RING E3 ubiquitin ligase -->
+  <path d="M 28 84 C 24 34 104 34 100 84" fill="none" stroke="#5B84B1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 24 84 C 20 26 108 26 104 84 L 94 84 C 98 38 30 38 34 84 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="82" width="22" height="20" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="86" r="11" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="84" y="82" width="22" height="20" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="74" r="5.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="72" cy="66" r="5.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="72" r="5.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="78" x2="60" y2="76" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76" y1="68" x2="79" y2="70" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Slit-Robo axon guidance repulsion (fs_ed_sig_slit_robo_axon_repul) -->
+  <rect x="16" y="20" width="96" height="12" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
+  <line x1="19" y1="23.84" x2="109" y2="23.84" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19" y1="28.16" x2="109" y2="28.16" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="16" y="76" width="96" height="12" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
+  <line x1="19" y1="79.84" x2="109" y2="79.84" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19" y1="84.16" x2="109" y2="84.16" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="60" y="26" width="8" height="22" rx="3" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="52" rx="10" ry="6" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="60" y="60" width="8" height="34" rx="3" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="48" y="96" width="32" height="12" rx="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="100" y="101" width="9" height="9" rx="2" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

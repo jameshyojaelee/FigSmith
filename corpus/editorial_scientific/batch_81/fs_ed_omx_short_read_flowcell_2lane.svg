@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Two-lane short-read sequencing flow cell -->
+  <rect x="18" y="22" width="92" height="84" rx="6" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="30" width="76" height="28" rx="3" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="36" cy="44" r="4.44" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="44" r="4.45" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="44" r="3.59" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="44" r="4.38" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="44" r="4.41" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="66" width="76" height="28" rx="3" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="36" cy="80" r="4.38" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="80" r="4.01" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="80" r="3.99" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="80" r="4.08" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="80" r="4.9" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="22" cy="64" r="2.6" fill="#3F648C" stroke="none" />
+  <circle cx="106" cy="64" r="2.6" fill="#3F648C" stroke="none" />
+</svg>

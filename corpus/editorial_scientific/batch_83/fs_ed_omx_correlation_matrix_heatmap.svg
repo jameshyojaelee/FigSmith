@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pairwise correlation matrix heatmap -->
+  <path d="M42,32 V24 H64 V32 M86,32 V24 H100 V32 M53,24 V18 H93 V24" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="36" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="36" width="17" height="16" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="36" width="17" height="16" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="88" y="36" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="53" width="17" height="16" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="53" width="17" height="16" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="53" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="88" y="53" width="17" height="16" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="70" width="17" height="16" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="70" width="17" height="16" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="70" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="88" y="70" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="87" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="87" width="17" height="16" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="87" width="17" height="16" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="88" y="87" width="17" height="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="5.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

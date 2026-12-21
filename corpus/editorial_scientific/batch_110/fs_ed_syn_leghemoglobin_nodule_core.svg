@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_leghemoglobin_nodule_core: Leghemoglobin oxygen-buffered nodule (terracotta) -->
+  <path d="M 64 20 L 64 108" fill="none" stroke="#783526" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 44 L 32 62 M 64 56 L 96 74 M 64 78 L 36 96" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="54" r="7.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="54" r="3.15" fill="#F3DDD7" stroke="none" />
+  <circle cx="82" cy="66" r="8" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="66" r="3.36" fill="#F3DDD7" stroke="none" />
+  <circle cx="48" cy="88" r="7" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="88" r="2.94" fill="#F3DDD7" stroke="none" />
+  <circle cx="76" cy="86" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="86" r="2.73" fill="#F3DDD7" stroke="none" />
+  <polygon points="107.76,20.25 107.76,25.75 103,28.5 98.24,25.75 98.24,20.25 103,17.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

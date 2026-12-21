@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Positive feedback loop (fs_ed_sig_positive_feedback_loop) -->
+  <circle cx="32" cy="64" r="11" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="32" cy="64" r="4.95" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="96" cy="64" r="11" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96" cy="64" r="4.95" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 54 C 54 34, 74 34, 86 52" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 86 74 C 74 94, 54 94, 42 76" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="87,54 78.96,51.93 83.23,50.23 84.93,45.96" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="41,74 49.04,76.07 44.77,77.77 43.07,82.04" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="4" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

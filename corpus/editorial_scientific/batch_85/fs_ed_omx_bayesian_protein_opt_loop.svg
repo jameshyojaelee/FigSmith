@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bayesian optimization protein engineering -->
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="53" y="18" width="22" height="16" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="89" y="56" width="22" height="16" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="53" y="94" width="22" height="16" rx="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="17" y="56" width="22" height="16" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M87.99,43.95 L92,46 L92.08,41.5" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M83.01,87.62 L82,92 L86.38,90.99" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M40.01,84.05 L36,82 L35.92,86.5" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M44.99,40.38 L46,36 L41.62,37.01" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="5.5" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

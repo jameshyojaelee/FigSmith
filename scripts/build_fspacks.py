@@ -151,8 +151,8 @@ def main() -> int:
         default=RAW_DIR / "manifest_v1_raw.json",
         help="Path to raw manifest_v1_raw.json (default: /tmp/figsmith-corpus-v11/manifest_v1_raw.json)",
     )
-    ap.add_argument("--hero-count", type=int, default=2020, help="Target curated hero icon count (default: 2020)")
-    ap.add_argument("--hero-max-mb", type=float, default=22.0, help="Max pack-core-hero.fspack MB (default: 22.0)")
+    ap.add_argument("--hero-count", type=int, default=7020, help="Target curated hero icon count (default: 7020)")
+    ap.add_argument("--hero-max-mb", type=float, default=32.0, help="Max pack-core-hero.fspack MB (default: 32.0)")
     ap.add_argument("--sheets", action="store_true", help="Also generate QA contact sheets (default: off)")
     ap.add_argument("--audit", action="store_true", help="Audit all built .fspack files in corpus/packs/")
     args = ap.parse_args()

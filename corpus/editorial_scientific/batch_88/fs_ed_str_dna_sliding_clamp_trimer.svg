@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_dna_sliding_clamp_trimer: DNA sliding clamp ring -->
+  <line x1="64" y1="16" x2="64" y2="112" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="60" y1="20" x2="60" y2="108" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+  <circle cx="64" cy="38" r="15.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="38" r="5.58" fill="#36766D" stroke="none" />
+  <circle cx="86.52" cy="77" r="15.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86.52" cy="77" r="5.58" fill="#36766D" stroke="none" />
+  <circle cx="41.48" cy="77" r="15.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="41.48" cy="77" r="5.58" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="64" r="10.5" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+</svg>

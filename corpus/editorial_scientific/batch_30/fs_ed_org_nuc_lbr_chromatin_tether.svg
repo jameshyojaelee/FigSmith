@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_nuc_lbr_chromatin_tether: Lamin B receptor LBR -->
+  <path d="M 18 58.5 Q 64 58.5 110 58.5 L 110 69.5 Q 64 69.5 18 69.5 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 18 58.5 Q 64 58.5 110 58.5" fill="none" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 18 69.5 Q 64 69.5 110 69.5" fill="none" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="18" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="18" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28.22" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28.22" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38.44" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38.44" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="48.67" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="48.67" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58.89" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58.89" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="69.11" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="69.11" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="79.33" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="79.33" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="89.56" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="89.56" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99.78" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99.78" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="110" cy="58.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="110" cy="69.5" r="2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="35.5" y="46" width="11" height="36" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="50.83" y="46" width="11" height="36" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="66.17" y="46" width="11" height="36" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="81.5" y="46" width="11" height="36" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="36" rx="18" ry="10" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="90" rx="14" ry="8" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

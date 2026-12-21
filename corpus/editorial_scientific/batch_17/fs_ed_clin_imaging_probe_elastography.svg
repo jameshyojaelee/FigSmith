@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Imaging probe (elastography) (fs_ed_clin_imaging_probe_elastography) | Palette: sage_teal -->
+  <path d="M 37 24 Q 64 20 68 41" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 31 25 H 45 L 43 63 L 54 74 L 22 80 L 29 64 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 80 L 54 74 L 55 84 L 23 90 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 27 95 L 52 90" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 33 100 L 49 97" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="37" cy="38" r="4" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="88" cy="67" rx="18" ry="15" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="93" cy="63" r="8" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="91" cy="61" r="3" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 71 70 Q 83 63 87 81" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78 75 L 81 69" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

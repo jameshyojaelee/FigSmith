@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Dispenser (eye drops) (fs_ed_clin_dispenser_eye_drops) | Palette: lab_graphite -->
+  <rect x="27" y="54" width="38" height="51" rx="7" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="24" y="50" width="44" height="10" rx="3" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="39" y="38" width="14" height="12" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 38 V 29 H 73 V 37 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="32" y="72" width="28" height="20" rx="3" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 78 33 L 99 24" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78 34 L 103 34" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78 35 L 99 44" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 87 60 C 83 70 72 78 75 87 C 79 100 100 97 100 83 Q 99 77 87 60 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 80 83 Q 79 89 86 91" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="91" cy="82" r="4" fill="#94A3B8" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

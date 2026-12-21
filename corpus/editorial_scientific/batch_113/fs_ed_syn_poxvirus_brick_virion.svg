@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_poxvirus_brick_virion: Brick-shaped poxvirus virion (muted_ochre) -->
+  <rect x="20" y="34" width="88" height="60" rx="18" fill="#F4EAD2" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="40" width="76" height="48" rx="14" fill="#FFFFFF" stroke="#C99A49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M 36 50 C 46 56 82 56 92 50 L 92 78 C 82 72 46 72 36 78 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="44" rx="14" ry="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="84" rx="14" ry="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="36" y1="34" x2="36" y2="38" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50" y1="34" x2="50" y2="38" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="34" x2="64" y2="38" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="78" y1="34" x2="78" y2="38" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="34" x2="92" y2="38" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

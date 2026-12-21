@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_candida_dimorphic_yeast: Dimorphic pathogenic yeast (terracotta) -->
+  <ellipse cx="54" cy="72" rx="26" ry="30" fill="#F3DDD7" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="82" cy="42" rx="15" ry="17" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="62" r="9" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="62" r="3.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="60" cy="84" r="11" fill="#FFFFFF" stroke="#C86D58" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="82" cy="42" r="5.5" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="38" cy="86" rx="4.5" ry="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="42" cy="96" rx="4.5" ry="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="104,16 99,23 105,23 100,30" fill="none" stroke="#A14D3A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

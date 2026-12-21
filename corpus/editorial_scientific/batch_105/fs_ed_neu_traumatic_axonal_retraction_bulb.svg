@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Traumatic diffuse axonal injury bulb (fs_ed_neu_traumatic_axonal_retraction_bulb) -->
+  <rect x="16" y="56" width="36" height="16" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="44" x2="54" y2="84" stroke="#634C7C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3 2.5" />
+  <ellipse cx="66" cy="64" rx="7" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="64" r="3.2" fill="#634C7C" stroke="none" />
+  <ellipse cx="84" cy="64" rx="8" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="64" r="3.2" fill="#634C7C" stroke="none" />
+  <ellipse cx="102" cy="64" rx="6.5" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="64" r="3.2" fill="#634C7C" stroke="none" />
+  <circle cx="102" cy="24" r="6" fill="#E6DFEE" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="24" x2="105.5" y2="24" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="20.5" x2="102" y2="27.5" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

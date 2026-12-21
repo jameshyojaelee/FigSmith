@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- CasPhi (Cas12j) hypercompact phage nuclease (fs_ed_epi_casphi_cas12j_phage_editor) | Palette: dusty_plum -->
+  <ellipse cx="64" cy="64" rx="22" ry="20" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="56" rx="15" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="26.67" y1="62.5" x2="26.67" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37.33" y1="62.5" x2="37.33" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="62.5" x2="48" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.67" y1="62.5" x2="58.67" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.33" y1="62.5" x2="69.33" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="62.5" x2="80" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90.67" y1="62.5" x2="90.67" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="101.33" y1="62.5" x2="101.33" y2="69.5" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="62.5" x2="112" y2="62.5" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="69.5" x2="112" y2="69.5" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 50 64 L 78 64 L 78 36 C 78 31 85 31 85 36 L 85 48" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="29,24 26.5,28.33 21.5,28.33 19,24 21.5,19.67 26.5,19.67" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

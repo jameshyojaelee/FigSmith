@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Interlobular portal vein (fs_ed_met_portal_vein_branch) -->
+  <path d="M 24 58 C 22 34, 42 20, 66 22 C 92 24, 106 40, 104 64 C 102 90, 84 106, 58 104 C 34 102, 26 84, 24 58 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 52 C 34 38, 52 34, 62 42 C 70 48, 66 64, 54 66 C 40 68, 34 62, 34 52 Z" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="82" cy="46" r="12.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="46" r="6" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="68" cy="80" r="15" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="68" cy="80" r="7.2" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="79.2" cy="80" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75.92" cy="87.92" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="91.2" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60.08" cy="87.92" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="56.8" cy="80" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60.08" cy="72.08" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="68.8" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75.92" cy="72.08" r="1.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26" cy="26" r="8" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="30" x2="26" y2="22" stroke="#3F648C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="27.6,24.77 26,22 24.4,24.77" fill="none" stroke="#3F648C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

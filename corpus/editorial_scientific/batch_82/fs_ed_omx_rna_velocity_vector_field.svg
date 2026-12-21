@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- RNA velocity spliced-unspliced vector field -->
+  <path d="M18,20 V108 H108" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="28" y1="88" x2="42" y2="74" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M41.15,77.7 L42,74 L38.3,74.85" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="88" r="2.5" fill="#C86D58" stroke="none" />
+  <line x1="52" y1="88" x2="66" y2="78" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M64.55,81.51 L66,78 L62.21,78.23" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="88" r="2.5" fill="#A14D3A" stroke="none" />
+  <line x1="76" y1="88" x2="90" y2="82" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M87.83,85.12 L90,82 L86.24,81.42" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="88" r="2.5" fill="#C86D58" stroke="none" />
+  <line x1="28" y1="64" x2="42" y2="50" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M41.15,53.7 L42,50 L38.3,50.85" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="64" r="2.5" fill="#A14D3A" stroke="none" />
+  <line x1="52" y1="64" x2="66" y2="54" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M64.55,57.51 L66,54 L62.21,54.23" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="64" r="2.5" fill="#C86D58" stroke="none" />
+  <line x1="76" y1="64" x2="90" y2="58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M87.83,61.12 L90,58 L86.24,57.42" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="64" r="2.5" fill="#A14D3A" stroke="none" />
+  <line x1="28" y1="40" x2="42" y2="26" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M41.15,29.7 L42,26 L38.3,26.85" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="40" r="2.5" fill="#C86D58" stroke="none" />
+  <line x1="52" y1="40" x2="66" y2="30" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M64.55,33.51 L66,30 L62.21,30.23" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="40" r="2.5" fill="#A14D3A" stroke="none" />
+  <line x1="76" y1="40" x2="90" y2="34" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M87.83,37.12 L90,34 L86.24,33.42" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="40" r="2.5" fill="#C86D58" stroke="none" />
+</svg>

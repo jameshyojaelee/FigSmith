@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Vaccine container (multidose vial) (fs_ed_clin_vaccine_container_multidose_vial) | Palette: slate_blue -->
+  <rect x="27" y="31" width="74" height="73" rx="10" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="24" y="24" width="80" height="16" rx="3" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="32" y="58" width="64" height="40" rx="5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="42" y="50" width="44" height="44" rx="5" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 50 78 L 69 59 L 77 67 L 58 86 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 53 78 L 62 69 L 67 74 L 58 83 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 46 90 L 54 82" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 65 56 L 80 71" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 73 63 L 80 56" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 76 53 L 83 60" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 64 64 L 67 67" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 33 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 40 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 47 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 54 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 61 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 75 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 82 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 89 29 V 35" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_rossmann_fold_domain: Rossmann nucleotide-binding fold -->
+  <polygon points="37.25,86 37.25,52 40,52 34,42 28,52 30.75,52 30.75,86" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="57.25,86 57.25,52 60,52 54,42 48,52 50.75,52 50.75,86" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="77.25,86 77.25,52 80,52 74,42 68,52 70.75,52 70.75,86" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="97.25,86 97.25,52 100,52 94,42 88,52 90.75,52 90.75,86" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 31.2 L 50 31.2 A 6.2 6.2 0 0 1 50 18.8 L 26 18.8 A 6.2 6.2 0 0 1 26 31.2 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 58 31.2 L 82 31.2 A 6.2 6.2 0 0 1 82 18.8 L 58 18.8 A 6.2 6.2 0 0 1 58 31.2 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 109.2 L 60 109.2 A 6.2 6.2 0 0 1 60 96.8 L 36 96.8 A 6.2 6.2 0 0 1 36 109.2 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 72 109.2 L 96 109.2 A 6.2 6.2 0 0 1 96 96.8 L 72 96.8 A 6.2 6.2 0 0 1 72 109.2 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="32" y1="64" x2="96" y2="64" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <circle cx="64" cy="64" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_msk_muscle_hypertrophy_mtor: mTORC1 resistance hypertrophy -->
+  <rect x="20" y="48" width="88" height="46" rx="14" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 24 44 C 46 34, 82 34, 104 44" fill="none" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <ellipse cx="64" cy="44" rx="16" ry="7.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="44" rx="7" ry="3.8" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="30" y1="62" x2="98" y2="62" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="30" y1="72" x2="98" y2="72" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="30" y1="82" x2="98" y2="82" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="56" x2="40" y2="88" stroke="#A14D3A" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="56" x2="64" y2="88" stroke="#A14D3A" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88" y1="56" x2="88" y2="88" stroke="#A14D3A" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="54" x2="64" y2="42" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 65.65 44.86 L 64 42 L 62.35 44.86" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="88" x2="64" y2="100" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 62.35 97.14 L 64 100 L 65.65 97.14" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

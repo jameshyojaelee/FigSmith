@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Medial temporal hippocampal atrophy (fs_ed_neu_hippocampal_atrophy_alzheimer) -->
+  <path d="M64 22 C44 20 24 34 22 58 C20 78 30 96 48 100 C56 102 61 96 64 90 C67 96 72 102 80 100 C98 96 108 78 106 58 C104 34 84 20 64 22 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="22" x2="64" y2="48" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M28 52 C34 50 38 54 38 60" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M100 52 C94 50 90 54 90 60" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M40 30 C44 36 48 38 52 36" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M88 30 C84 36 80 38 76 36" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M54 50 C58 46 62 50 61 58 C60 63 55 62 54 57 Z" fill="#FFFFFF" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M74 50 C70 46 66 50 67 58 C68 63 73 62 74 57 Z" fill="#FFFFFF" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M50 62 C52 50 67 47 75 54 C81 60 77 71 67 71 C61 71 58 65 62 61" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="6" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="24" x2="105.5" y2="24" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

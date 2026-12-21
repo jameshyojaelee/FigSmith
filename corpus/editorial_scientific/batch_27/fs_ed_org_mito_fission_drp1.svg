@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_mito_fission_drp1: Mitochondrial fission Drp1 ring -->
+  <path d="M 18 64 C 18 42 36 34 50 42 C 58 47 61 55 64 55 C 67 55 70 47 78 42 C 92 34 110 42 110 64 C 110 86 92 94 78 86 C 70 81 67 73 64 73 C 61 73 58 81 50 86 C 36 94 18 86 18 64 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="37" cy="64" rx="14" ry="15" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="91" cy="64" rx="14" ry="15" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="32" y1="52" x2="32" y2="76" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="52" x2="86" y2="76" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37" y1="52" x2="37" y2="76" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="91" y1="52" x2="91" y2="76" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="42" y1="52" x2="42" y2="76" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="52" x2="96" y2="76" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="57" y="44" width="4" height="40" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="62" y="44" width="4" height="40" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="67" y="44" width="4" height="40" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

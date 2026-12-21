@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_morphogen_gradient: Embryonic morphogen patterning -->
+  <rect x="20" y="28" width="88" height="20" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="54" width="88" height="20" rx="5" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="80" width="88" height="20" rx="5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="36" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="36" cy="90" r="3" fill="#36766D" stroke="none" />
+  <circle cx="54" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="54" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="54" cy="90" r="3" fill="#36766D" stroke="none" />
+  <circle cx="74" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="74" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="74" cy="90" r="3" fill="#36766D" stroke="none" />
+  <circle cx="92" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="92" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="92" cy="90" r="3" fill="#36766D" stroke="none" />
+  <line x1="24" y1="38" x2="104" y2="38" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 101.14 39.65 L 104 38 L 101.14 36.35" fill="none" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="104" y1="90" x2="24" y2="90" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 26.86 88.35 L 24 90 L 26.86 91.65" fill="none" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

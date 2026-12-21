@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- U6 Pol III sgRNA expression cassette (fs_ed_epi_sgrna_u6_pol_iii_cassette) | Palette: slate_blue -->
+  <line x1="32" y1="64" x2="96" y2="64" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 32 64 L 24 64 L 24 44 L 18 44 L 18 84 L 24 84 L 24 64" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 96 64 L 104 64 L 104 44 L 110 44 L 110 84 L 104 84 L 104 64" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="42" y="53" width="44" height="22" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="46,53 46,40 60,40" fill="none" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="62,40 57.5,37.52 57.5,42.48" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="54" y1="55" x2="54" y2="73" stroke="#DCE7F3" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="55" x2="74" y2="73" stroke="#DCE7F3" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="24,19.2 28.16,26.4 19.84,26.4" fill="#3F648C" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

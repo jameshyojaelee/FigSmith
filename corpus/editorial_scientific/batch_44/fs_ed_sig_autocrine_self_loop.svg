@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Autocrine self-stimulation loop (fs_ed_sig_autocrine_self_loop) -->
+  <circle cx="64" cy="72" r="26" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="74" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="70" y="43" width="8" height="6" rx="2" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 52 46 C 34 18, 94 18, 76 44" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="75,45 74.66,37.34 77.31,40.66 81.54,41" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="30" r="3.5" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="24" r="3.5" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="30" r="3.5" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

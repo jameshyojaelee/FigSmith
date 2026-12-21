@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_bandpass_filter_circuit: Genetic band-pass filter (dusty_plum) -->
+  <line x1="46" y1="34" x2="76" y2="34" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 70.5 37.19 L 76 34 L 70.5 30.81" fill="none" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="86.27" y1="48.01" x2="70.7" y2="76.24" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="75.51" y1="78.9" x2="65.88" y2="73.58" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37.73" y1="48.01" x2="53.3" y2="76.24" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="58.12" y1="73.58" x2="48.49" y2="78.9" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="30" cy="34" r="13" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="30" cy="34" r="5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="34" r="13" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="34" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="92" r="13" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="92" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 24 106 L 44 106 Q 64 76 84 106 L 104 106" fill="none" stroke="#634C7C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

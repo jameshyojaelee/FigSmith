@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_cooperative_regulatory_enzyme: Cooperative regulatory enzyme -->
+  <path d="M 24 58 C 20 34 38 20 66 22 C 88 24 102 34 104 48 L 86 52 L 82 64 L 86 76 L 104 80 C 100 98 82 108 56 106 C 34 104 26 94 26 84 L 40 78 L 40 68 L 24 64 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="105.5,64 100.75,72.23 91.25,72.23 86.5,64 91.25,55.77 100.75,55.77" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="36.13,75.32 29,80.5 21.87,75.32 24.59,66.93 33.41,66.93" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42 73 C 54 62 66 68 78 64" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2.2" />
+  <circle cx="60" cy="66" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 36 C 56 32 72 32 86 38" fill="none" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 44 94 C 58 98 72 98 84 92" fill="none" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="96" cy="64" r="3.2" fill="#DCE7F3" stroke="none" />
+</svg>

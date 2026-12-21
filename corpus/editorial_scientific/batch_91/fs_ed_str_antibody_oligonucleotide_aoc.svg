@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_antibody_oligonucleotide_aoc: Antibody-oligonucleotide conjugate -->
+  <path d="M 47.5 64 L 47.5 98 A 4.5 4.5 0 0 1 56.5 98 L 56.5 64 A 4.5 4.5 0 0 1 47.5 64 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 59.5 64 L 59.5 98 A 4.5 4.5 0 0 1 68.5 98 L 68.5 64 A 4.5 4.5 0 0 1 59.5 64 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52.39 53.04 L 31.39 29.04 A 4.5 4.5 0 0 1 24.61 34.96 L 45.61 58.96 A 4.5 4.5 0 0 1 52.39 53.04 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 70.39 58.96 L 91.39 34.96 A 4.5 4.5 0 0 1 84.61 29.04 L 63.61 53.04 A 4.5 4.5 0 0 1 70.39 58.96 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="68" y1="80" x2="82" y2="80" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 82 80 C 90 64 98 96 106 76" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 82 86 C 90 102 98 70 106 88" fill="none" stroke="#3F648C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="86" y1="76" x2="86" y2="88" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="94" y1="76" x2="94" y2="88" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="76" x2="102" y2="88" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_fab2_bivalent_fragment: F(ab')2 bivalent fragment -->
+  <rect x="18" y="46" width="18" height="36" rx="7" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="40" y="46" width="18" height="36" rx="7" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="46" width="18" height="36" rx="7" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="92" y="46" width="18" height="36" rx="7" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 27 46 Q 38 30 49 46" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 79 46 Q 90 30 101 46" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="58,64 61,58 64,70 67,58 70,64" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="27" y1="54" x2="27" y2="74" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79" y1="54" x2="79" y2="74" stroke="#F3DDD7" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

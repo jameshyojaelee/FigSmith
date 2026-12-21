@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Sharp threshold switch arrow (fs_ed_sig_threshold_step_switch) -->
+  <line x1="20" y1="96" x2="108" y2="96" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="20" y1="96" x2="20" y2="26" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="17" y1="36" x2="20" y2="36" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="17" y1="88" x2="20" y2="88" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 24 88 L 58 88 L 62 36 L 102 36" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="60" y1="28" x2="60" y2="94" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <polygon points="104,36 96.85,40.23 98.67,36 96.85,31.77" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="60" cy="62" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

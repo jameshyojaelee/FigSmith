@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_pulm_asthma_bronchoconstriction: Asthma bronchoconstriction & mucus -->
+  <circle cx="64" cy="64" r="42" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="30" fill="#A14D3A" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="80,64 71.79,68.5 72,77.86 64,73 56,77.86 56.21,68.5 48,64 56.21,59.5 56,50.14 64,55 72,50.14 71.79,59.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="6" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100" cy="64" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="82" cy="95.18" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="46" cy="95.18" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="28" cy="64" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="46" cy="32.82" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="82" cy="32.82" r="2.2" fill="#F3DDD7" stroke="none" />
+</svg>

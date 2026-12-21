@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_pulm_sleep_apnea_collapse: Upper airway pharyngeal collapse -->
+  <circle cx="64" cy="64" r="42" fill="#5B84B1" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="30" fill="#3F648C" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="80,64 71.79,68.5 72,77.86 64,73 56,77.86 56.21,68.5 48,64 56.21,59.5 56,50.14 64,55 72,50.14 71.79,59.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="6" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100" cy="64" r="2.2" fill="#DCE7F3" stroke="none" />
+  <circle cx="82" cy="95.18" r="2.2" fill="#DCE7F3" stroke="none" />
+  <circle cx="46" cy="95.18" r="2.2" fill="#DCE7F3" stroke="none" />
+  <circle cx="28" cy="64" r="2.2" fill="#DCE7F3" stroke="none" />
+  <circle cx="46" cy="32.82" r="2.2" fill="#DCE7F3" stroke="none" />
+  <circle cx="82" cy="32.82" r="2.2" fill="#DCE7F3" stroke="none" />
+  <line x1="22" y1="64" x2="34" y2="64" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 31.14 65.65 L 34 64 L 31.14 62.35" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="106" y1="64" x2="94" y2="64" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 96.86 62.35 L 94 64 L 96.86 65.65" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- HGPRT purine salvage pathway (fs_ed_met_purine_salvage_hgprt) -->
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="70.8,33 67.4,38.89 60.6,38.89 57.2,33 60.6,27.11 67.4,27.11" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="82.25,41.1 85.92,42.08 84.94,38.41" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="101.8,64 98.4,69.89 91.6,69.89 88.2,64 91.6,58.11 98.4,58.11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="86.9,82.25 85.92,85.92 89.59,84.94" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="70.8,95 67.4,100.89 60.6,100.89 57.2,95 60.6,89.11 67.4,89.11" fill="#D6ECE8" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="45.75,86.9 42.08,85.92 43.06,89.59" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="39.8,64 36.4,69.89 29.6,69.89 26.2,64 29.6,58.11 36.4,58.11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="41.1,45.75 42.08,42.08 38.41,43.06" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

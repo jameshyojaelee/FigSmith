@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Hierarchical TF regulatory cascade -->
+  <line x1="57.36" y1="33.47" x2="39.31" y2="53.78" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M40.01,49.64 L39.31,53.78 L43.34,52.6" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="70.64" y1="33.47" x2="88.69" y2="53.78" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="91.83" y1="50.99" x2="85.55" y2="56.57" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="35.16" y1="71.49" x2="40.52" y2="87.56" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M37.28,84.89 L40.52,87.56 L41.51,83.48" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="40.22" y1="67.69" x2="74.96" y2="91.74" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M70.76,91.54 L74.96,91.74 L73.29,87.88" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="92.84" y1="71.49" x2="87.48" y2="87.56" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="91.46" y1="88.89" x2="83.49" y2="86.24" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="54" y1="98" x2="73" y2="98" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M69.44,100.23 L73,98 L69.44,95.77" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="26" r="8.5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="32" cy="62" r="8.5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96" cy="62" r="8.5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="98" r="8.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="98" r="8.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="5.5" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

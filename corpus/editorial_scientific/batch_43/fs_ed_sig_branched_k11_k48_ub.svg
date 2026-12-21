@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Branched K11/K48 polyubiquitin signal (fs_ed_sig_branched_k11_k48_ub) -->
+  <ellipse cx="46" cy="74" rx="24" ry="18" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="42" cy="74" rx="12" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="32" y1="74" x2="60" y2="74" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="30" cy="82" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="62" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="60" x2="74" y2="52" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="78" y1="50" x2="92" y2="42" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="92" y1="42" x2="76" y2="32" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="32" x2="98" y2="26" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="78" cy="50" r="6.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="42" r="6.2" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="32" r="6.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98" cy="26" r="6.2" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

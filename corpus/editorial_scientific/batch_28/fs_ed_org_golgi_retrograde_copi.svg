@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_golgi_retrograde_copi: Golgi COPI retrograde transport -->
+  <path d="M 29.83 26 Q 64 32 98.17 26 C 103.17 26 103.17 33.5 98.17 33.5 Q 64 39.5 29.83 33.5 C 24.83 33.5 24.83 26 29.83 26 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22.65 41.5 Q 64 47.5 105.35 41.5 C 110.35 41.5 110.35 49 105.35 49 Q 64 55 22.65 49 C 17.65 49 17.65 41.5 22.65 41.5 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 20 57 Q 64 63 108 57 C 113 57 113 64.5 108 64.5 Q 64 70.5 20 64.5 C 15 64.5 15 57 20 57 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22.65 72.5 Q 64 78.5 105.35 72.5 C 110.35 72.5 110.35 80 105.35 80 Q 64 86 22.65 80 C 17.65 80 17.65 72.5 22.65 72.5 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 29.83 88 Q 64 94 98.17 88 C 103.17 88 103.17 95.5 98.17 95.5 Q 64 101.5 29.83 95.5 C 24.83 95.5 24.83 88 29.83 88 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="20" cy="42" r="4.4" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="20" cy="42" r="1.5" fill="#F3DDD7" stroke="none" />
+  <circle cx="22" cy="62" r="4.4" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="22" cy="62" r="1.5" fill="#F3DDD7" stroke="none" />
+  <circle cx="106" cy="42" r="4.4" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="106" cy="42" r="1.5" fill="#F3DDD7" stroke="none" />
+  <circle cx="104" cy="62" r="4.4" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="104" cy="62" r="1.5" fill="#F3DDD7" stroke="none" />
+  <circle cx="64" cy="18" r="4.4" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="18" r="1.5" fill="#F3DDD7" stroke="none" />
+</svg>

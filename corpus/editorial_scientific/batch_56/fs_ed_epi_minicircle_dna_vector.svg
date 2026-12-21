@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Backbone-free minicircle DNA vector (fs_ed_epi_minicircle_dna_vector) | Palette: sage_teal -->
+  <circle cx="64" cy="64" r="28" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="23" fill="#D6ECE8" stroke="#4E9A8F" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="16" fill="#FFFFFF" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <polygon points="64,30.4 69.6,36 64,41.6 58.4,36" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="87" y1="64" x2="92" y2="64" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="87" x2="64" y2="92" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="41" y1="64" x2="36" y2="64" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="41" x2="64" y2="36" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98" y1="36" x2="98" y2="22" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="98,20 95.36,24.8 100.64,24.8" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

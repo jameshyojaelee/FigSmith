@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bilateral dual-hemisphere optic cannula (fs_ed_neu_bilateral_optic_cannula_rig) -->
+  <path d="M18 76 Q64 64 110 76 L110 108 L18 108 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M18 82 Q64 70 110 82" fill="none" stroke="#36766D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="54" y="20" width="20" height="26" rx="3" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="33" x2="74" y2="33" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="48" y="46" width="32" height="10" rx="2.5" fill="#36766D" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="61" y="56" width="6" height="32" rx="1" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <polygon points="61,88 67,88 82,106 46,106" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="99" r="2.2" fill="#D6ECE8" stroke="none" />
+  <circle cx="70" cy="99" r="2.2" fill="#D6ECE8" stroke="none" />
+  <circle cx="24" cy="24" r="3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="24" r="3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

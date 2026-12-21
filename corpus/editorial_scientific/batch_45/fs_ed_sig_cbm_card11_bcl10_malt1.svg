@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- CARD11-BCL10-MALT1 antigen hub (fs_ed_sig_cbm_card11_bcl10_malt1) -->
+  <rect x="16" y="24" width="96" height="13" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
+  <line x1="19" y1="28.16" x2="109" y2="28.16" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19" y1="32.84" x2="109" y2="32.84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="60" y="28" width="8" height="56" rx="3" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="50" r="2.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="76" cy="50" r="2.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="36" cy="50" r="7" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="50" r="7" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="66" r="2.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="76" cy="66" r="2.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="36" cy="66" r="7" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="66" r="7" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="82" r="2.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="76" cy="82" r="2.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="36" cy="82" r="7" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="82" r="7" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="24,18.2 29.02,26.9 18.98,26.9" fill="#9E742B" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

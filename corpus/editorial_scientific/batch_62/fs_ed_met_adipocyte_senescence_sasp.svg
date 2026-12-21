@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Senescent adipose SASP phenotype (fs_ed_met_adipocyte_senescence_sasp) -->
+  <circle cx="52" cy="64" r="30" fill="#94A3B8" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="64" r="22" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="28" cy="64" rx="3.8" ry="8.5" fill="#64748B" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="84" y1="42" x2="98" y2="42" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="104" cy="42" r="4.5" fill="#64748B" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="84" y1="64" x2="98" y2="64" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="104" cy="64" r="5.5" fill="#64748B" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="84" y1="86" x2="98" y2="86" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="104" cy="86" r="4.5" fill="#64748B" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="19" y1="24" x2="29" y2="24" stroke="#64748B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="24" y1="19" x2="24" y2="29" stroke="#64748B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

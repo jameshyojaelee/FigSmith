@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_nephron_glomerulus_organoid: iPSC nephron-glomerulus organoid (dusty_plum) -->
+  <path d="M 28 84 Q 36 40 64 56 T 100 44" fill="none" stroke="#846B9E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="72" r="11" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="72" r="4.5" fill="#FFFFFF" stroke="#634C7C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="50" cy="52" r="11" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="52" r="4.5" fill="#FFFFFF" stroke="#634C7C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="68" cy="58" r="11" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="68" cy="58" r="4.5" fill="#FFFFFF" stroke="#634C7C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="84" cy="66" r="11" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="66" r="4.5" fill="#FFFFFF" stroke="#634C7C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="96" cy="48" r="11" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96" cy="48" r="4.5" fill="#FFFFFF" stroke="#634C7C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="98" y1="22" x2="108" y2="22" stroke="#634C7C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="103" y1="17" x2="103" y2="27" stroke="#634C7C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

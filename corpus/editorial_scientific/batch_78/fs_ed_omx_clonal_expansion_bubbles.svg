@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Single-cell clonal expansion repertoire -->
+  <rect x="18" y="18" width="92" height="92" rx="7" fill="#FFFFFF" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="44" cy="46" r="18" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="42" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="76" r="15" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40" cy="82" r="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="62" r="7" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="92" r="7" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="66" r="6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Centrifugal bile drainage (fs_ed_met_biliary_drainage_centrifugal) -->
+  <polygon points="100.37,43 100.37,85 64,106 27.63,85 27.63,43 64,22" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="74" y1="64" x2="100" y2="64" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="72.66" x2="82" y2="95.18" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="59" y1="72.66" x2="46" y2="95.18" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="54" y1="64" x2="28" y2="64" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="59" y1="55.34" x2="46" y2="32.82" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="55.34" x2="82" y2="32.82" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76.99" y1="71.5" x2="90.85" y2="79.5" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="86.85,79.5 90.85,79.5 88.85,76.04" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="51.01" y1="71.5" x2="37.15" y2="79.5" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="39.15,76.04 37.15,79.5 41.15,79.5" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="49" x2="64" y2="33" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="66,36.46 64,33 62,36.46" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100.37" cy="43" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100.37" cy="43" r="1.8" fill="#FFFFFF" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="100.37" cy="85" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100.37" cy="85" r="1.8" fill="#FFFFFF" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="106" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="106" r="1.8" fill="#FFFFFF" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="27.63" cy="85" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="27.63" cy="85" r="1.8" fill="#FFFFFF" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="27.63" cy="43" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="27.63" cy="43" r="1.8" fill="#FFFFFF" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="22" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="22" r="1.8" fill="#FFFFFF" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="64" r="8" fill="#FFFFFF" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+</svg>

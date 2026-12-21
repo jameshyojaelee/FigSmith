@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_vessel_glycocalyx_shedding: Inflammatory glycocalyx shedding -->
+  <rect x="20" y="74" width="88" height="24" rx="4" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="74" width="24" height="24" rx="3" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="32" cy="86" rx="6.5" ry="4" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="44" y="74" width="24" height="24" rx="3" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="56" cy="86" rx="6.5" ry="4" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="68" y="74" width="24" height="24" rx="3" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="80" cy="86" rx="6.5" ry="4" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="26" y1="74" x2="26" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="56" x2="21" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="52" x2="31" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="26" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="38" y1="74" x2="38" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="56" x2="33" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="52" x2="43" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="38" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="50" y1="74" x2="50" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50" y1="56" x2="45" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50" y1="52" x2="55" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="62" y1="74" x2="62" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="56" x2="57" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="52" x2="67" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="62" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="74" y1="74" x2="74" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="56" x2="69" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="52" x2="79" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="74" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="86" y1="74" x2="86" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="56" x2="81" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="52" x2="91" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="86" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="74" x2="98" y2="44" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98" y1="56" x2="93" y2="48" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98" y1="52" x2="103" y2="44" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="98" cy="42" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34" cy="28" r="2.5" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="24" r="2.8" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="29" r="2.4" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

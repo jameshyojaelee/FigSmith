@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_endo_ghrelin_hunger_drive: Gastric ghrelin orexigenic signal -->
+  <ellipse cx="56" cy="26" rx="24" ry="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="62" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="62" r="8.5" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 38 92 C 42 86, 50 88, 56 94 C 62 88, 70 86, 74 92 C 76 102, 68 108, 60 104 L 56 100 L 52 104 C 44 108, 36 102, 38 92 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="37" x2="56" y2="50" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 54.3 47.06 L 56 50 L 57.7 47.06" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="73" x2="56" y2="85" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 54.3 82.06 L 56 85 L 57.7 82.06" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78 96 C 102 94, 102 28, 82 26" fill="none" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="82" y1="22" x2="82" y2="30" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 96 62 L 76 62" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5 2" />
+  <line x1="76" y1="58" x2="76" y2="66" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="24" y1="96" x2="24" y2="28" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 25.65 30.86 L 24 28 L 22.35 30.86" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

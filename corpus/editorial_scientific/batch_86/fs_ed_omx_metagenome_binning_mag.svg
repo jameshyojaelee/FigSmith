@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Metagenome-assembled genome binning -->
+  <polygon points="20,24 108,24 96,44 32,44" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="34,48 94,48 82,68 46,68" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="48,72 80,72 72,92 56,92" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="18" r="2.6" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="54" cy="18" r="2.6" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="18" r="2.6" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88" cy="18" r="2.6" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="58" y="96" width="12" height="12" rx="3" fill="#FFFFFF" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="64" cy="102" r="2.5" fill="#36766D" stroke="none" />
+  <rect x="96" y="18" width="12" height="12" rx="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

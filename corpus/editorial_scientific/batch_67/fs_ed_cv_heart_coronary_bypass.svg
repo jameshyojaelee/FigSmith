@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_heart_coronary_bypass: Coronary artery bypass graft -->
+  <path d="M 38 24 L 46 24 L 47 47 L 38 47 Z" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 55 47 L 55 32 C 55 25, 58 21, 61 19 L 61 16 L 65 16 L 65 19 L 68 19 L 68 15.5 L 72 15.5 L 72 19.5 L 75 20.5 L 76 16.5 L 80 17.5 L 78 22.5 C 81 25, 83 29, 83 34 L 83 47 L 74 47 L 74 33 C 74 29, 71 27, 68 27 C 65 27, 63 29, 63 33 L 63 47 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 45 45 C 34 46, 28 55, 29 67 C 30 82, 41 96, 56 105 C 66 111, 76 113, 81 109 C 87 104, 94 90, 96 74 C 98 59, 92 47, 81 45 C 73 43, 65 47, 60 47 C 55 47, 50 44, 45 45 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 65 46 L 69 38 C 70 36, 72 35, 75 35 L 87 35 L 87 41 L 76 41 L 73 46 Z" fill="#FFFFFF" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <path d="M 56 50 L 62 50 L 67 102 C 66 104, 62 104, 61 102 Z" fill="#36766D" stroke="none" />
+  <path d="M 60 47 C 50 53, 41 62, 37 76 C 36 84, 41 92, 48 96" fill="none" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 47 C 66 58, 67 74, 71 98" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 66 56 C 75 58, 84 63, 91 72" fill="none" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 67 70 L 79 81" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68 82 L 56 89" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 44 63 L 54 68" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="67" cy="67" r="4.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64.5" y1="64.5" x2="69.5" y2="69.5" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.5" y1="64.5" x2="64.5" y2="69.5" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 63 32 C 88 42, 92 66, 70 80" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

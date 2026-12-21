@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pseudotime gene expression wave cascade -->
+  <path d="M18,20 V108 H108" fill="none" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M28,94 Q46,72 60,64" fill="none" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M60,64 Q76,48 100,32" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M60,64 Q80,72 100,90" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M99.32,35.17 L101,31 L96.51,31.32" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M96.57,90.2 L101,91 L99.78,86.67" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="94" r="4" fill="#634C7C" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44" cy="76" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60" cy="64" r="4.8" fill="#634C7C" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="48" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="76" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="102,18 108,28 96,28" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

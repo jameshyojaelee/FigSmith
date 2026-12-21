@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Giant cholinergic striatal interneuron (fs_ed_neu_cholinergic_striatal_interneuron) -->
+  <path d="M64 64 Q83.56 68.16 98 64" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="98" cy="64" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q74.89 80.77 88.04 88.04" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88.04" cy="88.04" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q59.84 83.56 64 98" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="98" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q47.23 74.89 39.96 88.04" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39.96" cy="88.04" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q44.44 59.84 30 64" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="30" cy="64" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q53.11 47.23 39.96 39.96" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39.96" cy="39.96" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q68.16 44.44 64 30" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="30" r="2.5" fill="#9E742B" stroke="none" />
+  <path d="M64 64 Q80.77 53.11 88.04 39.96" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88.04" cy="39.96" r="2.5" fill="#9E742B" stroke="none" />
+  <circle cx="64" cy="64" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="5.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="98" cy="22" r="2.3" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="26" r="2.3" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="30" r="2.3" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

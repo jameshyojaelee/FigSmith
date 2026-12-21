@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_tyrosine_kinase_domain: Tyrosine kinase catalytic domain -->
+  <path d="M 26 42 C 26 24 44 18 68 20 C 90 22 102 32 100 46 C 98 54 88 56 72 56 L 48 56 C 34 56 26 52 26 42 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 24 84 C 24 68 34 62 48 64 L 74 68 C 92 70 104 76 102 92 C 100 106 82 110 58 108 C 36 106 24 98 24 84 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 32 52 C 24 58 24 66 32 72" fill="none" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 86 68 C 102 64 108 52 96 46" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <line x1="42" y1="34" x2="82" y2="34" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="88" x2="84" y2="88" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46" y1="42" x2="76" y2="42" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44" y1="96" x2="78" y2="96" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="60.2,60 57.1,65.37 50.9,65.37 47.8,60 50.9,54.63 57.1,54.63" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="60" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="73.5" cy="60" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="81" cy="60" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="54" r="6" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

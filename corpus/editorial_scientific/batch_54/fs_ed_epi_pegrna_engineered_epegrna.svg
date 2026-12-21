@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Engineered pegRNA with 3' protective motif (fs_ed_epi_pegrna_engineered_epegrna) | Palette: dusty_plum -->
+  <path d="M 18 76 L 38 76 L 38 36 C 38 24 54 24 54 36 L 54 76 L 74 76 L 74 44 C 74 32 90 32 90 44 L 90 76 L 110 76" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46 28 C 60 18 78 24 82 36" fill="none" stroke="#634C7C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="39" y1="44" x2="53" y2="44" stroke="#846B9E" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="44" x2="89" y2="44" stroke="#846B9E" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="39" y1="54" x2="53" y2="54" stroke="#846B9E" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="54" x2="89" y2="54" stroke="#846B9E" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="39" y1="64" x2="53" y2="64" stroke="#846B9E" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="64" x2="89" y2="64" stroke="#846B9E" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98" y1="36" x2="98" y2="22" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="98,20 95.36,24.8 100.64,24.8" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

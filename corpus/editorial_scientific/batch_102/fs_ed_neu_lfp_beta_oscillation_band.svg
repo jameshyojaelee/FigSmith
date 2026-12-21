@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- LFP beta oscillation 13-30 Hz (fs_ed_neu_lfp_beta_oscillation_band) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="22,62 23.95,49.91 25.91,50.69 27.86,51.66 29.82,68.06 31.77,73.95 33.73,73.95 35.68,68.06 37.64,51.66 39.59,50.69 41.55,49.91 43.5,62 45.45,74.09 47.41,73.31 49.36,72.34 51.32,55.94 53.27,50.05 55.23,50.05 57.18,55.94 59.14,72.34 61.09,73.31 63.05,74.09 65,62 66.95,49.91 68.91,50.69 70.86,51.66 72.82,68.06 74.77,73.95 76.73,73.95 78.68,68.06 80.64,51.66 82.59,50.69 84.55,49.91 86.5,62 88.45,74.09 90.41,73.31 92.36,72.34 94.32,55.94 96.27,50.05 98.23,50.05 100.18,55.94 102.14,72.34 104.09,73.31 106.05,74.09 108,62" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="48" x2="108" y2="48" stroke="#E6DFEE" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="22" y1="76" x2="108" y2="76" stroke="#E6DFEE" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+</svg>

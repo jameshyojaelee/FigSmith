@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_endo_thyroid_storm_surge: Hyperthyroid metabolic storm -->
+  <rect x="18" y="22" width="92" height="84" rx="6" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="106" y2="42" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="64" x2="106" y2="64" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="86" x2="106" y2="86" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="42" y1="26" x2="42" y2="102" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="64" y1="26" x2="64" y2="102" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="86" y1="26" x2="86" y2="102" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <polyline points="22,74 28,36 34,86 41,35 48,86 55,36 62,86 69,35 76,86 83,36 90,86 97,36 104,82" fill="none" stroke="#783526" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="30" x2="102" y2="30" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 99.14 31.65 L 102 30 L 99.14 28.35" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

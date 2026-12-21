@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Local tumor therapy (embolization) (fs_ed_clin_local_tumor_therapy_embolization) | Palette: muted_ochre -->
+  <path d="M 22 92 L 60 54 L 74 68 L 36 106 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 92 L 50 64 L 64 78 L 36 106 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 33 91 L 39 97" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 39 85 L 45 91" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 45 79 L 51 85" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 51 73 L 57 79" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 64 58 L 70 52 L 76 58 L 70 64 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 70 40 H 76 C 76 20 85 20 85 40 C 85 60 76 60 76 40 C 76 20 92 20 92 40 C 92 60 83 60 83 40 C 83 20 99 20 99 40 C 99 60 90 60 90 40 H 105" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="71" cy="40" r="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="40" r="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

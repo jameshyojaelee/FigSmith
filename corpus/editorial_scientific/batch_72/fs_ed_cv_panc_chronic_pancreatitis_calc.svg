@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_panc_chronic_pancreatitis_calc: Chronic calcific pancreatitis -->
+  <path d="M 22 68 C 20 50, 34 40, 48 46 C 64 42, 84 36, 104 34 C 110 38, 108 50, 96 56 C 80 64, 62 72, 48 82 C 34 88, 22 82, 22 68 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 30 68 C 48 64, 72 52, 98 42" fill="none" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="58" r="3.8" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="54" r="3.8" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="48" r="3.8" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="70" r="3.8" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="46" r="3.8" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34" cy="72" r="3.8" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="64,48.5 69.23,52.3 67.23,58.45 60.77,58.45 58.77,52.3" fill="#E2E8F0" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="54" r="1.92" fill="#64748B" stroke="none" />
+</svg>

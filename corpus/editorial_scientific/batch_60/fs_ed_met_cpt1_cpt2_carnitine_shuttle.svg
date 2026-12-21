@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- CPT1-CPT2 carnitine shuttle (fs_ed_met_cpt1_cpt2_carnitine_shuttle) -->
+  <rect x="18" y="36" width="92" height="12" rx="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="76" width="92" height="12" rx="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="106" y2="42" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="82" x2="106" y2="82" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <rect x="48" y="32" width="22" height="20" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="58" y="72" width="22" height="20" rx="5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 59 20 L 59 58 C 59 64, 69 64, 69 72 L 69 106" fill="none" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="66.9,102.36 69,106 71.1,102.36" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="59" cy="62" r="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

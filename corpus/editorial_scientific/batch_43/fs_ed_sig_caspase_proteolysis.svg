@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Caspase site-specific proteolytic cleavage (fs_ed_sig_caspase_proteolysis) -->
+  <rect x="22" y="52" width="34" height="24" rx="6" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="52" width="34" height="24" rx="6" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="24" x2="64" y2="102" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <line x1="54" y1="34" x2="74" y2="48" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74" y1="34" x2="54" y2="48" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="52" cy="30" r="3.5" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="30" r="3.5" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="41" r="3.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

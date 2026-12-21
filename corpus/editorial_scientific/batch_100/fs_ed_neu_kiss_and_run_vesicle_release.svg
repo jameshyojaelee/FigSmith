@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Kiss-and-run transient fusion pore (fs_ed_neu_kiss_and_run_vesicle_release) -->
+  <rect x="16" y="86" width="96" height="22" rx="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="24" y1="97" x2="104" y2="97" stroke="#36766D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="5 3" />
+  <circle cx="64" cy="42" r="20" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="56" cy="38" r="3.2" fill="#4E9A8F" stroke="none" />
+  <circle cx="72" cy="38" r="3.2" fill="#4E9A8F" stroke="none" />
+  <circle cx="64" cy="48" r="3.2" fill="#4E9A8F" stroke="none" />
+  <path d="M42 66 Q48 74 42 84 M48 66 Q42 74 48 84" fill="none" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M80 66 Q86 74 80 84 M86 66 Q80 74 86 84" fill="none" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="20" y1="22" x2="34" y2="22" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="32.4,23.74 36,22 32.4,20.26" fill="#24534C" stroke="none" />
+</svg>

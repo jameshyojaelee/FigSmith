@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_cell_factory_multitray: Multi-tray adherent cell factory (lab_graphite) -->
+  <rect x="24" y="28" width="80" height="74" rx="5" fill="#E2E8F0" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="40" x2="102" y2="40" stroke="#334155" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="28" y="35" width="72" height="4" rx="1" fill="#94A3B8" stroke="none" />
+  <line x1="26" y1="54" x2="102" y2="54" stroke="#334155" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="28" y="49" width="72" height="4" rx="1" fill="#94A3B8" stroke="none" />
+  <line x1="26" y1="68" x2="102" y2="68" stroke="#334155" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="28" y="63" width="72" height="4" rx="1" fill="#94A3B8" stroke="none" />
+  <line x1="26" y1="82" x2="102" y2="82" stroke="#334155" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="28" y="77" width="72" height="4" rx="1" fill="#94A3B8" stroke="none" />
+  <line x1="26" y1="94" x2="102" y2="94" stroke="#334155" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="28" y="89" width="72" height="4" rx="1" fill="#94A3B8" stroke="none" />
+  <rect x="34" y="20" width="12" height="8" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="82" y="20" width="12" height="8" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

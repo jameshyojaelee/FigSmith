@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Morphogen threshold fate boundaries (fs_ed_sig_french_flag_threshold) -->
+  <line x1="18" y1="96" x2="110" y2="96" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="96" x2="18" y2="26" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="40" x2="18" y2="40" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="62" x2="18" y2="62" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="84" x2="18" y2="84" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 22 86 L 38 86 L 38 56 L 106 56" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <path d="M 22 86 L 38 86 C 44 28, 56 28, 66 78 C 72 86, 86 86, 106 86" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="36" r="3.8" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="86" r="3.8" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

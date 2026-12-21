@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Reaction-diffusion Turing spot pattern (fs_ed_sig_turing_morphogen_spots) -->
+  <rect x="20" y="20" width="88" height="88" rx="8" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="20" y1="64" x2="108" y2="64" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="64" y1="20" x2="64" y2="108" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <circle cx="38" cy="38" r="7" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="38" r="2.8" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="34" r="8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="34" r="3.2" fill="#36766D" stroke="none" />
+  <circle cx="90" cy="40" r="6.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="40" r="2.6" fill="#36766D" stroke="none" />
+  <circle cx="46" cy="64" r="8.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="64" r="3.4" fill="#36766D" stroke="none" />
+  <circle cx="78" cy="64" r="7.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="78" cy="64" r="3" fill="#36766D" stroke="none" />
+  <circle cx="36" cy="90" r="6.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="90" r="2.6" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="88" r="8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="88" r="3.2" fill="#36766D" stroke="none" />
+  <circle cx="92" cy="88" r="7" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="88" r="2.8" fill="#36766D" stroke="none" />
+</svg>

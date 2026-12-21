@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pacinian deep-vibration corpuscle (fs_ed_neu_pacinian_lamellar_corpuscle) -->
+  <ellipse cx="64" cy="58" rx="32.76" ry="42" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="58" rx="26.52" ry="34" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="58" rx="20.28" ry="26" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="58" rx="14.04" ry="18" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="58" rx="9.36" ry="12" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="60" y="40" width="8" height="70" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="54" r="2.2" fill="#3F648C" stroke="none" />
+  <circle cx="84" cy="62" r="2.2" fill="#3F648C" stroke="none" />
+</svg>

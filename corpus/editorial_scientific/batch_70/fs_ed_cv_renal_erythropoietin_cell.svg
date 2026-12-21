@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_renal_erythropoietin_cell: Peritubular EPO interstitial cell -->
+  <circle cx="64" cy="64" r="30" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="21" fill="#FFFFFF" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M 42 36 C 56 24, 78 24, 90 40 C 98 52, 96 74, 86 86 C 90 70, 90 52, 82 42 C 74 34, 58 32, 46 40 Z" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="72" cy="32" rx="8" ry="4.5" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82.03" cy="45.97" r="2.1" fill="#A14D3A" stroke="none" />
+  <circle cx="89.5" cy="64" r="2.1" fill="#A14D3A" stroke="none" />
+  <circle cx="82.03" cy="82.03" r="2.1" fill="#A14D3A" stroke="none" />
+  <circle cx="45.97" cy="82.03" r="2.1" fill="#A14D3A" stroke="none" />
+  <circle cx="45.97" cy="45.97" r="2.1" fill="#A14D3A" stroke="none" />
+</svg>

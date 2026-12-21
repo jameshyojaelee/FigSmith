@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_ring_finger_zinc_domain: RING finger dual-zinc domain -->
+  <polygon points="33.16,90 33.16,48.8 34.86,48.8 31.12,42 27.38,48.8 29.08,48.8 29.08,90" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 47.1 38 L 47.1 90 A 4.42 4.42 0 0 1 55.94 90 L 55.94 38 A 4.42 4.42 0 0 1 47.1 38 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42" y1="64" x2="33.16" y2="54" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <line x1="42" y1="64" x2="33.16" y2="74" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <line x1="42" y1="64" x2="49.48" y2="54" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <line x1="42" y1="64" x2="49.48" y2="74" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <circle cx="42" cy="64" r="4.42" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="64" r="1.5" fill="#E6DFEE" stroke="none" />
+  <polygon points="77.16,90 77.16,48.8 78.86,48.8 75.12,42 71.38,48.8 73.08,48.8 73.08,90" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 91.1 38 L 91.1 90 A 4.42 4.42 0 0 1 99.94 90 L 99.94 38 A 4.42 4.42 0 0 1 91.1 38 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="86" y1="64" x2="77.16" y2="54" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <line x1="86" y1="64" x2="77.16" y2="74" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <line x1="86" y1="64" x2="93.48" y2="54" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <line x1="86" y1="64" x2="93.48" y2="74" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,1.8" />
+  <circle cx="86" cy="64" r="4.42" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="64" r="1.5" fill="#E6DFEE" stroke="none" />
+</svg>

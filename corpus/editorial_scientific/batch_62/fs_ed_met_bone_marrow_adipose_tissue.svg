@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bone marrow adipose tissue BMAT (fs_ed_met_bone_marrow_adipose_tissue) -->
+  <circle cx="46" cy="46" r="16" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="47" cy="46" r="11.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="46" r="16" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="81" cy="46" r="11.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="72" r="16" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="65" cy="72" r="11.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="78" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="39" cy="78" r="8.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="90" cy="78" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="91" cy="78" r="8.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="31.5,24 27.75,30.5 20.25,30.5 16.5,24 20.25,17.5 27.75,17.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

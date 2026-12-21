@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Interim analysis (event rates) (fs_ed_clin_interim_analysis_event_rates) | Palette: lab_graphite -->
+  <rect x="22" y="21" width="83" height="63" rx="6" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="28" y="27" width="71" height="50" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 35 35 V 68 H 70" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="39" y="55" width="7" height="12" rx="1" fill="#94A3B8" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="50" y="47" width="7" height="20" rx="1" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="61" y="37" width="7" height="30" rx="1" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="75" y="30" width="19" height="7" rx="1" fill="#64748B" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 76 45 H 94" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 76 51 H 87" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 76 57 H 92" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 76 63 H 83" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="54" y="84" width="19" height="14" rx="2" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="98" width="51" height="7" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

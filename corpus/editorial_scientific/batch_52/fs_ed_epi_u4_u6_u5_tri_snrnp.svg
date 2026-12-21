@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- U4/U6.U5 tri-snRNP spliceosome recruitment (fs_ed_epi_u4_u6_u5_tri_snrnp) | Palette: muted_ochre -->
+  <rect x="16" y="74" width="24" height="14" rx="3" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="88" y="74" width="24" height="14" rx="3" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 40 81 C 42 28 86 28 88 81" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="64" r="7.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="64" r="7.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="46" r="10" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="34" r="6.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="74" cy="34" r="6.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="106" r="3" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="106" r="3" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="74" cy="106" r="3" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

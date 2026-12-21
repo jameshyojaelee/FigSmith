@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Four-step linear signaling relay (fs_ed_sig_multi_step_cascade) -->
+  <circle cx="24" cy="64" r="7.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="24" cy="64" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="33" y1="64" x2="41" y2="64" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="42,64 36.28,67.38 37.74,64 36.28,60.62" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="51" cy="64" r="7.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="51" cy="64" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="60" y1="64" x2="68" y2="64" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="69,64 63.28,67.38 64.74,64 63.28,60.62" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="78" cy="64" r="7.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="78" cy="64" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="87" y1="64" x2="94" y2="64" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="95,64 89.28,67.38 90.74,64 89.28,60.62" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="104" cy="64" r="7.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="104" cy="64" r="3.38" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

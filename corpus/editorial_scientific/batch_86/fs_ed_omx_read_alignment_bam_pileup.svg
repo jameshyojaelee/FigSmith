@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Reference read alignment BAM pileup -->
+  <rect x="18" y="22" width="92" height="12" rx="2" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="42" width="42" height="10" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="66" y="42" width="42" height="10" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="30" y="58" width="48" height="10" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="62" y="58" width="4" height="10" fill="#3F648C" stroke="none" />
+  <rect x="22" y="74" width="38" height="10" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="64" y="74" width="44" height="10" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="36" y="90" width="52" height="10" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="62" y="90" width="4" height="10" fill="#3F648C" stroke="none" />
+  <line x1="64" y1="34" x2="64" y2="106" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Fatty acid synthase FASN dimer (fs_ed_met_fasn_palmitate_synthase) -->
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="70.8,33 67.4,38.89 60.6,38.89 57.2,33 60.6,27.11 67.4,27.11" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="73.66,36.35 77.45,36.07 75.31,32.93" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="95.04,44.67 91.64,50.56 84.84,50.56 81.44,44.67 84.84,38.78 91.64,38.78" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="91.64,54.32 94.22,57.1 95.34,53.47" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="101.02,70.9 97.62,76.79 90.82,76.79 87.42,70.9 90.82,65.01 97.62,65.01" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="88.8,79.57 88.24,83.33 91.77,81.94" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="84.25,91.93 80.85,97.82 74.05,97.82 70.65,91.93 74.05,86.04 80.85,86.04" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="67.29,93.1 64,95 67.29,96.9" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="57.35,91.93 53.95,97.82 47.15,97.82 43.75,91.93 47.15,86.04 53.95,86.04" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="43.3,84.72 39.76,83.33 40.33,87.09" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="40.58,70.9 37.18,76.79 30.38,76.79 26.98,70.9 30.38,65.01 37.18,65.01" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="34.9,60.73 33.78,57.1 31.19,59.89" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="46.56,44.67 43.16,50.56 36.36,50.56 32.96,44.67 36.36,38.78 43.16,38.78" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="48.41,39.21 50.55,36.07 46.76,35.79" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="10.5" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="4.2" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

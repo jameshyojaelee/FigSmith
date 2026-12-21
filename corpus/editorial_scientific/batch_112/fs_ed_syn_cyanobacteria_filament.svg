@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_cyanobacteria_filament: Nitrogen-fixing cyanobacteria heterocyst (sage_teal) -->
+  <circle cx="28" cy="64" r="11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="26" cy="62" r="4" fill="#D6ECE8" stroke="none" />
+  <circle cx="46" cy="56" r="11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="54" r="4" fill="#D6ECE8" stroke="none" />
+  <circle cx="64" cy="64" r="11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="62" r="4" fill="#D6ECE8" stroke="none" />
+  <circle cx="82" cy="56" r="11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="80" cy="54" r="4" fill="#D6ECE8" stroke="none" />
+  <circle cx="100" cy="64" r="11" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98" cy="62" r="4" fill="#D6ECE8" stroke="none" />
+  <circle cx="103" cy="23" r="5.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="2.2" fill="#36766D" stroke="none" />
+</svg>

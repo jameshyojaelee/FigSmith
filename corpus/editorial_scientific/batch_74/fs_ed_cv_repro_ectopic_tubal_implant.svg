@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_ectopic_tubal_implant: Tubal ectopic implantation -->
+  <path d="M 38 18 L 68 18 L 68 42 C 92 34, 106 50, 104 66 C 102 82, 86 92, 68 84 L 68 110 L 38 110 Z" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46 18 L 60 18 L 60 48 C 80 42, 94 52, 93 65 C 92 77, 78 84, 60 78 L 60 110 L 46 110 Z" fill="#FFFFFF" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="53" y1="24" x2="53" y2="102" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 51.3 99.06 L 53 102 L 54.7 99.06" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 66 64 C 76 54, 86 58, 86 66 C 86 74, 76 76, 68 70" fill="none" stroke="#A14D3A" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="34" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="42" cy="64" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="42" cy="94" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="84" cy="64" r="7.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="64" r="3.38" fill="#A14D3A" stroke="none" />
+</svg>

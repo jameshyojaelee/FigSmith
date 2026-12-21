@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- PCSK9 neutralizing monoclonal antibody (fs_ed_met_pcsk9_neutralizing_antibody) -->
+  <rect x="56" y="62" width="16" height="42" rx="6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="66" x2="64" y2="100" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58" y1="74" x2="70" y2="74" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58" y1="82" x2="70" y2="82" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 56 64 L 30 34 L 40 26 L 64 54 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 72 64 L 98 34 L 88 26 L 64 54 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="26" cy="28" r="6.5" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="28" r="6.5" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

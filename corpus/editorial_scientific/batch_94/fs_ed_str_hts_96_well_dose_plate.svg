@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_hts_96_well_dose_plate: 96-well dose-response plate -->
+  <rect x="16" y="28" width="96" height="72" rx="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="25" cy="38" r="4.6" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44.5" cy="38" r="4.6" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="38" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="83.5" cy="38" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="103" cy="38" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="25" cy="64" r="4.6" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44.5" cy="64" r="4.6" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="4.6" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="83.5" cy="64" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="103" cy="64" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="25" cy="90" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="44.5" cy="90" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="64" cy="90" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="83.5" cy="90" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="103" cy="90" r="4.6" fill="#FFFFFF" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+</svg>

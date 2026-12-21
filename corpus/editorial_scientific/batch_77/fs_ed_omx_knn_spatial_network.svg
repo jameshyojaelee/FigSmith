@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- K-nearest spatial adjacency network -->
+  <rect x="18" y="18" width="92" height="92" rx="7" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="22,22 56,22 60,48 38,56 22,46" fill="#FFFFFF" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <polygon points="56,22 106,22 106,50 80,54 60,48" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="22,46 38,56 44,82 22,86" fill="#FFFFFF" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <polygon points="38,56 60,48 80,54 76,80 44,82" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="80,54 106,50 106,84 76,80" fill="#FFFFFF" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <polygon points="22,86 44,82 66,106 22,106" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,82 76,80 106,84 106,106 66,106" fill="#FFFFFF" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="41" y1="38" x2="83" y2="37" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="41" y1="38" x2="31" y2="68" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="41" y1="38" x2="60" y2="65" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="83" y1="37" x2="60" y2="65" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="83" y1="37" x2="92" y2="68" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="31" y1="68" x2="60" y2="65" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="60" y1="65" x2="92" y2="68" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="31" y1="68" x2="38" y2="95" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="60" y1="65" x2="38" y2="95" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="60" y1="65" x2="78" y2="94" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="68" x2="78" y2="94" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="38" y1="95" x2="78" y2="94" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="41" cy="38" r="4.3" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="83" cy="37" r="4.3" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="31" cy="68" r="4.3" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60" cy="65" r="5.6" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="68" r="4.3" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="95" r="4.3" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="94" r="4.3" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

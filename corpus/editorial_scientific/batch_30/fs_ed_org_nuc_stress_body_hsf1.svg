@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_nuc_stress_body_hsf1: Nuclear stress body HSF1 -->
+  <polygon points="99.5,64 87.82,77.75 81.75,94.74 64,91.5 46.25,94.74 40.18,77.75 28.5,64 40.18,50.25 46.25,33.26 64,36.5 81.75,33.26 87.82,50.25" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="11" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="4.62" fill="#A14D3A" stroke="none" />
+  <line x1="64" y1="64" x2="64" y2="64" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="46" cy="46" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="46" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="86" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="22" cy="22" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="20" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="20" cy="28" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

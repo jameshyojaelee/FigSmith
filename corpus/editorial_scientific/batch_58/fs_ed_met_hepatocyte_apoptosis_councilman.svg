@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Apoptotic Councilman body (fs_ed_met_hepatocyte_apoptosis_councilman) -->
+  <polygon points="34,24 94,24 108,64 94,104 34,104 20,64" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="56" r="7.5" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="74" cy="60" r="6" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="76" r="5.5" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="78" r="4" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40" cy="74" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="40" r="3.8" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 42 L 50 48 M 80 46 L 74 52" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 38 64 A 26 26 0 1 0 90 64 A 26 26 0 1 0 38 64 Z" fill="none" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+</svg>

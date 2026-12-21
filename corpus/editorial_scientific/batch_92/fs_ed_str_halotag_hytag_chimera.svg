@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_halotag_hytag_chimera: Bivalent hydrophobic-cage degrader -->
+  <path d="M 63.11 60.17 Q 63.76 64 63.11 67.83 Q 62.45 71.66 60.75 74.83 Q 59.05 78 56.86 80.34 Q 54.68 82.68 52.4 84.49 Q 50.12 86.31 47.75 87.91 Q 45.37 89.52 42.69 90.76 Q 40 92 36.99 92.29 Q 33.98 92.58 31.05 91.38 Q 28.12 90.19 25.84 87.55 Q 23.56 84.92 22.26 81.46 Q 20.95 78 20.45 74.42 Q 19.95 70.84 19.86 67.42 Q 19.76 64 19.86 60.58 Q 19.95 57.16 20.45 53.58 Q 20.95 50 22.26 46.54 Q 23.56 43.08 25.84 40.45 Q 28.12 37.81 31.05 36.62 Q 33.98 35.42 36.99 35.71 Q 40 36 42.69 37.24 Q 45.37 38.48 47.75 40.09 Q 50.12 41.69 52.4 43.51 Q 54.68 45.32 56.86 47.66 Q 59.05 50 60.75 53.17 Q 62.45 56.34 63.11 60.17 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="60,64 66,58 72,70 78,64" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="94,49 106.99,56.5 106.99,71.5 94,79 81.01,71.5 81.01,56.5" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="94" y1="49" x2="94" y2="79" stroke="#F3DDD7" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="81" y1="56.5" x2="107" y2="71.5" stroke="#F3DDD7" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="81" y1="71.5" x2="107" y2="56.5" stroke="#F3DDD7" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 30 48 C 28 58 28 70 30 80" fill="none" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44" cy="64" r="5" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

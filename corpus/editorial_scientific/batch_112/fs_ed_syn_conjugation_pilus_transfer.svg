@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_conjugation_pilus_transfer: Bacterial conjugation pilus transfer (slate_blue) -->
+  <rect x="16" y="46" width="36" height="36" rx="16" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="76" y="46" width="36" height="36" rx="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="50" y="60" width="28" height="8" rx="2" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="64" r="9" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="64" r="9" fill="#FFFFFF" stroke="#3F648C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <line x1="42" y1="64" x2="84" y2="64" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 79.5 66.61 L 84 64 L 79.5 61.39" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34" cy="64" r="3.2" fill="#3F648C" stroke="none" />
+</svg>

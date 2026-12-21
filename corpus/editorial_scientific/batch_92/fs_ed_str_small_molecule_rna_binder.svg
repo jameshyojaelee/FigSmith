@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_small_molecule_rna_binder: Structured RNA hairpin ligand -->
+  <path d="M 24 102 L 24 46 C 24 24 50 24 50 46 L 50 102" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="52" x2="48" y2="52" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="62" x2="48" y2="62" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="74" x2="48" y2="74" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="84" x2="48" y2="84" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="94" x2="48" y2="94" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="60.5,66 57.25,71.63 50.75,71.63 47.5,66 50.75,60.37 57.25,60.37" fill="#3F648C" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="61,66 66,60 71,72 76,66" fill="none" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 112.31 62.29 Q 112.5 66 112.31 69.71 Q 112.13 73.43 110.87 76.6 Q 109.61 79.78 107.81 82.08 Q 106.02 84.38 104.01 85.78 Q 101.99 87.17 99.97 87.83 Q 97.94 88.5 95.97 88.69 Q 94 88.88 92.03 88.69 Q 90.06 88.5 88.03 87.83 Q 86.01 87.17 83.99 85.78 Q 81.98 84.38 80.19 82.08 Q 78.39 79.78 77.13 76.6 Q 75.87 73.43 75.42 69.71 Q 74.96 66 75.42 62.29 Q 75.87 58.57 77.13 55.4 Q 78.39 52.22 80.19 49.92 Q 81.98 47.62 83.99 46.22 Q 86.01 44.83 88.03 44.17 Q 90.06 43.5 92.03 43.31 Q 94 43.12 95.97 43.31 Q 97.94 43.5 99.97 44.17 Q 101.99 44.83 104.01 46.22 Q 106.02 47.62 107.81 49.92 Q 109.61 52.22 110.87 55.4 Q 112.13 58.57 112.31 62.29 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

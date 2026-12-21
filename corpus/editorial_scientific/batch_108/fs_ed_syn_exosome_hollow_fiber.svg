@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_exosome_hollow_fiber: Extracellular vesicle production cartridge (sage_teal) -->
+  <rect x="24" y="38" width="80" height="52" rx="8" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="46" width="8" height="36" rx="2" fill="#36766D" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="102" y="46" width="8" height="36" rx="2" fill="#36766D" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="46" width="76" height="4.5" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="54" width="76" height="4.5" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="62" width="76" height="4.5" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="70" width="76" height="4.5" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="78" width="76" height="4.5" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="36" y="26" width="10" height="12" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="82" y="90" width="10" height="12" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="103" cy="23" r="5.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="2.2" fill="#36766D" stroke="none" />
+</svg>

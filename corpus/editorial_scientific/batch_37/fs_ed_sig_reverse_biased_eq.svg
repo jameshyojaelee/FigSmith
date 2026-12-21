@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Reverse-biased equilibrium (fs_ed_sig_reverse_biased_eq) -->
+  <polygon points="35.5,64 30.75,72.23 21.25,72.23 16.5,64 21.25,55.77 30.75,55.77" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="30.94,64 28.47,68.28 23.53,68.28 21.06,64 23.53,59.72 28.47,59.72" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="111.5,64 106.75,72.23 97.25,72.23 92.5,64 97.25,55.77 106.75,55.77" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="106.94,64 104.47,68.28 99.53,68.28 97.06,64 99.53,59.72 104.47,59.72" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="38" y1="57" x2="88" y2="57" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="90,57 82.85,61.23 84.67,57 82.85,52.77" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="90" y1="71" x2="40" y2="71" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="38,71 45.15,66.78 43.33,71 45.15,75.22" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="46" y1="76" x2="82" y2="76" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

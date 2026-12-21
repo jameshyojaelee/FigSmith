@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_phase_separating_idr_condensate: Disordered condensation ensemble -->
+  <path d="M 20 84 C 30 28 50 104 66 44 C 78 18 92 98 108 42" fill="none" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 62 C 38 102 54 24 72 78 C 86 108 98 32 108 66" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3.5,2.5" />
+  <path d="M 24 42 C 42 54 56 88 76 34 C 92 22 102 76 108 86" fill="none" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <circle cx="38" cy="52" r="4.2" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="52" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="66" cy="44" r="4.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="44" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="90" cy="68" r="4.2" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="68" r="1.8" fill="#A14D3A" stroke="none" />
+</svg>

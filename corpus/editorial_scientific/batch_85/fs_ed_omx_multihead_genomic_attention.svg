@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Long-range genomic enhancer attention -->
+  <rect x="20" y="36" width="10" height="68" rx="2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="20" width="68" height="10" rx="2" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="36" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="55" y="36" width="16" height="16" rx="1.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="36" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="89" y="36" width="16" height="16" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="53" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="55" y="53" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="53" width="16" height="16" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="89" y="53" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="70" width="16" height="16" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="55" y="70" width="16" height="16" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="70" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="89" y="70" width="16" height="16" rx="1.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="87" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="55" y="87" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="87" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="89" y="87" width="16" height="16" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="5.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

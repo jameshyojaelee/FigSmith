@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- 21-nt siRNA duplex with 3' overhangs (fs_ed_epi_sirna_21nt_overhang_duplex) | Palette: sage_teal -->
+  <line x1="26" y1="56" x2="102" y2="56" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="72" x2="94" y2="72" stroke="#36766D" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="32" y1="56" x2="32" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="42" y1="56" x2="42" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="56" x2="52" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="56" x2="62" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="56" x2="72" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="56" x2="82" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="56" x2="92" y2="72" stroke="#4E9A8F" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="26" cy="56" r="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="72" r="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_cell_membrane_camouflaged_np: Cell-membrane coated nanoparticle -->
+  <circle cx="64" cy="64" r="44" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="34" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="24" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="14" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78" y1="64" x2="108" y2="64" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <line x1="64" y1="78" x2="64" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <line x1="50" y1="64" x2="20" y2="64" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <line x1="64" y1="50" x2="64" y2="20" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+</svg>

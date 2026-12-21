@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Engineered homing meganuclease (fs_ed_epi_meganuclease_homing_enzyme) | Palette: muted_ochre -->
+  <line x1="25.6" y1="64" x2="25.6" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="35.2" y1="64" x2="35.2" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44.8" y1="64" x2="44.8" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="54.4" y1="64" x2="54.4" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="64" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="73.6" y1="64" x2="73.6" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="83.2" y1="64" x2="83.2" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92.8" y1="64" x2="92.8" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102.4" y1="64" x2="102.4" y2="72" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="64" x2="112" y2="64" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="72" x2="112" y2="72" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 30 62 C 30 28 56 26 64 42 C 72 26 98 28 98 62 C 88 56 74 56 64 62 C 54 56 40 56 30 62 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="44" r="5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="44" r="5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

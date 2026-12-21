@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_heme_protein_c_s_anticoag: Protein C/S thrombomodulin brake -->
+  <line x1="22" y1="42" x2="54" y2="42" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74" y1="42" x2="106" y2="42" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="22" y1="68" x2="50" y2="68" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="78" y1="68" x2="106" y2="68" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 64 55 L 74 44 A 15 15 0 1 0 74 66 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="94" r="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="94" r="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="40" y1="94" x2="44" y2="94" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="78" cy="94" r="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="94" r="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="84" y1="94" x2="88" y2="94" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="55" r="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="55" r="2.7" fill="#36766D" stroke="none" />
+</svg>

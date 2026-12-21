@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Amplified multi-step cascade (fs_ed_sig_multi_step_double_arrow) -->
+  <polygon points="31.5,64 27.75,70.5 20.25,70.5 16.5,64 20.25,57.5 27.75,57.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="27.9,64 25.95,67.38 22.05,67.38 20.1,64 22.05,60.62 25.95,60.62" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="33" y1="64" x2="41" y2="64" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="37.58,64 33.42,66.7 33.42,61.3" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="42,64 36.8,67.22 36.8,60.78" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="58.5,64 54.75,70.5 47.25,70.5 43.5,64 47.25,57.5 54.75,57.5" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="54.9,64 52.95,67.38 49.05,67.38 47.1,64 49.05,60.62 52.95,60.62" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="60" y1="64" x2="68" y2="64" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="64.58,64 60.42,66.7 60.42,61.3" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="69,64 63.8,67.22 63.8,60.78" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="85.5,64 81.75,70.5 74.25,70.5 70.5,64 74.25,57.5 81.75,57.5" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="81.9,64 79.95,67.38 76.05,67.38 74.1,64 76.05,60.62 79.95,60.62" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="87" y1="64" x2="94" y2="64" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="90.58,64 86.42,66.7 86.42,61.3" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="95,64 89.8,67.22 89.8,60.78" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="111.5,64 107.75,70.5 100.25,70.5 96.5,64 100.25,57.5 107.75,57.5" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="107.9,64 105.95,67.38 102.05,67.38 100.1,64 102.05,60.62 105.95,60.62" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

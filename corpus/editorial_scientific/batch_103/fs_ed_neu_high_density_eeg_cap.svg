@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- High-density 128-channel EEG cap (fs_ed_neu_high_density_eeg_cap) -->
+  <polygon points="58,22 64,15 70,22" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="22" cy="64" rx="4.5" ry="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="106" cy="64" rx="4.5" ry="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="40" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="26" x2="64" y2="102" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="26" y1="64" x2="102" y2="64" stroke="#36766D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <circle cx="64" cy="38" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="90" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="46" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="46" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="64" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="64" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="82" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="82" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="88,23 89.43,20.26 90.86,19.59 92.29,21.48 93.71,24.52 95.14,26.41 96.57,25.74 98,23 99.43,20.26 100.86,19.59 102.29,21.48 103.71,24.52 105.14,26.41 106.57,25.74 108,23" fill="none" stroke="#36766D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

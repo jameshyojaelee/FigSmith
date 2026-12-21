@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Rich-club cortical hub network (fs_ed_neu_rich_club_hub_connectome) -->
+  <circle cx="64" cy="64" r="40" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M64 24 Q64 64 92.28 92.28" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M64 24 Q64 64 35.72 92.28" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M92.28 35.72 Q64 64 64 104" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M104 64 Q64 64 24 64" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M104 64 Q64 64 35.72 35.72" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M92.28 92.28 Q64 64 24 64" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M64 104 Q64 64 35.72 35.72" fill="none" stroke="#C86D58" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="24" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92.28" cy="35.72" r="4.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="104" cy="64" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92.28" cy="92.28" r="4.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="104" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="35.72" cy="92.28" r="4.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="24" cy="64" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="35.72" cy="35.72" r="4.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="6.5" fill="none" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="2.5" fill="#A14D3A" stroke="none" />
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ataxic irregular gait walkway trace (fs_ed_neu_gait_ataxia_irregular_stride) -->
+  <rect x="16" y="40" width="96" height="48" rx="4" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="16" y1="64" x2="112" y2="64" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="4 3" />
+  <ellipse cx="28" cy="54" rx="5" ry="3.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="32.5" cy="51.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <circle cx="32.5" cy="56.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <ellipse cx="44" cy="74" rx="5" ry="3.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48.5" cy="71.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <circle cx="48.5" cy="76.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <ellipse cx="60" cy="54" rx="5" ry="3.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64.5" cy="51.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <circle cx="64.5" cy="56.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <ellipse cx="76" cy="74" rx="5" ry="3.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="80.5" cy="71.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <circle cx="80.5" cy="76.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <ellipse cx="92" cy="54" rx="5" ry="3.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96.5" cy="51.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <circle cx="96.5" cy="56.5" r="1.4" fill="#A14D3A" stroke="none" />
+  <line x1="90" y1="109" x2="108" y2="109" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="108" y1="99" x2="108" y2="109" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

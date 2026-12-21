@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_biparatopic_antibody_complex: Biparatopic dual-epitope antibody -->
+  <path d="M 52.2 66 L 52.2 100 A 4.8 4.8 0 0 1 61.8 100 L 61.8 66 A 4.8 4.8 0 0 1 52.2 66 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 66.2 66 L 66.2 100 A 4.8 4.8 0 0 1 75.8 100 L 75.8 66 A 4.8 4.8 0 0 1 66.2 66 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="86" r="3.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 57.77 55.03 L 35.77 27.03 A 4.8 4.8 0 0 1 28.23 32.97 L 50.23 60.97 A 4.8 4.8 0 0 1 57.77 55.03 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46.23 59.31 L 26.23 35.31 A 4.2 4.2 0 0 1 19.77 40.69 L 39.77 64.69 A 4.2 4.2 0 0 1 46.23 59.31 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="24" cy="24" r="6" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 77.77 60.97 L 99.77 32.97 A 4.8 4.8 0 0 1 92.23 27.03 L 70.23 55.03 A 4.8 4.8 0 0 1 77.77 60.97 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 88.23 64.69 L 108.23 40.69 A 4.2 4.2 0 0 1 101.77 35.31 L 81.77 59.31 A 4.2 4.2 0 0 1 88.23 64.69 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="104,17.2 109.89,27.4 98.11,27.4" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_mito_tubular_cristae: Mitochondrion tubular cristae -->
+  <path d="M 19 64 C 19 30 109 30 109 64 C 109 92 86.5 95 64 88.4 C 41.5 95 19 92 19 64 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 25 64 C 25 37.3 103 37.3 103 64 C 103 86.5 83.5 88.3 64 83.5 C 44.5 88.3 25 86.5 25 64 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="63" rx="34" ry="18" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="40.88" cy="57.5" r="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40.88" cy="57.5" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="52.44" cy="68.5" r="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52.44" cy="68.5" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="64" cy="57.5" r="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="57.5" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="75.56" cy="68.5" r="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75.56" cy="68.5" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="87.12" cy="57.5" r="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="87.12" cy="57.5" r="1.8" fill="#A14D3A" stroke="none" />
+  <circle cx="48" cy="71" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="55" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

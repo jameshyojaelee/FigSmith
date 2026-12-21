@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Binucleate polyploid hepatocyte (fs_ed_met_hepatocyte_binucleate) -->
+  <polygon points="34,24 94,24 108,64 94,104 34,104 20,64" fill="#E6DFEE" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42" y1="24" x2="42" y2="18" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="42" y1="104" x2="42" y2="110" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="24" x2="52" y2="18" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="104" x2="52" y2="110" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="24" x2="62" y2="18" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="104" x2="62" y2="110" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="24" x2="72" y2="18" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="104" x2="72" y2="110" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="24" x2="82" y2="18" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="104" x2="82" y2="110" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="106" cy="64" r="6.5" fill="#FFFFFF" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="101" cy="56" r="2.2" fill="#634C7C" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="101" cy="72" r="2.2" fill="#634C7C" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="64" r="12.5" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="64" r="12.5" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="62" r="3.5" fill="#634C7C" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="62" r="3.5" fill="#634C7C" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

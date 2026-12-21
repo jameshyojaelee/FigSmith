@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_sbol_promoter: SBOL constitutive promoter (slate_blue) -->
+  <line x1="18" y1="74" x2="110" y2="74" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="20" cy="74" r="2.1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108" cy="74" r="2.1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 74 L 42 40 L 76 40" fill="none" stroke="#2B4663" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="74,33 88,40 74,47" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="69.5" width="16" height="9" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="69.5" x2="42" y2="78.5" stroke="#3F648C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="70" x2="26" y2="78" stroke="#3F648C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="70" x2="96" y2="78" stroke="#3F648C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

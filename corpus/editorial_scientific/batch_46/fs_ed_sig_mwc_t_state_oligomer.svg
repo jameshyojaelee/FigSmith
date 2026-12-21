@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- MWC concerted T-state tense oligomer (fs_ed_sig_mwc_t_state_oligomer) -->
+  <line x1="58" y1="44" x2="70" y2="44" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58" y1="84" x2="70" y2="84" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44" y1="58" x2="44" y2="70" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="84" y1="58" x2="84" y2="70" stroke="#334155" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="30" y="30" width="28" height="28" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="30" width="28" height="28" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="30" y="70" width="28" height="28" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70" y="70" width="28" height="28" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

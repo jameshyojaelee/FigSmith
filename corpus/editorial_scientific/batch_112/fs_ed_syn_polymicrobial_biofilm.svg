@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_polymicrobial_biofilm: Multispecies polymicrobial biofilm (dusty_plum) -->
+  <rect x="16" y="94" width="96" height="10" rx="2" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 20 94 C 22 44 48 28 64 28 C 80 28 106 44 108 94 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="36" y="74" width="16" height="8" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(-15 44 78)" />
+  <rect x="58" y="70" width="16" height="8" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(12 66 74)" />
+  <rect x="74" y="76" width="16" height="8" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(-10 82 80)" />
+  <rect x="46" y="52" width="16" height="8" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(20 54 56)" />
+  <rect x="66" y="50" width="16" height="8" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(-22 74 54)" />
+  <rect x="54" y="38" width="16" height="8" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(0 62 42)" />
+  <circle cx="98" cy="24" r="2.3" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="18" r="2.3" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108" cy="25" r="2.3" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

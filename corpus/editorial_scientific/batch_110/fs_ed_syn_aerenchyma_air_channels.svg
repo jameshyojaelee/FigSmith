@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_aerenchyma_air_channels: Flood-adapted root aerenchyma (slate_blue) -->
+  <circle cx="64" cy="64" r="34" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="20" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="10" fill="#3F648C" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="64" x2="111" y2="64" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88.04" y1="88.04" x2="97.23" y2="97.23" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="39.96" y1="88.04" x2="30.77" y2="97.23" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="30" y1="64" x2="17" y2="64" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="39.96" y1="39.96" x2="30.77" y2="30.77" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88.04" y1="39.96" x2="97.23" y2="30.77" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="98" cy="24" r="2.3" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="18" r="2.3" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108" cy="25" r="2.3" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

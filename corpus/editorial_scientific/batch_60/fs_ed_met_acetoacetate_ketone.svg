@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Acetoacetate ketone body (fs_ed_met_acetoacetate_ketone) -->
+  <polyline points="37,58 55,72 73,58 91,72" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="37" cy="58" r="5.8" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="55" cy="72" r="5.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="73" cy="58" r="5.8" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="91" cy="72" r="7" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="91" y1="65" x2="97" y2="56" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="98" cy="54" r="3.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="91" y1="79" x2="97" y2="88" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="98" cy="90" r="3.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="31" y1="58" x2="23" y2="58" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="22" cy="58" r="2.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="31.5,24 24,31.5 16.5,24 24,16.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Alternative polyadenylation (APA) site choice (fs_ed_epi_alternative_polyadenylation) | Palette: sage_teal -->
+  <path d="M 18 64 L 84 64" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="58" cy="52" rx="16" ry="12" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="74" cy="64" r="8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="64" r="3.2" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="64" r="3.2" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="64" r="3.2" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="110" cy="64" r="3.2" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="24" y="59" width="14" height="10" rx="2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="58" y1="44" x2="58" y2="60" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46" y1="106" x2="82" y2="106" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="84,106 79.5,103.53 79.5,108.47" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,106 48.5,108.47 48.5,103.53" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

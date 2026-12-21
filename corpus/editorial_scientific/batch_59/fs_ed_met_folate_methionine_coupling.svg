@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Folate-methionine coupled cycles (fs_ed_met_folate_methionine_coupling) -->
+  <circle cx="44" cy="64" r="22" fill="none" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="64" r="22" fill="none" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="59.56" cy="79.56" r="5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="99.56" cy="79.56" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="28.44" cy="79.56" r="5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="68.44" cy="79.56" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="28.44" cy="48.44" r="5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="68.44" cy="48.44" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="59.56" cy="48.44" r="5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="99.56" cy="48.44" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="69.3,69.3 58.7,69.3 58.7,58.7 69.3,58.7" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="40.54,44 44,42 40.54,40" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="87.46,84 84,86 87.46,88" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60" cy="106" r="3.8" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="106" r="3.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

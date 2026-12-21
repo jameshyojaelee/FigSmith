@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bridge RNA targeted DNA inversion (fs_ed_epi_bridge_rna_inversion) | Palette: terracotta -->
+  <line x1="29.5" y1="31" x2="29.5" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="41" y1="31" x2="41" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52.5" y1="31" x2="52.5" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="31" x2="64" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75.5" y1="31" x2="75.5" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="87" y1="31" x2="87" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="31" x2="98.5" y2="37" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="31" x2="110" y2="31" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="37" x2="110" y2="37" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="29.5" y1="91" x2="29.5" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="41" y1="91" x2="41" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52.5" y1="91" x2="52.5" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="91" x2="64" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75.5" y1="91" x2="75.5" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="87" y1="91" x2="87" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="91" x2="98.5" y2="97" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="91" x2="110" y2="91" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="97" x2="110" y2="97" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="24" ry="18" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="64" r="8" fill="none" stroke="#A14D3A" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="74" cy="64" r="8" fill="none" stroke="#A14D3A" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="38" x2="64" y2="90" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="46" y1="106" x2="82" y2="106" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="84,106 79.5,103.53 79.5,108.47" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,106 48.5,108.47 48.5,103.53" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

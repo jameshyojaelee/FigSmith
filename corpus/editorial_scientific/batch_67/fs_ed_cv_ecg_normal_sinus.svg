@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_ecg_normal_sinus: Normal sinus rhythm ECG -->
+  <rect x="18" y="22" width="92" height="84" rx="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="106" y2="42" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="64" x2="106" y2="64" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="86" x2="106" y2="86" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="42" y1="26" x2="42" y2="102" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="64" y1="26" x2="64" y2="102" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="86" y1="26" x2="86" y2="102" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <polyline points="22,68 32,68 36,61 40,68 46,68 49,74 53,34 57,82 60,68 68,68 75,55 82,68 94,68 98,62 106,68" fill="none" stroke="#24534C" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

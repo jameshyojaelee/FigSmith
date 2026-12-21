@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_single_molecule_unfolding_trap: Protein mechanical unfolding trap -->
+  <polygon points="26,20 46,20 36,64 46,108 26,108 36,64" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="82,20 102,20 92,64 102,108 82,108 92,64" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="64" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="64" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="47" y1="64" x2="56" y2="64" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="72" y1="64" x2="81" y2="64" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="8" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="64" r="3.2" fill="#E6DFEE" stroke="none" />
+  <circle cx="92" cy="64" r="3.2" fill="#E6DFEE" stroke="none" />
+</svg>

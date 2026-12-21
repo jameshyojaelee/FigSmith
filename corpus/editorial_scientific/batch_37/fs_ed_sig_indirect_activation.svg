@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Indirect dashed activation (fs_ed_sig_indirect_activation) -->
+  <rect x="15.5" y="56.8" width="25" height="14.4" rx="7.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="21.5" y1="64" x2="34.5" y2="64" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="87.5" y="56.8" width="25" height="14.4" rx="7.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="93.5" y1="64" x2="106.5" y2="64" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="64" x2="86" y2="64" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="4 3" />
+  <line x1="52" y1="59" x2="52" y2="69" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="59" x2="68" y2="69" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="88,64 79.75,68.88 81.85,64 79.75,59.12" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

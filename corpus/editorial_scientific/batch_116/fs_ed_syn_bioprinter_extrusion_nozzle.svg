@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_bioprinter_extrusion_nozzle: 3D bioprinter extrusion nozzle (slate_blue) -->
+  <rect x="52" y="18" width="24" height="22" rx="3" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="26" x2="72" y2="26" stroke="#DCE7F3" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="54,40 74,40 67,58 61,58" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="70" width="76" height="8" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="80" width="76" height="8" rx="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="90" width="76" height="8" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="100" width="76" height="8" rx="4" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 58 L 64 70" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

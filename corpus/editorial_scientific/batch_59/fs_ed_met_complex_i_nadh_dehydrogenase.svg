@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Respiratory Complex I (fs_ed_met_complex_i_nadh_dehydrogenase) -->
+  <ellipse cx="64" cy="64" rx="44" ry="26" fill="#5B84B1" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(0 64 64)" />
+  <ellipse cx="64" cy="64" rx="37" ry="20" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(0 64 64)" />
+  <path d="M 34 62 C 38 50, 44 50, 46 62 C 48 74, 54 74, 56 60 C 58 46, 66 46, 68 62 C 70 76, 78 76, 80 60 C 82 48, 90 50, 94 62" fill="none" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="66" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="56" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="66" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="68" r="4.5" fill="none" stroke="#3F648C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="56" r="3" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="24" cy="24" r="8" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="24" y1="28" x2="24" y2="20" stroke="#3F648C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="25.6,22.77 24,20 22.4,22.77" fill="none" stroke="#3F648C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

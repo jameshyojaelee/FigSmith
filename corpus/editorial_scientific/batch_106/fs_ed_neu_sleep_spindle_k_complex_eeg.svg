@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- N2 sleep spindle and K-complex trace (fs_ed_neu_sleep_spindle_k_complex_eeg) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="22,62 23.95,48.74 25.91,49.62 27.86,58 29.82,75.77 31.77,73.45 33.73,69.63 35.68,48.39 37.64,51.25 39.59,51.45 41.55,74.56 43.5,72.5 45.45,74.56 47.41,51.45 49.36,51.25 51.32,48.39 53.27,69.63 55.23,73.45 57.18,75.77 59.14,58 61.09,49.62 63.05,48.74 65,62 66.95,75.26 68.91,74.38 70.86,66 72.82,48.23 74.77,50.55 76.73,54.37 78.68,75.61 80.64,72.75 82.59,72.55 84.55,49.44 86.5,51.5 88.45,49.44 90.41,72.55 92.36,72.75 94.32,75.61 96.27,54.37 98.23,50.55 100.18,48.23 102.14,66 104.09,74.38 106.05,75.26 108,62" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="47" x2="108" y2="47" stroke="#DCE7F3" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="22" y1="77" x2="108" y2="77" stroke="#DCE7F3" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <circle cx="102" cy="24" r="6.5" fill="none" stroke="#3F648C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="2.5" fill="#3F648C" stroke="none" />
+</svg>

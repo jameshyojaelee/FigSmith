@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_neonatal_lung_transition: First-breath alveolar aeration -->
+  <circle cx="64" cy="64" r="40" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="33" fill="#EFE8DF" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 32 68 Q 64 74, 96 68 A 33 33 0 0 1 32 68 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="80" r="2.4" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="86" r="2.4" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="70" cy="82" r="2.4" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="78" r="2.4" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="75" r="2.4" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="48" x2="64" y2="24" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 65.65 26.86 L 64 24 L 62.35 26.86" fill="none" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

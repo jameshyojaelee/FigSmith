@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bulky platinum-DNA intrastrand adduct (fs_ed_epi_bulky_dna_adduct_platinum) | Palette: lab_graphite -->
+  <line x1="24" y1="61.5" x2="24" y2="70.5" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="61.5" x2="32" y2="70.5" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="61.5" x2="40" y2="70.5" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="61.5" x2="48" y2="61.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="70.5" x2="48" y2="70.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="88" y1="61.5" x2="88" y2="70.5" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="61.5" x2="96" y2="70.5" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="104" y1="61.5" x2="104" y2="70.5" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="61.5" x2="112" y2="61.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="80" y1="70.5" x2="112" y2="70.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 48 61.5 L 56 51 L 72 51 L 80 61.5" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="70.5" x2="80" y2="70.5" stroke="#334155" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <rect x="57" y="45" width="14" height="11" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="29,24 26.5,28.33 21.5,28.33 19,24 21.5,19.67 26.5,19.67" fill="#94A3B8" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

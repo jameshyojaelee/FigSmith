@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_stomata_closed_guard_cells: Closed stomata guard cells (muted_ochre) -->
+  <path d="M 64 24 C 36 24 26 48 26 64 C 26 80 36 104 64 104 C 52 94 62.2 78 62.2 64 C 62.2 50 52 34 64 24 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 24 C 92 24 102 48 102 64 C 102 80 92 104 64 104 C 76 94 65.8 78 65.8 64 C 65.8 50 76 34 64 24 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="40" cy="64" r="5.5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88" cy="64" r="5.5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44" cy="44" r="3.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44" cy="84" r="3.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="84" cy="44" r="3.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="84" cy="84" r="3.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

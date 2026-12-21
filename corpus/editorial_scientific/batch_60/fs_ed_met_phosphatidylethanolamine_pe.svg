@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Phosphatidylethanolamine lipid (fs_ed_met_phosphatidylethanolamine_pe) -->
+  <circle cx="64" cy="28" r="12" fill="#846B9E" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="28" r="5" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="48" y="42" width="32" height="10" rx="3" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="47" r="2.2" fill="#E6DFEE" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="74" cy="47" r="2.2" fill="#E6DFEE" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="54,52 50,64 56,76 50,88 56,100 52,108" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="74,52 78,64 72,76 86,86 82,98 92,106" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="108" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="106" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="33.5,26 26,33.5 18.5,26 26,18.5" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

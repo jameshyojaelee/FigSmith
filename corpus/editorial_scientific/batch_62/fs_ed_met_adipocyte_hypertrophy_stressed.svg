@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Hypertrophic hypoxic adipocyte (fs_ed_met_adipocyte_hypertrophy_stressed) -->
+  <path d="M 20 64 A 44 44 0 1 0 108 64 A 44 44 0 1 0 20 64 Z" fill="none" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" stroke-dasharray="4 2" />
+  <circle cx="64" cy="64" r="37" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="64" r="29" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="32" cy="64" rx="4" ry="10" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="102" y1="64" x2="108" y2="64" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="83" y1="96.91" x2="86" y2="102.11" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="45" y1="96.91" x2="42" y2="102.11" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="45" y1="31.09" x2="42" y2="25.89" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="83" y1="31.09" x2="86" y2="25.89" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

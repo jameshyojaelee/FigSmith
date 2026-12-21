@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Isochromosome symmetric mirror arms (fs_ed_epi_isochromosome_mirror_arms) | Palette: dusty_plum -->
+  <path d="M 52 25 C 52 20 61 20 61 25 L 60 49 L 53 49 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 53 55 L 60 55 L 61 103 C 61 108 52 108 52 103 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 67 25 C 67 20 76 20 76 25 L 75 49 L 68 49 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 68 55 L 75 55 L 76 103 C 76 108 67 108 67 103 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="52" rx="11.5" ry="4.5" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="52" y1="32" x2="61" y2="32" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="67" y1="32" x2="76" y2="32" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="42" x2="61" y2="42" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="67" y1="42" x2="76" y2="42" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="66" x2="61" y2="66" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="67" y1="66" x2="76" y2="66" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="80" x2="61" y2="80" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="67" y1="80" x2="76" y2="80" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52" y1="94" x2="61" y2="94" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="67" y1="94" x2="76" y2="94" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46" y1="106" x2="82" y2="106" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="84,106 79.5,103.53 79.5,108.47" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,106 48.5,108.47 48.5,103.53" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Three-layer allocortex (fs_ed_neu_allocortex_three_layer) -->
+  <path d="M22 24 Q64 14 106 24 L106 106 Q64 114 22 106 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="23.5" y="49.47" width="81" height="29.07" rx="2" fill="#C99A49" stroke="none" />
+  <path d="M23 50.67 Q64 43.67 105 50.67" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <path d="M23 81.33 Q64 74.33 105 81.33" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <line x1="38" y1="60.53" x2="38" y2="24" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="28" x2="33" y2="23" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="28" x2="43" y2="23" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="38,59.03 32.5,70.03 43.5,70.03" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="60.53" x2="64" y2="24" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="28" x2="59" y2="23" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="28" x2="69" y2="23" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="64,59.03 58.5,70.03 69.5,70.03" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="90" y1="60.53" x2="90" y2="24" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90" y1="28" x2="85" y2="23" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90" y1="28" x2="95" y2="23" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="90,59.03 84.5,70.03 95.5,70.03" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="30" y1="105" x2="98" y2="105" stroke="#9E742B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

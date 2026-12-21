@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Aminoacyl-tRNA synthetase charging enzyme (fs_ed_epi_aminoacyl_trna_synthetase) | Palette: muted_ochre -->
+  <path d="M 22 46 C 22 24 56 20 68 38 C 76 50 76 86 58 98 C 36 108 22 88 22 46 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 38 L 96 38 L 96 50 L 76 50 L 76 92 L 64 92 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="51,48 47.5,54.06 40.5,54.06 37,48 40.5,41.94 47.5,41.94" fill="#9E742B" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="44,66.3 46.1,69.9 49.7,72 46.1,74.1 44,77.7 41.9,74.1 38.3,72 41.9,69.9" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="65" y1="58" x2="75" y2="58" stroke="#F4EAD2" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="65" y1="68" x2="75" y2="68" stroke="#F4EAD2" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="65" y1="78" x2="75" y2="78" stroke="#F4EAD2" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="39" x2="82" y2="49" stroke="#F4EAD2" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

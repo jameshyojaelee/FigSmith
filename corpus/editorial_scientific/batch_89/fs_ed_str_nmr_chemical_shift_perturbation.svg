@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_nmr_chemical_shift_perturbation: NMR chemical shift perturbation -->
+  <rect x="20" y="20" width="88" height="88" rx="4" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="20" x2="48" y2="108" stroke="#783526" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,3" />
+  <line x1="20" y1="48" x2="108" y2="48" stroke="#783526" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,3" />
+  <line x1="76" y1="20" x2="76" y2="108" stroke="#783526" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,3" />
+  <line x1="20" y1="76" x2="108" y2="76" stroke="#783526" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,3" />
+  <circle cx="34" cy="34" r="8" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="34" r="3.84" fill="#A14D3A" stroke="none" />
+  <circle cx="62" cy="42" r="9" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="42" r="4.32" fill="#A14D3A" stroke="none" />
+  <circle cx="88" cy="36" r="8" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="88" cy="36" r="3.84" fill="#A14D3A" stroke="none" />
+  <circle cx="48" cy="66" r="9" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="66" r="4.32" fill="#A14D3A" stroke="none" />
+  <circle cx="76" cy="70" r="9" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="70" r="4.32" fill="#A14D3A" stroke="none" />
+  <circle cx="40" cy="90" r="7" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="40" cy="90" r="3.36" fill="#A14D3A" stroke="none" />
+  <circle cx="70" cy="92" r="8" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="70" cy="92" r="3.84" fill="#A14D3A" stroke="none" />
+</svg>

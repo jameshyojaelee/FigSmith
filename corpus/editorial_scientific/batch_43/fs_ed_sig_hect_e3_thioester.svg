@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- HECT E3 catalytic ubiquitin relay (fs_ed_sig_hect_e3_thioester) -->
+  <rect x="17" y="52" width="22" height="28" rx="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="28" cy="38" r="6.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="37" y1="38" x2="53" y2="38" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="54,38 49.05,40.92 50.31,38 49.05,35.08" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="53" y="52" width="22" height="28" rx="5" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="38" r="6.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="73" y1="38" x2="89" y2="38" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="90,38 85.05,40.92 86.31,38 85.05,35.08" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="89" y="52" width="22" height="28" rx="5" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100" cy="38" r="6.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="104,18 109.2,27 98.8,27" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

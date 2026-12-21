@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Astrocytic Kir4.1 potassium buffering (fs_ed_neu_astrocyte_potassium_buffering) -->
+  <rect x="16" y="52" width="24" height="24" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="18" y1="64" x2="38" y2="64" stroke="#3F648C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <rect x="88" y="52" width="24" height="24" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="90" y1="64" x2="110" y2="64" stroke="#3F648C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <rect x="40.2" y="44" width="5.6" height="40" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="54.2" y="44" width="5.6" height="40" rx="2.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="68.2" y="44" width="5.6" height="40" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="82.2" y="44" width="5.6" height="40" rx="2.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="60" y1="46" x2="60" y2="102" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="58.04,101.95 60,106 61.96,101.95" fill="#2B4663" stroke="none" />
+  <line x1="68" y1="102" x2="68" y2="46" stroke="#3F648C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="69.96,46.05 68,42 66.04,46.05" fill="#3F648C" stroke="none" />
+</svg>

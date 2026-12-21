@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_transcriptional_cascade: Linear transcriptional cascade (slate_blue) -->
+  <line x1="44" y1="64" x2="46" y2="64" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 40.5 67.19 L 46 64 L 40.5 60.81" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="80" y1="64" x2="82" y2="64" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 76.5 67.19 L 82 64 L 76.5 60.81" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="64" r="13" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="28" cy="64" r="5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100" cy="64" r="13" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100" cy="64" r="5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

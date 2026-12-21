@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- HDL high-density lipoprotein (fs_ed_met_hdl_mature_particle) -->
+  <circle cx="64" cy="64" r="23" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="16.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="83.8" cy="64" r="2" fill="#36766D" stroke="none" />
+  <circle cx="80.02" cy="75.64" r="2" fill="#36766D" stroke="none" />
+  <circle cx="70.12" cy="82.83" r="2" fill="#36766D" stroke="none" />
+  <circle cx="57.88" cy="82.83" r="2" fill="#36766D" stroke="none" />
+  <circle cx="47.98" cy="75.64" r="2" fill="#36766D" stroke="none" />
+  <circle cx="44.2" cy="64" r="2" fill="#36766D" stroke="none" />
+  <circle cx="47.98" cy="52.36" r="2" fill="#36766D" stroke="none" />
+  <circle cx="57.88" cy="45.17" r="2" fill="#36766D" stroke="none" />
+  <circle cx="70.12" cy="45.17" r="2" fill="#36766D" stroke="none" />
+  <circle cx="80.02" cy="52.36" r="2" fill="#36766D" stroke="none" />
+  <polygon points="75.98,66.83 73.88,70.47 69.68,70.47 67.58,66.83 69.68,63.19 73.88,63.19" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="61.86,69.32 59.76,72.96 55.56,72.96 53.46,69.32 55.56,65.68 59.76,65.68" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="66.76,55.85 64.66,59.48 60.46,59.48 58.36,55.85 60.46,52.21 64.66,52.21" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 51.25 41.92 A 25.5 25.5 0 0 1 89.11 59.57" fill="none" stroke="#36766D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 76.75 86.08 A 25.5 25.5 0 0 1 38.89 68.43" fill="none" stroke="#36766D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

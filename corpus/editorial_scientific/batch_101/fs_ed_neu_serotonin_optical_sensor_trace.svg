@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Optical serotonin biosensor trace (fs_ed_neu_serotonin_optical_sensor_trace) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="22,62 23.95,57.75 25.91,53.69 27.86,50.01 29.82,46.89 31.77,44.45 33.73,42.81 35.68,42.05 37.64,42.2 39.59,43.26 41.55,45.17 43.5,47.86 45.45,51.19 47.41,55.01 49.36,59.15 51.32,63.43 53.27,67.63 55.23,71.58 57.18,75.1 59.14,78.01 61.09,80.19 63.05,81.54 65,82 66.95,81.54 68.91,80.19 70.86,78.01 72.82,75.1 74.77,71.58 76.73,67.63 78.68,63.43 80.64,59.15 82.59,55.01 84.55,51.19 86.5,47.86 88.45,45.17 90.41,43.26 92.36,42.2 94.32,42.05 96.27,42.81 98.23,44.45 100.18,46.89 102.14,50.01 104.09,53.69 106.05,57.75 108,62" fill="none" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="108" y2="42" stroke="#E6DFEE" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="22" y1="82" x2="108" y2="82" stroke="#E6DFEE" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <circle cx="102" cy="24" r="6.5" fill="none" stroke="#634C7C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="2.5" fill="#634C7C" stroke="none" />
+</svg>

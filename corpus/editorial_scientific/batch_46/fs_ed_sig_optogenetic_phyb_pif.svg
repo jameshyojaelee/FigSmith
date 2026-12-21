@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Red/far-red PhyB-PIF reversible switch (fs_ed_sig_optogenetic_phyb_pif) -->
+  <polyline points="40,20 46,28 42,34 46,42" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="46,43 42.17,39.24 45.11,39.67 47.44,37.83" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="60,20 66,28 62,34 66,42" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="66,43 62.17,39.24 65.11,39.67 67.44,37.83" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="80,20 86,28 82,34 86,42" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="86,43 82.17,39.24 85.11,39.67 87.44,37.83" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="66" rx="24" ry="16" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="66" r="7" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="44" y="88" width="40" height="14" rx="5" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="104,18 109.2,27 98.8,27" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

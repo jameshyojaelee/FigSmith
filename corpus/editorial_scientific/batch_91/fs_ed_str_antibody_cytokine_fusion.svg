@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_antibody_cytokine_fusion: Immunocytokine Fc fusion -->
+  <path d="M 53.5 66 L 53.5 98 A 4.5 4.5 0 0 1 62.5 98 L 62.5 66 A 4.5 4.5 0 0 1 53.5 66 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 65.5 66 L 65.5 98 A 4.5 4.5 0 0 1 74.5 98 L 74.5 66 A 4.5 4.5 0 0 1 65.5 66 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 58.39 55.04 L 37.39 31.04 A 4.5 4.5 0 0 1 30.61 36.96 L 51.61 60.96 A 4.5 4.5 0 0 1 58.39 55.04 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 76.39 60.96 L 97.39 36.96 A 4.5 4.5 0 0 1 90.61 31.04 L 69.61 55.04 A 4.5 4.5 0 0 1 76.39 60.96 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46.97 59.32 L 28.97 39.32 A 4 4 0 0 1 23.03 44.68 L 41.03 64.68 A 4 4 0 0 1 46.97 59.32 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 86.97 64.68 L 104.97 44.68 A 4 4 0 0 1 99.03 39.32 L 81.03 59.32 A 4 4 0 0 1 86.97 64.68 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="58" y1="64" x2="70" y2="64" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46" y1="62" x2="24" y2="76" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="31,76 27.5,82.06 20.5,82.06 17,76 20.5,69.94 27.5,69.94" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="24" cy="76" r="2.2" fill="#F3DDD7" stroke="none" />
+  <line x1="82" y1="62" x2="104" y2="76" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="111,76 107.5,82.06 100.5,82.06 97,76 100.5,69.94 107.5,69.94" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="104" cy="76" r="2.2" fill="#F3DDD7" stroke="none" />
+</svg>

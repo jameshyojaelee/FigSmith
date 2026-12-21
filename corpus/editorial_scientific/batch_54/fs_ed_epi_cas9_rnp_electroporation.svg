@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pre-assembled Cas9 RNP complex (fs_ed_epi_cas9_rnp_electroporation) | Palette: sage_teal -->
+  <ellipse cx="64" cy="64" rx="22" ry="20" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="56" rx="15" ry="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="26.67" y1="62.5" x2="26.67" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37.33" y1="62.5" x2="37.33" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="62.5" x2="48" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.67" y1="62.5" x2="58.67" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.33" y1="62.5" x2="69.33" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="62.5" x2="80" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90.67" y1="62.5" x2="90.67" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="101.33" y1="62.5" x2="101.33" y2="69.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="62.5" x2="112" y2="62.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="69.5" x2="112" y2="69.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 50 64 L 78 64 L 78 36 C 78 31 85 31 85 36 L 85 48" fill="none" stroke="#36766D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 18 A 46 46 0 1 0 63.9 18 Z" fill="none" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+</svg>

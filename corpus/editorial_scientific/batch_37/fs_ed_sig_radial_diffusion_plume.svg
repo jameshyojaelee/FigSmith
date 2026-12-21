@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Radial isotropic diffusion plume (fs_ed_sig_radial_diffusion_plume) -->
+  <circle cx="64" cy="64" r="38" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="28" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="19" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="10" fill="#3F648C" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="77" y1="64" x2="98" y2="64" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="70.5" y1="75.26" x2="81" y2="93.44" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="57.5" y1="75.26" x2="47" y2="93.44" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="51" y1="64" x2="30" y2="64" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="57.5" y1="52.74" x2="47" y2="34.56" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="70.5" y1="52.74" x2="81" y2="34.56" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+</svg>

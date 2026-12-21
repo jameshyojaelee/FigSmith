@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Inside-out excised membrane patch (fs_ed_neu_inside_out_excised_patch) -->
+  <polygon points="94,16 110,30 74,62 66,54" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="101" y1="22" x2="74" y2="52" stroke="#634C7C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M63 51 Q72 62 77 65" fill="none" stroke="#634C7C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="67" cy="56" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="61" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40" cy="88" r="16" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <line x1="96" y1="86" x2="96" y2="98" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88" y1="98" x2="104" y2="98" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="91" y1="102" x2="101" y2="102" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="94" y1="106" x2="98" y2="106" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Whole-exome biotinylated bait capture -->
+  <rect x="18" y="86" width="92" height="16" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="26" y="80" width="76" height="6" rx="2" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="34" y1="80" x2="34" y2="44" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="30.8" y="64" width="6.4" height="5" rx="1" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="30.8" y="54" width="6.4" height="5" rx="1" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M34,44 Q39,36 34,28 Q29,24 36,20" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34" cy="28" r="2.3" fill="#9E742B" stroke="none" />
+  <line x1="49" y1="80" x2="49" y2="44" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="45.8" y="64" width="6.4" height="5" rx="1" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="45.8" y="54" width="6.4" height="5" rx="1" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M49,44 Q54,36 49,28 Q44,24 51,20" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="49" cy="28" r="2.3" fill="#9E742B" stroke="none" />
+  <line x1="64" y1="80" x2="64" y2="44" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="60.8" y="64" width="6.4" height="5" rx="1" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="60.8" y="54" width="6.4" height="5" rx="1" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M64,44 Q69,36 64,28 Q59,24 66,20" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="28" r="2.3" fill="#9E742B" stroke="none" />
+  <line x1="79" y1="80" x2="79" y2="44" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="75.8" y="64" width="6.4" height="5" rx="1" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="75.8" y="54" width="6.4" height="5" rx="1" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M79,44 Q84,36 79,28 Q74,24 81,20" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="79" cy="28" r="2.3" fill="#9E742B" stroke="none" />
+  <line x1="94" y1="80" x2="94" y2="44" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="90.8" y="64" width="6.4" height="5" rx="1" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="90.8" y="54" width="6.4" height="5" rx="1" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M94,44 Q99,36 94,28 Q89,24 96,20" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="28" r="2.3" fill="#9E742B" stroke="none" />
+  <circle cx="102" cy="24" r="5.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

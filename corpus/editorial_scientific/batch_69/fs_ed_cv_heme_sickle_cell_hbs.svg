@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_heme_sickle_cell_hbs: Sickle cell HbS polymerization -->
+  <path d="M 88 26 C 52 24, 24 52, 28 84 C 32 102, 54 110, 78 102 C 56 98, 44 82, 48 62 C 52 44, 68 34, 88 26 Z" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 74 34 C 54 44, 42 62, 46 84" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 66 42 C 52 54, 48 70, 54 88" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 58 48 C 46 60, 44 74, 50 90" fill="none" stroke="#F3DDD7" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88" cy="72" r="11" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="88" cy="72" r="5" fill="#A14D3A" stroke="none" />
+  <circle cx="76" cy="48" r="2.5" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="52" r="2.5" fill="#A14D3A" stroke="#783526" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

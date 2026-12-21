@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_ecg_ventricular_fibrillation: Ventricular fibrillation ECG -->
+  <rect x="18" y="22" width="92" height="84" rx="6" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="106" y2="42" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="64" x2="106" y2="64" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="86" x2="106" y2="86" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="42" y1="26" x2="42" y2="102" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="64" y1="26" x2="64" y2="102" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="86" y1="26" x2="86" y2="102" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <polyline points="22,64 27,48 32,76 37,52 41,69 46,42 51,80 57,56 61,72 66,46 71,77 76,51 82,83 87,55 92,71 98,49 105,73" fill="none" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

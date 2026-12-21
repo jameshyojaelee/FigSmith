@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_beta_hairpin_motif: Beta-hairpin motif -->
+  <line x1="54" y1="36" x2="74" y2="36" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="54" y1="50" x2="74" y2="50" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="54" y1="64" x2="74" y2="64" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="54" y1="78" x2="74" y2="78" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="54" y1="92" x2="74" y2="92" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <path d="M 50 28 Q 64 16 78 28" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="53.5,98 53.5,40 56.5,40 50,28 43.5,40 46.5,40 46.5,98" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="74.5,28 74.5,86 71.5,86 78,98 84.5,86 81.5,86 81.5,28" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

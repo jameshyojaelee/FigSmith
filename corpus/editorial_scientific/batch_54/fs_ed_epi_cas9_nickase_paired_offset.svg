@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Paired Cas9 nickases offset double nick (fs_ed_epi_cas9_nickase_paired_offset) | Palette: sage_teal -->
+  <line x1="23" y1="64.5" x2="23" y2="71.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="30" y1="64.5" x2="30" y2="71.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37" y1="64.5" x2="37" y2="71.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="64.5" x2="44" y2="64.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="71.5" x2="44" y2="71.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="91" y1="64.5" x2="91" y2="71.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98" y1="64.5" x2="98" y2="71.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="105" y1="64.5" x2="105" y2="71.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="84" y1="64.5" x2="112" y2="64.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="71.5" x2="112" y2="71.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="56" y1="35" x2="56" y2="41" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="35" x2="64" y2="41" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="35" x2="72" y2="41" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="35" x2="80" y2="35" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="48" y1="41" x2="80" y2="41" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <ellipse cx="40" cy="68" rx="12" ry="16" fill="#D6ECE8" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="88" cy="68" rx="12" ry="16" fill="#D6ECE8" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 56 Q 64 46 80 56" fill="none" stroke="#36766D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5 2" />
+  <polygon points="64,20 59,30 69,30" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

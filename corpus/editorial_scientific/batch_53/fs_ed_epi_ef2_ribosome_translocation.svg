@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- eEF2-GTP ribosomal translocation step (fs_ed_epi_ef2_ribosome_translocation) | Palette: sage_teal -->
+  <path d="M 30 66 C 28 36 44 24 66 24 C 88 24 100 38 98 66 C 84 69 44 69 30 66 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 74 C 46 72 82 72 94 74 C 94 94 82 104 64 104 C 46 104 34 94 34 74 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="16" y1="70" x2="112" y2="70" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 56 68 L 56 48 L 62 48" fill="none" stroke="#D6ECE8" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 74 68 L 74 48 L 80 48" fill="none" stroke="#D6ECE8" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="34" r="3.3" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="22" r="3.3" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="17" r="3.3" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="44" y1="106" x2="80" y2="106" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="82,106 77.2,103.36 77.2,108.64" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

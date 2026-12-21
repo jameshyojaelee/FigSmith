@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- N6-Methyladenine (6mA) DNA mark (fs_ed_epi_dna_6ma_adenine_methylation) | Palette: muted_ochre -->
+  <line x1="28.22" y1="70.5" x2="28.22" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38.44" y1="70.5" x2="38.44" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48.67" y1="70.5" x2="48.67" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.89" y1="70.5" x2="58.89" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.11" y1="70.5" x2="69.11" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79.33" y1="70.5" x2="79.33" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="89.56" y1="70.5" x2="89.56" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="99.78" y1="70.5" x2="99.78" y2="77.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="70.5" x2="110" y2="70.5" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="77.5" x2="110" y2="77.5" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="28" y1="70" x2="28" y2="54" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="33.1,50 30.55,54.42 25.45,54.42 22.9,50 25.45,45.58 30.55,45.58" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="52" y1="70" x2="52" y2="54" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="52" cy="50" r="4.3" fill="#FFFFFF" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="76" y1="70" x2="76" y2="54" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="81.1,50 78.55,54.42 73.45,54.42 70.9,50 73.45,45.58 78.55,45.58" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="100" y1="70" x2="100" y2="54" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="100" cy="50" r="4.3" fill="#FFFFFF" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+</svg>

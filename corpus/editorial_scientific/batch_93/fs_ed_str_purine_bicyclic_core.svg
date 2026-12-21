@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_purine_bicyclic_core: Purine nucleobase scaffold -->
+  <polygon points="46,42 65.05,53 65.05,75 46,86 26.95,75 26.95,53" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="64" r="12" fill="none" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="96.55,57.97 89.46,79.78 66.54,79.78 59.45,57.97 78,44.5" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 68.5 64 A 9.5 9.5 0 1 0 87.5 64 A 9.5 9.5 0 1 0 68.5 64 Z" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <circle cx="96.55" cy="57.97" r="4.8" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66.54" cy="79.78" r="4.8" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="42" r="4.8" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="65.05" cy="75" r="4.8" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="42" r="2.4" fill="#783526" stroke="none" />
+  <circle cx="46" cy="86" r="2.4" fill="#783526" stroke="none" />
+  <circle cx="96.55" cy="57.97" r="2.4" fill="#783526" stroke="none" />
+  <circle cx="66.54" cy="79.78" r="2.4" fill="#783526" stroke="none" />
+</svg>

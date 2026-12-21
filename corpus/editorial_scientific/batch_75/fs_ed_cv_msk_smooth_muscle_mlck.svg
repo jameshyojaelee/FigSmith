@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_msk_smooth_muscle_mlck: Calmodulin-MLCK smooth contraction -->
+  <path d="M 20 44 C 38 31, 90 31, 108 44 C 90 57, 38 57, 20 44 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="44" rx="11" ry="3.8" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="44" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="86" cy="44" r="1.8" fill="#783526" stroke="none" />
+  <path d="M 20 64 C 38 51, 90 51, 108 64 C 90 77, 38 77, 20 64 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="11" ry="3.8" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="64" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="86" cy="64" r="1.8" fill="#783526" stroke="none" />
+  <path d="M 20 84 C 38 71, 90 71, 108 84 C 90 97, 38 97, 20 84 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="84" rx="11" ry="3.8" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="84" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="86" cy="84" r="1.8" fill="#783526" stroke="none" />
+  <line x1="24" y1="64" x2="38" y2="64" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 35.14 65.65 L 38 64 L 35.14 62.35" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="104" y1="64" x2="90" y2="64" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 92.86 62.35 L 90 64 L 92.86 65.65" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

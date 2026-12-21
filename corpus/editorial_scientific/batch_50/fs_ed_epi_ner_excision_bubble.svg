@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Nucleotide excision repair (NER) bubble (fs_ed_epi_ner_excision_bubble) | Palette: slate_blue -->
+  <line x1="21" y1="60" x2="21" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="60" x2="26" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="31" y1="60" x2="31" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="60" x2="36" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="68" x2="36" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="97" y1="60" x2="97" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="60" x2="102" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="107" y1="60" x2="107" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="60" x2="112" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="92" y1="68" x2="112" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 36 60 C 48 40 80 40 92 60" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 68 C 48 86 80 86 92 68" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,40 58,30 70,30" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,46 48.79,44.14 45,40.96" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="84,46 83,40.96 79.21,44.14" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

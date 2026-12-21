@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_natural_transformation: Natural DNA competence & uptake (sage_teal) -->
+  <rect x="16" y="46" width="36" height="36" rx="16" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="76" y="46" width="36" height="36" rx="16" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="50" y="60" width="28" height="8" rx="2" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="64" r="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="64" r="9" fill="#FFFFFF" stroke="#36766D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <line x1="42" y1="64" x2="84" y2="64" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 79.5 66.61 L 84 64 L 79.5 61.39" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34" cy="64" r="3.2" fill="#36766D" stroke="none" />
+  <line x1="98" y1="22" x2="108" y2="22" stroke="#36766D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="103" y1="17" x2="103" y2="27" stroke="#36766D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

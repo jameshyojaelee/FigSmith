@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_gold_foil_cryoem_grid: Ultrastable gold foil EM grid -->
+  <circle cx="64" cy="64" r="44" fill="#F4EAD2" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="38" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="46" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="47.2" cy="45.2" r="2.1" fill="#9E742B" stroke="none" />
+  <circle cx="64" cy="46" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="82" cy="46" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="83.2" cy="45.2" r="2.1" fill="#9E742B" stroke="none" />
+  <circle cx="46" cy="64" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="64" cy="64" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="65.2" cy="63.2" r="2.1" fill="#9E742B" stroke="none" />
+  <circle cx="82" cy="64" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="46" cy="82" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="47.2" cy="81.2" r="2.1" fill="#9E742B" stroke="none" />
+  <circle cx="64" cy="82" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="82" cy="82" r="6.2" fill="#FFFFFF" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="well" />
+  <circle cx="83.2" cy="81.2" r="2.1" fill="#9E742B" stroke="none" />
+</svg>

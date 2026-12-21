@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_plastid_genome_nucleoid: Chloroplast circular plastome (dusty_plum) -->
+  <ellipse cx="64" cy="64" rx="46" ry="28" fill="#E6DFEE" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="40" ry="22" fill="#FFFFFF" stroke="#846B9E" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="36" y1="60" x2="92" y2="60" stroke="#634C7C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="68" x2="90" y2="68" stroke="#634C7C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="37" y="50" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="37" y="56" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="37" y="62" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="37" y="68" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="37" y="74" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57" y="50" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57" y="56" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57" y="62" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57" y="68" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57" y="74" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="77" y="50" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="77" y="56" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="77" y="62" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="77" y="68" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="77" y="74" width="14" height="4" rx="1.8" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="5.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="2.2" fill="#634C7C" stroke="none" />
+</svg>

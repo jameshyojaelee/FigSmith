@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Post-hepatectomy liver regeneration (fs_ed_met_liver_regeneration_hepatectomy) -->
+  <path d="M 20 68 C 18 42, 34 26, 62 28 L 66 29 L 60 76 C 52 94, 24 94, 20 68 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 66 29 C 82 31, 98 35, 108 42 C 110 48, 96 58, 80 64 L 60 76" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <line x1="66" y1="40" x2="82" y2="40" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="78.71,41.9 82,40 78.71,38.1" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="66" y1="52" x2="82" y2="52" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="78.71,53.9 82,52 78.71,50.1" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="66" y1="64" x2="82" y2="64" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="78.71,65.9 82,64 78.71,62.1" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

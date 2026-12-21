@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Dynamic functional connectivity states (fs_ed_neu_dynamic_fc_sliding_window) -->
+  <rect x="24.5" y="24.5" width="79" height="79" rx="3" fill="#FFFFFF" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <rect x="27.5" y="27.5" width="13" height="13" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42.5" y="27.5" width="13" height="13" rx="1.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72.5" y="27.5" width="13" height="13" rx="1.5" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="27.5" y="42.5" width="13" height="13" rx="1.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42.5" y="42.5" width="13" height="13" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87.5" y="42.5" width="13" height="13" rx="1.5" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57.5" y="57.5" width="13" height="13" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="27.5" y="72.5" width="13" height="13" rx="1.5" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72.5" y="72.5" width="13" height="13" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87.5" y="72.5" width="13" height="13" rx="1.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42.5" y="87.5" width="13" height="13" rx="1.5" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72.5" y="87.5" width="13" height="13" rx="1.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87.5" y="87.5" width="13" height="13" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="92" y="19" width="6" height="6" rx="1.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="101" y="19" width="6" height="6" rx="1.2" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

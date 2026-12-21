@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Epigenetic clock rejuvenation reset (fs_ed_epi_epigenetic_rejuvenation_reset) | Palette: sage_teal -->
+  <circle cx="64" cy="64" r="36" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="28" fill="#FFFFFF" stroke="#4E9A8F" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="64" y1="34" x2="64" y2="28" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="85.21" y1="42.79" x2="89.46" y2="38.54" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="94" y1="64" x2="100" y2="64" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="85.21" y1="85.21" x2="89.46" y2="89.46" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="94" x2="64" y2="100" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="42.79" y1="85.21" x2="38.54" y2="89.46" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="34" y1="64" x2="28" y2="64" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="42.79" y1="42.79" x2="38.54" y2="38.54" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="64" y2="42" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="64" y1="64" x2="80" y2="72" stroke="#36766D" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="4" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="84" y1="106" x2="48" y2="106" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="46,106 50.8,108.64 50.8,103.36" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

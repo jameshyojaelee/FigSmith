@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- PARP branched poly-ADP-ribosylation (fs_ed_sig_poly_adp_ribosylation) -->
+  <ellipse cx="46" cy="74" rx="24" ry="18" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="42" cy="74" rx="12" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="32" y1="74" x2="60" y2="74" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="30" cy="82" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="62" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="60" x2="74" y2="52" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polyline points="74,52 84,42 96,44 104,32" fill="none" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="84" y1="42" x2="86" y2="26" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="84,36.8 88.95,40.39 87.06,46.21 80.94,46.21 79.05,40.39" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="96,38.8 100.95,42.39 99.06,48.21 92.94,48.21 91.05,42.39" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="104,26.8 108.95,30.39 107.06,36.21 100.94,36.21 99.05,30.39" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="86,20.8 90.95,24.39 89.06,30.21 82.94,30.21 81.05,24.39" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

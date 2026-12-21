@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Linear ohmic I-V current-voltage curve (fs_ed_neu_iv_curve_ohmic_linear) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="20" y1="62" x2="110" y2="62" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="20" x2="64" y2="104" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M28 96 Q64 64 100 26" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="62" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

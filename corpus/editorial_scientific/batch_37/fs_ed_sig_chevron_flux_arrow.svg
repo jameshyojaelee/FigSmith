@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Open-chevron metabolic flux (fs_ed_sig_chevron_flux_arrow) -->
+  <polygon points="38,64 33,72.66 23,72.66 18,64 23,55.34 33,55.34" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="33.2,64 30.6,68.5 25.4,68.5 22.8,64 25.4,59.5 30.6,59.5" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="110,64 105,72.66 95,72.66 90,64 95,55.34 105,55.34" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="105.2,64 102.6,68.5 97.4,68.5 94.8,64 97.4,59.5 102.6,59.5" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="40" y1="64" x2="86" y2="64" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="59" x2="52" y2="69" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="59" x2="68" y2="69" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="80.5,69.4 88,64 80.5,58.6" fill="none" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Three-node positive cycle (fs_ed_sig_positive_ring_3node) -->
+  <polygon points="73.5,26 68.75,34.23 59.25,34.23 54.5,26 59.25,17.77 68.75,17.77" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="68.94,26 66.47,30.28 61.53,30.28 59.06,26 61.53,21.72 66.47,21.72" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="107.5,88 102.75,96.23 93.25,96.23 88.5,88 93.25,79.77 102.75,79.77" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="102.94,88 100.47,92.28 95.53,92.28 93.06,88 95.53,83.72 100.47,83.72" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="39.5,88 34.75,96.23 25.25,96.23 20.5,88 25.25,79.77 34.75,79.77" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="34.94,88 32.47,92.28 27.53,92.28 25.06,88 27.53,83.72 32.47,83.72" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="69.77" y1="36.52" x2="91.75" y2="76.6" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="91.75,76.6 85.16,72.69 89.38,72.29 92,68.94" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="86" y1="88" x2="43" y2="88" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="43,88 49.6,84.1 47.92,88 49.6,91.9" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="35.77" y1="77.48" x2="57.75" y2="37.4" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="57.75,37.4 58,45.06 55.38,41.71 51.16,41.31" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="68" r="4.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

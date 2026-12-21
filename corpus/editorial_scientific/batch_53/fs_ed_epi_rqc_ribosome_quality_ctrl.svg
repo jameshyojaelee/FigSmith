@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ribosome-associated quality control (RQC) (fs_ed_epi_rqc_ribosome_quality_ctrl) | Palette: dusty_plum -->
+  <line x1="16" y1="72" x2="112" y2="72" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 30 68 C 30 40 62 40 62 68 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="46" cy="79" rx="14" ry="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 68 C 64 40 96 40 96 68 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="80" cy="79" rx="14" ry="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="63" y1="38" x2="63" y2="28" stroke="#634C7C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="40" x2="52" y2="32" stroke="#634C7C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="70" y1="40" x2="74" y2="32" stroke="#634C7C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="104.6,24 102.3,27.98 97.7,27.98 95.4,24 97.7,20.02 102.3,20.02" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

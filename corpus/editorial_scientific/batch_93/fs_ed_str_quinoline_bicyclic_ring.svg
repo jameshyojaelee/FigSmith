@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_quinoline_bicyclic_ring: Quinoline bicyclic heterocycle -->
+  <polygon points="46,42 65.05,53 65.05,75 46,86 26.95,75 26.95,53" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="64" r="12" fill="none" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="84,42 103.05,53 103.05,75 84,86 64.95,75 64.95,53" fill="#5B84B1" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="64" r="11.5" fill="none" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="84" cy="86" r="4.8" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="42" r="2.4" fill="#2B4663" stroke="none" />
+  <circle cx="46" cy="86" r="2.4" fill="#2B4663" stroke="none" />
+  <circle cx="84" cy="42" r="2.4" fill="#2B4663" stroke="none" />
+  <circle cx="84" cy="86" r="2.4" fill="#2B4663" stroke="none" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_heme_viscoelastic_clot_trace: Viscoelastic clot kinetics trace -->
+  <rect x="18" y="22" width="92" height="84" rx="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="106" y2="42" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="64" x2="106" y2="64" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="86" x2="106" y2="86" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="42" y1="26" x2="42" y2="102" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="64" y1="26" x2="64" y2="102" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="86" y1="26" x2="86" y2="102" stroke="#4E9A8F" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="24" y1="72" x2="104" y2="72" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 28 72 L 42 32 C 56 42, 78 58, 98 72 C 80 92, 46 92, 28 72 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Microfluidic droplet cell encapsulation -->
+  <rect x="16" y="20" width="96" height="88" rx="6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M16,56 H42 V20 H54 V56 H112 V72 H54 V108 H42 V72 H16 Z" fill="#FFFFFF" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="28" cy="64" r="4.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="48" cy="34" r="4.4" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="64" r="6.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="66.4" cy="64" r="2.2" fill="#4E9A8F" stroke="none" />
+  <circle cx="69.8" cy="64" r="1.8" fill="#36766D" stroke="none" />
+  <circle cx="86" cy="64" r="6.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="84.4" cy="64" r="2.2" fill="#4E9A8F" stroke="none" />
+  <circle cx="87.8" cy="64" r="1.8" fill="#36766D" stroke="none" />
+  <circle cx="102" cy="64" r="6.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100.4" cy="64" r="2.2" fill="#4E9A8F" stroke="none" />
+  <circle cx="103.8" cy="64" r="1.8" fill="#36766D" stroke="none" />
+</svg>

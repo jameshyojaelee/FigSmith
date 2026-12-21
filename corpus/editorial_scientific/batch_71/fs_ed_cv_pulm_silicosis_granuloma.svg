@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_pulm_silicosis_granuloma: Pulmonary interstitial granuloma -->
+  <rect x="20" y="22" width="88" height="84" rx="10" fill="#94A3B8" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="46" r="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="86" cy="46" r="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="42" cy="84" r="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="86" cy="84" r="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="64" r="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M 26 32 Q 64 26, 102 32" fill="none" stroke="#334155" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 26 64 Q 64 58, 102 64" fill="none" stroke="#334155" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 26 96 Q 64 90, 102 96" fill="none" stroke="#334155" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="8" fill="#E2E8F0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="3.6" fill="#64748B" stroke="none" />
+</svg>

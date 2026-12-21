@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_nuc_chromosome_territory: Nuclear chromosome territories -->
+  <polygon points="104.5,64 94.03,76.44 92.64,92.64 76.44,94.03 64,104.5 51.56,94.03 35.36,92.64 33.97,76.44 23.5,64 33.97,51.56 35.36,35.36 51.56,33.97 64,23.5 76.44,33.97 92.64,35.36 94.03,51.56" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="52" r="10" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="52" r="4.2" fill="#3F648C" stroke="none" />
+  <circle cx="76" cy="54" r="9" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="54" r="3.78" fill="#3F648C" stroke="none" />
+  <circle cx="62" cy="76" r="10" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="76" r="4.2" fill="#3F648C" stroke="none" />
+  <circle cx="48" cy="74" r="7" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="74" r="2.94" fill="#3F648C" stroke="none" />
+  <line x1="50" y1="52" x2="76" y2="54" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76" y1="54" x2="62" y2="76" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="76" x2="48" y2="74" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="74" x2="50" y2="52" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="46" cy="46" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="46" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="86" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

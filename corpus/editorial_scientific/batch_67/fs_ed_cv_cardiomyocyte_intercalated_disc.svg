@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_cardiomyocyte_intercalated_disc: Cardiac intercalated disc -->
+  <path d="M 20 34 L 58 34 L 58 48 L 68 48 L 68 64 L 58 64 L 58 80 L 68 80 L 68 94 L 20 94 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 62 34 L 108 34 L 108 94 L 72 94 L 72 80 L 62 80 L 62 64 L 72 64 L 72 48 L 62 48 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="38" cy="64" rx="9" ry="5.5" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="90" cy="64" rx="9" ry="5.5" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="41" r="2.6" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="56" r="2.6" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="72" r="2.6" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="87" r="2.6" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+</svg>

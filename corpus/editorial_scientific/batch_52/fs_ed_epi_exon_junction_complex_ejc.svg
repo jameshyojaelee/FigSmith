@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Exon junction complex (EJC) on mRNA (fs_ed_epi_exon_junction_complex_ejc) | Palette: slate_blue -->
+  <rect x="18" y="70" width="44" height="14" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="66" y="70" width="44" height="14" rx="3" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="62" y1="77" x2="66" y2="77" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <ellipse cx="48" cy="54" rx="14" ry="10" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="54" r="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="54" cy="54" r="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="64" x2="48" y2="70" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="65" x2="64" y2="88" stroke="#3F648C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+</svg>

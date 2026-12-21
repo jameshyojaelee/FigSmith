@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- H-type RNA pseudoknot tertiary fold (fs_ed_epi_rna_pseudoknot_structure) | Palette: slate_blue -->
+  <path d="M 18 76 L 38 76 L 38 36 C 38 24 54 24 54 36 L 54 76 L 74 76 L 74 44 C 74 32 90 32 90 44 L 90 76 L 110 76" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46 28 C 60 18 78 24 82 36" fill="none" stroke="#3F648C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="39" y1="44" x2="53" y2="44" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="44" x2="89" y2="44" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="39" y1="54" x2="53" y2="54" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="54" x2="89" y2="54" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="39" y1="64" x2="53" y2="64" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75" y1="64" x2="89" y2="64" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

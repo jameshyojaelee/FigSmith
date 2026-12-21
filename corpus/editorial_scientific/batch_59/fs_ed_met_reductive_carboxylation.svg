@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Reductive glutamine carboxylation (fs_ed_met_reductive_carboxylation) -->
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="70.8,33 64,39.8 57.2,33 64,26.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="78.44,38.52 82.22,38.92 80.68,35.45" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="100.28,54.42 93.48,61.22 86.68,54.42 93.48,47.62" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="92.69,69.86 93.48,73.58 96.31,71.04" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="89.02,89.08 82.22,95.88 75.42,89.08 82.22,82.28" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="67.29,93.1 64,95 67.29,96.9" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="52.58,89.08 45.78,95.88 38.98,89.08 45.78,82.28" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="37.34,76.12 34.52,73.58 33.73,77.3" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="41.32,54.42 34.52,61.22 27.72,54.42 34.52,47.62" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="44.23,42.39 45.78,38.92 42,39.32" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="46" x2="98" y2="82" stroke="#634C7C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="93" y1="46" x2="103" y2="46" stroke="#634C7C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Lipoprotein lipase LPL hydrolysis (fs_ed_met_lpl_endothelial_lipase) -->
+  <circle cx="64" cy="64" r="36" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="29.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96.8" cy="64" r="2" fill="#36766D" stroke="none" />
+  <circle cx="94.3" cy="76.55" r="2" fill="#36766D" stroke="none" />
+  <circle cx="87.19" cy="87.19" r="2" fill="#36766D" stroke="none" />
+  <circle cx="76.55" cy="94.3" r="2" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="96.8" r="2" fill="#36766D" stroke="none" />
+  <circle cx="51.45" cy="94.3" r="2" fill="#36766D" stroke="none" />
+  <circle cx="40.81" cy="87.19" r="2" fill="#36766D" stroke="none" />
+  <circle cx="33.7" cy="76.55" r="2" fill="#36766D" stroke="none" />
+  <circle cx="31.2" cy="64" r="2" fill="#36766D" stroke="none" />
+  <circle cx="33.7" cy="51.45" r="2" fill="#36766D" stroke="none" />
+  <circle cx="40.81" cy="40.81" r="2" fill="#36766D" stroke="none" />
+  <circle cx="51.45" cy="33.7" r="2" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="31.2" r="2" fill="#36766D" stroke="none" />
+  <circle cx="76.55" cy="33.7" r="2" fill="#36766D" stroke="none" />
+  <circle cx="87.19" cy="40.81" r="2" fill="#36766D" stroke="none" />
+  <circle cx="94.3" cy="51.45" r="2" fill="#36766D" stroke="none" />
+  <ellipse cx="76.18" cy="68.43" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="63.55" cy="76.95" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="51.54" cy="67.57" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="56.75" cy="53.26" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="71.98" cy="53.79" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 34.51 39.25 A 38.5 38.5 0 0 1 93.49 88.75" fill="none" stroke="#36766D" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="97" y1="24" x2="107" y2="24" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="19" x2="102" y2="29" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

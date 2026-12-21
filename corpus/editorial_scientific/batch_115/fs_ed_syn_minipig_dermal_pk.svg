@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_minipig_dermal_pk: Minipig transdermal delivery model (muted_ochre) -->
+  <ellipse cx="64" cy="68" rx="32" ry="20" fill="#F4EAD2" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="22" y="62" width="12" height="12" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="36,52 46,40 50,54" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="62" r="2.4" fill="#73531D" stroke="none" />
+  <line x1="44" y1="86" x2="44" y2="102" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="54" y1="86" x2="54" y2="102" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74" y1="86" x2="74" y2="102" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="86" x2="84" y2="102" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="24" x2="62" y2="54" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="72" y="18" width="12" height="18" rx="2" fill="#C99A49" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(24 78 27)" />
+  <rect x="24" y="104" width="80" height="5" rx="2" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

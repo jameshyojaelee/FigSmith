@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Hippocampal sharp-wave ripple 150 Hz (fs_ed_neu_sharp_wave_ripple_oscillation) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="22,62 23.95,49.02 25.91,46.88 27.86,70.74 29.82,72.74 31.77,76.19 33.73,47.81 35.68,51.26 37.64,53.26 39.59,77.12 41.55,74.98 43.5,62 45.45,49.02 47.41,46.88 49.36,70.74 51.32,72.74 53.27,76.19 55.23,47.81 57.18,51.26 59.14,53.26 61.09,77.12 63.05,74.98 65,62 66.95,49.02 68.91,46.88 70.86,70.74 72.82,72.74 74.77,76.19 76.73,47.81 78.68,51.26 80.64,53.26 82.59,77.12 84.55,74.98 86.5,62 88.45,49.02 90.41,46.88 92.36,70.74 94.32,72.74 96.27,76.19 98.23,47.81 100.18,51.26 102.14,53.26 104.09,77.12 106.05,74.98 108,62" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="46" x2="108" y2="46" stroke="#DCE7F3" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="22" y1="78" x2="108" y2="78" stroke="#DCE7F3" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+</svg>

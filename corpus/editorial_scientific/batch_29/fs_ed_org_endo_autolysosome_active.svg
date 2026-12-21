@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_endo_autolysosome_active: Active autolysosome -->
+  <circle cx="54" cy="64" r="30" fill="#F3DDD7" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="64" r="18" fill="#A14D3A" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="54" width="16" height="20" rx="4" fill="#C86D58" stroke="none" />
+  <line x1="74" y1="54" x2="84" y2="54" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74" y1="74" x2="84" y2="74" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="44" cy="56" r="5.5" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="56" cy="72" r="6" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="74" r="3.8" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="58" r="3.5" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="70" r="3.5" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="64" r="3" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="98,22 106,26 98,30" fill="none" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="92" y1="26" x2="106" y2="26" stroke="#783526" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

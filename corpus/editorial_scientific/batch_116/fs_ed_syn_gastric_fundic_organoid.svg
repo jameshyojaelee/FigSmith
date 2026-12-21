@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_gastric_fundic_organoid: Gastric stomach organoid (muted_ochre) -->
+  <circle cx="64" cy="64" r="24" fill="#FFFFFF" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="94" cy="64" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="64" r="5" fill="#F4EAD2" stroke="none" />
+  <circle cx="79" cy="89.98" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="79" cy="89.98" r="5" fill="#F4EAD2" stroke="none" />
+  <circle cx="49" cy="89.98" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="49" cy="89.98" r="5" fill="#F4EAD2" stroke="none" />
+  <circle cx="34" cy="64" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="64" r="5" fill="#F4EAD2" stroke="none" />
+  <circle cx="49" cy="38.02" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="49" cy="38.02" r="5" fill="#F4EAD2" stroke="none" />
+  <circle cx="79" cy="38.02" r="13" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="79" cy="38.02" r="5" fill="#F4EAD2" stroke="none" />
+  <line x1="103" y1="18" x2="103" y2="30" stroke="#9E742B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 100.56 25.8 L 103 30 L 105.44 25.8" fill="none" stroke="#9E742B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

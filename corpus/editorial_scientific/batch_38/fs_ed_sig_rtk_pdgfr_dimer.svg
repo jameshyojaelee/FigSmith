@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- PDGFR homodimer with SH2 docking (fs_ed_sig_rtk_pdgfr_dimer) -->
+  <rect x="16" y="50" width="96" height="14" rx="3" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
+  <line x1="19" y1="54.48" x2="109" y2="54.48" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19" y1="59.52" x2="109" y2="59.52" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="41" y="44" width="6" height="26" rx="2.5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="81" y="44" width="6" height="26" rx="2.5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="44" cy="22" rx="6.5" ry="4.2" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="44" cy="31" rx="6.5" ry="4.2" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="44" cy="40" rx="6.5" ry="4.2" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="84" cy="22" rx="6.5" ry="4.2" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="84" cy="31" rx="6.5" ry="4.2" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="84" cy="40" rx="6.5" ry="4.2" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="58" cy="25" r="6.5" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="70" cy="25" r="6.5" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="71" width="20" height="20" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="37.2" y1="81" x2="50.8" y2="81" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="74" y="71" width="20" height="20" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="77.2" y1="81" x2="90.8" y2="81" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 54 78 Q 64 72 74 78" fill="none" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="74,78 68.28,78.56 70.66,76.44 70.75,73.26" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 74 86 Q 64 92 54 86" fill="none" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="54,86 59.72,85.44 57.34,87.56 57.25,90.74" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="98" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="94" cy="98" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+</svg>

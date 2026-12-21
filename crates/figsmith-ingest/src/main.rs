@@ -18,7 +18,7 @@ use pack::{
 };
 
 const HERO_ICON_MAX_NORM_BYTES: usize = 275_000;
-const DEFAULT_HERO_COUNT: usize = 2020;
+const DEFAULT_HERO_COUNT: usize = 7020;
 
 /// Cohesive studio-shaded & editorial flat-scientific biomedical art sources ONLY for `pack-core-hero.fspack`.
 const COHESIVE_MEDICAL_ART_SOURCES: &[&str] = &[

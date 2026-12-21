@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Virchow-Robin perivascular space (fs_ed_neu_pia_mater_perivascular_space) -->
+  <rect x="18" y="32" width="92" height="64" rx="10" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="48" width="92" height="32" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="55" width="92" height="18" rx="2" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <rect x="33" y="30" width="6" height="6" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="33" y="92" width="6" height="6" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="61" y="30" width="6" height="6" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="61" y="92" width="6" height="6" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="89" y="30" width="6" height="6" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="89" y="92" width="6" height="6" rx="1" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="90" y1="109" x2="108" y2="109" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="108" y1="99" x2="108" y2="109" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

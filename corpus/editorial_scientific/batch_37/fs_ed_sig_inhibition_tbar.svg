@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Direct inhibition T-bar (fs_ed_sig_inhibition_tbar) -->
+  <circle cx="28" cy="64" r="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="28" cy="64" r="4.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100" cy="64" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100" cy="64" r="4.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="40" y1="64" x2="86" y2="64" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="59" x2="52" y2="69" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="59" x2="68" y2="69" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88" y1="57.25" x2="88" y2="70.75" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="85.8" y1="59.88" x2="85.8" y2="68.12" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

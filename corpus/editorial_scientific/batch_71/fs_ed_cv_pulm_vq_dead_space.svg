@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_pulm_vq_dead_space: Alveolar physiological dead space -->
+  <path d="M 22 66 C 22 28, 106 28, 106 66 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 30 62 C 30 36, 98 36, 98 62 Z" fill="#FFFFFF" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <rect x="18" y="74" width="92" height="26" rx="10" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="36" cy="87" rx="8" ry="5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="87" rx="8" ry="5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="92" cy="87" rx="8" ry="5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="50" y1="48" x2="50" y2="78" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 48.2 74.88 L 50 78 L 51.8 74.88" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="78" y1="78" x2="78" y2="48" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 79.8 51.12 L 78 48 L 76.2 51.12" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="87" r="7.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="59" y1="82" x2="69" y2="92" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="82" x2="59" y2="92" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ribosome shunting across structured leader (fs_ed_epi_ribosome_shunting_bypass) | Palette: dusty_plum -->
+  <path d="M 18 78 L 32 78 L 32 42 C 32 28 46 28 46 42 L 46 78 L 110 78" fill="none" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="76" cy="68" rx="18" ry="12" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 58 56 C 58 34 94 34 94 56 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="33" y1="44" x2="45" y2="44" stroke="#634C7C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="33" y1="52" x2="45" y2="52" stroke="#634C7C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="33" y1="60" x2="45" y2="60" stroke="#634C7C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="33" y1="68" x2="45" y2="68" stroke="#634C7C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="76" cy="48" r="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="44" y1="106" x2="80" y2="106" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="82,106 77.2,103.36 77.2,108.64" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

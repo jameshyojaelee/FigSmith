@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Single-pulse response spike (fs_ed_sig_pulse_generator_spike) -->
+  <line x1="18" y1="96" x2="110" y2="96" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="96" x2="18" y2="26" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="40" x2="18" y2="40" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="62" x2="18" y2="62" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="15" y1="84" x2="18" y2="84" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="20,87.99 22.05,87.97 24.09,87.91 26.14,87.76 28.19,87.43 30.23,86.74 32.28,85.42 34.33,83.09 36.37,79.34 38.42,73.84 40.47,66.51 42.51,57.76 44.56,48.51 46.6,40.18 48.65,34.27 50.7,32.01 52.74,33.87 54.79,39.45 56.84,47.61 58.88,56.83 60.93,65.69 62.98,73.18 65.02,78.87 67.07,82.78 69.12,85.24 71.16,86.64 73.21,87.38 75.26,87.74 77.3,87.9 79.35,87.96 81.4,87.99 83.44,88 85.49,88 87.53,88 89.58,88 91.63,88 93.67,88 95.72,88 97.77,88 99.81,88 101.86,88 103.91,88 105.95,88 108,88" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="20" y1="62" x2="108" y2="62" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <circle cx="42.51" cy="57.76" r="3.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="85.49" cy="88" r="3.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

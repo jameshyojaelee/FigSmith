@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Incretin enteroendocrine L-cell (fs_ed_met_enteroendocrine_l_cell_glp1) -->
+  <path d="M 20 102 C 30 102, 34 94, 36 82 L 38 46 C 40 26, 50 18, 64 18 C 78 18, 88 26, 90 46 L 92 82 C 94 94, 98 102, 108 102 L 108 108 L 20 108 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 102 L 50 48 C 51 36, 56 32, 64 32 C 72 32, 77 36, 78 48 L 80 102 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 60 100 L 61 52 C 61 44, 67 44, 67 52 L 68 100" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="37" y1="52" x2="49" y2="52" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79" y1="52" x2="91" y2="52" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37" y1="68" x2="49" y2="68" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79" y1="68" x2="91" y2="68" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37" y1="84" x2="49" y2="84" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79" y1="84" x2="91" y2="84" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="79" y="54" width="12" height="14" rx="3" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="72" cy="60" r="2.4" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="66" r="2.4" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="73" cy="72" r="2.4" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

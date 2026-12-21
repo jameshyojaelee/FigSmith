@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Protective subcutaneous fat depot (fs_ed_met_subcutaneous_gluteofemoral_pad) -->
+  <ellipse cx="64" cy="64" rx="44" ry="34" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="33" ry="24" fill="#4E9A8F" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="80" rx="8" ry="6" fill="#FFFFFF" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <ellipse cx="50" cy="58" rx="10" ry="7" fill="#36766D" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="78" cy="58" rx="10" ry="7" fill="#36766D" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="68" r="5" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="68" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="90" cy="68" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="34" x2="64" y2="44" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 94.5 24 A 7.5 7.5 0 1 0 109.5 24 A 7.5 7.5 0 1 0 94.5 24 Z" fill="none" stroke="#36766D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" stroke-dasharray="2.5 2" />
+  <circle cx="102" cy="24" r="3" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

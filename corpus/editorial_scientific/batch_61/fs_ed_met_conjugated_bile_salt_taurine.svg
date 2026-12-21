@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Taurine-conjugated bile salt (fs_ed_met_conjugated_bile_salt_taurine) -->
+  <polygon points="22,72 32,66 42,72 42,84 32,90 22,84" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="42,72 52,66 62,72 62,84 52,90 42,84" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="52,54 62,48 72,54 72,66 62,72 52,66" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="72,54 84,50 90,60 82,68 72,66" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="84,50 94,42 104,46 108,36" fill="none" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42" y1="72" x2="42" y2="62" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="54" x2="72" y2="44" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="22" cy="84" r="4" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="90" r="4" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="48" r="4" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108" cy="36" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="98" cy="92" r="3.8" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="106" cy="92" r="3.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

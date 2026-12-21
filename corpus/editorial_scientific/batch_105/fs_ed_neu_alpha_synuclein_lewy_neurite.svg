@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Dystrophic alpha-synuclein Lewy neurite (fs_ed_neu_alpha_synuclein_lewy_neurite) -->
+  <rect x="16" y="56" width="36" height="16" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="44" x2="54" y2="84" stroke="#634C7C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3 2.5" />
+  <ellipse cx="66" cy="64" rx="7" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="64" r="3.2" fill="#634C7C" stroke="none" />
+  <ellipse cx="84" cy="64" rx="8" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="64" r="3.2" fill="#634C7C" stroke="none" />
+  <ellipse cx="102" cy="64" rx="6.5" ry="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="64" r="3.2" fill="#634C7C" stroke="none" />
+  <circle cx="98" cy="22" r="2.3" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="26" r="2.3" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="30" r="2.3" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

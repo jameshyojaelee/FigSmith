@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Histone acetylation recruiting TF complex (fs_ed_epi_histone_tail_tf_recruitment) | Palette: muted_ochre -->
+  <line x1="29.5" y1="83" x2="29.5" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="41" y1="83" x2="41" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="52.5" y1="83" x2="52.5" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="83" x2="64" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="75.5" y1="83" x2="75.5" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="87" y1="83" x2="87" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="83" x2="98.5" y2="89" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="83" x2="110" y2="83" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="89" x2="110" y2="89" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 28 32 C 28 20 56 20 56 32 L 56 56 L 46 56 L 46 46 L 38 46 L 38 56 L 28 56 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 72 32 C 72 20 100 20 100 32 L 100 56 L 90 56 L 90 46 L 82 46 L 82 56 L 72 56 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="36" x2="72" y2="36" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="37.8,58.8 46.5,58.8 44.2,62 46.5,65.2 37.8,65.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="81.8,58.8 90.5,58.8 88.2,62 90.5,65.2 81.8,65.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="36" x2="98" y2="22" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="98,20 95.36,24.8 100.64,24.8" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

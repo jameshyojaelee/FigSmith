@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Structural connectome adjacency matrix (fs_ed_neu_connectome_adjacency_matrix) -->
+  <rect x="24.5" y="24.5" width="79" height="79" rx="3" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <rect x="27.5" y="27.5" width="13" height="13" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42.5" y="27.5" width="13" height="13" rx="1.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72.5" y="27.5" width="13" height="13" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="27.5" y="42.5" width="13" height="13" rx="1.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42.5" y="42.5" width="13" height="13" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87.5" y="42.5" width="13" height="13" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="57.5" y="57.5" width="13" height="13" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="27.5" y="72.5" width="13" height="13" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72.5" y="72.5" width="13" height="13" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87.5" y="72.5" width="13" height="13" rx="1.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42.5" y="87.5" width="13" height="13" rx="1.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72.5" y="87.5" width="13" height="13" rx="1.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87.5" y="87.5" width="13" height="13" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Evoked field EPSP slice trace (fs_ed_neu_evoked_field_epsp_slope) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M22 36 L34 36 L36 68 Q40 42 48 36 L58 36 L60 84 Q65 44 74 36 L86 36 L88 64 Q92 42 100 36 L108 36" fill="none" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="68" r="2.5" fill="#4E9A8F" stroke="none" />
+  <circle cx="60" cy="84" r="2.5" fill="#36766D" stroke="none" />
+  <circle cx="88" cy="64" r="2.5" fill="#4E9A8F" stroke="none" />
+  <polyline points="88,26 94,26 94,19 102,19 102,26 108,26" fill="none" stroke="#36766D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

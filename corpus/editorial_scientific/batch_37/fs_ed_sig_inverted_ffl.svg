@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Inverted repressive feedforward loop (fs_ed_sig_inverted_ffl) -->
+  <polygon points="64,16.5 74.45,26 64,35.5 53.55,26" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="26" r="2.85" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="30,64.5 40.45,74 30,83.5 19.55,74" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="30" cy="74" r="2.85" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="98,86.5 108.45,96 98,105.5 87.55,96" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98" cy="96" r="2.85" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="34" x2="37" y2="63" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="40.58" y1="66.86" x2="31.42" y2="61.14" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="39.96" y1="63.88" x2="34.37" y2="60.39" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="71" y1="34" x2="92" y2="84" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="93,86 86.91,81.34 91.16,81.44 94.14,78.42" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="40" y1="78" x2="86" y2="93" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="87,93 79.52,94.67 82.32,91.48 81.93,87.25" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

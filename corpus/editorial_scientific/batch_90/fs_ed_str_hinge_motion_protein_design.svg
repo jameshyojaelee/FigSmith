@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_hinge_motion_protein_design: Designed hinge-motion protein -->
+  <path d="M 18 46 Q 38 108 54 78 Q 64 60 74 78 Q 90 108 110 46" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="42" r="13" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="86" r="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="90" cy="42" rx="16" ry="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="86" r="5" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 54 38 Q 64 28 72 38" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5,2" />
+  <line x1="38" y1="56" x2="38" y2="80" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="90" y1="54" x2="90" y2="80" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <line x1="20" y1="106" x2="108" y2="106" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

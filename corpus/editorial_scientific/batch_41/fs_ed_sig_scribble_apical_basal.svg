@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Scribble-Dlg-Lgl polarity complex (fs_ed_sig_scribble_apical_basal) -->
+  <rect x="20" y="34" width="36" height="60" rx="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="72" y="34" width="36" height="60" rx="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="46" width="8" height="36" rx="3" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="68" y="46" width="8" height="36" rx="3" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="60" y1="56" x2="68" y2="56" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="60" y1="72" x2="68" y2="72" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="26" y1="22" x2="100" y2="22" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="102,22 95.4,25.9 97.08,22 95.4,18.1" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="104,18 110,24 104,30 98,24" fill="#846B9E" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pyruvate dehydrogenase complex (fs_ed_met_pyruvate_dehydrogenase_complex) -->
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="58.5" y="27.5" width="11" height="11" rx="2.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="82.25,41.1 85.92,42.08 84.94,38.41" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="89.5" y="58.5" width="11" height="11" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="86.9,82.25 85.92,85.92 89.59,84.94" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="58.5" y="89.5" width="11" height="11" rx="2.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="45.75,86.9 42.08,85.92 43.06,89.59" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="27.5" y="58.5" width="11" height="11" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="41.1,45.75 42.08,42.08 38.41,43.06" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="10.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="4.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

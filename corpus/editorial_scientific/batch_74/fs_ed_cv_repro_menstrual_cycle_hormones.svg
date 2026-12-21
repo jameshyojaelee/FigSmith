@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_menstrual_cycle_hormones: Ovarian menstrual hormone curves -->
+  <rect x="18" y="22" width="92" height="84" rx="6" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="42" x2="106" y2="42" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="64" x2="106" y2="64" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="22" y1="86" x2="106" y2="86" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="42" y1="26" x2="42" y2="102" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="64" y1="26" x2="64" y2="102" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="86" y1="26" x2="86" y2="102" stroke="#846B9E" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <path d="M 24 86 C 36 86, 42 36, 54 36 C 66 36, 72 86, 86 86 C 94 86, 100 72, 104 62" fill="none" stroke="#47355B" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 24 52 C 36 52, 44 82, 58 82 C 72 82, 78 40, 92 40 C 98 40, 102 52, 104 60" fill="none" stroke="#634C7C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <circle cx="54" cy="36" r="3" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="40" r="3" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

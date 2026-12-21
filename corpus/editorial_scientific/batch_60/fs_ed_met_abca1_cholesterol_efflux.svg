@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- ABCA1 cholesterol efflux pump (fs_ed_met_abca1_cholesterol_efflux) -->
+  <rect x="18" y="52" width="92" height="20" rx="5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="62" x2="106" y2="62" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <circle cx="26" cy="54" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26" cy="70" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="54" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="70" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="54" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="70" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="54" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="70" r="2.2" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 46 L 56 46 L 52 78 L 40 78 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 72 46 L 86 46 L 88 78 L 76 78 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="88" r="8" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="88" r="8" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="98" x2="64" y2="24" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polyline points="66.25,27.9 64,24 61.75,27.9" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="34" r="4.5" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

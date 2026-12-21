@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_plant_cell_plate_cytokinesis: Phragmoplast & cell plate formation (dusty_plum) -->
+  <rect x="18" y="36" width="92" height="56" rx="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="54" y="36" width="20" height="56" fill="#846B9E" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="52" y="44.5" width="24" height="7" rx="2" fill="#FFFFFF" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="44" y1="48" x2="84" y2="48" stroke="#634C7C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="52" y="60.5" width="24" height="7" rx="2" fill="#FFFFFF" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="44" y1="64" x2="84" y2="64" stroke="#634C7C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="52" y="76.5" width="24" height="7" rx="2" fill="#FFFFFF" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="44" y1="80" x2="84" y2="80" stroke="#634C7C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="18" x2="64" y2="110" stroke="#634C7C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+</svg>

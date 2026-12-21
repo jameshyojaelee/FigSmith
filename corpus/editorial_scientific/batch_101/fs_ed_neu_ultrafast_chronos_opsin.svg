@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ultrafast kinetics excitatory opsin (fs_ed_neu_ultrafast_chronos_opsin) -->
+  <rect x="16" y="52" width="24" height="24" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="18" y1="64" x2="38" y2="64" stroke="#36766D" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <rect x="88" y="52" width="24" height="24" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="90" y1="64" x2="110" y2="64" stroke="#36766D" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <rect x="40.2" y="44" width="5.6" height="40" rx="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="47.2" y="44" width="5.6" height="40" rx="2.5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="54.2" y="44" width="5.6" height="40" rx="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="61.2" y="44" width="5.6" height="40" rx="2.5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="68.2" y="44" width="5.6" height="40" rx="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="75.2" y="44" width="5.6" height="40" rx="2.5" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="82.2" y="44" width="5.6" height="40" rx="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="48,16 80,16 70,42 58,42" fill="#D6ECE8" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="18" x2="64" y2="38" stroke="#36766D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="64" y1="46" x2="64" y2="104" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="61.61,103.05 64,108 66.39,103.05" fill="#24534C" stroke="none" />
+  <polyline points="88,23 89.43,20.26 90.86,19.59 92.29,21.48 93.71,24.52 95.14,26.41 96.57,25.74 98,23 99.43,20.26 100.86,19.59 102.29,21.48 103.71,24.52 105.14,26.41 106.57,25.74 108,23" fill="none" stroke="#36766D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

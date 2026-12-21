@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_histone_methyltransferase: Histone lysine methyltransferase -->
+  <path d="M 110.24 60.93 Q 112 66 110.24 71.07 Q 108.48 76.13 104.25 79.91 Q 100.03 83.68 95.31 86.14 Q 90.59 88.6 86.29 90.55 Q 82 92.5 77.7 94.17 Q 73.41 95.84 68.7 96.56 Q 64 97.28 59.3 96.56 Q 54.59 95.84 50.3 94.17 Q 46 92.5 41.71 90.55 Q 37.41 88.6 32.69 86.14 Q 27.97 83.68 23.75 79.91 Q 19.52 76.13 17.76 71.07 Q 16 66 17.76 60.93 Q 19.52 55.87 23.75 52.09 Q 27.97 48.32 32.69 45.86 Q 37.41 43.4 41.71 41.45 Q 46 39.5 50.3 37.83 Q 54.59 36.16 59.3 35.44 Q 64 34.72 68.7 35.44 Q 73.41 36.16 77.7 37.83 Q 82 39.5 86.29 41.45 Q 90.59 43.4 95.31 45.86 Q 100.03 48.32 104.25 52.09 Q 108.48 55.87 110.24 60.93 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="46" cy="66" rx="14" ry="11" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="82" cy="66" rx="14" ry="11" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="52" r="6.2" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 58 Q 64 40 80 58" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5,2" />
+  <line x1="20" y1="30" x2="108" y2="30" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="64" y1="30" x2="64" y2="45" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="46" cy="66" r="3.2" fill="#36766D" stroke="none" />
+  <circle cx="82" cy="66" r="3.2" fill="#4E9A8F" stroke="none" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_streptococcus_chain: Streptococcus cocci chain (dusty_plum) -->
+  <circle cx="28" cy="64" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="26" cy="62" r="4" fill="#E6DFEE" stroke="none" />
+  <circle cx="46" cy="56" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="54" r="4" fill="#E6DFEE" stroke="none" />
+  <circle cx="64" cy="64" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="62" cy="62" r="4" fill="#E6DFEE" stroke="none" />
+  <circle cx="82" cy="56" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="80" cy="54" r="4" fill="#E6DFEE" stroke="none" />
+  <circle cx="100" cy="64" r="11" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98" cy="62" r="4" fill="#E6DFEE" stroke="none" />
+</svg>

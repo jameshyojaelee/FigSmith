@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Roux-en-Y gastric bypass RYGB (fs_ed_met_roux_en_y_gastric_bypass) -->
+  <ellipse cx="54" cy="34" rx="12" ry="10" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="18" x2="54" y2="24" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 36 46 C 22 54, 24 78, 44 84 C 54 86, 60 76, 56 62 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 62 42 L 80 62 L 80 108" fill="none" stroke="#3F648C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 84 C 58 92, 68 88, 80 80" fill="none" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="80" cy="80" r="4.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="78.1,102.71 80,106 81.9,102.71" fill="none" stroke="#3F648C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="44" y1="40" x2="54" y2="46" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <circle cx="54" cy="34" r="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

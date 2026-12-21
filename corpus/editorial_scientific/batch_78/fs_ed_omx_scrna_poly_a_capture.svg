@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Single-cell 3-prime mRNA capture -->
+  <circle cx="64" cy="64" r="22" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="14" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="81.8" y1="51.07" x2="97.17" y2="39.9" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="89.89" cy="45.19" r="2.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="97.17" cy="39.9" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="85.73" y1="67.44" x2="104.5" y2="70.41" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="95.61" cy="69.01" r="2.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104.5" cy="70.41" r="3.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="76.93" y1="81.8" x2="88.1" y2="97.17" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="82.81" cy="89.89" r="2.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88.1" cy="97.17" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="60.56" y1="85.73" x2="57.59" y2="104.5" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="58.99" cy="95.61" r="2.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="57.59" cy="104.5" r="3.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="46.2" y1="76.93" x2="30.83" y2="88.1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="38.11" cy="82.81" r="2.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="30.83" cy="88.1" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42.27" y1="60.56" x2="23.5" y2="57.59" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="32.39" cy="58.99" r="2.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="23.5" cy="57.59" r="3.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="51.07" y1="46.2" x2="39.9" y2="30.83" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="45.19" cy="38.11" r="2.8" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39.9" cy="30.83" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="67.44" y1="42.27" x2="70.41" y2="23.5" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="69.01" cy="32.39" r="2.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="70.41" cy="23.5" r="3.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_ferret_vaccine_efficacy: Ferret aerosol transmission assay (terracotta) -->
+  <path d="M 24 68 C 34 52 78 52 94 68 C 94 78 82 82 64 80 C 44 82 28 80 24 68 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="32" cy="60" r="4.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="29" cy="66" r="2.2" fill="#783526" stroke="none" />
+  <path d="M 94 68 Q 104 62 110 72" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="36" y1="78" x2="36" y2="94" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="46" y1="78" x2="46" y2="94" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74" y1="78" x2="74" y2="94" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="78" x2="84" y2="94" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="24" x2="62" y2="54" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="72" y="18" width="12" height="18" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(24 78 27)" />
+  <path d="M 92 22 Q 97 16 102 22 T 110 22" fill="none" stroke="#A14D3A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

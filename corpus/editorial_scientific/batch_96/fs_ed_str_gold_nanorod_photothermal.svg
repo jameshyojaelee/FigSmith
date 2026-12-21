@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_gold_nanorod_photothermal: Photothermal gold nanocarrier -->
+  <polygon points="89.87,74.72 67.65,91.76 41.79,81.05 38.13,53.28 60.35,36.24 86.21,46.95" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="78.78,70.12 66.09,79.86 51.31,73.74 49.22,57.88 61.91,48.14 76.69,54.26" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="89.87" y1="74.72" x2="104.65" y2="80.84" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="104.65" cy="80.84" r="3.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="67.65" y1="91.76" x2="69.74" y2="107.62" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="69.74" cy="107.62" r="3.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="41.79" y1="81.05" x2="29.09" y2="90.79" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="29.09" cy="90.79" r="3.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="38.13" y1="53.28" x2="23.35" y2="47.16" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="23.35" cy="47.16" r="3.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="60.35" y1="36.24" x2="58.26" y2="20.38" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="58.26" cy="20.38" r="3.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="86.21" y1="46.95" x2="98.91" y2="37.21" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="98.91" cy="37.21" r="3.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

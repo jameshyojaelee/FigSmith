@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_spec_acidocalcisome: Acidocalcisome polyphosphate store -->
+  <circle cx="64" cy="64" r="32" fill="#846B9E" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="26" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="95" y1="64" x2="101" y2="64" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="79.5" y1="90.85" x2="82.5" y2="96.04" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="48.5" y1="90.85" x2="45.5" y2="96.04" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="33" y1="64" x2="27" y2="64" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="48.5" y1="37.15" x2="45.5" y2="31.96" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="79.5" y1="37.15" x2="82.5" y2="31.96" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="52" cy="54" r="5.5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="56" r="4.8" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="74" r="6" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="72" r="3.6" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="74" r="3.8" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="22" cy="24" r="2.2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="28" cy="30" r="2.2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="22" cy="36" r="2.2" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

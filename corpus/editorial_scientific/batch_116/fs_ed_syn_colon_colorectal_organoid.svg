@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_colon_colorectal_organoid: Colonic / colonoid organoid (terracotta) -->
+  <circle cx="64" cy="64" r="24" fill="#FFFFFF" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="94" cy="64" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="94" cy="64" r="5" fill="#F3DDD7" stroke="none" />
+  <circle cx="79" cy="89.98" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="79" cy="89.98" r="5" fill="#F3DDD7" stroke="none" />
+  <circle cx="49" cy="89.98" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="49" cy="89.98" r="5" fill="#F3DDD7" stroke="none" />
+  <circle cx="34" cy="64" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="64" r="5" fill="#F3DDD7" stroke="none" />
+  <circle cx="49" cy="38.02" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="49" cy="38.02" r="5" fill="#F3DDD7" stroke="none" />
+  <circle cx="79" cy="38.02" r="13" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="79" cy="38.02" r="5" fill="#F3DDD7" stroke="none" />
+  <circle cx="103" cy="23" r="5.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="2.2" fill="#A14D3A" stroke="none" />
+</svg>

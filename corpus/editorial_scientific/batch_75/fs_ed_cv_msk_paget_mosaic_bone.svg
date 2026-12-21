@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_msk_paget_mosaic_bone: Paget woven mosaic bone -->
+  <circle cx="64" cy="64" r="42" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="32" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="22" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="11" fill="#FFFFFF" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="61" cy="64" r="3.2" fill="#634C7C" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="67" cy="64" r="2.8" fill="#846B9E" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="91" cy="64" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="77" y1="64" x2="103" y2="64" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="77.5" cy="87.38" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="70.5" y1="75.26" x2="83.5" y2="97.77" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50.5" cy="87.38" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="57.5" y1="75.26" x2="44.5" y2="97.77" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="37" cy="64" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="51" y1="64" x2="25" y2="64" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50.5" cy="40.62" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="57.5" y1="52.74" x2="44.5" y2="30.23" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="77.5" cy="40.62" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="70.5" y1="52.74" x2="83.5" y2="30.23" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="38" y="44" width="52" height="3" rx="1.5" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="38" y="80" width="52" height="3" rx="1.5" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

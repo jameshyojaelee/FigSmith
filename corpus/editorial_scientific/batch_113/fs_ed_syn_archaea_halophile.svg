@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_archaea_halophile: Extreme halophilic archaeon (terracotta) -->
+  <polygon points="94,64 77,93.44 43,93.44 26,64 43,34.56 77,34.56" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="84,64 72,84.78 48,84.78 36,64 48,43.22 72,43.22" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="72,64 66,74.39 54,74.39 48,64 54,53.61 66,53.61" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="64" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="77" cy="93.44" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="43" cy="93.44" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26" cy="64" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="43" cy="34.56" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="77" cy="34.56" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 94 64 Q 102 52 108 64 T 112 72" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="98" y1="23" x2="108" y2="23" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="103" y1="18" x2="103" y2="28" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="99.5" y1="19.5" x2="106.5" y2="26.5" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="106.5" y1="19.5" x2="99.5" y2="26.5" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

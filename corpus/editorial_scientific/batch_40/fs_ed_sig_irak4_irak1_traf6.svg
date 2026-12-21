@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- MyD88-IRAK4-IRAK1-TRAF6 cascade (fs_ed_sig_irak4_irak1_traf6) -->
+  <rect x="46" y="19.5" width="36" height="17" rx="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="51.76" y1="28" x2="76.24" y2="28" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="38" x2="64" y2="53" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="64,54 60.42,47.95 64,49.49 67.58,47.95" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="44" y="55.5" width="40" height="17" rx="5" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="50.4" y1="64" x2="77.6" y2="64" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="90" cy="59" r="2.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="90" cy="69" r="2.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <line x1="64" y1="74" x2="64" y2="89" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="64,90 60.42,83.95 64,85.49 67.58,83.95" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="42" y="91.5" width="44" height="17" rx="5" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.04" y1="100" x2="78.96" y2="100" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="92" cy="95" r="2.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="92" cy="105" r="2.8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <polygon points="104,18 110,24 104,30 98,24" fill="#C86D58" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_paper_based_biosensor: Freeze-dried cell-free biosensor (muted_ochre) -->
+  <path d="M 36 22 L 92 22 L 86 88 Q 84 106 64 106 Q 44 106 42 88 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="32" y="18" width="64" height="7" rx="2.5" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 41 44 Q 64 50 87 44 L 84 86 Q 82 102 64 102 Q 46 102 44 86 Z" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <circle cx="55" cy="62" r="8.5" fill="none" stroke="#9E742B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="73" cy="76" rx="8" ry="5.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="73" cy="83" rx="6" ry="4" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 56 80 Q 64 74 72 80" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="58,87.5 62.5,92 58,96.5 53.5,92" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="107.76,20.25 107.76,25.75 103,28.5 98.24,25.75 98.24,20.25 103,17.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

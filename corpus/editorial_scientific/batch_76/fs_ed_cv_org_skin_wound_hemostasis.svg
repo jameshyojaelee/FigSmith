@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_org_skin_wound_hemostasis: Wound hemostasis fibrin plug -->
+  <rect x="18" y="42" width="92" height="62" rx="4" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="32" width="28" height="14" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="82" y="32" width="28" height="14" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46 34 C 54 26, 74 26, 82 34 L 78 68 C 68 74, 60 74, 50 68 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="38" y1="40" x2="54" y2="40" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 51.23 41.6 L 54 40 L 51.23 38.4" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="90" y1="40" x2="74" y2="40" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 76.77 38.4 L 74 40 L 76.77 41.6" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="48" r="3.2" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="70" cy="48" r="3.2" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="58" r="3.2" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

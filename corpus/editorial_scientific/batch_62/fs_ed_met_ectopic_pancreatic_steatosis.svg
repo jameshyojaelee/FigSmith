@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ectopic intrapancreatic fat (fs_ed_met_ectopic_pancreatic_steatosis) -->
+  <path d="M 22 64 C 24 42, 46 34, 68 38 C 92 42, 106 54, 104 72 C 102 88, 80 94, 58 90 C 36 86, 20 82, 22 64 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 28 66 C 46 62, 74 64, 98 68" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="58" r="5.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="54" cy="52" r="6" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="58" r="5.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="86" cy="66" r="5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="74" r="5.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="76" r="4.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

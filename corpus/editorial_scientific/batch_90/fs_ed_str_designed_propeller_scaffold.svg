@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_designed_propeller_scaffold: Symmetric designed beta-propeller -->
+  <circle cx="64" cy="64" r="11" fill="#FFFFFF" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <polygon points="67.62,50.97 72.64,32.31 75.54,33.09 71.88,20.71 62.5,29.58 65.4,30.36 60.38,49.03" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="47" x2="67.94" y2="35.36" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="77.09,60.62 95.77,55.64 96.54,58.54 105.43,49.18 93.06,45.49 93.83,48.39 75.16,53.38" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78.72" y1="55.5" x2="90.78" y2="53.09" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="73.47,73.65 87.13,87.33 85,89.45 97.55,92.47 94.56,79.91 92.43,82.03 78.78,68.35" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78.72" y1="72.5" x2="86.84" y2="81.73" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="60.38,77.03 55.36,95.69 52.46,94.91 56.12,107.29 65.5,98.42 62.6,97.64 67.62,78.97" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="81" x2="60.06" y2="92.64" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="50.91,67.38 32.23,72.36 31.46,69.46 22.57,78.82 34.94,82.51 34.17,79.61 52.84,74.62" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.28" y1="72.5" x2="37.22" y2="74.91" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="54.53,54.35 40.87,40.67 43,38.55 30.45,35.53 33.44,48.09 35.57,45.97 49.22,59.65" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.28" y1="55.5" x2="41.16" y2="46.27" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

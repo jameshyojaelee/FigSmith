@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_ligand_riboswitch: Metabolite-sensing riboswitch (muted_ochre) -->
+  <path d="M 20 92 L 38 92 L 38 58 C 26 52 26 28 44 26 C 60 24 62 46 52 58 L 52 92 L 74 92 L 74 52 A 10 10 0 1 1 94 52 L 94 92 L 108 92" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="41" r="7.5" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="40" y1="62" x2="50" y2="62" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76" y1="62" x2="92" y2="62" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="70" x2="50" y2="70" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76" y1="70" x2="92" y2="70" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="78" x2="50" y2="78" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76" y1="78" x2="92" y2="78" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="86" x2="50" y2="86" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="76" y1="86" x2="92" y2="86" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="47.29,39.1 47.29,42.9 44,44.8 40.71,42.9 40.71,39.1 44,37.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

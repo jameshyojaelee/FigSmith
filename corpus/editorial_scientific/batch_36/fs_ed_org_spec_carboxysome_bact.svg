@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_spec_carboxysome_bact: Cyanobacterial icosahedral carboxysome -->
+  <circle cx="64" cy="64" r="34" fill="#D6ECE8" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="29" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="64,47.68 78.13,55.84 78.13,72.16 64,80.32 49.87,72.16 49.87,55.84" fill="#36766D" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,55.84 71.07,59.92 71.07,68.08 64,72.16 56.93,68.08 56.93,59.92" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="89" cy="64" r="2.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="89" r="2.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39" cy="64" r="2.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="39" r="2.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="92" y1="24" x2="106" y2="24" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="30" x2="106" y2="30" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="106" cy="24" r="1.8" fill="#36766D" stroke="none" />
+  <circle cx="92" cy="30" r="1.8" fill="#4E9A8F" stroke="none" />
+</svg>

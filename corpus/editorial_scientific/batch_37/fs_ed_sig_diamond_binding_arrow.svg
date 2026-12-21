@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Binding association arrow (fs_ed_sig_diamond_binding_arrow) -->
+  <rect x="15.5" y="56.8" width="25" height="14.4" rx="7.2" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="21.5" y1="64" x2="34.5" y2="64" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="87.5" y="56.8" width="25" height="14.4" rx="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="93.5" y1="64" x2="106.5" y2="64" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="40" y1="64" x2="86" y2="64" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="59" x2="52" y2="69" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="59" x2="68" y2="69" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="94,64 88,68.12 82,64 88,59.88" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

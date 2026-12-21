@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bacterial polycistronic operon locus (fs_ed_epi_operon_polycistronic_locus) | Palette: muted_ochre -->
+  <line x1="16" y1="66" x2="112" y2="66" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <rect x="18" y="56" width="30" height="20" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="80" y="56" width="30" height="20" rx="3" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 54 66 L 54 40 C 54 28 74 28 74 40 L 74 66" fill="none" stroke="#9E742B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="42" x2="72" y2="42" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="50" x2="72" y2="50" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="58" x2="72" y2="58" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="33" y1="58" x2="33" y2="74" stroke="#C99A49" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="95" y1="58" x2="95" y2="74" stroke="#F4EAD2" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

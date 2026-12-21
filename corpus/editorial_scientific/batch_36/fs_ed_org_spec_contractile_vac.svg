@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_spec_contractile_vac: Protist stellate contractile vacuole -->
+  <line x1="80" y1="64" x2="106" y2="64" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="98" cy="64" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="72" y1="77.86" x2="85" y2="100.37" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="81" cy="93.44" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="77.86" x2="43" y2="100.37" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="47" cy="93.44" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="64" x2="22" y2="64" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="30" cy="64" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="50.14" x2="43" y2="27.63" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="47" cy="34.56" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="72" y1="50.14" x2="85" y2="27.63" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="81" cy="34.56" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="20" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="10" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

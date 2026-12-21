@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Small dense LDL particle (fs_ed_met_small_dense_ldl_particle) -->
+  <circle cx="64" cy="64" r="23" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="16.5" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="83.8" cy="64" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="80.02" cy="75.64" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="70.12" cy="82.83" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="57.88" cy="82.83" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="47.98" cy="75.64" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="44.2" cy="64" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="47.98" cy="52.36" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="57.88" cy="45.17" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="70.12" cy="45.17" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="80.02" cy="52.36" r="2" fill="#A14D3A" stroke="none" />
+  <polygon points="75.98,66.83 73.88,70.47 69.68,70.47 67.58,66.83 69.68,63.19 73.88,63.19" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="61.86,69.32 59.76,72.96 55.56,72.96 53.46,69.32 55.56,65.68 59.76,65.68" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="66.76,55.85 64.66,59.48 60.46,59.48 58.36,55.85 60.46,52.21 64.66,52.21" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 44.47 47.61 A 25.5 25.5 0 0 1 83.53 80.39" fill="none" stroke="#A14D3A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="107.5,26 100,33.5 92.5,26 100,18.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

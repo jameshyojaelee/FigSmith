@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- KIF7 ciliary tip Hedgehog compartment (fs_ed_sig_kif7_cilium_tip) -->
+  <path d="M 20 96 L 42 96 L 42 36 C 42 18, 86 18, 86 36 L 86 96 L 108 96" fill="none" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="56" y="36" width="4" height="62" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="68" y="36" width="4" height="62" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="96" x2="80" y2="96" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="36" y="46" width="12" height="18" rx="4" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="80" y="54" width="12" height="18" rx="4" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="26" cy="54" r="6" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="28" rx="10" ry="6" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="38" y1="17" x2="90" y2="17" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="4 3" />
+</svg>

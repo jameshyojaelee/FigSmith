@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Compact A-form nucleic acid helix (fs_ed_epi_a_dna_compact_duplex) | Palette: sage_teal -->
+  <line x1="22" y1="44" x2="22" y2="62" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="36" y1="78" x2="36" y2="94" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50" y1="44" x2="50" y2="62" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="78" x2="64" y2="94" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="78" y1="44" x2="78" y2="62" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="78" x2="92" y2="94" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="106" y1="44" x2="106" y2="62" stroke="#4E9A8F" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="22,44 36,78 50,44 64,78 78,44 92,78 106,44" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="22,62 36,94 50,62 64,94 78,62 92,94 106,62" fill="none" stroke="#36766D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="102" width="88" height="6" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

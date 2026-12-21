@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Optical acetylcholine biosensor trace (fs_ed_neu_acetylcholine_optical_sensor_trace) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="22,62 23.95,55.71 25.91,50.21 27.86,46.2 29.82,44.18 31.77,44.41 33.73,46.86 35.68,51.21 37.64,56.93 39.59,63.28 41.55,69.48 43.5,74.73 45.45,78.37 47.41,79.95 49.36,79.27 51.32,76.41 53.27,71.73 55.23,65.83 57.18,59.44 59.14,53.37 61.09,48.4 63.05,45.13 65,44 66.95,45.13 68.91,48.4 70.86,53.37 72.82,59.44 74.77,65.83 76.73,71.73 78.68,76.41 80.64,79.27 82.59,79.95 84.55,78.37 86.5,74.73 88.45,69.48 90.41,63.28 92.36,56.93 94.32,51.21 96.27,46.86 98.23,44.41 100.18,44.18 102.14,46.2 104.09,50.21 106.05,55.71 108,62" fill="none" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="44" x2="108" y2="44" stroke="#D6ECE8" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <line x1="22" y1="80" x2="108" y2="80" stroke="#D6ECE8" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
+  <circle cx="98" cy="22" r="2.3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="26" r="2.3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="30" r="2.3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

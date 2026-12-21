@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- FUS cytoplasmic basophilic inclusion (fs_ed_neu_fus_cytoplasmic_stress_inclusion) -->
+  <circle cx="64" cy="64" r="40" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="54" r="15" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <circle cx="52" cy="54" r="9" fill="none" stroke="#3F648C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M94.01 78 Q94.01 78 93.59 79.94 Q93.17 81.87 90.44 82.71 Q87.7 83.54 86.39 84.6 Q85.08 85.66 84.01 87.81 Q82.95 89.96 80.47 90.25 Q78 90.53 76.15 88.75 Q74.29 86.96 72.61 86.31 Q70.92 85.66 67.98 85.53 Q65.05 85.39 63.94 83.63 Q62.83 81.87 64.42 79.94 Q66.01 78 66.27 76.54 Q66.54 75.07 65.79 72.84 Q65.05 70.61 66.84 69.23 Q68.62 67.86 71.46 68.45 Q74.29 69.04 76.15 68.79 Q78 68.53 80.47 67.29 Q82.95 66.04 85.16 66.95 Q87.38 67.86 87.54 70.16 Q87.7 72.46 88.58 73.77 Q89.46 75.07 91.73 76.54 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="58" r="4.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="92" r="3.5" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="78" r="3" fill="#5B84B1" stroke="none" />
+  <path d="M72 74 Q78 82 84 74" fill="none" stroke="#DCE7F3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="6.5" fill="none" stroke="#3F648C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="2.5" fill="#3F648C" stroke="none" />
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_valve_mitral_open_diastole: Mitral valve diastolic filling -->
+  <path d="M 26 22 L 26 106 L 38 106 L 38 22 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 22 L 90 106 L 102 106 L 102 22 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 38 82 L 49 76 L 49 102 L 38 106 Z" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 82 L 79 76 L 79 102 L 90 106 Z" fill="#36766D" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 38 52 L 52 70 L 45 72 L 38 58 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 52 L 76 70 L 83 72 L 90 58 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="28" x2="64" y2="86" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 62 82.54 L 64 86 L 66 82.54" fill="none" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="57" x2="45" y2="79" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="55" y1="60" x2="47" y2="78" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="57" x2="83" y2="79" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="73" y1="60" x2="81" y2="78" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

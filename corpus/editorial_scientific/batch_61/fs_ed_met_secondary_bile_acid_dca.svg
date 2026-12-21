@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Secondary bile acid deoxycholic (fs_ed_met_secondary_bile_acid_dca) -->
+  <polygon points="22,72 32,66 42,72 42,84 32,90 22,84" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="42,72 52,66 62,72 62,84 52,90 42,84" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="52,54 62,48 72,54 72,66 62,72 52,66" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="72,54 84,50 90,60 82,68 72,66" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="84,50 94,42 104,46 108,36" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42" y1="72" x2="42" y2="62" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="54" x2="72" y2="44" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="22" cy="84" r="4" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="48" r="4" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108" cy="36" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="94" x2="56" y2="86" stroke="#A14D3A" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

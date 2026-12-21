@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Endogenous microbial ethanol MASH (fs_ed_met_microbial_ethanol_mash_ferment) -->
+  <polyline points="20,32 32,26 44,32 56,26" fill="none" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="40" y1="36" x2="48" y2="48" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="44.56,46.39 48,48 47.67,44.21" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="34" y="52" width="42" height="20" rx="10" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78" y1="62" x2="80" y2="42" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="88" cy="42" r="6" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78" y1="62" x2="88" y2="62" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="96" cy="62" r="6" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78" y1="62" x2="80" y2="84" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="88" cy="84" r="6" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="19" y1="24" x2="29" y2="24" stroke="#A14D3A" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="24" y1="19" x2="24" y2="29" stroke="#A14D3A" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

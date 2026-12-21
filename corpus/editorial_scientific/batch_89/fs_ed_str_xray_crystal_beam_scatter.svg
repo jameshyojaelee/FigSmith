@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_xray_crystal_beam_scatter: X-ray crystal diffraction beam -->
+  <polygon points="64,18 96,40 96,88 64,110 32,88 32,40" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,18 96,40 64,54 32,40" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,54 96,40 96,88 64,110" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="54" x2="64" y2="110" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="88" x2="64" y2="54" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2" />
+  <line x1="64" y1="18" x2="64" y2="54" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="40" x2="64" y2="110" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <circle cx="64" cy="54" r="2.6" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="16" y1="64" x2="32" y2="64" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="96" y1="64" x2="112" y2="52" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="64" x2="112" y2="76" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

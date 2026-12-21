@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Enzymatic methyl conversion assay (fs_ed_epi_enzymatic_methyl_seq_em) | Palette: sage_teal -->
+  <line x1="28.22" y1="52.5" x2="28.22" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38.44" y1="52.5" x2="38.44" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48.67" y1="52.5" x2="48.67" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.89" y1="52.5" x2="58.89" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.11" y1="52.5" x2="69.11" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79.33" y1="52.5" x2="79.33" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="89.56" y1="52.5" x2="89.56" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="99.78" y1="52.5" x2="99.78" y2="59.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="52.5" x2="110" y2="52.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="59.5" x2="110" y2="59.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="28" y1="52" x2="28" y2="36" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="28,26.9 33.1,32 28,37.1 22.9,32" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="52" y1="52" x2="52" y2="36" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="52" cy="32" r="4.3" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="76" y1="52" x2="76" y2="36" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="76,26.9 81.1,32 76,37.1 70.9,32" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="100" y1="52" x2="100" y2="36" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="100" cy="32" r="4.3" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="64" y1="64" x2="64" y2="76" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="64,79 66.75,74 61.25,74" fill="#36766D" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="37.33" y1="83.5" x2="37.33" y2="88.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50.67" y1="83.5" x2="50.67" y2="88.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="83.5" x2="64" y2="88.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="77.33" y1="83.5" x2="77.33" y2="88.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90.67" y1="83.5" x2="90.67" y2="88.5" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="24" y1="83.5" x2="104" y2="83.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="24" y1="88.5" x2="104" y2="88.5" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+</svg>

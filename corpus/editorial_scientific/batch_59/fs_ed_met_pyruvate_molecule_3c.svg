@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pyruvate three-carbon hub (fs_ed_met_pyruvate_molecule_3c) -->
+  <polyline points="46,58 64,72 82,58" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="58" r="5.8" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="72" r="5.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="58" r="7" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="82" y1="51" x2="88" y2="42" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="89" cy="40" r="3.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="82" y1="65" x2="88" y2="74" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="89" cy="76" r="3.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="40" y1="58" x2="32" y2="58" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="31" cy="58" r="2.5" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

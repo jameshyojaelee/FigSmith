@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Neuroinflammatory leukocyte diapedesis (fs_ed_neu_blood_brain_barrier_leukocyte_diap) -->
+  <rect x="18" y="32" width="92" height="64" rx="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="48" width="92" height="32" rx="4" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="55" width="92" height="18" rx="2" fill="#FFFFFF" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="26" y1="40" x2="96" y2="40" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="4 2.5" />
+  <polygon points="95.5,42.17 100,40 95.5,37.83" fill="#783526" stroke="none" />
+  <line x1="26" y1="88" x2="96" y2="88" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="4 2.5" />
+  <polygon points="95.5,90.17 100,88 95.5,85.83" fill="#783526" stroke="none" />
+  <ellipse cx="42" cy="64" rx="5" ry="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="76" cy="64" rx="5" ry="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="6" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="24" x2="105.5" y2="24" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="20.5" x2="102" y2="27.5" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

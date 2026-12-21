@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- In situ sequencing amplicon cluster -->
+  <path d="M18,78 Q42,70 64,78 T110,78" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="78" x2="26" y2="84" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="41" y1="78" x2="41" y2="84" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="78" x2="56" y2="84" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="71" y1="78" x2="71" y2="84" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="78" x2="86" y2="84" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="101" y1="78" x2="101" y2="84" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="54" r="22" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="54" r="13" fill="#FFFFFF" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="43.33" y1="46.48" x2="32.99" y2="42.71" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="32.99" cy="42.71" r="3.6" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="49.28" y1="37.65" x2="41.92" y2="29.48" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="41.92" cy="29.48" r="3.6" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="58.68" y1="32.65" x2="56.02" y2="21.98" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="56.02" cy="21.98" r="3.6" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="69.32" y1="32.65" x2="71.98" y2="21.98" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="71.98" cy="21.98" r="3.6" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="78.72" y1="37.65" x2="86.08" y2="29.48" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="86.08" cy="29.48" r="3.6" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="84.67" y1="46.48" x2="95.01" y2="42.71" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="95.01" cy="42.71" r="3.6" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="56" y="70" width="16" height="6" rx="2" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

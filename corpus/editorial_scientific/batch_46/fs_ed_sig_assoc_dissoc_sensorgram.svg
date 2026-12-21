@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Association and dissociation sensorgram (fs_ed_sig_assoc_dissoc_sensorgram) -->
+  <line x1="22" y1="100" x2="108" y2="100" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="22" y1="100" x2="22" y2="22" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="36" x2="22" y2="36" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="68" x2="22" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="100" x2="48" y2="104" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="100" x2="82" y2="104" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="24,96 26.05,85.81 28.1,77.3 30.15,70.19 32.21,64.24 34.26,59.27 36.31,55.12 38.36,51.65 40.41,48.75 42.46,46.33 44.51,44.3 46.56,42.61 48.62,41.19 50.67,40.01 52.72,39.02 54.77,38.2 56.82,37.51 58.87,36.93 60.92,36.45 62.97,36.05 65.03,35.71 67.08,35.43 69.13,39.03 71.18,47.15 73.23,54.12 75.28,60.09 77.33,65.21 79.38,69.6 81.44,73.37 83.49,76.59 85.54,79.36 87.59,81.73 89.64,83.77 91.69,85.51 93.74,87.01 95.79,88.29 97.85,89.39 99.9,90.33 101.95,91.14 104,91.83" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="68" y1="24" x2="68" y2="100" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <circle cx="68" cy="35" r="4.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

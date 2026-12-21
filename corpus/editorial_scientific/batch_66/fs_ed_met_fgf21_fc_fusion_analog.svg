@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Engineered FGF21 Fc-fusion analog (fs_ed_met_fgf21_fc_fusion_analog) -->
+  <rect x="50" y="56" width="12" height="44" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="66" y="56" width="12" height="44" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="62" y1="64" x2="66" y2="64" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="72" x2="66" y2="72" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="56" x2="40" y2="38" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="72" y1="56" x2="88" y2="38" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="36" cy="32" r="11" fill="#36766D" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="32" r="11" fill="#36766D" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

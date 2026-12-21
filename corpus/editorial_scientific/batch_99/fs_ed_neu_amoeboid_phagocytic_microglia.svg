@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Amoeboid phagocytic microglia (fs_ed_neu_amoeboid_phagocytic_microglia) -->
+  <path d="M94.42 64 Q94.42 64 95.01 67.09 Q95.61 70.18 91.33 71.85 Q87.05 73.51 84.74 75.06 Q82.43 76.6 82.7 80.49 Q82.96 84.38 80.52 86.71 Q78.07 89.04 73.88 87.21 Q69.69 85.38 66.85 84.79 Q64 84.21 60.62 86.81 Q57.23 89.42 53.58 89.23 Q49.93 89.04 48.99 85.09 Q48.05 81.14 46.81 78.87 Q45.57 76.6 41.08 75.96 Q36.6 75.31 34.49 72.75 Q32.39 70.18 35.4 67.09 Q38.42 64 39.72 61.75 Q41.01 59.5 38.8 56.1 Q36.6 52.69 37.62 49.68 Q38.65 46.67 43.35 46.76 Q48.05 46.86 50.91 46.32 Q53.77 45.79 55.5 42.19 Q57.23 38.58 60.62 37.4 Q64 36.21 66.85 39.41 Q69.69 42.62 71.96 44.21 Q74.23 45.79 78.6 44.7 Q82.96 43.62 86.16 45.14 Q89.35 46.67 88.2 50.58 Q87.05 54.49 87.02 56.99 Q86.99 59.5 90.7 61.75 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="58" cy="62" rx="9" ry="6.5" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75" cy="56" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="72" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="74" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="66" cy="48" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="56" r="3.8" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="75" cy="56" r="1.5" fill="#A14D3A" stroke="none" />
+  <circle cx="72" cy="72" r="1.5" fill="#A14D3A" stroke="none" />
+</svg>

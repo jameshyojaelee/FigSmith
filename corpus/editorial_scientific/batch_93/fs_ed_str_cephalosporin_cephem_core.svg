@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_cephalosporin_cephem_core: Cephem bicyclic beta-lactam -->
+  <rect x="36" y="48" width="28" height="28" rx="2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="97.12,56.44 93.38,74.04 76.26,79.61 62.88,67.56 66.62,49.96 83.74,44.39" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="36" y1="48" x2="24" y2="36" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="40" y1="44" x2="28" y2="32" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="24" cy="34" r="4.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="76" r="4.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="76" r="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="96" y1="62" x2="108" y2="62" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

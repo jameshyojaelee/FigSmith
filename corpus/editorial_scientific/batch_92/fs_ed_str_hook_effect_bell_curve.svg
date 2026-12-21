@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_hook_effect_bell_curve: PROTAC hook-effect bell curve -->
+  <path d="M 22 104 C 30 56 38 30 48 30 C 60 30 74 72 106 96 L 106 104 Z" fill="#F3DDD7" stroke="none" />
+  <polyline points="22,20 22,104 108,104" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 104 C 30 56 38 30 48 30 C 60 30 74 72 106 96" fill="none" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="30" x2="48" y2="30" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5,2" />
+  <line x1="48" y1="30" x2="48" y2="104" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5,2" />
+  <circle cx="48" cy="30" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="44" y1="104" x2="44" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="104" x2="68" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92" y1="104" x2="92" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

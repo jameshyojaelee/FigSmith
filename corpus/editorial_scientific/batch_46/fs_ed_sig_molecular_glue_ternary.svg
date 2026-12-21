@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Molecular glue ternary cooperativity (fs_ed_sig_molecular_glue_ternary) -->
+  <ellipse cx="46" cy="66" rx="22" ry="18" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="82" cy="66" rx="22" ry="18" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="36" y1="66" x2="54" y2="66" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="66" x2="92" y2="66" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="46" r="10" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="46" r="3.8" fill="#D6ECE8" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="54" x2="64" y2="46" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="54" x2="64" y2="46" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="109.5,24 106.75,28.76 101.25,28.76 98.5,24 101.25,19.24 106.75,19.24" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

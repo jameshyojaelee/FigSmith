@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_minipig_cardiovascular: Minipig cardiovascular stent model (terracotta) -->
+  <ellipse cx="64" cy="68" rx="32" ry="20" fill="#F3DDD7" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="22" y="62" width="12" height="12" rx="4" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="36,52 46,40 50,54" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="62" r="2.4" fill="#783526" stroke="none" />
+  <line x1="44" y1="86" x2="44" y2="102" stroke="#783526" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="54" y1="86" x2="54" y2="102" stroke="#783526" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="74" y1="86" x2="74" y2="102" stroke="#783526" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="86" x2="84" y2="102" stroke="#783526" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <polyline points="104,16 99,23 105,23 100,30" fill="none" stroke="#A14D3A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

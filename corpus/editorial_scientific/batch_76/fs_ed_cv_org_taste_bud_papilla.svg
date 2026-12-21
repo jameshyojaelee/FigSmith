@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_org_taste_bud_papilla: Lingual gustatory taste bud -->
+  <circle cx="64" cy="64" r="42" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="34" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="60" cy="62" r="24" fill="#EFE8DF" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="74" cy="64" r="12" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="74" cy="64" r="6.5" fill="#9E742B" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="45" cy="96.91" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="26" cy="64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="45" cy="31.09" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="83" cy="31.09" r="2" fill="#9E742B" stroke="none" />
+</svg>

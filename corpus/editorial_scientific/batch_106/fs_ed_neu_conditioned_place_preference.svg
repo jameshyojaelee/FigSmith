@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Conditioned place preference chamber (fs_ed_neu_conditioned_place_preference) -->
+  <rect x="18" y="34" width="92" height="60" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="34" x2="48" y2="54" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="48" y1="74" x2="48" y2="94" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="80" y1="34" x2="80" y2="54" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="80" y1="74" x2="80" y2="94" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="33" cy="64" r="9" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="95" cy="64" r="9" fill="#FFFFFF" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="well" />
+  <circle cx="64" cy="64" r="5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="98" cy="22" r="2.3" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="26" r="2.3" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="30" r="2.3" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Monosynaptic rabies circuit tracing (fs_ed_neu_transsynaptic_rabies_monosynaptic) -->
+  <path d="M24 64 C24 30 56 20 84 28 C106 34 110 66 96 88 C84 106 52 108 36 92" fill="none" stroke="#F3DDD7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="38.35" y1="60.82" x2="43.29" y2="48.12" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="43.7,53.3 43.29,48.12 39.48,51.66" fill="#783526" stroke="none" />
+  <line x1="59.87" y1="37.78" x2="75.14" y2="40.07" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="70.18,41.61 75.14,40.07 70.85,37.14" fill="#783526" stroke="none" />
+  <line x1="87.43" y1="53.99" x2="86.62" y2="71.01" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="84.58,66.23 86.62,71.01 89.1,66.45" fill="#783526" stroke="none" />
+  <line x1="74.31" y1="81.3" x2="46.67" y2="74.92" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="51.74,73.77 46.67,74.92 50.72,78.18" fill="#783526" stroke="none" />
+  <circle cx="34" cy="72" r="10" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="72" r="3.6" fill="#783526" stroke="none" />
+  <circle cx="48" cy="36" r="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="36" r="3.6" fill="#783526" stroke="none" />
+  <circle cx="88" cy="42" r="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="88" cy="42" r="3.6" fill="#783526" stroke="none" />
+  <circle cx="86" cy="84" r="10" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="84" r="3.6" fill="#F3DDD7" stroke="none" />
+  <circle cx="102" cy="24" r="6.5" fill="none" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="2.5" fill="#A14D3A" stroke="none" />
+</svg>

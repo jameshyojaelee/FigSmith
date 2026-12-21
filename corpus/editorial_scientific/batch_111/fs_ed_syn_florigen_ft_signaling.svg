@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_florigen_ft_signaling: Florigen FT flowering transition (dusty_plum) -->
+  <ellipse cx="42.55" cy="48" rx="10" ry="22" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(-50 42.55 48)" />
+  <ellipse cx="52.17" cy="40.62" rx="10" ry="22" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(-25 52.17 40.62)" />
+  <ellipse cx="75.83" cy="40.62" rx="10" ry="22" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(25 75.83 40.62)" />
+  <ellipse cx="85.45" cy="48" rx="10" ry="22" fill="#E6DFEE" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(50 85.45 48)" />
+  <path d="M 52 84 C 52 68 58 62 58 42 L 70 42 C 70 62 76 68 76 84 Q 64 96 52 84 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="39" rx="9" ry="4.5" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="80" r="6.5" fill="#FFFFFF" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="64" y1="86" x2="44" y2="48" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <ellipse cx="44" cy="45" rx="5" ry="3" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="86" x2="84" y2="48" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <ellipse cx="84" cy="45" rx="5" ry="3" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="92" x2="64" y2="108" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="103" y1="30" x2="103" y2="18" stroke="#634C7C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 105.44 22.2 L 103 18 L 100.56 22.2" fill="none" stroke="#634C7C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

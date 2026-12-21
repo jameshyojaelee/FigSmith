@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bistable double-well landscape (fs_ed_sig_bistable_potential_well) -->
+  <path d="M 18 36 C 28 36, 30 92, 44 92 C 56 92, 56 54, 64 54 C 72 54, 72 92, 84 92 C 98 92, 100 36, 110 36" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="18" y1="98" x2="110" y2="98" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="54" x2="64" y2="98" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <circle cx="64" cy="54" r="3.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44" cy="83" r="7" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="83" r="7" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 74 C 54 42, 74 42, 80 72" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <polygon points="81,74 76.25,68.83 80.06,69.59 83.24,67.34" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

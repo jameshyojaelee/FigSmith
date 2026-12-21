@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- A/B chromatin compartment segregation (fs_ed_epi_ab_compartment_boundary) | Palette: slate_blue -->
+  <polygon points="18,86 64,30 110,86" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="24,86 44,60 64,86" fill="#5B84B1" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,86 84,60 104,86" fill="#5B84B1" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="42" r="4.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="28.22" y1="95.5" x2="28.22" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38.44" y1="95.5" x2="38.44" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48.67" y1="95.5" x2="48.67" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.89" y1="95.5" x2="58.89" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.11" y1="95.5" x2="69.11" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="79.33" y1="95.5" x2="79.33" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="89.56" y1="95.5" x2="89.56" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="99.78" y1="95.5" x2="99.78" y2="100.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="95.5" x2="110" y2="95.5" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="100.5" x2="110" y2="100.5" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="46" y1="106" x2="82" y2="106" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="84,106 79.5,103.53 79.5,108.47" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,106 48.5,108.47 48.5,103.53" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

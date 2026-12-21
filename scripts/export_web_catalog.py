@@ -40,8 +40,8 @@ OUT_JSON = CORPUS_DIR / "packs" / "core-web-catalog.json"
 WEB_PUBLIC_PACKS = REPO_ROOT / "apps" / "web" / "public" / "packs"
 TEMPLATES_INDEX = CORPUS_DIR / "templates" / "index.json"
 
-MAX_UNCOMPRESSED_BYTES = 3_500_000  # Supports 2,020 curated metadata records + pinned Studio & Editorial inline SVGs
-MAX_GZIPPED_BYTES = 450_000         # Clean budget (<= 450 KB gz) for 2,020 metadata records + pinned inline SVGs
+MAX_UNCOMPRESSED_BYTES = 12_000_000  # Supports 7,020 curated metadata records + pinned Studio & Editorial inline SVGs
+MAX_GZIPPED_BYTES = 1_200_000        # Clean budget (<= 1.2 MB gz) for 7,020 metadata records + pinned inline SVGs
 
 COHESIVE_MEDICAL_ART_SOURCES = frozenset({
     "niaid_bioart",

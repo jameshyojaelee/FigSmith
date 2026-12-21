@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Cycloheximide ribosome elongation block (fs_ed_epi_cycloheximide_elong_block) | Palette: lab_graphite -->
+  <path d="M 30 66 C 28 36 44 24 66 24 C 88 24 100 38 98 66 C 84 69 44 69 30 66 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 74 C 46 72 82 72 94 74 C 94 94 82 104 64 104 C 46 104 34 94 34 74 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="16" y1="70" x2="112" y2="70" stroke="#334155" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 56 68 L 56 48 L 62 48" fill="none" stroke="#E2E8F0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 74 68 L 74 48 L 80 48" fill="none" stroke="#E2E8F0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="34" r="3.3" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="68" cy="22" r="3.3" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="17" r="3.3" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="98" y="98" width="8" height="8" rx="1.2" fill="#94A3B8" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

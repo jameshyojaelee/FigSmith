@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_asgpr_liver_lytac: Liver-targeted ASGPR LYTAC -->
+  <rect x="18" y="92" width="92" height="16" rx="4" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 46 92 L 46 68 C 46 58 64 58 64 68 L 64 92 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="55" cy="56" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="55" cy="44" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="38" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="44" r="15" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="71" y1="40" x2="74" y2="42" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="86" cy="44" r="6" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="18" y1="100" x2="110" y2="100" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+</svg>

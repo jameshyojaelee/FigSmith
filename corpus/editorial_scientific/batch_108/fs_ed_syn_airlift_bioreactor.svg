@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_airlift_bioreactor: Internal-loop airlift bioreactor (sage_teal) -->
+  <path d="M 42 34 Q 42 22 64 22 Q 86 22 86 34 L 86 90 Q 86 106 64 106 Q 42 106 42 90 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 44 50 Q 64 54 84 50 L 84 90 Q 84 103 64 103 Q 44 103 44 90 Z" fill="#4E9A8F" stroke="none" />
+  <path d="M 44 50 Q 64 54 84 50" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="38" y="29" width="52" height="6" rx="2" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="54" y="46" width="20" height="44" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60" cy="82" r="2.5" fill="#FFFFFF" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="67" cy="72" r="3" fill="#FFFFFF" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="61" cy="61" r="2.5" fill="#FFFFFF" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="66" cy="52" r="2.2" fill="#FFFFFF" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="63" cy="40" r="2.4" fill="#FFFFFF" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <line x1="22" y1="68" x2="44" y2="76" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="21" cy="67" r="3.2" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 98 23 A 5.5 5.5 0 1 1 107 26" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 108.04 22.09 L 107 26 L 110.91 24.96" fill="none" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

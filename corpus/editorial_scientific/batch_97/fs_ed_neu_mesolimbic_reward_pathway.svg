@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Mesolimbic dopamine reward pathway (fs_ed_neu_mesolimbic_reward_pathway) -->
+  <line x1="73.3" y1="34.76" x2="88.13" y2="45.53" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="83.01,44.61 88.13,45.53 85.67,40.95" fill="#73531D" stroke="none" />
+  <line x1="94.68" y1="63.81" x2="89.02" y2="81.24" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="88.32,76.08 89.02,81.24 92.62,77.48" fill="#73531D" stroke="none" />
+  <line x1="73.66" y1="93.12" x2="55.34" y2="93.12" stroke="#9E742B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3.5 2.5" />
+  <line x1="55.34" y1="97.62" x2="55.34" y2="88.62" stroke="#9E742B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="39.29" y1="82.19" x2="33.62" y2="64.76" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="37.22,68.52 33.62,64.76 32.92,69.92" fill="#73531D" stroke="none" />
+  <line x1="39.07" y1="46.12" x2="53.89" y2="35.35" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="51.43,39.93 53.89,35.35 48.77,36.27" fill="#73531D" stroke="none" />
+  <circle cx="64" cy="28" r="9.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="28" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="98.24" cy="52.88" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98.24" cy="52.88" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="85.16" cy="93.12" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="85.16" cy="93.12" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="42.84" cy="93.12" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42.84" cy="93.12" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="29.76" cy="52.88" r="9.5" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="29.76" cy="52.88" r="3.42" fill="#F4EAD2" stroke="none" />
+</svg>

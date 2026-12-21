@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Alternative C3bBb amplification loop (fs_ed_sig_alternative_c3b_loop) -->
+  <circle cx="30" cy="32" r="10" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="37" cy="25" r="4.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="40" y1="39" x2="52" y2="47" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="53,48 46.63,47.51 49.64,45.65 50.36,42.18" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="54" r="12" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="72.4" cy="45.6" r="4.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="74" y1="61" x2="86" y2="69" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="87,70 80.63,69.51 83.64,67.65 84.36,64.18" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98" cy="78" r="14" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="107.8" cy="68.2" r="4.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="24" cy="24" r="5.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

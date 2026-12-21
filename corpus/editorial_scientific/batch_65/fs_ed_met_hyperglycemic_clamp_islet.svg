@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Hyperglycemic beta-cell clamp (fs_ed_met_hyperglycemic_clamp_islet) -->
+  <polyline points="22,22 22,104 108,104" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="18" y1="38" x2="22" y2="38" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="60" x2="22" y2="60" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="82" x2="22" y2="82" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44" y1="104" x2="44" y2="108" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="66" y1="104" x2="66" y2="108" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88" y1="104" x2="88" y2="108" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="24" y1="56" x2="104" y2="56" stroke="#C86D58" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3.5 2" />
+  <polyline points="24,96 40,96 44,78 60,78 64,44 84,44 88,34 104,34" fill="none" stroke="#A14D3A" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="8" fill="#F3DDD7" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="102" y1="28" x2="102" y2="20" stroke="#A14D3A" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="103.6,22.77 102,20 100.4,22.77" fill="none" stroke="#A14D3A" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

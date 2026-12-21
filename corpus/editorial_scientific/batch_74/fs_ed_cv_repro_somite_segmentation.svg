@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_somite_segmentation: Paraxial mesoderm somitogenesis -->
+  <rect x="20" y="28" width="88" height="20" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="54" width="88" height="20" rx="5" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="80" width="88" height="20" rx="5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="36" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="36" cy="90" r="3" fill="#36766D" stroke="none" />
+  <circle cx="54" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="54" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="54" cy="90" r="3" fill="#36766D" stroke="none" />
+  <circle cx="74" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="74" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="74" cy="90" r="3" fill="#36766D" stroke="none" />
+  <circle cx="92" cy="38" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="92" cy="64" r="3" fill="#D6ECE8" stroke="none" />
+  <circle cx="92" cy="90" r="3" fill="#36766D" stroke="none" />
+  <rect x="30" y="56" width="12" height="16" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="48" y="56" width="12" height="16" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="66" y="56" width="12" height="16" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="84" y="56" width="12" height="16" rx="1.5" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Perilipin-coated lipid droplet (fs_ed_met_lipid_droplet_perilipin) -->
+  <circle cx="64" cy="64" r="36" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="29.5" fill="#C99A49" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96.8" cy="64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="94.3" cy="76.55" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="87.19" cy="87.19" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="76.55" cy="94.3" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="64" cy="96.8" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="51.45" cy="94.3" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="40.81" cy="87.19" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="33.7" cy="76.55" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="31.2" cy="64" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="33.7" cy="51.45" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="40.81" cy="40.81" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="51.45" cy="33.7" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="64" cy="31.2" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="76.55" cy="33.7" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="87.19" cy="40.81" r="2" fill="#9E742B" stroke="none" />
+  <circle cx="94.3" cy="51.45" r="2" fill="#9E742B" stroke="none" />
+  <polygon points="80.38,68.43 78.28,72.07 74.08,72.07 71.98,68.43 74.08,64.8 78.28,64.8" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="67.75,76.95 65.65,80.59 61.45,80.59 59.35,76.95 61.45,73.31 65.65,73.31" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="55.74,67.57 53.64,71.21 49.44,71.21 47.34,67.57 49.44,63.93 53.64,63.93" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="60.95,53.26 58.85,56.89 54.65,56.89 52.55,53.26 54.65,49.62 58.85,49.62" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="76.18,53.79 74.08,57.42 69.88,57.42 67.78,53.79 69.88,50.15 74.08,50.15" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 44.75 30.66 A 38.5 38.5 0 0 1 101.92 57.31" fill="none" stroke="#9E742B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 83.25 97.34 A 38.5 38.5 0 0 1 26.08 70.69" fill="none" stroke="#9E742B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_msk_growth_plate_epiphysis: Epiphyseal growth plate zones -->
+  <rect x="20" y="28" width="88" height="20" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="54" width="88" height="20" rx="5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="80" width="88" height="20" rx="5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="38" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="36" cy="64" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="36" cy="90" r="3" fill="#3F648C" stroke="none" />
+  <circle cx="54" cy="38" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="54" cy="64" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="54" cy="90" r="3" fill="#3F648C" stroke="none" />
+  <circle cx="74" cy="38" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="74" cy="64" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="74" cy="90" r="3" fill="#3F648C" stroke="none" />
+  <circle cx="92" cy="38" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="92" cy="64" r="3" fill="#DCE7F3" stroke="none" />
+  <circle cx="92" cy="90" r="3" fill="#3F648C" stroke="none" />
+  <line x1="64" y1="102" x2="64" y2="22" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 65.65 24.86 L 64 22 L 62.35 24.86" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

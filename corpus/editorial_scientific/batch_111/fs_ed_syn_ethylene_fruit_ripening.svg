@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_ethylene_fruit_ripening: Ethylene-regulated fruit ripening (terracotta) -->
+  <circle cx="64" cy="66" r="36" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="66" r="28" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="52" rx="10" ry="6.5" fill="#FFFFFF" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(0 64 52)" data-role="lumen" />
+  <circle cx="64" cy="52" r="2.2" fill="#A14D3A" stroke="none" />
+  <ellipse cx="76.12" cy="73" rx="10" ry="6.5" fill="#FFFFFF" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(120 76.12 73)" data-role="lumen" />
+  <circle cx="76.12" cy="73" r="2.2" fill="#A14D3A" stroke="none" />
+  <ellipse cx="51.88" cy="73" rx="10" ry="6.5" fill="#FFFFFF" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(240 51.88 73)" data-role="lumen" />
+  <circle cx="51.88" cy="73" r="2.2" fill="#A14D3A" stroke="none" />
+  <polygon points="64,20 69,32 59,32" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 92 22 Q 97 16 102 22 T 110 22" fill="none" stroke="#A14D3A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

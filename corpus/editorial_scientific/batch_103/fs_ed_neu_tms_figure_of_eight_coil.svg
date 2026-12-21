@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Transcranial magnetic stimulation coil (fs_ed_neu_tms_figure_of_eight_coil) -->
+  <path d="M20 90 Q64 72 108 90 L108 108 L20 108 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="46" r="18" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="46" r="8" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="82" cy="46" r="18" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="46" r="8" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <line x1="64" y1="60" x2="64" y2="92" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="61.74,91.32 64,96 66.26,91.32" fill="#3F648C" stroke="none" />
+  <path d="M28 96 Q64 80 100 96" fill="none" stroke="#3F648C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3.5 2.5" />
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Super-enhancer multi-promoter contact hub -->
+  <line x1="64" y1="64" x2="64" y2="26" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="93.71" y2="40.31" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="101.05" y2="72.46" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="80.49" y2="98.24" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="47.51" y2="98.24" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="26.95" y2="72.46" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64" x2="34.29" y2="40.31" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="26" x2="93.71" y2="40.31" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <line x1="80.49" y1="98.24" x2="47.51" y2="98.24" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2 2" />
+  <circle cx="64" cy="64" r="13" fill="#A14D3A" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="26" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="93.71" cy="40.31" r="5.2" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="101.05" cy="72.46" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80.49" cy="98.24" r="5.2" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="47.51" cy="98.24" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26.95" cy="72.46" r="5.2" fill="#F3DDD7" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34.29" cy="40.31" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

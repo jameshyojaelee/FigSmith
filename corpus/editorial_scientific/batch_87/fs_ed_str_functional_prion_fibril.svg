@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_functional_prion_fibril: Functional amyloid stack -->
+  <polygon points="26,27.1 92,27.1 92,29.25 102,24 92,18.75 92,20.9 26,20.9" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="28" x2="48" y2="35" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="76" y1="28" x2="76" y2="35" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="27.57,47.1 93.57,47.1 93.57,49.25 103.57,44 93.57,38.75 93.57,40.9 27.57,40.9" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.57" y1="48" x2="49.57" y2="55" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="77.57" y1="48" x2="77.57" y2="55" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="27.95,67.1 93.95,67.1 93.95,69.25 103.95,64 93.95,58.75 93.95,60.9 27.95,60.9" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.95" y1="68" x2="49.95" y2="75" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="77.95" y1="68" x2="77.95" y2="75" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="26.85,87.1 92.85,87.1 92.85,89.25 102.85,84 92.85,78.75 92.85,80.9 26.85,80.9" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48.85" y1="88" x2="48.85" y2="95" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="76.85" y1="88" x2="76.85" y2="95" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="25.11,107.1 91.11,107.1 91.11,109.25 101.11,104 91.11,98.75 91.11,100.9 25.11,100.9" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

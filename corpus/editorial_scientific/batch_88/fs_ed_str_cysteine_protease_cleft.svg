@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_cysteine_protease_cleft: Cysteine protease active site -->
+  <path d="M 22 48 C 22 26 42 18 68 20 C 90 22 104 34 104 48 L 80 54 L 64 46 L 48 54 Z" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 80 C 22 102 42 110 68 108 C 90 106 104 94 104 80 L 80 74 L 64 82 L 48 74 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="56" cy="52" r="2.8" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="48" r="2.8" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="52" r="2.8" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="18" y1="64" x2="58" y2="64" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="70" y1="64" x2="110" y2="64" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="26" cy="64" r="3.4" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40" cy="64" r="3.4" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="64" r="3.4" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="64" r="3.4" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="90" cy="64" r="3.4" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="64" r="3.4" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="56" x2="64" y2="72" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+</svg>

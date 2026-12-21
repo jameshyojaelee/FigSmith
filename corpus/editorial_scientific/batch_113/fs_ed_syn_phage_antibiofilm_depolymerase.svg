@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_phage_antibiofilm_depolymerase: Phage depolymerase biofilm clearance (sage_teal) -->
+  <polygon points="64,16 79.59,25 79.59,43 64,52 48.41,43 48.41,25" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,16 80,25 64,34 48,25" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="64,34 80,25 80,43 64,52" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="58,52 70,52 67,74 61,74" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="60" y1="62" x2="68" y2="62" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="59" y1="72" x2="44" y2="86" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="61" y1="72" x2="50" y2="86" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="67" y1="72" x2="78" y2="86" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="69" y1="72" x2="84" y2="86" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="98" y1="22" x2="108" y2="22" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

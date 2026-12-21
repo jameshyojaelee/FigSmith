@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_amniotic_sac_cavity: Amniotic cavity & yolk sac -->
+  <circle cx="64" cy="64" r="42" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="33" fill="#EFE8DF" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="44" r="7.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="42" r="7.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="44" r="7.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="58" cy="52" r="7.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="70" cy="52" r="7.2" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100.93" cy="70.51" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="90.52" cy="90.52" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="64" cy="101.5" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="37.48" cy="90.52" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="27.07" cy="70.51" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="31.52" cy="45.25" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="96.48" cy="45.25" r="2.5" fill="#3F648C" stroke="none" />
+  <path d="M 36 66 L 92 66" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

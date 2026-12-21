@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_humanized_vhh_domain: Humanized VHH domain antibody -->
+  <rect x="42" y="44" width="44" height="62" rx="16" fill="#C99A49" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 56 44 C 54 18 74 18 72 44" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 44 50 C 34 38 42 30 52 44" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 84 50 C 94 38 86 30 76 44" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="58" x2="54" y2="92" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="56" x2="64" y2="94" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="58" x2="74" y2="92" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="30" r="3" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

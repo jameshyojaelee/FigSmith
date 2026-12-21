@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Exit-tunnel chaperone cradling nascent chain (fs_ed_epi_trigger_factor_exit_tunnel) | Palette: sage_teal -->
+  <path d="M 26 76 C 24 38 42 22 66 22 C 90 22 104 40 102 76 C 92 86 36 86 26 76 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 78 L 64 36" fill="none" stroke="#D6ECE8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" stroke-dasharray="3 2" />
+  <circle cx="64" cy="58" r="7" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 44 C 50 38 78 38 86 44" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="60" r="4" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="60" r="4" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="74" x2="86" y2="74" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="34" r="3.5" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="24" cy="24" r="3.8" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="24" r="3.8" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

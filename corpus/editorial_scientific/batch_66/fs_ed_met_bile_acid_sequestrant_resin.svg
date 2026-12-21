@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Luminal bile acid sequestrant (fs_ed_met_bile_acid_sequestrant_resin) -->
+  <circle cx="64" cy="64" r="23" fill="#E2E8F0" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="16.5" fill="#94A3B8" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="83.8" cy="64" r="2" fill="#64748B" stroke="none" />
+  <circle cx="80.02" cy="75.64" r="2" fill="#64748B" stroke="none" />
+  <circle cx="70.12" cy="82.83" r="2" fill="#64748B" stroke="none" />
+  <circle cx="57.88" cy="82.83" r="2" fill="#64748B" stroke="none" />
+  <circle cx="47.98" cy="75.64" r="2" fill="#64748B" stroke="none" />
+  <circle cx="44.2" cy="64" r="2" fill="#64748B" stroke="none" />
+  <circle cx="47.98" cy="52.36" r="2" fill="#64748B" stroke="none" />
+  <circle cx="57.88" cy="45.17" r="2" fill="#64748B" stroke="none" />
+  <circle cx="70.12" cy="45.17" r="2" fill="#64748B" stroke="none" />
+  <circle cx="80.02" cy="52.36" r="2" fill="#64748B" stroke="none" />
+  <ellipse cx="71.78" cy="66.83" rx="5" ry="3.2" fill="#E2E8F0" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="57.66" cy="69.32" rx="5" ry="3.2" fill="#E2E8F0" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="62.56" cy="55.85" rx="5" ry="3.2" fill="#E2E8F0" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100" cy="26" r="8" fill="#E2E8F0" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="95.5" y1="21.5" x2="104.5" y2="30.5" stroke="#64748B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_ivf_icsi_injection: Intracytoplasmic sperm injection -->
+  <circle cx="64" cy="64" r="42" fill="#E2E8F0" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="33" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="52" cy="44" r="7.2" fill="#94A3B8" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="42" r="7.2" fill="#94A3B8" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="76" cy="44" r="7.2" fill="#94A3B8" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="58" cy="52" r="7.2" fill="#94A3B8" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="70" cy="52" r="7.2" fill="#94A3B8" stroke="#334155" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="100.93" cy="70.51" r="2.5" fill="#64748B" stroke="none" />
+  <circle cx="90.52" cy="90.52" r="2.5" fill="#64748B" stroke="none" />
+  <circle cx="64" cy="101.5" r="2.5" fill="#64748B" stroke="none" />
+  <circle cx="37.48" cy="90.52" r="2.5" fill="#64748B" stroke="none" />
+  <circle cx="27.07" cy="70.51" r="2.5" fill="#64748B" stroke="none" />
+  <circle cx="31.52" cy="45.25" r="2.5" fill="#64748B" stroke="none" />
+  <circle cx="96.48" cy="45.25" r="2.5" fill="#64748B" stroke="none" />
+  <line x1="108" y1="64" x2="78" y2="64" stroke="#334155" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 80.86 62.35 L 78 64 L 80.86 65.65" fill="none" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

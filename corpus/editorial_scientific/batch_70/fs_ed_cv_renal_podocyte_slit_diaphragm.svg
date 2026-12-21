@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_renal_podocyte_slit_diaphragm: Nephrin slit-diaphragm zipper -->
+  <rect x="18" y="76" width="92" height="18" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="29" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <rect x="45" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <rect x="61" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <rect x="77" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <rect x="93" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <rect x="18" y="62" width="92" height="12" rx="2" fill="#3F648C" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 62 L 29 42 L 37 42 L 40 62 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42 62 L 45 42 L 53 42 L 56 62 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 58 62 L 61 42 L 69 42 L 72 62 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 74 62 L 77 42 L 85 42 L 88 62 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 62 L 93 42 L 101 42 L 104 62 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="30" rx="26" ry="11" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="30" rx="10" ry="5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="40" y="50" width="2" height="10" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="56" y="50" width="2" height="10" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="72" y="50" width="2" height="10" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="88" y="50" width="2" height="10" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

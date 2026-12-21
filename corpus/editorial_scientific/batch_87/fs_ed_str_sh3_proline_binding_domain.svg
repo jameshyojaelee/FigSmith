@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_sh3_proline_binding_domain: SH3 proline-recognition domain -->
+  <path d="M 103.19 59.23 Q 104.56 64 103.19 68.77 Q 101.82 73.55 98.36 77.27 Q 94.91 81 90.75 83.5 Q 86.59 86 82.66 87.96 Q 78.72 89.91 74.86 91.98 Q 71 94.05 66.5 96.03 Q 62 98 56.67 98.81 Q 51.33 99.63 46.03 98.3 Q 40.72 96.98 36.78 93.53 Q 32.85 90.08 30.97 85.54 Q 29.09 81 28.75 76.53 Q 28.41 72.05 28.48 68.03 Q 28.56 64 28.48 59.97 Q 28.41 55.95 28.75 51.47 Q 29.09 47 30.97 42.46 Q 32.85 37.92 36.78 34.47 Q 40.72 31.02 46.03 29.7 Q 51.33 28.37 56.67 29.19 Q 62 30 66.5 31.97 Q 71 33.95 74.86 36.02 Q 78.72 38.09 82.66 40.04 Q 86.59 42 90.75 44.5 Q 94.91 47 98.36 50.73 Q 101.82 54.45 103.19 59.23 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 31.41 50.45 L 47.41 80.45 A 5.2 5.2 0 0 1 56.59 75.55 L 40.59 45.55 A 5.2 5.2 0 0 1 31.41 50.45 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="58.46,83.23 72.43,55.28 74.22,56.17 74,46 65.73,51.93 67.52,52.82 53.54,80.77" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="28" r="10.5" fill="#FFFFFF" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <polygon points="70.2,28 65.92,33.9 58.98,31.64 58.98,24.36 65.92,22.1" fill="#4E9A8F" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="50" y1="28" x2="56" y2="28" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 30 56 C 28 64 28 72 32 78" fill="none" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="28" r="2" fill="#D6ECE8" stroke="none" />
+</svg>

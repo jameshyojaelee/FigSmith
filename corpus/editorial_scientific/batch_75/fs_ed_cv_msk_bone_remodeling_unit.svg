@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_msk_bone_remodeling_unit: Basic multicellular remodeling unit -->
+  <path d="M 18 54 L 38 54 C 46 72, 72 72, 80 54 L 110 54 L 110 104 L 18 104 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42 52 C 42 32, 76 32, 76 52 L 70 58 L 65 52 L 59 58 L 53 52 L 47 58 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="44" r="3" fill="#9E742B" stroke="none" />
+  <circle cx="60" cy="40" r="3" fill="#9E742B" stroke="none" />
+  <circle cx="68" cy="44" r="3" fill="#9E742B" stroke="none" />
+  <rect x="84" y="42" width="10" height="12" rx="2" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="96" y="42" width="10" height="12" rx="2" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="32" cy="86" rx="4.5" ry="2.5" fill="#9E742B" stroke="#73531D" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="88" rx="4.5" ry="2.5" fill="#9E742B" stroke="#73531D" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="94" cy="86" rx="4.5" ry="2.5" fill="#9E742B" stroke="#73531D" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

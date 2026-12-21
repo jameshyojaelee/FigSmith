@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- High-density linear silicon probe (fs_ed_neu_high_density_silicon_probe) -->
+  <rect x="28" y="18" width="72" height="20" rx="3.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="35" y="22" width="6" height="12" rx="1" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="49" y="22" width="6" height="12" rx="1" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="73" y="22" width="6" height="12" rx="1" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="87" y="22" width="6" height="12" rx="1" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="60,38 68,38 66.5,102 64,110 61.5,102" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="62.5" y="46.5" width="3" height="3" fill="#3F648C" stroke="none" />
+  <rect x="62.5" y="58.5" width="3" height="3" fill="#3F648C" stroke="none" />
+  <rect x="62.5" y="70.5" width="3" height="3" fill="#3F648C" stroke="none" />
+  <rect x="62.5" y="82.5" width="3" height="3" fill="#3F648C" stroke="none" />
+  <rect x="62.5" y="94.5" width="3" height="3" fill="#3F648C" stroke="none" />
+</svg>

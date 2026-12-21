@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Basal ganglia direct pathway (fs_ed_neu_basal_ganglia_direct_pathway) -->
+  <line x1="54.69" y1="33.57" x2="42.09" y2="43.8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="44.3,39.09 42.09,43.8 47.15,42.61" fill="#24534C" stroke="none" />
+  <line x1="36.92" y1="62.94" x2="45.08" y2="81.06" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3.5 2.5" />
+  <line x1="49.18" y1="79.21" x2="40.97" y2="82.9" stroke="#36766D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="61" y1="92" x2="70" y2="92" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="65.32,94.26 70,92 65.32,89.74" fill="#24534C" stroke="none" />
+  <line x1="85.63" y1="81.62" x2="91.71" y2="64.27" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3.5 2.5" />
+  <line x1="87.46" y1="62.78" x2="95.95" y2="65.76" stroke="#36766D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="86.69" y1="44.43" x2="74.09" y2="34.2" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="79.15,35.39 74.09,34.2 76.3,38.91" fill="#24534C" stroke="none" />
+  <line x1="44" y1="52" x2="83" y2="52" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="78.32,54.26 83,52 78.32,49.74" fill="#24534C" stroke="none" />
+  <circle cx="64" cy="26" r="10" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="26" r="3.6" fill="#24534C" stroke="none" />
+  <circle cx="32" cy="52" r="10" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="32" cy="52" r="3.6" fill="#24534C" stroke="none" />
+  <circle cx="50" cy="92" r="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="92" r="3.24" fill="#24534C" stroke="none" />
+  <circle cx="82" cy="92" r="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="92" r="3.24" fill="#24534C" stroke="none" />
+  <circle cx="96" cy="52" r="10" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="96" cy="52" r="3.6" fill="#D6ECE8" stroke="none" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Orthogonal inhibitory elbow (fs_ed_sig_orthogonal_elbow_inh) -->
+  <rect x="16.75" y="25.52" width="22.5" height="12.96" rx="6.48" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22.15" y1="32" x2="33.85" y2="32" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="88.12" y="89.16" width="23.75" height="13.68" rx="6.84" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="93.83" y1="96" x2="106.17" y2="96" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 38 32 L 64 32 L 64 96 L 88 96" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="89" y1="89.7" x2="89" y2="102.3" stroke="#334155" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="86.8" y1="92.15" x2="86.8" y2="99.85" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="3.5" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="32" r="2.8" fill="#E2E8F0" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

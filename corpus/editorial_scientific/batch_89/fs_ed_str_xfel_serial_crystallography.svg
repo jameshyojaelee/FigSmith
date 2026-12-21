@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_xfel_serial_crystallography: Serial femtosecond crystallography jet -->
+  <polygon points="56,16 72,16 67,42 61,42" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="42" x2="64" y2="110" stroke="#C86D58" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="67.18,55.18 60.82,55.18 60.82,48.82 67.18,48.82" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="67.18,67.18 60.82,67.18 60.82,60.82 67.18,60.82" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="67.18,83.18 60.82,83.18 60.82,76.82 67.18,76.82" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="67.18,99.18 60.82,99.18 60.82,92.82 67.18,92.82" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="18" y1="64" x2="58" y2="64" stroke="#783526" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="70,64 106,42 106,86" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="104" y="38" width="7" height="52" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

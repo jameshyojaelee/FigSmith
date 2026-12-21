@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_narrow_therapeutic_index: Narrow therapeutic index profile -->
+  <rect x="22" y="42" width="86" height="36" rx="2" fill="#F3DDD7" stroke="none" />
+  <line x1="22" y1="42" x2="108" y2="42" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+  <line x1="22" y1="78" x2="108" y2="78" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+  <polyline points="22,20 22,104 108,104" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="22,102 32,66 42,82 52,52 62,68 72,48 82,64 92,48 104,64" fill="none" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="104" x2="62" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="104" x2="82" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="104" x2="102" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

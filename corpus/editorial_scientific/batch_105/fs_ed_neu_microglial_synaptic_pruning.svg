@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Microglial phagocytic synaptic pruning (fs_ed_neu_microglial_synaptic_pruning) -->
+  <rect x="18" y="86" width="92" height="20" rx="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="96" x2="102" y2="96" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="4 3" />
+  <path d="M58 86 L58 62 C48 58 48 44 64 44 C80 44 80 58 70 62 L70 86 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M34 46 C34 24 94 24 94 46 C94 56 84 62 78 54 C76 42 52 42 50 54 C44 62 34 56 34 46 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="34" r="4" fill="#F3DDD7" stroke="none" />
+  <circle cx="56" cy="48" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="72" cy="48" r="2.2" fill="#F3DDD7" stroke="none" />
+  <line x1="64" y1="24" x2="64" y2="16" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

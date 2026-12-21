@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Near-PAMless SpRY Cas9 nuclease (fs_ed_epi_pamless_spry_cas9) | Palette: muted_ochre -->
+  <ellipse cx="64" cy="64" rx="22" ry="20" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="56" rx="15" ry="9" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="26.67" y1="62.5" x2="26.67" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37.33" y1="62.5" x2="37.33" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="62.5" x2="48" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.67" y1="62.5" x2="58.67" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.33" y1="62.5" x2="69.33" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="62.5" x2="80" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90.67" y1="62.5" x2="90.67" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="101.33" y1="62.5" x2="101.33" y2="69.5" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16" y1="62.5" x2="112" y2="62.5" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="16" y1="69.5" x2="112" y2="69.5" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 50 64 L 78 64 L 78 36 C 78 31 85 31 85 36 L 85 48" fill="none" stroke="#9E742B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="24" cy="24" r="3.8" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="24" r="3.8" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- NOD1/NOD2 cytosolic peptidoglycan hub (fs_ed_sig_nod1_nod2_ripk2) -->
+  <ellipse cx="46" cy="52" rx="16" ry="13" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="76" cy="52" rx="16" ry="13" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 62 C 26 94, 102 94, 102 62 L 90 62 C 90 80, 38 80, 38 62 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="44" y1="76" x2="44" y2="86" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="76" x2="56" y2="86" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="76" x2="68" y2="86" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="76" x2="80" y2="86" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="32" cy="54" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="96" cy="54" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <polygon points="104,18 109.2,27 98.8,27" fill="#36766D" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

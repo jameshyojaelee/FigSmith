@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bow-tie signaling hub motif (fs_ed_sig_bowtie_hub_motif) -->
+  <polygon points="34.5,64 30.25,71.36 21.75,71.36 17.5,64 21.75,56.64 30.25,56.64" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="30.42,64 28.21,67.83 23.79,67.83 21.58,64 23.79,60.17 28.21,60.17" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="72.5,30 68.25,37.36 59.75,37.36 55.5,30 59.75,22.64 68.25,22.64" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="68.42,30 66.21,33.83 61.79,33.83 59.58,30 61.79,26.17 66.21,26.17" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="72.5,98 68.25,105.36 59.75,105.36 55.5,98 59.75,90.64 68.25,90.64" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="68.42,98 66.21,101.83 61.79,101.83 59.58,98 61.79,94.17 66.21,94.17" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="110.5,64 106.25,71.36 97.75,71.36 93.5,64 97.75,56.64 106.25,56.64" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="106.42,64 104.21,67.83 99.79,67.83 97.58,64 99.79,60.17 104.21,60.17" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="34" y1="58" x2="55" y2="37" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="55,37 53.35,43.43 51.98,40.02 48.57,38.65" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="34" y1="70" x2="55" y2="91" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="55,91 48.57,89.35 51.98,87.98 53.35,84.57" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="73" y1="37" x2="94" y2="58" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="94,58 87.57,56.35 90.98,54.98 92.35,51.57" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="73" y1="91" x2="94" y2="70" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="94,70 92.35,76.43 90.98,73.02 87.57,71.65" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,56 72.8,64 64,72 55.2,64" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="2.4" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

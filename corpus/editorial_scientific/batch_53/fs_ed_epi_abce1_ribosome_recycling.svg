@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- ABCE1 ATP-driven ribosome subunit splitting (fs_ed_epi_abce1_ribosome_recycling) | Palette: muted_ochre -->
+  <path d="M 26 76 C 24 38 42 22 66 22 C 90 22 104 40 102 76 C 92 86 36 86 26 76 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 78 L 64 36" fill="none" stroke="#F4EAD2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" stroke-dasharray="3 2" />
+  <circle cx="64" cy="58" r="7" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42 44 C 50 38 78 38 86 44" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="60" r="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="60" r="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="74" x2="86" y2="74" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="34" r="3.5" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="46" y1="106" x2="82" y2="106" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="84,106 79.5,103.53 79.5,108.47" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="44,106 48.5,108.47 48.5,103.53" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

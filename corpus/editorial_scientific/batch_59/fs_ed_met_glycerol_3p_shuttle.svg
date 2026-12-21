@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Glycerol-3-phosphate shuttle (fs_ed_met_glycerol_3p_shuttle) -->
+  <rect x="18" y="44" width="30" height="40" rx="8" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="80" y="44" width="30" height="40" rx="8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 52 C 58 38, 70 38, 80 52" fill="none" stroke="#9E742B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="76.14,50.96 80,52 78.96,48.14" fill="none" stroke="#9E742B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 80 76 C 70 90, 58 90, 48 76" fill="none" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="51.86,77.04 48,76 49.04,79.86" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="33" cy="64" r="5.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="95" cy="64" r="5.5" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 58 28 C 61 20, 67 28, 70 20" fill="none" stroke="#9E742B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Muscle spindle intrafusal proprioceptor (fs_ed_neu_muscle_spindle_proprioceptor) -->
+  <path d="M20 64 C36 32 92 32 108 64 C92 96 36 96 20 64 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="24" y1="54" x2="104" y2="54" stroke="#5B84B1" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="24" y1="64" x2="104" y2="64" stroke="#5B84B1" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="24" y1="74" x2="104" y2="74" stroke="#5B84B1" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <ellipse cx="48" cy="64" rx="3.8" ry="16" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="58" cy="64" rx="3.8" ry="16" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="68" cy="64" rx="3.8" ry="16" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="78" cy="64" rx="3.8" ry="16" fill="none" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="48" x2="64" y2="20" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+</svg>

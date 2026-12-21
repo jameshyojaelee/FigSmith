@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_pcos_polycystic_ovary: Polycystic ovarian arrest -->
+  <path d="M 62 20 C 36 20, 22 38, 22 64 C 22 90, 36 108, 62 108 C 76 108, 86 98, 86 86 C 86 78, 78 74, 78 64 C 78 54, 86 50, 86 42 C 86 30, 76 20, 62 20 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="38" r="11" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="38" r="4.95" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <circle cx="36" cy="62" r="12" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="62" r="5.4" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <circle cx="48" cy="86" r="10" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="48" cy="86" r="4.5" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <circle cx="66" cy="36" r="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="36" r="4.05" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <circle cx="66" cy="90" r="9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="90" r="4.05" fill="#FFFFFF" stroke="none" data-role="lumen" />
+  <circle cx="56" cy="62" r="10" fill="#E6DFEE" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="56" cy="62" r="4.5" fill="#FFFFFF" stroke="none" data-role="lumen" />
+</svg>

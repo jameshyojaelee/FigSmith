@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_designed_toroid_ring: Closed designed repeat toroid -->
+  <circle cx="64" cy="35" r="12" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="35" r="4.32" fill="#36766D" stroke="none" />
+  <circle cx="89.11" cy="49.5" r="12" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="89.11" cy="49.5" r="4.32" fill="#36766D" stroke="none" />
+  <circle cx="89.11" cy="78.5" r="12" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="89.11" cy="78.5" r="4.32" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="93" r="12" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="93" r="4.32" fill="#36766D" stroke="none" />
+  <circle cx="38.89" cy="78.5" r="12" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38.89" cy="78.5" r="4.32" fill="#36766D" stroke="none" />
+  <circle cx="38.89" cy="49.5" r="12" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38.89" cy="49.5" r="4.32" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="64" r="10.5" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+</svg>

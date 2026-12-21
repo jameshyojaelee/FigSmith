@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_soybean_pod: Soybean legume pod (sage_teal) -->
+  <path d="M 26 88 C 22 60 52 32 94 28 C 106 38 96 76 62 94 C 42 104 28 98 26 88 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 86 C 46 66 66 48 92 34" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="80" r="8.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46" cy="80" r="3" fill="#36766D" stroke="none" />
+  <circle cx="62" cy="66" r="8.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="66" r="3" fill="#36766D" stroke="none" />
+  <circle cx="78" cy="52" r="8.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="52" r="3" fill="#36766D" stroke="none" />
+</svg>

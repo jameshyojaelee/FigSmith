@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_endotoxin_removal_column: Endotoxin removal polishing column (terracotta) -->
+  <rect x="40" y="26" width="48" height="76" rx="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="36" y="22" width="56" height="8" rx="2" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="36" y="98" width="56" height="8" rx="2" fill="#A14D3A" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="16" x2="64" y2="22" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="64" y1="106" x2="64" y2="112" stroke="#783526" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <rect x="42" y="38" width="44" height="12" rx="2" fill="#C86D58" stroke="none" />
+  <rect x="42" y="58" width="44" height="10" rx="2" fill="#A14D3A" stroke="none" />
+  <rect x="42" y="76" width="44" height="12" rx="2" fill="#C86D58" stroke="none" />
+  <polygon points="54.77,42.4 54.77,45.6 52,47.2 49.23,45.6 49.23,42.4 52,40.8" fill="#FFFFFF" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="66.77,61.4 66.77,64.6 64,66.2 61.23,64.6 61.23,61.4 64,59.8" fill="#FFFFFF" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="78.77,80.4 78.77,83.6 76,85.2 73.23,83.6 73.23,80.4 76,78.8" fill="#FFFFFF" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="103,17 109,20 107,28 103,31 99,28 97,20" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

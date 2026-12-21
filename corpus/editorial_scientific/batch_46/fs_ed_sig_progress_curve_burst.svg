@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Pre-steady-state enzyme burst kinetics (fs_ed_sig_progress_curve_burst) -->
+  <line x1="22" y1="100" x2="108" y2="100" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="22" y1="100" x2="22" y2="22" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="36" x2="22" y2="36" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="68" x2="22" y2="68" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="100" x2="48" y2="104" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="100" x2="82" y2="104" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="24,96 26.29,86.68 28.57,79.61 30.86,74.06 33.14,69.59 35.43,65.91 37.71,62.83 40,60.21 42.29,57.96 44.57,56 46.86,54.28 49.14,52.76 51.43,51.41 53.71,50.2 56,49.1 58.29,48.11 60.57,47.21 62.86,46.39 65.14,45.63 67.43,44.93 69.71,44.29 72,43.69 74.29,43.14 76.57,42.62 78.86,42.14 81.14,41.69 83.43,41.26 85.71,40.86 88,40.49 90.29,40.14 92.57,39.8 94.86,39.49 97.14,39.19 99.43,38.9 101.71,38.63 104,38.37" fill="none" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="28" x2="106" y2="28" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <circle cx="38" cy="62" r="4.2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="24,18.2 29.02,26.9 18.98,26.9" fill="#36766D" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

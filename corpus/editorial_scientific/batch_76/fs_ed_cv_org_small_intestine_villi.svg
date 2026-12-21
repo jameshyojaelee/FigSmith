@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_org_small_intestine_villi: Small intestinal absorptive villi -->
+  <rect x="18" y="86" width="92" height="18" rx="3" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="28" width="92" height="58" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 86 C 28 76, 44 66, 36 56 C 28 46, 44 38, 36 32" fill="none" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 86 C 56 76, 72 66, 64 56 C 56 46, 72 38, 64 32" fill="none" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 92 86 C 84 76, 100 66, 92 56 C 84 46, 100 38, 92 32" fill="none" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="46" y="34" width="8" height="46" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="74" y="34" width="8" height="46" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="18" y1="86" x2="110" y2="86" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50" cy="95" r="2.5" fill="#F4EAD2" stroke="none" />
+  <circle cx="78" cy="95" r="2.5" fill="#F4EAD2" stroke="none" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_spermiogenesis_elongation: Spermatid flagellar elongation -->
+  <ellipse cx="36" cy="46" rx="14" ry="9" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(35 36 46)" />
+  <ellipse cx="32" cy="43" rx="6" ry="4.5" fill="#36766D" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" transform="rotate(35 32 43)" />
+  <rect x="47" y="52" width="16" height="7" rx="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" transform="rotate(35 55 56)" />
+  <path d="M 62 64 C 74 70, 74 88, 86 92 C 96 96, 102 86, 108 94" fill="none" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="51" cy="54" r="1.8" fill="#36766D" stroke="none" />
+  <circle cx="55" cy="57" r="1.8" fill="#36766D" stroke="none" />
+  <circle cx="59" cy="60" r="1.8" fill="#36766D" stroke="none" />
+  <path d="M 26 38 C 30 34, 38 36, 42 40" fill="none" stroke="#D6ECE8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="46" r="3" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="55" cy="56" r="2.5" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

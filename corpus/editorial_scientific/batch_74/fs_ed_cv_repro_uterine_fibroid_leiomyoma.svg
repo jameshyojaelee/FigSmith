@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_uterine_fibroid_leiomyoma: Uterine smooth-muscle leiomyoma -->
+  <path d="M 20 44 C 38 31, 90 31, 108 44 C 90 57, 38 57, 20 44 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="44" rx="11" ry="3.8" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="44" r="1.8" fill="#47355B" stroke="none" />
+  <circle cx="86" cy="44" r="1.8" fill="#47355B" stroke="none" />
+  <path d="M 20 64 C 38 51, 90 51, 108 64 C 90 77, 38 77, 20 64 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="11" ry="3.8" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="64" r="1.8" fill="#47355B" stroke="none" />
+  <circle cx="86" cy="64" r="1.8" fill="#47355B" stroke="none" />
+  <path d="M 20 84 C 38 71, 90 71, 108 84 C 90 97, 38 97, 20 84 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="84" rx="11" ry="3.8" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="84" r="1.8" fill="#47355B" stroke="none" />
+  <circle cx="86" cy="84" r="1.8" fill="#47355B" stroke="none" />
+  <circle cx="64" cy="64" r="14" fill="#E6DFEE" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="6.3" fill="#634C7C" stroke="none" />
+</svg>

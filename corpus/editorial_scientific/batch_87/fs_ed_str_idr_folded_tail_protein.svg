@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_idr_folded_tail_protein: Folded domain with IDR tail -->
+  <path d="M 56.89 71 Q 57.6 74 56.89 77 Q 56.18 80.01 54.35 82.3 Q 52.52 84.6 50.27 85.97 Q 48.01 87.34 45.87 88.12 Q 43.74 88.9 41.83 89.56 Q 39.91 90.22 37.96 90.91 Q 36 91.6 33.78 92 Q 31.56 92.4 29.19 92.04 Q 26.82 91.67 24.69 90.3 Q 22.55 88.94 21.01 86.77 Q 19.48 84.6 18.63 82.01 Q 17.79 79.42 17.53 76.71 Q 17.28 74 17.53 71.29 Q 17.79 68.58 18.63 65.99 Q 19.48 63.4 21.01 61.23 Q 22.55 59.06 24.69 57.7 Q 26.82 56.33 29.19 55.96 Q 31.56 55.6 33.78 56 Q 36 56.4 37.96 57.09 Q 39.91 57.78 41.83 58.44 Q 43.74 59.1 45.87 59.88 Q 48.01 60.66 50.27 62.03 Q 52.52 63.4 54.35 65.7 Q 56.18 67.99 56.89 71 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52 66 C 64 38 78 92 92 48 C 98 30 108 40 110 56" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52 72 C 68 96 82 40 96 78 C 102 92 109 84 110 72" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+  <circle cx="38" cy="52" r="4.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="38" cy="52" r="1.8" fill="#3F648C" stroke="none" />
+  <circle cx="66" cy="44" r="4.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="66" cy="44" r="1.8" fill="#3F648C" stroke="none" />
+  <circle cx="90" cy="68" r="4.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90" cy="68" r="1.8" fill="#3F648C" stroke="none" />
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_preeclampsia_ischemia: Preeclampsia shallow placentation -->
+  <rect x="18" y="22" width="92" height="16" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="38" width="92" height="66" rx="4" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 56 38 L 56 60 L 38 78 L 46 84 L 60 68 L 60 94 L 68 94 L 68 68 L 82 84 L 90 78 L 72 60 L 72 38 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 38 L 64 88" fill="none" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="32" cy="54" r="3" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="96" cy="54" r="3" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="32" cy="92" r="3" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="96" cy="92" r="3" fill="#634C7C" stroke="#47355B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="72" r="7.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="59" y1="67" x2="69" y2="77" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="67" x2="59" y2="77" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

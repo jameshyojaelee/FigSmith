@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_endo_adrenal_medulla_chromaffin: Adrenal medulla catecholamines -->
+  <path d="M 64 22 L 106 96 C 108 102, 104 106, 98 106 L 30 106 C 24 106, 20 102, 22 96 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 36 L 94 96 L 34 96 Z" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 52 L 82 88 L 46 88 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="78" rx="10" ry="5.5" fill="#EFE8DF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="30" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="42" cy="92" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="86" cy="92" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="52" cy="68" r="2" fill="#A14D3A" stroke="none" />
+  <circle cx="76" cy="68" r="2" fill="#A14D3A" stroke="none" />
+  <line x1="64" y1="78" x2="64" y2="110" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 62.35 107.14 L 64 110 L 65.65 107.14" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

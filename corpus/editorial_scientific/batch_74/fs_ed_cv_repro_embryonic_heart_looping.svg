@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_embryonic_heart_looping: Embryonic cardiac tube looping -->
+  <rect x="22" y="24" width="84" height="24" rx="3" fill="#F3DDD7" stroke="none" />
+  <rect x="22" y="50" width="84" height="24" rx="3" fill="#C86D58" stroke="none" />
+  <rect x="22" y="76" width="84" height="28" rx="3" fill="#A14D3A" stroke="none" />
+  <path d="M 44 22 L 44 88 C 44 100, 84 100, 84 88 L 84 22" fill="none" stroke="#783526" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52 22 L 52 86 C 52 92, 76 92, 76 86 L 76 22" fill="none" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="40" x2="28" y2="40" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 30.6 38.5 L 28 40 L 30.6 41.5" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="86" y1="40" x2="100" y2="40" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 97.4 41.5 L 100 40 L 97.4 38.5" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="64" x2="28" y2="64" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 30.6 62.5 L 28 64 L 30.6 65.5" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="86" y1="64" x2="100" y2="64" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 97.4 65.5 L 100 64 L 97.4 62.5" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="82" x2="28" y2="82" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 30.6 80.5 L 28 82 L 30.6 83.5" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="86" y1="82" x2="100" y2="82" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 97.4 83.5 L 100 82 L 97.4 80.5" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

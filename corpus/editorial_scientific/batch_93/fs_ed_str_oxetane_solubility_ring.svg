@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_oxetane_solubility_ring: Oxetane polarity ring -->
+  <polygon points="64,36 92,64 64,92 36,64" fill="#D6ECE8" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="36" r="5.2" fill="#36766D" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="64" r="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="92" r="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="64" r="2.5" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="7.84" fill="none" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="36" x2="64" y2="92" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <line x1="92" y1="64" x2="36" y2="64" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+</svg>

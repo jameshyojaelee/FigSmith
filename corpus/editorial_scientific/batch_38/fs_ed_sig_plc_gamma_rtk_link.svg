@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- PLC-gamma RTK lipid cleavage (fs_ed_sig_plc_gamma_rtk_link) -->
+  <rect x="16" y="28" width="96" height="16" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
+  <line x1="19" y1="33.12" x2="109" y2="33.12" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19" y1="38.88" x2="109" y2="38.88" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="56" y="36" width="16" height="12" rx="3" fill="#9E742B" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="62" rx="18" ry="12" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="52" y1="74" x2="36" y2="92" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="74" x2="92" y2="92" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="35,93 36.15,86.07 37.9,89.55 41.63,90.66" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="93,93 86.37,90.66 90.1,89.55 91.85,86.07" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="39.5,102 35.75,108.5 28.25,108.5 24.5,102 28.25,95.5 35.75,95.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="84" y="96" width="16" height="12" rx="4" fill="#9E742B" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="104,18 110,24 104,30 98,24" fill="#C99A49" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

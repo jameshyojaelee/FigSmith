@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_pld_proteasome_single: Singly capped 26S proteasome -->
+  <rect x="44" y="48" width="40" height="9" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="52.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="74" cy="52.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <rect x="44" y="58" width="40" height="9" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="62.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="74" cy="62.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <rect x="44" y="68" width="40" height="9" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="72.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="74" cy="72.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <rect x="44" y="78" width="40" height="9" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="54" cy="82.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="74" cy="82.5" r="1.8" fill="#E6DFEE" stroke="none" />
+  <path d="M 42 46 C 40 28 52 22 64 26 C 76 22 88 28 86 46 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="34" r="4" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

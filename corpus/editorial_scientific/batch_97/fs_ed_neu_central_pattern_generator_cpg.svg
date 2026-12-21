@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Locomotor central pattern generator (fs_ed_neu_central_pattern_generator_cpg) -->
+  <line x1="34.63" y1="57.18" x2="54.58" y2="41.44" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="52.31,46.11 54.58,41.44 49.5,42.56" fill="#24534C" stroke="none" />
+  <line x1="34.63" y1="70.82" x2="54.58" y2="86.56" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="49.5,85.44 54.58,86.56 52.31,81.89" fill="#24534C" stroke="none" />
+  <line x1="72.63" y1="40.82" x2="92.58" y2="56.56" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="87.5,55.44 92.58,56.56 90.31,51.89" fill="#24534C" stroke="none" />
+  <line x1="72.63" y1="87.18" x2="92.58" y2="71.44" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="90.31,76.11 92.58,71.44 87.5,72.56" fill="#24534C" stroke="none" />
+  <line x1="64" y1="45" x2="64" y2="82" stroke="#36766D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3.5 2.5" />
+  <line x1="68.5" y1="82" x2="59.5" y2="82" stroke="#36766D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="26" cy="64" r="9" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="26" cy="64" r="3.24" fill="#24534C" stroke="none" />
+  <circle cx="64" cy="34" r="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="34" r="3.24" fill="#24534C" stroke="none" />
+  <circle cx="64" cy="94" r="9" fill="#D6ECE8" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="94" r="3.24" fill="#24534C" stroke="none" />
+  <circle cx="102" cy="64" r="9" fill="#36766D" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="102" cy="64" r="3.24" fill="#D6ECE8" stroke="none" />
+  <polyline points="88,23 89.43,20.26 90.86,19.59 92.29,21.48 93.71,24.52 95.14,26.41 96.57,25.74 98,23 99.43,20.26 100.86,19.59 102.29,21.48 103.71,24.52 105.14,26.41 106.57,25.74 108,23" fill="none" stroke="#36766D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_dna_encoded_library_bead: DNA-encoded library compound -->
+  <circle cx="36" cy="64" r="16" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="45,32 40.5,39.79 31.5,39.79 27,32 31.5,24.21 40.5,24.21" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="36" y1="41" x2="36" y2="48" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="60" x2="108" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="68" x2="108" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="60" y1="60" x2="60" y2="68" stroke="#5B84B1" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="70" y1="60" x2="70" y2="68" stroke="#5B84B1" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="60" x2="80" y2="68" stroke="#5B84B1" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90" y1="60" x2="90" y2="68" stroke="#5B84B1" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="100" y1="60" x2="100" y2="68" stroke="#5B84B1" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="62" y="76" width="12" height="8" rx="2" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="78" y="76" width="12" height="8" rx="2" fill="#3F648C" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="94" y="76" width="12" height="8" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_antigenic_shift_reassortment: Viral reassortment / antigenic shift (dusty_plum) -->
+  <circle cx="64" cy="64" r="34" fill="#E6DFEE" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="44" y1="55" x2="44" y2="73" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50" y1="51" x2="50" y2="77" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="51" x2="56" y2="77" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62" y1="51" x2="62" y2="77" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68" y1="51" x2="68" y2="77" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="51" x2="74" y2="77" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="55" x2="80" y2="73" stroke="#634C7C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="98" y1="64" x2="107" y2="64" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="105.76" y="61.76" width="4.48" height="4.48" rx="1.4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="91.51" y1="83.98" x2="98.79" y2="89.27" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="99.6" cy="89.86" r="2.8" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="74.51" y1="96.34" x2="77.29" y2="104.9" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="75.36" y="103.61" width="4.48" height="4.48" rx="1.4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="53.49" y1="96.34" x2="50.71" y2="104.9" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50.4" cy="105.85" r="2.8" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="36.49" y1="83.98" x2="29.21" y2="89.27" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="26.16" y="87.62" width="4.48" height="4.48" rx="1.4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="30" y1="64" x2="21" y2="64" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="20" cy="64" r="2.8" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="36.49" y1="44.02" x2="29.21" y2="38.73" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="26.16" y="35.9" width="4.48" height="4.48" rx="1.4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="53.49" y1="31.66" x2="50.71" y2="23.1" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50.4" cy="22.15" r="2.8" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="74.51" y1="31.66" x2="77.29" y2="23.1" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="75.36" y="19.91" width="4.48" height="4.48" rx="1.4" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="91.51" y1="44.02" x2="98.79" y2="38.73" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="99.6" cy="38.14" r="2.8" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 98 23 A 5.5 5.5 0 1 1 107 26" fill="none" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 108.04 22.09 L 107 26 L 110.91 24.96" fill="none" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

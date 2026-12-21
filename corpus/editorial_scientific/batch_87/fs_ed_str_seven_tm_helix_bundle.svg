@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_seven_tm_helix_bundle: Seven-transmembrane helix bundle -->
+  <rect x="18" y="44" width="92" height="40" rx="5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="18" y1="52" x2="110" y2="52" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+  <line x1="18" y1="76" x2="110" y2="76" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
+  <path d="M 29.53 35.11 Q 32.82 16.14 36.11 27.14" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 41.86 92.89 Q 45.15 111.86 48.44 100.86" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 54.19 35.11 Q 57.48 16.14 60.78 27.14" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 66.53 92.89 Q 69.82 111.86 73.11 100.86" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78.86 35.11 Q 82.15 16.14 85.44 27.14" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 91.19 92.89 Q 94.48 111.86 97.78 100.86" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 25.04 34.72 L 19.29 100.47 A 4.5 4.5 0 0 1 28.26 101.25 L 34.01 35.5 A 4.5 4.5 0 0 1 25.04 34.72 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="31.11" y1="56.13" x2="24.11" y2="57.92" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="29.19" y1="78.05" x2="22.2" y2="79.84" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 31.63 27.53 L 37.38 93.28 A 4.5 4.5 0 0 1 46.34 92.5 L 40.59 26.75 A 4.5 4.5 0 0 1 31.63 27.53 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="41.52" y1="47.55" x2="34.53" y2="50.56" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="43.44" y1="69.47" x2="36.45" y2="72.48" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 49.71 34.72 L 43.96 100.47 A 4.5 4.5 0 0 1 52.92 101.25 L 58.68 35.5 A 4.5 4.5 0 0 1 49.71 34.72 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="55.77" y1="56.13" x2="48.78" y2="57.92" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="53.86" y1="78.05" x2="46.86" y2="79.84" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 56.29 27.53 L 62.04 93.28 A 4.5 4.5 0 0 1 71.01 92.5 L 65.26 26.75 A 4.5 4.5 0 0 1 56.29 27.53 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="66.19" y1="47.55" x2="59.2" y2="50.56" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="68.11" y1="69.47" x2="61.11" y2="72.48" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 74.38 34.72 L 68.63 100.47 A 4.5 4.5 0 0 1 77.59 101.25 L 83.34 35.5 A 4.5 4.5 0 0 1 74.38 34.72 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="80.44" y1="56.13" x2="73.45" y2="57.92" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="78.52" y1="78.05" x2="71.53" y2="79.84" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 80.96 27.53 L 86.71 93.28 A 4.5 4.5 0 0 1 95.68 92.5 L 89.92 26.75 A 4.5 4.5 0 0 1 80.96 27.53 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="90.86" y1="47.55" x2="83.86" y2="50.56" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="92.77" y1="69.47" x2="85.78" y2="72.48" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 99.04 34.72 L 93.29 100.47 A 4.5 4.5 0 0 1 102.26 101.25 L 108.01 35.5 A 4.5 4.5 0 0 1 99.04 34.72 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="105.11" y1="56.13" x2="98.11" y2="57.92" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="103.19" y1="78.05" x2="96.2" y2="79.84" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Antagonist inhibition sigmoid IC50 (fs_ed_sig_inhibition_curve_ic50) -->
+  <line x1="22" y1="100" x2="108" y2="100" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="22" y1="100" x2="22" y2="22" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="36" x2="22" y2="36" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="68" x2="22" y2="68" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="48" y1="100" x2="48" y2="104" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="100" x2="82" y2="104" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="24,30 26.29,30.01 28.57,30.1 30.86,30.32 33.14,30.76 35.43,31.46 37.71,32.48 40,33.85 42.29,35.58 44.57,37.66 46.86,40.06 49.14,42.73 51.43,45.6 53.71,48.61 56,51.67 58.29,54.73 60.57,57.72 62.86,60.61 65.14,63.35 67.43,65.93 69.71,68.33 72,70.54 74.29,72.57 76.57,74.43 78.86,76.12 81.14,77.65 83.43,79.04 85.71,80.3 88,81.44 90.29,82.47 92.57,83.4 94.86,84.24 97.14,85 99.43,85.69 101.71,86.32 104,86.89" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="22" y1="62" x2="64" y2="62" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <line x1="64" y1="62" x2="64" y2="100" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <circle cx="64" cy="62" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

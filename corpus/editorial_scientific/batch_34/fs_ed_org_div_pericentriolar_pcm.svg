@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_div_pericentriolar_pcm: Expanded mitotic PCM scaffold -->
+  <path d="M 38 64 A 26 26 0 1 0 90 64 A 26 26 0 1 0 38 64 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <line x1="90" y1="64" x2="110" y2="64" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="87.43" y1="75.28" x2="105.44" y2="83.96" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="80.21" y1="84.33" x2="92.68" y2="99.96" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="69.79" y1="89.35" x2="74.24" y2="108.85" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="58.21" y1="89.35" x2="53.76" y2="108.85" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="47.79" y1="84.33" x2="35.32" y2="99.96" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="40.57" y1="75.28" x2="22.56" y2="83.96" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="38" y1="64" x2="18" y2="64" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="40.57" y1="52.72" x2="22.56" y2="44.04" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="47.79" y1="43.67" x2="35.32" y2="28.04" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="58.21" y1="38.65" x2="53.76" y2="19.15" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="69.79" y1="38.65" x2="74.24" y2="19.15" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="80.21" y1="43.67" x2="92.68" y2="28.04" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="87.43" y1="52.72" x2="105.44" y2="44.04" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="contour" />
+  <rect x="46" y="54" width="24" height="12" rx="4" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="62" y="56" width="12" height="24" rx="4" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Red-shifted calcium indicator trace (fs_ed_neu_red_calcium_indicator_trace) -->
+  <line x1="20" y1="104" x2="110" y2="104" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="20" y1="20" x2="20" y2="104" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="42" y1="104" x2="42" y2="107.5" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="104" x2="64" y2="107.5" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86" y1="104" x2="86" y2="107.5" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="40" x2="20" y2="40" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="62" x2="20" y2="62" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="16.5" y1="84" x2="20" y2="84" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M22 92 L34 92 L39 42 C43 66 50 82 60 90 L68 90 L73 28 C78 58 86 78 98 89 L108 91" fill="none" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="36" y="98" width="6" height="4" fill="#C86D58" stroke="none" />
+  <rect x="70" y="98" width="6" height="4" fill="#C86D58" stroke="none" />
+  <polyline points="88,26 94,26 94,19 102,19 102,26 108,26" fill="none" stroke="#A14D3A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

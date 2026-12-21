@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_amyloid_cross_beta_fibril: Amyloid cross-beta fibril -->
+  <polygon points="26,27.1 92,27.1 92,29.25 102,24 92,18.75 92,20.9 26,20.9" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="28" x2="48" y2="35" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="76" y1="28" x2="76" y2="35" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="28.74,43.1 94.74,43.1 94.74,45.25 104.74,40 94.74,34.75 94.74,36.9 28.74,36.9" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="50.74" y1="44" x2="50.74" y2="51" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="78.74" y1="44" x2="78.74" y2="51" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="29.41,59.1 95.41,59.1 95.41,61.25 105.41,56 95.41,50.75 95.41,52.9 29.41,52.9" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="51.41" y1="60" x2="51.41" y2="67" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="79.41" y1="60" x2="79.41" y2="67" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="27.5,75.1 93.5,75.1 93.5,77.25 103.5,72 93.5,66.75 93.5,68.9 27.5,68.9" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="49.5" y1="76" x2="49.5" y2="83" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="77.5" y1="76" x2="77.5" y2="83" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="24.45,91.1 90.45,91.1 90.45,93.25 100.45,88 90.45,82.75 90.45,84.9 24.45,84.9" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="46.45" y1="92" x2="46.45" y2="99" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="74.45" y1="92" x2="74.45" y2="99" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="22.58,107.1 88.58,107.1 88.58,109.25 98.58,104 88.58,98.75 88.58,100.9 22.58,100.9" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

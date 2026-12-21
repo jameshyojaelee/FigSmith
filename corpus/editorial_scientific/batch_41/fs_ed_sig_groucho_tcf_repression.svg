@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Groucho-TLE TCF transcriptional repression (fs_ed_sig_groucho_tcf_repression) -->
+  <line x1="22" y1="91.5" x2="106" y2="91.5" stroke="#334155" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="22" y1="96.5" x2="106" y2="96.5" stroke="#334155" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="26" y1="91.8" x2="26" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="36.86" y1="91.8" x2="36.86" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="47.71" y1="91.8" x2="47.71" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.57" y1="91.8" x2="58.57" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69.43" y1="91.8" x2="69.43" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80.29" y1="91.8" x2="80.29" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="91.14" y1="91.8" x2="91.14" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="91.8" x2="102" y2="96.2" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="42" y="70" width="44" height="16" rx="5" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="48" rx="24" ry="13" fill="#64748B" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="44" r="8" fill="#E2E8F0" stroke="#334155" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="44" r="8" fill="#E2E8F0" stroke="#334155" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="22,42 17,42 17,86 22,86" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="106,42 111,42 111,86 106,86" fill="none" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

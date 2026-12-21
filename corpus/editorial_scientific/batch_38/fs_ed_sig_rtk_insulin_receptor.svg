@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Insulin receptor alpha2-beta2 tetramer (fs_ed_sig_rtk_insulin_receptor) -->
+  <rect x="16" y="50" width="96" height="14" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
+  <line x1="19" y1="54.48" x2="109" y2="54.48" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19" y1="59.52" x2="109" y2="59.52" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="41" y="44" width="6" height="26" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="81" y="44" width="6" height="26" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="28" y="22" width="24" height="14" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="76" y="22" width="24" height="14" rx="5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="52" y1="27" x2="76" y2="27" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="31" x2="76" y2="31" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="44" y1="36" x2="44" y2="44" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="36" x2="84" y2="44" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="26" rx="12" ry="6.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="34" y="71" width="20" height="20" rx="5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="37.2" y1="81" x2="50.8" y2="81" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="74" y="71" width="20" height="20" rx="5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="77.2" y1="81" x2="90.8" y2="81" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="44" y="96" width="40" height="12" rx="5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="102" r="2.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="64" cy="102" r="2.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+  <circle cx="76" cy="102" r="2.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
+</svg>

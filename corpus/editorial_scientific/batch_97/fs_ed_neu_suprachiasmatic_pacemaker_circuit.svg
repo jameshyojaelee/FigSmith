@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Suprachiasmatic circadian circuit (fs_ed_neu_suprachiasmatic_pacemaker_circuit) -->
+  <line x1="73.3" y1="34.76" x2="88.13" y2="45.53" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="83.01,44.61 88.13,45.53 85.67,40.95" fill="#73531D" stroke="none" />
+  <line x1="94.68" y1="63.81" x2="89.02" y2="81.24" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="88.32,76.08 89.02,81.24 92.62,77.48" fill="#73531D" stroke="none" />
+  <line x1="73.66" y1="93.12" x2="55.34" y2="93.12" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="60.02,90.86 55.34,93.12 60.02,95.39" fill="#73531D" stroke="none" />
+  <line x1="39.29" y1="82.19" x2="33.62" y2="64.76" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="37.22,68.52 33.62,64.76 32.92,69.92" fill="#73531D" stroke="none" />
+  <line x1="39.07" y1="46.12" x2="53.89" y2="35.35" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="51.43,39.93 53.89,35.35 48.77,36.27" fill="#73531D" stroke="none" />
+  <circle cx="64" cy="28" r="9.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="28" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="98.24" cy="52.88" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="98.24" cy="52.88" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="85.16" cy="93.12" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="85.16" cy="93.12" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="42.84" cy="93.12" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42.84" cy="93.12" r="3.42" fill="#73531D" stroke="none" />
+  <circle cx="29.76" cy="52.88" r="9.5" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="29.76" cy="52.88" r="3.42" fill="#F4EAD2" stroke="none" />
+  <polyline points="88,23 89.43,20.26 90.86,19.59 92.29,21.48 93.71,24.52 95.14,26.41 96.57,25.74 98,23 99.43,20.26 100.86,19.59 102.29,21.48 103.71,24.52 105.14,26.41 106.57,25.74 108,23" fill="none" stroke="#9E742B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

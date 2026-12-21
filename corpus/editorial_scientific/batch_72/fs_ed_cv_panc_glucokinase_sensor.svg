@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_panc_glucokinase_sensor: Beta-cell glucokinase glucose sensor -->
+  <rect x="18" y="46" width="92" height="16" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="27" y="38" width="14" height="32" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="57" y="38" width="14" height="32" rx="4" fill="#9E742B" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="87" y="38" width="14" height="32" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="34,17.5 39.63,20.75 39.63,27.25 34,30.5 28.37,27.25 28.37,20.75" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="34" y1="72" x2="34" y2="86" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 32.4 83.23 L 34 86 L 35.6 83.23" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="42" y1="86" x2="60" y2="74" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58" y1="30" x2="70" y2="30" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="94" y1="22" x2="94" y2="86" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 92.4 83.23 L 94 86 L 95.6 83.23" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94" cy="96" r="6.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="86" r="5.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="86" r="2.34" fill="#9E742B" stroke="none" />
+</svg>

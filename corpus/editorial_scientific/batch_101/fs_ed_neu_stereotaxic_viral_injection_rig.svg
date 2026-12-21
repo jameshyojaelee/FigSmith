@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Stereotaxic AAV viral vector injection (fs_ed_neu_stereotaxic_viral_injection_rig) -->
+  <path d="M18 76 Q64 64 110 76 L110 108 L18 108 Z" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M18 82 Q64 70 110 82" fill="none" stroke="#64748B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="54" y="20" width="20" height="26" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="33" x2="74" y2="33" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="48" y="46" width="32" height="10" rx="2.5" fill="#64748B" stroke="#334155" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="61" y="56" width="6" height="32" rx="1" fill="#FFFFFF" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <polygon points="61,88 67,88 82,106 46,106" fill="#94A3B8" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="99" r="2.2" fill="#E2E8F0" stroke="none" />
+  <circle cx="70" cy="99" r="2.2" fill="#E2E8F0" stroke="none" />
+  <circle cx="98" cy="22" r="2.3" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="26" r="2.3" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="99" cy="30" r="2.3" fill="#94A3B8" stroke="#334155" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

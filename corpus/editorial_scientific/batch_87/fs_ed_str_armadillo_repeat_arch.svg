@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_armadillo_repeat_arch: Armadillo repeat superhelix -->
+  <path d="M 43.88 65.91 L 21.08 62.9 A 5.4 5.4 0 0 1 19.67 73.61 L 42.47 76.61 A 5.4 5.4 0 0 1 43.88 65.91 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="20.38" y1="68.26" x2="30.54" y2="45.42" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 51.54 56.26 L 34.05 41.32 A 5.4 5.4 0 0 1 27.04 49.53 L 44.52 64.47 A 5.4 5.4 0 0 1 51.54 56.26 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="30.54" y1="45.42" x2="51.5" y2="31.81" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 63.21 52.33 L 56.68 30.28 A 5.4 5.4 0 0 1 46.33 33.35 L 52.86 55.4 A 5.4 5.4 0 0 1 63.21 52.33 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="51.5" y1="31.81" x2="76.5" y2="31.81" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 75.14 55.4 L 81.67 33.35 A 5.4 5.4 0 0 1 71.32 30.28 L 64.79 52.33 A 5.4 5.4 0 0 1 75.14 55.4 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="76.5" y1="31.81" x2="97.46" y2="45.42" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 83.48 64.47 L 100.96 49.53 A 5.4 5.4 0 0 1 93.95 41.32 L 76.46 56.26 A 5.4 5.4 0 0 1 83.48 64.47 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="97.46" y1="45.42" x2="107.62" y2="68.26" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 85.53 76.61 L 108.33 73.61 A 5.4 5.4 0 0 1 106.92 62.9 L 84.12 65.91 A 5.4 5.4 0 0 1 85.53 76.61 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

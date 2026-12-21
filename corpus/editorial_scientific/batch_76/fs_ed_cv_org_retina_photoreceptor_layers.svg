@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_org_retina_photoreceptor_layers: Stratified retinal photoreceptor layers -->
+  <rect x="20" y="28" width="88" height="20" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="54" width="88" height="20" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="20" y="80" width="88" height="20" rx="5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="38" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="36" cy="64" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="36" cy="90" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="54" cy="38" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="54" cy="64" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="54" cy="90" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="74" cy="38" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="74" cy="64" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="74" cy="90" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="92" cy="38" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="92" cy="64" r="3" fill="#E6DFEE" stroke="none" />
+  <circle cx="92" cy="90" r="3" fill="#634C7C" stroke="none" />
+</svg>

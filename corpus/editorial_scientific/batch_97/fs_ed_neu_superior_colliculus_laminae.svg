@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Superior colliculus multisensory layers (fs_ed_neu_superior_colliculus_laminae) -->
+  <path d="M22 24 Q64 14 106 24 L106 106 Q64 114 22 106 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M23 38.4 Q64 31.4 105 38.4" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <rect x="23.5" y="55.6" width="81" height="16.8" rx="2" fill="#C99A49" stroke="none" />
+  <path d="M23 56.8 Q64 49.8 105 56.8" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <path d="M23 75.2 Q64 68.2 105 75.2" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <path d="M23 93.6 Q64 86.6 105 93.6" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
+  <circle cx="38" cy="64.92" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="38" y1="64.92" x2="45.79" y2="69.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="64.92" x2="30.21" y2="69.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="64.92" x2="30.21" y2="60.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38" y1="64.92" x2="45.79" y2="60.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64.92" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="64.92" x2="71.79" y2="69.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64.92" x2="56.21" y2="69.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64.92" x2="56.21" y2="60.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="64.92" x2="71.79" y2="60.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="90" cy="64.92" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="90" y1="64.92" x2="97.79" y2="69.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90" y1="64.92" x2="82.21" y2="69.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90" y1="64.92" x2="82.21" y2="60.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="90" y1="64.92" x2="97.79" y2="60.42" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="30" y1="105" x2="98" y2="105" stroke="#9E742B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

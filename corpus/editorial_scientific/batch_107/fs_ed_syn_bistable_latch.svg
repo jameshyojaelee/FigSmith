@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_bistable_latch: Bistable epigenetic latch (dusty_plum) -->
+  <circle cx="36" cy="64" r="16" fill="#846B9E" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="64" r="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="92" cy="64" r="16" fill="#634C7C" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="64" r="8" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 48 50 Q 64 34 78 48" fill="none" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="81.05" y1="43.42" x2="74.95" y2="52.58" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 80 78 Q 64 94 50 80" fill="none" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="46.95" y1="84.58" x2="53.05" y2="75.42" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="5.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="103" cy="23" r="2.2" fill="#634C7C" stroke="none" />
+</svg>

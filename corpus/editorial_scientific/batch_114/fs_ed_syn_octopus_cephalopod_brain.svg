@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_octopus_cephalopod_brain: Cephalopod RNA-editing neural model (dusty_plum) -->
+  <circle cx="64" cy="64" r="24" fill="#846B9E" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="12" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="88" y1="64" x2="108" y2="64" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84.78" y1="76" x2="102.11" y2="86" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="84.78" x2="86" y2="102.11" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="64" y1="88" x2="64" y2="108" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="84.78" x2="42" y2="102.11" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="43.22" y1="76" x2="25.89" y2="86" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="40" y1="64" x2="20" y2="64" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="43.22" y1="52" x2="25.89" y2="42" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="52" y1="43.22" x2="42" y2="25.89" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="64" y1="40" x2="64" y2="20" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="43.22" x2="86" y2="25.89" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84.78" y1="52" x2="102.11" y2="42" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
+  <polyline points="104,16 99,23 105,23 100,30" fill="none" stroke="#634C7C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

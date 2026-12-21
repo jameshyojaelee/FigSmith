@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_zebrafish_embryo_chorion: Zebrafish embryo in chorion (slate_blue) -->
+  <circle cx="64" cy="64" r="42" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="36" fill="#FFFFFF" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="72" r="20" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42 66 C 40 42 74 36 86 58 C 90 68 86 80 78 86" fill="none" stroke="#2B4663" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="46" cy="52" r="4.2" fill="#3F648C" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="58" cy="44" r="2.2" fill="#3F648C" stroke="none" />
+  <circle cx="68" cy="45" r="2.2" fill="#3F648C" stroke="none" />
+  <circle cx="78" cy="52" r="2.2" fill="#3F648C" stroke="none" />
+</svg>

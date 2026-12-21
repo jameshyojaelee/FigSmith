@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_bubble_column_sparger: Sparger bubble column reactor (slate_blue) -->
+  <path d="M 42 34 Q 42 22 64 22 Q 86 22 86 34 L 86 90 Q 86 106 64 106 Q 42 106 42 90 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 44 50 Q 64 54 84 50 L 84 90 Q 84 103 64 103 Q 44 103 44 90 Z" fill="#5B84B1" stroke="none" />
+  <path d="M 44 50 Q 64 54 84 50" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="38" y="29" width="52" height="6" rx="2" fill="#3F648C" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="54" y="46" width="20" height="44" rx="2" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60" cy="82" r="2.5" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="67" cy="72" r="3" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="61" cy="61" r="2.5" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="66" cy="52" r="2.2" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="63" cy="40" r="2.4" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+</svg>

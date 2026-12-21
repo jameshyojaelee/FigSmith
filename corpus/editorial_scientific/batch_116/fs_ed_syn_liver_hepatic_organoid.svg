@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_liver_hepatic_organoid: Hepatic / liver organoid (terracotta) -->
+  <circle cx="64" cy="64" r="30" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="54" r="8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="52" r="8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="62" cy="68" r="8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="50" cy="74" r="8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="72" r="8" fill="#F3DDD7" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="18" y1="40" x2="42" y2="54" stroke="#A14D3A" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="18" y1="88" x2="40" y2="76" stroke="#A14D3A" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="110" y1="42" x2="86" y2="54" stroke="#A14D3A" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="110" y1="86" x2="86" y2="74" stroke="#A14D3A" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+</svg>

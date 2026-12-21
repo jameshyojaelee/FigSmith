@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_repro_hcg_luteal_rescue: Trophoblast hCG luteal rescue -->
+  <polygon points="104,64 91.72,75.48 92.28,92.28 75.48,91.72 64,104 52.52,91.72 35.72,92.28 36.28,75.48 24,64 36.28,52.52 35.72,35.72 52.52,36.28 64,24 75.48,36.28 92.28,35.72 91.72,52.52" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="16" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="7" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="81" y1="64" x2="92" y2="64" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72.5" y1="78.72" x2="78" y2="88.25" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="55.5" y1="78.72" x2="50" y2="88.25" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="47" y1="64" x2="36" y2="64" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="55.5" y1="49.28" x2="50" y2="39.75" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72.5" y1="49.28" x2="78" y2="39.75" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="18" x2="64" y2="34" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 62.35 31.14 L 64 34 L 65.65 31.14" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

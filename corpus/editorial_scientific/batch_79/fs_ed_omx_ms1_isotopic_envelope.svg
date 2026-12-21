@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- MS1 peptide isotopic envelope spectrum -->
+  <path d="M22,22 V102 H108" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="43.5" y1="102" x2="43.5" y2="104.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19.5" y1="42" x2="22" y2="42" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="65" y1="102" x2="65" y2="104.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19.5" y1="62" x2="22" y2="62" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="86.5" y1="102" x2="86.5" y2="104.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="19.5" y1="82" x2="22" y2="82" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="28" y1="102" x2="28" y2="51.97" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="37.25" y1="102" x2="37.25" y2="52.63" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="46.5" y1="102" x2="46.5" y2="79.21" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="55.75" y1="102" x2="55.75" y2="39.91" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="55.75" cy="37.41" r="2.5" fill="#3F648C" stroke="none" />
+  <line x1="65" y1="102" x2="65" y2="79.24" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74.25" y1="102" x2="74.25" y2="34.36" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="74.25" cy="31.86" r="2.5" fill="#3F648C" stroke="none" />
+  <line x1="83.5" y1="102" x2="83.5" y2="46.81" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="83.5" cy="44.31" r="2.5" fill="#3F648C" stroke="none" />
+  <line x1="92.75" y1="102" x2="92.75" y2="83.5" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="102" x2="102" y2="63.66" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

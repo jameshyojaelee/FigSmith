@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_ligand_aware_sequence_design: Ligand-aware sequence design -->
+  <path d="M 22 50 C 36 20 52 72 68 34 C 80 18 94 64 106 42" fill="none" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="26" cy="44" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="26" y1="50" x2="24" y2="84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <circle cx="44" cy="38" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="44" y1="44" x2="44" y2="84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <circle cx="62" cy="46" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="62" y1="52" x2="64" y2="84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <circle cx="80" cy="34" r="4.5" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="80" y1="40" x2="84" y2="84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <circle cx="98" cy="48" r="4.5" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="98" y1="54" x2="104" y2="84" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2" />
+  <rect x="18" y="86" width="14" height="16" rx="3.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="38" y="86" width="14" height="16" rx="3.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="58" y="86" width="14" height="16" rx="3.5" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="78" y="86" width="14" height="16" rx="3.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="98" y="86" width="14" height="16" rx="3.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

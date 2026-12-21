@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- miRNA-loaded RISC translational repression (fs_ed_epi_mirna_risc_repression) | Palette: slate_blue -->
+  <path d="M 28 54 C 28 30 46 22 64 22 C 82 22 100 30 100 54 C 100 60 92 60 84 56 C 72 50 56 50 44 56 C 36 60 28 60 28 54 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 74 C 46 78 82 78 94 74 C 94 94 82 104 64 104 C 46 104 34 94 34 74 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="16" y1="68" x2="112" y2="68" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 42 58 L 86 58" fill="none" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="58" r="3" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="58" x2="48" y2="68" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="58" x2="56" y2="68" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="58" x2="64" y2="68" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="72" y1="58" x2="72" y2="68" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="58" x2="80" y2="68" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

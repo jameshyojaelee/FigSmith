@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Axosomatic perisomatic synapse (fs_ed_neu_axosomatic_inhibitory_synapse) -->
+  <path d="M52 18 L76 18 L76 32 C92 36 96 50 90 58 C82 64 46 64 38 58 C32 50 36 36 52 32 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="42" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="38" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="42" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="56" cy="52" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="72" cy="52" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M30 78 C42 72 86 72 98 78 L98 108 L30 108 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="42" y="74" width="44" height="2.8" rx="2" fill="#A14D3A" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="52" cy="68" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="60" cy="68" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="68" cy="68" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="76" cy="68" r="1.8" fill="#783526" stroke="none" />
+  <circle cx="102" cy="24" r="6.5" fill="none" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102" cy="24" r="2.5" fill="#A14D3A" stroke="none" />
+</svg>

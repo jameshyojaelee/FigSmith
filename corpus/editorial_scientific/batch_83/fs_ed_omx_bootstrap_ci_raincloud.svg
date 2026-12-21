@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Bootstrap confidence interval distribution -->
+  <path d="M20,22 V102 H108" fill="none" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M28,62 C40,62 48,28 64,28 C80,28 88,62 102,62 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="48" y="68" width="34" height="10" rx="2" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="68" x2="64" y2="78" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="34" y1="73" x2="48" y2="73" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="73" x2="96" y2="73" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="36" cy="88" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="46" cy="92" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="54" cy="96" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="62" cy="88" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="68" cy="92" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="76" cy="96" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="86" cy="88" r="2.4" fill="#9E742B" stroke="none" />
+  <circle cx="94" cy="92" r="2.4" fill="#9E742B" stroke="none" />
+  <rect x="96" y="18" width="12" height="12" rx="2.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

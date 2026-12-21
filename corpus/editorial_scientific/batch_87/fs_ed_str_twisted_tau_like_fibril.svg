@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_twisted_tau_like_fibril: Twisted paired helical fibril -->
+  <polygon points="26,27.1 92,27.1 92,29.25 102,24 92,18.75 92,20.9 26,20.9" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="48" y1="28" x2="48" y2="35" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="76" y1="28" x2="76" y2="35" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="30.7,40.43 96.7,40.43 96.7,42.58 106.7,37.33 96.7,32.08 96.7,34.23 30.7,34.23" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="52.7" y1="41.33" x2="52.7" y2="48.33" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="80.7" y1="41.33" x2="80.7" y2="48.33" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="31.84,53.77 97.84,53.77 97.84,55.92 107.84,50.67 97.84,45.42 97.84,47.57 31.84,47.57" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="53.84" y1="54.67" x2="53.84" y2="61.67" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="81.84" y1="54.67" x2="81.84" y2="61.67" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="28.56,67.1 94.56,67.1 94.56,69.25 104.56,64 94.56,58.75 94.56,60.9 28.56,60.9" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="50.56" y1="68" x2="50.56" y2="75" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="78.56" y1="68" x2="78.56" y2="75" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="23.34,80.43 89.34,80.43 89.34,82.58 99.34,77.33 89.34,72.08 89.34,74.23 23.34,74.23" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="45.34" y1="81.33" x2="45.34" y2="88.33" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="73.34" y1="81.33" x2="73.34" y2="88.33" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="20.13,93.77 86.13,93.77 86.13,95.92 96.13,90.67 86.13,85.42 86.13,87.57 20.13,87.57" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="42.13" y1="94.67" x2="42.13" y2="101.67" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <line x1="70.13" y1="94.67" x2="70.13" y2="101.67" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="1.5,1.8" />
+  <polygon points="21.36,107.1 87.36,107.1 87.36,109.25 97.36,104 87.36,98.75 87.36,100.9 21.36,100.9" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

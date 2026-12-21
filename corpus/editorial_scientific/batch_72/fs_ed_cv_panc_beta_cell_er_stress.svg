@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_panc_beta_cell_er_stress: Beta-cell unfolded protein stress -->
+  <path d="M 20 56 C 46 46, 82 46, 108 56 L 108 106 L 20 106 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="40" cy="82" r="7.5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="40" cy="82" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="64" cy="86" r="7.5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="86" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="88" cy="80" r="7.5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="88" cy="80" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="50" cy="66" r="7.5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="66" r="3" fill="#634C7C" stroke="none" />
+  <circle cx="78" cy="66" r="7.5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="78" cy="66" r="3" fill="#634C7C" stroke="none" />
+  <path d="M 56 50 C 56 60, 72 60, 72 50" fill="#FFFFFF" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="52" cy="30" r="3.2" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="24" r="3.2" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="76" cy="30" r="3.2" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="38" r="3.2" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="78" r="7.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="59" y1="73" x2="69" y2="83" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="73" x2="59" y2="83" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

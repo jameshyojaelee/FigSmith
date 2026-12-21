@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Triple quadrupole selected reaction monitor -->
+  <rect x="24" y="26" width="80" height="11" rx="5" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="24" y="42" width="80" height="11" rx="5" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="24" y="78" width="80" height="11" rx="5" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="24" y="94" width="80" height="11" rx="5" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M18,64 Q32,52 46,64 T74,64 T102,64 L110,64" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M106.18,66.38 L110,64 L106.18,61.62" fill="none" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="64" r="2.8" fill="#64748B" stroke="none" />
+  <circle cx="64" cy="64" r="2.8" fill="#64748B" stroke="none" />
+  <circle cx="90" cy="64" r="2.8" fill="#64748B" stroke="none" />
+  <circle cx="102" cy="24" r="5.5" fill="#64748B" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

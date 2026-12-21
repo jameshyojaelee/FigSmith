@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_renal_aki_tubular_necrosis: Acute tubular necrosis casts -->
+  <path d="M 36 26 C 28 22, 20 28, 20 36 C 20 44, 28 48, 36 44" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="31" cy="35" r="6.5" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 38 C 44 38, 46 30, 52 30 C 58 30, 58 42, 54 48 L 54 96 C 54 104, 68 104, 68 96 L 68 46 C 68 38, 76 32, 82 36 C 88 40, 90 34, 96 34" fill="none" stroke="#783526" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="96" y="22" width="10" height="86" rx="3" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="106" y1="44" x2="111" y2="40" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="106" y1="66" x2="111" y2="62" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="106" y1="86" x2="111" y2="82" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="18" y1="56" x2="94" y2="56" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <rect x="50" y="74" width="8" height="12" rx="1.5" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="97" y="62" width="8" height="12" rx="1.5" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

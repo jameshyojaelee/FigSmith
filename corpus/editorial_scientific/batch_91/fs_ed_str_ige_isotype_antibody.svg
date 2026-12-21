@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_ige_isotype_antibody: IgE isotype antibody -->
+  <path d="M 52.9 66 L 52.9 82 A 4.6 4.6 0 0 1 62.1 82 L 62.1 66 A 4.6 4.6 0 0 1 52.9 66 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 65.9 66 L 65.9 82 A 4.6 4.6 0 0 1 75.1 82 L 75.1 66 A 4.6 4.6 0 0 1 65.9 66 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52.9 86 L 52.9 104 A 4.6 4.6 0 0 1 62.1 104 L 62.1 86 A 4.6 4.6 0 0 1 52.9 86 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 65.9 86 L 65.9 104 A 4.6 4.6 0 0 1 75.1 104 L 75.1 86 A 4.6 4.6 0 0 1 65.9 86 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="57.5" y1="60" x2="70.5" y2="60" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="57.5" y1="63" x2="70.5" y2="63" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 58.57 53.1 L 45.57 37.1 A 4.6 4.6 0 0 1 38.43 42.9 L 51.43 58.9 A 4.6 4.6 0 0 1 58.57 53.1 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42.62 33.16 L 31.62 19.16 A 4.6 4.6 0 0 1 24.38 24.84 L 35.38 38.84 A 4.6 4.6 0 0 1 42.62 33.16 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 49.28 60.33 L 36.28 44.33 A 4.23 4.23 0 0 1 29.72 49.67 L 42.72 65.67 A 4.23 4.23 0 0 1 49.28 60.33 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 33.33 40.39 L 22.33 26.39 A 4.23 4.23 0 0 1 15.67 31.61 L 26.67 45.61 A 4.23 4.23 0 0 1 33.33 40.39 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 76.57 58.9 L 89.57 42.9 A 4.6 4.6 0 0 1 82.43 37.1 L 69.43 53.1 A 4.6 4.6 0 0 1 76.57 58.9 Z" fill="#C86D58" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 92.62 38.84 L 103.62 24.84 A 4.6 4.6 0 0 1 96.38 19.16 L 85.38 33.16 A 4.6 4.6 0 0 1 92.62 38.84 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 85.28 65.67 L 98.28 49.67 A 4.23 4.23 0 0 1 91.72 44.33 L 78.72 60.33 A 4.23 4.23 0 0 1 85.28 65.67 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 101.33 45.61 L 112.33 31.61 A 4.23 4.23 0 0 1 105.67 26.39 L 94.67 40.39 A 4.23 4.23 0 0 1 101.33 45.61 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

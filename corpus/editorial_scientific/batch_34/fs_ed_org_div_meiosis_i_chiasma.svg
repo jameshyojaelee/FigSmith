@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_org_div_meiosis_i_chiasma: Meiosis I bivalent & chiasma crossover -->
+  <path d="M 26 32 C 46 32 54 64 64 64 C 74 64 82 96 102 96" fill="none" stroke="#783526" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 42 C 44 42 52 72 64 72 C 76 72 84 86 102 86" fill="none" stroke="#C86D58" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 96 C 46 96 54 64 64 64 C 74 64 82 32 102 32" fill="none" stroke="#783526" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 86 C 44 86 52 56 64 56 C 76 56 84 42 102 42" fill="none" stroke="#A14D3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="7.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="3" fill="#A14D3A" stroke="none" />
+  <circle cx="36" cy="37" r="4" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="91" r="4" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

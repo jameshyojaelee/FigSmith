@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- End-to-end raw-to-insight omics pipeline -->
+  <line x1="38" y1="64" x2="52" y2="34" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M52.49,37.97 L52,34 L48.64,36.18" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="38" y1="64" x2="52" y2="94" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M48.64,91.82 L52,94 L52.49,90.03" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="74" y1="34" x2="88" y2="64" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M84.64,61.82 L88,64 L88.49,60.03" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="74" y1="94" x2="88" y2="64" stroke="#2B4663" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M88.49,67.97 L88,64 L84.64,66.18" fill="none" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="17" y="53" width="22" height="22" rx="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="22" y="58" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <rect x="53" y="23" width="22" height="22" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="58" y="28" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <rect x="53" y="83" width="22" height="22" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="58" y="88" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <rect x="89" y="53" width="22" height="22" rx="4" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="94" y="58" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <rect x="18" y="18" width="12" height="12" rx="2.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

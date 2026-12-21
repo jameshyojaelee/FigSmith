@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Proximity ligation dual-antibody assay (fs_ed_sig_proximity_ligation_pla) -->
+  <circle cx="64" cy="86" r="18" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="86" r="7" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="52" y1="70" x2="38" y2="42" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="76" y1="70" x2="90" y2="42" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 50 34 A 14 14 0 1 0 78 34 A 14 14 0 1 0 50 34" fill="none" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" stroke-dasharray="4 2.5" />
+  <circle cx="50" cy="34" r="4" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="78" cy="34" r="4" fill="#634C7C" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="20" r="3.2" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_plunge_vitrification_freezer: Plunge vitrification freezer -->
+  <line x1="56" y1="16" x2="62" y2="50" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="72" y1="16" x2="66" y2="50" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="64" cy="56" r="8.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="44" y1="32" x2="44" y2="52" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5,2" />
+  <line x1="84" y1="32" x2="84" y2="52" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5,2" />
+  <rect x="28" y="70" width="72" height="38" rx="6" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="36" y="78" width="56" height="24" rx="4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="78" rx="28" ry="5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

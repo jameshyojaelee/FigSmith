@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_str_beta_peptide_oligomer: Beta-peptide foldamer chain -->
+  <polyline points="22,64 36,48 50,64 64,48 78,64 92,48 106,64" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="22" cy="64" r="4.4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36" cy="48" r="4.4" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="36" y1="43" x2="36" y2="26" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="42,22 37.85,27.71 31.15,25.53 31.15,18.47 37.85,16.29" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="64" r="4.4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="50" y1="69" x2="50" y2="86" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50" cy="90" r="5.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="48" r="4.4" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="43" x2="64" y2="26" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="70,22 67,27.2 61,27.2 58,22 61,16.8 67,16.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="78" cy="64" r="4.4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="78" y1="69" x2="78" y2="86" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="78" cy="90" r="5.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="92" cy="48" r="4.4" fill="#3F648C" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="92" y1="43" x2="92" y2="26" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="98,22 93.85,27.71 87.15,25.53 87.15,18.47 93.85,16.29" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="106" cy="64" r="4.4" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

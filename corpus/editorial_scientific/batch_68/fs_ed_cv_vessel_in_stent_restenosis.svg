@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_vessel_in_stent_restenosis: In-stent neointimal restenosis -->
+  <rect x="18" y="38" width="92" height="52" rx="4" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="46" width="92" height="36" fill="#FFFFFF" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <polygon points="32,48 40,64 32,80 24,64" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="48,48 56,64 48,80 40,64" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="64,48 72,64 64,80 56,64" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="80,48 88,64 80,80 72,64" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="96,48 104,64 96,80 88,64" fill="none" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="24" y1="64" x2="104" y2="64" stroke="#C86D58" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <rect x="26" y="46" width="76" height="7" rx="1.5" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="75" width="76" height="7" rx="1.5" fill="#A14D3A" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

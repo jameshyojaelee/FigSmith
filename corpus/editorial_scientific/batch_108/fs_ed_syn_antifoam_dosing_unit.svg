@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_antifoam_dosing_unit: Automated antifoam dosing pump (terracotta) -->
+  <circle cx="64" cy="62" r="34" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 98 L 40 84 A 27 27 0 1 1 88 84 L 106 98" fill="none" stroke="#A14D3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="62" r="12" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="41" r="6.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="41" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="82.19" cy="72.5" r="6.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82.19" cy="72.5" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="45.81" cy="72.5" r="6.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="45.81" cy="72.5" r="2.2" fill="#F3DDD7" stroke="none" />
+  <circle cx="99" cy="22" r="2.6" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="107" cy="22" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

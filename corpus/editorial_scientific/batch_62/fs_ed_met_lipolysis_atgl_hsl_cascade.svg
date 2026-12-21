@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Adipocyte lipolysis FFA efflux (fs_ed_met_lipolysis_atgl_hsl_cascade) -->
+  <circle cx="64" cy="64" r="34" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46 64 A 18 18 0 1 0 82 64 A 18 18 0 1 0 46 64 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" stroke-dasharray="3 2" />
+  <line x1="79.56" y1="48.44" x2="95.11" y2="32.89" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="94.08,36.75 95.11,32.89 91.25,33.92" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="79.56" y1="79.56" x2="95.11" y2="95.11" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="91.25,94.08 95.11,95.11 94.08,91.25" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48.44" y1="79.56" x2="32.89" y2="95.11" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="33.92,91.25 32.89,95.11 36.75,94.08" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48.44" y1="48.44" x2="32.89" y2="32.89" stroke="#783526" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="36.75,33.92 32.89,32.89 33.92,36.75" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

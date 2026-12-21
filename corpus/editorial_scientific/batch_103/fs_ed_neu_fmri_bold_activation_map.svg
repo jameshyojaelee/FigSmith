@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Task fMRI BOLD activation map (fs_ed_neu_fmri_bold_activation_map) -->
+  <path d="M64 18 C42 18 24 38 24 64 C24 90 42 110 64 110 C86 110 104 90 104 64 C104 38 86 18 64 18 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M64 26 C47 26 33 42 33 64 C33 86 47 102 64 102 C81 102 95 86 95 64 C95 42 81 26 64 26 Z" fill="#F3DDD7" stroke="#A14D3A" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="19" x2="64" y2="109" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="46" x2="39" y2="49" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="46" x2="89" y2="49" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32" y1="82" x2="39" y2="79" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="82" x2="89" y2="79" stroke="#A14D3A" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M56 50 C60 48 63 54 62 64 C63 74 60 80 56 78 C53 74 54 68 57 64 C54 60 53 54 56 50 Z" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M72 50 C68 48 65 54 66 64 C65 74 68 80 72 78 C75 74 74 68 71 64 C74 60 75 54 72 50 Z" fill="#FFFFFF" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="44" cy="46" r="8.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="44" cy="46" r="4" fill="#A14D3A" stroke="none" />
+  <circle cx="82" cy="76" r="9.5" fill="#C86D58" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82" cy="76" r="4.5" fill="#A14D3A" stroke="none" />
+</svg>

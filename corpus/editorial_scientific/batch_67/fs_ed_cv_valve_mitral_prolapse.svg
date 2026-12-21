@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_valve_mitral_prolapse: Mitral valve prolapse regurgitation -->
+  <path d="M 26 22 L 26 106 L 38 106 L 38 22 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 22 L 90 106 L 102 106 L 102 22 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 38 82 L 49 76 L 49 102 L 38 106 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 82 L 79 76 L 79 102 L 90 106 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 38 54 C 46 38, 56 38, 63 50" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 90 54 C 82 48, 72 48, 65 52" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="58" x2="64" y2="28" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <path d="M 66 31.46 L 64 28 L 62 31.46" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="57" x2="45" y2="79" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="55" y1="60" x2="47" y2="78" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="80" y1="57" x2="83" y2="79" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="73" y1="60" x2="81" y2="78" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

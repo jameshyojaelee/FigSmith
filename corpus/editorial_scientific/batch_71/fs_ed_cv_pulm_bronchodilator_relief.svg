@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_cv_pulm_bronchodilator_relief: Beta-2 agonist bronchodilation -->
+  <circle cx="64" cy="64" r="42" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="32" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="24" fill="#FFFFFF" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="101" cy="64" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="90.16" cy="90.16" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="101" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="37.84" cy="90.16" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="27" cy="64" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="37.84" cy="37.84" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="27" r="2.2" fill="#36766D" stroke="none" />
+  <circle cx="90.16" cy="37.84" r="2.2" fill="#36766D" stroke="none" />
+  <line x1="64" y1="52" x2="64" y2="42" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 65.65 44.86 L 64 42 L 62.35 44.86" fill="none" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="76" x2="64" y2="86" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 62.35 83.14 L 64 86 L 65.65 83.14" fill="none" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

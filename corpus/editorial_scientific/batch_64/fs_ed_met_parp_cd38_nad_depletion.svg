@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- PARP1/CD38 NAD+ consumption drain (fs_ed_met_parp_cd38_nad_depletion) -->
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="33" r="6.2" fill="#A14D3A" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="82.25,41.1 85.92,42.08 84.94,38.41" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="95" cy="64" r="6.2" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="86.9,82.25 85.92,85.92 89.59,84.94" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="95" r="6.2" fill="#F3DDD7" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="45.75,86.9 42.08,85.92 43.06,89.59" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="33" cy="64" r="6.2" fill="#C86D58" stroke="#783526" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polyline points="41.1,45.75 42.08,42.08 38.41,43.06" fill="none" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="46" x2="98" y2="82" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="93" y1="46" x2="103" y2="46" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Cutaneous thermoreceptor nerve plexus (fs_ed_neu_thermoreceptor_skin_free_ending) -->
+  <rect x="18" y="26" width="92" height="24" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="18" y="50" width="92" height="56" rx="3" fill="#EFE8DF" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M64 106 L64 62 M64 74 L42 54 L34 34 M42 54 L52 36 M64 62 L64 32 M64 70 L86 52 L94 34 M86 52 L76 36" fill="none" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="34" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="52" cy="36" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="64" cy="32" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="76" cy="36" r="2.5" fill="#3F648C" stroke="none" />
+  <circle cx="94" cy="34" r="2.5" fill="#3F648C" stroke="none" />
+  <rect x="92" y="19" width="6" height="6" rx="1.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="101" y="19" width="6" height="6" rx="1.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

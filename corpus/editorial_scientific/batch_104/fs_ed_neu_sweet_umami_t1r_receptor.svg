@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Sweet and umami T1R heterodimer (fs_ed_neu_sweet_umami_t1r_receptor) -->
+  <rect x="18" y="32" width="92" height="66" rx="6" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M56 32 C38 42 36 80 64 96 C92 80 90 42 72 32 Z" fill="#FFFFFF" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <ellipse cx="54" cy="66" rx="4.5" ry="22" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="54" y1="44" x2="60" y2="24" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="66" rx="4.5" ry="22" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="44" x2="64" y2="24" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <ellipse cx="74" cy="66" rx="4.5" ry="22" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="74" y1="44" x2="68" y2="24" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="96" x2="64" y2="110" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="102" cy="24" r="6" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98.5" y1="24" x2="105.5" y2="24" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="102" y1="20.5" x2="102" y2="27.5" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

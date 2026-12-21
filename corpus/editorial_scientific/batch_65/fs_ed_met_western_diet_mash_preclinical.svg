@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- High-fat fructose-cholesterol diet (fs_ed_met_western_diet_mash_preclinical) -->
+  <rect x="22" y="36" width="84" height="62" rx="7" fill="#F4EAD2" stroke="#73531D" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="52" cy="68" r="16" fill="#FFFFFF" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
+  <circle cx="52" cy="68" r="4" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="78" y="46" width="18" height="24" rx="3" fill="#C99A49" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="82" y="22" width="10" height="14" rx="3" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="34" y1="22" x2="34" y2="36" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="50" y1="22" x2="50" y2="36" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <polyline points="32.25,32.97 34,36 35.75,32.97" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polyline points="51.75,25.03 50,22 48.25,25.03" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="31.5,24 27.75,30.5 20.25,30.5 16.5,24 20.25,17.5 27.75,17.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+</svg>

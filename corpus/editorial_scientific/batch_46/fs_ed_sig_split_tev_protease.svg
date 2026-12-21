@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Split-TEV protease proximity reporter (fs_ed_sig_split_tev_protease) -->
+  <path d="M 26 42 L 54 42 L 54 56 L 46 64 L 54 72 L 54 86 L 26 86 Z" fill="#C86D58" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 102 42 L 74 42 L 74 56 L 66 64 L 74 72 L 74 86 L 102 86 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="56" y1="28" x2="72" y2="28" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="73,28 68.05,30.93 69.31,28 68.05,25.07" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="55,28 59.95,25.07 58.69,28 59.95,30.93" fill="#A14D3A" stroke="#783526" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="71.07" y1="98" x2="75.31" y2="106" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="74" y1="98" x2="80" y2="106" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="71.07" y1="98" x2="75.31" y2="106" stroke="#783526" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="24,18.2 29.02,26.9 18.98,26.9" fill="#A14D3A" stroke="#783526" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

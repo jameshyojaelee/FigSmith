@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- fs_ed_syn_blast_freezer_chamber: Controlled-rate bulk freeze chamber (lab_graphite) -->
+  <rect x="22" y="22" width="84" height="84" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="30" y="30" width="68" height="56" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="cutout" />
+  <rect x="32" y="52" width="64" height="5" rx="1" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="38" y="40" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="52" y="40" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="66" y="40" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="80" y="40" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="32" y="74" width="64" height="5" rx="1" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="38" y="62" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="52" y="62" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="66" y="62" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="80" y="62" width="8" height="12" rx="1.5" fill="#94A3B8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="34" y="92" width="60" height="8" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="98" y1="22" x2="108" y2="22" stroke="#64748B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

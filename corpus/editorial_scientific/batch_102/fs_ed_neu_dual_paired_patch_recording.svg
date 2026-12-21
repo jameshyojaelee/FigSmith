@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Dual paired-neuron patch recording (fs_ed_neu_dual_paired_patch_recording) -->
+  <polygon points="94,16 110,30 74,62 66,54" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="101" y1="22" x2="74" y2="52" stroke="#3F648C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="34,16 18,30 54,62 62,54" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="27" y1="22" x2="54" y2="52" stroke="#3F648C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="44" cy="80" r="16" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="84" cy="80" r="16" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="60" y1="80" x2="68" y2="80" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="86" x2="96" y2="98" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="88" y1="98" x2="104" y2="98" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="91" y1="102" x2="101" y2="102" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="94" y1="106" x2="98" y2="106" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+</svg>

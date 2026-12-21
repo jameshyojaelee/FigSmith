@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Branched DNA spatial signal amplifier -->
+  <line x1="18" y1="92" x2="110" y2="92" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M30,92 V68 Q30,58 38,58 Q46,58 46,68 V82" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="48" r="5.5" fill="#3F648C" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="38" y1="58" x2="38" y2="53.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M52,92 V68 Q52,58 60,58 Q68,58 68,68 V82" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="60" cy="38" r="5.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="60" y1="58" x2="60" y2="43.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M74,92 V68 Q74,58 82,58 Q90,58 90,68 V82" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="82" cy="48" r="5.5" fill="#3F648C" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="82" y1="58" x2="82" y2="53.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M96,92 V68 Q96,58 104,58 Q112,58 112,68 V82" fill="none" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="104" cy="38" r="5.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="104" y1="58" x2="104" y2="43.5" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="24" y="22" width="80" height="12" rx="3" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34" cy="28" r="2.6" fill="#3F648C" stroke="none" />
+  <circle cx="46" cy="28" r="2.6" fill="#5B84B1" stroke="none" />
+  <circle cx="58" cy="28" r="2.6" fill="#3F648C" stroke="none" />
+  <circle cx="70" cy="28" r="2.6" fill="#5B84B1" stroke="none" />
+  <circle cx="82" cy="28" r="2.6" fill="#3F648C" stroke="none" />
+  <circle cx="94" cy="28" r="2.6" fill="#5B84B1" stroke="none" />
+  <circle cx="102" cy="24" r="5.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+</svg>

@@ -38,6 +38,7 @@ import {
   parentMap,
   poseMatrix,
   textLines,
+  transformBox,
   worldBounds,
   worldMatrix,
   type Mat,
@@ -90,6 +91,7 @@ export type PushDraw = {
   opacity: number;
   clip: Point[] | null;
   clipCmds?: Cmd[] | null;
+  clipRect?: Box | null;
   shadow?: ShadowSpec | null;
   groupId?: string;
   groupName?: string;
@@ -363,12 +365,35 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
     const s = scaleOf(poseM);
     const nodeShadow = hasPose(n) && n.shadow ? DEFAULT_DROP_SHADOW : null;
     const effOpacity = n.opacity * (nm ? nm.opacity : 1);
-    const needsRevealClip = Boolean(nm && nm.revealProgress < 0.999 && hasPose(n) && lb && lb.w > 0 && lb.h > 0);
+    const hasClipBox = Boolean(hasPose(n) && lb && (lb.w > 0 || lb.h > 0));
+    const activeClipRect = nm?.clipRect && nm.clipRect.progress < 0.999 && hasClipBox ? nm.clipRect : null;
+    const needsRevealClip = !activeClipRect && Boolean(nm && nm.revealProgress < 0.999 && hasPose(n) && lb && lb.w > 0 && lb.h > 0);
     const needsPush = effOpacity < 1 || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
     const nodeFlatEditorial = nm?.styleOverride ? nm.styleOverride === "editorial" : flatEditorial;
 
     if (needsPush) out.push({ op: "push", opacity: effOpacity, clip: null, shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null });
-    if (needsRevealClip && lb && nm) {
+    if (activeClipRect && lb) {
+      const wb = transformBox(poseM, lb);
+      const p = Math.max(0, Math.min(1, activeClipRect.progress));
+      const pad = 1.5;
+      let clipBox: Box;
+      switch (activeClipRect.direction) {
+        case "right_to_left":
+          clipBox = { x: wb.x + wb.w * (1 - p), y: wb.y - pad, w: wb.w * p, h: wb.h + 2 * pad };
+          break;
+        case "bottom_to_top":
+          clipBox = { x: wb.x - pad, y: wb.y + wb.h * (1 - p), w: wb.w + 2 * pad, h: wb.h * p };
+          break;
+        case "top_to_bottom":
+          clipBox = { x: wb.x - pad, y: wb.y, w: wb.w + 2 * pad, h: wb.h * p };
+          break;
+        case "left_to_right":
+        default:
+          clipBox = { x: wb.x, y: wb.y - pad, w: wb.w * p, h: wb.h + 2 * pad };
+          break;
+      }
+      out.push({ op: "push", opacity: 1, clip: null, clipRect: clipBox });
+    } else if (needsRevealClip && lb && nm) {
       const rw = lb.w * nm.revealProgress;
       const clipPoly: Point[] = [
         apply(poseM, [lb.x, lb.y]),
@@ -620,7 +645,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
     }
-    if (needsRevealClip) out.push({ op: "pop" });
+    if (activeClipRect || needsRevealClip) out.push({ op: "pop" });
     if (needsPush) out.push({ op: "pop" });
   };
 

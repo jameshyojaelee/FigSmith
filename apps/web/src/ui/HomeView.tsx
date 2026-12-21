@@ -68,6 +68,16 @@ export type FeaturedMotionShowcaseItem = {
 
 const FEATURED_MOTION_SHOWCASES: readonly FeaturedMotionShowcaseItem[] = [
   {
+    id: "tcr_cart_synapse_signaling_motion",
+    title: "TCR & CAR-T Immune Synapse Signaling",
+    subtitle: "Editorial Scientific 3-panel Nature plate · antigen docking, ITAM/ZAP-70/LAT 3-branch cascade, IκBα degradation & nuclear translocation",
+    presetLabel: "Nature 2-col",
+    sizeLabel: "183 × 132 mm",
+    motionBadge: "4 beats · 16 s · 100% CC0",
+    mode: "pathway",
+    file: "templates/showcase_v2/tcr_cart_synapse_signaling_motion.figsmith",
+  },
+  {
     id: "lnp_crispr_in_vivo_3d_motion",
     title: "In vivo LNP–CRISPR base editing",
     subtitle: "Editorial Scientific 3-panel Nature plate · phospholipid bilayer, 130° B-DNA, dose-response & safety curves",

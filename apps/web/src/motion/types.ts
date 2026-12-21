@@ -13,6 +13,17 @@ export type MotionBackdrop = "paper" | "obsidian" | "warm-desk";
 
 export type MotionEasing = "linear" | "ease_out" | "ease_in_out" | "spring";
 
+export type ClipRevealDirection =
+  | "left_to_right"
+  | "right_to_left"
+  | "bottom_to_top"
+  | "top_to_bottom";
+
+export type ClipRevealState = {
+  direction: ClipRevealDirection;
+  progress: number; // [0, 1]
+};
+
 export type MotionCitation = {
   title: string | null;
   doi: string | null;
@@ -41,12 +52,23 @@ export type MotionTiming = {
 
 export type MotionAction = MotionTiming & (
   | { kind: "reveal" }
-  | { kind: "fade_in" }
-  | { kind: "fade_out" }
+  | { kind: "fade_in"; staggerS?: number }
+  | { kind: "fade_out"; toOpacity?: number; scaleEnd?: number; holdEnd?: boolean; staggerS?: number }
+  | {
+      kind: "move_to";
+      dxMm: number;
+      dyMm: number;
+      fromDxMm?: number;
+      fromDyMm?: number;
+      arcMm?: number;
+      holdEnd?: boolean;
+      staggerS?: number;
+    }
+  | { kind: "clip_reveal"; direction?: ClipRevealDirection; staggerS?: number }
   | { kind: "draw_connector" }
-  | { kind: "scale_pop"; fromScale: number }
+  | { kind: "scale_pop"; fromScale: number; staggerS?: number }
   | { kind: "slide_in"; offsetMm: [number, number] }
-  | { kind: "pulse_highlight"; strength: number }
+  | { kind: "pulse_highlight"; strength: number; staggerS?: number }
   | { kind: "focus_spotlight"; dimOpacity: number }
   | { kind: "style_toggle"; to: "editorial" | "studio" }
   | { kind: "caption_type"; beatId: Id }
@@ -234,9 +256,12 @@ export type NodeMotionState = {
   dimFactor: number;             // [0.1, 1.0] spotlight dim applied to this node (1.0 on group containers)
   labelDimFactor: number;        // [0.1, 1.0] dim factor for panel letter label on non-spotlighted panel groups
   translateMm: [number, number]; // world-mm translation delta
+  translateXMm: number;          // world-mm cumulative X translation delta
+  translateYMm: number;          // world-mm cumulative Y translation delta
   scale: number;                 // center-pivot scale multiplier
   rotationDeg: number;           // center-pivot rotation delta
   revealProgress: number;        // [0, 1] left-to-right clip reveal fraction
+  clipRect?: ClipRevealState;    // directional axis-aligned clip reveal state
   drawProgress: number;          // [0, 1] connector/spine draw progress
   drawMode: "none" | "dashed-to-solid" | "stroke-reveal" | "spine-grow";
   dashMorph: number;             // [0, 1] 0=dashed guide, 1=solid stroke

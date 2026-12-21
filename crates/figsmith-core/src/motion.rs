@@ -67,6 +67,24 @@ pub enum MotionStyleTarget {
     Studio,
 }
 
+/// Axis-aligned wipe direction for `clip_reveal`.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum ClipRevealDirection {
+    #[default]
+    LeftToRight,
+    RightToLeft,
+    BottomToTop,
+    TopToBottom,
+}
+
+/// Maximum absolute translation or Bézier arc bulge in millimetres for `move_to`.
+pub const MAX_MOVE_TO_MM: f64 = 500.0;
+/// Maximum per-target stagger step in seconds.
+pub const MAX_STAGGER_S: f64 = 30.0;
+
 /// Immutable specification for one [`MotionPreset`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -210,11 +228,47 @@ pub enum MotionAction {
         start_s: f64,
         duration_s: f64,
         easing: MotionEasing,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stagger_s: Option<f64>,
     },
     FadeOut {
         start_s: f64,
         duration_s: f64,
         easing: MotionEasing,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        to_opacity: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        scale_end: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        hold_end: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stagger_s: Option<f64>,
+    },
+    MoveTo {
+        start_s: f64,
+        duration_s: f64,
+        easing: MotionEasing,
+        dx_mm: f64,
+        dy_mm: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from_dx_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from_dy_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        arc_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        hold_end: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stagger_s: Option<f64>,
+    },
+    ClipReveal {
+        start_s: f64,
+        duration_s: f64,
+        easing: MotionEasing,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        direction: Option<ClipRevealDirection>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stagger_s: Option<f64>,
     },
     DrawConnector {
         start_s: f64,
@@ -226,6 +280,8 @@ pub enum MotionAction {
         duration_s: f64,
         easing: MotionEasing,
         from_scale: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stagger_s: Option<f64>,
     },
     SlideIn {
         start_s: f64,
@@ -238,6 +294,8 @@ pub enum MotionAction {
         duration_s: f64,
         easing: MotionEasing,
         strength: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stagger_s: Option<f64>,
     },
     FocusSpotlight {
         start_s: f64,
@@ -271,6 +329,8 @@ impl MotionAction {
             MotionAction::Reveal { .. } => "reveal",
             MotionAction::FadeIn { .. } => "fade_in",
             MotionAction::FadeOut { .. } => "fade_out",
+            MotionAction::MoveTo { .. } => "move_to",
+            MotionAction::ClipReveal { .. } => "clip_reveal",
             MotionAction::DrawConnector { .. } => "draw_connector",
             MotionAction::ScalePop { .. } => "scale_pop",
             MotionAction::SlideIn { .. } => "slide_in",
@@ -287,6 +347,8 @@ impl MotionAction {
             MotionAction::Reveal { start_s, .. }
             | MotionAction::FadeIn { start_s, .. }
             | MotionAction::FadeOut { start_s, .. }
+            | MotionAction::MoveTo { start_s, .. }
+            | MotionAction::ClipReveal { start_s, .. }
             | MotionAction::DrawConnector { start_s, .. }
             | MotionAction::ScalePop { start_s, .. }
             | MotionAction::SlideIn { start_s, .. }
@@ -298,11 +360,55 @@ impl MotionAction {
         }
     }
 
+    pub fn set_start_s(&mut self, next: f64) {
+        match self {
+            MotionAction::Reveal { start_s, .. }
+            | MotionAction::FadeIn { start_s, .. }
+            | MotionAction::FadeOut { start_s, .. }
+            | MotionAction::MoveTo { start_s, .. }
+            | MotionAction::ClipReveal { start_s, .. }
+            | MotionAction::DrawConnector { start_s, .. }
+            | MotionAction::ScalePop { start_s, .. }
+            | MotionAction::SlideIn { start_s, .. }
+            | MotionAction::PulseHighlight { start_s, .. }
+            | MotionAction::FocusSpotlight { start_s, .. }
+            | MotionAction::StyleToggle { start_s, .. }
+            | MotionAction::CaptionType { start_s, .. }
+            | MotionAction::CameraMove { start_s, .. } => *start_s = next,
+        }
+    }
+
+    pub const fn stagger_s(&self) -> Option<f64> {
+        match *self {
+            MotionAction::FadeIn { stagger_s, .. }
+            | MotionAction::FadeOut { stagger_s, .. }
+            | MotionAction::MoveTo { stagger_s, .. }
+            | MotionAction::ClipReveal { stagger_s, .. }
+            | MotionAction::ScalePop { stagger_s, .. }
+            | MotionAction::PulseHighlight { stagger_s, .. } => stagger_s,
+            _ => None,
+        }
+    }
+
+    pub fn clear_stagger_s(&mut self) {
+        match self {
+            MotionAction::FadeIn { stagger_s, .. }
+            | MotionAction::FadeOut { stagger_s, .. }
+            | MotionAction::MoveTo { stagger_s, .. }
+            | MotionAction::ClipReveal { stagger_s, .. }
+            | MotionAction::ScalePop { stagger_s, .. }
+            | MotionAction::PulseHighlight { stagger_s, .. } => *stagger_s = None,
+            _ => {}
+        }
+    }
+
     pub const fn duration_s(&self) -> f64 {
         match *self {
             MotionAction::Reveal { duration_s, .. }
             | MotionAction::FadeIn { duration_s, .. }
             | MotionAction::FadeOut { duration_s, .. }
+            | MotionAction::MoveTo { duration_s, .. }
+            | MotionAction::ClipReveal { duration_s, .. }
             | MotionAction::DrawConnector { duration_s, .. }
             | MotionAction::ScalePop { duration_s, .. }
             | MotionAction::SlideIn { duration_s, .. }
@@ -323,6 +429,8 @@ impl MotionAction {
             MotionAction::Reveal { easing, .. }
             | MotionAction::FadeIn { easing, .. }
             | MotionAction::FadeOut { easing, .. }
+            | MotionAction::MoveTo { easing, .. }
+            | MotionAction::ClipReveal { easing, .. }
             | MotionAction::DrawConnector { easing, .. }
             | MotionAction::ScalePop { easing, .. }
             | MotionAction::SlideIn { easing, .. }
@@ -337,11 +445,11 @@ impl MotionAction {
     /// Logical animation channel for detecting conflicting simultaneous writes.
     const fn channel(&self) -> &'static str {
         match self {
-            MotionAction::Reveal { .. } => "clip",
+            MotionAction::Reveal { .. } | MotionAction::ClipReveal { .. } => "clip",
             MotionAction::FadeIn { .. } | MotionAction::FadeOut { .. } => "opacity",
             MotionAction::DrawConnector { .. } => "draw",
             MotionAction::ScalePop { .. } => "scale",
-            MotionAction::SlideIn { .. } => "translate",
+            MotionAction::SlideIn { .. } | MotionAction::MoveTo { .. } => "translate",
             MotionAction::PulseHighlight { .. } => "highlight",
             MotionAction::FocusSpotlight { .. } => "spotlight",
             MotionAction::StyleToggle { .. } => "style",
@@ -607,6 +715,12 @@ pub fn validate_motion_structural(doc: &FigSmithDocV1, _tree: &SceneTree) -> Res
             if dur <= 0.0 || start + dur > m.duration_s + 1e-6 {
                 return Err(Failure::invalid(format!("{ap}/durationS")));
             }
+            if let Some(stagger) = act.stagger_s() {
+                check_finite_dp6(&format!("{ap}/staggerS"), stagger)?;
+                if !(0.0..=MAX_STAGGER_S).contains(&stagger) {
+                    return Err(Failure::invalid(format!("{ap}/staggerS")));
+                }
+            }
             match act {
                 MotionAction::DrawConnector { .. } => {
                     if !matches!(
@@ -635,6 +749,65 @@ pub fn validate_motion_structural(doc: &FigSmithDocV1, _tree: &SceneTree) -> Res
                         return Err(Failure::invalid(format!("{ap}/offsetMm")));
                     }
                 }
+                MotionAction::MoveTo {
+                    dx_mm,
+                    dy_mm,
+                    from_dx_mm,
+                    from_dy_mm,
+                    arc_mm,
+                    ..
+                } => {
+                    if matches!(node, SceneNode::ScaleBar(_)) {
+                        return Err(Failure::invalid(format!("{ap}/kind")));
+                    }
+                    check_finite_dp3(&format!("{ap}/dxMm"), *dx_mm)?;
+                    if dx_mm.abs() > MAX_MOVE_TO_MM {
+                        return Err(Failure::invalid(format!("{ap}/dxMm")));
+                    }
+                    check_finite_dp3(&format!("{ap}/dyMm"), *dy_mm)?;
+                    if dy_mm.abs() > MAX_MOVE_TO_MM {
+                        return Err(Failure::invalid(format!("{ap}/dyMm")));
+                    }
+                    if let Some(v) = from_dx_mm {
+                        check_finite_dp3(&format!("{ap}/fromDxMm"), *v)?;
+                        if v.abs() > MAX_MOVE_TO_MM {
+                            return Err(Failure::invalid(format!("{ap}/fromDxMm")));
+                        }
+                    }
+                    if let Some(v) = from_dy_mm {
+                        check_finite_dp3(&format!("{ap}/fromDyMm"), *v)?;
+                        if v.abs() > MAX_MOVE_TO_MM {
+                            return Err(Failure::invalid(format!("{ap}/fromDyMm")));
+                        }
+                    }
+                    if let Some(v) = arc_mm {
+                        check_finite_dp3(&format!("{ap}/arcMm"), *v)?;
+                        if v.abs() > MAX_MOVE_TO_MM {
+                            return Err(Failure::invalid(format!("{ap}/arcMm")));
+                        }
+                    }
+                }
+                MotionAction::FadeOut {
+                    to_opacity,
+                    scale_end,
+                    ..
+                } => {
+                    if let Some(v) = to_opacity {
+                        check_finite_dp6(&format!("{ap}/toOpacity"), *v)?;
+                        if !(0.0..=1.0).contains(v) {
+                            return Err(Failure::invalid(format!("{ap}/toOpacity")));
+                        }
+                    }
+                    if let Some(v) = scale_end {
+                        check_finite_dp6(&format!("{ap}/scaleEnd"), *v)?;
+                        if !(0.05..=2.0).contains(v) {
+                            return Err(Failure::invalid(format!("{ap}/scaleEnd")));
+                        }
+                        if matches!(node, SceneNode::ScaleBar(_)) && (*v - 1.0).abs() > 1e-6 {
+                            return Err(Failure::invalid(format!("{ap}/scaleEnd")));
+                        }
+                    }
+                }
                 MotionAction::PulseHighlight { strength, .. } => {
                     check_finite_dp6(&format!("{ap}/strength"), *strength)?;
                     if !(0.0..=1.0).contains(strength) {
@@ -656,8 +829,8 @@ pub fn validate_motion_structural(doc: &FigSmithDocV1, _tree: &SceneTree) -> Res
                     check_camera(&format!("{ap}/camera"), *camera)?;
                 }
                 MotionAction::Reveal { .. }
+                | MotionAction::ClipReveal { .. }
                 | MotionAction::FadeIn { .. }
-                | MotionAction::FadeOut { .. }
                 | MotionAction::StyleToggle { .. } => {}
             }
         }
@@ -997,6 +1170,7 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                     a,
                     MotionAction::FadeIn { .. }
                         | MotionAction::Reveal { .. }
+                        | MotionAction::ClipReveal { .. }
                         | MotionAction::DrawConnector { .. }
                         | MotionAction::ScalePop { .. }
                         | MotionAction::SlideIn { .. }
@@ -1016,28 +1190,65 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                 .unwrap_or(f64::INFINITY);
             let visible_at_0 = !(first_entrance_start < f64::INFINITY
                 && first_entrance_start <= first_fade_out_start);
-            let mut visible_at_end = visible_at_0;
+            let opacity_at_0 = if visible_at_0 { 1.0 } else { 0.0 };
+            let mut opacity_at_end = opacity_at_0;
+            let mut tx_0 = 0.0_f64;
+            let mut ty_0 = 0.0_f64;
+            let mut seen_first_move = false;
+            let mut tx_end = 0.0_f64;
+            let mut ty_end = 0.0_f64;
             for act in &sorted {
                 match act {
                     MotionAction::FadeIn { .. }
                     | MotionAction::Reveal { .. }
+                    | MotionAction::ClipReveal { .. }
                     | MotionAction::DrawConnector { .. }
                     | MotionAction::ScalePop { .. }
                     | MotionAction::SlideIn { .. } => {
-                        visible_at_end = true;
+                        opacity_at_end = 1.0;
                     }
-                    MotionAction::FadeOut { .. } => {
-                        visible_at_end = false;
+                    MotionAction::FadeOut {
+                        to_opacity,
+                        hold_end,
+                        ..
+                    } => {
+                        if hold_end.unwrap_or(true) {
+                            opacity_at_end = to_opacity.unwrap_or(0.0);
+                        }
+                    }
+                    MotionAction::MoveTo {
+                        dx_mm,
+                        dy_mm,
+                        from_dx_mm,
+                        from_dy_mm,
+                        hold_end,
+                        ..
+                    } => {
+                        if !seen_first_move {
+                            seen_first_move = true;
+                            tx_0 = from_dx_mm.unwrap_or(0.0);
+                            ty_0 = from_dy_mm.unwrap_or(0.0);
+                        }
+                        if hold_end.unwrap_or(true) {
+                            tx_end += *dx_mm;
+                            ty_end += *dy_mm;
+                        }
                     }
                     _ => {}
                 }
             }
-            if visible_at_0 != visible_at_end {
+            let visible_at_end = opacity_at_end >= 0.002;
+            if visible_at_0 != visible_at_end
+                || (visible_at_0 && (opacity_at_0 - opacity_at_end).abs() > 0.05)
+                || (visible_at_0
+                    && visible_at_end
+                    && (tx_0 - tx_end).abs().max((ty_0 - ty_end).abs()) > 1e-3)
+            {
                 issues.push(MotionIssue {
                     severity: MotionIssueSeverity::Error,
                     code: "LOOP_DISCONTINUITY".to_owned(),
                     message: format!(
-                        "Seamless loop node '{}' has mismatched visibility between t=0 and t=durationS.",
+                        "Seamless loop node '{}' has mismatched visibility, opacity, or position between t=0 and t=durationS.",
                         tr.node_id
                     ),
                     pointer: format!("/motion/tracks/{ti}"),
@@ -1201,12 +1412,14 @@ mod tests {
                         start_s: 0.2,
                         duration_s: 0.8,
                         easing: MotionEasing::EaseOut,
+                        stagger_s: None,
                     },
                     MotionAction::ScalePop {
                         start_s: 0.2,
                         duration_s: 0.8,
                         easing: MotionEasing::Spring,
                         from_scale: 0.85,
+                        stagger_s: None,
                     },
                 ],
             }],
@@ -1373,6 +1586,7 @@ mod tests {
             duration_s: 1.0,
             easing: MotionEasing::Spring,
             from_scale: 0.02,
+            stagger_s: None,
         }];
         d_scale.motion = Some(m_scale);
         assert_eq!(
@@ -1559,6 +1773,7 @@ mod tests {
             duration_s: 0.8,
             easing: MotionEasing::Spring,
             from_scale: 0.85,
+            stagger_s: None,
         }];
         doc.motion = Some(m);
         let rep_pop = validate_motion(&doc);
@@ -1576,6 +1791,10 @@ mod tests {
                 start_s: 14.0,
                 duration_s: 0.8,
                 easing: MotionEasing::EaseInOut,
+                to_opacity: None,
+                scale_end: None,
+                hold_end: None,
+                stagger_s: None,
             },
         ];
         let rep_closed = validate_motion(&doc);
@@ -1607,11 +1826,16 @@ mod tests {
                 start_s: 1.0,
                 duration_s: 1.0,
                 easing: MotionEasing::EaseInOut,
+                to_opacity: None,
+                scale_end: None,
+                hold_end: None,
+                stagger_s: None,
             },
             MotionAction::FadeIn {
                 start_s: 6.0,
                 duration_s: 1.0,
                 easing: MotionEasing::EaseOut,
+                stagger_s: None,
             },
         ];
         let rep_out_in = validate_motion(&doc);
@@ -1689,5 +1913,199 @@ mod tests {
             "simultaneous per-node style_toggle on distinct nodes should pass: {:?}",
             rep_two.issues
         );
+    }
+
+    #[test]
+    fn kinetic_primitives_round_trip_and_enforce_bounds() {
+        let mut doc = sample_doc();
+        let mut m = sample_motion();
+        m.tracks[0].actions = vec![
+            MotionAction::ClipReveal {
+                start_s: 0.5,
+                duration_s: 1.2,
+                easing: MotionEasing::EaseOut,
+                direction: Some(ClipRevealDirection::BottomToTop),
+                stagger_s: Some(0.1),
+            },
+            MotionAction::MoveTo {
+                start_s: 2.0,
+                duration_s: 1.5,
+                easing: MotionEasing::EaseInOut,
+                dx_mm: 24.5,
+                dy_mm: 48.25,
+                from_dx_mm: Some(-4.0),
+                from_dy_mm: Some(0.0),
+                arc_mm: Some(12.5),
+                hold_end: Some(true),
+                stagger_s: Some(0.08),
+            },
+            MotionAction::FadeOut {
+                start_s: 6.0,
+                duration_s: 0.8,
+                easing: MotionEasing::EaseOut,
+                to_opacity: Some(0.2),
+                scale_end: Some(0.92),
+                hold_end: Some(true),
+                stagger_s: None,
+            },
+        ];
+        doc.motion = Some(m);
+        crate::schema::validate(&doc).expect("valid kinetic primitives should pass");
+        let rep = validate_motion(&doc);
+        assert!(rep.valid, "expected valid report, got: {:?}", rep.issues);
+
+        // Canonical JSON round-trip & exact camelCase/snake_case keys
+        let bytes = encode_plain(&doc).unwrap();
+        let raw = std::str::from_utf8(&bytes).unwrap();
+        assert!(raw.contains("\"clip_reveal\""));
+        assert!(raw.contains("\"bottom_to_top\""));
+        assert!(raw.contains("\"move_to\""));
+        assert!(raw.contains("\"dxMm\""));
+        assert!(raw.contains("\"dyMm\""));
+        assert!(raw.contains("\"fromDxMm\""));
+        assert!(raw.contains("\"fromDyMm\""));
+        assert!(raw.contains("\"arcMm\""));
+        assert!(raw.contains("\"holdEnd\""));
+        assert!(raw.contains("\"toOpacity\""));
+        assert!(raw.contains("\"scaleEnd\""));
+        assert!(raw.contains("\"staggerS\""));
+        let decoded: FigSmithDocV1 = serde_json::from_value(parse_strict(&bytes).unwrap()).unwrap();
+        assert_eq!(decoded, doc);
+
+        // Backward-compatible minimal JSON deserialization (omitted optional fields stay None)
+        let min_move: MotionAction = serde_json::from_value(serde_json::json!({
+            "kind": "move_to",
+            "startS": 1.0,
+            "durationS": 1.0,
+            "easing": "ease_out",
+            "dxMm": 10.0,
+            "dyMm": -5.0
+        }))
+        .unwrap();
+        assert_eq!(min_move.kind_name(), "move_to");
+        let min_clip: MotionAction = serde_json::from_value(serde_json::json!({
+            "kind": "clip_reveal",
+            "startS": 0.0,
+            "durationS": 1.0,
+            "easing": "linear"
+        }))
+        .unwrap();
+        assert_eq!(min_clip.kind_name(), "clip_reveal");
+        let min_fade_out: MotionAction = serde_json::from_value(serde_json::json!({
+            "kind": "fade_out",
+            "startS": 2.0,
+            "durationS": 0.6,
+            "easing": "ease_in_out"
+        }))
+        .unwrap();
+        assert_eq!(min_fade_out.kind_name(), "fade_out");
+
+        // Bounds enforcement: |dx_mm| > 500, |dy_mm| > 500, |arc_mm| > 500, scale_end outside 0.05..=2.0, to_opacity > 1.0
+        let mut d_dx = doc.clone();
+        d_dx.motion.as_mut().unwrap().tracks[0].actions = vec![MotionAction::MoveTo {
+            start_s: 0.0,
+            duration_s: 1.0,
+            easing: MotionEasing::Linear,
+            dx_mm: 500.1,
+            dy_mm: 0.0,
+            from_dx_mm: None,
+            from_dy_mm: None,
+            arc_mm: None,
+            hold_end: None,
+            stagger_s: None,
+        }];
+        assert_eq!(
+            crate::schema::validate(&d_dx).unwrap_err().pointer,
+            "/motion/tracks/0/actions/0/dxMm"
+        );
+
+        let mut d_arc = doc.clone();
+        d_arc.motion.as_mut().unwrap().tracks[0].actions = vec![MotionAction::MoveTo {
+            start_s: 0.0,
+            duration_s: 1.0,
+            easing: MotionEasing::Linear,
+            dx_mm: 10.0,
+            dy_mm: 10.0,
+            from_dx_mm: None,
+            from_dy_mm: None,
+            arc_mm: Some(-501.0),
+            hold_end: None,
+            stagger_s: None,
+        }];
+        assert_eq!(
+            crate::schema::validate(&d_arc).unwrap_err().pointer,
+            "/motion/tracks/0/actions/0/arcMm"
+        );
+
+        let mut d_scale_end = doc.clone();
+        d_scale_end.motion.as_mut().unwrap().tracks[0].actions = vec![MotionAction::FadeOut {
+            start_s: 0.0,
+            duration_s: 1.0,
+            easing: MotionEasing::Linear,
+            to_opacity: Some(0.0),
+            scale_end: Some(2.5),
+            hold_end: Some(true),
+            stagger_s: None,
+        }];
+        assert_eq!(
+            crate::schema::validate(&d_scale_end).unwrap_err().pointer,
+            "/motion/tracks/0/actions/0/scaleEnd"
+        );
+
+        let mut d_op = doc.clone();
+        d_op.motion.as_mut().unwrap().tracks[0].actions = vec![MotionAction::FadeOut {
+            start_s: 0.0,
+            duration_s: 1.0,
+            easing: MotionEasing::Linear,
+            to_opacity: Some(1.2),
+            scale_end: None,
+            hold_end: None,
+            stagger_s: None,
+        }];
+        assert_eq!(
+            crate::schema::validate(&d_op).unwrap_err().pointer,
+            "/motion/tracks/0/actions/0/toOpacity"
+        );
+
+        // Seamless loop continuity catches unreturned move_to with holdEnd=true, allows holdEnd=false or return move
+        let mut d_loop = sample_doc();
+        let mut m_loop = sample_motion();
+        m_loop.seamless_loop = true;
+        m_loop.beats.clear();
+        m_loop.tracks[0].actions = vec![MotionAction::MoveTo {
+            start_s: 1.0,
+            duration_s: 1.0,
+            easing: MotionEasing::EaseOut,
+            dx_mm: 20.0,
+            dy_mm: 0.0,
+            from_dx_mm: None,
+            from_dy_mm: None,
+            arc_mm: Some(5.0),
+            hold_end: Some(true),
+            stagger_s: None,
+        }];
+        d_loop.motion = Some(m_loop);
+        assert!(validate_motion(&d_loop)
+            .issues
+            .iter()
+            .any(|i| i.code == "LOOP_DISCONTINUITY"));
+
+        // Adding a return move_to closes the loop cleanly
+        d_loop.motion.as_mut().unwrap().tracks[0]
+            .actions
+            .push(MotionAction::MoveTo {
+                start_s: 5.0,
+                duration_s: 1.0,
+                easing: MotionEasing::EaseInOut,
+                dx_mm: -20.0,
+                dy_mm: 0.0,
+                from_dx_mm: None,
+                from_dy_mm: None,
+                arc_mm: Some(-5.0),
+                hold_end: Some(true),
+                stagger_s: None,
+            });
+        let rep_return = validate_motion(&d_loop);
+        assert!(rep_return.valid, "return move_to loop should pass: {:?}", rep_return.issues);
     }
 }

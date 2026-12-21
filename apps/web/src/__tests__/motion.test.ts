@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import tcrMotionRaw from "../../public/templates/showcase_v2/tcr_cart_synapse_signaling_motion.figsmith?raw";
 import lnpMotionRaw from "../../public/templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith?raw";
 import crispriMotionRaw from "../../public/templates/showcase_v2/crispri_pooled_screen_3d_motion.figsmith?raw";
 import carTMotionRaw from "../../public/templates/showcase_v2/car_t_solid_tumor_3d_motion.figsmith?raw";
@@ -39,6 +40,7 @@ import {
 } from "../motion/types";
 import { extractWebpFramePayload, muxAnimatedWebp, wrapSingleWebpChunk } from "../motion/webpMuxer";
 import { buildZipStore, crc32 } from "../motion/zipStore";
+import { CanvasRenderer } from "../render/CanvasRenderer";
 import { buildDisplayList, slicePathByFraction, type PathDraw, type PushDraw } from "../render/displayList";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
 import { emptyDoc, makeConnector, makeMembrane, makePanel, makeShape, makeText } from "../scene/factory";
@@ -1369,8 +1371,33 @@ describe("Loop 2 Regressions — SPDX Firewall, Catalog URLs, Multi-Action Re-En
     expect(citeCall!.x).toBe(1080 - 144);
   });
 
-  it("validates all 3 flagship matte Editorial Scientific animated Nature templates across t=0s, 4s, 8s, 12s, 16s with active camera & node motion", () => {
+  it("validates all 4 flagship matte Editorial Scientific animated Nature templates across t=0s, 4s, 8s, 12s, 16s with active camera & node motion", () => {
     const showcases = [
+      {
+        id: "tcr_cart_synapse_signaling_motion",
+        raw: tcrMotionRaw,
+        requiredNodeIds: [
+          "grp_pmhc", "grp_cd19", "grp_lck", "conn_lck_itam",
+          "grp_p_itam_1", "grp_p_itam_2", "grp_p_itam_3", "grp_zap70", "grp_p_zap70",
+          "conn_tcr_zap", "conn_car_zap", "conn_zap_lat", "grp_lat_hub", "grp_p_lat",
+          "conn_lat_plcg", "conn_lat_pkct", "conn_lat_ras",
+          "grp_plcg1", "grp_ca2_burst", "grp_calcineurin", "grp_nfat",
+          "grp_pkct", "grp_ikk", "grp_p_ikk", "grp_ikba", "grp_p_ikba", "grp_nfkb",
+          "grp_ras_gtp", "grp_raf", "grp_mek", "grp_p_mek", "grp_erk", "grp_p_erk",
+          "grp_nucleus_env", "grp_pore_1", "grp_pore_2", "grp_pore_3",
+          "conn_nfat_nuc", "conn_nfkb_nuc", "conn_erk_nuc",
+          "grp_enhancer_locus", "grp_bdna_promoter", "grp_cytokine_mrna",
+          "panel_b_frame", "panel_b_curve_zap", "panel_b_curve_erk", "panel_b_curve_nfat",
+          "panel_c_frame", "panel_c_bars_rest", "panel_c_bars_tcr", "panel_c_bars_cart",
+        ],
+        beatProbes: [
+          [2.0, "beat_1_synapse_docking"],
+          [6.0, "beat_2_triple_branch_cascade"],
+          [10.5, "beat_3_nuclear_translocation"],
+          [14.0, "beat_4_kinetics_cytokines"],
+        ] as const,
+        highlightProbe: { t: 11.25, nodeId: "grp_enhancer_locus" },
+      },
       {
         id: "lnp_crispr_in_vivo_3d_motion",
         raw: lnpMotionRaw,
@@ -1481,5 +1508,467 @@ describe("Loop 2 Regressions — SPDX Firewall, Catalog URLs, Multi-Action Re-En
       const fHi = evaluateMotion(doc, sc.highlightProbe.t, { plan });
       expect(fHi.nodes.get(sc.highlightProbe.nodeId)?.highlightRing, `${sc.id}: highlightRing`).not.toBeNull();
     }
+  });
+});
+
+describe("Kinetic Cell-Signaling Primitives (move_to, fade_out, clip_reveal, staggerS)", () => {
+  it("evaluates move_to with arcMm perpendicular midpoint bulge, fromDxMm/fromDyMm, cumulative holdEnd across beats, and holdEnd=false reset", () => {
+    const doc = buildSyntheticPathwayDoc();
+    const motion: Motion = {
+      version: 1,
+      preset: "tweet-16x9",
+      durationS: 10,
+      seamlessLoop: false,
+      backdrop: "obsidian",
+      citation: null,
+      beats: [
+        { id: "b1", title: "Dock", caption: "Docking", startS: 0, endS: 5, camera: null, spotlight: null },
+        { id: "b2", title: "Translocate", caption: "Nuclear entry", startS: 5, endS: 10, camera: null, spotlight: null },
+      ],
+      tracks: [
+        {
+          nodeId: "box-a",
+          actions: [
+            // Beat 1: move from (0, 0) to (40, 0) with perpendicular arcMm = 10, default holdEnd = true
+            { kind: "move_to", startS: 1, durationS: 2, easing: "linear", dxMm: 40, dyMm: 0, arcMm: 10 },
+            // Beat 2: cumulative move_to (+10, +20) while Beat 1 remains held
+            { kind: "move_to", startS: 5, durationS: 2, easing: "linear", dxMm: 10, dyMm: 20, holdEnd: true },
+          ],
+        },
+        {
+          nodeId: "box-b",
+          actions: [
+            // Starts offset at (-12, -8), moves to (0, 0), and resets (holdEnd: false)
+            {
+              kind: "move_to",
+              startS: 1,
+              durationS: 2,
+              easing: "linear",
+              fromDxMm: -12,
+              fromDyMm: -8,
+              dxMm: 18,
+              dyMm: 4,
+              holdEnd: false,
+            },
+          ],
+        },
+      ],
+    };
+    const animated = validateDoc({ ...doc, motion });
+    const plan = compileMotionPlan(animated);
+
+    // Before Beat 1 move_to starts: box-a at (0, 0), box-b holds pre-start (-12, -8)
+    const f05 = evaluateMotion(animated, 0.5, { plan });
+    expect(f05.nodes.get("box-a")!.translateXMm).toBeCloseTo(0, 4);
+    expect(f05.nodes.get("box-a")!.translateYMm).toBeCloseTo(0, 4);
+    expect(f05.nodes.get("box-b")!.translateXMm).toBeCloseTo(-12, 4);
+    expect(f05.nodes.get("box-b")!.translateYMm).toBeCloseTo(-8, 4);
+
+    // Midpoint of Beat 1 (t = 2.0, u = 0.5): perpendicular normal of (+40, 0) is (0, +1) -> bulge = +10 mm in Y!
+    const f20 = evaluateMotion(animated, 2.0, { plan });
+    expect(f20.nodes.get("box-a")!.translateXMm).toBeCloseTo(20, 4);
+    expect(f20.nodes.get("box-a")!.translateYMm).toBeCloseTo(10, 4);
+    expect(f20.nodes.get("box-a")!.translateMm).toEqual([
+      f20.nodes.get("box-a")!.translateXMm,
+      f20.nodes.get("box-a")!.translateYMm,
+    ]);
+
+    // After Beat 1 finishes (t = 4.0): box-a stays docked at (40, 0), box-b (holdEnd: false) resets to (0, 0)
+    const f40 = evaluateMotion(animated, 4.0, { plan });
+    expect(f40.nodes.get("box-a")!.translateXMm).toBeCloseTo(40, 4);
+    expect(f40.nodes.get("box-a")!.translateYMm).toBeCloseTo(0, 4);
+    expect(f40.nodes.get("box-b")!.translateXMm).toBeCloseTo(0, 4);
+    expect(f40.nodes.get("box-b")!.translateYMm).toBeCloseTo(0, 4);
+
+    // Beat 2 midpoint (t = 6.0) & end (t = 8.0): cumulative translation from (40, 0) -> (45, 10) -> (50, 20)
+    const f60 = evaluateMotion(animated, 6.0, { plan });
+    expect(f60.nodes.get("box-a")!.translateXMm).toBeCloseTo(45, 4);
+    expect(f60.nodes.get("box-a")!.translateYMm).toBeCloseTo(10, 4);
+    const f80 = evaluateMotion(animated, 8.0, { plan });
+    expect(f80.nodes.get("box-a")!.translateXMm).toBeCloseTo(50, 4);
+    expect(f80.nodes.get("box-a")!.translateYMm).toBeCloseTo(20, 4);
+  });
+
+  it("evaluates fade_out with toOpacity, scaleEnd (default 0.92), and holdEnd persistence/reset", () => {
+    const doc = buildSyntheticPathwayDoc();
+    const motion: Motion = {
+      version: 1,
+      preset: "tweet-16x9",
+      durationS: 8,
+      seamlessLoop: false,
+      backdrop: "obsidian",
+      citation: null,
+      beats: [],
+      tracks: [
+        {
+          nodeId: "box-a",
+          actions: [{ kind: "fade_out", startS: 1, durationS: 2, easing: "linear" }],
+        },
+        {
+          nodeId: "box-b",
+          actions: [
+            { kind: "fade_out", startS: 1, durationS: 2, easing: "linear", toOpacity: 0.25, scaleEnd: 0.84, holdEnd: true },
+          ],
+        },
+        {
+          nodeId: "label-a",
+          actions: [{ kind: "fade_out", startS: 1, durationS: 2, easing: "linear", toOpacity: 0.0, holdEnd: false }],
+        },
+      ],
+    };
+    const animated = validateDoc({ ...doc, motion });
+    const plan = compileMotionPlan(animated);
+
+    // Midpoint (t = 2.0): defaults fade 1 -> 0 and scale 1 -> 0.92
+    const f20 = evaluateMotion(animated, 2.0, { plan });
+    expect(f20.nodes.get("box-a")!.opacity).toBeCloseTo(0.5, 4);
+    expect(f20.nodes.get("box-a")!.scale).toBeCloseTo(0.96, 4);
+    expect(f20.nodes.get("box-b")!.opacity).toBeCloseTo(0.625, 4);
+    expect(f20.nodes.get("box-b")!.scale).toBeCloseTo(0.92, 4);
+
+    // Finished (t = 4.0): box-a hidden at scale 0.92, box-b dimmed precursor at 0.25/0.84, label-a reset (holdEnd: false)
+    const f40 = evaluateMotion(animated, 4.0, { plan });
+    expect(f40.nodes.get("box-a")!.opacity).toBeCloseTo(0.0, 4);
+    expect(f40.nodes.get("box-a")!.scale).toBeCloseTo(0.92, 4);
+    expect(f40.nodes.get("box-a")!.visible).toBe(false);
+    expect(f40.nodes.get("box-b")!.opacity).toBeCloseTo(0.25, 4);
+    expect(f40.nodes.get("box-b")!.scale).toBeCloseTo(0.84, 4);
+    expect(f40.nodes.get("box-b")!.visible).toBe(true);
+    expect(f40.nodes.get("label-a")!.opacity).toBeCloseTo(1.0, 4);
+    expect(f40.nodes.get("label-a")!.scale).toBeCloseTo(1.0, 4);
+  });
+
+  it("evaluates clip_reveal across all 4 directions, emits displayList clipRect, and validates bounds", () => {
+    const base = emptyDoc("clip-reveal-test", "nature-2col", 100, "Clip Reveal");
+    const r1 = { ...makeShape(base, [10, 20], "rect", 40, 20), id: "r-ltr", name: "r-ltr", fill: "slot1" as const };
+    const r2 = { ...makeShape(base, [60, 20], "rect", 40, 20), id: "r-rtl", name: "r-rtl", fill: "slot2" as const };
+    const r3 = { ...makeShape(base, [10, 50], "rect", 40, 20), id: "r-btt", name: "r-btt", fill: "slot3" as const };
+    const r4 = { ...makeShape(base, [60, 50], "rect", 40, 20), id: "r-ttb", name: "r-ttb", fill: "slot4" as const };
+    const doc = validateDoc(
+      applyEdits(
+        base,
+        [
+          { op: "put", node: r1 },
+          { op: "put", node: r2 },
+          { op: "put", node: r3 },
+          { op: "put", node: r4 },
+          { op: "layers", layers: [{ ...base.layers[0], roots: ["r-ltr", "r-rtl", "r-btt", "r-ttb"] }] },
+        ],
+        noCredit,
+      ),
+    );
+
+    const motion: Motion = {
+      version: 1,
+      preset: "tweet-16x9",
+      durationS: 6,
+      seamlessLoop: false,
+      backdrop: "paper",
+      citation: null,
+      beats: [],
+      tracks: [
+        // Omit direction to verify default "left_to_right"
+        { nodeId: "r-ltr", actions: [{ kind: "clip_reveal", startS: 1, durationS: 2, easing: "linear" }] },
+        { nodeId: "r-rtl", actions: [{ kind: "clip_reveal", startS: 1, durationS: 2, easing: "linear", direction: "right_to_left" }] },
+        { nodeId: "r-btt", actions: [{ kind: "clip_reveal", startS: 1, durationS: 2, easing: "linear", direction: "bottom_to_top" }] },
+        { nodeId: "r-ttb", actions: [{ kind: "clip_reveal", startS: 1, durationS: 2, easing: "linear", direction: "top_to_bottom" }] },
+      ],
+    };
+    const animated = validateDoc({ ...doc, motion });
+    const plan = compileMotionPlan(animated);
+
+    // Before start: hidden with progress 0
+    const f05 = evaluateMotion(animated, 0.5, { plan });
+    expect(f05.nodes.get("r-ltr")!.visible).toBe(false);
+    expect(f05.nodes.get("r-ltr")!.clipRect).toEqual({ direction: "left_to_right", progress: 0 });
+
+    // Midpoint (t = 2.0, progress = 0.5): verify clipRect state + displayList clipRect geometry for all 4 directions
+    const f20 = evaluateMotion(animated, 2.0, { plan });
+    expect(f20.nodes.get("r-ltr")!.clipRect).toEqual({ direction: "left_to_right", progress: 0.5 });
+    expect(f20.nodes.get("r-rtl")!.clipRect).toEqual({ direction: "right_to_left", progress: 0.5 });
+    expect(f20.nodes.get("r-btt")!.clipRect).toEqual({ direction: "bottom_to_top", progress: 0.5 });
+    expect(f20.nodes.get("r-ttb")!.clipRect).toEqual({ direction: "top_to_bottom", progress: 0.5 });
+
+    const dlMid = buildDisplayList(animated, { recolor: recolorSpec, mediaFor: noMedia, motion: f20 });
+    const clipPushes = dlMid.filter((d): d is PushDraw => d.op === "push" && Boolean(d.clipRect));
+    expect(clipPushes).toHaveLength(4);
+    // r-ltr: x=10, w=20
+    expect(clipPushes[0].clipRect!.x).toBeCloseTo(10, 3);
+    expect(clipPushes[0].clipRect!.w).toBeCloseTo(20, 3);
+    // r-rtl: x=60 + 40*(1-0.5) = 80, w=20
+    expect(clipPushes[1].clipRect!.x).toBeCloseTo(80, 3);
+    expect(clipPushes[1].clipRect!.w).toBeCloseTo(20, 3);
+    // r-btt: y=50 + 20*(1-0.5) = 60, h=10 (rises from bottom baseline y=70!)
+    expect(clipPushes[2].clipRect!.y).toBeCloseTo(60, 3);
+    expect(clipPushes[2].clipRect!.h).toBeCloseTo(10, 3);
+    // r-ttb: y=50, h=10
+    expect(clipPushes[3].clipRect!.y).toBeCloseTo(50, 3);
+    expect(clipPushes[3].clipRect!.h).toBeCloseTo(10, 3);
+
+    // End (t = 3.5): fully revealed, zero clipRect push emitted
+    const f35 = evaluateMotion(animated, 3.5, { plan });
+    const dlEnd = buildDisplayList(animated, { recolor: recolorSpec, mediaFor: noMedia, motion: f35 });
+    expect(dlEnd.filter((d): d is PushDraw => d.op === "push" && Boolean(d.clipRect))).toHaveLength(0);
+
+    // CanvasRenderer applies clipRect via ctx.save(); ctx.beginPath(); ctx.rect(...); ctx.clip(); ... ctx.restore()
+    const origPath2D = globalThis.Path2D;
+    const origNavigator = globalThis.navigator;
+    class MockPath2D {
+      moveTo() {}
+      lineTo() {}
+      bezierCurveTo() {}
+      closePath() {}
+    }
+    (globalThis as unknown as { Path2D: unknown }).Path2D = MockPath2D;
+    if (typeof origNavigator === "undefined") {
+      Object.defineProperty(globalThis, "navigator", { value: { userAgent: "vitest" }, configurable: true });
+    }
+    try {
+      const clippedRects: [number, number, number, number][] = [];
+      let clipCalls = 0;
+      const mockCtx = {
+        save: vi.fn(),
+        restore: vi.fn(),
+        setTransform: vi.fn(),
+        clearRect: vi.fn(),
+        fillRect: vi.fn(),
+        beginPath: vi.fn(),
+        rect: (x: number, y: number, w: number, h: number) => clippedRects.push([x, y, w, h]),
+        clip: () => {
+          clipCalls++;
+        },
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        closePath: vi.fn(),
+        fill: vi.fn(),
+        stroke: vi.fn(),
+        setLineDash: vi.fn(),
+        lineJoin: "round",
+        lineCap: "round",
+        fillStyle: "",
+        strokeStyle: "",
+        lineWidth: 1,
+        lineDashOffset: 0,
+        globalAlpha: 1,
+      } as unknown as CanvasRenderingContext2D;
+      const mockCanvas = {
+        width: 800,
+        height: 600,
+        getContext: () => mockCtx,
+      } as unknown as HTMLCanvasElement;
+      const renderer = new CanvasRenderer(mockCanvas);
+      renderer.paintImmediate(dlMid, animated.artboard, { cx: 90, cy: 50, zoom: 1 });
+      expect(clipCalls).toBe(4);
+      expect(clippedRects).toHaveLength(4);
+      expect(clippedRects[0][0]).toBeCloseTo(10, 3);
+      expect(clippedRects[0][2]).toBeCloseTo(20, 3);
+      expect(clippedRects[2][1]).toBeCloseTo(60, 3);
+      expect(clippedRects[2][3]).toBeCloseTo(10, 3);
+      renderer.dispose();
+    } finally {
+      (globalThis as unknown as { Path2D: unknown }).Path2D = origPath2D;
+      if (typeof origNavigator === "undefined") {
+        delete (globalThis as unknown as { navigator?: unknown }).navigator;
+      }
+    }
+
+    // Validation bounds checks
+    expect(() =>
+      validateDoc({
+        ...doc,
+        motion: {
+          ...motion,
+          tracks: [{ nodeId: "r-ltr", actions: [{ kind: "move_to", startS: 0, durationS: 1, easing: "linear", dxMm: 501, dyMm: 0 }] }],
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      validateDoc({
+        ...doc,
+        motion: {
+          ...motion,
+          tracks: [{ nodeId: "r-ltr", actions: [{ kind: "move_to", startS: 0, durationS: 1, easing: "linear", dxMm: 10, dyMm: 0, arcMm: -505 }] }],
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      validateDoc({
+        ...doc,
+        motion: {
+          ...motion,
+          tracks: [{ nodeId: "r-ltr", actions: [{ kind: "fade_out", startS: 0, durationS: 1, easing: "linear", scaleEnd: 2.5 }] }],
+        },
+      }),
+    ).toThrow();
+    const localBad = validateMotionLocal({
+      ...doc,
+      motion: {
+        ...motion,
+        tracks: [
+          { nodeId: "r-ltr", actions: [{ kind: "move_to", startS: 0, durationS: 1, easing: "linear", dxMm: 600, dyMm: 0 }] },
+          { nodeId: "r-rtl", actions: [{ kind: "fade_out", startS: 0, durationS: 1, easing: "linear", toOpacity: 1.5, scaleEnd: 0.01 }] },
+        ],
+      },
+    });
+    expect(localBad.valid).toBe(false);
+    expect(localBad.issues.some((i) => i.code === "MOTION_MOVE_RANGE")).toBe(true);
+    expect(localBad.issues.some((i) => i.code === "MOTION_FADE_OPACITY")).toBe(true);
+    expect(localBad.issues.some((i) => i.code === "MOTION_SCALE_RANGE")).toBe(true);
+  });
+
+  it("honors staggerS across multi-child group targets for phosphorylation domino waves", () => {
+    const base = emptyDoc("stagger-test", "nature-2col", 100, "Stagger Test");
+    const p1 = { ...makeShape(base, [10, 10], "ellipse", 6, 6), id: "p-1", name: "p-1", fill: "slot1" as const };
+    const p2 = { ...makeShape(base, [20, 10], "ellipse", 6, 6), id: "p-2", name: "p-2", fill: "slot1" as const };
+    const p3 = { ...makeShape(base, [30, 10], "ellipse", 6, 6), id: "p-3", name: "p-3", fill: "slot1" as const };
+    const grp = {
+      id: "grp-phospho",
+      name: "grp-phospho",
+      type: "group" as const,
+      visible: true,
+      locked: false,
+      opacity: 1,
+      creditIds: [],
+      originMm: [0, 0] as [number, number],
+      rotationDeg: 0,
+      scale: 1,
+      children: ["p-1", "p-2", "p-3"],
+      panel: null,
+    };
+    const doc = validateDoc(
+      applyEdits(
+        base,
+        [
+          { op: "put", node: p1 },
+          { op: "put", node: p2 },
+          { op: "put", node: p3 },
+          { op: "put", node: grp },
+          { op: "layers", layers: [{ ...base.layers[0], roots: ["grp-phospho"] }] },
+        ],
+        noCredit,
+      ),
+    );
+    const motion: Motion = {
+      version: 1,
+      preset: "tweet-16x9",
+      durationS: 6,
+      seamlessLoop: false,
+      backdrop: "paper",
+      citation: null,
+      beats: [],
+      tracks: [
+        {
+          nodeId: "grp-phospho",
+          actions: [{ kind: "scale_pop", fromScale: 0.4, startS: 1.0, durationS: 0.5, easing: "linear", staggerS: 0.25 }],
+        },
+      ],
+    };
+    const animated = validateDoc({ ...doc, motion });
+    const plan = compileMotionPlan(animated);
+
+    // At t = 1.15s: p-1 started at 1.0 (visible), p-2 starts at 1.25 (hidden), p-3 starts at 1.50 (hidden)
+    const f115 = evaluateMotion(animated, 1.15, { plan });
+    expect(f115.nodes.get("p-1")!.visible).toBe(true);
+    expect(f115.nodes.get("p-2")!.visible).toBe(false);
+    expect(f115.nodes.get("p-3")!.visible).toBe(false);
+
+    // At t = 1.35s: p-1 & p-2 visible, p-3 still hidden
+    const f135 = evaluateMotion(animated, 1.35, { plan });
+    expect(f135.nodes.get("p-1")!.visible).toBe(true);
+    expect(f135.nodes.get("p-2")!.visible).toBe(true);
+    expect(f135.nodes.get("p-3")!.visible).toBe(false);
+
+    // At t = 2.05s: all three finished at scale 1.0
+    const f205 = evaluateMotion(animated, 2.05, { plan });
+    expect(f205.nodes.get("p-1")!.scale).toBeCloseTo(1.0, 4);
+    expect(f205.nodes.get("p-2")!.scale).toBeCloseTo(1.0, 4);
+    expect(f205.nodes.get("p-3")!.scale).toBeCloseTo(1.0, 4);
+  });
+
+  it("evaluates tcr_cart_synapse_signaling_motion.figsmith kinetic primitives across Beats 1-4 (move_to, fade_out, clip_reveal)", () => {
+    const doc = validateDoc(parseStrict(tcrMotionRaw));
+    const report = validateMotionLocal(doc);
+    expect(report.valid, JSON.stringify(report.issues)).toBe(true);
+    expect(report.frameCount).toBe(480);
+    expect(report.durationS).toBe(16);
+    expect(report.creditCount).toBe(0);
+    expect(report.issues).toEqual([]);
+
+    const plan = compileMotionPlan(doc);
+
+    // Beat 1 (0.0-4.0s): synapse docking & ZAP-70 cytosolic translocation with arcMm bulge
+    const fBeat1Pre = evaluateMotion(doc, 0.5, { plan });
+    expect(fBeat1Pre.activeBeatId).toBe("beat_1_synapse_docking");
+    expect(fBeat1Pre.nodes.get("grp_pmhc")!.translateYMm).toBeLessThan(0);
+    expect(fBeat1Pre.nodes.get("grp_cd19")!.translateYMm).toBeLessThan(0);
+    expect(fBeat1Pre.nodes.get("grp_lck")!.translateXMm).toBeCloseTo(-5.5, 2);
+    expect(fBeat1Pre.nodes.get("grp_zap70")!.translateYMm).toBeCloseTo(7.5, 2);
+
+    const fZapMid = evaluateMotion(doc, 2.55, { plan });
+    expect(fZapMid.nodes.get("grp_zap70")!.translateYMm).toBeGreaterThan(0.5);
+    expect(fZapMid.nodes.get("grp_zap70")!.translateYMm).toBeLessThan(7.0);
+    expect(Math.abs(fZapMid.nodes.get("grp_zap70")!.translateXMm)).toBeGreaterThan(0.5); // arcMm=-2.0 lateral bulge
+
+    const fZapDocked = evaluateMotion(doc, 3.1, { plan });
+    expect(fZapDocked.nodes.get("grp_zap70")!.translateXMm).toBeCloseTo(0, 3);
+    expect(fZapDocked.nodes.get("grp_zap70")!.translateYMm).toBeCloseTo(0, 3);
+
+    // Beat 2 (4.0-8.5s): simultaneous triple branch draw-on, Ca2+ burst downward, IkBa physical degradation via fade_out
+    const fBranch = evaluateMotion(doc, 4.45, { plan });
+    expect(fBranch.activeBeatId).toBe("beat_2_triple_branch_cascade");
+    expect(fBranch.nodes.get("conn_lat_plcg")!.drawProgress).toBeGreaterThan(0.1);
+    expect(fBranch.nodes.get("conn_lat_pkct")!.drawProgress).toBeGreaterThan(0.1);
+    expect(fBranch.nodes.get("conn_lat_ras")!.drawProgress).toBeGreaterThan(0.1);
+
+    const fCaBurst = evaluateMotion(doc, 5.4, { plan });
+    expect(fCaBurst.nodes.get("grp_ca2_burst")!.translateYMm).toBeLessThan(0);
+
+    const fIkbaPre = evaluateMotion(doc, 6.7, { plan });
+    expect(fIkbaPre.nodes.get("grp_ikba")!.opacity).toBeCloseTo(1.0, 2);
+
+    const fIkbaDegraded = evaluateMotion(doc, 8.1, { plan });
+    expect(fIkbaDegraded.nodes.get("grp_ikba")!.opacity).toBeCloseTo(0.18, 2);
+    expect(fIkbaDegraded.nodes.get("grp_ikba")!.scale).toBeCloseTo(0.86, 2);
+    expect(fIkbaDegraded.nodes.get("grp_ikba")!.visible).toBe(true);
+
+    // Beat 3 (8.5-12.5s): triple nuclear translocation (move_to dyMm=6.5 holdEnd) + cytokine mRNA left_to_right clip_reveal
+    const fTransMid = evaluateMotion(doc, 9.7, { plan });
+    expect(fTransMid.activeBeatId).toBe("beat_3_nuclear_translocation");
+    expect(fTransMid.nodes.get("grp_nfat")!.translateYMm).toBeGreaterThan(1.0);
+    expect(fTransMid.nodes.get("grp_nfkb")!.translateYMm).toBeGreaterThan(0.5);
+    expect(fTransMid.nodes.get("grp_erk")!.translateYMm).toBeGreaterThan(0.2);
+
+    const fTransEnd = evaluateMotion(doc, 11.7, { plan });
+    expect(fTransEnd.nodes.get("grp_nfat")!.translateYMm).toBeCloseTo(6.5, 2);
+    expect(fTransEnd.nodes.get("grp_nfkb")!.translateYMm).toBeCloseTo(6.5, 2);
+    expect(fTransEnd.nodes.get("grp_erk")!.translateYMm).toBeCloseTo(6.5, 2);
+    expect(fTransEnd.nodes.get("grp_cytokine_mrna")!.clipRect?.direction).toBe("left_to_right");
+    expect(fTransEnd.nodes.get("grp_cytokine_mrna")!.clipRect?.progress).toBeGreaterThan(0.1);
+    expect(fTransEnd.nodes.get("grp_cytokine_mrna")!.clipRect?.progress).toBeLessThan(0.99);
+
+    // Beat 4 (12.5-16.0s): staggered kinetic curves (left_to_right) & effector cytokine bars (bottom_to_top)
+    const fBeat4Curves = evaluateMotion(doc, 13.35, { plan });
+    expect(fBeat4Curves.activeBeatId).toBe("beat_4_kinetics_cytokines");
+    const zapClip = fBeat4Curves.nodes.get("panel_b_curve_zap")!.clipRect!;
+    const erkClip = fBeat4Curves.nodes.get("panel_b_curve_erk")!.clipRect!;
+    const nfatClip = fBeat4Curves.nodes.get("panel_b_curve_nfat")!.clipRect!;
+    expect(zapClip.direction).toBe("left_to_right");
+    expect(erkClip.direction).toBe("left_to_right");
+    expect(nfatClip.direction).toBe("left_to_right");
+    expect(zapClip.progress).toBeGreaterThan(erkClip.progress);
+    expect(erkClip.progress).toBeGreaterThan(nfatClip.progress);
+    expect(nfatClip.progress).toBe(0);
+
+    const fBeat4Bars = evaluateMotion(doc, 14.4, { plan });
+    const restClip = fBeat4Bars.nodes.get("panel_c_bars_rest")!.clipRect!;
+    const tcrClip = fBeat4Bars.nodes.get("panel_c_bars_tcr")!.clipRect!;
+    const cartClip = fBeat4Bars.nodes.get("panel_c_bars_cart")!.clipRect!;
+    expect(restClip.direction).toBe("bottom_to_top");
+    expect(tcrClip.direction).toBe("bottom_to_top");
+    expect(cartClip.direction).toBe("bottom_to_top");
+    expect(restClip.progress).toBe(1);
+    expect(tcrClip.progress).toBeGreaterThan(cartClip.progress);
+    expect(cartClip.progress).toBeGreaterThan(0.05);
+    expect(cartClip.progress).toBeLessThan(0.95);
   });
 });

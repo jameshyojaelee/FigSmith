@@ -301,14 +301,50 @@ const motionTiming = {
   durationS: num({ min: 0, max: 120, minExclusive: true }),
   easing: motionEasing,
 };
+const clipRevealDirection = lit("left_to_right", "right_to_left", "bottom_to_top", "top_to_bottom");
+const moveOffsetMm = num({ min: -500, max: 500, places: 3 });
+const staggerS = num({ min: 0, max: 30 });
 const MOTION_ACTION_SPECS: Record<string, Spec> = {
   reveal: obj({ ...motionTiming, kind: lit("reveal") }),
-  fade_in: obj({ ...motionTiming, kind: lit("fade_in") }),
-  fade_out: obj({ ...motionTiming, kind: lit("fade_out") }),
+  fade_in: obj({ ...motionTiming, kind: lit("fade_in"), staggerS }, ["staggerS"]),
+  fade_out: obj(
+    {
+      ...motionTiming,
+      kind: lit("fade_out"),
+      toOpacity: unit,
+      scaleEnd: num({ min: 0.05, max: 2.0 }),
+      holdEnd: bool,
+      staggerS,
+    },
+    ["toOpacity", "scaleEnd", "holdEnd", "staggerS"],
+  ),
+  move_to: obj(
+    {
+      ...motionTiming,
+      kind: lit("move_to"),
+      dxMm: moveOffsetMm,
+      dyMm: moveOffsetMm,
+      fromDxMm: moveOffsetMm,
+      fromDyMm: moveOffsetMm,
+      arcMm: moveOffsetMm,
+      holdEnd: bool,
+      staggerS,
+    },
+    ["fromDxMm", "fromDyMm", "arcMm", "holdEnd", "staggerS"],
+  ),
+  clip_reveal: obj(
+    {
+      ...motionTiming,
+      kind: lit("clip_reveal"),
+      direction: clipRevealDirection,
+      staggerS,
+    },
+    ["direction", "staggerS"],
+  ),
   draw_connector: obj({ ...motionTiming, kind: lit("draw_connector") }),
-  scale_pop: obj({ ...motionTiming, kind: lit("scale_pop"), fromScale: num({ min: 0.05, max: 4.0 }) }),
+  scale_pop: obj({ ...motionTiming, kind: lit("scale_pop"), fromScale: num({ min: 0.05, max: 4.0 }), staggerS }, ["staggerS"]),
   slide_in: obj({ ...motionTiming, kind: lit("slide_in"), offsetMm: tuple(mm, mm) }),
-  pulse_highlight: obj({ ...motionTiming, kind: lit("pulse_highlight"), strength: num({ min: 0, max: 1.0 }) }),
+  pulse_highlight: obj({ ...motionTiming, kind: lit("pulse_highlight"), strength: num({ min: 0, max: 1.0 }), staggerS }, ["staggerS"]),
   focus_spotlight: obj({ ...motionTiming, kind: lit("focus_spotlight"), dimOpacity: num({ min: 0.1, max: 1.0 }) }),
   style_toggle: obj({ ...motionTiming, kind: lit("style_toggle"), to: lit("editorial", "studio") }),
   caption_type: obj({ ...motionTiming, kind: lit("caption_type"), beatId: id }),
@@ -478,8 +514,11 @@ export function checkSemantics(doc: FigSmithDocV1): void {
         ) {
           fail(`draw_connector requires a connector or spine node`, `${ap}/kind`);
         }
-        if (targetNode.type === "scale_bar" && (a.kind === "scale_pop" || a.kind === "slide_in")) {
+        if (targetNode.type === "scale_bar" && (a.kind === "scale_pop" || a.kind === "slide_in" || a.kind === "move_to")) {
           fail(`independent transform "${a.kind}" is forbidden on scale_bar`, `${ap}/kind`);
+        }
+        if (targetNode.type === "scale_bar" && a.kind === "fade_out" && a.scaleEnd !== undefined && Math.abs(a.scaleEnd - 1.0) > 1e-6) {
+          fail(`fade_out scaleEnd != 1 is forbidden on scale_bar`, `${ap}/scaleEnd`);
         }
       });
     });

@@ -142,33 +142,108 @@ export const BIOSUITE_PEERS = [
   { id: "pstash", app: "pStash", port: 47821, kind: "Plasmid & sequence maps" },
 ] as const;
 
-const NO_DRAG_SELECTOR =
-  'button, input, textarea, select, a, [role="button"], [role="combobox"], [role="listbox"], [role="menu"], [role="dialog"], [data-no-drag]';
+export const HEADER_NO_DRAG_SELECTOR =
+  'button, a, input, select, textarea, label, [role="button"], [role="tab"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"], [role="menuitemradio"], [role="dialog"], [contenteditable]:not([contenteditable="false"]), [data-no-drag]';
+
+/**
+ * Cooldown (ms) between window maximize toggles so duplicate or rapid double-click
+ * events cannot invert macOS's ~250 ms NSWindow zoom animation mid-flight.
+ */
+export const HEADER_MAXIMIZE_DEBOUNCE_MS = 400;
+
+export type HeaderTauriWindow = {
+  startDragging?: () => Promise<void> | void;
+  toggleMaximize?: () => Promise<void> | void;
+};
 
 type TauriGlobalWindow = {
   __TAURI__?: {
     window?: {
-      getCurrentWindow?: () => {
-        startDragging?: () => Promise<void> | void;
-        toggleMaximize?: () => Promise<void> | void;
-      };
+      getCurrentWindow?: () => HeaderTauriWindow | undefined;
     };
   };
 };
 
-function handleHeaderMouseDown(e: React.MouseEvent<HTMLElement>) {
-  if (e.button !== 0 || e.detail !== 1) return;
-  const target = e.target as HTMLElement | null;
-  if (!target || target.closest(NO_DRAG_SELECTOR)) return;
-  const tauriWin = (window as unknown as TauriGlobalWindow).__TAURI__?.window?.getCurrentWindow?.();
-  void tauriWin?.startDragging?.();
+export type HeaderPointerEventLike = {
+  button: number;
+  detail: number;
+  ctrlKey?: boolean;
+  target: EventTarget | null;
+  preventDefault?: () => void;
+};
+
+type ClosestCapable = { closest: (selector: string) => Element | null };
+
+function hasClosest(v: unknown): v is ClosestCapable {
+  return Boolean(v && typeof v === "object" && typeof (v as { closest?: unknown }).closest === "function");
 }
 
-function handleHeaderDoubleClick(e: React.MouseEvent<HTMLElement>) {
-  const target = e.target as HTMLElement | null;
-  if (!target || target.closest(NO_DRAG_SELECTOR)) return;
-  const tauriWin = (window as unknown as TauriGlobalWindow).__TAURI__?.window?.getCurrentWindow?.();
-  void tauriWin?.toggleMaximize?.();
+function resolveHeaderElement(target: EventTarget | null): ClosestCapable | null {
+  if (hasClosest(target)) return target;
+  if (target && typeof target === "object") {
+    const parent = (target as { parentElement?: unknown }).parentElement;
+    if (hasClosest(parent)) return parent;
+  }
+  return null;
+}
+
+function isInteractiveHeaderTarget(target: EventTarget | null): boolean {
+  const el = resolveHeaderElement(target);
+  if (!el) return true;
+  return Boolean(el.closest(HEADER_NO_DRAG_SELECTOR));
+}
+
+export function createHeaderWindowController(
+  getTauriWindow: () => HeaderTauriWindow | undefined = () =>
+    typeof window !== "undefined"
+      ? (window as unknown as TauriGlobalWindow).__TAURI__?.window?.getCurrentWindow?.()
+      : undefined,
+  now: () => number = () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
+  debounceMs: number = HEADER_MAXIMIZE_DEBOUNCE_MS,
+) {
+  let lastMaximizeToggleAt = -Infinity;
+
+  const onMouseDown = (e: HeaderPointerEventLike): boolean => {
+    // Strictly gate dragging to primary single-click (detail === 1).
+    // Never invoke startDragging() on the 2nd click of a double-click (detail >= 2),
+    // non-primary buttons, or macOS Ctrl+Click context clicks.
+    if (e.button !== 0 || e.detail !== 1 || e.ctrlKey) return false;
+    if (isInteractiveHeaderTarget(e.target)) return false;
+    const tauriWin = getTauriWindow();
+    if (!tauriWin?.startDragging) return false;
+    e.preventDefault?.();
+    void Promise.resolve(tauriWin.startDragging()).catch(() => {});
+    return true;
+  };
+
+  const onDoubleClick = (e: HeaderPointerEventLike): boolean => {
+    if (e.button !== 0 || e.ctrlKey) return false;
+    if (isInteractiveHeaderTarget(e.target)) return false;
+    const tauriWin = getTauriWindow();
+    if (!tauriWin?.toggleMaximize) return false;
+    const t = now();
+    if (t - lastMaximizeToggleAt < debounceMs) return false;
+    lastMaximizeToggleAt = t;
+    e.preventDefault?.();
+    void Promise.resolve(tauriWin.toggleMaximize()).catch(() => {});
+    return true;
+  };
+
+  const reset = () => {
+    lastMaximizeToggleAt = -Infinity;
+  };
+
+  return { onMouseDown, onDoubleClick, reset };
+}
+
+const headerWindowController = createHeaderWindowController();
+
+export function handleHeaderMouseDown(e: React.MouseEvent<HTMLElement>) {
+  headerWindowController.onMouseDown(e);
+}
+
+export function handleHeaderDoubleClick(e: React.MouseEvent<HTMLElement>) {
+  headerWindowController.onDoubleClick(e);
 }
 
 // =========================================================================================
@@ -205,19 +280,22 @@ export function Header({ layout }: { layout: StudioLayout }) {
   const canReview = view === "studio" || hasActiveDoc;
   const dirty = hasActiveDoc && docStore.dirty;
 
+  // Single canonical window drag + double-click zoom path via React handlers below.
+  // Intentionally omit `data-tauri-drag-region` so Tauri v2's injected `drag.js`
+  // (`mouseup` detail===2 -> `internal_toggle_maximize`) never races with React's
+  // `onDoubleClick` (`toggleMaximize()`) and bounces macOS window zoom back.
   return (
     <header
       className="app-header"
-      data-tauri-drag-region=""
       data-testid="app-header"
       onMouseDown={handleHeaderMouseDown}
       onDoubleClick={handleHeaderDoubleClick}
     >
       {/* Left: 25 px emblem + FigSmith 18/640, sidebar toggle, Home, document title */}
-      <div className="header-left" data-tauri-drag-region="">
-        <div className="brand" data-tauri-drag-region="">
+      <div className="header-left">
+        <div className="brand">
           <FigSmithMark size={25} className="brand-emblem" />
-          <span className="brand-wordmark" data-tauri-drag-region="">
+          <span className="brand-wordmark">
             FigSmith
           </span>
         </div>
@@ -247,7 +325,7 @@ export function Header({ layout }: { layout: StudioLayout }) {
         </RichTooltip>
 
         {hasActiveDoc && layout.header.showTitle && (
-          <div className="doc-title-wrap" data-tauri-drag-region="">
+          <div className="doc-title-wrap">
             {editingTitle !== null ? (
               <input
                 autoFocus
@@ -312,7 +390,7 @@ export function Header({ layout }: { layout: StudioLayout }) {
       </RichTooltip>
 
       {/* Right: Privacy pill, divider, theme toggle, Help ?, >_ Copilot ⌘J, quiet Reviewer #2 */}
-      <div className="header-right" data-tauri-drag-region="">
+      <div className="header-right">
         <div className="menu-anchor">
           <button
             type="button"
@@ -363,7 +441,7 @@ export function Header({ layout }: { layout: StudioLayout }) {
           )}
         </div>
 
-        <i className="divider" data-tauri-drag-region="" />
+        <i className="divider" />
 
         <RichTooltip id="theme-toggle" placement="bottom">
           <button

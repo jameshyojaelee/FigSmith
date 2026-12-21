@@ -142,7 +142,7 @@ jobs:
           done
           cargo check --target wasm32-unknown-unknown -p figsmith-svg -p figsmith-bio -p figsmith-core -p figsmith-pdf -p figsmith-export -p figsmith-wasm
 
-      - name: Run Clippy, tests & template validation (workspace, desktop, @figsmith/cli & 51 templates)
+      - name: Run Clippy, tests & template validation (workspace, desktop, @figsmith/cli & 52 templates)
         shell: bash
         run: |
           set -euo pipefail

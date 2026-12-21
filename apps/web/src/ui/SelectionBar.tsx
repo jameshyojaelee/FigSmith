@@ -15,12 +15,15 @@ import {
   ChevronDown,
   Copy,
   Group,
+  PackageCheck,
   Palette,
+  Scissors,
   Trash2,
   Ungroup,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BASE_PX_PER_MM } from "../render/CanvasRenderer";
+import { canBreakApart, canEmbedSelection, describeBreakApart } from "../scene/breakApart";
 import { hasPose, parentMap, union, worldBounds } from "../scene/geometry";
 import type { Box, FigSmithDocV1, GroupNode, IconNode, Id, SceneNode } from "../scene/types";
 import * as A from "../state/actions";
@@ -41,6 +44,11 @@ export type SelectionCapabilities = {
   alignReason: string | null;
   distributeReason: string | null;
   deleteReason: string | null;
+  canBreakApart: boolean;
+  breakApartLabel: string;
+  canEmbed: boolean;
+  canEmbedVectors: boolean;
+  embedLabel: string;
 };
 
 export function computeSelectionCapabilities(doc: FigSmithDocV1, selection: Id[]): SelectionCapabilities {
@@ -107,6 +115,9 @@ export function computeSelectionCapabilities(doc: FigSmithDocV1, selection: Id[]
 
   const deleteReason = unlocked.length === 0 ? "Selected objects are locked" : null;
 
+  const breakCap = describeBreakApart(doc, selection);
+  const embedCap = canEmbedSelection(doc, selection);
+
   return {
     nodes,
     dupReason,
@@ -120,6 +131,11 @@ export function computeSelectionCapabilities(doc: FigSmithDocV1, selection: Id[]
     alignReason,
     distributeReason,
     deleteReason,
+    canBreakApart: canBreakApart(doc, selection),
+    breakApartLabel: breakCap.label,
+    canEmbed: embedCap.canEmbed,
+    canEmbedVectors: embedCap.canEmbedVectors,
+    embedLabel: embedCap.label,
   };
 }
 
@@ -224,6 +240,36 @@ function ActionButtons({
           >
             <Palette size={14} strokeWidth={1.75} />
             <span>{caps.iconStyleLabel}</span>
+          </button>
+        </RichTooltip>
+      )}
+
+      {caps.canBreakApart && (
+        <RichTooltip id="break-apart" placement="top">
+          <button
+            type="button"
+            className={`${btnCls} sel-btn-text`}
+            data-testid="sel-break-apart"
+            aria-label={caps.breakApartLabel}
+            onClick={() => void A.breakApartSelectionAction()}
+          >
+            <Scissors size={14} strokeWidth={1.75} />
+            <span>Break Apart</span>
+          </button>
+        </RichTooltip>
+      )}
+
+      {caps.canEmbed && (
+        <RichTooltip id="embed-panel" placement="top">
+          <button
+            type="button"
+            className={`${btnCls} sel-btn-text`}
+            data-testid="sel-embed-panel"
+            aria-label={caps.embedLabel}
+            onClick={() => void A.embedSelectionAction(caps.canEmbedVectors ? "vectors" : "raster")}
+          >
+            <PackageCheck size={14} strokeWidth={1.75} />
+            <span>Embed</span>
           </button>
         </RichTooltip>
       )}
@@ -378,7 +424,11 @@ export function SelectionBar({ dragging }: { dragging: boolean }) {
     const handleTopClearance = hasRotateHandle ? 30 : 6;
 
     const barH = 40;
-    const barW = caps.hasIcons ? 318 : 244;
+    const barW =
+      244 +
+      (caps.hasIcons ? 74 : 0) +
+      (caps.canBreakApart ? 96 : 0) +
+      (caps.canEmbed ? 72 : 0);
     const pad = 12;
     const usableLeft = insets.left + pad;
     const usableRight = cssW - insets.right - pad;

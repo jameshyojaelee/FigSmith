@@ -3,6 +3,7 @@
 import { wasmRuntime } from "../bridge/engine";
 import { env } from "../bridge/platform";
 import { playbackStore } from "../motion/playbackStore";
+import { canEmbedSelection, describeBreakApart } from "../scene/breakApart";
 import { JOURNAL_SPECS, PALETTE_LABEL, PRESET_LABEL } from "../scene/registry";
 import type { Palette, Preset } from "../scene/types";
 import * as A from "../state/actions";
@@ -190,6 +191,38 @@ export function buildCommands(): Command[] {
     { id: "rotate-cw", title: "Rotate +90° Clockwise", group: "Arrange", run: () => void A.rotateSelectionBy(90), disabled: needSel },
     { id: "rotate-ccw", title: "Rotate −90° Counter-Clockwise", group: "Arrange", run: () => void A.rotateSelectionBy(-90), disabled: needSel },
     { id: "convert-to-path", title: "Convert Shape to Editable Bézier Path", group: "Arrange", run: () => void A.convertSelectionToPath(), disabled: needSel },
+    {
+      id: "break-apart",
+      title: "Break Apart / Expand (Release Compound Path)",
+      group: "Arrange",
+      keys: "Mod+Shift+B",
+      run: () => void A.breakApartSelectionAction(),
+      disabled: () => describeBreakApart(docStore.doc, studio.get().selection).disabledReason,
+    },
+    {
+      id: "break-apart-flatten",
+      title: "Break Apart & Flatten (Ungroup to Sibling Paths)",
+      group: "Arrange",
+      run: () => void A.breakApartSelectionAction({ flatten: true }),
+      disabled: () => describeBreakApart(docStore.doc, studio.get().selection).disabledReason,
+    },
+    {
+      id: "embed-panel-raster",
+      title: "Embed Linked Image into Document",
+      group: "Arrange",
+      run: () => void A.embedSelectionAction("raster"),
+      disabled: () => canEmbedSelection(docStore.doc, studio.get().selection).disabledReason,
+    },
+    {
+      id: "embed-panel-vectors",
+      title: "Embed Linked SVG as Editable Vectors",
+      group: "Arrange",
+      run: () => void A.embedSelectionAction("vectors"),
+      disabled: () => {
+        const cap = canEmbedSelection(docStore.doc, studio.get().selection);
+        return cap.canEmbedVectors ? null : (cap.disabledReason ?? "Select a linked SVG panel");
+      },
+    },
     { id: "pathfinder-unite", title: "Pathfinder: Unite Shapes", group: "Arrange", run: () => void A.applyPathfinder("unite"), disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ shapes or paths") },
     { id: "pathfinder-subtract", title: "Pathfinder: Minus Front", group: "Arrange", run: () => void A.applyPathfinder("subtract"), disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ shapes or paths") },
     { id: "pathfinder-intersect", title: "Pathfinder: Intersect", group: "Arrange", run: () => void A.applyPathfinder("intersect"), disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ shapes or paths") },

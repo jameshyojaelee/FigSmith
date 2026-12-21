@@ -136,3 +136,108 @@ test("4. Toggling Rulers (⌘R) renders millimeter rulers, and Pen (P) draws a r
 
   await page.screenshot({ path: path.join(SHOT_DIR, "pro-studio-tools.png") });
 });
+
+test("5. Break Apart / Expand decomposes a biological primitive into editable vector nodes and ⌘Z restores it in one step", async ({
+  page,
+}) => {
+  await bootStudio(page, "dark");
+
+  // Insert a real parametric lipid bilayer via Command Palette (⌘K)
+  await page.keyboard.press(`${mod}+k`);
+  const paletteInput = page.getByLabel("Command search");
+  await expect(paletteInput).toBeVisible();
+  await paletteInput.fill("Insert Lipid Bilayer");
+  await paletteInput.press("Enter");
+  await expect(paletteInput).toHaveCount(0);
+
+  // Capture initial membrane node ID and document node snapshot
+  const before = await page.evaluate(() => {
+    const doc = (window as any).__figsmith.doc();
+    const membranes = Object.values(doc.nodes).filter((n: any) => n.type === "parametric_membrane") as any[];
+    return {
+      membraneId: membranes.at(-1)?.id ?? null,
+      membraneCount: membranes.length,
+      totalNodes: Object.keys(doc.nodes).length,
+    };
+  });
+  expect(before.membraneId).toBeTruthy();
+
+  // Verify the Inspector Design tab surfaces Object · Expand & Embed + Break Apart button
+  const expandSection = page.getByTestId("transform-expand-embed-section");
+  await expect(expandSection).toBeVisible();
+  const breakBtn = page.getByTestId("btn-break-apart");
+  await expect(breakBtn).toBeVisible();
+  await expect(breakBtn).toBeEnabled();
+  await expect(page.getByTestId("btn-break-apart-flatten")).toBeVisible();
+
+  // Verify RichTooltip explains Illustrator Expand equivalent
+  await breakBtn.hover();
+  const tip = page.locator(".fs-rich-tip");
+  await expect(tip).toBeVisible({ timeout: 3000 });
+  await expect(tip).toContainText(/Break Apart/i);
+  await expect(tip).toContainText(/Illustrator/i);
+
+  // Click Break Apart / Expand -> decomposes membrane into real editable vector nodes
+  await breakBtn.click();
+
+  await expect
+    .poll(async () => {
+      return await page.evaluate((origId: string) => {
+        const doc = (window as any).__figsmith.doc();
+        const nodes = Object.values(doc.nodes) as any[];
+        const editableCount = nodes.filter((n) => n.type === "vector_path" || n.type === "shape").length;
+        return {
+          origStillPresent: Boolean(doc.nodes[origId]),
+          editableCount,
+          totalNodes: nodes.length,
+        };
+      }, before.membraneId);
+    })
+    .toMatchObject({
+      origStillPresent: false,
+    });
+
+  const expanded = await page.evaluate((origId: string) => {
+    const doc = (window as any).__figsmith.doc();
+    const nodes = Object.values(doc.nodes) as any[];
+    const editableNodes = nodes.filter((n) => n.type === "vector_path" || n.type === "shape");
+    const expandedGroups = nodes.filter((n) => n.type === "group" && n.panel === null && n.children.length > 0);
+    return {
+      origStillPresent: Boolean(doc.nodes[origId]),
+      editableCount: editableNodes.length,
+      groupCount: expandedGroups.length,
+      totalNodes: nodes.length,
+    };
+  }, before.membraneId);
+
+  expect(expanded.origStillPresent).toBe(false);
+  expect(expanded.editableCount).toBeGreaterThanOrEqual(8);
+  expect(expanded.groupCount).toBeGreaterThanOrEqual(1);
+  expect(expanded.totalNodes).toBeGreaterThan(before.totalNodes);
+
+  // Press ⌘Z / Ctrl+Z -> single-step atomic Undo restores the exact original parametric membrane
+  await page.keyboard.press(`${mod}+z`);
+
+  await expect
+    .poll(async () => {
+      return await page.evaluate((origId: string) => {
+        const doc = (window as any).__figsmith.doc();
+        return {
+          restoredType: doc.nodes[origId]?.type ?? null,
+          totalNodes: Object.keys(doc.nodes).length,
+        };
+      }, before.membraneId);
+    })
+    .toEqual({
+      restoredType: "parametric_membrane",
+      totalNodes: before.totalNodes,
+    });
+
+  // Verify ⌘K exposes Break Apart & Embed commands
+  await page.keyboard.press(`${mod}+k`);
+  await expect(paletteInput).toBeVisible();
+  await paletteInput.fill("Break Apart");
+  await expect(page.getByRole("dialog", { name: "Command palette" })).toContainText(/Break Apart \/ Expand/i);
+  await expect(page.getByRole("dialog", { name: "Command palette" })).toContainText(/Break Apart & Flatten/i);
+  await paletteInput.press("Escape");
+});

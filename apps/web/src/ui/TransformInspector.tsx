@@ -11,10 +11,14 @@ import {
   AlignVerticalSpaceAround,
   FlipHorizontal2,
   FlipVertical2,
+  Layers,
+  PackageCheck,
   PenTool,
   Pipette,
   RotateCcw,
   RotateCw,
+  Scissors,
+  Shapes,
 } from "lucide-react";
 import { useState } from "react";
 import { RichTooltip } from "./RichTooltip";
@@ -91,6 +95,21 @@ export interface TransformInspectorProps {
   onAlign?: (op: AlignOperation, reference: AlignReference) => void;
   onPathfinder?: (op: PathfinderOperation) => void;
   onConvertToPath?: () => void;
+
+  // Object / Expand & Embed
+  showExpandEmbed?: boolean;
+  canBreakApart?: boolean;
+  breakApartKind?: "icon" | "primitive" | "compound_path" | "shape" | "group" | "linked_panel" | "mixed" | "none";
+  breakApartLabel?: string;
+  breakApartDisabledReason?: string | null;
+  canFlattenBreakApart?: boolean;
+  onBreakApart?: () => void;
+  onBreakApartFlatten?: () => void;
+  canEmbedPanel?: boolean;
+  canEmbedVectors?: boolean;
+  isAlreadyEmbedded?: boolean;
+  onEmbedRaster?: () => void;
+  onEmbedVectors?: () => void;
 
   // Stroke & style
   fill?: string | null;
@@ -284,6 +303,19 @@ export function TransformInspectorView({
   onAlign,
   onPathfinder,
   onConvertToPath,
+  showExpandEmbed = false,
+  canBreakApart = false,
+  breakApartKind = "none",
+  breakApartLabel,
+  breakApartDisabledReason = null,
+  canFlattenBreakApart = false,
+  onBreakApart,
+  onBreakApartFlatten,
+  canEmbedPanel = false,
+  canEmbedVectors = false,
+  isAlreadyEmbedded = false,
+  onEmbedRaster,
+  onEmbedVectors,
   fill = null,
   stroke = "#233044",
   strokePt = 1.25,
@@ -463,7 +495,95 @@ export function TransformInspectorView({
         </div>
       </section>
 
-      {/* 3. Pathfinder (4-button visual row) + Convert Shape to Editable Bézier Path */}
+      {/* 3. Object / Expand & Embed (icons, bio primitives, groups, compound paths, linked panels) */}
+      {showExpandEmbed && (
+        <section style={sectionStyle} data-testid="transform-expand-embed-section">
+          <h4 style={subHeadStyle}>Object · Expand &amp; Embed</h4>
+          <div style={{ display: "flex", gap: 6 }}>
+            <RichTooltip
+              id="break-apart"
+              placement="top"
+              disabledReason={!canBreakApart ? (breakApartDisabledReason ?? undefined) : undefined}
+            >
+              <button
+                type="button"
+                data-testid="btn-break-apart"
+                disabled={!canBreakApart || disabled}
+                aria-label={breakApartLabel ?? "Break Apart / Expand"}
+                style={{ ...btnBase, flex: 1, justifyContent: "space-between", padding: "6px 8px" }}
+                onClick={() => onBreakApart?.()}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  <Scissors size={13} />
+                  <span>{breakApartKind === "compound_path" ? "Release Compound Path" : "Break Apart / Expand"}</span>
+                </span>
+                <kbd
+                  style={{
+                    fontSize: 10,
+                    fontFamily: "var(--mono)",
+                    color: "var(--muted)",
+                    background: "var(--panel)",
+                    border: "1px solid var(--rim)",
+                    borderRadius: 4,
+                    padding: "1px 4px",
+                  }}
+                >
+                  ⌘⇧B
+                </kbd>
+              </button>
+            </RichTooltip>
+            {canFlattenBreakApart && onBreakApartFlatten && (
+              <RichTooltip id="break-apart" placement="top" disabledReason={!canBreakApart ? (breakApartDisabledReason ?? undefined) : undefined}>
+                <button
+                  type="button"
+                  data-testid="btn-break-apart-flatten"
+                  disabled={!canBreakApart || disabled}
+                  aria-label="Break Apart and Flatten directly to sibling paths"
+                  title="Expand & ungroup directly into sibling paths"
+                  style={{ ...btnBase, padding: "6px 8px" }}
+                  onClick={() => onBreakApartFlatten()}
+                >
+                  <Layers size={13} />
+                  <span>Flatten</span>
+                </button>
+              </RichTooltip>
+            )}
+          </div>
+
+          {canEmbedPanel && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+              <RichTooltip id="embed-panel" placement="top">
+                <button
+                  type="button"
+                  data-testid="btn-embed-image"
+                  disabled={disabled}
+                  style={{ ...btnBase, width: "100%" }}
+                  onClick={() => onEmbedRaster?.()}
+                >
+                  <PackageCheck size={13} />
+                  <span>{isAlreadyEmbedded ? "Re-Embed Image (.figsmith)" : "Embed Image"}</span>
+                </button>
+              </RichTooltip>
+              {canEmbedVectors && (
+                <RichTooltip id="embed-vectors" placement="top">
+                  <button
+                    type="button"
+                    data-testid="btn-embed-vectors"
+                    disabled={disabled}
+                    style={{ ...btnActive, width: "100%" }}
+                    onClick={() => onEmbedVectors?.()}
+                  >
+                    <Shapes size={13} />
+                    <span>Embed as Editable Vectors</span>
+                  </button>
+                </RichTooltip>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 4. Pathfinder (4-button visual row) + Convert Shape to Editable Bézier Path */}
       <section style={sectionStyle} data-testid="transform-pathfinder-section">
         <h4 style={subHeadStyle}>Pathfinder</h4>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5 }}>

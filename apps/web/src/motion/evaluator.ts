@@ -7,6 +7,8 @@ import type { Box, FigSmithDocV1, Hex, Id } from "../scene/types";
 import { clamp, clamp01, easeOut, evalEasing, lerp, quartOut, smootherstep, smoothstep, spring } from "./easing";
 import {
   MOTION_PRESETS,
+  type ClipRevealDirection,
+  type ClipRevealState,
   type CompiledBeat,
   type CompiledCreditInfo,
   type CompiledMotionPlan,
@@ -26,11 +28,36 @@ import {
 
 const ENTRANCE_KINDS = new Set<MotionAction["kind"]>([
   "reveal",
+  "clip_reveal",
   "fade_in",
   "draw_connector",
   "scale_pop",
   "slide_in",
 ]);
+
+const VALID_CLIP_DIRECTIONS = new Set<ClipRevealDirection>([
+  "left_to_right",
+  "right_to_left",
+  "bottom_to_top",
+  "top_to_bottom",
+]);
+
+const MAX_MOVE_TO_MM = 500;
+const MAX_STAGGER_S = 30;
+
+function actionStaggerS(act: MotionAction): number | undefined {
+  switch (act.kind) {
+    case "fade_in":
+    case "fade_out":
+    case "move_to":
+    case "clip_reveal":
+    case "scale_pop":
+    case "pulse_highlight":
+      return act.staggerS;
+    default:
+      return undefined;
+  }
+}
 
 const CREDIT_SLATE_FOOTER = "Assembled with FigSmith (MIT) · Open BioSuite";
 
@@ -215,11 +242,37 @@ export function compileMotionPlan(doc: FigSmithDocV1): CompiledMotionPlan {
 
   const tracksByNode = new Map<Id, MotionAction[]>();
   const globalActions: { nodeId: Id; action: MotionAction }[] = [];
+  const pushTrackAction = (nid: Id, act: MotionAction) => {
+    let list = tracksByNode.get(nid);
+    if (!list) {
+      list = [];
+      tracksByNode.set(nid, list);
+    }
+    list.push(act);
+  };
   if (m) {
     for (const tr of m.tracks) {
-      const sorted = [...tr.actions].sort((a, b) => a.startS - b.startS || compareUtf8(a.kind, b.kind));
-      tracksByNode.set(tr.nodeId, sorted);
-      for (const action of sorted) {
+      const targetNode = doc.nodes[tr.nodeId];
+      for (const action of tr.actions) {
+        const stagger = actionStaggerS(action);
+        if (
+          stagger !== undefined &&
+          Number.isFinite(stagger) &&
+          stagger > 0 &&
+          targetNode?.type === "group" &&
+          targetNode.children.length > 0
+        ) {
+          targetNode.children.forEach((childId, childIdx) => {
+            const shifted = {
+              ...action,
+              startS: action.startS + childIdx * stagger,
+              staggerS: undefined,
+            } as MotionAction;
+            pushTrackAction(childId, shifted);
+          });
+        } else {
+          pushTrackAction(tr.nodeId, action);
+        }
         if (
           action.kind === "camera_move" ||
           action.kind === "style_toggle" ||
@@ -230,6 +283,10 @@ export function compileMotionPlan(doc: FigSmithDocV1): CompiledMotionPlan {
         }
       }
     }
+  }
+  for (const [nid, list] of tracksByNode) {
+    list.sort((a, b) => a.startS - b.startS || compareUtf8(a.kind, b.kind));
+    tracksByNode.set(nid, list);
   }
   globalActions.sort((a, b) => a.action.startS - b.action.startS || compareUtf8(a.nodeId, b.nodeId));
 
@@ -581,11 +638,13 @@ export function evaluateMotion(
     const labelDimFactor = computedDim;
 
     let opacityState = 1.0;
+    let fadeOutScale = 1.0;
     let tx = 0;
     let ty = 0;
     let scale = 1.0;
     let rotationDeg = 0;
     let revealProgress = 1.0;
+    let clipRect: ClipRevealState | undefined;
     let drawProgress = 1.0;
     let drawMode: NodeMotionState["drawMode"] = "none";
     let dashMorph = 1.0;
@@ -597,8 +656,10 @@ export function evaluateMotion(
       let firstEntranceStart = Infinity;
       let firstFadeOutStart = Infinity;
       let firstSlideInIdx = -1;
+      let firstMoveToIdx = -1;
       let firstScalePopIdx = -1;
       let firstRevealIdx = -1;
+      let firstClipRevealIdx = -1;
       let firstDrawIdx = -1;
 
       actions.forEach((act, idx) => {
@@ -609,8 +670,10 @@ export function evaluateMotion(
           firstFadeOutStart = act.startS;
         }
         if (act.kind === "slide_in" && firstSlideInIdx < 0) firstSlideInIdx = idx;
+        if (act.kind === "move_to" && firstMoveToIdx < 0) firstMoveToIdx = idx;
         if (act.kind === "scale_pop" && firstScalePopIdx < 0) firstScalePopIdx = idx;
         if (act.kind === "reveal" && firstRevealIdx < 0) firstRevealIdx = idx;
+        if (act.kind === "clip_reveal" && firstClipRevealIdx < 0) firstClipRevealIdx = idx;
         if (act.kind === "draw_connector" && firstDrawIdx < 0) firstDrawIdx = idx;
       });
 
@@ -647,11 +710,72 @@ export function evaluateMotion(
           case "fade_in": {
             if (beforeStart) break;
             opacityState = finished ? 1.0 : lerp(opacityState, 1.0, eased);
+            fadeOutScale = finished ? 1.0 : lerp(fadeOutScale, 1.0, eased);
             break;
           }
           case "fade_out": {
             if (beforeStart) break;
-            opacityState = finished ? 0.0 : lerp(opacityState, 0.0, eased);
+            const toOp = Number.isFinite(act.toOpacity) ? clamp01(act.toOpacity!) : 0.0;
+            const rawScaleEnd = Number.isFinite(act.scaleEnd) ? clamp(act.scaleEnd!, 0.05, 2.0) : 0.92;
+            const targetScale = node.type === "scale_bar" ? 1.0 : rawScaleEnd;
+            const holdEnd = act.holdEnd !== false;
+            if (finished) {
+              if (holdEnd) {
+                opacityState = toOp;
+                fadeOutScale = targetScale;
+              }
+            } else {
+              opacityState = lerp(opacityState, toOp, eased);
+              fadeOutScale = lerp(fadeOutScale, targetScale, eased);
+            }
+            break;
+          }
+          case "move_to": {
+            const fromDx = Number.isFinite(act.fromDxMm) ? act.fromDxMm! : 0;
+            const fromDy = Number.isFinite(act.fromDyMm) ? act.fromDyMm! : 0;
+            const toDx = Number.isFinite(act.dxMm) ? act.dxMm : 0;
+            const toDy = Number.isFinite(act.dyMm) ? act.dyMm : 0;
+            const arc = Number.isFinite(act.arcMm) ? act.arcMm! : 0;
+            const holdEnd = act.holdEnd !== false;
+            if (beforeStart) {
+              if (idx === firstMoveToIdx) {
+                tx += fromDx;
+                ty += fromDy;
+              }
+              break;
+            }
+            if (finished) {
+              if (holdEnd) {
+                tx += toDx;
+                ty += toDy;
+              }
+              break;
+            }
+            const vx = toDx - fromDx;
+            const vy = toDy - fromDy;
+            const chord = Math.hypot(vx, vy);
+            const nx = chord > 1e-6 ? -vy / chord : 0;
+            const ny = chord > 1e-6 ? vx / chord : -1;
+            const bulge = 4 * eased * (1 - eased) * arc;
+            tx += lerp(fromDx, toDx, eased) + bulge * nx;
+            ty += lerp(fromDy, toDy, eased) + bulge * ny;
+            break;
+          }
+          case "clip_reveal": {
+            const direction: ClipRevealDirection = act.direction ?? "left_to_right";
+            if (beforeStart) {
+              if (shouldHoldPreStart(idx === firstClipRevealIdx, act.startS) && !hasOverlappingFadeIn(act.startS)) {
+                clipRect = { direction, progress: 0 };
+                revealProgress = 0;
+              }
+              break;
+            }
+            const prog = clamp01(eased);
+            clipRect = { direction, progress: prog };
+            revealProgress = Math.min(revealProgress, prog);
+            if (!hasOverlappingFadeIn(act.startS)) {
+              opacityState = finished ? Math.max(opacityState, 1.0) : Math.max(opacityState, clamp01(rawU / 0.08));
+            }
             break;
           }
           case "reveal": {
@@ -754,8 +878,11 @@ export function evaluateMotion(
       });
     }
 
+    scale *= fadeOutScale;
     const finalOpacity = clamp01(opacityState * dimFactor);
-    const visible = finalOpacity >= 0.002 && drawProgress > 0.0005 && revealProgress > 0.0005;
+    const clipProgress = clipRect ? clipRect.progress : 1.0;
+    const visible =
+      finalOpacity >= 0.002 && drawProgress > 0.0005 && revealProgress > 0.0005 && clipProgress > 0.0005;
     const baseBox = plan.baseWorldBounds.get(id) ?? null;
     const animBox = baseBox ? transformBoxApprox(baseBox, tx, ty, scale) : null;
 
@@ -765,9 +892,12 @@ export function evaluateMotion(
       dimFactor,
       labelDimFactor,
       translateMm: [tx, ty],
+      translateXMm: tx,
+      translateYMm: ty,
       scale,
       rotationDeg,
       revealProgress,
+      ...(clipRect ? { clipRect } : {}),
       drawProgress,
       drawMode,
       dashMorph,
@@ -1040,13 +1170,48 @@ export function validateMotionLocal(doc: FigSmithDocV1): MotionValidationReport 
           pointer: `${ap}/kind`,
         });
       }
-      if (node?.type === "scale_bar" && (act.kind === "scale_pop" || act.kind === "slide_in")) {
+      if (node?.type === "scale_bar" && (act.kind === "scale_pop" || act.kind === "slide_in" || act.kind === "move_to")) {
         issues.push({
           severity: "error",
           code: "MOTION_SCALE_BAR_TRANSFORM",
           message: `Independent transform "${act.kind}" is forbidden on scale_bar "${tr.nodeId}".`,
           pointer: `${ap}/kind`,
         });
+      }
+      const stagger = actionStaggerS(act);
+      if (stagger !== undefined && (!Number.isFinite(stagger) || stagger < 0 || stagger > MAX_STAGGER_S)) {
+        issues.push({ severity: "error", code: "MOTION_STAGGER_RANGE", message: "staggerS must be in [0, 30].", pointer: `${ap}/staggerS` });
+      }
+      if (act.kind === "move_to") {
+        if (!Number.isFinite(act.dxMm) || Math.abs(act.dxMm) > MAX_MOVE_TO_MM) {
+          issues.push({ severity: "error", code: "MOTION_MOVE_RANGE", message: "move_to dxMm must be within [-500, 500].", pointer: `${ap}/dxMm` });
+        }
+        if (!Number.isFinite(act.dyMm) || Math.abs(act.dyMm) > MAX_MOVE_TO_MM) {
+          issues.push({ severity: "error", code: "MOTION_MOVE_RANGE", message: "move_to dyMm must be within [-500, 500].", pointer: `${ap}/dyMm` });
+        }
+        if (act.fromDxMm !== undefined && (!Number.isFinite(act.fromDxMm) || Math.abs(act.fromDxMm) > MAX_MOVE_TO_MM)) {
+          issues.push({ severity: "error", code: "MOTION_MOVE_RANGE", message: "move_to fromDxMm must be within [-500, 500].", pointer: `${ap}/fromDxMm` });
+        }
+        if (act.fromDyMm !== undefined && (!Number.isFinite(act.fromDyMm) || Math.abs(act.fromDyMm) > MAX_MOVE_TO_MM)) {
+          issues.push({ severity: "error", code: "MOTION_MOVE_RANGE", message: "move_to fromDyMm must be within [-500, 500].", pointer: `${ap}/fromDyMm` });
+        }
+        if (act.arcMm !== undefined && (!Number.isFinite(act.arcMm) || Math.abs(act.arcMm) > MAX_MOVE_TO_MM)) {
+          issues.push({ severity: "error", code: "MOTION_MOVE_RANGE", message: "move_to arcMm must be within [-500, 500].", pointer: `${ap}/arcMm` });
+        }
+      }
+      if (act.kind === "fade_out") {
+        if (act.toOpacity !== undefined && (!Number.isFinite(act.toOpacity) || act.toOpacity < 0 || act.toOpacity > 1)) {
+          issues.push({ severity: "error", code: "MOTION_FADE_OPACITY", message: "fade_out toOpacity must be in [0, 1].", pointer: `${ap}/toOpacity` });
+        }
+        if (act.scaleEnd !== undefined && (!Number.isFinite(act.scaleEnd) || act.scaleEnd < 0.05 || act.scaleEnd > 2.0)) {
+          issues.push({ severity: "error", code: "MOTION_SCALE_RANGE", message: "fade_out scaleEnd must be in [0.05, 2.0].", pointer: `${ap}/scaleEnd` });
+        }
+        if (node?.type === "scale_bar" && act.scaleEnd !== undefined && Math.abs(act.scaleEnd - 1.0) > 1e-6) {
+          issues.push({ severity: "error", code: "MOTION_SCALE_BAR_TRANSFORM", message: `fade_out scaleEnd != 1 is forbidden on scale_bar "${tr.nodeId}".`, pointer: `${ap}/scaleEnd` });
+        }
+      }
+      if (act.kind === "clip_reveal" && act.direction !== undefined && !VALID_CLIP_DIRECTIONS.has(act.direction)) {
+        issues.push({ severity: "error", code: "MOTION_CLIP_DIRECTION", message: "clip_reveal direction must be a valid wipe direction.", pointer: `${ap}/direction` });
       }
       if (act.kind === "scale_pop" && (!Number.isFinite(act.fromScale) || act.fromScale < 0.05 || act.fromScale > 4.0)) {
         issues.push({ severity: "error", code: "MOTION_SCALE_RANGE", message: "scale_pop fromScale must be in [0.05, 4.0].", pointer: `${ap}/fromScale` });

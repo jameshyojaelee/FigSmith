@@ -41,6 +41,7 @@ Draw bespoke scientific geometry directly in millimeters without switching apps:
 - **Direct Selection (`A`):** Adjust individual `PathAnchor` points and cubic handles (`inX/inY`, `outX/outY`), convert between smooth and corner nodes, and attach stroke markers (`arrow`, `tbar`, `circle`, `diamond`) or dash arrays.
 - **Pathfinder Booleans:** Select two or more closed paths and apply **Unite**, **Subtract**, **Intersect**, or **Exclude** from the Inspector to create custom cutouts, organelles, and cross-sections.
 - **Eyedropper (`I`):** Sample fill, stroke color, stroke width (`pt`), and dash pattern from any object onto your active selection.
+- **Break Apart / Expand (`⌘⇧B`) & Embed:** Decompose icons, phospholipid bilayers, 130° B-DNA helices, microplates, labware, groups, shapes, or multi-subpath compound paths into directly editable vector nodes (or use **Flatten** to drop pieces as sibling paths). For linked panels, use **Embed Image** to bake micrographs self-contained into `.figsmith`, or **Embed as Editable Vectors** to convert linked SVGs into native editable paths—all reversible in a single `⌘Z` undo step.
 - **Millimeter Rulers & Guides (`⌘R`):** Toggle exact physical mm rulers and drag snap guides straight onto the artboard. Use Arrow keys to nudge by `0.1 mm` (`Shift+Arrow`: `1.0 mm`, `Alt+Arrow`: `0.01 mm`).
 
 ---
@@ -152,6 +153,8 @@ Blocking errors exit with code `4`. Score when all 15 checks complete: `max(0, 1
 | `⌘R` Show/Hide Rulers | `⌘R` Millimeter Rulers & Guides | Drag horizontal/vertical snap guides from rulers |
 | `⌘C` Copy Vector | `⌘⇧C` Copy as Editable SVG | Native `72 pt/in` mm parity straight into Illustrator |
 | Pathfinder: Unite / Minus Front / Intersect / Exclude | Inspector → Pathfinder: Unite / Subtract / Intersect / Exclude | Full undo history; clean mm `VectorPath` output |
+| `Object → Expand` / `Release Compound Path` | `⌘⇧B` Break Apart / Expand (`Flatten`) | Decomposes icons, bilayers, B-DNA, plates, shapes, groups & compound paths into editable vectors (1-step `⌘Z` undo) |
+| `Links → Embed` | Inspector → **Embed Image** / **Embed as Editable Vectors** | Bakes linked micrographs self-contained into `.figsmith`, or converts linked SVGs directly into editable vector paths |
 
 ---
 

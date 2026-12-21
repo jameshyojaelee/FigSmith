@@ -108,6 +108,10 @@ function actionLabel(a: MotionAction): string {
       return "Fade In";
     case "fade_out":
       return "Fade Out";
+    case "move_to":
+      return "Move To";
+    case "clip_reveal":
+      return "Clip Reveal";
     case "scale_pop":
       return "Pop In";
     case "slide_in":

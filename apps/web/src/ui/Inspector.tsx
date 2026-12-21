@@ -61,6 +61,7 @@ import {
 import { assets } from "../bridge/assets";
 import { iconById, iconSvgUrl } from "../catalog/catalog";
 import { hexToOklab, oklabToHex } from "../color/color";
+import { canEmbedSelection, describeBreakApart, isEmbeddedLinkedPanel } from "../scene/breakApart";
 import { mm3, roundAway } from "../scene/canonical";
 import { hasPose, localBox, minScale, parentMap, worldBounds, worldMatrix } from "../scene/geometry";
 import { JOURNAL_SPECS, PALETTE_LABEL, PALETTES, PRESET_LABEL } from "../scene/registry";
@@ -300,6 +301,32 @@ function DesignTab({ nodes }: { nodes: SceneNode[] }) {
   const canConvertToPath = nodes.some((n) => n.type === "shape" && !n.locked);
   const canPathfinder =
     nodes.filter((n) => !n.locked && (n.type === "shape" || n.type === "vector_path")).length >= 2;
+  const nodeIds = nodes.map((n) => n.id);
+  const breakCap = describeBreakApart(docStore.doc, nodeIds);
+  const embedCap = canEmbedSelection(docStore.doc, nodeIds);
+  const showExpandEmbed =
+    breakCap.canBreakApart ||
+    embedCap.canEmbed ||
+    nodes.some(
+      (n) =>
+        n.type === "icon" ||
+        n.type === "parametric_membrane" ||
+        n.type === "parametric_dna" ||
+        n.type === "microplate" ||
+        n.type === "labware" ||
+        (n.type === "group" && n.panel === null) ||
+        n.type === "linked_panel",
+    );
+  const canFlattenBreakApart =
+    breakCap.canBreakApart &&
+    (breakCap.kind === "icon" ||
+      breakCap.kind === "primitive" ||
+      breakCap.kind === "group" ||
+      breakCap.kind === "linked_panel" ||
+      breakCap.kind === "mixed");
+  const isAlreadyEmbedded =
+    embedCap.linkedPanelIds.length > 0 &&
+    embedCap.alreadyEmbeddedIds.length === embedCap.linkedPanelIds.length;
   const styleNode = single && (single.type === "vector_path" || single.type === "shape") ? single : null;
   const vpNode = single?.type === "vector_path" ? single : null;
   const shapeNode = single?.type === "shape" ? single : null;
@@ -345,6 +372,19 @@ function DesignTab({ nodes }: { nodes: SceneNode[] }) {
             }}
             onPathfinder={(op) => void A.applyPathfinder(op)}
             onConvertToPath={() => void A.convertSelectionToPath()}
+            showExpandEmbed={showExpandEmbed}
+            canBreakApart={breakCap.canBreakApart}
+            breakApartKind={breakCap.kind}
+            breakApartLabel={breakCap.label}
+            breakApartDisabledReason={breakCap.disabledReason}
+            canFlattenBreakApart={canFlattenBreakApart}
+            onBreakApart={() => void A.breakApartSelectionAction()}
+            onBreakApartFlatten={() => void A.breakApartSelectionAction({ flatten: true })}
+            canEmbedPanel={embedCap.canEmbed}
+            canEmbedVectors={embedCap.canEmbedVectors}
+            isAlreadyEmbedded={isAlreadyEmbedded}
+            onEmbedRaster={() => void A.embedSelectionAction("raster")}
+            onEmbedVectors={() => void A.embedSelectionAction("vectors")}
             fill={styleNode?.fill ?? null}
             stroke={styleNode?.stroke ?? null}
             strokePt={styleNode?.strokePt}
@@ -1769,6 +1809,7 @@ function LinkedPanelDesign({ node }: { node: Extract<SceneNode, { type: "linked_
   const px = ev?.media.nativePx;
   const dpi = px ? [(px[0] * 25.4) / (node.widthMm * s), (px[1] * 25.4) / (node.heightMm * s)] : null;
   const cached = ev ? assets.has(ev.media.sha256) : false;
+  const embedded = isEmbeddedLinkedPanel(d, node);
   return (
     <section className="insp-section">
       <h3>Linked panel</h3>
@@ -1777,6 +1818,7 @@ function LinkedPanelDesign({ node }: { node: Extract<SceneNode, { type: "linked_
       </small>
       <div className="row" style={{ marginTop: 6, flexWrap: "wrap", justifyContent: "flex-start" }}>
         <span className={`tag ${cached ? "green" : "danger"}`}>{cached ? "Cached" : "Missing"}</span>
+        {embedded && <span className="tag">Embedded</span>}
         <span className="tag mono">{dpi ? `${dpi[0].toFixed(0)} DPI` : "—"}</span>
       </div>
       <button

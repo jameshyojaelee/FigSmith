@@ -478,7 +478,7 @@ for (const chrome of ["light", "dark"] as const) {
             return (
               imgs.length === 6 &&
               imgs.every((i) => i.complete && i.naturalWidth > 0) &&
-              motionImgs.length === 3 &&
+              motionImgs.length === 4 &&
               motionImgs.every((i) => i.complete && i.naturalWidth > 0)
             );
           }),

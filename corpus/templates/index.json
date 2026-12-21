@@ -1,13 +1,34 @@
 {
   "byMode": {
     "manuscript-plate": 10,
-    "pathway": 24,
+    "pathway": 25,
     "plate": 1,
     "workflow": 6,
     "workflow-abstract": 10
   },
   "schemaVersion": "figsmith.templates_index.v1",
   "templates": [
+    {
+      "bytes": 200012,
+      "category": "showcase_v2",
+      "documentId": "tcr_cart_synapse_signaling_motion",
+      "featured": true,
+      "file": "showcase_v2/tcr_cart_synapse_signaling_motion.figsmith",
+      "hasCcBy3Warning": false,
+      "hasMotion": true,
+      "iconCount": 3,
+      "id": "tcr_cart_synapse_signaling_motion",
+      "journalPreset": "nature-2col",
+      "linkedApps": [],
+      "mode": "pathway",
+      "nodeCount": 334,
+      "preset": "nature-2col",
+      "sha256": "a94789a83e8c816ef1ef5302d8cc31ff2a481aaca9734fbac96dd6be62f41f43",
+      "style": "editorial",
+      "title": "TCR & CAR-T Immune Synapse Signaling",
+      "uniqueCredits": 3,
+      "zeroAttributionEligible": true
+    },
     {
       "bytes": 115681,
       "category": "showcase_v2",
@@ -894,6 +915,6 @@
       "zeroAttributionEligible": true
     }
   ],
-  "totalTemplates": 51,
-  "zeroAttributionTemplateCount": 26
+  "totalTemplates": 52,
+  "zeroAttributionTemplateCount": 27
 }

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * FigSmith Cinema Commercial V4 — 44.000 s at 60 Hz (1920x1080, 2,640 frames, silent).
+ * FigSmith Cinema Commercial V5 — 44.000 s at 60 Hz (1920x1080, 2,640 frames, silent).
  * Pure 2x Supersampled Flat-Matte Canvas2D (3840x2160 -> 1920x1080).
  * Editorial Terracotta & Warm Stone palette + Icon C (Drafting Pen Nib + Bezier Arc).
  * Zero WebGL bloom, zero neon glow, zero glass reflections.
  *
  * 5-Act Editorial Choreography:
  *   Act I     (0.0–6.0 s,   f0..360)    Warm espresso-graphite hero, Icon C, matte bilayer + GPCR + B-DNA, poster f120, BioRender alternative hold
- *   Act II    (6.0–13.4 s,  f360..804)  Warm alabaster print precision: 6-figure grid, Flat <-> Studio 3D wipe, 16 presets + terracotta caliper + CVD + flat 3x loupe
+ *   Act II    (6.0–13.4 s,  f360..804)  Warm alabaster print precision: 6-figure grid (52 templates), Flat <-> Studio 3D wipe, 16 presets + terracotta caliper + CVD + flat 3x loupe
  *   Act III-A (13.4–17.2 s, f804..1032) Sleek tactile "Bring your own AI subscription" beat + crisp architectural morph into Copilot
- *   Act III-B (17.2–24.6 s, f1032..1476) Warm matte studio Build Figure: pure-SVG matte Nature Reviews 3-panel LNP–CRISPR + terracotta hairline scan + 100 PASS
- *   Act III-C (24.6–35.6 s, f1476..2136) Warm matte Motion Studio: 4 zoomed vector beats + flat timeline + 1.5 px terracotta playhead
- *   Act IV    (35.6–40.2 s, f2136..2412) Your figure. Your file. (matte LNP–CRISPR plate) + Free. Local. Open source.
+ *   Act III-B (17.2–24.6 s, f1032..1476) Warm matte studio Build Figure: pure-SVG matte Nature Reviews 2-col TCR / CAR-T Immune Synapse + terracotta hairline scan + 100 PASS
+ *   Act III-C (24.6–35.6 s, f1476..2136) Warm matte Motion Studio: 4 dynamic 3-branch signaling kinetic beats (docking, +P wave, IκBα↓, triple nuclear import, kinetics/bars)
+ *   Act IV    (35.6–40.2 s, f2136..2412) Your figure. Your file. (matte TCR / CAR-T plate, 3 CC0 credits) + Free. Local. Open source.
  *   Act V     (40.2–44.0 s, f2412..2640) Warm matte endcard, 6% organic biological contour lines, Icon C + FigSmith lockup, legal disclosures, exact loop f0 === f2639
  *
  * Usage:
@@ -59,38 +59,97 @@ const checks = [
   31.80, 34.10, 36.80, 42.00,
 ];
 
-// Exact pure-SVG layer manifest for flagship 183x116 mm matte LNP-CRISPR template
+// Exact pure-SVG layer manifest for flagship 183x132 mm TCR / CAR-T Immune Synapse Signaling template
 // Each crop box [x0, y0, w, h] in mm encloses the group cleanly with generous margin and renders at 20 px/mm!
-const LNP_LAYERS = [
-  ['lnp_a_header',         'panel_a', ['a_title', 'a_subtitle'],            true,  true,  [0, 0, 183, 15]],
-  ['lnp_comp_circ',        'panel_a', ['a_comp_circ', 'a_comp_circ_lbl'],   false, true,  [0, 8, 68, 44]],
-  ['lnp_comp_cyto',        'panel_a', ['a_comp_cyto', 'a_comp_cyto_lbl'],   false, true,  [66, 8, 64, 44]],
-  ['lnp_a_ann_escape',     'panel_a', ['a_ann_escape'],                     false, true,  [86, 18, 26, 14]],
-  ['lnp_grp_nucleus',      'panel_a', ['grp_nucleus'],                      false, true,  [122, 8, 61, 44]],
-  ['lnp_grp_iv_dose',      'panel_a', ['grp_iv_dose'],                      false, true,  [0, 12, 28, 34]],
-  ['lnp_grp_lnp_circ',     'panel_a', ['grp_lnp_circ'],                     false, true,  [20, 12, 28, 34]],
-  ['lnp_grp_liver',        'panel_a', ['grp_liver'],                        false, true,  [40, 12, 28, 34]],
-  ['lnp_grp_membrane',     'panel_a', ['grp_membrane'],                     false, true,  [48, 8, 40, 46]],
-  ['lnp_grp_endosome',     'panel_a', ['grp_endosome'],                     false, true,  [69, 12, 28, 34]],
-  ['lnp_grp_mrna_escape',  'panel_a', ['grp_mrna_escape'],                  false, true,  [94, 12, 38, 34]],
-  ['lnp_grp_base_editor',  'panel_a', ['grp_base_editor'],                  false, true,  [122, 12, 34, 34]],
-  ['lnp_grp_bdna_target',  'panel_a', ['grp_bdna_target'],                  false, false, [147, 18, 36, 24]],
-  ['lnp_grp_edit_locus',   'panel_a', ['grp_edit_locus'],                   false, true,  [148, 20, 34, 26]],
-  ['lnp_conn_iv_lnp',      'panel_a', ['conn_iv_lnp'],                      false, false, [19, 25, 10, 10]],
-  ['lnp_conn_lnp_liver',   'panel_a', ['conn_lnp_liver'],                   false, false, [39, 25, 10, 10]],
-  ['lnp_conn_liver_endo',  'panel_a', ['conn_liver_endo'],                  false, false, [59, 25, 20, 10]],
-  ['lnp_conn_endo_mrna',   'panel_a', ['conn_endo_mrna'],                   false, false, [88, 25, 22, 10]],
-  ['lnp_conn_mrna_editor', 'panel_a', ['conn_mrna_editor'],                 false, false, [119, 25, 15, 10]],
-  ['lnp_conn_editor_dna',  'panel_a', ['conn_editor_dna'],                  false, false, [144, 25, 10, 10]],
-  ['lnp_panel_b_frame',    'panel_b', ['panel_b_frame'],                    true,  true,  [0, 54, 92, 62]],
-  ['lnp_panel_b_curve',    'panel_b', ['panel_b_curve'],                    false, true,  [16, 64, 72, 40]],
-  ['lnp_panel_b_points',   'panel_b', ['panel_b_points'],                   false, false, [16, 64, 72, 40]],
-  ['lnp_panel_c_frame',    'panel_c', ['panel_c_frame'],                    true,  true,  [90, 54, 93, 62]],
-  ['lnp_panel_c_offtarget','panel_c', ['panel_c_offtarget'],                false, false, [106, 66, 70, 36]],
-  ['lnp_panel_c_alt',      'panel_c', ['panel_c_alt'],                      false, false, [106, 66, 70, 36]],
+const TCR_LAYERS = [
+  // Panel a static headers, zones & text labels
+  ['tcr_a_header',          'panel_a', ['a_title', 'a_subtitle'],                                              true,  true,  [0, 0, 120, 13]],
+  ['tcr_a_zones',           'panel_a', ['a_apc_zone', 'a_apc_lbl', 'a_synapse_note', 'a_tcell_frame', 'a_tcell_lbl'], false, true, [4, 10, 113, 117]],
+  ['tcr_receptor_lbls',     'panel_a', ['tcr_lbl', 'car_lbl', 'car_sub_lbl'],                                  false, true,  [8, 22, 106, 13]],
+  ['tcr_branch_lbls',       'panel_a', ['lbl_branch_ca', 'lbl_branch_nfkb', 'lbl_branch_mapk'],                false, true,  [6, 51, 109, 14]],
+
+  // Membranes & synapse receptors
+  ['tcr_grp_apc_membrane',  'panel_a', ['grp_apc_membrane'],   false, false, [6, 18, 108, 7]],
+  ['tcr_grp_tcell_membrane','panel_a', ['grp_tcell_membrane'], false, false, [6, 30, 108, 8]],
+  ['tcr_grp_pmhc',          'panel_a', ['grp_pmhc'],           false, true,  [10, 22, 29, 8]],
+  ['tcr_grp_tcr_complex',   'panel_a', ['grp_tcr_complex'],    false, false, [24, 18, 20, 27]],
+  ['tcr_grp_cd19',          'panel_a', ['grp_cd19'],           false, true,  [75, 19, 22, 11]],
+  ['tcr_grp_car_complex',   'panel_a', ['grp_car_complex'],    false, false, [71, 26, 17, 17]],
+
+  // Proximal kinases, ITAM +P wave & LAT hub
+  ['tcr_grp_lck',           'panel_a', ['grp_lck'],            false, true,  [7, 36, 18, 9]],
+  ['tcr_grp_p_itam_1',      'panel_a', ['grp_p_itam_1'],       false, true,  [24, 37, 8, 8]],
+  ['tcr_grp_p_itam_2',      'panel_a', ['grp_p_itam_2'],       false, true,  [36, 37, 9, 8]],
+  ['tcr_grp_p_itam_3',      'panel_a', ['grp_p_itam_3'],       false, true,  [71, 37, 9, 8]],
+  ['tcr_grp_zap70',         'panel_a', ['grp_zap70'],          false, true,  [46, 36, 24, 10]],
+  ['tcr_grp_p_zap70',       'panel_a', ['grp_p_zap70'],        false, true,  [62, 34, 9, 8]],
+  ['tcr_grp_lat_hub',       'panel_a', ['grp_lat_hub'],        false, true,  [40, 46, 38, 10]],
+  ['tcr_grp_p_lat',         'panel_a', ['grp_p_lat'],          false, true,  [71, 44, 9, 8]],
+
+  // Branch 1: PLCg1 -> Ca2+ -> Calcineurin -> NFAT
+  ['tcr_grp_plcg1',         'panel_a', ['grp_plcg1'],          false, true,  [10, 56, 24, 10]],
+  ['tcr_grp_ca2_burst',     'panel_a', ['grp_ca2_burst'],      false, true,  [6, 64, 26, 8]],
+  ['tcr_grp_calcineurin',   'panel_a', ['grp_calcineurin'],    false, true,  [8, 70, 33, 9]],
+  ['tcr_grp_nfat',          'panel_a', ['grp_nfat'],           false, true,  [10, 80, 24, 10]],
+
+  // Branch 2: PKCt -> IKK(+P) -> IkBa(+P, degraded) / NF-kB
+  ['tcr_grp_pkct',          'panel_a', ['grp_pkct'],           false, true,  [46, 56, 24, 10]],
+  ['tcr_grp_ikk',           'panel_a', ['grp_ikk'],            false, true,  [47, 68, 22, 9]],
+  ['tcr_grp_p_ikk',         'panel_a', ['grp_p_ikk'],          false, true,  [64, 66, 9, 8]],
+  ['tcr_grp_nfkb',          'panel_a', ['grp_nfkb'],           false, true,  [46, 80, 24, 10]],
+  ['tcr_grp_ikba',          'panel_a', ['grp_ikba'],           false, true,  [67, 80, 22, 13]],
+  ['tcr_grp_p_ikba',        'panel_a', ['grp_p_ikba'],         false, true,  [77, 76, 9, 8]],
+
+  // Branch 3: RAS-GTP -> RAF -> MEK(+P) -> p-ERK(+P)
+  ['tcr_grp_ras_gtp',       'panel_a', ['grp_ras_gtp'],        false, true,  [84, 56, 25, 9]],
+  ['tcr_grp_raf',           'panel_a', ['grp_raf'],            false, true,  [85, 64, 22, 8]],
+  ['tcr_grp_mek',           'panel_a', ['grp_mek'],            false, true,  [85, 72, 22, 8]],
+  ['tcr_grp_p_mek',         'panel_a', ['grp_p_mek'],          false, true,  [102, 70, 9, 8]],
+  ['tcr_grp_erk',           'panel_a', ['grp_erk'],            false, true,  [84, 80, 24, 10]],
+  ['tcr_grp_p_erk',         'panel_a', ['grp_p_erk'],          false, true,  [103, 78, 9, 8]],
+
+  // Nucleus, 3 Nuclear Pores, Enhancer, 130 deg B-DNA & Cytokine mRNA
+  ['tcr_grp_nucleus_env',   'panel_a', ['grp_nucleus_env'],    false, true,  [6, 91, 108, 35]],
+  ['tcr_grp_pore_1',        'panel_a', ['grp_pore_1'],         false, false, [16, 89, 12, 8]],
+  ['tcr_grp_pore_2',        'panel_a', ['grp_pore_2'],         false, false, [52, 89, 12, 8]],
+  ['tcr_grp_pore_3',        'panel_a', ['grp_pore_3'],         false, false, [90, 89, 12, 8]],
+  ['tcr_grp_enhancer_locus','panel_a', ['grp_enhancer_locus'], false, true,  [12, 95, 94, 12]],
+  ['tcr_grp_bdna_promoter', 'panel_a', ['grp_bdna_promoter'],  false, false, [15, 102, 90, 10]],
+  ['tcr_grp_cytokine_mrna', 'panel_a', ['grp_cytokine_mrna'],  false, true,  [25, 111, 70, 12]],
+
+  // All 17 signaling & translocation connectors
+  ['tcr_conn_lck_itam',     'panel_a', ['conn_lck_itam'],      false, false, [20, 38, 7, 5]],
+  ['tcr_conn_tcr_zap',      'panel_a', ['conn_tcr_zap'],       false, false, [41, 38, 10, 6]],
+  ['tcr_conn_car_zap',      'panel_a', ['conn_car_zap'],       false, false, [66, 38, 9, 6]],
+  ['tcr_conn_zap_lat',      'panel_a', ['conn_zap_lat'],       false, false, [55, 42, 6, 8]],
+  ['tcr_conn_lat_plcg',     'panel_a', ['conn_lat_plcg'],      false, false, [19, 49, 25, 12]],
+  ['tcr_conn_lat_pkct',     'panel_a', ['conn_lat_pkct'],      false, false, [55, 52, 6, 9]],
+  ['tcr_conn_lat_ras',      'panel_a', ['conn_lat_ras'],       false, false, [72, 48, 27, 12]],
+  ['tcr_conn_plcg_cn',      'panel_a', ['conn_plcg_cn'],       false, false, [19, 62, 6, 12]],
+  ['tcr_conn_cn_nfat',      'panel_a', ['conn_cn_nfat'],       false, false, [19, 75, 6, 9]],
+  ['tcr_conn_pkct_ikk',     'panel_a', ['conn_pkct_ikk'],      false, false, [55, 62, 6, 10]],
+  ['tcr_conn_ikk_nfkb',     'panel_a', ['conn_ikk_nfkb'],      false, false, [55, 73, 6, 11]],
+  ['tcr_conn_ras_raf',      'panel_a', ['conn_ras_raf'],       false, false, [93, 60, 6, 8]],
+  ['tcr_conn_raf_mek',      'panel_a', ['conn_raf_mek'],       false, false, [93, 68, 6, 8]],
+  ['tcr_conn_mek_erk',      'panel_a', ['conn_mek_erk'],       false, false, [93, 76, 6, 8]],
+  ['tcr_conn_nfat_nuc',     'panel_a', ['conn_nfat_nuc'],      false, false, [19, 86, 6, 7]],
+  ['tcr_conn_nfkb_nuc',     'panel_a', ['conn_nfkb_nuc'],      false, false, [55, 86, 6, 7]],
+  ['tcr_conn_erk_nuc',      'panel_a', ['conn_erk_nuc'],       false, false, [93, 86, 6, 7]],
+
+  // Panel b: Staggered Signaling Kinetics
+  ['tcr_panel_b_frame',     'panel_b', ['panel_b_frame'],      true,  true,  [118, 0, 65, 63]],
+  ['tcr_panel_b_curve_zap', 'panel_b', ['panel_b_curve_zap'],  false, false, [131, 17, 49, 35]],
+  ['tcr_panel_b_curve_erk', 'panel_b', ['panel_b_curve_erk'],  false, false, [131, 17, 49, 35]],
+  ['tcr_panel_b_curve_nfat','panel_b', ['panel_b_curve_nfat'], false, false, [131, 17, 49, 35]],
+
+  // Panel c: Effector Cytokine Induction
+  ['tcr_panel_c_frame',     'panel_c', ['panel_c_frame'],      true,  true,  [118, 62, 65, 70]],
+  ['tcr_panel_c_bars_rest', 'panel_c', ['panel_c_bars_rest'],  false, false, [134, 80, 44, 36]],
+  ['tcr_panel_c_bars_tcr',  'panel_c', ['panel_c_bars_tcr'],   false, false, [134, 80, 44, 36]],
+  ['tcr_panel_c_bars_cart', 'panel_c', ['panel_c_bars_cart'],  false, false, [134, 80, 44, 36]],
 ];
 
-const LNP_CROPS = Object.fromEntries(LNP_LAYERS.map(([key, , , , , crop]) => [key, crop]));
+const TCR_CROPS = Object.fromEntries(TCR_LAYERS.map(([key, , , , , crop]) => [key, crop]));
 
 const proof = process.argv.find((a) => a.startsWith('--proof'));
 const qcOnly = process.argv.includes('--qc');
@@ -225,24 +284,24 @@ function sources() {
     }
   }
 
-  // 2. UNCONDITIONAL fresh CLI audit, motion validation, pure-SVG export & layer slicing of flagship matte LNP-CRISPR template
-  const lnpDoc = join(root, 'apps/web/public/templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith');
-  assert(existsSync(lnpDoc), 'Missing flagship template: ' + lnpDoc);
+  // 2. UNCONDITIONAL fresh CLI audit, motion validation, pure-SVG export & layer slicing of flagship TCR / CAR-T Immune Synapse Signaling template
+  const tcrDoc = join(root, 'apps/web/public/templates/showcase_v2/tcr_cart_synapse_signaling_motion.figsmith');
+  assert(existsSync(tcrDoc), 'Missing flagship TCR/CAR-T template: ' + tcrDoc);
 
-  const lnpDir = join(artDir, 'lnp_editorial_motion');
-  const lnpLayersDir = join(lnpDir, 'svg_layers');
-  mkdirSync(lnpLayersDir, { recursive: true });
+  const tcrDir = join(artDir, 'tcr_cart_synapse_motion');
+  const tcrLayersDir = join(tcrDir, 'svg_layers');
+  mkdirSync(tcrLayersDir, { recursive: true });
 
   // Unconditional Reviewer #2 audit (NEVER bypassed by cache!)
   const auditRaw = execFileSync(
     cli,
-    ['audit', lnpDoc, '--format', 'svg', '--json'],
+    ['audit', tcrDoc, '--format', 'svg', '--json'],
     { cwd: root, encoding: 'utf8' },
   );
-  writeFileSync(join(lnpDir, 'cli-audit.json'), auditRaw);
+  writeFileSync(join(tcrDir, 'cli-audit.json'), auditRaw);
   const parsedAudit = JSON.parse(auditRaw);
-  assert.equal(parsedAudit.status, 'pass', 'Expected pass audit on flagship LNP-CRISPR template');
-  assert.equal(parsedAudit.score, 100, 'Expected score 100 on flagship LNP-CRISPR template');
+  assert.equal(parsedAudit.status, 'pass', 'Expected pass audit on flagship TCR/CAR-T template');
+  assert.equal(parsedAudit.score, 100, 'Expected score 100 on flagship TCR/CAR-T template');
   assert.equal(parsedAudit.errors.length, 0, 'Expected 0 audit errors');
   assert.equal(parsedAudit.warnings.length, 0, 'Expected 0 audit warnings');
   const incompleteCount = parsedAudit.checks.filter((c) => c.status === 'incomplete').length;
@@ -251,29 +310,29 @@ function sources() {
   // Unconditional Motion Studio timeline validation (NEVER bypassed by cache!)
   const motionRaw = execFileSync(
     cli,
-    ['motion', 'validate', lnpDoc, '--json'],
+    ['motion', 'validate', tcrDoc, '--json'],
     { cwd: root, encoding: 'utf8' },
   );
-  writeFileSync(join(lnpDir, 'motion-validate.json'), motionRaw);
+  writeFileSync(join(tcrDir, 'motion-validate.json'), motionRaw);
   const parsedMotion = JSON.parse(motionRaw);
-  assert.equal(parsedMotion.valid, true, 'Expected valid motion timeline on flagship LNP-CRISPR template');
+  assert.equal(parsedMotion.valid, true, 'Expected valid motion timeline on flagship TCR/CAR-T template');
   assert.equal(parsedMotion.issues.length, 0, 'Expected 0 motion validation issues');
   console.log(
-    `Verified flagship LNP-CRISPR template: audit=${parsedAudit.status} (${parsedAudit.score}/100, 0 err, 0 warn, 0 incomplete) | motion valid=${parsedMotion.valid} (${parsedMotion.durationS}s, 0 issues)`,
+    `Verified flagship TCR/CAR-T template: audit=${parsedAudit.status} (${parsedAudit.score}/100, 0 err, 0 warn, 0 incomplete) | motion valid=${parsedMotion.valid} (${parsedMotion.durationS}s, 0 issues)`,
   );
 
   // Unconditional fresh pure-SVG export directly from the audited template
-  const lnpRawSvg = join(lnpDir, 'lnp_raw.svg');
+  const tcrRawSvg = join(tcrDir, 'tcr_raw.svg');
   execFileSync(
     cli,
-    ['export', lnpDoc, '--format', 'svg', '-o', lnpRawSvg],
+    ['export', tcrDoc, '--format', 'svg', '-o', tcrRawSvg],
     { cwd: root, stdio: 'pipe' },
   );
 
   // Slice clean per-layer pure SVGs preserving exact <defs>, clipPaths, and bundled Arimo + STIX fonts
-  const manifestPath = join(lnpDir, 'layers_manifest.json');
-  writeFileSync(manifestPath, JSON.stringify(LNP_LAYERS));
-  const pySliceLnp = `
+  const manifestPath = join(tcrDir, 'layers_manifest.json');
+  writeFileSync(manifestPath, JSON.stringify(TCR_LAYERS));
+  const pySliceTcr = `
 import copy, json, pathlib, sys, xml.etree.ElementTree as ET
 
 svg_path = pathlib.Path(sys.argv[1])
@@ -291,14 +350,31 @@ root = tree.getroot()
 specs = json.loads(manifest_path.read_text())
 
 # Full white-backdrop SVG (used in Act IV hero plate)
-(out_dir / 'lnp_full_raw.svg').write_text(ET.tostring(root, encoding='unicode'))
+(out_dir / 'tcr_full_raw.svg').write_text(ET.tostring(root, encoding='unicode'))
+
+# Verify 100% coverage of all panel groups so nothing is accidentally omitted
+all_svg_ids = set()
+for g in root.iter():
+    if g.attrib.get('id') == 'layer-layer_main':
+        for panel_el in g:
+            for ch in panel_el:
+                if ch.tag.split('}')[-1] == 'g':
+                    for sub in ch:
+                        sid = sub.attrib.get('id')
+                        if sid:
+                            all_svg_ids.add(sid)
+covered_ids = set()
+for _key, _tp, keep_ids, _kl, _nf, _crop in specs:
+    covered_ids.update(keep_ids)
+uncovered = all_svg_ids - covered_ids
+assert not uncovered, f'Uncovered SVG groups in TCR template: {sorted(uncovered)}'
 
 for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
     clone = copy.deepcopy(root)
     # Remove full-canvas white fill backdrop so every layer composites cleanly over the white sheet
     for parent in clone.iter():
         for child in list(parent):
-            if child.tag.endswith('path') and child.attrib.get('fill') == '#ffffff' and child.attrib.get('d') == 'M 0 0 L 183 0 L 183 116 L 0 116 Z':
+            if child.tag.endswith('path') and child.attrib.get('fill') == '#ffffff' and child.attrib.get('d') == 'M 0 0 L 183 0 L 183 132 L 0 132 Z':
                 parent.remove(child)
 
     layer_main = None
@@ -306,7 +382,7 @@ for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
         if g.attrib.get('id') == 'layer-layer_main':
             layer_main = g
             break
-    assert layer_main is not None, 'layer-layer_main not found in exported LNP SVG'
+    assert layer_main is not None, 'layer-layer_main not found in exported TCR SVG'
 
     found_ids = set()
     for panel_el in list(layer_main):
@@ -330,20 +406,20 @@ for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
     assert not missing, f'Layer {key}: missing SVG group(s) {missing} in {target_panel}'
     (out_dir / f'{key}_raw.svg').write_text(ET.tostring(clone, encoding='unicode'))
 `;
-  execFileSync('python3', ['-c', pySliceLnp, lnpRawSvg, manifestPath, lnpLayersDir], { stdio: 'inherit' });
+  execFileSync('python3', ['-c', pySliceTcr, tcrRawSvg, manifestPath, tcrLayersDir], { stdio: 'inherit' });
 
-  // Full plate at 16 px/mm (2928x1856) + every animated sub-layer at 20 px/mm cropped to its exact mm box!
-  const lnpFullPath = join(lnpLayersDir, 'lnp_full.svg');
+  // Full plate at 16 px/mm (2928x2112) + every animated sub-layer at 20 px/mm cropped to its exact mm box!
+  const tcrFullPath = join(tcrLayersDir, 'tcr_full.svg');
   writeFileSync(
-    lnpFullPath,
-    patchSvgForVectorRender(readFileSync(join(lnpLayersDir, 'lnp_full_raw.svg'), 'utf8'), 183 * 16, 116 * 16, fullFontStyle),
+    tcrFullPath,
+    patchSvgForVectorRender(readFileSync(join(tcrLayersDir, 'tcr_full_raw.svg'), 'utf8'), 183 * 16, 132 * 16, fullFontStyle),
   );
-  expose('lnp_full.svg', lnpFullPath);
+  expose('tcr_full.svg', tcrFullPath);
 
   const PX_PER_MM_LAYER = 20;
-  for (const [key, , , , needsFonts, crop] of LNP_LAYERS) {
+  for (const [key, , , , needsFonts, crop] of TCR_LAYERS) {
     const [cx0, cy0, cw, ch] = crop;
-    const rawText = readFileSync(join(lnpLayersDir, `${key}_raw.svg`), 'utf8');
+    const rawText = readFileSync(join(tcrLayersDir, `${key}_raw.svg`), 'utf8');
     const vb = `${cx0} ${cy0} ${cw} ${ch}`;
     const patched = patchSvgForVectorRender(
       rawText,
@@ -352,7 +428,7 @@ for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
       needsFonts ? fullFontStyle : '',
       vb,
     );
-    const outPath = join(lnpLayersDir, `${key}.svg`);
+    const outPath = join(tcrLayersDir, `${key}.svg`);
     writeFileSync(outPath, patched);
     expose(`${key}.svg`, outPath);
   }
@@ -377,19 +453,16 @@ for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
   expose('st_pipette.svg', join(root, 'corpus/bespoke_studio/batch_19/fs_studio_single_channel_micropipette.svg'));
   expose('gpcr.svg', join(root, 'corpus/normalized/niaid_651.svg'));
 
-  // Act III-B `search_icons` 6 Editorial Scientific CC0-1.0 icon thumbnails matching the matte LNP-CRISPR template
-  expose('si0.svg', join(root, 'corpus/editorial_scientific/batch_11/fs_ed_syringe_iv.svg'));
-  expose('si1.svg', join(root, 'corpus/editorial_scientific/batch_04/fs_ed_lnp_cutaway.svg'));
-  expose('si2.svg', join(root, 'corpus/editorial_scientific/batch_10/fs_ed_liver_organ.svg'));
-  expose('si3.svg', join(root, 'corpus/editorial_scientific/batch_08/fs_ed_early_endosome.svg'));
-  expose('si4.svg', join(root, 'corpus/editorial_scientific/batch_01/fs_ed_mrna_transcript.svg'));
-  expose('si5.svg', join(root, 'corpus/editorial_scientific/batch_01/fs_ed_base_editor.svg'));
+  // Act III-B `search_icons` 3 Editorial Scientific CC0-1.0 icon thumbnails matching the TCR/CAR-T template
+  expose('si0.svg', join(root, 'corpus/editorial_scientific/batch_02/fs_ed_tcr_pmhc.svg'));
+  expose('si1.svg', join(root, 'corpus/editorial_scientific/batch_02/fs_ed_car_receptor.svg'));
+  expose('si2.svg', join(root, 'corpus/editorial_scientific/batch_01/fs_ed_mrna_transcript.svg'));
 }
 
 // ---------------------------------------------------------------------------
 // Headless Chrome Pure 2x Supersampled Flat-Matte Canvas2D Engine (ZERO WebGL/Bloom!)
 // ---------------------------------------------------------------------------
-async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
+async function studio({ fonts, W, H, FPS, frames, TCR_CROPS }) {
   const fontSpecs = [
     ...fonts.map(([family, weight]) => [family, weight, '/' + family[0] + weight + '.ttf']),
     ['Arimo', 400, '/A400.ttf'],
@@ -555,8 +628,14 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
   }
 
   // Crisp Typography Helpers (editorial tight tracking on display type, open clarity on UI sizes < 28 px)
+  // Include loaded Arimo as sans fallback so Greek biological symbols (κ, α, γ, θ) render in clean sans-serif instead of system serif!
   function setFont(ctx, family, weight, size) {
-    ctx.font = `${weight} ${size}px "${family}"`;
+    const stack = family === 'Plus Jakarta Sans'
+      ? `"Plus Jakarta Sans", "Arimo", sans-serif`
+      : family === 'Geist Mono'
+        ? `"Geist Mono", "Arimo", monospace`
+        : `"${family}"`;
+    ctx.font = `${weight} ${size}px ${stack}`;
     if (family === 'Plus Jakarta Sans') {
       const emTrack = size >= 110 ? -0.044 : size >= 60 ? -0.036 : size >= 28 ? -0.014 : 0;
       ctx.letterSpacing = `${(emTrack * size).toFixed(2)}px`;
@@ -978,17 +1057,17 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
   async function initAssets() {
     const list = [
       'ed01.svg', 'ed02.svg', 'ed03.svg', 'ed04.svg', 'ed05.svg', 'ed06.svg', 'ed04_loupe.svg',
-      'lnp_full.svg',
-      ...Object.keys(LNP_CROPS).map((k) => `${k}.svg`),
+      'tcr_full.svg',
+      ...Object.keys(TCR_CROPS).map((k) => `${k}.svg`),
       'ed_mito.svg', 'st_mito.svg', 'ed_plate.svg', 'st_plate.svg', 'ed_pipette.svg', 'st_pipette.svg',
       'gpcr.svg', 'gpcr_dark.svg',
-      'si0.svg', 'si1.svg', 'si2.svg', 'si3.svg', 'si4.svg', 'si5.svg',
+      'si0.svg', 'si1.svg', 'si2.svg',
     ];
     await Promise.all(list.map(async (k) => { IM[k] = await loadImg(k); }));
   }
 
-  // Draw one sliced LNP-CRISPR pure-SVG layer in exact mm coordinates
-  function drawLnpLayer(key, opts = {}) {
+  // Draw one sliced TCR / CAR-T pure-SVG layer in exact mm coordinates
+  function drawTcrLayer(key, opts = {}) {
     const {
       alpha = 1, dxMm = 0, dyMm = 0, scale = 1, scaleX = null, scaleY = null, pivotMm = null,
       clipRectMm = null,
@@ -997,7 +1076,7 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     const sx = scaleX ?? scale;
     const sy = scaleY ?? scale;
     if (Math.abs(sx) <= 0.001 || Math.abs(sy) <= 0.001) return;
-    const [cx0, cy0, cw, ch] = LNP_CROPS[key];
+    const [cx0, cy0, cw, ch] = TCR_CROPS[key];
     g.save();
     g.globalAlpha *= clamp(alpha);
     if (clipRectMm) {
@@ -1201,7 +1280,7 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     if (f < 480) {
       const enter = arr(f, 360, 14);
       drawJ('2,020 illustrations', 120, 178 + 20 * (1 - enter), 78, 700, COL.ink, 'left', enter);
-      drawM('51 templates', 1800, 170 + 20 * (1 - enter), 30, COL.subLight, 'right', enter);
+      drawM('52 templates', 1800, 170 + 20 * (1 - enter), 30, COL.subLight, 'right', enter);
 
       g.save();
       g.globalAlpha = enter;
@@ -1915,14 +1994,14 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     };
 
     const linesB = [
-      'In vivo LNP-CRISPR base editing in',
-      'liver — Nature 2-col, dose &',
-      'safety panels',
+      'TCR & CAR-T immune synapse',
+      'signaling — Nature Reviews 2-col,',
+      '3 branches & kinetics',
     ];
     const linesC = [
-      'Animate for a 16s paper video —',
-      'zoom delivery, DNA edit &',
-      'dose data',
+      'Animate docking, +P cascade,',
+      'IκBα degradation & triple',
+      'nuclear translocation',
     ];
 
     if (!isPartC) {
@@ -2019,23 +2098,23 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
   }
 
   // =========================================================================
-  // ACT III-B (f1032..1476, 17.2–24.6 s): Build Matte 3-Panel LNP-CRISPR Figure
+  // ACT III-B (f1032..1476, 17.2–24.6 s): Build Vertical 2-Col TCR / CAR-T Immune Synapse Plate
   // Stationary `✓ 100 PASS · 0 errors` hold from 23.3–24.6 s (f1398..1476)
   // =========================================================================
   const buildRows = [
-    { label: 'search_icons',         start: 1164, end: 1194 },
-    { label: 'create_journal_plate', start: 1194, end: 1222 },
-    { label: 'place_icon ×6',        start: 1222, end: 1274 },
-    { label: 'add_bio_primitive ×2', start: 1274, end: 1314 },
-    { label: 'add_data_panels',      start: 1314, end: 1350 },
-    { label: 'run_reviewer_audit',   start: 1350, end: 1398 },
+    { label: 'search_icons',          start: 1164, end: 1194 },
+    { label: 'create_journal_plate',  start: 1194, end: 1222 },
+    { label: 'place_synapse_nodes',   start: 1222, end: 1268 },
+    { label: 'build_3branch_cascade', start: 1268, end: 1314 },
+    { label: 'add_data_panels',       start: 1314, end: 1350 },
+    { label: 'run_reviewer_audit',    start: 1350, end: 1398 },
   ];
 
   const motionRows = [
-    { label: 'configure_motion',     start: 1548, end: 1563 },
-    { label: 'add_motion_beat ×4',   start: 1563, end: 1578 },
-    { label: 'animate_nodes',        start: 1578, end: 1593 },
-    { label: 'validate_motion',      start: 1593, end: 1608 },
+    { label: 'configure_motion',      start: 1548, end: 1563 },
+    { label: 'add_motion_beat ×4',    start: 1563, end: 1578 },
+    { label: 'animate_nodes ×59',     start: 1578, end: 1593 },
+    { label: 'validate_motion',       start: 1593, end: 1608 },
   ];
 
   function renderAct3BBuild(f, alphaOverride = 1, hideByoBar = false) {
@@ -2050,8 +2129,12 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     // Right Studio Well header
     drawM('Claude Code · 34 local MCP tools', 736, 198, 22, COL.ivory, 'left', 1);
     drawM('127.0.0.1:47861/mcp', 736, 229, 18.5, COL.terraDark, 'left', 1);
-    drawM('Nature 2-col · 183 × 116 mm', 1792, 198, 19, COL.warmFog, 'right', 1);
+    drawM('Nature 2-col · 183 × 132 mm', 1792, 198, 19, COL.warmFog, 'right', 1);
     drawM('Editorial Scientific · Zero-attribution CC0-1.0', 1792, 229, 16.5, COL.mutedDark, 'right', 1);
+
+    // Plate geometry inside right well (`183 x 132 mm` -> `798 x 576 px` centered at x=1264, y=246..822)
+    const sx = 865, sy = 246, sw = 798, sh = 576;
+    const pxPerMm = sw / 183;
 
     // Waiting prompt state (f < 1164)
     if (f < 1164) {
@@ -2061,22 +2144,22 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       g.strokeStyle = '#332F2A';
       g.lineWidth = 1.4;
       g.setLineDash([7, 7]);
-      g.beginPath(); g.roundRect(819, 254, 890, 564, 10); g.stroke();
+      g.beginPath(); g.roundRect(sx, sy, sw, sh, 10); g.stroke();
       g.setLineDash([]);
       g.restore();
-      drawM('Ready · 183 × 116 mm Nature 2-col plate', 1264, 526, 22, COL.warmFog, 'center', waitU);
-      drawM('Waiting for Claude Code MCP tool calls...', 1264, 562, 18, COL.mutedDark, 'center', waitU);
+      drawM('Ready · 183 × 132 mm Nature 2-col plate', 1264, 522, 22, COL.warmFog, 'center', waitU);
+      drawM('Waiting for Claude Code MCP tool calls...', 1264, 558, 18, COL.mutedDark, 'center', waitU);
       g.restore();
       return;
     }
 
-    // Phase B1 (f1164..1193): `search_icons` 6 Editorial Scientific CC0 icon cards
+    // Phase B1 (f1164..1193): `search_icons` 3 Editorial Scientific CC0 icon cards matching the TCR/CAR-T template
     if (f >= 1164 && f < 1194) {
-      const labels = ['IV dose', 'LNP cutaway', 'Liver', 'Endosome', 'Editor mRNA', 'Base editor'];
-      for (let i = 0; i < 6; i++) {
-        const thU = arr(f, 1166 + i * 3, 10);
+      const labels = ['TCR–pMHC complex', 'CAR receptor', 'Cytokine mRNA'];
+      for (let i = 0; i < 3; i++) {
+        const thU = arr(f, 1166 + i * 5, 10);
         if (thU <= 0.001) continue;
-        const cx = 824 + i * 176, cy = 516;
+        const cx = 1024 + i * 240, cy = 516;
         const sc = lerp(0.90, 1.0, thU);
         g.save();
         g.globalAlpha *= thU;
@@ -2086,24 +2169,22 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
         g.shadowBlur = 14;
         g.shadowOffsetY = 5;
         g.fillStyle = COL.sheet;
-        g.beginPath(); g.roundRect(-64, -64, 128, 128, 10); g.fill();
+        g.beginPath(); g.roundRect(-78, -78, 156, 156, 10); g.fill();
         g.shadowColor = 'transparent';
         g.strokeStyle = COL.lightRule;
         g.lineWidth = 1.5;
         g.stroke();
-        drawContain(IM[`si${i}.svg`], -52, -52, 104, 104, 4);
+        drawContain(IM[`si${i}.svg`], -64, -64, 128, 128, 6);
         g.restore();
-        drawM(labels[i], cx, cy + 90, 14.5, COL.warmFog, 'center', thU);
+        drawM(labels[i], cx, cy + 106, 15.5, COL.warmFog, 'center', thU);
       }
-      drawM('6 zero-attribution Editorial CC0 assets matched (CC0-1.0)', 1264, 672, 19, COL.ivory, 'center', arr(f, 1168, 10));
+      drawM('3 zero-attribution Editorial CC0 assets matched (CC0-1.0)', 1264, 692, 19, COL.ivory, 'center', arr(f, 1168, 10));
       g.restore();
       return;
     }
 
-    // Phase B2+ (f >= 1194): Progressive Pure-SVG assembly of matte Nature Reviews 3-panel LNP-CRISPR plate
+    // Phase B2+ (f >= 1194): Progressive Pure-SVG assembly of Nature Reviews 2-col TCR / CAR-T Immune Synapse plate
     const sheetSnap = arr(f, 1194, 12);
-    const sx = 819, sy = 254, sw = 890, sh = 564;
-    const pxPerMm = sw / 183;
     const sc = lerp(0.98, 1.0, sheetSnap);
     const dy = 18 * (1 - sheetSnap);
 
@@ -2121,102 +2202,133 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     g.fillRect(sx, sy, sw, sh);
     g.restore();
 
-    // Enter exact mm artboard space (0..183 x 0..116 mm)
+    // Enter exact mm artboard space (0..183 x 0..132 mm)
     g.save();
     g.translate(sx, sy);
     g.scale(pxPerMm, pxPerMm);
 
     // 1. Frames & compartments (create_journal_plate, f >= 1194)
-    const frU = arr(f, 1194, 12);
-    drawLnpLayer('lnp_a_header', { alpha: frU });
-    drawLnpLayer('lnp_comp_circ', { alpha: arr(f, 1198, 10) });
-    drawLnpLayer('lnp_comp_cyto', { alpha: arr(f, 1202, 10) });
-    drawLnpLayer('lnp_grp_nucleus', { alpha: arr(f, 1206, 10) });
-    drawLnpLayer('lnp_panel_b_frame', { alpha: arr(f, 1208, 10) });
-    drawLnpLayer('lnp_panel_c_frame', { alpha: arr(f, 1211, 10) });
+    drawTcrLayer('tcr_a_header', { alpha: arr(f, 1194, 12) });
+    drawTcrLayer('tcr_a_zones', { alpha: arr(f, 1198, 12) });
+    drawTcrLayer('tcr_panel_b_frame', { alpha: arr(f, 1206, 12) });
+    drawTcrLayer('tcr_panel_c_frame', { alpha: arr(f, 1210, 12) });
 
-    // 2. 6 Editorial Biological Actors (place_icon x6, f1222..1274) with crisp 1 px terracotta/charcoal brackets
-    const actors = [
-      { key: 'lnp_grp_iv_dose',     t0: 1222, box: [6.0, 19.0, 16.0, 21.8], pivot: [14.0, 29.5] },
-      { key: 'lnp_grp_lnp_circ',    t0: 1229, box: [26.0, 19.0, 16.0, 21.8], pivot: [34.0, 29.5] },
-      { key: 'lnp_grp_liver',       t0: 1236, box: [46.0, 19.0, 16.0, 21.8], pivot: [54.0, 29.5] },
-      { key: 'lnp_grp_endosome',    t0: 1243, box: [75.0, 19.0, 16.0, 21.8], pivot: [83.0, 29.5] },
-      { key: 'lnp_grp_mrna_escape', t0: 1250, box: [105.5, 19.0, 17.0, 21.8], pivot: [114.0, 29.5] },
-      { key: 'lnp_grp_base_editor', t0: 1257, box: [130.5, 19.0, 16.0, 21.8], pivot: [138.5, 29.5] },
+    // 2. Membranes, TCR/CAR receptors & proximal kinases (place_synapse_nodes, f1222..1268)
+    if (f >= 1222) {
+      const memU = S(f, 1222, 1236);
+      drawTcrLayer('tcr_grp_apc_membrane', { alpha: clamp(memU * 1.4), clipRectMm: [6, 18, lerp(2, 108, memU), 7] });
+      drawTcrLayer('tcr_grp_tcell_membrane', { alpha: clamp(memU * 1.4), clipRectMm: [6, 30, lerp(2, 108, memU), 8] });
+      if (f < 1238) drawMmBrackets(8, 20, 104, 16, 1 - S(f, 1230, 1238), pxPerMm);
+    }
+    const synapseNodes = [
+      { key: 'tcr_grp_tcr_complex', t0: 1228, pivot: [34.0, 31.7], box: [25.5, 20.0, 16.5, 23.0] },
+      { key: 'tcr_grp_pmhc',        t0: 1231, pivot: [30.2, 26.4], box: null },
+      { key: 'tcr_grp_car_complex', t0: 1234, pivot: [79.0, 34.1], box: [72.0, 26.5, 14.0, 15.0] },
+      { key: 'tcr_grp_cd19',        t0: 1237, pivot: [85.2, 24.0], box: null },
+      { key: 'tcr_receptor_lbls',   t0: 1238, pivot: [58.0, 28.5], box: null },
+      { key: 'tcr_grp_lck',         t0: 1242, pivot: [15.6, 40.6], box: [9.0, 37.8, 13.4, 5.8] },
+      { key: 'tcr_grp_p_itam_1',    t0: 1246, pivot: [27.9, 40.6], box: null },
+      { key: 'tcr_grp_p_itam_2',    t0: 1248, pivot: [40.7, 40.6], box: null },
+      { key: 'tcr_grp_p_itam_3',    t0: 1250, pivot: [75.5, 40.8], box: null },
+      { key: 'tcr_grp_zap70',       t0: 1251, pivot: [58.0, 41.2], box: [48.2, 38.0, 19.8, 6.4] },
+      { key: 'tcr_grp_p_zap70',     t0: 1254, pivot: [66.6, 37.5], box: null },
+      { key: 'tcr_grp_lat_hub',     t0: 1256, pivot: [58.7, 51.0], box: [41.8, 47.8, 34.0, 6.4] },
+      { key: 'tcr_grp_p_lat',       t0: 1260, pivot: [75.9, 47.4], box: null },
     ];
-    for (const a of actors) {
+    for (const a of synapseNodes) {
       if (f < a.t0) continue;
-      const dt = f - a.t0;
-      const ia = clamp((dt + 2) / 5);
-      let isc = 1.0;
-      if (dt < 8) isc = lerp(0.90, 1.03, S(f, a.t0, a.t0 + 8));
-      else if (dt < 14) isc = lerp(1.03, 1.0, S(f, a.t0 + 8, a.t0 + 14));
-      drawLnpLayer(a.key, { alpha: ia, scale: isc, pivotMm: a.pivot });
-
-      if (dt < 18) {
-        const ba = 1 - clamp((dt - 7) / 11);
-        drawMmBrackets(a.box[0], a.box[1], a.box[2], a.box[3], ba * 0.92, pxPerMm);
+      const u = arr(f, a.t0, 9);
+      drawTcrLayer(a.key, { alpha: u, scale: lerp(0.90, 1.0, u), pivotMm: a.pivot });
+      if (a.box && f - a.t0 < 14) {
+        drawMmBrackets(a.box[0], a.box[1], a.box[2], a.box[3], (1 - clamp((f - a.t0 - 5) / 9)) * 0.9, pxPerMm);
+      }
+    }
+    if (f >= 1245) {
+      for (const [ck, ct0] of [
+        ['tcr_conn_lck_itam', 1245], ['tcr_conn_tcr_zap', 1252],
+        ['tcr_conn_car_zap', 1253],  ['tcr_conn_zap_lat', 1257],
+      ]) {
+        if (f >= ct0) drawTcrLayer(ck, { alpha: arr(f, ct0, 7) });
       }
     }
 
-    // 3. Parametric Primitives (add_bio_primitive x2, f1274..1314): Phospholipid Bilayer + B-DNA + Edit Locus + 6 Connectors
-    if (f >= 1274) {
-      const memU = S(f, 1274, 1292);
-      drawLnpLayer('lnp_grp_membrane', {
-        alpha: clamp(memU * 1.4),
-        clipRectMm: [48, 8, 40, lerp(4, 46, memU)],
-      });
-      if (f < 1296) {
-        drawMmBrackets(63.2, 12.2, 8.6, 38.6, 1 - S(f, 1286, 1296), pxPerMm);
+    // 3. 3 Parallel Cytosolic Branches + Nucleus + 130 deg B-DNA + Cytokine mRNA (build_3branch_cascade, f1268..1314)
+    if (f >= 1268) {
+      drawTcrLayer('tcr_branch_lbls', { alpha: arr(f, 1268, 9) });
+      const brConns = [
+        ['tcr_conn_lat_plcg', 1268], ['tcr_conn_lat_pkct', 1268], ['tcr_conn_lat_ras', 1268],
+        ['tcr_conn_plcg_cn', 1274],  ['tcr_conn_pkct_ikk', 1274], ['tcr_conn_ras_raf', 1274],
+        ['tcr_conn_cn_nfat', 1280],  ['tcr_conn_ikk_nfkb', 1280], ['tcr_conn_raf_mek', 1278],
+        ['tcr_conn_mek_erk', 1283],
+      ];
+      for (const [ck, ct0] of brConns) {
+        if (f >= ct0) drawTcrLayer(ck, { alpha: arr(f, ct0, 7) });
       }
-    }
-    if (f >= 1282) {
-      const dnaU = S(f, 1282, 1300);
-      drawLnpLayer('lnp_grp_bdna_target', {
-        alpha: clamp(dnaU * 1.4),
-        clipRectMm: [148, 18, lerp(2, 34, dnaU), 24],
-      });
-      if (f < 1304) {
-        drawMmBrackets(151.0, 24.5, 25.5, 10.5, 1 - S(f, 1294, 1304), pxPerMm);
-      }
-    }
-    if (f >= 1294) {
-      const locU = arr(f, 1294, 12);
-      drawLnpLayer('lnp_grp_edit_locus', {
-        alpha: locU,
-        scale: lerp(0.88, 1.0, locU),
-        pivotMm: [164.3, 32.0],
-      });
-      drawLnpLayer('lnp_a_ann_escape', { alpha: arr(f, 1290, 10) });
-    }
 
-    // 6 Connectors sweeping left-to-right (f1280..1312)
-    const conns = [
-      ['lnp_conn_iv_lnp',      21.2, 26.8, 1280],
-      ['lnp_conn_lnp_liver',   41.2, 46.8, 1284],
-      ['lnp_conn_liver_endo',  61.2, 75.8, 1288],
-      ['lnp_conn_endo_mrna',   90.2, 106.8, 1292],
-      ['lnp_conn_mrna_editor', 121.2, 131.3, 1296],
-      ['lnp_conn_editor_dna',  145.7, 151.5, 1300],
-    ];
-    for (const [ck, x1, x2, ct0] of conns) {
-      if (f < ct0) continue;
-      const cu = S(f, ct0, ct0 + 10);
-      drawLnpLayer(ck, { clipRectMm: [x1 - 0.5, 25, lerp(0, x2 - x1 + 1.0, cu), 10] });
+      const brNodes = [
+        ['tcr_grp_plcg1',       1270, [22.0, 61.2]],
+        ['tcr_grp_pkct',        1270, [58.0, 61.2]],
+        ['tcr_grp_ras_gtp',     1270, [96.4, 60.0]],
+        ['tcr_grp_ca2_burst',   1275, [21.0, 68.2]],
+        ['tcr_grp_calcineurin', 1277, [24.6, 74.2]],
+        ['tcr_grp_ikk',         1276, [58.0, 72.4]],
+        ['tcr_grp_p_ikk',       1279, [68.8, 69.8]],
+        ['tcr_grp_raf',         1276, [96.0, 67.8]],
+        ['tcr_grp_mek',         1280, [96.0, 75.8]],
+        ['tcr_grp_p_mek',       1282, [106.9, 73.6]],
+        ['tcr_grp_nfat',        1283, [22.0, 84.8]],
+        ['tcr_grp_nfkb',        1283, [58.0, 84.8]],
+        ['tcr_grp_ikba',        1285, [77.9, 86.7]],
+        ['tcr_grp_p_ikba',      1286, [81.8, 80.2]],
+        ['tcr_grp_erk',         1285, [96.0, 84.8]],
+        ['tcr_grp_p_erk',       1287, [108.0, 82.2]],
+      ];
+      for (const [key, t0, piv] of brNodes) {
+        if (f < t0) continue;
+        const u = arr(f, t0, 8);
+        drawTcrLayer(key, { alpha: u, scale: lerp(0.90, 1.0, u), pivotMm: piv });
+      }
+
+      // Nucleus, 3 Nuclear Pores, Enhancer, 130 deg B-DNA & Cytokine mRNA (f1288..1314)
+      if (f >= 1288) {
+        drawTcrLayer('tcr_grp_nucleus_env', { alpha: arr(f, 1288, 10) });
+        drawTcrLayer('tcr_grp_pore_1', { alpha: arr(f, 1290, 8) });
+        drawTcrLayer('tcr_grp_pore_2', { alpha: arr(f, 1291, 8) });
+        drawTcrLayer('tcr_grp_pore_3', { alpha: arr(f, 1292, 8) });
+        drawTcrLayer('tcr_conn_nfat_nuc', { alpha: arr(f, 1292, 7) });
+        drawTcrLayer('tcr_conn_nfkb_nuc', { alpha: arr(f, 1293, 7) });
+        drawTcrLayer('tcr_conn_erk_nuc', { alpha: arr(f, 1294, 7) });
+      }
+      if (f >= 1294) {
+        const dnaU = S(f, 1294, 1308);
+        drawTcrLayer('tcr_grp_bdna_promoter', {
+          alpha: clamp(dnaU * 1.4),
+          clipRectMm: [15, 102, lerp(2, 90, dnaU), 10],
+        });
+        if (f < 1312) drawMmBrackets(17.5, 103.5, 85.0, 6.2, 1 - S(f, 1304, 1312), pxPerMm);
+      }
+      if (f >= 1298) {
+        const enhU = arr(f, 1298, 9);
+        drawTcrLayer('tcr_grp_enhancer_locus', { alpha: enhU, scale: lerp(0.94, 1.0, enhU), pivotMm: [59.0, 100.9] });
+      }
+      if (f >= 1302) {
+        const mrnaU = S(f, 1302, 1314);
+        drawTcrLayer('tcr_grp_cytokine_mrna', {
+          alpha: clamp(mrnaU * 1.4),
+          clipRectMm: [25, 111, lerp(2, 70, mrnaU), 12],
+        });
+      }
     }
 
     // 4. Panels b & c Data Layers (add_data_panels, f1314..1350)
     if (f >= 1314) {
-      const curU = S(f, 1314, 1334);
-      drawLnpLayer('lnp_panel_b_curve', { clipRectMm: [18, 64, lerp(0, 68, curU), 40] });
-      const ptU = S(f, 1318, 1338);
-      drawLnpLayer('lnp_panel_b_points', { clipRectMm: [18, 64, lerp(0, 68, ptU), 40] });
+      drawTcrLayer('tcr_panel_b_curve_zap', { clipRectMm: [132, 17, lerp(0, 47, S(f, 1314, 1330)), 35] });
+      drawTcrLayer('tcr_panel_b_curve_erk', { clipRectMm: [132, 17, lerp(0, 47, S(f, 1320, 1336)), 35] });
+      drawTcrLayer('tcr_panel_b_curve_nfat', { clipRectMm: [132, 17, lerp(0, 47, S(f, 1326, 1342)), 35] });
 
-      const offU = S(f, 1320, 1340);
-      drawLnpLayer('lnp_panel_c_offtarget', { scaleX: 1, scaleY: offU, pivotMm: [140.0, 98.0] });
-
-      const altU = S(f, 1326, 1346);
-      drawLnpLayer('lnp_panel_c_alt', { scaleX: 1, scaleY: altU, pivotMm: [140.0, 98.0] });
+      drawTcrLayer('tcr_panel_c_bars_rest', { scaleX: 1, scaleY: S(f, 1322, 1334), pivotMm: [155.0, 113.8] });
+      drawTcrLayer('tcr_panel_c_bars_tcr',  { scaleX: 1, scaleY: S(f, 1327, 1341), pivotMm: [155.0, 113.8] });
+      drawTcrLayer('tcr_panel_c_bars_cart', { scaleX: 1, scaleY: S(f, 1332, 1348), pivotMm: [155.0, 113.8] });
     }
 
     g.restore(); // exit mm space
@@ -2229,10 +2341,8 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       g.save();
       g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
       g.globalAlpha = lOp;
-      // Subtle flat 12 px trailing tint band (matte, zero bloom)
       g.fillStyle = 'rgba(200, 90, 58, 0.08)';
       g.fillRect(sx, scanY - 12, sw, 12);
-      // Razor-sharp 1.5 px solid terracotta hairline
       g.strokeStyle = COL.terraLight;
       g.lineWidth = 1.6;
       g.beginPath(); g.moveTo(sx, scanY); g.lineTo(sx + sw, scanY); g.stroke();
@@ -2243,69 +2353,103 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
 
     // Bottom preflight caption & stationary hold (23.3–24.6 s = f1398..1476): `✓ 100 PASS · 0 errors` in calm matte sage!
     if (f >= 1350) {
-      drawM('Reviewer #2 · SVG preflight', 819, 858, 22, COL.warmFog, 'left', arr(f, 1350, 8));
+      drawM('Reviewer #2 · SVG preflight', sx, 858, 22, COL.warmFog, 'left', arr(f, 1350, 8));
     }
     if (f >= 1398) {
       const passU = arr(f, 1398, 8);
       const py = 930 + 8 * (1 - passU);
       g.save();
       g.globalAlpha *= passU;
-      drawCheckPath(g, 837, py - 15, 34, COL.sageDark, 5.2);
+      drawCheckPath(g, sx + 18, py - 15, 34, COL.sageDark, 5.2);
       g.restore();
-      drawJ('100 PASS · 0 errors', 872, py, 46, 700, COL.sageDark, 'left', passU);
+      drawJ('100 PASS · 0 errors', sx + 53, py, 46, 700, COL.sageDark, 'left', passU);
     }
 
     g.restore();
   }
 
   // =========================================================================
-  // ACT III-C (f1476..2136, 24.6–35.6 s — 11.0 s WARM MATTE MOTION STUDIO)
-  // 4 Crisp Zoomed Motion Beats (26.8–35.6 s = f1608..2136)
+  // ACT III-C (f1476..2136, 24.6–35.6 s — 11.0 s SHOWSTOPPER DYNAMIC SIGNALING MOTION)
+  // 4 Truly Dynamic Kinetic Beats (26.8–35.6 s = f1608..2136):
+  //   Beat 1 (f1608..1728, 26.8–28.8 s): Synapse docking, LCK glide, +P ITAM domino wave, ZAP70 arc up -> LAT
+  //   Beat 2 (f1728..1860, 28.8–31.0 s): Triple-branch LAT cascade (Ca2+ burst, IkBa +P -> 18% degraded, RAS->ERK)
+  //   Beat 3 (f1860..1986, 31.0–33.1 s): Triple nuclear translocation (+6.5 mm into 3 pores) + 130° B-DNA + cytokine mRNA
+  //   Beat 4 (f1986..2136, 33.1–35.6 s): Staggered kinetics curves (0.35 s apart) + rising effector bars -> full plate
   // =========================================================================
   function getMotionCamera(f) {
-    if (f < 1608) return { x: 91.5, y: 58.0, z: 1.00 };
-    // Beat 1 (f1608..1728, 26.8–28.8 s): Panel a left (`Circulation & liver uptake`, CAM 2.22x)
+    if (f < 1608) return { x: 91.5, y: 66.0, z: 1.00 };
+    // Beat 1 (f1608..1728, 26.8–28.8 s): Top APC/T-cell synapse & proximal kinases (CAM 1.96x, balanced plate framing!)
     if (f < 1728) {
-      const u = smoother(iv(f, 1608, 1636));
+      const u = smoother(iv(f, 1608, 1634));
       return {
-        x: lerp(91.5, 55.0, u),
-        y: lerp(58.0, 27.6, u),
-        z: lerp(1.00, 2.22, u),
+        x: lerp(91.5, 86.0, u),
+        y: lerp(66.0, 34.5, u),
+        z: lerp(1.00, 1.96, u),
       };
     }
-    // Beat 2 (f1728..1854, 28.8–30.9 s): `Plasma membrane` & `Hepatocyte cytoplasm` (CAM 2.24x)
-    if (f < 1854) {
-      const u = smoother(iv(f, 1728, 1758));
+    // Beat 2 (f1728..1860, 28.8–31.0 s): All 3 cytosolic signaling branches simultaneously (CAM 1.84x)
+    if (f < 1860) {
+      const u = smoother(iv(f, 1728, 1756));
       return {
-        x: lerp(55.0, 92.5, u),
-        y: lerp(27.6, 28.2, u),
-        z: lerp(2.22, 2.24, u),
+        x: lerp(86.0, 88.0, u),
+        y: lerp(34.5, 70.0, u),
+        z: lerp(1.96, 1.84, u),
       };
     }
-    // Beat 3 (f1854..1980, 30.9–33.0 s): `Nucleus` (`Base editor` + `B-DNA` + `A·T → G·C`, CAM 2.42x)
-    if (f < 1980) {
-      const u = smoother(iv(f, 1854, 1884));
+    // Beat 3 (f1860..1986, 31.0–33.1 s): Nuclear Envelope, 3 Nuclear Pores & 130 deg B-DNA (CAM 1.92x)
+    if (f < 1986) {
+      const u = smoother(iv(f, 1860, 1886));
       return {
-        x: lerp(92.5, 148.5, u),
-        y: lerp(28.2, 28.2, u),
-        z: lerp(2.24, 2.42, u),
+        x: lerp(88.0, 86.0, u),
+        y: lerp(70.0, 101.5, u),
+        z: lerp(1.84, 1.92, u),
       };
     }
-    // Beat 4 (f1980..2136, 33.0–35.6 s): Panels b & c (CAM 1.66x -> smooth pull back to 1.00x)
-    if (f < 2086) {
-      const u = smoother(iv(f, 1980, 2018));
+    // Beat 4 (f1986..2136, 33.1–35.6 s): Panel b close-up (1.65x) -> Panels b & c framed symmetrically (1.12x) -> full plate (1.00x)
+    if (f < 2024) {
+      const u = smoother(iv(f, 1986, 2010));
       return {
-        x: lerp(148.5, 91.5, u),
-        y: lerp(28.2, 88.0, u),
-        z: lerp(2.42, 1.66, u),
+        x: lerp(86.0, 106.0, u),
+        y: lerp(101.5, 36.0, u),
+        z: lerp(1.92, 1.65, u),
       };
     }
-    const uOut = smoother(iv(f, 2086, 2122));
+    if (f < 2088) {
+      const u = smoother(iv(f, 2024, 2052));
+      return {
+        x: lerp(106.0, 94.0, u),
+        y: lerp(36.0, 66.0, u),
+        z: lerp(1.65, 1.12, u),
+      };
+    }
+    const uOut = smoother(iv(f, 2088, 2124));
     return {
-      x: 91.5,
-      y: lerp(88.0, 58.0, uOut),
-      z: lerp(1.66, 1.00, uOut),
+      x: lerp(94.0, 91.5, uOut),
+      y: 66.0,
+      z: lerp(1.12, 1.00, uOut),
     };
+  }
+
+  function springPop(f, startF, dur = 16, fromScale = 0.60) {
+    if (f < startF) return { alpha: 0, scale: fromScale };
+    const u = clamp((f - startF) / dur);
+    const alpha = clamp(u * 2.2);
+    // Crisp damped overshoot (1.0 + 0.10 overshoot settling cleanly to 1.0)
+    const s = u < 0.55
+      ? lerp(fromScale, 1.10, smoother(u / 0.55))
+      : lerp(1.10, 1.00, smoother((u - 0.55) / 0.45));
+    return { alpha, scale: s };
+  }
+
+  function samplePolylineY(xs, ys, x) {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+    for (let i = 0; i < xs.length - 1; i++) {
+      if (x >= xs[i] && x <= xs[i + 1]) {
+        return lerp(ys[i], ys[i + 1], (x - xs[i]) / (xs[i + 1] - xs[i]));
+      }
+    }
+    return ys[ys.length - 1];
   }
 
   function renderAct3CMotion(f) {
@@ -2316,7 +2460,7 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     if (fadeOld > 0.005) drawToolRows(f, buildRows, fadeOld);
     drawToolRows(f, motionRows, 1);
 
-    // Clean flat summary card (f >= 1608): `✓ Motion valid · 4 beats · 16.0 s · 60 fps · Local · 4 zero-AI recipes`
+    // Clean flat summary card (f >= 1608): `✓ Motion valid · 4 beats · 16.0 s · 60 fps · Local · move_to · fade_out · clip_reveal`
     if (f >= 1608) {
       const cardU = arr(f, 1608, 12);
       g.save();
@@ -2335,29 +2479,29 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       g.restore();
       drawJ('Motion valid · 4 beats', 162, 764, 22.5, 700, COL.sageDark, 'left', cardU);
       drawM('16.0 s · 60 fps · Local', 128, 810, 18.5, COL.ivory, 'left', cardU);
-      drawM('4 zero-AI recipes · Zero cloud upload', 128, 850, 16.5, COL.warmFog, 'left', cardU);
+      drawM('move_to · fade_out · clip_reveal', 128, 850, 16.5, COL.warmFog, 'left', cardU);
     }
 
     const dockU = S(f, 1548, 1574);
     const isPlaying = f >= 1608;
-    const playU = isPlaying ? iv(f, 1608, 2122) : 0;
+    const playU = isPlaying ? iv(f, 1608, 2124) : 0;
 
     const beatsInfo = [
-      { num: '01 / 04', title: 'IV LNP delivery to liver',           start: 1608, end: 1728 },
-      { num: '02 / 04', title: 'Membrane entry & endosomal escape',  start: 1728, end: 1854 },
-      { num: '03 / 04', title: 'Nuclear A·T → G·C base editing',     start: 1854, end: 1980 },
-      { num: '04 / 04', title: 'Dose efficacy & safety profile',     start: 1980, end: 2136 },
+      { num: '01 / 04', title: 'Synapse docking & ITAM +P wave',       start: 1608, end: 1728 },
+      { num: '02 / 04', title: 'Triple-branch LAT cascade',            start: 1728, end: 1860 },
+      { num: '03 / 04', title: 'Triple nuclear translocation',         start: 1860, end: 1986 },
+      { num: '04 / 04', title: 'Staggered kinetics & effector bars',   start: 1986, end: 2136 },
     ];
     let beatIdx = 0;
-    if (f >= 1980) beatIdx = 3;
-    else if (f >= 1854) beatIdx = 2;
+    if (f >= 1986) beatIdx = 3;
+    else if (f >= 1860) beatIdx = 2;
     else if (f >= 1728) beatIdx = 1;
 
     const cam = getMotionCamera(f);
 
     // Right Studio Well header
     drawM('Motion Studio · Animate Figure', 736, 198, 22, COL.ivory, 'left', 1);
-    drawM('127.0.0.1:47861/mcp · 4 motion tools', 736, 228, 17.5, COL.terraDark, 'left', 1);
+    drawM('127.0.0.1:47861/mcp · 59 kinetic tracks', 736, 228, 17.5, COL.terraDark, 'left', 1);
 
     if (dockU > 0.01) {
       const curSec = playU * 16.0;
@@ -2365,7 +2509,7 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       drawM(tc, 1792, 198, 20, isPlaying ? COL.ivory : COL.warmFog, 'right', dockU);
       drawM('16:9 · 1080p60 · Editorial', 1792, 228, 16.5, COL.mutedDark, 'right', dockU);
     } else {
-      drawM('Nature 2-col · 183 × 116 mm', 1792, 198, 19, COL.warmFog, 'right', 1);
+      drawM('Nature 2-col · 183 × 132 mm', 1792, 198, 19, COL.warmFog, 'right', 1);
     }
 
     // Warm matte 16:9 Motion Studio Viewport Housing (`x=736, y=242, w=1056, h=434`)
@@ -2383,29 +2527,29 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     // Active Video Viewport Box (`vx=744, vy=248, vw=1040, vh=386`)
     const vx = 744, vy = 248, vw = 1040, vh = 386;
     const vcx = vx + vw * 0.5, vcy = vy + vh * 0.5;
-    const basePxPerMm = 362 / 116;
+    const basePxPerMm = 364 / 132;
 
-    const startCx = 819 + 445, startCy = 254 + 282, startPxMm = 890 / 183;
+    const startCx = 865 + 399, startCy = 246 + 288, startPxMm = 798 / 183;
     const curCx = lerp(startCx, vcx, dockU);
     const curCy = lerp(startCy, vcy, dockU);
     const effPxMm = lerp(startPxMm, basePxPerMm * cam.z, dockU);
     const effCamX = lerp(91.5, cam.x, dockU);
-    const effCamY = lerp(58.0, cam.y, dockU);
+    const effCamY = lerp(66.0, cam.y, dockU);
 
     g.save();
     if (dockU > 0.05) {
       g.beginPath();
       g.roundRect(
         lerp(712, vx, dockU),
-        lerp(246, vy, dockU),
+        lerp(244, vy, dockU),
         lerp(1104, vw, dockU),
-        lerp(580, vh, dockU),
+        lerp(586, vh, dockU),
         6,
       );
       g.clip();
     }
 
-    // Apply live camera transform into mm space (0..183 x 0..116 mm)
+    // Apply live camera transform into mm space (0..183 x 0..132 mm)
     g.save();
     g.translate(curCx, curCy);
     g.scale(effPxMm, effPxMm);
@@ -2417,28 +2561,22 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     g.shadowBlur = 20 / effPxMm;
     g.shadowOffsetY = 6 / effPxMm;
     g.fillStyle = COL.sheet;
-    g.fillRect(0, 0, 183, 116);
+    g.fillRect(0, 0, 183, 132);
     g.restore();
 
     const playIntro = arr(f, 1608, 12);
-    const dimBase = isPlaying ? lerp(1.0, 0.25, playIntro) : 1.0;
+    const dimBase = isPlaying ? lerp(1.0, 0.24, playIntro) : 1.0;
 
-    const b1On = isPlaying ? (1 - S(f, 1728, 1748)) : 1;
-    const b2On = isPlaying ? (S(f, 1728, 1748) * (1 - S(f, 1854, 1874))) : 1;
-    const b3On = isPlaying ? (S(f, 1854, 1874) * (1 - S(f, 1980, 2000))) : 1;
-    const b4On = isPlaying ? S(f, 1980, 2000) : 1;
-    const finalAll = isPlaying ? S(f, 2086, 2118) : 0;
+    const b1On = isPlaying ? (1 - S(f, 1728, 1746)) : 1;
+    const b2On = isPlaying ? (S(f, 1728, 1746) * (1 - S(f, 1860, 1878))) : 1;
+    const b3On = isPlaying ? (S(f, 1860, 1878) * (1 - S(f, 1986, 2004))) : 1;
+    const b4On = isPlaying ? S(f, 1986, 2004) : 1;
+    const finalAll = isPlaying ? S(f, 2088, 2120) : 0;
 
     const alphaB1 = isPlaying ? Math.max(lerp(dimBase, 1.0, b1On), lerp(dimBase, 0.42, b2On), finalAll) : 1.0;
-    const alphaB2 = isPlaying ? Math.max(lerp(dimBase, 1.0, b2On), lerp(dimBase, 0.42, b3On), finalAll) : 1.0;
+    const alphaB2 = isPlaying ? Math.max(lerp(dimBase, 1.0, b2On), lerp(dimBase, 0.40, b3On), finalAll) : 1.0;
     const alphaB3 = isPlaying ? Math.max(lerp(dimBase, 1.0, b3On), finalAll) : 1.0;
     const alphaB4 = isPlaying ? Math.max(lerp(dimBase, 1.0, b4On), finalAll) : 1.0;
-
-    // Header & Compartment Frames
-    drawLnpLayer('lnp_a_header', { alpha: isPlaying ? Math.max(0.76, finalAll) : 1.0 });
-    drawLnpLayer('lnp_comp_circ', { alpha: alphaB1 });
-    drawLnpLayer('lnp_comp_cyto', { alpha: alphaB2 });
-    drawLnpLayer('lnp_grp_nucleus', { alpha: alphaB3 });
 
     // Helper: crisp surgical 1.5 px screen-space hairline focus ring in mm coordinates (ZERO bloom!)
     const drawMmFocusRing = (mmX, mmY, rMm, color, alpha, dashed = false) => {
@@ -2455,200 +2593,367 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       g.restore();
     };
 
-    // --- BEAT 1 (f1608..1728): IV dose -> LNP glides smoothly to Liver ---
-    const ivPop = isPlaying ? arr(f, 1616, 18) : 1;
-    drawLnpLayer('lnp_grp_iv_dose', {
-      alpha: alphaB1 * (isPlaying ? clamp(ivPop * 1.4) : 1),
-      dxMm: isPlaying ? lerp(-4.5, 0, ivPop) : 0,
-      scale: isPlaying ? lerp(0.88, 1.0, ivPop) : 1,
-      pivotMm: [14.0, 29.5],
-    });
-
-    const cIvU = isPlaying ? S(f, 1630, 1648) : 1;
-    if (cIvU > 0.01) {
-      drawLnpLayer('lnp_conn_iv_lnp', { alpha: alphaB1, clipRectMm: [21.0, 25, lerp(0, 6.2, cIvU), 10] });
-    }
-
-    // LNP glides smoothly (f1640..1680) framed by a crisp surgical 1.5 px hairline terracotta focus ring!
-    const lnpU = isPlaying ? S(f, 1640, 1680) : 1;
-    const lnpDx = isPlaying ? lerp(-5.5, 0, lnpU) + Math.sin(lnpU * Math.PI) * 1.6 : 0;
-    const lnpSc = isPlaying ? lerp(0.88, 1.0, arr(f, 1640, 16)) + Math.sin(lnpU * Math.PI) * 0.045 : 1;
-    if (isPlaying && f >= 1640 && f < 1718) {
-      const rOp = Math.sin(clamp((f - 1640) / 76) * Math.PI) * 0.88;
-      const hx = 34.0 + lnpDx, hy = 27.6;
-      drawMmFocusRing(hx, hy, 8.6 + Math.sin(lnpU * Math.PI) * 1.1, COL.terraLight, rOp, false);
-    }
-    drawLnpLayer('lnp_grp_lnp_circ', {
-      alpha: alphaB1 * (isPlaying ? clamp(arr(f, 1640, 10)) : 1),
-      dxMm: lnpDx,
-      scale: lnpSc,
-      pivotMm: [34.0, 29.5],
-    });
-
-    const cLnpU = isPlaying ? S(f, 1656, 1676) : 1;
-    if (cLnpU > 0.01) {
-      drawLnpLayer('lnp_conn_lnp_liver', { alpha: alphaB1, clipRectMm: [41.0, 25, lerp(0, 6.2, cLnpU), 10] });
-    }
-
-    const livU = isPlaying ? arr(f, 1658, 22) : 1;
-    const livPulse = isPlaying && f >= 1666 && f < 1718 ? 1 + Math.sin(iv(f, 1666, 1718) * Math.PI) * 0.05 : 1;
-    drawLnpLayer('lnp_grp_liver', {
-      alpha: alphaB1 * (isPlaying ? lerp(0.32, 1.0, livU) : 1),
-      scale: livPulse,
-      pivotMm: [54.0, 29.5],
-    });
-
-    // --- BEAT 2 (f1728..1854): Membrane entry -> Endosome surgical focus ring -> Escape -> Editor mRNA ---
-    drawLnpLayer('lnp_grp_membrane', { alpha: alphaB2 });
-
-    const cLivEndoU = isPlaying ? S(f, 1742, 1768) : 1;
-    drawLnpLayer('lnp_conn_liver_endo', {
-      alpha: alphaB2,
-      clipRectMm: [61.0, 25, lerp(0, 15.2, isPlaying ? (f >= 1742 ? cLivEndoU : 0) : 1), 10],
-    });
-
-    // Endosome crisp surgical 1.5 px hairline terracotta vector focus ring (ZERO hazy green glow!)
-    const endoPulseU = isPlaying && f >= 1762 && f < 1816 ? iv(f, 1762, 1816) : 0;
-    const endoSc = endoPulseU > 0 ? 1 + Math.sin(endoPulseU * Math.PI) * 0.065 : 1;
-    if (endoPulseU > 0.01 && endoPulseU < 0.99) {
-      const er = lerp(7.4, 11.4, A(endoPulseU));
-      drawMmFocusRing(83.0, 28.0, er, COL.terraLight, (1 - endoPulseU) * 0.92, false);
-      drawMmFocusRing(83.0, 28.0, 7.6, COL.terraLight, Math.sin(endoPulseU * Math.PI) * 0.55, true);
-    }
-    drawLnpLayer('lnp_grp_endosome', {
-      alpha: alphaB2,
-      scale: endoSc,
-      pivotMm: [83.0, 28.0],
-    });
-
-    drawLnpLayer('lnp_a_ann_escape', { alpha: alphaB2 * (isPlaying ? arr(f, 1780, 12) : 1) });
-    const cEndoMrnaU = isPlaying ? S(f, 1780, 1808) : 1;
-    drawLnpLayer('lnp_conn_endo_mrna', {
-      alpha: alphaB2,
-      clipRectMm: [90.0, 25, lerp(0, 17.2, isPlaying ? (f >= 1780 ? cEndoMrnaU : 0) : 1), 10],
-    });
-
-    const mrnaU = isPlaying ? arr(f, 1796, 28) : 1;
-    drawLnpLayer('lnp_grp_mrna_escape', {
-      alpha: alphaB2 * (isPlaying ? (f >= 1794 ? clamp(mrnaU * 1.4) : 0.25) : 1),
-      dxMm: isPlaying && f >= 1794 ? lerp(-6.5, 0, mrnaU) : 0,
-      scale: isPlaying && f >= 1794 ? lerp(0.88, 1.0, mrnaU) : 1,
-      pivotMm: [114.0, 29.5],
-    });
-
-    // --- BEAT 3 (f1854..1980): Nuclear Base Editor -> B-DNA -> Crisp Surgical Hairline Vector Focus Rings! ---
-    const cMrnaEdU = isPlaying ? S(f, 1860, 1880) : 1;
-    drawLnpLayer('lnp_conn_mrna_editor', {
-      alpha: alphaB3,
-      clipRectMm: [121.0, 25, lerp(0, 10.6, isPlaying ? (f >= 1860 ? cMrnaEdU : 0) : 1), 10],
-    });
-
-    const edU = isPlaying ? S(f, 1872, 1902) : 1;
-    drawLnpLayer('lnp_grp_base_editor', {
-      alpha: alphaB3,
-      dxMm: isPlaying && f >= 1872 ? lerp(-5.5, 0, edU) : 0,
-      scale: isPlaying && f >= 1872 ? lerp(0.90, 1.0, edU) : 1,
-      pivotMm: [138.5, 29.5],
-    });
-
-    const cEdDnaU = isPlaying ? S(f, 1888, 1904) : 1;
-    drawLnpLayer('lnp_conn_editor_dna', {
-      alpha: alphaB3,
-      clipRectMm: [145.5, 25, lerp(0, 6.4, isPlaying ? (f >= 1888 ? cEdDnaU : 0) : 1), 10],
-    });
-
-    drawLnpLayer('lnp_grp_bdna_target', { alpha: alphaB3 });
-
-    // Surgical 1.5 px hairline sage & terracotta vector focus rings on A·T -> G·C locus (ZERO radial glow/bloom!)
-    const editActive = isPlaying && f >= 1898 && f < 1980;
-    if (editActive) {
-      const ex = 164.3, ey = 29.75;
-      // Steady surgical inner ring + crisp expanding outer hairline ring
-      drawMmFocusRing(ex, ey, 5.2, COL.sageLight, 0.85, false);
-      for (const [phaseOff, col] of [[0, COL.sageLight], [0.5, COL.terraLight]]) {
-        const ru = ((f - 1898) / 42 + phaseOff) % 1;
-        const rr = lerp(5.2, 11.4, A(ru));
-        const ra = (1 - ru) * (1 - ru) * 0.88;
-        drawMmFocusRing(ex, ey, rr, col, ra, false);
-      }
-    }
-    const locPop = isPlaying && f >= 1898 && f < 1926 ? 1 + Math.sin(iv(f, 1898, 1926) * Math.PI) * 0.055 : 1;
-    drawLnpLayer('lnp_grp_edit_locus', {
-      alpha: alphaB3,
-      scale: locPop,
-      pivotMm: [164.3, 32.0],
-    });
-
-    // --- BEAT 4 (f1980..2136): Panels b & c Live Data Reveal ---
-    drawLnpLayer('lnp_panel_b_frame', { alpha: alphaB4 });
-    drawLnpLayer('lnp_panel_c_frame', { alpha: alphaB4 });
-
-    const bCurveU = isPlaying ? (f >= 2008 ? S(f, 2008, 2064) : 0) : 1;
-    if (bCurveU > 0.005 || !isPlaying) {
-      drawLnpLayer('lnp_panel_b_curve', {
-        alpha: alphaB4,
-        clipRectMm: [18, 64, lerp(0, 68, isPlaying ? bCurveU : 1), 40],
-      });
-    }
-    const bPtsU = isPlaying ? (f >= 2014 ? S(f, 2014, 2068) : 0) : 1;
-    if (bPtsU > 0.005 || !isPlaying) {
-      drawLnpLayer('lnp_panel_b_points', {
-        alpha: alphaB4,
-        clipRectMm: [18, 64, lerp(0, 68, isPlaying ? bPtsU : 1), 40],
-      });
-    }
-
-    // Proportional baseline-rising Panel c bars anchored strictly at y = 98.0 mm!
-    const cOffU = isPlaying ? (f >= 2018 ? S(f, 2018, 2060) : 0) : 1;
-    if (cOffU > 0.005 || !isPlaying) {
-      drawLnpLayer('lnp_panel_c_offtarget', {
-        alpha: alphaB4,
-        scaleX: 1,
-        scaleY: isPlaying ? cOffU : 1,
-        pivotMm: [140.0, 98.0],
-      });
-    }
-    const cAltU = isPlaying ? (f >= 2030 ? S(f, 2030, 2074) : 0) : 1;
-    if (cAltU > 0.005 || !isPlaying) {
-      drawLnpLayer('lnp_panel_c_alt', {
-        alpha: alphaB4,
-        scaleX: 1,
-        scaleY: isPlaying ? cAltU : 1,
-        pivotMm: [140.0, 98.0],
-      });
-    }
-
-    // Tiny crisp matte terracotta tracking dot along active connectors & curve leading edge (ZERO glow!)
-    const drawMmDot = (mmX, mmY, a) => {
+    const drawMmDot = (mmX, mmY, a, col = COL.terraLight) => {
       if (a <= 0.02) return;
       const sxPin = curCx + (mmX - effCamX) * effPxMm;
       const syPin = curCy + (mmY - effCamY) * effPxMm;
       g.save();
       g.setTransform(2, 0, 0, 2, 0, 0);
-      drawMattePin(sxPin, syPin, COL.terraLight, COL.sheet, 4.0, a);
+      drawMattePin(sxPin, syPin, col, COL.sheet, 3.8, a);
       g.restore();
     };
+
+    // Panel a headers & zone frames
+    drawTcrLayer('tcr_a_header', { alpha: isPlaying ? Math.max(0.76, finalAll) : 1.0 });
+    drawTcrLayer('tcr_a_zones', { alpha: isPlaying ? Math.max(0.68, b1On, b2On, b3On, finalAll) : 1.0 });
+
+    // =========================================================================
+    // BEAT 1 (f1608..1728): Synapse Docking, LCK Glide, +P ITAM Domino Wave, ZAP70 Curved Arc Up -> LAT
+    // =========================================================================
+    drawTcrLayer('tcr_grp_apc_membrane', { alpha: alphaB1 });
+    drawTcrLayer('tcr_grp_tcell_membrane', { alpha: alphaB1 });
+    drawTcrLayer('tcr_grp_tcr_complex', { alpha: alphaB1 });
+    drawTcrLayer('tcr_grp_car_complex', { alpha: alphaB1 });
+    drawTcrLayer('tcr_receptor_lbls', { alpha: alphaB1 });
+
+    // pMHC & CD19 physically descend (-3.2 mm -> 0) onto TCR & CAR!
+    const pmhcU = isPlaying ? A(iv(f, 1612, 1642)) : 1;
+    drawTcrLayer('tcr_grp_pmhc', {
+      alpha: alphaB1,
+      dyMm: isPlaying ? lerp(-3.2, 0, pmhcU) : 0,
+    });
+    if (isPlaying && f >= 1636 && f < 1676) {
+      const pu = iv(f, 1636, 1676);
+      drawMmFocusRing(34.0, 26.6, lerp(4.0, 7.6, A(pu)), COL.terraLight, (1 - pu) * 0.90, false);
+    }
+
+    const cd19U = isPlaying ? A(iv(f, 1615, 1645)) : 1;
+    drawTcrLayer('tcr_grp_cd19', {
+      alpha: alphaB1,
+      dyMm: isPlaying ? lerp(-3.2, 0, cd19U) : 0,
+    });
+    if (isPlaying && f >= 1639 && f < 1679) {
+      const cu = iv(f, 1639, 1679);
+      drawMmFocusRing(79.0, 26.6, lerp(4.0, 7.6, A(cu)), COL.terraLight, (1 - cu) * 0.90, false);
+    }
+
+    // LCK physically glides right (-5.5 mm -> 0) along inner membrane leaflet!
+    const lckU = isPlaying ? smoother(iv(f, 1624, 1652)) : 1;
+    drawTcrLayer('tcr_grp_lck', {
+      alpha: alphaB1,
+      dxMm: isPlaying ? lerp(-5.5, 0, lckU) : 0,
+    });
+
+    const cLckU = isPlaying ? S(f, 1640, 1652) : 1;
+    if (cLckU > 0.01) {
+      drawTcrLayer('tcr_conn_lck_itam', { alpha: alphaB1, clipRectMm: [20, 38, lerp(0, 7, cLckU), 5] });
+    }
+
+    // Staggered +P ITAM domino wave!
+    const itamSpecs = [
+      ['tcr_grp_p_itam_1', 1642, 27.9, 40.6],
+      ['tcr_grp_p_itam_2', 1648, 40.7, 40.6],
+      ['tcr_grp_p_itam_3', 1654, 75.5, 40.8],
+    ];
+    for (const [key, t0, px, py] of itamSpecs) {
+      const p = isPlaying ? springPop(f, t0, 14, 0.45) : { alpha: 1, scale: 1 };
+      drawTcrLayer(key, { alpha: alphaB1 * p.alpha, scale: p.scale, pivotMm: [px, py] });
+      if (isPlaying && f >= t0 + 4 && f < t0 + 30) {
+        const ru = iv(f, t0 + 4, t0 + 30);
+        drawMmFocusRing(px, py, lerp(2.6, 5.8, A(ru)), COL.terraLight, (1 - ru) * 0.90, false);
+      }
+    }
+
+    // ZAP70 physically translocates UP along a curved arc (+7.5 mm -> 0, arcMm = -2.0)!
+    const zapU = isPlaying ? smoother(iv(f, 1648, 1688)) : 1;
+    const zapDx = isPlaying ? -2.0 * Math.sin(zapU * Math.PI) : 0;
+    const zapDy = isPlaying ? lerp(7.5, 0, zapU) : 0;
+    drawTcrLayer('tcr_grp_zap70', {
+      alpha: alphaB1 * (isPlaying ? (f >= 1640 ? lerp(0.55, 1.0, arr(f, 1644, 10)) : 0.35) : 1),
+      dxMm: zapDx,
+      dyMm: zapDy,
+    });
+
+    const cTcrZapU = isPlaying ? S(f, 1674, 1690) : 1;
+    if (cTcrZapU > 0.01) {
+      drawTcrLayer('tcr_conn_tcr_zap', { alpha: alphaB1, clipRectMm: [41, 38, lerp(0, 10, cTcrZapU), 6] });
+    }
+    const cCarZapU = isPlaying ? S(f, 1676, 1692) : 1;
+    if (cCarZapU > 0.01) {
+      const cw = lerp(0, 9, cCarZapU);
+      drawTcrLayer('tcr_conn_car_zap', { alpha: alphaB1, clipRectMm: [75 - cw, 38, cw, 6] });
+    }
+
+    const pZap = isPlaying ? springPop(f, 1686, 14, 0.45) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_p_zap70', { alpha: alphaB1 * pZap.alpha, scale: pZap.scale, pivotMm: [66.55, 37.5] });
+    if (isPlaying && f >= 1690 && f < 1716) {
+      const ru = iv(f, 1690, 1716);
+      drawMmFocusRing(66.55, 37.5, lerp(2.5, 5.6, A(ru)), COL.terraLight, (1 - ru) * 0.88, false);
+    }
+
+    const cZapLatU = isPlaying ? S(f, 1692, 1706) : 1;
+    if (cZapLatU > 0.01) {
+      drawTcrLayer('tcr_conn_zap_lat', { alpha: alphaB1, clipRectMm: [55, 42, 6, lerp(0, 8, cZapLatU)] });
+    }
+
+    // LAT / SLP-76 hub stays bright across Beat 1 finish AND Beat 2!
+    const alphaLat = Math.max(alphaB1, alphaB2);
+    const latPop = isPlaying ? springPop(f, 1698, 15, 0.82) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_lat_hub', {
+      alpha: alphaLat * (isPlaying ? Math.max(0.28, latPop.alpha) : 1),
+      scale: isPlaying ? (f >= 1698 ? latPop.scale : 1) : 1,
+      pivotMm: [58.7, 51.0],
+    });
+    const pLat = isPlaying ? springPop(f, 1704, 14, 0.45) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_p_lat', { alpha: alphaLat * pLat.alpha, scale: pLat.scale, pivotMm: [75.85, 47.4] });
+
+    // =========================================================================
+    // BEAT 2 (f1728..1860): All 3 Diverging Cytosolic Branches in Parallel!
+    // =========================================================================
+    drawTcrLayer('tcr_branch_lbls', { alpha: alphaB2 });
+
+    // 3 diverging connectors from LAT draw in parallel (f1730..1744)
+    const cLatDivU = isPlaying ? S(f, 1730, 1744) : 1;
+    if (cLatDivU > 0.01) {
+      const wLeft = lerp(0, 25, cLatDivU);
+      drawTcrLayer('tcr_conn_lat_plcg', { alpha: alphaB2, clipRectMm: [44 - wLeft, 49, wLeft, 12] });
+      drawTcrLayer('tcr_conn_lat_pkct', { alpha: alphaB2, clipRectMm: [55, 52, 6, lerp(0, 9, cLatDivU)] });
+      drawTcrLayer('tcr_conn_lat_ras',  { alpha: alphaB2, clipRectMm: [72, 48, lerp(0, 27, cLatDivU), 12] });
+    }
+
+    // --- LEFT BRANCH: PLCg1 -> Ca2+ burst moving physically downward (-4.2 mm -> 0) -> Calcineurin -> NFAT ---
+    const plcgP = isPlaying ? springPop(f, 1738, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_plcg1', { alpha: alphaB2 * Math.max(dimBase, plcgP.alpha), scale: isPlaying && f >= 1738 ? plcgP.scale : 1, pivotMm: [22.0, 61.2] });
+
+    const cPlcgCnU = isPlaying ? S(f, 1744, 1756) : 1;
+    if (cPlcgCnU > 0.01) drawTcrLayer('tcr_conn_plcg_cn', { alpha: alphaB2, clipRectMm: [19, 62, 6, lerp(0, 12, cPlcgCnU)] });
+
+    const caMoveU = isPlaying ? A(iv(f, 1746, 1776)) : 1;
+    const caPop = isPlaying ? springPop(f, 1746, 18, 0.65) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_ca2_burst', {
+      alpha: alphaB2 * (isPlaying ? caPop.alpha : 1),
+      dyMm: isPlaying ? lerp(-4.2, 0, caMoveU) : 0,
+      scale: isPlaying ? caPop.scale : 1,
+      pivotMm: [21.0, 68.2],
+    });
+
+    const cnP = isPlaying ? springPop(f, 1752, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_calcineurin', { alpha: alphaB2 * Math.max(dimBase, cnP.alpha), scale: isPlaying && f >= 1752 ? cnP.scale : 1, pivotMm: [24.6, 74.2] });
+
+    const cCnNfatU = isPlaying ? S(f, 1758, 1770) : 1;
+    if (cCnNfatU > 0.01) drawTcrLayer('tcr_conn_cn_nfat', { alpha: alphaB2, clipRectMm: [19, 75, 6, lerp(0, 9, cCnNfatU)] });
+
+    // --- CENTER BRANCH: PKCt -> IKK(+P) -> IkBa(+P) SHRINKS & FADES TO 18% -> Liberates NF-kB ---
+    const pkctP = isPlaying ? springPop(f, 1738, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_pkct', { alpha: alphaB2 * Math.max(dimBase, pkctP.alpha), scale: isPlaying && f >= 1738 ? pkctP.scale : 1, pivotMm: [58.0, 61.2] });
+
+    const cPkctIkkU = isPlaying ? S(f, 1744, 1756) : 1;
+    if (cPkctIkkU > 0.01) drawTcrLayer('tcr_conn_pkct_ikk', { alpha: alphaB2, clipRectMm: [55, 62, 6, lerp(0, 10, cPkctIkkU)] });
+
+    const ikkP = isPlaying ? springPop(f, 1750, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_ikk', { alpha: alphaB2 * Math.max(dimBase, ikkP.alpha), scale: isPlaying && f >= 1750 ? ikkP.scale : 1, pivotMm: [58.0, 72.4] });
+
+    const pIkk = isPlaying ? springPop(f, 1758, 12, 0.50) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_p_ikk', { alpha: alphaB2 * pIkk.alpha, scale: pIkk.scale, pivotMm: [68.8, 69.8] });
+
+    const cIkkNfkbU = isPlaying ? S(f, 1758, 1770) : 1;
+    if (cIkkNfkbU > 0.01) drawTcrLayer('tcr_conn_ikk_nfkb', { alpha: alphaB2, clipRectMm: [55, 73, 6, lerp(0, 11, cIkkNfkbU)] });
+
+    // IkBa degradation: visible at 100%, +P pops on (f1754..1764), then visibly SHRINKS (1.0 -> 0.86) & FADES to 18%!
+    const ikbaFadeU = isPlaying ? smoother(iv(f, 1760, 1798)) : 0;
+    const ikbaIn = isPlaying ? clamp(Math.max(dimBase, arr(f, 1748, 10))) : 1;
+    const ikbaOp = isPlaying ? lerp(ikbaIn, 0.18, ikbaFadeU) : 1;
+    const ikbaSc = isPlaying ? lerp(1.00, 0.86, ikbaFadeU) : 1;
+    drawTcrLayer('tcr_grp_ikba', {
+      alpha: alphaB2 * ikbaOp,
+      scale: ikbaSc,
+      pivotMm: [77.9, 86.7],
+    });
+    const pIkba = isPlaying ? springPop(f, 1754, 11, 0.50) : { alpha: 1, scale: 1 };
+    const pIkbaOp = isPlaying ? lerp(pIkba.alpha, 0.22, ikbaFadeU) : 1;
+    drawTcrLayer('tcr_grp_p_ikba', { alpha: alphaB2 * pIkbaOp, scale: pIkba.scale, pivotMm: [81.75, 80.2] });
+    if (isPlaying && f >= 1758 && f < 1794) {
+      const ru = iv(f, 1758, 1794);
+      drawMmFocusRing(81.75, 80.2, lerp(2.2, 5.4, A(ru)), COL.terraLight, (1 - ru) * 0.90, false);
+    }
+
+    // --- RIGHT BRANCH: RAS-GTP -> RAF -> MEK(+P) -> p-ERK(+P) ---
+    const rasP = isPlaying ? springPop(f, 1738, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_ras_gtp', { alpha: alphaB2 * Math.max(dimBase, rasP.alpha), scale: isPlaying && f >= 1738 ? rasP.scale : 1, pivotMm: [96.4, 60.0] });
+
+    const cRasRafU = isPlaying ? S(f, 1744, 1756) : 1;
+    if (cRasRafU > 0.01) drawTcrLayer('tcr_conn_ras_raf', { alpha: alphaB2, clipRectMm: [93, 60, 6, lerp(0, 8, cRasRafU)] });
+
+    const rafP = isPlaying ? springPop(f, 1750, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_raf', { alpha: alphaB2 * Math.max(dimBase, rafP.alpha), scale: isPlaying && f >= 1750 ? rafP.scale : 1, pivotMm: [96.0, 67.8] });
+
+    const cRafMekU = isPlaying ? S(f, 1758, 1770) : 1;
+    if (cRafMekU > 0.01) drawTcrLayer('tcr_conn_raf_mek', { alpha: alphaB2, clipRectMm: [93, 68, 6, lerp(0, 8, cRafMekU)] });
+
+    const mekP = isPlaying ? springPop(f, 1764, 13, 0.80) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_mek', { alpha: alphaB2 * Math.max(dimBase, mekP.alpha), scale: isPlaying && f >= 1764 ? mekP.scale : 1, pivotMm: [96.0, 75.8] });
+
+    const pMek = isPlaying ? springPop(f, 1770, 12, 0.50) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_p_mek', { alpha: alphaB2 * pMek.alpha, scale: pMek.scale, pivotMm: [106.85, 73.6] });
+
+    const cMekErkU = isPlaying ? S(f, 1772, 1784) : 1;
+    if (cMekErkU > 0.01) drawTcrLayer('tcr_conn_mek_erk', { alpha: alphaB2, clipRectMm: [93, 76, 6, lerp(0, 8, cMekErkU)] });
+
+    // =========================================================================
+    // BEAT 3 (f1860..1986): Nucleus, 3 Nuclear Pores, TRIPLE NUCLEAR TRANSLOCATION (+6.5 mm!),
+    //                       Enhancer Locus, 130 deg B-DNA & Cytokine mRNA Sweep!
+    // =========================================================================
+    drawTcrLayer('tcr_grp_nucleus_env', { alpha: alphaB3 });
+
+    const pore1P = isPlaying ? springPop(f, 1862, 14, 0.78) : { alpha: 1, scale: 1 };
+    const pore2P = isPlaying ? springPop(f, 1866, 14, 0.78) : { alpha: 1, scale: 1 };
+    const pore3P = isPlaying ? springPop(f, 1870, 14, 0.78) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_pore_1', { alpha: alphaB3 * Math.max(dimBase, pore1P.alpha), scale: isPlaying && f >= 1862 ? pore1P.scale : 1, pivotMm: [22.0, 92.8] });
+    drawTcrLayer('tcr_grp_pore_2', { alpha: alphaB3 * Math.max(dimBase, pore2P.alpha), scale: isPlaying && f >= 1866 ? pore2P.scale : 1, pivotMm: [58.0, 92.8] });
+    drawTcrLayer('tcr_grp_pore_3', { alpha: alphaB3 * Math.max(dimBase, pore3P.alpha), scale: isPlaying && f >= 1870 ? pore3P.scale : 1, pivotMm: [96.0, 92.8] });
+
+    // Dashed translocation arrows draw downward into the 3 nuclear pores
+    const cNfatNucU = isPlaying ? S(f, 1872, 1892) : 1;
+    const cNfkbNucU = isPlaying ? S(f, 1875, 1895) : 1;
+    const cErkNucU  = isPlaying ? S(f, 1878, 1898) : 1;
+    if (cNfatNucU > 0.01) drawTcrLayer('tcr_conn_nfat_nuc', { alpha: alphaB3, clipRectMm: [19, 86, 6, lerp(0, 7, cNfatNucU)] });
+    if (cNfkbNucU > 0.01) drawTcrLayer('tcr_conn_nfkb_nuc', { alpha: alphaB3, clipRectMm: [55, 86, 6, lerp(0, 7, cNfkbNucU)] });
+    if (cErkNucU > 0.01)  drawTcrLayer('tcr_conn_erk_nuc',  { alpha: alphaB3, clipRectMm: [93, 86, 6, lerp(0, 7, cErkNucU)] });
+
+    // NFAT, NF-kB, and p-ERK (+p_erk): active in Beat 2 AND ALL THREE physically translocate DOWNWARD (+6.5 mm) into the 3 nuclear pores in Beat 3!
+    const alphaTfs = Math.max(alphaB2, alphaB3);
+
+    const nfatP = isPlaying ? springPop(f, 1766, 14, 0.84) : { alpha: 1, scale: 1 };
+    const nfatTransDy = isPlaying ? lerp(0, 6.5, smoother(iv(f, 1876, 1922))) : 0;
+    drawTcrLayer('tcr_grp_nfat', {
+      alpha: alphaTfs * Math.max(dimBase, nfatP.alpha),
+      dyMm: nfatTransDy,
+      scale: isPlaying && f >= 1766 ? nfatP.scale : 1,
+      pivotMm: [22.0, 84.8],
+    });
+    if (isPlaying && f >= 1776 && f < 1852) {
+      const pu = ((f - 1776) % 38) / 38;
+      drawMmFocusRing(22.0, 84.8, lerp(4.8, 8.6, A(pu)), COL.sageLight, (1 - pu) * 0.72, false);
+    }
+
+    const nfkbP = isPlaying ? springPop(f, 1764, 14, 0.84) : { alpha: 1, scale: 1 };
+    const nfkbLibSc = isPlaying && f >= 1778 && f < 1810 ? 1 + Math.sin(iv(f, 1778, 1810) * Math.PI) * 0.055 : 1;
+    const nfkbTransDy = isPlaying ? lerp(0, 6.5, smoother(iv(f, 1880, 1926))) : 0;
+    // Liberated NF-kB crisp surgical hairline terracotta ring during IkBa degradation!
+    if (isPlaying && f >= 1776 && f < 1858) {
+      const pu = ((f - 1776) % 36) / 36;
+      drawMmFocusRing(58.0, 84.8, lerp(5.4, 9.6, A(pu)), COL.terraLight, (1 - pu) * 0.90, false);
+      drawMmFocusRing(58.0, 84.8, 5.2, COL.terraLight, 0.72, false);
+    }
+    drawTcrLayer('tcr_grp_nfkb', {
+      alpha: alphaTfs * Math.max(dimBase, nfkbP.alpha),
+      dyMm: nfkbTransDy,
+      scale: (isPlaying && f >= 1764 ? nfkbP.scale : 1) * nfkbLibSc,
+      pivotMm: [58.0, 84.8],
+    });
+
+    const erkP = isPlaying ? springPop(f, 1776, 14, 0.84) : { alpha: 1, scale: 1 };
+    const pErkP = isPlaying ? springPop(f, 1782, 12, 0.50) : { alpha: 1, scale: 1 };
+    const erkTransDy = isPlaying ? lerp(0, 6.5, smoother(iv(f, 1884, 1930))) : 0;
+    drawTcrLayer('tcr_grp_erk', {
+      alpha: alphaTfs * Math.max(dimBase, erkP.alpha),
+      dyMm: erkTransDy,
+      scale: isPlaying && f >= 1776 ? erkP.scale : 1,
+      pivotMm: [96.0, 84.8],
+    });
+    drawTcrLayer('tcr_grp_p_erk', {
+      alpha: alphaTfs * pErkP.alpha,
+      dyMm: erkTransDy,
+      scale: pErkP.scale,
+      pivotMm: [107.95, 82.2],
+    });
+    if (isPlaying && f >= 1786 && f < 1854) {
+      const pu = ((f - 1786) % 38) / 38;
+      drawMmFocusRing(96.0, 84.8, lerp(4.8, 8.6, A(pu)), COL.cobaltLight, (1 - pu) * 0.78, false);
+    }
+
+    // 130 deg B-DNA promoter + Enhancer Locus (NFAT · NF-kB · AP-1) + crisp surgical hairline focus rings (ZERO bloom!)
+    const dnaActU = isPlaying ? S(f, 1890, 1924) : 1;
+    drawTcrLayer('tcr_grp_bdna_promoter', {
+      alpha: alphaB3 * (isPlaying ? lerp(0.35, 1.0, dnaActU) : 1),
+    });
+
+    const enhP = isPlaying ? springPop(f, 1894, 18, 0.86) : { alpha: 1, scale: 1 };
+    drawTcrLayer('tcr_grp_enhancer_locus', {
+      alpha: alphaB3 * (isPlaying ? Math.max(dimBase, enhP.alpha) : 1),
+      scale: isPlaying && f >= 1894 ? enhP.scale : 1,
+      pivotMm: [59.0, 100.9],
+    });
+    if (isPlaying && f >= 1898 && f < 1984) {
+      const ru = ((f - 1898) % 38) / 38;
+      for (const [ex, col] of [[22.0, COL.sageLight], [58.0, COL.terraLight], [96.0, COL.cobaltLight]]) {
+        drawMmFocusRing(ex, 100.2, 4.4, col, 0.78, false);
+        drawMmFocusRing(ex, 100.2, lerp(4.4, 8.8, A(ru)), col, (1 - ru) * (1 - ru) * 0.85, false);
+      }
+    }
+
+    // Cytokine mRNA (`IL2 · IFNG · GZMB transcription`) sweeps smoothly left-to-right!
+    const mrnaSweepU = isPlaying ? (f >= 1900 ? S(f, 1900, 1956) : 0) : 1;
+    if (mrnaSweepU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_grp_cytokine_mrna', {
+        alpha: alphaB3,
+        clipRectMm: [25, 111, lerp(0, 70, isPlaying ? mrnaSweepU : 1), 12],
+      });
+    }
+
+    // =========================================================================
+    // BEAT 4 (f1986..2136): Staggered Kinetics Curves (0.35 s = 21 f apart) & Rising Effector Bars!
+    // =========================================================================
+    drawTcrLayer('tcr_panel_b_frame', { alpha: alphaB4 });
+    drawTcrLayer('tcr_panel_c_frame', { alpha: alphaB4 });
+
+    const bZapU  = isPlaying ? (f >= 1992 ? S(f, 1992, 2034) : 0) : 1;
+    const bErkU  = isPlaying ? (f >= 2013 ? S(f, 2013, 2055) : 0) : 1; // +0.35 s staggered!
+    const bNfatU = isPlaying ? (f >= 2034 ? S(f, 2034, 2076) : 0) : 1; // +0.35 s staggered!
+
+    if (bZapU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_panel_b_curve_zap', { alpha: alphaB4, clipRectMm: [132, 17, lerp(0, 47, isPlaying ? bZapU : 1), 35] });
+    }
+    if (bErkU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_panel_b_curve_erk', { alpha: alphaB4, clipRectMm: [132, 17, lerp(0, 47, isPlaying ? bErkU : 1), 35] });
+    }
+    if (bNfatU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_panel_b_curve_nfat', { alpha: alphaB4, clipRectMm: [132, 17, lerp(0, 47, isPlaying ? bNfatU : 1), 35] });
+    }
+
+    // Panel c bars rise cleanly upward from the x-axis baseline (`y = 113.80 mm`)!
+    const cRestU = isPlaying ? (f >= 2022 ? S(f, 2022, 2042) : 0) : 1;
+    const cTcrU  = isPlaying ? (f >= 2030 ? S(f, 2030, 2060) : 0) : 1;
+    const cCartU = isPlaying ? (f >= 2040 ? S(f, 2040, 2074) : 0) : 1;
+    if (cRestU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_panel_c_bars_rest', { alpha: alphaB4, scaleX: 1, scaleY: isPlaying ? cRestU : 1, pivotMm: [155.0, 113.8] });
+    }
+    if (cTcrU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_panel_c_bars_tcr',  { alpha: alphaB4, scaleX: 1, scaleY: isPlaying ? cTcrU : 1, pivotMm: [155.0, 113.8] });
+    }
+    if (cCartU > 0.005 || !isPlaying) {
+      drawTcrLayer('tcr_panel_c_bars_cart', { alpha: alphaB4, scaleX: 1, scaleY: isPlaying ? cCartU : 1, pivotMm: [155.0, 113.8] });
+    }
+
+    // Tiny crisp matte tracking pins along active curves & cytokine mRNA leading edge (ZERO glow!)
     if (isPlaying) {
-      if (f >= 1630 && f < 1648) drawMmDot(lerp(21.5, 26.5, cIvU), 29.75, Math.sin(cIvU * Math.PI));
-      if (f >= 1656 && f < 1676) drawMmDot(lerp(41.5, 46.5, cLnpU), 29.75, Math.sin(cLnpU * Math.PI));
-      if (f >= 1742 && f < 1768) drawMmDot(lerp(61.5, 75.5, cLivEndoU), 29.75, Math.sin(cLivEndoU * Math.PI));
-      if (f >= 1780 && f < 1808) drawMmDot(lerp(90.5, 106.5, cEndoMrnaU), 29.75, Math.sin(cEndoMrnaU * Math.PI));
-      if (f >= 1860 && f < 1880) drawMmDot(lerp(121.5, 131.0, cMrnaEdU), 29.75, Math.sin(cMrnaEdU * Math.PI));
-      if (f >= 1888 && f < 1904) drawMmDot(lerp(146.0, 151.1, cEdDnaU), 29.75, Math.sin(cEdDnaU * Math.PI));
-      if (f >= 2010 && f < 2060) {
-        // Sample the exact SVG polyline of `panel_b_curve` so the tracking dot rides dead-center on the blue curve!
-        const bCurveYs = [
-          98.000, 96.161, 93.161, 90.006, 87.077, 84.504, 82.300,
-          80.433, 78.856, 77.523, 76.390, 75.423, 74.594, 73.877,
-          73.255, 72.711, 72.234, 71.812, 71.439, 71.105, 70.807,
-        ];
-        const cxMm = 18 + 68 * bCurveU;
-        if (cxMm >= 21.0 && cxMm <= 82.0) {
-          const idxF = (cxMm - 21.0) / 3.05;
-          const i0 = Math.min(bCurveYs.length - 2, Math.max(0, Math.floor(idxF)));
-          const cyMm = lerp(bCurveYs[i0], bCurveYs[i0 + 1], idxF - i0);
-          const edgeFade = clamp((cxMm - 21.0) / 4.0) * clamp((82.0 - cxMm) / 4.0);
-          drawMmDot(cxMm, cyMm, edgeFade * 0.95);
+      if (f >= 1902 && f < 1956) {
+        drawMmDot(lerp(28, 92, mrnaSweepU), 117.1, Math.sin(mrnaSweepU * Math.PI) * 0.9, COL.sageLight);
+      }
+      const bXs = [135.0, 137.72, 141.8, 148.6, 162.2, 175.8];
+      const curveTraces = [
+        [bZapU,  [48.016, 21.376, 27.296, 36.768, 42.984, 45.056], COL.terraLight],
+        [bErkU,  [48.312, 42.096, 23.744, 22.560, 33.808, 40.024], COL.cobaltLight],
+        [bNfatU, [47.720, 45.944, 39.728, 30.848, 24.336, 21.672], COL.sageLight],
+      ];
+      for (const [cu, ys, col] of curveTraces) {
+        if (cu > 0.03 && cu < 0.97) {
+          const cxMm = 132 + 47 * cu;
+          if (cxMm >= 135.0 && cxMm <= 175.8) {
+            const cyMm = samplePolylineY(bXs, ys, cxMm);
+            const fade = clamp((cxMm - 135.0) / 3.0) * clamp((175.8 - cxMm) / 3.0);
+            drawMmDot(cxMm, cyMm, fade * 0.95, col);
+          }
         }
       }
     }
@@ -2663,7 +2968,7 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       const wPref = drawM(b.num, 758, 661, 17.5, COL.terraDark, 'left', capA);
       drawJ(` · ${b.title}`, 758 + wPref + 4, 661, 18.5, 600, COL.ivory, 'left', capA);
 
-      // Right-aligned live Camera Zoom pill (`CAM 2.24×`)
+      // Right-aligned live Camera Zoom pill (`CAM 1.96×`)
       const zoomTag = `CAM ${cam.z.toFixed(2)}×`;
       const tagW = Math.round(measureM(zoomTag, 15) + 28);
       g.save();
@@ -2680,15 +2985,15 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
     // Fade out Act III-B bottom PASS badge cleanly during intro (f1476..1492)
     if (f < 1552) {
       if (fadeOld > 0.01) {
-        drawM('Reviewer #2 · SVG preflight', 819, 858, 22, COL.warmFog, 'left', fadeOld);
+        drawM('Reviewer #2 · SVG preflight', 865, 858, 22, COL.warmFog, 'left', fadeOld);
         g.save();
         g.globalAlpha = fadeOld;
-        drawCheckPath(g, 837, 915, 34, COL.sageDark, 5.2);
+        drawCheckPath(g, 883, 915, 34, COL.sageDark, 5.2);
         g.restore();
-        drawJ('100 PASS · 0 errors', 872, 930, 46, 700, COL.sageDark, 'left', fadeOld);
+        drawJ('100 PASS · 0 errors', 918, 930, 46, 700, COL.sageDark, 'left', fadeOld);
       } else {
         const hintA = arr(f, 1490, 12) * (1 - S(f, 1540, 1552));
-        drawM('189 verified Editorial nodes & 3 panels ready to animate', 1264, 886, 21, COL.warmFog, 'center', hintA);
+        drawM('59 kinetic tracks across 3 signaling branches ready to animate', 1264, 886, 21, COL.warmFog, 'center', hintA);
       }
     }
 
@@ -2738,9 +3043,9 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
 
       const laneLabels = [
         'Beats & Cam',
-        'LNP & Bilayer',
-        'Endosome & mRNA',
-        'Base Editor & DNA',
+        'Synapse & +P',
+        '3-Branch LAT',
+        'Nuclear Import',
         'Panels b & c',
       ];
       const laneH = 32, laneGap = 6;
@@ -2757,10 +3062,10 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       // Lane 0 (Beats & Cam): 4 matte terracotta/warm-stone beat blocks
       if (f >= 1563) {
         const bClips = [
-          [0.0, 4.0, '01 Delivery'],
-          [4.0, 8.2, '02 Escape'],
-          [8.2, 12.0, '03 Base Edit'],
-          [12.0, 16.0, '04 Readouts'],
+          [0.0,  4.0,  '01 Synapse'],
+          [4.0,  8.5,  '02 3-Branch'],
+          [8.5,  12.5, '03 Nucleus'],
+          [12.5, 16.0, '04 Readouts'],
         ];
         bClips.forEach(([s0, s1, lbl], i) => {
           const bu = arr(f, 1563 + i * 3, 10);
@@ -2781,14 +3086,13 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
         });
       }
 
-      // Lanes 1–4 populated by `animate_nodes` (f >= 1578): muted matte terracotta / slate-cobalt / warm-stone clips!
+      // Lanes 1–4 populated by `animate_nodes ×59` (f >= 1578): muted matte cobalt / stone / terracotta / ochre clips!
       if (f >= 1578) {
         const nodeClips = [
-          [1, 0.2, 3.9,  'IV → LNP → Liver',        0, 'cobalt'],
-          [1, 4.1, 6.4,  'Bilayer',                 1, 'cobalt'],
-          [2, 4.4, 8.1,  'Endosome → mRNA',         1, 'stone'],
-          [3, 8.3, 11.9, 'Editor · B-DNA · A→G',    2, 'terra'],
-          [4, 12.1, 15.8,'Dose curve · Safety',     3, 'ochre'],
+          [1, 0.2,  3.9,  'pMHC/CAR · LCK · ZAP70',  0, 'cobalt'],
+          [2, 4.1,  8.4,  'Ca²⁺ · IκBα↓ · MAPK',     1, 'stone'],
+          [3, 8.6,  12.4, 'NFAT · NF-κB · p-ERK',    2, 'terra'],
+          [4, 12.6, 15.8, 'Kinetics · Cytokines',    3, 'ochre'],
         ];
         const PAL_CLIP = {
           cobalt: { actBg: '#23313D', bg: '#1D252C', actBr: COL.cobaltDark, br: '#394E60' },
@@ -3000,10 +3304,10 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       drawM('MP4 / WebP / GIF', 120, 718, 26, COL.ivory, 'left', u);
 
       // Refined matte drafting guide behind right plate
-      drawDraftingGuide(920, 198, 926, 626, u * 0.85);
+      drawDraftingGuide(920, 174, 926, 650, u * 0.85);
 
-      // Matte Nature Reviews 183 x 116 mm LNP-CRISPR plate (`840 x 532 px` at `x=964, y=246`)
-      const cw = 840, ch = 532, cx = 964, cy = 246;
+      // Matte Nature Reviews 183 x 132 mm TCR / CAR-T Immune Synapse plate (`804 x 580 px` at `x=981, y=206`)
+      const cw = 804, ch = 580, cx = 981, cy = 206;
       const sc = lerp(0.98, 1.0, u);
       const dy = 20 * (1 - u);
       g.save();
@@ -3020,17 +3324,17 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       g.beginPath(); g.roundRect(-cw * 0.5, -ch * 0.5, cw, ch, 8); g.clip();
       g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = 'high';
-      g.drawImage(IM['lnp_full.svg'], -cw * 0.5, -ch * 0.5, cw, ch);
+      g.drawImage(IM['tcr_full.svg'], -cw * 0.5, -ch * 0.5, cw, ch);
       g.restore();
       g.strokeStyle = '#38342E';
       g.lineWidth = 1.4;
       g.beginPath(); g.roundRect(-cw * 0.5, -ch * 0.5, cw, ch, 8); g.stroke();
       g.restore();
 
-      // 6 crisp registration hairlines + calm sage checkmarks beneath the plate
-      const iconCentersMm = [14.0, 34.0, 54.0, 83.0, 114.0, 138.5];
+      // 3 crisp registration hairlines + calm sage checkmarks beneath the plate (TCR-pMHC, CAR, Cytokine mRNA)
+      const iconCentersMm = [34.0, 60.0, 79.0];
       iconCentersMm.forEach((mx, i) => {
-        const tu = arr(f, 2148 + 5 * i, 12);
+        const tu = arr(f, 2148 + 6 * i, 12);
         if (tu <= 0.001) return;
         const tx = cx + (mx / 183) * cw;
         g.save();
@@ -3043,7 +3347,7 @@ async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
       });
 
       const capA = arr(f, 2162, 14);
-      const c1 = '6 zero-attribution Editorial CC0 credits · ';
+      const c1 = '3 zero-attribution Editorial CC0 credits · ';
       const c2 = '100 PASS';
       const wC1 = measureM(c1, 17.5);
       const wC2 = measureM(c2, 17.5);
@@ -3441,10 +3745,10 @@ const server = createServer(async (req, res) => {
     if (req.url === '/') {
       res.setHeader('Content-Type', 'text/html');
       return res.end(`<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
-        <title>FigSmith Cinema V4 — Editorial Terracotta</title><script type="module">
+        <title>FigSmith Cinema V5 — Dynamic TCR / CAR-T Signaling</title><script type="module">
         try {
           console.log = msg => fetch('/log', { method: 'POST', body: msg });
-          await (${studio.toString()})(${JSON.stringify({ fonts, W, H, FPS, frames, LNP_CROPS })});
+          await (${studio.toString()})(${JSON.stringify({ fonts, W, H, FPS, frames, TCR_CROPS })});
           if (!${qcOnly}) await window.render(${JSON.stringify(sequence)});
           const r = await fetch('/verify', { method: 'POST' });
           if (!r.ok) throw Error(await r.text());
@@ -3509,11 +3813,11 @@ const server = createServer(async (req, res) => {
           copyFileSync(join(scratch, poster), join(out, poster));
           copyFileSync(join(scratch, poster), join(assetsOut, poster));
           copyFileSync(join(scratch, webpOut), join(assetsOut, webpOut));
-          // Archive V4 in out/commercial/versions/ while preserving V1/V2/V3 intact
+          // Archive V5 in out/commercial/versions/ while preserving V1/V2/V3/V4 intact
           const verDir = join(out, 'versions');
           mkdirSync(verDir, { recursive: true });
-          copyFileSync(join(scratch, movie), join(verDir, 'v4-44s-terracotta-editorial-1080p60.mp4'));
-          copyFileSync(join(scratch, webpOut), join(verDir, 'v4-44s-terracotta-editorial.webp'));
+          copyFileSync(join(scratch, movie), join(verDir, 'v5-44s-tcr-signaling-1080p60.mp4'));
+          copyFileSync(join(scratch, webpOut), join(verDir, 'v5-44s-tcr-signaling.webp'));
         } else if (proof && existsSync(join(scratch, poster))) {
           copyFileSync(join(scratch, poster), join(out, poster));
         }
@@ -3561,7 +3865,7 @@ try {
   console.log(
     proof
       ? 'Proof 4x5 contact sheet ready: ' + join(out, sheet)
-      : '44s FigSmith V4 Terracotta Editorial 1080p60 master + direct-RGB WebP + poster + versions archive ready!',
+      : '44s FigSmith V5 Dynamic TCR/CAR-T Signaling 1080p60 master + direct-RGB WebP + poster + versions archive ready!',
   );
 } finally {
   encoder?.stdin.end();

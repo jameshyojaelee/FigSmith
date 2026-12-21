@@ -1481,18 +1481,57 @@ impl Harness {
     fn round_motion_action(act: &mut MotionAction) {
         match act {
             MotionAction::Reveal { start_s, duration_s, .. }
-            | MotionAction::FadeIn { start_s, duration_s, .. }
-            | MotionAction::FadeOut { start_s, duration_s, .. }
             | MotionAction::DrawConnector { start_s, duration_s, .. }
             | MotionAction::StyleToggle { start_s, duration_s, .. }
             | MotionAction::CaptionType { start_s, duration_s, .. } => {
                 *start_s = r6(*start_s);
                 *duration_s = r6(*duration_s);
             }
-            MotionAction::ScalePop { start_s, duration_s, from_scale, .. } => {
+            MotionAction::FadeIn { start_s, duration_s, stagger_s, .. }
+            | MotionAction::ClipReveal { start_s, duration_s, stagger_s, .. } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                *stagger_s = stagger_s.map(r6);
+            }
+            MotionAction::FadeOut {
+                start_s,
+                duration_s,
+                to_opacity,
+                scale_end,
+                stagger_s,
+                ..
+            } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                *to_opacity = to_opacity.map(r6);
+                *scale_end = scale_end.map(r6);
+                *stagger_s = stagger_s.map(r6);
+            }
+            MotionAction::MoveTo {
+                start_s,
+                duration_s,
+                dx_mm,
+                dy_mm,
+                from_dx_mm,
+                from_dy_mm,
+                arc_mm,
+                stagger_s,
+                ..
+            } => {
+                *start_s = r6(*start_s);
+                *duration_s = r6(*duration_s);
+                *dx_mm = r3(*dx_mm);
+                *dy_mm = r3(*dy_mm);
+                *from_dx_mm = from_dx_mm.map(r3);
+                *from_dy_mm = from_dy_mm.map(r3);
+                *arc_mm = arc_mm.map(r3);
+                *stagger_s = stagger_s.map(r6);
+            }
+            MotionAction::ScalePop { start_s, duration_s, from_scale, stagger_s, .. } => {
                 *start_s = r6(*start_s);
                 *duration_s = r6(*duration_s);
                 *from_scale = r6(*from_scale);
+                *stagger_s = stagger_s.map(r6);
             }
             MotionAction::SlideIn { start_s, duration_s, offset_mm, .. } => {
                 *start_s = r6(*start_s);
@@ -1500,10 +1539,11 @@ impl Harness {
                 offset_mm[0] = r3(offset_mm[0]);
                 offset_mm[1] = r3(offset_mm[1]);
             }
-            MotionAction::PulseHighlight { start_s, duration_s, strength, .. } => {
+            MotionAction::PulseHighlight { start_s, duration_s, strength, stagger_s, .. } => {
                 *start_s = r6(*start_s);
                 *duration_s = r6(*duration_s);
                 *strength = r6(*strength);
+                *stagger_s = stagger_s.map(r6);
             }
             MotionAction::FocusSpotlight { start_s, duration_s, dim_opacity, .. } => {
                 *start_s = r6(*start_s);
@@ -1632,25 +1672,64 @@ impl Harness {
         ))
     }
 
+    /// Atomically set complete declarative motion tracks for one or more existing scene nodes.
+    /// Supports single-node tracks (`{ nodeId, actions }`) and staggered multi-node batches
+    /// (`{ targets: [...], staggerS?, actions }` plus optional top-level `staggerS`) across all
+    /// kinetic actions (`move_to`, `fade_out`, `clip_reveal`, `scale_pop`, `fade_in`, `pulse_highlight`, etc.).
     fn animate_nodes(&mut self, a: &Value) -> ToolResult {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase", deny_unknown_fields)]
+        struct IncomingTrack {
+            node_id: Option<Id>,
+            targets: Option<Vec<Id>>,
+            stagger_s: Option<f64>,
+            actions: Vec<MotionAction>,
+        }
+
         let (d, rev) = Self::doc_rev(a)?;
         self.branch(&d)?.check_rev(rev)?;
-        let mut incoming: Vec<NodeTrack> = de(&a["tracks"]).map_err(|_| Failure::invalid("/tracks"))?;
+        let top_stagger_s = a.get("staggerS").and_then(Value::as_f64);
+        let raw_tracks: Vec<IncomingTrack> =
+            de(&a["tracks"]).map_err(|_| Failure::invalid("/tracks"))?;
+
+        let mut expanded: Vec<NodeTrack> = Vec::with_capacity(raw_tracks.len());
         let mut seen = BTreeSet::new();
         let mut action_count = 0usize;
-        for (i, tr) in incoming.iter_mut().enumerate() {
-            if !seen.insert(tr.node_id.clone()) {
-                return Err(Failure::invalid(format!("/tracks/{i}/nodeId")).into());
+
+        for (i, item) in raw_tracks.into_iter().enumerate() {
+            let (node_ids, track_stagger, is_multi) = match (item.node_id, item.targets) {
+                (Some(nid), None) => (vec![nid], item.stagger_s, false),
+                (None, Some(tgts)) if !tgts.is_empty() => (tgts, item.stagger_s, true),
+                _ => return Err(Failure::invalid(format!("/tracks/{i}/nodeId")).into()),
+            };
+            for (k, nid) in node_ids.into_iter().enumerate() {
+                if !seen.insert(nid.clone()) {
+                    return Err(Failure::invalid(format!("/tracks/{i}/nodeId")).into());
+                }
+                let mut acts = item.actions.clone();
+                for act in &mut acts {
+                    let step = if is_multi {
+                        act.stagger_s().or(track_stagger).or(top_stagger_s).unwrap_or(0.0)
+                    } else {
+                        top_stagger_s.unwrap_or(0.0)
+                    };
+                    let idx_for_shift = if is_multi { k } else { i };
+                    if step > 0.0 && idx_for_shift > 0 {
+                        act.set_start_s(r6(act.start_s() + (idx_for_shift as f64) * step));
+                    }
+                    if is_multi {
+                        act.clear_stagger_s();
+                    }
+                    Self::round_motion_action(act);
+                }
+                acts.sort_by(|x, y| {
+                    x.start_s()
+                        .total_cmp(&y.start_s())
+                        .then_with(|| x.kind_name().cmp(y.kind_name()))
+                });
+                action_count += acts.len();
+                expanded.push(NodeTrack { node_id: nid, actions: acts });
             }
-            for act in &mut tr.actions {
-                Self::round_motion_action(act);
-            }
-            tr.actions.sort_by(|x, y| {
-                x.start_s()
-                    .total_cmp(&y.start_s())
-                    .then_with(|| x.kind_name().cmp(y.kind_name()))
-            });
-            action_count += tr.actions.len();
         }
 
         let mut motion = {
@@ -1661,7 +1740,7 @@ impl Harness {
                 .clone()
                 .ok_or_else(|| not_found("/motion"))?
         };
-        for tr in incoming {
+        for tr in expanded {
             if let Some(slot) = motion.tracks.iter_mut().find(|x| x.node_id == tr.node_id) {
                 *slot = tr;
             } else {
@@ -1824,4 +1903,124 @@ pub fn straight_spine(a: [f64; 2], b: [f64; 2]) -> Spine {
     let c1 = [a[0] + (b[0] - a[0]) / 3.0, a[1] + (b[1] - a[1]) / 3.0];
     let c2 = [a[0] + 2.0 * (b[0] - a[0]) / 3.0, a[1] + 2.0 * (b[1] - a[1]) / 3.0];
     Spine { start: a, segments: vec![Segment { c1: [r3(c1[0]), r3(c1[1])], c2: [r3(c2[0]), r3(c2[1])], end: b }], closed: false }
+}
+
+#[cfg(test)]
+mod kinetic_motion_mcp_tests {
+    use super::*;
+    use figsmith_core::biosuite::PrivacyPolicy;
+    use figsmith_core::motion::{ClipRevealDirection, MotionAction};
+
+    #[test]
+    fn animate_nodes_supports_kinetic_primitives_and_staggered_targets() {
+        let td = tempfile::tempdir().unwrap();
+        let ws = Workspace::new(td.path().to_path_buf());
+        let mut h = Harness::new(ws, Catalog::discover(&[]), PrivacyPolicy::from_config(None));
+
+        let created = h
+            .call(
+                "create_journal_plate",
+                &json!({
+                    "documentId": "kin",
+                    "title": "Kinetic Signaling",
+                    "preset": "nature-2col",
+                    "heightMm": 100.0,
+                    "rows": 1,
+                    "cols": 3,
+                    "marginMm": 4.0,
+                    "gapMm": 4.0
+                }),
+            )
+            .unwrap()
+            .unwrap();
+        let mut rev = created.json["rev"].as_u64().unwrap() as u32;
+
+        let cfg = h
+            .call(
+                "configure_motion",
+                &json!({
+                    "documentId": "kin",
+                    "rev": rev,
+                    "preset": "tweet-16x9",
+                    "durationS": 12.0,
+                    "seamlessLoop": false,
+                    "backdrop": "paper",
+                    "citation": null
+                }),
+            )
+            .unwrap()
+            .unwrap();
+        rev = cfg.json["rev"].as_u64().unwrap() as u32;
+
+        let anim = h
+            .call(
+                "animate_nodes",
+                &json!({
+                    "documentId": "kin",
+                    "rev": rev,
+                    "tracks": [
+                        {
+                            "targets": ["panel-1", "panel-2", "panel-3"],
+                            "actions": [
+                                {
+                                    "kind": "clip_reveal",
+                                    "startS": 0.5,
+                                    "durationS": 1.0,
+                                    "easing": "ease_out",
+                                    "direction": "bottom_to_top",
+                                    "staggerS": 0.2
+                                },
+                                {
+                                    "kind": "move_to",
+                                    "startS": 3.0,
+                                    "durationS": 1.5,
+                                    "easing": "ease_in_out",
+                                    "dxMm": 12.5,
+                                    "dyMm": 24.0,
+                                    "fromDxMm": -2.0,
+                                    "fromDyMm": 0.0,
+                                    "arcMm": 6.5,
+                                    "holdEnd": true,
+                                    "staggerS": 0.15
+                                },
+                                {
+                                    "kind": "fade_out",
+                                    "startS": 7.0,
+                                    "durationS": 0.8,
+                                    "easing": "ease_out",
+                                    "toOpacity": 0.25,
+                                    "scaleEnd": 0.92,
+                                    "holdEnd": true,
+                                    "staggerS": 0.1
+                                }
+                            ]
+                        }
+                    ]
+                }),
+            )
+            .unwrap()
+            .expect("animate_nodes with targets + kinetic primitives should succeed");
+        rev = anim.json["rev"].as_u64().unwrap() as u32;
+        assert_eq!(anim.json["data"]["actionCount"], json!(9));
+
+        let doc = &h.branch("kin").unwrap().doc;
+        let tracks = &doc.motion.as_ref().unwrap().tracks;
+        assert_eq!(tracks.len(), 3);
+        // Verify staggered startS expansion across panel-1, panel-2, panel-3
+        assert!((tracks[0].actions[0].start_s() - 0.5).abs() < 1e-6);
+        assert!((tracks[1].actions[0].start_s() - 0.7).abs() < 1e-6);
+        assert!((tracks[2].actions[0].start_s() - 0.9).abs() < 1e-6);
+        assert!(matches!(
+            tracks[0].actions[0],
+            MotionAction::ClipReveal { direction: Some(ClipRevealDirection::BottomToTop), stagger_s: None, .. }
+        ));
+        assert!((tracks[1].actions[1].start_s() - 3.15).abs() < 1e-6);
+        assert!((tracks[2].actions[2].start_s() - 7.2).abs() < 1e-6);
+
+        let val = h
+            .call("validate_motion", &json!({"documentId": "kin", "rev": rev}))
+            .unwrap()
+            .unwrap();
+        assert_eq!(val.json["data"]["valid"], json!(true));
+    }
 }

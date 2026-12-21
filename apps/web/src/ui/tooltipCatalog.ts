@@ -614,6 +614,31 @@ const RAW_ENTRIES: readonly TooltipEntry[] = [
     guideSection: "vector-editing",
   },
   {
+    id: "break-apart",
+    title: "Break Apart / Expand",
+    shortcut: "⌘⇧B",
+    summary: "Expand icons, biological primitives, shapes, groups, or compound paths into directly editable vector paths.",
+    howTo: "Select an icon, bilayer, B-DNA, plate, or compound path and press ⌘⇧B; press ⌘Z anytime to undo in one step.",
+    illustratorHint: "Object → Expand / Release Compound Path in Adobe Illustrator.",
+    guideSection: "vector-editing",
+  },
+  {
+    id: "embed-panel",
+    title: "Embed Linked Image",
+    summary: "Bake a linked micrograph or plot snapshot self-contained into this .figsmith document.",
+    howTo: "Clears external file dependencies while keeping SHA-256 provenance history intact.",
+    illustratorHint: "Links → Embed in Adobe Illustrator.",
+    guideSection: "illustrator-interop",
+  },
+  {
+    id: "embed-vectors",
+    title: "Embed as Editable Vectors",
+    summary: "Decompose a linked SVG panel into native, directly editable FigSmith vector paths, shapes, and live text.",
+    howTo: "Maps every SVG curve and label pixel-for-pixel into panel bounds; press ⌘Z to undo in one step.",
+    illustratorHint: "Links → Embed + Object → Expand in Adobe Illustrator.",
+    guideSection: "illustrator-interop",
+  },
+  {
     id: "icon-style-toggle",
     title: "Artwork Style (Original / Harmonized)",
     summary: "Toggle selected illustrations between Original Shaded art and Studio Harmonized palette.",
@@ -940,6 +965,9 @@ export const TOOLTIP_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   chrome: "theme-toggle",
   "zero-only": "cc0-only",
   "open-library": "expand-library",
+  "break-apart-flatten": "break-apart",
+  "embed-panel-raster": "embed-panel",
+  "embed-panel-vectors": "embed-vectors",
 });
 
 /** Look up a tooltip entry by canonical ID or known alias. */

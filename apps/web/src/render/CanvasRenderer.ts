@@ -344,7 +344,11 @@ export class CanvasRenderer {
           ctx.save();
           if (d.opacity < 1) ctx.globalAlpha *= d.opacity;
           if (d.shadow) applyShadow(ctx, d.shadow, k);
-          if (d.clipCmds && d.clipCmds.length) {
+          if (d.clipRect) {
+            ctx.beginPath();
+            ctx.rect(d.clipRect.x, d.clipRect.y, Math.max(0, d.clipRect.w), Math.max(0, d.clipRect.h));
+            ctx.clip();
+          } else if (d.clipCmds && d.clipCmds.length) {
             ctx.clip(buildPath2D(d.clipCmds), "nonzero");
           } else if (d.clip) {
             ctx.beginPath();
@@ -543,7 +547,7 @@ export class CanvasRenderer {
   }
 
   dispose(): void {
-    cancelAnimationFrame(this.raf);
+    if (this.raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(this.raf);
     this.raf = 0;
     clearTimeout(this.settleTimer);
     for (const cleanup of [...this.prewarmCleanups]) cleanup();

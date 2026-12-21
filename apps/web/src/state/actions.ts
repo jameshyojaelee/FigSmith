@@ -17,7 +17,15 @@ import {
   type ExternalVectorAppId,
   type PrivacyTier,
 } from "../bridge/platform";
-import { creditFor, ensureIconSvg, iconById, registerCustomSvgIcon, retainPlacedIconSvg, type CatalogIcon } from "../catalog/catalog";
+import {
+  creditFor,
+  ensureIconSvg,
+  iconById,
+  inlineIconSvg,
+  registerCustomSvgIcon,
+  retainPlacedIconSvg,
+  type CatalogIcon,
+} from "../catalog/catalog";
 import { buildImportedSvgIcon } from "../catalog/importSvg";
 import {
   buildIllustratorSvg,
@@ -41,6 +49,16 @@ import {
   type PlotChartType,
 } from "../interop/universalImport";
 import { exportPng, exportSvg } from "../render/exportFigure";
+import {
+  breakApartSelection,
+  canEmbedSelection,
+  describeBreakApart,
+  embedLinkedPanels,
+  type BreakApartOptions,
+  type BreakApartResolvers,
+  type BreakApartResult,
+  type LinkedSourceResolution,
+} from "../scene/breakApart";
 import { mm3, roundAway } from "../scene/canonical";
 import {
   emptyDoc,
@@ -2176,6 +2194,225 @@ export function applyPathfinder(op: BooleanOp): Id | null {
     return resultNode.id;
   }
   return null;
+}
+
+// ---------------- Break Apart / Expand, Release Compound Path & Embed ----------------
+function bytesToBase64(bytes: Uint8Array): string {
+  if (typeof btoa === "function") {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += chars[b0 >> 2];
+    out += chars[((b0 & 3) << 4) | (b1 >> 4)];
+    out += i + 1 < bytes.length ? chars[((b1 & 15) << 2) | (b2 >> 6)] : "=";
+    out += i + 2 < bytes.length ? chars[b2 & 63] : "=";
+  }
+  return out;
+}
+
+function dataUrlToBlob(dataUrl: string, fallbackMime: string): Blob {
+  const comma = dataUrl.indexOf(",");
+  if (comma < 0) return new Blob([dataUrl], { type: fallbackMime });
+  const header = dataUrl.slice(0, comma);
+  const payload = dataUrl.slice(comma + 1);
+  const mimeMatch = /^data:([^;,]+)/i.exec(header);
+  const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
+  if (/;base64/i.test(header)) {
+    const bin = typeof atob === "function" ? atob(payload) : "";
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+  try {
+    return new Blob([decodeURIComponent(payload)], { type: mime });
+  } catch {
+    return new Blob([payload], { type: mime });
+  }
+}
+
+async function blobToDataUrl(blob: Blob, fallbackMime: string): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const mime = blob.type || fallbackMime;
+  return `data:${mime};base64,${bytesToBase64(bytes)}`;
+}
+
+function buildBreakApartResolvers(d: typeof docStore.doc): BreakApartResolvers {
+  return {
+    async resolveIconSvg(iconId: string): Promise<string | null> {
+      const cached = inlineIconSvg(iconId);
+      if (cached) return cached;
+      const ensured = await ensureIconSvg(iconId);
+      if (ensured) {
+        retainPlacedIconSvg(iconId, ensured);
+        return ensured;
+      }
+      if (wasmRuntime.isReady()) {
+        const fetched = await wasmRuntime.getIconSvgs([iconId]);
+        const svg = fetched[iconId];
+        if (svg) {
+          retainPlacedIconSvg(iconId, svg);
+          return svg;
+        }
+      }
+      return null;
+    },
+    async resolveLinkedSource(node: LinkedPanelNode): Promise<LinkedSourceResolution | null> {
+      const src = d.provenance[node.sourceId];
+      const ev = src?.history.at(-1);
+      if (!ev) return null;
+
+      let blob = assets.get(ev.media.sha256);
+      if (!blob) {
+        await assets.hydrate([ev.media.sha256]);
+        blob = assets.get(ev.media.sha256);
+      }
+      if (!blob) return null;
+
+      const isSvg =
+        ev.media.mime === "image/svg+xml" ||
+        src?.render.format === "svg" ||
+        blob.type === "image/svg+xml";
+
+      if (isSvg) {
+        const svgText = await blob.text();
+        return {
+          kind: "svg",
+          svgText,
+          mime: "image/svg+xml",
+          nativePx: ev.media.nativePx,
+          bytes: blob.size || ev.media.bytes,
+          sha256: ev.media.sha256,
+        };
+      }
+
+      const dataUrl = await blobToDataUrl(blob, "image/png");
+      return {
+        kind: "raster",
+        dataUrl,
+        mime: "image/png",
+        nativePx: ev.media.nativePx,
+        bytes: blob.size || ev.media.bytes,
+        sha256: ev.media.sha256,
+      };
+    },
+    async storeEmbeddedBlob(sha256: string, dataUrl: string, mime: string): Promise<void> {
+      if (assets.has(sha256)) return;
+      const blob = dataUrlToBlob(dataUrl, mime);
+      await assets.put(blob);
+    },
+  };
+}
+
+function countExpandedEditablePieces(nextDoc: typeof docStore.doc, createdIds: readonly Id[]): number {
+  if (createdIds.length === 1) {
+    const only = nextDoc.nodes[createdIds[0]];
+    if (only?.type === "group" && only.panel === null && only.children.length > 0) {
+      return only.children.length;
+    }
+  }
+  return createdIds.length;
+}
+
+export async function breakApartSelectionAction(options: BreakApartOptions = {}): Promise<BreakApartResult | null> {
+  const d = doc();
+  const sel = studio.get().selection;
+  const cap = describeBreakApart(d, sel);
+  if (!cap.canBreakApart) {
+    toast(cap.disabledReason ?? "Selected objects cannot be broken apart.", "warn");
+    return null;
+  }
+
+  const result = await breakApartSelection(d, sel, buildBreakApartResolvers(d), {
+    renderStyle: studio.get().renderStyle,
+    ...options,
+  });
+
+  if (result.nextDoc === d) {
+    toast(result.warnings[0] ?? result.summary, "warn");
+    return result;
+  }
+
+  const committed = docStore.commitReplace(result.nextDoc, result.summary);
+  if (!committed.ok) {
+    toast(`Break Apart rejected: ${committed.error}`, "error");
+    return null;
+  }
+
+  studio.set({ selection: result.createdIds, tool: "select" });
+  const undoHint = env.isMac ? "⌘Z" : "Ctrl+Z";
+  const pieceCount = countExpandedEditablePieces(result.nextDoc, result.createdIds);
+  if (cap.kind === "compound_path") {
+    toast(`Released compound path into ${pieceCount} editable path${pieceCount === 1 ? "" : "s"} (${undoHint} to undo).`);
+  } else if (cap.kind === "shape") {
+    toast(`Converted shape into editable Bézier path (${undoHint} to undo).`);
+  } else if (cap.kind === "group") {
+    toast(`Broke apart group into ${pieceCount} editable object${pieceCount === 1 ? "" : "s"} (${undoHint} to undo).`);
+  } else {
+    toast(`Broke apart into ${pieceCount} editable vector${pieceCount === 1 ? "" : "s"} (${undoHint} to undo).`);
+  }
+  return result;
+}
+
+export async function embedSelectionAction(
+  mode: "raster" | "vectors" = "raster",
+  options: { flatten?: boolean } = {},
+): Promise<BreakApartResult | null> {
+  const d = doc();
+  const sel = studio.get().selection;
+  const cap = canEmbedSelection(d, sel);
+  if (!cap.canEmbed) {
+    toast(cap.disabledReason ?? "Select a linked panel to embed.", "warn");
+    return null;
+  }
+  if (mode === "vectors" && !cap.canEmbedVectors) {
+    toast("Selected linked panel is a raster image — use Embed Image instead.", "warn");
+    return null;
+  }
+
+  const result = await embedLinkedPanels(d, cap.linkedPanelIds, buildBreakApartResolvers(d), {
+    mode,
+    flatten: options.flatten,
+  });
+
+  if (result.nextDoc === d) {
+    toast(result.warnings[0] ?? result.summary, "warn");
+    return result;
+  }
+
+  // Ensure any embedded raster blobs are also persisted in local asset cache
+  if (result.embeddedMedia) {
+    for (const media of Object.values(result.embeddedMedia)) {
+      if (media.dataUrl && !assets.has(media.sha256)) {
+        await assets.put(dataUrlToBlob(media.dataUrl, media.mime));
+      }
+    }
+  }
+
+  const committed = docStore.commitReplace(result.nextDoc, result.summary);
+  if (!committed.ok) {
+    toast(`Embed rejected: ${committed.error}`, "error");
+    return null;
+  }
+
+  studio.set({ selection: result.createdIds.length ? result.createdIds : cap.linkedPanelIds });
+  const undoHint = env.isMac ? "⌘Z" : "Ctrl+Z";
+  if (mode === "vectors") {
+    const pieceCount = countExpandedEditablePieces(result.nextDoc, result.createdIds);
+    toast(`Embedded SVG as ${pieceCount} editable vector${pieceCount === 1 ? "" : "s"} (${undoHint} to undo).`);
+  } else {
+    const n = cap.linkedPanelIds.length;
+    toast(`Embedded ${n} linked image${n === 1 ? "" : "s"} self-contained into document (${undoHint} to undo).`);
+  }
+  return result;
 }
 
 // ---------------- Two-Way Adobe Illustrator Clipboard & Universal Export Hub ----------------

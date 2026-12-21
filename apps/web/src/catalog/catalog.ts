@@ -82,22 +82,23 @@ type WebCatalogEntry = {
   title: string;
   source: string;
   source_url?: string;
-  author: string;
-  spdx: License;
-  zero_attribution_eligible: boolean;
+  author?: string;
+  spdx?: License;
+  zero_attribution_eligible?: boolean;
   cc_by_3_strict_warning?: boolean;
   category: string | null;
-  tier: Tier;
-  viewbox: [number, number];
+  tier?: Tier;
+  viewbox?: [number, number];
   tags: string[];
-  anchor_ports: { name: string; x: number; y: number }[];
-  modifications_history: string[];
+  anchor_ports?: { name: string; x: number; y: number }[];
+  modifications_history?: string[];
   has_inline_svg?: boolean;
   hidden_search_aliases?: string[];
 };
 
 type WebCatalogPayload = {
   total_icons: number;
+  editorial_defaults?: Partial<WebCatalogEntry>;
   icons: WebCatalogEntry[];
   svgs?: Record<string, string>;
 };
@@ -829,8 +830,15 @@ export function hydrateWebCatalog(): Promise<number> {
           INLINE_SVGS.set(id, svg);
         }
       }
-      for (const entry of payload.icons ?? []) {
-        if (!APPROVED_SOURCES.has(entry.source)) continue;
+      const edDefaults = payload.editorial_defaults ?? {};
+      for (const rawEntry of payload.icons ?? []) {
+        if (!APPROVED_SOURCES.has(rawEntry.source)) continue;
+        const entry: WebCatalogEntry =
+          rawEntry.source === "figsmith_editorial"
+            ? { ...edDefaults, ...rawEntry }
+            : rawEntry;
+        const resolvedSpdx: License = entry.spdx ?? "CC0-1.0";
+        const resolvedTier: Tier = entry.tier ?? "PreserveVerbatimSanitized";
         const existing = BY_ID.get(entry.id);
         const pubTags = cleanPublicTags(entry.tags, entry.category);
         const mergedAliases = [
@@ -849,7 +857,7 @@ export function hydrateWebCatalog(): Promise<number> {
           if (entry.modifications_history?.length && entry.modifications_history.length >= existing.modifications_history.length) {
             existing.modifications_history = [...entry.modifications_history];
           }
-          existing.zero_attribution_eligible = ZERO_ATTRIBUTION.has(entry.spdx);
+          existing.zero_attribution_eligible = ZERO_ATTRIBUTION.has(resolvedSpdx);
           if (entry.category) existing.category = entry.category;
           if (entry.has_inline_svg) existing.featuredHero = true;
           if (pubTags.length > 0) existing.publicTags = pubTags;
@@ -858,7 +866,7 @@ export function hydrateWebCatalog(): Promise<number> {
           }
           continue;
         }
-        const licUrl = LICENSE_URLS[entry.spdx] ?? "";
+        const licUrl = LICENSE_URLS[resolvedSpdx] ?? "";
         const sourceUrl = entry.source_url?.trim() || SOURCE_FALLBACK_URLS[entry.source] || "";
         const icon: CatalogIcon = {
           id: entry.id,
@@ -867,9 +875,9 @@ export function hydrateWebCatalog(): Promise<number> {
           sourceKey: entry.source,
           source_url: sourceUrl,
           author: entry.author || SOURCE_LABELS[entry.source] || entry.source,
-          spdx: entry.spdx,
-          zero_attribution_eligible: ZERO_ATTRIBUTION.has(entry.spdx),
-          normalization_tier: entry.tier,
+          spdx: resolvedSpdx,
+          zero_attribution_eligible: ZERO_ATTRIBUTION.has(resolvedSpdx),
+          normalization_tier: resolvedTier,
           sha256_norm: "0".repeat(64),
           bytes: INLINE_SVGS.get(entry.id)?.length ?? 0,
           viewBox: entry.viewbox ?? [128, 128],
@@ -879,7 +887,7 @@ export function hydrateWebCatalog(): Promise<number> {
           aliases: mergedAliases,
           publicTags: pubTags,
           modifications_history: entry.modifications_history ?? [],
-          notice: licUrl ? `${entry.spdx} (${licUrl})` : entry.spdx,
+          notice: licUrl ? `${resolvedSpdx} (${licUrl})` : resolvedSpdx,
           hasLocalSvgFile: false,
           featuredHero: Boolean(entry.has_inline_svg),
           reviewedShaded: true,

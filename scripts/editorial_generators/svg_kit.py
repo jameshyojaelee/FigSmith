@@ -12,7 +12,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
+import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
@@ -22,10 +25,13 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from ingest_common import VALID_VISUAL_CATEGORIES, check_trademark
-from lint_editorial_svg import lint_svg_file
+from lint_editorial_svg import BANNED_TAGS, PRIMITIVE_TAGS, PURE_BLACKS, WHITE_VALUES, lint_svg_file, local_name, parse_float
 
 EDITORIAL_DIR = REPO_ROOT / "corpus" / "editorial_scientific"
 SHARDS_DIR = EDITORIAL_DIR / "shards"
+EXPANSION_50K_DIR = EDITORIAL_DIR / "expansion_50k"
+VALID_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]{2,120}$")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 PALETTES: Dict[str, Dict[str, str]] = {
     "slate_blue": {
@@ -657,5 +663,178 @@ def write_shard(
         "batches": len(batches_data),
         "icons": total_icons,
         "unique_hashes": len(seen_hashes),
+        "lint_failures": 0,
+    }
+
+
+def lint_svg_str(raw: str) -> List[str]:
+    """Fast in-memory mirror of scripts/lint_editorial_svg.py for validating thousands of SVGs."""
+    errors: List[str] = []
+    if "nan" in raw.lower() or "inf" in raw.lower():
+        # Guard against NaN/Inf coordinates (check token boundaries so words like 'info' in comments don't trip)
+        body_no_comment = COMMENT_RE.sub("", raw)
+        if re.search(r"\b(?:nan|inf|-inf)\b", body_no_comment, re.IGNORECASE):
+            errors.append("NaN/Inf coordinate detected")
+    low = raw.lower()
+    for bad_sub in ("javascript:", "data:", "url(#"):
+        if bad_sub in low:
+            errors.append(f"forbidden reference/pattern '{bad_sub}'")
+    if "http://" in low.replace("http://www.w3.org/2000/svg", "") or "https://" in low:
+        errors.append("external http(s) URL reference forbidden")
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as exc:
+        return [f"XML parse error: {exc}"]
+    if local_name(root.tag) != "svg":
+        errors.append(f"root element must be <svg>, got <{root.tag}>")
+    vb = (root.attrib.get("viewBox") or "").strip()
+    if vb != "0 0 128 128":
+        errors.append(f"viewBox must be '0 0 128 128', got '{vb}'")
+    prim_count = 0
+    for elem in root.iter():
+        tag = local_name(elem.tag)
+        if tag in BANNED_TAGS:
+            errors.append(f"banned tag <{tag}>")
+            continue
+        if tag in PRIMITIVE_TAGS:
+            prim_count += 1
+        for attr_k in elem.attrib:
+            k = local_name(attr_k)
+            if k.startswith("on"):
+                errors.append(f"event handler '{k}' forbidden")
+            if k == "style":
+                errors.append("inline style='' forbidden")
+        stroke = (elem.attrib.get("stroke") or "").strip().lower()
+        if stroke and stroke != "none":
+            if stroke in PURE_BLACKS:
+                errors.append(f"pure-black stroke '{stroke}' forbidden")
+            sw = parse_float(elem.attrib.get("stroke-width"))
+            if sw is not None and sw > 1.85:
+                errors.append(f"stroke-width {sw} > 1.85")
+        fill = (elem.attrib.get("fill") or "").strip().lower()
+        if fill in WHITE_VALUES:
+            op = parse_float(elem.attrib.get("opacity"))
+            fop = parse_float(elem.attrib.get("fill-opacity"))
+            eff = (op if op is not None else 1.0) * (fop if fop is not None else 1.0)
+            if 0.01 < eff < 0.95:
+                errors.append(f"semi-transparent white fill ({eff:.2f})")
+    if prim_count < 6:
+        errors.append(f"too sparse ({prim_count} < 6)")
+    elif prim_count > 64:
+        errors.append(f"too cluttered ({prim_count} > 64)")
+    return errors
+
+
+def write_v2_shard(
+    shard_index: int,
+    records: List[Dict[str, Any]],
+    expected_prefix: str,
+    expected_count: int,
+    domain_title: str,
+) -> Dict[str, Any]:
+    """Strictly validate and write a compact zstd-compressed JSONL expansion shard.
+
+    Each record must contain:
+      id, title, category, collection, palette, tags (list[str]), ontology (list[str]), svg
+    Optional fields (recommended for chemistry): formula, smiles, mw
+    """
+    EXPANSION_50K_DIR.mkdir(parents=True, exist_ok=True)
+    assert len(records) == expected_count, (
+        f"Shard v2_{shard_index:02d}: expected {expected_count} icons, got {len(records)}"
+    )
+
+    seen_ids: set[str] = set()
+    seen_full: Dict[str, str] = {}
+    seen_geom: Dict[str, str] = {}
+    lint_errors: List[str] = []
+    tm_errors: List[str] = []
+    cat_errors: List[str] = []
+    id_errors: List[str] = []
+    lines: List[str] = []
+
+    for rec in records:
+        iid = rec["id"]
+        if not iid.startswith(expected_prefix) or not VALID_ID_RE.match(iid):
+            id_errors.append(f"invalid id '{iid}' (expected prefix '{expected_prefix}')")
+        if iid in seen_ids:
+            id_errors.append(f"duplicate id '{iid}'")
+        seen_ids.add(iid)
+
+        cat = rec["category"]
+        if cat not in VALID_VISUAL_CATEGORIES:
+            cat_errors.append(f"{iid}: invalid category '{cat}'")
+
+        tm = check_trademark(iid, rec["title"], "FigSmith Editorial")
+        if tm:
+            tm_errors.append(f"{iid} ({rec['title']}): trademark '{tm}'")
+
+        svg_text = rec["svg"]
+        errs = lint_svg_str(svg_text)
+        if errs:
+            lint_errors.append(f"{iid}: {'; '.join(errs)}")
+            if len(lint_errors) > 25:
+                break
+
+        h_full = hashlib.sha256(svg_text.encode("utf-8")).hexdigest()
+        geom_only = COMMENT_RE.sub("", svg_text).strip()
+        h_geom = hashlib.sha256(geom_only.encode("utf-8")).hexdigest()
+        if h_full in seen_full:
+            lint_errors.append(f"duplicate full SVG: {iid} == {seen_full[h_full]}")
+        else:
+            seen_full[h_full] = iid
+        if h_geom in seen_geom:
+            lint_errors.append(f"duplicate comment-stripped geometry: {iid} == {seen_geom[h_geom]}")
+        else:
+            seen_geom[h_geom] = iid
+
+        clean_rec = {
+            "id": iid,
+            "title": rec["title"],
+            "category": cat,
+            "collection": rec.get("collection") or domain_title,
+            "palette": rec.get("palette") or "slate_blue",
+            "tags": list(rec.get("tags") or []),
+            "ontology": list(rec.get("ontology") or []),
+            "svg": svg_text,
+        }
+        if rec.get("formula"):
+            clean_rec["formula"] = rec["formula"]
+        if rec.get("smiles"):
+            clean_rec["smiles"] = rec["smiles"]
+        if rec.get("mw") is not None:
+            clean_rec["mw"] = rec["mw"]
+        lines.append(json.dumps(clean_rec, ensure_ascii=False, separators=(",", ":")))
+
+    if id_errors or cat_errors or tm_errors or lint_errors:
+        parts = []
+        if id_errors:
+            parts.append(f"ID errors ({len(id_errors)}): {id_errors[:5]}")
+        if cat_errors:
+            parts.append(f"Category errors ({len(cat_errors)}): {cat_errors[:5]}")
+        if tm_errors:
+            parts.append(f"Trademark errors ({len(tm_errors)}): {tm_errors[:5]}")
+        if lint_errors:
+            parts.append(f"Lint/uniqueness errors ({len(lint_errors)}): {lint_errors[:10]}")
+        raise AssertionError("\n".join(parts))
+
+    raw_jsonl = ("\n".join(lines) + "\n").encode("utf-8")
+    out_zst = EXPANSION_50K_DIR / f"shard_v2_{shard_index:02d}.jsonl.zst"
+    proc = subprocess.run(
+        ["zstd", "-11", "-f", "-q", "-o", str(out_zst)],
+        input=raw_jsonl,
+        check=True,
+    )
+    assert proc.returncode == 0
+    zst_bytes = out_zst.stat().st_size
+    return {
+        "shard": str(out_zst),
+        "shard_index": shard_index,
+        "domain": domain_title,
+        "prefix": expected_prefix,
+        "icons": len(records),
+        "unique_full_hashes": len(seen_full),
+        "unique_geom_hashes": len(seen_geom),
+        "raw_mb": round(len(raw_jsonl) / (1024 * 1024), 3),
+        "zst_kb": round(zst_bytes / 1024, 1),
         "lint_failures": 0,
     }

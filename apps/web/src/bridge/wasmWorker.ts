@@ -49,7 +49,7 @@ const FONT_FILES = [
   "STIXTwoMath-Regular.ttf",
 ] as const;
 
-const PACK_CACHE_NAME = "pack-core-hero-v5.fspack";
+const PACK_CACHE_NAME = "pack-core-hero-v6.fspack";
 
 async function probeRemotePackLength(url: string): Promise<number | null> {
   try {

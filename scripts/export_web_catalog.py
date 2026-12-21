@@ -40,8 +40,28 @@ OUT_JSON = CORPUS_DIR / "packs" / "core-web-catalog.json"
 WEB_PUBLIC_PACKS = REPO_ROOT / "apps" / "web" / "public" / "packs"
 TEMPLATES_INDEX = CORPUS_DIR / "templates" / "index.json"
 
-MAX_UNCOMPRESSED_BYTES = 12_000_000  # Supports 7,020 curated metadata records + pinned Studio & Editorial inline SVGs
-MAX_GZIPPED_BYTES = 1_200_000        # Clean budget (<= 1.2 MB gz) for 7,020 metadata records + pinned inline SVGs
+MAX_UNCOMPRESSED_BYTES = 24_000_000  # Supports 57,020 curated metadata records + pinned Studio & Editorial inline SVGs
+MAX_GZIPPED_BYTES = 3_500_000        # Clean budget (<= 3.5 MB gz) for 57,020 metadata records + pinned inline SVGs
+
+EDITORIAL_DEFAULTS: Dict[str, Any] = {
+    "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+    "author": "FigSmith Editorial",
+    "spdx": "CC0-1.0",
+    "zero_attribution_eligible": True,
+    "cc_by_3_strict_warning": False,
+    "tier": "PreserveVerbatimSanitized",
+    "viewbox": [128.0, 128.0],
+    "anchor_ports": [
+        {"name": "north", "x": 64.0, "y": 14.0},
+        {"name": "east", "x": 114.0, "y": 64.0},
+        {"name": "south", "x": 64.0, "y": 114.0},
+        {"name": "west", "x": 14.0, "y": 64.0},
+    ],
+    "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)",
+    ],
+}
 
 COHESIVE_MEDICAL_ART_SOURCES = frozenset({
     "niaid_bioart",
@@ -398,22 +418,44 @@ def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, An
         "id": ic["id"],
         "title": ic["title"],
         "source": ic["source"],
+        "category": ic["category"],
+        "tags": tags,
+    }
+    if has_inline:
+        row["has_inline_svg"] = True
+    if hidden_aliases:
+        row["hidden_search_aliases"] = hidden_aliases
+
+    vb = [round(float(ic["viewbox_width"]), 2), round(float(ic["viewbox_height"]), 2)]
+    full_fields = {
         "source_url": ic["source_url"],
         "author": ic["author"],
         "spdx": ic["spdx"],
         "zero_attribution_eligible": bool(ic["zero_attribution_eligible"]),
         "cc_by_3_strict_warning": bool(ic["cc_by_3_strict_warning"]),
-        "category": ic["category"],
         "tier": ic["tier"],
-        "viewbox": [round(float(ic["viewbox_width"]), 2), round(float(ic["viewbox_height"]), 2)],
-        "tags": tags,
+        "viewbox": vb,
         "anchor_ports": ports,
         "modifications_history": mods,
-        "has_inline_svg": has_inline,
     }
-    if hidden_aliases:
-        row["hidden_search_aliases"] = hidden_aliases
+    if ic["source"] == "figsmith_editorial":
+        # Omit fields identical to EDITORIAL_DEFAULTS to keep 55k+ CC0 index lean (~130 B/icon)
+        for k, v in full_fields.items():
+            if v != EDITORIAL_DEFAULTS[k]:
+                row[k] = v
+    else:
+        row.update(full_fields)
+        row["has_inline_svg"] = has_inline
     return row
+
+
+def expand_row_defaults(row: Dict[str, Any], ed_defaults: Dict[str, Any]) -> Dict[str, Any]:
+    if row.get("source") != "figsmith_editorial":
+        return row
+    merged = dict(ed_defaults)
+    merged.update(row)
+    merged.setdefault("has_inline_svg", False)
+    return merged
 
 
 def validate_catalog(
@@ -452,7 +494,9 @@ def validate_catalog(
     )
 
     inline_flagged = 0
-    for row in icons:
+    ed_defaults = obj.get("editorial_defaults") or EDITORIAL_DEFAULTS
+    for raw_row in icons:
+        row = expand_row_defaults(raw_row, ed_defaults)
         iid = row["id"]
         assert iid in hero_by_id
         assert row["source"] in COHESIVE_MEDICAL_ART_SOURCES, (
@@ -548,22 +592,24 @@ def main() -> int:
         icons, hero_svgs, template_ids, editorial_v2_ids, target_count=args.inline_count, max_svg_budget_bytes=svg_budget
     )
     rows = [build_compact_icon_row(ic, ic["id"] in inline_svgs) for ic in icons]
+    expanded_rows = [expand_row_defaults(r, EDITORIAL_DEFAULTS) for r in rows]
 
-    source_counts = dict(sorted(Counter(r["source"] for r in rows).items()))
-    inline_source_counts = dict(sorted(Counter(r["source"] for r in rows if r["has_inline_svg"]).items()))
-    category_counts = dict(sorted(Counter(r["category"] for r in rows).items()))
-    inline_category_counts = dict(sorted(Counter(r["category"] for r in rows if r["has_inline_svg"]).items()))
-    license_counts = dict(sorted(Counter(r["spdx"] for r in rows).items()))
-    inline_license_counts = dict(sorted(Counter(r["spdx"] for r in rows if r["has_inline_svg"]).items()))
+    source_counts = dict(sorted(Counter(r["source"] for r in expanded_rows).items()))
+    inline_source_counts = dict(sorted(Counter(r["source"] for r in expanded_rows if r.get("has_inline_svg")).items()))
+    category_counts = dict(sorted(Counter(r["category"] for r in expanded_rows).items()))
+    inline_category_counts = dict(sorted(Counter(r["category"] for r in expanded_rows if r.get("has_inline_svg")).items()))
+    license_counts = dict(sorted(Counter(r["spdx"] for r in expanded_rows).items()))
+    inline_license_counts = dict(sorted(Counter(r["spdx"] for r in expanded_rows if r.get("has_inline_svg")).items()))
 
     payload = {
         "schema_version": "figsmith.web_catalog.v1",
         "pack_id": manifest["pack_id"],
         "pack_sha256": pack_sha,
+        "editorial_defaults": EDITORIAL_DEFAULTS,
         "total_icons": len(rows),
         "inline_svg_count": len(inline_svgs),
-        "zero_attribution_count": sum(1 for r in rows if r["zero_attribution_eligible"]),
-        "cc_by_3_count": sum(1 for r in rows if r["cc_by_3_strict_warning"]),
+        "zero_attribution_count": sum(1 for r in expanded_rows if r["zero_attribution_eligible"]),
+        "cc_by_3_count": sum(1 for r in expanded_rows if r["cc_by_3_strict_warning"]),
         "source_counts": source_counts,
         "inline_source_counts": inline_source_counts,
         "category_counts": category_counts,

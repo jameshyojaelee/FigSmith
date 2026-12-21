@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 pub const PACK_SCHEMA_VERSION: &str = "figsmith.fspack.v1";
-pub const CORE_HERO_MAX_BYTES: usize = 32 * 1024 * 1024; // Cohesive hero pack cap (incl. 5,128 Editorial Flat + 192 Studio 3D + NIAID/Servier): <= 32.0 MiB
+pub const CORE_HERO_MAX_BYTES: usize = 64 * 1024 * 1024; // Cohesive hero pack cap (incl. 55,128 Editorial Flat + 192 Studio 3D + NIAID/Servier): <= 64.0 MiB
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SemanticsMeta {

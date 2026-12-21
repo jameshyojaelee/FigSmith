@@ -18,7 +18,7 @@ use pack::{
 };
 
 const HERO_ICON_MAX_NORM_BYTES: usize = 275_000;
-const DEFAULT_HERO_COUNT: usize = 7020;
+const DEFAULT_HERO_COUNT: usize = 57020;
 
 /// Cohesive studio-shaded & editorial flat-scientific biomedical art sources ONLY for `pack-core-hero.fspack`.
 const COHESIVE_MEDICAL_ART_SOURCES: &[&str] = &[
@@ -418,7 +418,7 @@ fn load_bespoke_studio_records(
     Ok((records, svgs))
 }
 
-/// Load and OWASP-sanitize all 128 matte Editorial Flat-Scientific (`figsmith_editorial`) CC0-1.0 SVG icons
+/// Load and OWASP-sanitize all matte Editorial Flat-Scientific (`figsmith_editorial`) CC0-1.0 SVG icons
 /// described in `corpus/editorial_scientific/EDITORIAL_SCIENTIFIC_BIBLE.json` from `corpus/editorial_scientific/batch_{01..16}/<id>.svg`.
 /// Runs every SVG through `figsmith_svg::firewall::sanitize_and_validate` verbatim (`PreserveVerbatimSanitized`).
 fn load_editorial_scientific_records(
@@ -530,6 +530,137 @@ fn load_editorial_scientific_records(
 
             svgs.insert(icon.id.clone(), prepass.clean_xml);
             records.push(record);
+        }
+    }
+
+    // Also load any compact zstd-compressed expansion_50k shards (`shard_v2_*.jsonl.zst`)
+    let exp_dir = corpus_abs.join("editorial_scientific").join("expansion_50k");
+    if exp_dir.is_dir() {
+        let mut shard_files: Vec<PathBuf> = fs::read_dir(&exp_dir)?
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| {
+                p.file_name()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|n| n.starts_with("shard_v2_") && n.ends_with(".jsonl.zst"))
+            })
+            .collect();
+        shard_files.sort();
+
+        #[derive(serde::Deserialize)]
+        struct ExpansionShardRow {
+            id: String,
+            title: String,
+            category: String,
+            #[serde(default)]
+            collection: String,
+            #[serde(default)]
+            tags: Vec<String>,
+            #[serde(default)]
+            ontology: Vec<String>,
+            #[serde(default)]
+            formula: Option<String>,
+            svg: String,
+        }
+
+        let mut seen_ids: BTreeSet<String> = records.iter().map(|r| r.id.clone()).collect();
+        let default_ports = vec![
+            AnchorPort { name: "north".to_string(), x: 64.0, y: 14.0 },
+            AnchorPort { name: "east".to_string(), x: 114.0, y: 64.0 },
+            AnchorPort { name: "south".to_string(), x: 64.0, y: 114.0 },
+            AnchorPort { name: "west".to_string(), x: 14.0, y: 64.0 },
+        ];
+        let default_mods = vec![
+            "Authored verbatim by FigSmith Editorial (CC0-1.0)".to_string(),
+            "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)".to_string(),
+        ];
+
+        for sf in shard_files {
+            use std::io::Read;
+            let compressed = fs::read(&sf)?;
+            let mut dec = ruzstd::decoding::StreamingDecoder::new(std::io::Cursor::new(&compressed))
+                .map_err(|e| format!("ruzstd header error in '{}': {e:?}", sf.display()))?;
+            let mut raw_jsonl = String::new();
+            dec.read_to_string(&mut raw_jsonl)
+                .map_err(|e| format!("ruzstd decode error in '{}': {e}", sf.display()))?;
+
+            for (lineno, line) in raw_jsonl.lines().enumerate() {
+                let trimmed = line.trim();
+                if trimmed.is_empty() {
+                    continue;
+                }
+                let row: ExpansionShardRow = serde_json::from_str(trimmed).map_err(|e| {
+                    format!("JSON parse error in '{}' line {}: {e}", sf.display(), lineno + 1)
+                })?;
+                if !VALID_VISUAL_CATEGORIES.contains(&row.category.as_str()) {
+                    return Err(format!(
+                        "expansion icon '{}' has invalid category '{}'",
+                        row.id, row.category
+                    )
+                    .into());
+                }
+                if !seen_ids.insert(row.id.clone()) {
+                    return Err(format!(
+                        "duplicate editorial icon ID '{}' across shards in '{}'",
+                        row.id,
+                        sf.display()
+                    )
+                    .into());
+                }
+                let prepass = sanitize_and_validate(&row.svg, &fw_cfg).map_err(|e| {
+                    format!(
+                        "expansion SVG '{}' failed OWASP firewall validation: {e}",
+                        row.id
+                    )
+                })?;
+                let sha256_raw = sha256_hex(row.svg.as_bytes());
+                let sha256_norm = sha256_hex(prepass.clean_xml.as_bytes());
+                let raw_bytes = row.svg.len();
+                let norm_bytes = prepass.clean_xml.len();
+                let mut syns = row.tags;
+                if let Some(f) = row.formula {
+                    if !f.is_empty() && !syns.contains(&f) {
+                        syns.push(f);
+                    }
+                }
+                let col_label = if row.collection.is_empty() {
+                    "FigSmith Editorial Expansion".to_string()
+                } else {
+                    row.collection
+                };
+
+                let record = PackIconRecord {
+                    id: row.id.clone(),
+                    title: row.title,
+                    source: "figsmith_editorial".to_string(),
+                    source_url: "https://figsmith.bioforhumanity.org/editorial-icons".to_string(),
+                    author: "FigSmith Editorial".to_string(),
+                    collection: Some(col_label),
+                    doi: None,
+                    spdx: "CC0-1.0".to_string(),
+                    zero_attribution_eligible: true,
+                    cc_by_3_strict_warning: false,
+                    category: row.category,
+                    tier: "PreserveVerbatimSanitized".to_string(),
+                    viewbox_width: 128.0,
+                    viewbox_height: 128.0,
+                    sha256_raw,
+                    sha256_norm,
+                    raw_bytes,
+                    norm_bytes,
+                    silhouette_iou: 1.0,
+                    kill_switch_triggered: false,
+                    modifications_history: default_mods.clone(),
+                    anchor_ports: default_ports.clone(),
+                    semantics: SemanticsMeta {
+                        ontology_ids: row.ontology,
+                        synonyms: syns,
+                        hidden_search_aliases: Vec::new(),
+                    },
+                    svg_path: format!("svgs/{}.svg", row.id),
+                };
+                svgs.insert(row.id, prepass.clean_xml);
+                records.push(record);
+            }
         }
     }
 

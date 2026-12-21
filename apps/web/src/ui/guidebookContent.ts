@@ -143,7 +143,7 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = [
       },
       {
         title: "Insert illustrations, plots, or parametric biology",
-        body: "Press ⌘I to search 7,020 curated scientific icons, drag CSV/TIFF/SVG data straight onto the artboard, or sketch lipid bilayers (M) and B-DNA helices (D). Objects magnetically snap to edges, centers, and equal gaps.",
+        body: "Press ⌘I to search 57,020 curated scientific & chemical icons, drag CSV/TIFF/SVG data straight onto the artboard, or sketch lipid bilayers (M) and B-DNA helices (D). Objects magnetically snap to edges, centers, and equal gaps.",
         shortcuts: ["⌘I", "M", "D"],
       },
       {
@@ -338,7 +338,7 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = [
     steps: [
       {
         title: "Choose Editorial Flat or Studio 3D artwork",
-        body: "The bundled 7,020-icon library spans FigSmith Editorial (5,128 clean flat journal vectors, CC0-1.0), FigSmith Studio (depth-shaded 3D scientific objects, CC0-1.0), NIH NIAID BioArt, and Servier Medical Art. Toggle any icon non-destructively between Studio Harmonized and Original Artist Style.",
+        body: "The bundled 57,020-icon library spans FigSmith Editorial (55,128 clean flat journal vectors across biology, anatomy, biophysics, and 40,000 exact 2D chemical structures, CC0-1.0), FigSmith Studio (depth-shaded 3D scientific objects, CC0-1.0), NIH NIAID BioArt, and Servier Medical Art. Toggle any icon non-destructively between Studio Harmonized and Original Artist Style.",
         shortcuts: ["⌘I"],
       },
       {

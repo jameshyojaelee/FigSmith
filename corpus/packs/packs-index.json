@@ -2,40 +2,40 @@
   "packs": [
     {
       "category_counts": {
-        "animals-anatomy": 799,
-        "cells-immune": 768,
-        "clinical-medical": 957,
-        "dna-rna-crispr": 592,
-        "labware-assays": 985,
-        "organelles": 459,
-        "proteins-molecules": 992,
-        "receptors-membranes": 607,
-        "signaling-arrows": 612,
-        "viruses-microbes": 249
+        "animals-anatomy": 2245,
+        "cells-immune": 1921,
+        "clinical-medical": 5771,
+        "dna-rna-crispr": 4034,
+        "labware-assays": 6328,
+        "organelles": 591,
+        "proteins-molecules": 30240,
+        "receptors-membranes": 3348,
+        "signaling-arrows": 1718,
+        "viruses-microbes": 824
       },
       "cc_by_3_count": 1114,
-      "compressed_bytes": 22061390,
-      "compressed_mb": 21.039,
+      "compressed_bytes": 44567331,
+      "compressed_mb": 42.503,
       "filename": "pack-core-hero.fspack",
-      "icon_count": 7020,
+      "icon_count": 57020,
       "license_counts": {
         "CC-BY-3.0": 1114,
         "CC-BY-4.0": 4,
-        "CC0-1.0": 5320,
+        "CC0-1.0": 55320,
         "US-Gov-PD": 582
       },
       "pack_id": "pack-core-hero",
       "path": "corpus/packs/pack-core-hero.fspack",
       "ruzstd_verified": true,
-      "sha256": "8f73c498bfc63ec9d46186c2bda3f64ac151b02ae249aad47a1c469caf384e8e",
+      "sha256": "56555b392a7404905dd2e678c6198ff9b3bf829f7e70196990f6c4eebad76388",
       "source_counts": {
         "bioicons_servier": 1114,
-        "figsmith_editorial": 5128,
+        "figsmith_editorial": 55128,
         "figsmith_studio": 192,
         "niaid_bioart": 586
       },
-      "uncompressed_tar_bytes": 110207488,
-      "zero_attribution_count": 5902,
+      "uncompressed_tar_bytes": 399588864,
+      "zero_attribution_count": 55902,
       "zero_attribution_only": false
     },
     {

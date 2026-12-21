@@ -4,8 +4,8 @@
   <circle cx="80" cy="42" r="15" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="62" r="14" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="92" r="12.5" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 52.5 88.88 C 60.25 93.88 67.75 93.88 75.5 88.88" fill="none" stroke="#64748B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 53 96 C 60.25 100.12 67.75 100.12 75 96" fill="none" stroke="#334155" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52.25 86.5 C 60.88 89.25 68.38 91 75.88 92.75" fill="none" stroke="#64748B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 52.25 93 C 60.88 95.75 68.38 97.5 75.75 99" fill="none" stroke="#334155" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="89" cy="79.5" r="2.7" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="95" cy="79.5" r="2.7" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="92" cy="74.8" r="2.7" fill="#64748B" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

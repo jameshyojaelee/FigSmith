@@ -34,9 +34,9 @@ dna p4 M9 2C9 14 31 26 31 38M31 2C31 14 9 26 9 38;p4 M10 5H30M13 11H27M17 16H23M
 antibody p1 M3 7L9 2L20 15L31 2L37 7L24 22V37H16V22Z;p4 M20 17V35M9 13L15 8M25 8L31 13;c0 20 21 3
 virus p4 M20 1V39M1 20H39M6 6L34 34M34 6L6 34;c0 20 20 13;c1 16 16 4;c2 25 23 3;c1 16 26 2;c1 20 3 2;c1 37 20 2;c1 3 20 2;c1 20 37 2
 bacteria r1 5 4 22 9 4;r0 20 18 10 19 5;r1 4 21 10 15 5;p4 M27 8Q37 4 37 15M30 29Q37 25 37 35M9 25V30M12 8H19
-wave p4 M1 22H9L13 16L17 26L21 4L25 34L29 22H39;p4 M4 12H10M30 12H36M4 31H10;c1 34 22 3
-pulse p4 M1 30Q5 30 8 7Q11 6 15 19L19 16L22 30Q27 30 30 7L35 20L39 18;p4 M2 35H38;c1 8 7 3
-flow p4 M2 33H38M3 5V33;p1 M4 31L10 8L15 19L21 16L24 31L30 4L35 21L38 31Z;p4 M6 23H36
+wave p4 M1 24H6Q9 18 12 24H15L17 27L19 6L21 31L23 24H26Q30 14 34 24H39;p4 M3 10H9M31 10H37M3 34H9
+pulse p4 M1 30H4C6 30 7 9 10 9C12 9 13 18 15 20C17 21 18 17 20 19C22 22 23 30 26 30C28 30 29 9 32 9C34 9 35 18 37 20L39 19;p4 M2 35H38;c1 10 9 2
+flow p4 M2 21H38M5 4V36;p1 M5 21C8 6 16 5 35 21C25 34 11 35 5 21Z;p4 M12 10V21M19 21V31
 gas p4 M2 32H38M4 4V32;p1 M6 28L10 11L19 8V28L25 28L28 11L37 8V28Z;p4 M7 17H38
 dial c3 20 20 17;p4 M7 20H11M20 7V11M29 20H33M11 11L14 14;p2 M18 20L30 10L22 23Z;c1 20 21 3;r0 14 27 12 4 1
 cold p4 M20 2V38M4 11L36 29M4 29L36 11;p4 M14 6L20 11L26 6M14 34L20 29L26 34M6 18L12 15L11 8M29 32L28 25L34 22;c1 20 20 4
@@ -51,7 +51,7 @@ target c0 20 20 16;c3 20 20 10;c1 20 20 5;p4 M20 1V12M20 28V39M1 20H12M28 20H39
 bolt p1 M20 2H33L23 16H35L10 38L17 23H6Z;p4 M4 5L10 11M36 30L30 26M4 13L8 15;c0 21 19 2
 radio c1 20 20 4;p4 M14 13Q7 20 14 27M26 13Q33 20 26 27;p4 M9 8Q-2 20 9 32M31 8Q42 20 31 32;p4 M5 4Q-7 20 5 36M35 4Q47 20 35 36
 
-vial r0 9 9 22 29 5;r1 8 2 24 8 2;r1 12 23 16 12 2;p4 M13 15H20M13 19H17
+vial p0 M13 13V9H27V13L31 17V35Q31 38 28 38H12Q9 38 9 35V17Z;r2 11 4 18 5 1;r1 14 1 12 3 1;r1 11 24 18 12 2;p4 M13 18H19M13 21H17
 tube r0 12 4 16 34 8;r2 10 2 20 7 1;r1 15 18 10 16 5;p4 M13 12H19M13 15H17
 bag r0 6 5 28 30 5;r1 9 18 22 13 3;c3 20 10 3;p4 M15 35V39M25 35V39M9 22H16M9 26H14
 syringe p0 M6 26L25 7L33 15L14 34Z;p1 M9 26L18 17L23 22L14 31Z;p4 M2 38L10 30M21 4L36 19M29 11L36 4M32 1L39 8M20 12L23 15
@@ -77,7 +77,7 @@ cross p1 M14 3H26V14H37V26H26V37H14V26H3V14H14Z;p4 M18 7H22M7 18V22;c0 20 20 4
 coil p4 M3 20H9C9 0 18 0 18 20C18 40 9 40 9 20C9 0 25 0 25 20C25 40 16 40 16 20C16 0 32 0 32 20C32 40 23 40 23 20H38;c1 4 20 3;c1 36 20 3
 mesh r0 2 10 36 20 5;p4 M3 15L14 30L26 10L37 25M3 25L14 10L26 30L37 15;p4 M10 10L22 30M18 10L30 30M10 30L22 10M18 30L30 10
 beam p0 M16 10L2 36H38L24 10Z;r1 10 2 20 10 2;p4 M20 13V32M16 18L10 31M24 18L30 31
-needle p1 M3 31L26 8L32 14L9 37Z;p4 M29 11L38 2M10 24L16 30M13 21L19 27;r0 4 30 6 6 1
+needle p1 M4 30L25 9L31 15L10 36Z;p4 M28 12L38 2L35 11L31 15M18 16L23 11L25 13L20 18M11 25L15 29;r0 2 29 7 7 1
 lens c0 16 16 13;c3 16 16 9;p1 M23 27L27 23L39 35L35 39Z;p4 M11 16H21M16 11V21
 sound p1 M2 15H9L18 6V34L9 25H2Z;p4 M22 14Q29 20 22 26;p4 M26 9Q38 20 26 31;p4 M31 4Q47 20 31 36
 shoe p0 M5 7H18L22 20L36 26Q42 34 32 34H4Z;r1 3 30 35 6 2;p4 M14 17L21 14M17 22L23 19M22 25L27 22
@@ -85,19 +85,19 @@ wheel c0 20 20 17;c3 20 20 13;p4 M7 20H33M20 7V33M11 11L29 29M11 29L29 11;c1 20 
 """
 
 FRAMES = """
-bore r0 1 5 72 72 25;c1 37 39 31;c3 37 39 24;@17 19;r2 53 70 26 16 3;p0 M26 59H51L89 74H44Z;p4 M44 74V79H89V74M10 14H17;c1 63 12 3
-ct r2 12 70 65 15 3;c0 44 38 36;c3 44 38 25;@24 18;p1 M32 63H56L72 86H16Z;p4 M27 80H61M36 6H52M14 32V44M74 32V44
-pet e0 29 42 26 39;e1 39 42 26 39;e3 39 42 20 29;p4 M17 8L26 11M7 22L17 26M3 41H13M7 61L18 58M17 76L27 72;r0 30 54 58 8 3;r2 67 62 9 21 2;@49 9
-sonic p0 M42 21L5 73Q44 99 85 73L49 21Z;p4 M12 68Q45 88 78 68M22 57Q44 72 68 57;p1 M29 14Q45 24 61 14L56 3H34Z;r2 40 18 10 7 2;p4 M38 28Q45 32 52 28;@25 36
+bore r0 1 5 72 72 25;c1 37 39 31;c0 37 39 27;c3 37 39 23;@17 19;r2 53 70 26 16 3;p0 M26 59H51L89 74H44Z;p4 M44 74V79H89V74M10 14H17M10 39H14M60 39H64M37 12V16;c1 63 12 3
+ct r2 12 70 65 15 3;c0 44 38 36;c3 44 38 25;r2 38 4 12 6 1;p4 M23 58Q44 72 65 58M44 10L26 57M44 10L62 57;@24 18;p1 M32 63H56L72 86H16Z;p4 M27 80H61
+pet e0 29 42 26 39;e1 39 42 26 39;e3 39 42 20 29;p4 M17 8L26 11M7 22L17 26M3 41H13M7 61L18 58M17 76L27 72M23 26L55 58;c2 23 26 3;c2 55 58 3;r0 30 54 58 8 3;r2 67 62 9 21 2;@49 9
+sonic p0 M31 19L5 73Q45 96 85 73L59 19Q45 25 31 19Z;p4 M12 68Q45 87 78 68M22 57Q45 71 68 57;r1 36 2 18 11 3;p2 M29 13Q45 23 61 13L57 18Q45 26 33 18Z;p4 M38 28Q45 32 52 28;@25 36
 film r0 10 2 70 85 3;r2 16 9 58 68 2;r3 21 14 48 48 6;@25 18;p4 M23 69H44M49 69H59M23 73H36;r1 65 66 6 7 1
 scope r1 6 5 18 41 6;r0 2 10 27 10 3;c3 15 28 6;c2 15 28 3;p4 M13 46V67C13 92 67 95 67 62M17 46V67C17 87 63 90 63 62;r1 59 53 12 12 2;c0 64 31 25;@44 11
 lens p1 M10 88L2 80L34 43L46 55Z;c0 54 35 33;c2 54 35 27;c3 54 35 23;@34 15;p4 M9 72L18 81M13 68L22 77M17 64L26 73
 arm r1 5 3 14 77 4;r2 3 79 82 8 3;r0 12 8 55 11 3;r1 36 16 36 9 2;p4 M36 25L26 66M72 25L82 66;r0 19 66 69 8 2;@34 26;c3 12 43 4
 probe p4 M18 5Q45 1 49 22;p0 M12 6H26L24 44L35 55L3 61L10 45Z;p1 M3 61L35 55L36 65L4 71Z;p4 M8 76L33 71M14 81L30 78;c1 18 19 4;@49 28
 scan r0 3 2 83 63 6;r3 9 8 71 50 3;@13 13;r2 56 11 19 7 1;p4 M57 26H75M57 32H68M57 38H73M57 44H64;r1 35 65 19 14 2;r0 19 79 51 7 3
-cassette r0 2 41 86 38 10;r3 9 51 41 17 4;r1 20 52 3 15 1;r2 37 52 3 15 1;c3 69 60 10;c1 69 60 5;p4 M11 73H44M67 44V39;@48 0
-meter r0 6 3 56 69 12;r3 12 11 44 32 4;p4 M18 32H24L29 19L35 36L40 24H50;c1 22 55 6;c2 39 55 5;r1 23 72 15 16 1;r2 26 82 9 5 1;@49 44
-clip r1 3 39 84 31 15;p0 M3 43L12 9Q16 3 28 5L77 15Q87 17 87 43Z;c2 17 44 8;r3 26 14 40 21 4;p4 M30 26H38L42 18L47 31L52 24H60;@47 48
+cassette r0 2 41 86 38 10;r3 9 51 41 17 4;r2 20 52 3 15 1;r0 36 52 3 15 1;c3 69 60 10;c1 69 60 5;p4 M57 60H51L54 57M51 60L54 63M11 73H44M67 44V39;@48 0
+meter r0 6 3 56 69 12;r3 12 11 44 32 4;r1 16 17 24 8 2;p4 M16 32H48M16 36H34M43 19H50M43 23H48;c1 22 55 6;c2 39 55 5;r1 23 72 15 16 1;r2 26 82 9 5 1;@49 44
+clip r1 3 39 84 31 15;p0 M3 43L12 9Q16 3 28 5L77 15Q87 17 87 43Z;c2 17 44 8;r3 26 14 40 21 4;p4 M29 30H33C35 30 36 17 39 17C41 17 42 24 44 24C46 24 47 21 49 23C51 25 52 30 55 30H62;@47 48
 reader r0 2 7 85 74 9;r3 9 14 48 48 4;@13 18;r1 64 15 15 34 4;c3 71 23 4;c2 71 39 4;r2 18 69 53 5 2
 card r0 2 12 86 65 4;r1 3 13 17 63 2;r3 26 20 54 48 3;@32 24;p4 M7 22H16M7 29H14M7 36H16M30 72H60
 sample r0 6 12 32 73 15;r2 3 6 38 15 3;p1 M10 47H34V70Q22 91 10 70Z;p4 M10 28H21M10 35H16M10 42H21M10 53H16M10 60H21;@48 30
@@ -109,24 +109,24 @@ biopsy r0 3 58 84 28 4;r1 3 58 84 8 2;p4 M9 75H22M29 81H39M13 81H17;p2 M8 7L17 2
 slide r0 2 21 86 48 2;r1 2 21 21 48 2;r3 34 23 45 44 2;@36 25;p4 M7 28H18M7 34H16M7 40H18M7 55V63M12 55V63M17 55V63
 block p1 M3 29L18 10H87L73 29Z;p2 M73 29L87 10V62L73 80Z;r0 3 29 70 51 1;@18 34;p4 M18 16H70M14 21H66M10 26H62M8 35V73
 micro p0 M34 25Q2 55 37 75H53Q16 51 48 33Z;r1 25 7 15 36 3;r2 27 2 11 7 1;r2 29 43 7 10 1;r1 18 58 44 6 2;r0 7 76 73 10 4;c1 19 49 7;@49 14
-blade r0 3 63 83 21 4;r1 6 10 23 53 4;c3 17 23 8;c2 17 23 3;p2 M29 54L86 43L73 60H29Z;p4 M30 57L81 49M12 72H44;@43 3
-syringe p4 M12 13L29 30M3 22L22 3M17 39L39 17M60 60L86 86;p0 M19 37L37 19L70 52L52 70Z;p1 M37 51L51 37L66 52L52 66Z;p4 M32 27L38 33M38 33L42 37M45 40L50 45;r2 56 56 9 9 2;@48 0
+blade r0 3 63 83 21 4;r1 6 10 23 53 4;c3 17 23 8;c2 17 23 3;p2 M29 54L86 43L73 60H29Z;p1 M34 52Q44 42 54 48Q64 54 74 44L78 48Q66 59 54 53Q44 47 36 55Z;p4 M12 72H44;@43 3
+syringe p4 M12 13L29 30M3 22L22 3M17 39L39 17M60 60L86 86L83 80;p0 M19 37L37 19L70 52L52 70Z;p1 M37 51L51 37L66 52L52 66Z;p4 M32 27L38 33M38 33L42 37M45 40L50 45;r2 56 56 9 9 2;@48 0
 jar r0 8 12 74 73 10;r2 5 5 80 16 3;r1 13 39 64 40 5;r3 23 31 44 44 5;@25 33;p4 M14 10V16M21 10V16M28 10V16M35 10V16M42 10V16M49 10V16M56 10V16M63 10V16M70 10V16
 
 artery p0 M2 21Q45 34 88 21V69Q45 56 2 69Z;p3 M2 30Q45 43 88 30V60Q45 47 2 60Z;e1 12 43 8 4;e1 76 49 8 4;p4 M3 25L18 29M70 62L86 65;@25 25
 line p4 M6 22H40C95 22 100 77 52 77H19M6 28H40C88 28 93 71 52 71H19;r1 2 16 25 18 4;r2 20 15 8 20 2;r0 6 68 17 12 3;p4 M12 20V30M16 20V30M32 71V77M39 71V77;@18 30
 tool p0 M3 73L41 35L55 49L17 87Z;p1 M3 73L31 45L45 59L17 87Z;p4 M14 72L20 78M20 66L26 72M26 60L32 66M32 54L38 60;p2 M45 39L51 33L57 39L51 45Z;@48 1
-implant r0 5 9 53 59 16;r1 9 9 45 15 6;c3 19 16 4;c3 43 16 4;p4 M19 16C-5 80 30 89 51 80M43 16Q86 1 76 42;r2 14 33 22 6 2;p4 M14 47H29M14 53H24;@47 43
+implant r0 5 18 48 56 16;r1 11 5 36 16 6;c3 20 13 3;c3 38 13 3;p4 M20 10C20 1 68 1 68 24C68 38 56 44 50 44M38 10C38 3 82 4 82 32C82 50 68 68 52 78;c2 52 78 3;r2 14 38 22 6 2;p4 M14 52H29M14 58H24;@47 43
 forceps c0 15 70 12;c3 15 70 7;c0 53 70 12;c3 53 70 7;p1 M18 58L43 9L42 27L24 62Z;p1 M45 61L21 10L23 28L50 58Z;c2 33 40 4;@48 1
-bag r0 4 9 50 65 9;r3 19 13 20 6 3;r1 9 31 40 37 5;p4 M14 38H28M14 46H22M14 54H28M14 62H22M29 74V86H66V73;r2 23 73 12 8 2;@49 31
+bag r0 4 4 48 54 9;r3 18 8 20 5 2;r1 9 24 38 30 5;r2 22 57 12 6 2;r3 22 63 12 19 4;r1 23 73 10 8 2;c2 28 68 2;p4 M14 31H26M14 39H22M14 47H26M28 82V87H66V73;@49 31
 pump r2 13 2 7 86 2;r0 3 12 54 59 5;r3 9 18 42 20 2;r1 10 43 32 20 3;c3 20 53 6;c2 33 53 4;p4 M14 28H23L28 23L34 33L39 28H46M41 71V84H75V73;@48 35
 pen r0 12 8 22 65 5;r1 12 3 22 21 4;r3 16 30 14 26 2;r2 16 72 14 8 1;p4 M23 80V89M16 36H23M16 42H20M16 48H23M17 61H29;@45 25
-inhaler r2 8 4 28 48 5;p0 M4 24H40V58H66V82H4Z;r1 56 57 14 26 3;r1 10 32 24 12 3;p4 M13 10H32M13 16H32M11 66H31M11 72H31;@48 9
+inhaler r2 8 4 28 48 5;p0 M4 24H40V58H66V82H4Z;r1 56 57 14 26 3;r1 10 32 24 12 3;p4 M13 10H32M13 16H32M11 66H31M11 72H31M72 68L86 60M72 70H88M72 72L86 80;@48 9
 spray r0 8 35 38 51 7;r1 5 31 44 10 3;r2 20 19 14 12 2;p0 M17 19V10H54V18Z;r1 13 53 28 20 3;p4 M59 14L80 5M59 15L84 15M59 16L80 25;@48 39
 patch r0 4 4 81 81 13;r3 12 12 65 65 9;r0 21 21 47 47 6;@25 25;p1 M85 52V72Q85 85 72 85H52Z;p4 M18 16H30M16 22V33M45 81H32
 blister r0 3 6 84 78 5;r1 9 13 23 28 11;r3 9 48 23 28 11;r3 39 17 42 54 12;@40 23;p4 M10 27H31M10 62H31M35 8V82M44 76H76
 mask p0 M13 63L30 14Q44 -5 57 14L78 63Q47 91 13 63Z;p4 M21 39Q2 31 3 51L14 62M68 39Q88 31 87 51L77 62;r1 36 72 17 14 3;r2 32 75 25 6 2;p4 M36 12H51;@25 25
-cart r0 5 4 65 69 6;r3 10 10 54 31 3;p4 M14 29H21L28 18L32 35L39 24H58;r1 11 49 24 16 3;c2 19 57 5;c1 18 80 6;c1 58 80 6;@47 40
+cart r0 5 4 65 69 6;r3 10 10 54 31 3;p4 M13 29H19Q22 24 25 29H27L29 32L31 15L33 34L35 29H38Q42 21 46 29H60;r1 11 49 24 16 3;c2 19 57 5;c1 18 80 6;c1 58 80 6;@47 40
 bed r0 2 50 86 18 5;r1 4 36 26 14 7;r0 30 41 55 9 3;r2 3 19 5 55 2;c1 12 77 6;c1 77 77 6;p4 M12 68V71M77 68V71M23 57H65;@42 1
 watch r1 28 2 34 86 5;r0 15 17 60 56 13;r3 21 23 48 44 9;@25 25;r2 75 31 6 14 2;p4 M33 8H57M33 12H57M33 79H57M33 83H57
 phone r0 16 2 58 86 9;r3 21 13 48 60 3;@25 22;r2 35 6 20 3 1;c1 45 80 4;p4 M28 67H41M46 67H57M12 20V32
@@ -134,7 +134,7 @@ dial c0 33 34 31;c3 33 34 25;p4 M13 34H19M33 14V20M47 20L43 24M19 20L23 24;p2 M3
 plot p4 M8 5V80H87M4 20H8M4 40H8M4 60H8M25 80V85M45 80V85M65 80V85;@12 6 1.8
 trial c0 14 31 8;c1 14 51 8;c0 30 41 8;p4 M38 41H45L40 36M45 41L40 46;@48 21;r1 9 68 26 6 3
 clipboard r0 10 8 70 79 5;r1 28 3 34 13 3;r3 16 20 58 60 2;@25 21;p4 M23 68H66M23 74H52;c3 45 9 3
-beam r0 3 3 16 80 5;r1 12 3 59 16 4;r2 38 19 25 10 2;p0 M42 29L24 73H78L59 29Z;r1 21 73 65 8 2;c3 11 33 4;@31 32
+beam r0 3 3 16 80 5;r1 12 3 59 16 4;r2 38 19 25 10 2;p0 M42 29L24 73H78L59 29Z;r1 21 73 65 8 2;c3 11 33 4;p4 M51 30V42M51 62V72M33 52H41M61 52H69;@31 32
 cooler r0 3 27 84 58 5;r1 1 19 88 14 3;p4 M23 19V6H67V19M28 19V11H62V19;r2 10 26 9 15 2;r2 71 26 9 15 2;@25 38
 room r0 5 4 80 82 2;r3 13 11 46 75 1;r1 64 13 16 29 1;c2 52 62 3;p4 M67 20H77M67 26H77M67 32H77M18 78H54;@16 17
 ring c0 45 45 35;c3 45 45 26;@25 25;c1 45 9 7;c1 45 81 7;c1 9 45 7;c1 81 45 7;c2 20 20 6;c2 70 70 6;c2 20 70 6;c2 70 20 6
@@ -158,19 +158,19 @@ fiber p4 M3 5Q20 25 37 5M3 12Q20 32 37 12M3 19Q20 39 37 19M3 26Q20 46 37 26;c1 1
 globule c0 20 20 17;c1 13 14 6;c1 26 22 8;c2 13 28 3;c2 26 10 2
 mist c0 7 30 5;c1 19 21 4;c0 10 10 3;c1 30 7 3;c2 32 28 3;c1 23 34 2
 suppository p0 M10 37V17Q10 10 20 2Q30 10 30 17V37Z;r1 10 29 20 8 1;p4 M15 22V16L19 11
-micro p0 M2 5H38V13H2Z;p1 M4 13L9 34L14 13Z;p1 M15 13L20 34L25 13Z;p1 M26 13L31 34L36 13Z
-km p4 M1 3H10V8H19V16H27V21H38;p4 M1 5H6V15H12V22H23V31H38;p4 M14 6V10M31 19V23M16 20V24M30 29V33;c1 19 16 1;c1 23 31 1
-forest p4 M20 1V37M3 6H23M11 14H31M17 22H37;r1 8 4 4 4 0;r1 19 12 4 4 0;r1 25 20 4 4 0;p2 M10 31L18 28L26 31L18 34Z
-waterfall p4 M1 19H39;r2 2 3 4 16 0;r2 7 9 4 10 0;r1 12 14 4 5 0;r0 17 19 4 4 0;r0 22 19 4 9 0;r0 27 19 4 13 0;r0 32 19 4 18 0
-swimmer r0 1 2 35 5 1;r1 1 11 28 5 1;r0 1 20 20 5 1;r1 1 29 13 5 1;c2 18 4 2;c2 11 13 2;c2 8 22 2;p4 M33 1L38 4L33 8
-spider p4 M1 19L9 12L20 10L36 2M1 19L11 25L23 28L36 36M1 19L12 16L25 23L36 21M1 19H38;c1 9 12 2;c1 23 28 2;c1 25 23 2;c2 36 2 2
+micro p0 M2 5H38V13H2Z;p1 M3 13L7 35L11 13Z;p1 M12 13L16 35L20 13Z;p1 M21 13L25 35L29 13Z;p1 M30 13L34 35L38 13Z
+km p4 M1 3H11V8H20V14H29V19H38;p4 M1 3H7V13H14V22H23V31H38
+forest p4 M24 1V37
+waterfall p4 M1 18H39
+swimmer r0 1 2 32 5 1;r1 1 11 26 5 1;r0 1 20 20 5 1;r1 1 29 13 5 1;c2 17 4 2;c2 11 13 2;c2 8 22 2;p4 M34 2L38 4L34 7M28 11L32 13L28 16
+spider p4 M1 19H38
 steps r0 2 28 10 8 1;r1 14 17 10 8 1;r2 26 6 10 8 1;p4 M3 25H12V14H24V3H37;c1 6 21 2
 three c1 5 32 2;c1 11 32 2;c1 17 32 2;c0 13 20 2;c0 19 20 2;c0 25 20 2;c2 21 8 2;c2 27 8 2;c2 33 8 2;p4 M3 36H21V25H29V13H38
 basket p4 M6 8L20 29L34 8M20 8V29;c0 6 8 5;c1 20 8 5;r2 29 3 10 10 2;r1 12 26 16 10 5
 umbrella p4 M6 32L20 10L34 32M20 10V32;c1 20 9 7;r0 1 27 10 10 2;r1 15 27 10 10 2;r2 29 27 10 10 2
 parallel r0 2 6 35 9 4;r1 2 25 35 9 4;p4 M12 6V15M12 25V34M23 6V15M23 25V34;c3 32 10 2;c3 32 29 2
 adaptive p4 M4 20L17 7H36M4 20L17 33H25M4 20H36;c1 5 20 4;c0 32 7 6;c2 32 20 4;p4 M22 30L28 36M22 36L28 30
-up p4 M2 35H38M3 35V4M4 32L15 28L23 16L36 6;c0 15 28 3;c1 23 16 3;c2 36 6 3
+up p4 M2 35H38M3 35V4M4 33C14 33 18 30 22 19C26 8 30 6 37 6M4 23H37;c0 16 30 2;c1 22 19 3;c2 31 7 2
 down p4 M2 35H38M3 35V4M4 6L15 16L23 28L36 32;c0 15 16 3;c1 23 28 3;c2 36 32 3
 clear c4 20 20 17;p4 M6 8L34 32M34 8L6 32;c0 20 20 5;c3 20 20 2
 small c4 20 20 17;c1 20 20 8;c2 20 20 3;p4 M1 20H10M30 20H39M20 1V10M20 30V39
@@ -331,7 +331,110 @@ subjects["met"] = subjects["bone"] + ";c2 23 19 4;c2 16 24 2"
 frames = index(FRAMES)
 
 
+def _render_special_subject(subject, x, y, s, p):
+    """High-precision procedural renderers for subjects requiring exact mathematical physics or biostatistics."""
+    f = kit.fmt
+    sw_c = 1.35 if s >= 1.2 else 1.15
+    sw_d = 1.05 if s >= 1.2 else 0.95
+    if subject == "dna":
+        return kit.bdna_helix(
+            x + 20 * s, y + 3 * s, x + 20 * s, y + 37 * s,
+            amp=9.5 * s, turns=1.45, p=p, groove_deg=130.0, n_rungs=9, sw=sw_c,
+        )
+    if subject == "fish":
+        els = [
+            kit.ellipse(x + 20 * s, y + 20 * s, 18 * s, 15 * s, fill=p["tint"], stroke=p["stroke"], sw=sw_c, role="contour")
+        ]
+        els.extend(kit.bdna_helix(
+            x + 7 * s, y + 20 * s, x + 33 * s, y + 20 * s,
+            amp=5.0 * s, turns=1.25, p=p, groove_deg=130.0, n_rungs=7, sw=1.05,
+        ))
+        els.extend([
+            kit.circle(x + 14 * s, y + 16 * s, 2.4 * s, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"),
+            kit.circle(x + 25 * s, y + 23 * s, 2.4 * s, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"),
+            kit.circle(x + 20 * s, y + 17 * s, 2.0 * s, fill=kit.WHITE_LUMEN, stroke=p["stroke"], sw=0.9, role="detail"),
+        ])
+        return els
+    if subject == "km":
+        # Kaplan-Meier: BOTH curves start at S(0)=1.0 top-left (1,3), monotonically non-increasing right-continuous steps + vertical censoring ticks
+        arm1 = f"M {f(x+1*s)} {f(y+3*s)} H {f(x+11*s)} V {f(y+8*s)} H {f(x+20*s)} V {f(y+14*s)} H {f(x+29*s)} V {f(y+19*s)} H {f(x+38*s)}"
+        arm2 = f"M {f(x+1*s)} {f(y+3*s)} H {f(x+7*s)} V {f(y+13*s)} H {f(x+14*s)} V {f(y+22*s)} H {f(x+23*s)} V {f(y+31*s)} H {f(x+38*s)}"
+        ticks1 = " ".join(
+            f"M {f(x+tx*s)} {f(y+(ty-2)*s)} V {f(y+(ty+2)*s)}"
+            for tx, ty in ((15, 8), (25, 14), (34, 19))
+        )
+        ticks2 = " ".join(
+            f"M {f(x+tx*s)} {f(y+(ty-2)*s)} V {f(y+(ty+2)*s)}"
+            for tx, ty in ((10, 13), (18, 22), (30, 31))
+        )
+        return [
+            kit.path(arm1, fill="none", stroke=p["stroke"], sw=sw_c, role="contour"),
+            kit.path(arm2, fill="none", stroke=p["shade"], sw=sw_c, role="contour", dash="3.2 1.8"),
+            kit.path(ticks1, fill="none", stroke=p["stroke"], sw=sw_d, role="detail"),
+            kit.path(ticks2, fill="none", stroke=p["shade"], sw=sw_d, role="detail"),
+            kit.circle(x + 1 * s, y + 3 * s, 1.4 * s, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"),
+        ]
+    if subject == "waterfall":
+        # Waterfall: sorted positive (left, growth) to negative (right, shrinkage) with 0% baseline, +20% PD & -30% PR dashed lines
+        els = [
+            kit.line(x + 1 * s, y + 18 * s, x + 39 * s, y + 18 * s, stroke=p["stroke"], sw=1.1, role="detail"),
+            kit.line(x + 1 * s, y + 12 * s, x + 39 * s, y + 12 * s, stroke=p["shade"], sw=0.95, role="detail", dash="2.5 2"),
+            kit.line(x + 1 * s, y + 27 * s, x + 39 * s, y + 27 * s, stroke=p["shade"], sw=0.95, role="detail", dash="2.5 2"),
+        ]
+        bars = [
+            (2, 4, 4, 14, p["shade"]),
+            (7, 9, 4, 9, p["shade"]),
+            (12, 14, 4, 4, p["tint"]),
+            (17, 18, 4, 3, p["tint"]),
+            (22, 18, 4, 9, p["base"]),
+            (27, 18, 4, 13, p["base"]),
+            (32, 18, 4, 17, p["base"]),
+        ]
+        for bx, by, bw, bh, fill in bars:
+            els.append(kit.rect(x + bx * s, y + by * s, bw * s, bh * s, fill=fill, stroke=p["stroke"], sw=0.95, role="detail"))
+        return els
+    if subject == "forest":
+        # Forest plot: dashed vertical null line (OR/HR=1), centered CI whiskers with end-caps, weight-scaled squares, consistent summary diamond
+        whiskers = " ".join(
+            f"M {f(x+x0*s)} {f(y+cy*s)} H {f(x+x1*s)} M {f(x+x0*s)} {f(y+(cy-1.4)*s)} V {f(y+(cy+1.4)*s)} M {f(x+x1*s)} {f(y+(cy-1.4)*s)} V {f(y+(cy+1.4)*s)}"
+            for x0, x1, cy in ((4, 20, 6), (9, 23, 14), (6, 18, 22))
+        )
+        return [
+            kit.line(x + 24 * s, y + 1 * s, x + 24 * s, y + 37 * s, stroke=p["stroke"], sw=1.0, role="detail", dash="2.5 2"),
+            kit.path(whiskers, fill="none", stroke=p["stroke"], sw=sw_d, role="detail"),
+            kit.rect(x + 10 * s, y + 4 * s, 4 * s, 4 * s, fill=p["tint"], stroke=p["stroke"], sw=0.95, role="detail"),
+            kit.rect(x + 13.5 * s, y + 11.5 * s, 5 * s, 5 * s, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"),
+            kit.rect(x + 10 * s, y + 20 * s, 4 * s, 4 * s, fill=p["tint"], stroke=p["stroke"], sw=0.95, role="detail"),
+            kit.polygon(
+                [(x + 9 * s, y + 32 * s), (x + 14 * s, y + 29 * s), (x + 19 * s, y + 32 * s), (x + 14 * s, y + 35 * s)],
+                fill=p["shade"], stroke=p["stroke"], sw=sw_d, role="contour",
+            ),
+        ]
+    if subject == "spider":
+        # Spider plot: longitudinal trajectories all starting at 0% baseline (1,19) with +20% PD / -30% PR reference lines
+        refs = (
+            f"M {f(x+1*s)} {f(y+13*s)} H {f(x+38*s)} "
+            f"M {f(x+1*s)} {f(y+28*s)} H {f(x+38*s)}"
+        )
+        p_pd = f"M {f(x+1*s)} {f(y+19*s)} L {f(x+10*s)} {f(y+14*s)} L {f(x+22*s)} {f(y+10*s)} L {f(x+36*s)} {f(y+3*s)}"
+        p_sd = f"M {f(x+1*s)} {f(y+19*s)} L {f(x+11*s)} {f(y+17*s)} L {f(x+23*s)} {f(y+22*s)} L {f(x+36*s)} {f(y+20*s)}"
+        p_pr = f"M {f(x+1*s)} {f(y+19*s)} L {f(x+11*s)} {f(y+24*s)} L {f(x+23*s)} {f(y+29*s)} L {f(x+36*s)} {f(y+35*s)}"
+        return [
+            kit.line(x + 1 * s, y + 19 * s, x + 38 * s, y + 19 * s, stroke=p["stroke"], sw=1.0, role="detail"),
+            kit.path(refs, fill="none", stroke=p["base"], sw=0.9, role="detail", dash="2.5 2"),
+            kit.path(p_pd, fill="none", stroke=p["shade"], sw=sw_c, role="contour"),
+            kit.path(p_sd, fill="none", stroke=p["base"], sw=sw_c, role="contour"),
+            kit.path(p_pr, fill="none", stroke=p["stroke"], sw=sw_c, role="contour"),
+            kit.circle(x + 22 * s, y + 10 * s, 1.8 * s, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"),
+            kit.circle(x + 36 * s, y + 3 * s, 2.0 * s, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"),
+            kit.circle(x + 23 * s, y + 29 * s, 1.8 * s, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"),
+            kit.circle(x + 36 * s, y + 35 * s, 2.0 * s, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"),
+        ]
+    return None
+
+
 def render(frame, subject, palette):
+    p = kit.PALETTES[palette]
     colors = kit.palette_colors(palette) + [kit.WHITE_LUMEN, "none"]
     stroke = colors.pop(3)
     elements = []
@@ -340,7 +443,12 @@ def render(frame, subject, palette):
         for op in re.sub(r"(?<=\d)M", ";p4 M", recipe).split(";"):
             if op.startswith("@"):
                 a, b, *zoom = map(float, op[1:].split())
-                draw(subjects[subject], x + a, y + b, zoom[0] if zoom else 1)
+                s = zoom[0] if zoom else 1
+                special = _render_special_subject(subject, x + a, y + b, s, p)
+                if special is not None:
+                    elements.extend(special)
+                else:
+                    draw(subjects[subject], x + a, y + b, s)
                 continue
             shape = op[0]
             fill = colors[int(op[1])]

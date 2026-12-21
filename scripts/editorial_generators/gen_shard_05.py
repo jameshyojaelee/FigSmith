@@ -91,11 +91,11 @@ def _dashed_ellipse(
 # ---------------------------------------------------------------------------
 
 def draw_hepatic_lobule(pal: Dict[str, str], variant: str = "classic", **kw: Any) -> List[str]:
-    """Archetype 1: Hexagonal hepatic lobule with central vein, portal triads, zonation & cords."""
+    """Archetype 1: Hexagonal hepatic lobule with central vein, 6 portal triads (3 lumens each), zonation & cords."""
     els: List[str] = []
     b, t, s, k = pal["base"], pal["tint"], pal["shade"], pal["stroke"]
     rot = kw.get("rot", -30.0)
-    r_outer = kw.get("r_outer", 42.0)
+    r_outer = kw.get("r_outer", 40.0)
     hex_pts = _ring_points(64, 64, r_outer, 6, rot)
 
     if variant == "acinus":
@@ -109,6 +109,17 @@ def draw_hepatic_lobule(pal: Dict[str, str], variant: str = "classic", **kw: Any
         els.append(sk.circle(104, 64, 5.5, fill=WHITE, stroke=k, sw=1.3, role="contour", data_role="lumen"))
         for py in (36, 64, 92):
             els.append(sk.circle(64, py, 3.2, fill=t, stroke=k, sw=1.0, role="detail"))
+        return els
+
+    if variant == "nodules":
+        # F4 cirrhosis: obliterated lobular architecture replaced by regenerative nodules encircled by fibrotic bands
+        els.append(sk.polygon(hex_pts, fill=s, stroke=k, sw=1.55, role="contour"))
+        els.append(sk.path("M 30 46 C 52 54, 76 54, 98 46 M 30 82 C 52 74, 76 74, 98 82", fill="none", stroke=k, sw=1.3, role="detail"))
+        els.append(sk.path("M 64 24 C 60 48, 68 80, 64 104", fill="none", stroke=k, sw=1.3, role="detail"))
+        for (nx, ny, nr) in [(48, 49, 12.0), (80, 49, 12.0), (49, 79, 12.0), (79, 79, 11.5)]:
+            els.append(sk.circle(nx, ny, nr, fill=b, stroke=k, sw=1.35, role="contour"))
+            els.append(sk.circle(nx - 2.8, ny - 2.0, 2.2, fill=t, stroke=k, sw=0.9, role="detail"))
+            els.append(sk.circle(nx + 3.2, ny + 2.4, 2.0, fill=s, stroke=k, sw=0.9, role="detail"))
         return els
 
     # Outer lobule hexagon
@@ -125,7 +136,7 @@ def draw_hepatic_lobule(pal: Dict[str, str], variant: str = "classic", **kw: Any
             # Highlight outer ring with stipple dots
             for i in range(12):
                 ang = math.radians(i * 30 + 15)
-                els.append(sk.circle(64 + 33 * math.cos(ang), 64 + 33 * math.sin(ang), 2.2, fill=s, stroke=k, sw=0.9, role="detail"))
+                els.append(sk.circle(64 + 31.5 * math.cos(ang), 64 + 31.5 * math.sin(ang), 2.1, fill=s, stroke=k, sw=0.9, role="detail"))
 
     # Radiating hepatocyte cords / sinusoids
     cords = kw.get("cords", 6)
@@ -146,38 +157,56 @@ def draw_hepatic_lobule(pal: Dict[str, str], variant: str = "classic", **kw: Any
     elif variant == "steatosis":
         for i in range(8):
             ang = math.radians(i * 45 + 20)
-            rr = 22 if i % 2 == 0 else 28
-            els.append(sk.circle(64 + rr * math.cos(ang), 64 + rr * math.sin(ang), 4.2, fill=WHITE, stroke=k, sw=1.0, role="detail", data_role="lumen"))
+            rr = 21 if i % 2 == 0 else 27
+            els.append(sk.circle(64 + rr * math.cos(ang), 64 + rr * math.sin(ang), 4.0, fill=WHITE, stroke=k, sw=1.0, role="detail", data_role="lumen"))
     elif variant == "flow":
+        # Centripetal blood flow: portal triads -> sinusoids -> central vein
         for i in (0, 2, 4):
             ang = math.radians(rot + i * 60)
-            x1, y1 = 64 + 31 * math.cos(ang), 64 + 31 * math.sin(ang)
-            x2, y2 = 64 + 15 * math.cos(ang), 64 + 15 * math.sin(ang)
+            x1, y1 = 64 + 30 * math.cos(ang), 64 + 30 * math.sin(ang)
+            x2, y2 = 64 + 14.5 * math.cos(ang), 64 + 14.5 * math.sin(ang)
             els.append(sk.line(x1, y1, x2, y2, stroke=k, sw=1.2, role="detail"))
             els.append(_arrow_head(x2, y2, math.degrees(ang) + 180, 4.0, k, 1.1))
     elif variant == "bile_flow":
+        # Centrifugal bile flow: hepatocyte canaliculi -> portal triad bile ducts
         for i in (1, 3, 5):
             ang = math.radians(rot + i * 60)
-            x1, y1 = 64 + 15 * math.cos(ang), 64 + 15 * math.sin(ang)
-            x2, y2 = 64 + 31 * math.cos(ang), 64 + 31 * math.sin(ang)
+            x1, y1 = 64 + 14.5 * math.cos(ang), 64 + 14.5 * math.sin(ang)
+            x2, y2 = 64 + 30 * math.cos(ang), 64 + 30 * math.sin(ang)
             els.append(sk.line(x1, y1, x2, y2, stroke=k, sw=1.2, role="detail"))
             els.append(_arrow_head(x2, y2, math.degrees(ang), 4.0, k, 1.1))
-    elif variant == "nodules":
-        # Cirrhotic regenerative sub-nodules inside lobule separated by fibrotic septa
-        els.append(sk.line(64, 24, 64, 104, stroke=s, sw=1.2, role="detail"))
-        els.append(sk.line(28, 64, 100, 64, stroke=s, sw=1.2, role="detail"))
-        for (nx, ny, nr) in [(48, 50, 12.5), (80, 50, 12.5), (64, 79, 13.5)]:
-            els.append(sk.circle(nx, ny, nr, fill=b, stroke=k, sw=1.3, role="contour"))
-            els.append(sk.circle(nx - 3, ny - 2, 2.2, fill=t, stroke=k, sw=0.9, role="detail"))
-            els.append(sk.circle(nx + 3.5, ny + 2.5, 2.0, fill=s, stroke=k, sw=0.9, role="detail"))
 
-    # Portal triads at hexagon vertices
+    # 6 Portal triads at hexagon vertices: each with 3 distinct lumens (portal vein, hepatic arteriole, bile ductule)
     if kw.get("triads", True):
+        pv_cmds: List[str] = []
+        ha_cmds: List[str] = []
+        bd_cmds: List[str] = []
+
+        def _arc_circle(cx0: float, cy0: float, rad0: float) -> str:
+            rs = sk.fmt(rad0)
+            r2s = sk.fmt(2.0 * rad0)
+            return f"M {sk.fmt(cx0 - rad0)} {sk.fmt(cy0)} a {rs} {rs} 0 1 0 {r2s} 0 a {rs} {rs} 0 1 0 -{r2s} 0"
+
         for i, (vx, vy) in enumerate(hex_pts):
             if kw.get("triad_step", 1) == 2 and i % 2 == 1:
                 continue
-            els.append(sk.circle(vx, vy, 4.5, fill=b, stroke=k, sw=1.2, role="contour"))
-            els.append(sk.circle(vx, vy, 1.8, fill=WHITE, stroke=k, sw=0.9, role="detail", data_role="lumen"))
+            els.append(sk.circle(vx, vy, 5.4, fill=t, stroke=k, sw=1.1, role="contour"))
+            base_ang = math.radians(rot + i * 60.0)
+            # Portal vein branch (larger thin-walled lumen)
+            pvx, pvy = vx + 2.1 * math.cos(base_ang), vy + 2.1 * math.sin(base_ang)
+            pv_cmds.append(_arc_circle(pvx, pvy, 1.75))
+            # Hepatic arteriole (smaller thick-walled lumen)
+            hax, hay = vx + 2.35 * math.cos(base_ang + 2.15), vy + 2.35 * math.sin(base_ang + 2.15)
+            ha_cmds.append(_arc_circle(hax, hay, 1.25))
+            # Bile ductule (cuboidal-rimmed lumen)
+            bdx, bdy = vx + 2.35 * math.cos(base_ang - 2.15), vy + 2.35 * math.sin(base_ang - 2.15)
+            bd_cmds.append(_arc_circle(bdx, bdy, 1.25))
+        if pv_cmds:
+            els.append(sk.path(" ".join(pv_cmds), fill=WHITE, stroke=k, sw=0.9, role="detail", data_role="lumen"))
+        if ha_cmds:
+            els.append(sk.path(" ".join(ha_cmds), fill=WHITE, stroke=s, sw=1.1, role="detail", data_role="lumen"))
+        if bd_cmds:
+            els.append(sk.path(" ".join(bd_cmds), fill=b, stroke=k, sw=0.9, role="detail"))
 
     # Central vein
     cv_r = kw.get("cv_r", 8.0)
@@ -200,9 +229,14 @@ def draw_portal_triad(pal: Dict[str, str], variant: str = "triad", **kw: Any) ->
     els.append(sk.path(stroma_d, fill=t, stroke=k, sw=1.45, role="contour"))
 
     if variant == "fibrotic_tract":
-        # Concentric onion-skin collagen rings around tract
-        els.append(_dashed_ellipse(64, 64, 34, 32, fill="none", stroke=s, sw=1.2, role="detail", dash="4 2"))
-        els.append(_dashed_ellipse(64, 64, 28, 26, fill="none", stroke=s, sw=1.0, role="detail", dash="3 2"))
+        # F2 portal/periportal fibrosis: concentric collagen rings + radiating periportal spurs
+        els.append(_dashed_ellipse(64, 64, 34, 32, fill="none", stroke=s, sw=1.25, role="detail", dash="4 2"))
+        els.append(_dashed_ellipse(64, 64, 28, 26, fill="none", stroke=s, sw=1.05, role="detail", dash="3 2"))
+        spur_d = (
+            "M 26 42 L 17 34 M 98 38 L 109 30 M 102 82 L 111 90 "
+            "M 34 94 L 24 104 M 64 22 L 64 15"
+        )
+        els.append(sk.path(spur_d, fill="none", stroke=s, sw=1.35, role="contour"))
 
     # 1. Portal vein (large irregular thin-walled lumen, upper-left)
     pv_d = "M 34 52 C 34 38, 52 34, 62 42 C 70 48, 66 64, 54 66 C 40 68, 34 62, 34 52 Z"
@@ -368,25 +402,27 @@ def draw_sinusoid_niche(pal: Dict[str, str], variant: str = "healthy", **kw: Any
     els: List[str] = []
     b, t, s, k = pal["base"], pal["tint"], pal["shade"], pal["stroke"]
 
-    # Top hepatocyte plate
+    # Top hepatocyte plate with basolateral microvilli projecting into Space of Disse
     els.append(sk.rect(18, 20, 92, 22, rx=4, fill=t, stroke=k, sw=1.4, role="contour"))
     els.append(sk.line(48, 20, 48, 42, stroke=k, sw=1.0, role="detail"))
     els.append(sk.line(80, 20, 80, 42, stroke=k, sw=1.0, role="detail"))
     for nx in (33, 64, 95):
         els.append(sk.circle(nx, 31, 4.5, fill=b, stroke=k, sw=1.0, role="detail"))
+    mv_cmds = [f"M {mx} 42 L {mx} 46.5" for mx in range(23, 108, 6)]
+    els.append(sk.path(" ".join(mv_cmds), fill="none", stroke=k, sw=1.0, role="detail"))
 
-    # Space of Disse (y=42..60)
-    if variant in ("hsc_quiescent", "healthy"):
-        # Quiescent stellate cell with retinoid droplets
-        els.append(sk.path("M 42 52 C 52 46, 74 46, 86 52 C 74 58, 52 58, 42 52 Z", fill=b, stroke=k, sw=1.2, role="contour"))
+    # Space of Disse (y=46.5..61) explicitly between hepatocyte microvilli and fenestrated LSEC
+    if variant in ("hsc_quiescent", "healthy", "kupffer"):
+        # Quiescent hepatic stellate cell with vitamin A retinoid droplets inside Space of Disse
+        els.append(sk.path("M 42 54 C 52 48.5, 74 48.5, 86 54 C 74 59.5, 52 59.5, 42 54 Z", fill=b, stroke=k, sw=1.2, role="contour"))
         for dx in (54, 64, 74):
-            els.append(sk.circle(dx, 52, 2.8, fill=WHITE, stroke=k, sw=0.9, role="detail", data_role="lumen"))
+            els.append(sk.circle(dx, 54, 2.5, fill=WHITE, stroke=k, sw=0.9, role="detail", data_role="lumen"))
     elif variant in ("hsc_activated", "perisinusoidal_fibrosis"):
-        # Activated myofibroblast HSC + wavy collagen bundles
-        els.append(sk.path("M 26 52 L 54 47 L 64 52 L 54 57 Z", fill=s, stroke=k, sw=1.25, role="contour"))
-        els.append(sk.path("M 64 52 L 102 48", fill="none", stroke=s, sw=1.4, role="contour"))
-        els.append(sk.path("M 22 46 C 40 43, 60 49, 80 45 C 94 43, 102 47, 108 46", fill="none", stroke=k, sw=1.1, role="detail"))
-        els.append(sk.path("M 22 57 C 42 54, 66 60, 90 55 C 98 54, 104 57, 108 56", fill="none", stroke=k, sw=1.1, role="detail"))
+        # Activated myofibroblast HSC + wavy collagen bundles in Space of Disse
+        els.append(sk.path("M 26 54 L 54 49 L 64 54 L 54 59 Z", fill=s, stroke=k, sw=1.25, role="contour"))
+        els.append(sk.path("M 64 54 L 102 50", fill="none", stroke=s, sw=1.4, role="contour"))
+        els.append(sk.path("M 22 49 C 40 46.5, 60 52, 80 48.5 C 94 46.5, 102 50, 108 49", fill="none", stroke=k, sw=1.1, role="detail"))
+        els.append(sk.path("M 22 58.5 C 42 56, 66 61, 90 57 C 98 56, 104 59, 108 58", fill="none", stroke=k, sw=1.1, role="detail"))
 
     # LSEC endothelial barrier (y=62..68)
     if variant == "capillarized":
@@ -568,13 +604,50 @@ def draw_metabolic_cycle(pal: Dict[str, str], nodes: int = 6, variant: str = "st
         els.append(sk.line(64, 16, 64, 27, stroke=k, sw=1.3, role="detail"))
         els.append(_arrow_head(64, 27, 90, 4.0, k, 1.1))
     if variant == "tca":
-        # 3 cofactor output ticks (NADH/FADH2/GTP)
-        for oang in (30, 150, 210):
+        # Closed 8-step clockwise TCA cycle inside mitochondrion with 2 CO2 exits & NADH/FADH2 outputs
+        els.clear()
+        r_tca = 26.5
+        # Mitochondrial outer contour + inner cristae cue arcs
+        els.append(sk.ellipse(64, 64, 46, 40, fill=t, stroke=k, sw=1.2, role="contour"))
+        els.append(sk.path("M 26 56 C 32 56, 32 62, 26 62 M 102 66 C 96 66, 96 72, 102 72", fill="none", stroke=s, sw=1.0, role="detail"))
+        els.append(sk.circle(cx, cy, r_tca, fill="none", stroke=k, sw=1.35, role="contour"))
+        # Acetyl-CoA entry arrow at top into Citrate (-90 deg)
+        els.append(sk.line(64, 15, 64, 30, stroke=k, sw=1.35, role="detail"))
+        els.append(_arrow_head(64, 30, 90, 4.0, k, 1.1))
+        # Batch 8 clockwise directional arrowheads into one clean path
+        arrow_cmds: List[str] = []
+        for i in range(8):
+            ang = -90.0 + i * 45.0
+            rad = math.radians(ang)
+            nx, ny = cx + r_tca * math.cos(rad), cy + r_tca * math.sin(rad)
+            fill_n = s if i == 0 else (b if i % 2 == 1 else WHITE)
+            els.append(sk.circle(nx, ny, 4.6, fill=fill_n, stroke=k, sw=1.2, role="contour"))
+            mid_ang = ang + 22.5
+            mrad = math.radians(mid_ang)
+            mx, my = cx + r_tca * math.cos(mrad), cy + r_tca * math.sin(mrad)
+            a1 = math.radians(mid_ang + 90.0 + 150.0)
+            a2 = math.radians(mid_ang + 90.0 - 150.0)
+            arrow_cmds.append(
+                f"M {sk.fmt(mx + 3.4 * math.cos(a1))} {sk.fmt(my + 3.4 * math.sin(a1))} "
+                f"L {sk.fmt(mx)} {sk.fmt(my)} "
+                f"L {sk.fmt(mx + 3.4 * math.cos(a2))} {sk.fmt(my + 3.4 * math.sin(a2))}"
+            )
+        els.append(sk.path(" ".join(arrow_cmds), fill="none", stroke=k, sw=1.0, role="detail"))
+        # 2 CO2 oxidative decarboxylation exits (Isocitrate -> aKG at -22.5 deg; aKG -> Succinyl-CoA at +22.5 deg)
+        for co2_ang in (-22.5, 22.5):
+            crad = math.radians(co2_ang)
+            x1, y1 = cx + (r_tca + 2.5) * math.cos(crad), cy + (r_tca + 2.5) * math.sin(crad)
+            x2, y2 = cx + (r_tca + 13.5) * math.cos(crad), cy + (r_tca + 13.5) * math.sin(crad)
+            els.append(sk.line(x1, y1, x2, y2, stroke=s, sw=1.15, role="detail"))
+            els.append(sk.circle(x2, y2, 3.4, fill=WHITE, stroke=s, sw=1.1, role="detail", data_role="lumen"))
+        # NADH / FADH2 reducing-equivalent outputs (lower/left oxidative steps)
+        for oang in (112.5, 157.5, 202.5):
             orad = math.radians(oang)
-            x1, y1 = cx + (r + 5) * math.cos(orad), cy + (r + 5) * math.sin(orad)
-            x2, y2 = cx + (r + 14) * math.cos(orad), cy + (r + 14) * math.sin(orad)
+            x1, y1 = cx + (r_tca + 2.5) * math.cos(orad), cy + (r_tca + 2.5) * math.sin(orad)
+            x2, y2 = cx + (r_tca + 13.0) * math.cos(orad), cy + (r_tca + 13.0) * math.sin(orad)
             els.append(sk.line(x1, y1, x2, y2, stroke=k, sw=1.05, role="detail"))
-            els.append(sk.circle(x2, y2, 2.8, fill=s, stroke=k, sw=0.9, role="detail"))
+            els.append(sk.circle(x2, y2, 3.0, fill=s, stroke=k, sw=0.95, role="detail"))
+        return els
     elif variant == "urea":
         # Compartment line dividing mitochondrial top from cytosolic bottom
         els.append(sk.line(18, 64, 110, 64, stroke=s, sw=1.1, role="detail", dash="3.5 2.5"))
@@ -692,9 +765,8 @@ def draw_mitochondria_oxphos(pal: Dict[str, str], variant: str = "organelle", **
     b, t, s, k = pal["base"], pal["tint"], pal["shade"], pal["stroke"]
 
     if variant == "imm_ucp1":
-        # Inner mitochondrial membrane with UCP1 uncoupling proton leak + heat waves
-        els.append(sk.rect(18, 56, 92, 16, rx=5, fill=t, stroke=k, sw=1.4, role="contour"))
-        els.append(sk.line(22, 64, 106, 64, stroke=k, sw=0.95, role="detail", dash="3 2.5"))
+        # Inner mitochondrial membrane phospholipid bilayer with UCP1 uncoupling proton leak + heat waves
+        els.extend(sk.lipid_bilayer(18, 110, 64, 8.0, pal, head_r=1.6, gap_ranges=[(52, 76)], max_heads_per_leaflet=16))
         # UCP1 barrel channel
         els.append(sk.rect(52, 46, 24, 36, rx=7, fill=b, stroke=k, sw=1.45, role="contour"))
         els.append(sk.rect(59, 46, 10, 36, rx=3, fill=WHITE, stroke=k, sw=1.1, role="contour", data_role="lumen"))
@@ -711,11 +783,9 @@ def draw_mitochondria_oxphos(pal: Dict[str, str], variant: str = "organelle", **
         return els
 
     if variant == "cpt_shuttle":
-        # Double membrane (OMM + IMM) with CPT1 & CPT2 carnitine acyltransferase shuttle
-        els.append(sk.rect(18, 36, 92, 12, rx=4, fill=t, stroke=k, sw=1.35, role="contour"))
-        els.append(sk.rect(18, 76, 92, 12, rx=4, fill=t, stroke=k, sw=1.35, role="contour"))
-        els.append(sk.line(22, 42, 106, 42, stroke=k, sw=0.9, role="detail", dash="2.5 2.5"))
-        els.append(sk.line(22, 82, 106, 82, stroke=k, sw=0.9, role="detail", dash="2.5 2.5"))
+        # Double phospholipid bilayer (OMM + IMM) with CPT1 & CPT2 carnitine acyltransferase shuttle
+        els.extend(sk.lipid_bilayer(18, 110, 42, 6.0, pal, head_r=1.5, gap_ranges=[(48, 70)], max_heads_per_leaflet=16))
+        els.extend(sk.lipid_bilayer(18, 110, 82, 6.0, pal, head_r=1.5, gap_ranges=[(58, 80)], max_heads_per_leaflet=16))
         els.append(sk.rect(48, 32, 22, 20, rx=5, fill=b, stroke=k, sw=1.35, role="contour"))
         els.append(sk.rect(58, 72, 22, 20, rx=5, fill=s, stroke=k, sw=1.35, role="contour"))
         # Acyl-carnitine transport arc
@@ -725,8 +795,8 @@ def draw_mitochondria_oxphos(pal: Dict[str, str], variant: str = "organelle", **
         return els
 
     if variant == "atp_synthase":
-        # F0F1 ATP synthase rotary motor in IMM
-        els.append(sk.rect(18, 34, 92, 14, rx=4, fill=t, stroke=k, sw=1.35, role="contour"))
+        # F0F1 ATP synthase rotary motor embedded in IMM phospholipid bilayer
+        els.extend(sk.lipid_bilayer(18, 110, 41, 7.0, pal, head_r=1.6, gap_ranges=[(52, 76)], max_heads_per_leaflet=16))
         els.append(sk.rect(52, 28, 24, 24, rx=5, fill=s, stroke=k, sw=1.4, role="contour"))
         els.append(sk.rect(60, 52, 8, 16, rx=2, fill=t, stroke=k, sw=1.25, role="contour"))
         # F1 catalytic head lobes
@@ -773,55 +843,72 @@ def draw_mitochondria_oxphos(pal: Dict[str, str], variant: str = "organelle", **
 
 
 def draw_lipoprotein_particle(pal: Dict[str, str], size: str = "medium", variant: str = "ldl", **kw: Any) -> List[str]:
-    """Archetype 9: Lipoprotein particle (chylomicron, VLDL, IDL, LDL, oxLDL, HDL, Lp(a))."""
+    """Archetype 9: Lipoprotein particle with phospholipid MONOLAYER (Chylo > VLDL > IDL > LDL > HDL)."""
     els: List[str] = []
     b, t, s, k = pal["base"], pal["tint"], pal["shade"], pal["stroke"]
-    r_map = {"xl": 42.0, "large": 36.0, "medium": 30.0, "small": 23.0}
-    r = r_map.get(size, 30.0)
+    r_map = {"xl": 41.0, "large": 35.0, "idl": 30.0, "medium": 25.5, "sdldl": 22.0, "small": 19.5}
+    r = r_map.get(size, 25.5)
     cx, cy = 64.0, 64.0
 
-    # Outer phospholipid monolayer ring
-    els.append(sk.circle(cx, cy, r, fill=t, stroke=k, sw=1.45, role="contour"))
-    els.append(sk.circle(cx, cy, r - 6.5, fill=b, stroke=k, sw=1.15, role="contour"))
+    # Hydrophobic neutral lipid core (triglycerides / cholesteryl esters)
+    els.append(sk.circle(cx, cy, r - 2.2, fill=t, stroke="none"))
 
-    # Phospholipid headgroup beads around circumference
-    n_beads = int(r * 0.45)
-    for i in range(n_beads):
-        ang = math.radians(i * (360.0 / n_beads))
-        bx, by = cx + (r - 3.2) * math.cos(ang), cy + (r - 3.2) * math.sin(ang)
-        els.append(sk.circle(bx, by, 2.0, fill=s, stroke="none"))
+    # Single outer phospholipid MONOLAYER: polar headgroup ring + inward-facing hydrophobic acyl tails
+    head_r = 2.0 if r >= 25.0 else 1.75
+    n_heads = max(14, int(round(2.0 * math.pi * (r - head_r) / (2.55 * head_r))))
+    tail_cmds: List[str] = []
+    head_cmds: List[str] = []
+    rs = sk.fmt(head_r)
+    r2s = sk.fmt(2.0 * head_r)
+    for i in range(n_heads):
+        ang = math.radians(i * (360.0 / n_heads))
+        ca, sa = math.cos(ang), math.sin(ang)
+        hx, hy = cx + (r - head_r) * ca, cy + (r - head_r) * sa
+        head_cmds.append(f"M {sk.fmt(hx - head_r)} {sk.fmt(hy)} a {rs} {rs} 0 1 0 {r2s} 0 a {rs} {rs} 0 1 0 -{r2s} 0")
+        # Inward-facing acyl tail pointing radially toward neutral lipid core
+        tx1, ty1 = cx + (r - 2.0 * head_r) * ca, cy + (r - 2.0 * head_r) * sa
+        tx2, ty2 = cx + (r - 2.0 * head_r - 4.2) * ca, cy + (r - 2.0 * head_r - 4.2) * sa
+        tail_cmds.append(f"M {sk.fmt(tx1)} {sk.fmt(ty1)} L {sk.fmt(tx2)} {sk.fmt(ty2)}")
+    els.append(sk.path(" ".join(tail_cmds), fill="none", stroke=s, sw=0.9, role="detail"))
+    els.append(sk.path(" ".join(head_cmds), fill=b, stroke=k, sw=0.95, role="contour"))
 
-    # Core lipid packing (TG ovals vs CE hexagons)
-    core_n = 5 if r >= 30 else 3
+    # Core neutral lipid packing (TG ovals for Chylomicron/VLDL vs CE hexagons for IDL/LDL/HDL)
+    core_n = 5 if r >= 25.0 else 4
     for i in range(core_n):
         ang = math.radians(i * (360.0 / core_n) + 20)
-        cr = r * 0.36
+        cr = r * 0.34
         lx, ly = cx + cr * math.cos(ang), cy + cr * math.sin(ang)
         if variant in ("chylomicron", "vldl"):
-            els.append(sk.ellipse(lx, ly, 5.0, 3.2, fill=t, stroke=k, sw=0.95, role="detail"))
+            els.append(sk.ellipse(lx, ly, 4.6, 2.9, fill=b, stroke=k, sw=0.95, role="detail"))
         else:
-            els.append(sk.polygon(_ring_points(lx, ly, 4.2, 6, 0), fill=t, stroke=k, sw=0.95, role="detail"))
+            els.append(sk.polygon(_ring_points(lx, ly, 3.6, 6, 0), fill=b, stroke=k, sw=0.95, role="detail"))
+    els.append(sk.circle(cx, cy, 2.6 if r >= 25.0 else 2.2, fill=s, stroke=k, sw=0.9, role="detail"))
 
-    # Apolipoprotein ribbon
-    if variant in ("ldl", "vldl", "idl", "oxldl"):
+    # Surface apolipoprotein ribbon(s)
+    if variant == "chylomicron":
+        # ApoB-48 shorter surface belt + ApoC/ApoE surface beads
+        els.append(sk.path(_bez_arc(cx, cy, r + 2.4, -120, -15), fill="none", stroke=s, sw=1.6, role="contour"))
+        els.append(sk.circle(cx + (r + 2.2) * math.cos(math.radians(50)), cy + (r + 2.2) * math.sin(math.radians(50)), 3.2, fill=s, stroke=k, sw=0.95, role="detail"))
+        els.append(sk.circle(cx + (r + 2.2) * math.cos(math.radians(145)), cy + (r + 2.2) * math.sin(math.radians(145)), 3.2, fill=s, stroke=k, sw=0.95, role="detail"))
+    elif variant in ("ldl", "vldl", "idl", "oxldl"):
         # ApoB-100 thick wrapping belt
-        els.append(sk.path(_bez_arc(cx, cy, r + 2.5, -140, 40), fill="none", stroke=s, sw=1.65, role="contour"))
+        els.append(sk.path(_bez_arc(cx, cy, r + 2.4, -140, 40), fill="none", stroke=s, sw=1.65, role="contour"))
     elif variant == "hdl":
         # Twin ApoA-I anti-parallel alpha-helical belts
-        els.append(sk.path(_bez_arc(cx, cy, r + 2.5, -120, -10), fill="none", stroke=s, sw=1.6, role="contour"))
-        els.append(sk.path(_bez_arc(cx, cy, r + 2.5, 60, 170), fill="none", stroke=s, sw=1.6, role="contour"))
+        els.append(sk.path(_bez_arc(cx, cy, r + 2.4, -120, -10), fill="none", stroke=s, sw=1.6, role="contour"))
+        els.append(sk.path(_bez_arc(cx, cy, r + 2.4, 60, 170), fill="none", stroke=s, sw=1.6, role="contour"))
     elif variant == "lpa":
-        # Kringle-repeat coiled tail attached to ApoB
-        els.append(sk.path(_bez_arc(cx, cy, r + 2.5, -140, 30), fill="none", stroke=s, sw=1.6, role="contour"))
-        for (kx, ky) in [(94, 48), (102, 58), (98, 70)]:
-            els.append(sk.circle(kx, ky, 5.0, fill=t, stroke=k, sw=1.2, role="contour"))
+        # Kringle-repeat coiled tail covalently attached to ApoB-100
+        els.append(sk.path(_bez_arc(cx, cy, r + 2.4, -140, 30), fill="none", stroke=s, sw=1.6, role="contour"))
+        for (kx, ky) in [(92, 48), (99, 58), (95, 70)]:
+            els.append(sk.circle(kx, ky, 4.8, fill=t, stroke=k, sw=1.2, role="contour"))
 
     if variant == "oxldl":
         # Oxidative modification jagged spikes
         for ang_d in (-50, 20, 110, 200):
             rad = math.radians(ang_d)
             x1, y1 = cx + r * math.cos(rad), cy + r * math.sin(rad)
-            x2, y2 = cx + (r + 10) * math.cos(rad), cy + (r + 10) * math.sin(rad)
+            x2, y2 = cx + (r + 9.5) * math.cos(rad), cy + (r + 9.5) * math.sin(rad)
             els.append(sk.line(x1, y1, x2, y2, stroke=s, sw=1.4, role="contour"))
             els.append(sk.circle(x2, y2, 2.8, fill=s, stroke=k, sw=0.9, role="detail"))
     return els
@@ -944,8 +1031,8 @@ def draw_nuclear_receptor(pal: Dict[str, str], variant: str = "heterodimer", **k
     b, t, s, k = pal["base"], pal["tint"], pal["shade"], pal["stroke"]
 
     if variant == "srebp_processing":
-        # ER membrane -> Golgi cleavage -> nuclear translocation
-        els.append(sk.rect(18, 84, 92, 12, rx=4, fill=t, stroke=k, sw=1.35, role="contour"))
+        # ER phospholipid bilayer -> Golgi cleavage -> nuclear translocation
+        els.extend(sk.lipid_bilayer(18, 110, 90, 6.0, pal, head_r=1.5, gap_ranges=[(28, 42)], max_heads_per_leaflet=16))
         # Precursor anchored in ER
         els.append(sk.rect(28, 72, 14, 28, rx=4, fill=b, stroke=k, sw=1.3, role="contour"))
         # Cleavage scissors/notch in Golgi
@@ -959,11 +1046,8 @@ def draw_nuclear_receptor(pal: Dict[str, str], variant: str = "heterodimer", **k
         els.append(_arrow_head(88, 42, -35, 3.8, k, 1.0))
         return els
 
-    # Horizontal DNA double-strand response element at bottom
-    els.append(sk.line(18, 92, 110, 92, stroke=k, sw=1.4, role="contour"))
-    els.append(sk.line(18, 99, 110, 99, stroke=k, sw=1.4, role="contour"))
-    for rx_p in range(24, 106, 10):
-        els.append(sk.line(rx_p, 92, rx_p, 99, stroke=k, sw=0.95, role="detail"))
+    # Horizontal right-handed B-DNA double helix response element at bottom
+    els.extend(sk.bdna_helix(18, 96, 110, 96, amp=4.5, turns=2.5, p=pal, n_rungs=10, sw=1.25))
 
     # Left receptor (FXR / PPAR / LXR / THR-beta)
     els.append(sk.rect(32, 66, 22, 24, rx=6, fill=b, stroke=k, sw=1.4, role="contour"))
@@ -999,12 +1083,14 @@ def draw_membrane_receptor_transporter(pal: Dict[str, str], variant: str = "gpcr
     els: List[str] = []
     b, t, s, k = pal["base"], pal["tint"], pal["shade"], pal["stroke"]
 
-    # Plasma membrane bilayer + phospholipid headgroup beads
-    els.append(sk.rect(18, 52, 92, 20, rx=5, fill=t, stroke=k, sw=1.4, role="contour"))
-    els.append(sk.line(22, 62, 106, 62, stroke=k, sw=0.95, role="detail", dash="3 2.5"))
-    for bx in (26, 36, 92, 102):
-        els.append(sk.circle(bx, 54, 2.2, fill=b, stroke=k, sw=0.9, role="detail"))
-        els.append(sk.circle(bx, 70, 2.2, fill=b, stroke=k, sw=0.9, role="detail"))
+    # True plasma membrane phospholipid bilayer via svg_kit.lipid_bilayer (outward heads, inward tails)
+    gap_map = {
+        "gpcr": [(35.0, 93.0)],
+        "efflux_pump": [(40.0, 88.0)],
+        "inhibited_transporter": [(46.0, 82.0)],
+    }
+    gaps = gap_map.get(variant, [(46.0, 82.0)])
+    els.extend(sk.lipid_bilayer(18, 110, 62, 9.0, pal, head_r=1.7, gap_ranges=gaps, max_heads_per_leaflet=16))
 
     if variant == "gpcr":
         # 7-TM serpentine helices
@@ -1066,13 +1152,37 @@ def draw_adipocyte_cell(pal: Dict[str, str], variant: str = "white", **kw: Any) 
         for (ox, oy) in [(36, 40), (36, 88), (64, 28), (64, 100)]:
             els.append(sk.circle(ox, oy, 2.0, fill=s, stroke=k, sw=0.9, role="detail"))
     elif variant == "brown":
-        # Multilocular brown adipocyte with dense mitochondria + central nucleus
+        # Multilocular brown adipocyte: central round nucleus + small lipid droplets + abundant cristae-rich mitochondria
         els.append(sk.polygon(_ring_points(64, 64, 42, 8, 22.5), fill=b, stroke=k, sw=1.45, role="contour"))
-        els.append(sk.circle(64, 64, 10, fill=s, stroke=k, sw=1.3, role="contour"))
-        for (dx, dy, dr) in [(44, 46, 8), (82, 46, 7.5), (42, 80, 7.5), (84, 80, 8), (64, 36, 6.5), (64, 92, 6.5)]:
-            els.append(sk.circle(dx, dy, dr, fill=t, stroke=k, sw=1.1, role="contour"))
-        for (mx, my) in [(46, 64), (82, 64), (54, 48), (74, 80)]:
-            els.append(sk.ellipse(mx, my, 4.5, 2.5, fill=s, stroke=k, sw=0.9, role="detail"))
+        els.append(sk.circle(64, 64, 9.5, fill=s, stroke=k, sw=1.35, role="contour"))
+        els.append(sk.circle(62, 62, 3.0, fill=t, stroke=k, sw=0.9, role="detail"))
+        # 6 multilocular small lipid droplets spaced around central nucleus
+        for i in range(6):
+            ang = math.radians(i * 60 + 30)
+            dx, dy = 64 + 24.5 * math.cos(ang), 64 + 24.5 * math.sin(ang)
+            els.append(sk.circle(dx, dy, 6.8 if i % 2 == 0 else 6.0, fill=t, stroke=k, sw=1.1, role="contour"))
+        # 6 abundant cristae-rich mitochondria interspersed between droplets
+        cristae_cmds: List[str] = []
+        for i in range(6):
+            ang_d = i * 60
+            rad = math.radians(ang_d)
+            mx, my = 64 + 24.5 * math.cos(rad), 64 + 24.5 * math.sin(rad)
+            tan_d = ang_d + 90
+            els.append(sk.ellipse(mx, my, 6.2, 3.4, fill=s, stroke=k, sw=1.0, role="detail", transform=f"rotate({tan_d} {sk.fmt(mx)} {sk.fmt(my)})"))
+            # Internal cristae zigzag aligned along mitochondrion axis
+            tr = math.radians(tan_d)
+            ct, st = math.cos(tr), math.sin(tr)
+            ntx, nty = -st, ct
+            p1 = (mx - 3.6 * ct, my - 3.6 * st)
+            p2 = (mx - 1.5 * ct + 1.8 * ntx, my - 1.5 * st + 1.8 * nty)
+            p3 = (mx + 0.0 * ct - 1.8 * ntx, my + 0.0 * st - 1.8 * nty)
+            p4 = (mx + 1.5 * ct + 1.8 * ntx, my + 1.5 * st + 1.8 * nty)
+            p5 = (mx + 3.6 * ct, my + 3.6 * st)
+            cristae_cmds.append(
+                f"M {sk.fmt(p1[0])} {sk.fmt(p1[1])} L {sk.fmt(p2[0])} {sk.fmt(p2[1])} "
+                f"L {sk.fmt(p3[0])} {sk.fmt(p3[1])} L {sk.fmt(p4[0])} {sk.fmt(p4[1])} L {sk.fmt(p5[0])} {sk.fmt(p5[1])}"
+            )
+        els.append(sk.path(" ".join(cristae_cmds), fill="none", stroke=t, sw=0.95, role="detail"))
     elif variant == "beige":
         # Transitional beige/brite adipocyte (medium + small droplets + sprouting mitochondria)
         els.append(sk.circle(64, 64, 40, fill=b, stroke=k, sw=1.45, role="contour"))
@@ -1221,39 +1331,61 @@ def draw_intestinal_villus(pal: Dict[str, str], variant: str = "villus", **kw: A
         els.append(sk.circle(38, 60, 3.0, fill=b, stroke=k, sw=0.9, role="detail"))
         return els
 
-    # Finger-like villus contour
-    outer = "M 20 102 C 30 102, 34 94, 36 82 L 38 46 C 40 26, 50 18, 64 18 C 78 18, 88 26, 90 46 L 92 82 C 94 94, 98 102, 108 102 L 108 108 L 20 108 Z"
+    # Finger-like villus contour with crypts of Lieberkuhn dipping down on both sides at base
+    outer = (
+        "M 18 90 C 18 106, 34 106, 36 90 L 38 48 C 40 28, 50 20, 64 20 "
+        "C 78 20, 88 28, 90 48 L 92 90 C 94 106, 110 106, 110 90 L 110 110 L 18 110 Z"
+    )
     els.append(sk.path(outer, fill=b, stroke=k, sw=1.45, role="contour"))
-    core = "M 48 102 L 50 48 C 51 36, 56 32, 64 32 C 72 32, 77 36, 78 48 L 80 102 Z"
+    # Lamina propria core
+    core = "M 47 108 L 49 49 C 50 37, 56 32, 64 32 C 72 32, 78 37, 79 49 L 81 108 Z"
     els.append(sk.path(core, fill=t, stroke=k, sw=1.25, role="contour"))
-    # Central lacteal loop
-    els.append(sk.path("M 60 100 L 61 52 C 61 44, 67 44, 67 52 L 68 100", fill="none", stroke=k, sw=1.0, role="detail"))
+    # Arteriovenous capillary loop arching around central lacteal inside lamina propria
+    els.append(sk.path("M 53 106 L 54 48 C 54 37, 74 37, 74 48 L 75 106", fill="none", stroke=s, sw=1.25, role="detail"))
+    # Central blind-ended lacteal lymphatic vessel
+    els.append(sk.path("M 61 106 L 61.5 52 C 61.5 46, 66.5 46, 66.5 52 L 67 106 Z", fill=WHITE, stroke=k, sw=1.0, role="detail", data_role="lumen"))
+
+    # Apical brush border microvilli along outer epithelial crest & sides (batched path)
+    bb_cmds: List[str] = []
+    for by in (50, 58, 66, 74, 82):
+        bb_cmds.append(f"M 37 {by} L 33.5 {by}")
+        bb_cmds.append(f"M 91 {by} L 94.5 {by}")
+    for ang_d in (-150, -130, -110, -90, -70, -50, -30):
+        rad = math.radians(ang_d)
+        x1, y1 = 64 + 25.5 * math.cos(rad), 45 + 24.5 * math.sin(rad)
+        x2, y2 = 64 + 29.0 * math.cos(rad), 45 + 28.0 * math.sin(rad)
+        bb_cmds.append(f"M {sk.fmt(x1)} {sk.fmt(y1)} L {sk.fmt(x2)} {sk.fmt(y2)}")
+    els.append(sk.path(" ".join(bb_cmds), fill="none", stroke=k, sw=0.95, role="detail"))
 
     # Lateral enterocyte borders
-    for ly in (52, 68, 84):
-        els.append(sk.line(37, ly, 49, ly, stroke=k, sw=0.95, role="detail"))
-        els.append(sk.line(79, ly, 91, ly, stroke=k, sw=0.95, role="detail"))
+    for ly in (54, 68, 82):
+        els.append(sk.line(38, ly, 49, ly, stroke=k, sw=0.95, role="detail"))
+        els.append(sk.line(79, ly, 90, ly, stroke=k, sw=0.95, role="detail"))
 
     if variant == "mucus":
         # Thick bilayer mucus blanket draped over villus
-        els.append(sk.path("M 24 88 C 28 38, 38 14, 64 14 C 90 14, 100 38, 104 88", fill="none", stroke=s, sw=1.5, role="contour", dash="4 2.5"))
+        els.append(sk.path("M 26 84 C 28 36, 38 14, 64 14 C 90 14, 100 36, 102 84", fill="none", stroke=s, sw=1.55, role="contour", dash="4 2.5"))
+        els.append(sk.path("M 31 84 C 33 40, 42 18, 64 18 C 86 18, 95 40, 97 84", fill="none", stroke=k, sw=1.0, role="detail", dash="2.5 2"))
         for (mx, my) in [(32, 36), (64, 15), (96, 36)]:
-            els.append(sk.circle(mx, my, 3.0, fill=t, stroke=k, sw=0.9, role="detail"))
+            els.append(sk.circle(mx, my, 2.8, fill=t, stroke=k, sw=0.9, role="detail"))
     elif variant == "l_cell":
-        # Enteroendocrine L-cell secreting GLP-1/PYY granules basolaterally
-        els.append(sk.rect(79, 54, 12, 14, rx=3, fill=s, stroke=k, sw=1.2, role="contour"))
+        # Thin protective mucus film above + enteroendocrine L-cell secreting GLP-1/PYY basolaterally
+        els.append(sk.path("M 30 58 C 34 22, 46 14, 64 14 C 82 14, 94 22, 98 58", fill="none", stroke=s, sw=1.1, role="detail", dash="3.5 2.5"))
+        els.append(sk.rect(79, 54, 11, 14, rx=3, fill=s, stroke=k, sw=1.2, role="contour"))
         for (gx, gy) in [(72, 60), (68, 66), (73, 72)]:
-            els.append(sk.circle(gx, gy, 2.4, fill=s, stroke=k, sw=0.9, role="detail"))
+            els.append(sk.circle(gx, gy, 2.3, fill=s, stroke=k, sw=0.9, role="detail"))
     elif variant == "goblet":
-        # Prominent goblet cell mucin cup releasing mucus
-        els.append(sk.ellipse(84, 44, 7, 10, fill=WHITE, stroke=k, sw=1.25, role="contour", data_role="lumen"))
+        # Thin protective mucus film above + prominent goblet cell mucin cup releasing mucus
+        els.append(sk.path("M 30 58 C 34 22, 46 14, 64 14 C 82 14, 94 22, 98 58", fill="none", stroke=s, sw=1.1, role="detail", dash="3.5 2.5"))
+        els.append(sk.ellipse(84, 44, 6.5, 9.5, fill=WHITE, stroke=k, sw=1.25, role="contour", data_role="lumen"))
         for (gx, gy) in [(95, 34), (101, 42), (98, 50)]:
-            els.append(sk.circle(gx, gy, 2.8, fill=t, stroke=k, sw=0.95, role="detail"))
+            els.append(sk.circle(gx, gy, 2.6, fill=t, stroke=k, sw=0.95, role="detail"))
     else:
-        # Enterocyte nuclei
-        for ny in (60, 76, 92):
-            els.append(sk.ellipse(43, ny, 2.8, 3.6, fill=s, stroke=k, sw=0.9, role="detail"))
-            els.append(sk.ellipse(85, ny, 2.8, 3.6, fill=s, stroke=k, sw=0.9, role="detail"))
+        # Thin protective mucus layer above villus + enterocyte nuclei
+        els.append(sk.path("M 30 58 C 34 22, 46 14, 64 14 C 82 14, 94 22, 98 58", fill="none", stroke=s, sw=1.15, role="detail", dash="3.5 2.5"))
+        for ny in (61, 75, 89):
+            els.append(sk.ellipse(43, ny, 2.6, 3.4, fill=s, stroke=k, sw=0.9, role="detail"))
+            els.append(sk.ellipse(85, ny, 2.6, 3.4, fill=s, stroke=k, sw=0.9, role="detail"))
     return els
 
 
@@ -1452,27 +1584,49 @@ def draw_assay_curve_plot(pal: Dict[str, str], variant: str = "gtt", **kw: Any) 
         els.append(sk.line(tx, 104, tx, 108, stroke=k, sw=1.0, role="detail"))
 
     if variant == "gtt":
-        # Two GTT glucose excursion curves (elevated IR curve + normal lower curve)
-        els.append(sk.path("M 24 88 C 36 42, 48 28, 62 34 C 78 40, 90 54, 104 64", fill="none", stroke=s, sw=1.55, role="contour"))
-        els.append(sk.path("M 24 90 C 36 62, 46 56, 60 68 C 76 80, 90 86, 104 88", fill="none", stroke=b, sw=1.45, role="contour"))
-        for (px, py) in [(48, 32), (76, 44), (104, 64)]:
-            els.append(sk.circle(px, py, 3.0, fill=s, stroke=k, sw=0.9, role="detail"))
-        for (px, py) in [(46, 58), (74, 78), (104, 88)]:
-            els.append(sk.circle(px, py, 3.0, fill=b, stroke=k, sw=0.9, role="detail"))
+        # GTT: fasting baseline (t=0) -> sharp rise peaking at 15-30 min (x=38..42) -> clearance by 120 min (x=104)
+        els.append(sk.line(24, 90, 104, 90, stroke=k, sw=0.9, role="detail", dash="2.5 2.5"))
+        # Insulin-resistant curve (higher peak, slower return)
+        els.append(sk.path("M 24 88 C 30 54, 36 28, 44 30 C 60 34, 82 50, 104 62", fill="none", stroke=s, sw=1.55, role="contour"))
+        # Normal glucose tolerance curve (peaks ~15-30 min, returns to baseline by 120 min)
+        els.append(sk.path("M 24 90 C 30 66, 35 54, 42 56 C 58 62, 78 84, 104 89", fill="none", stroke=b, sw=1.45, role="contour"))
+        for (px, py) in [(24, 88), (44, 30), (74, 46), (104, 62)]:
+            els.append(sk.circle(px, py, 2.8, fill=s, stroke=k, sw=0.9, role="detail"))
+        for (px, py) in [(42, 56), (72, 77), (104, 89)]:
+            els.append(sk.circle(px, py, 2.8, fill=b, stroke=k, sw=0.9, role="detail"))
     elif variant == "itt":
-        # Insulin tolerance test drop-and-recovery curves
+        # ITT: starts at 100% baseline -> drops after insulin bolus -> partial recovery
+        els.append(sk.line(24, 38, 104, 38, stroke=k, sw=0.9, role="detail", dash="2.5 2.5"))
+        els.append(sk.polygon([(23, 24), (29, 24), (26, 29)], fill=s, stroke=k, sw=0.9, role="detail"))
         els.append(sk.path("M 24 38 C 38 66, 52 84, 68 82 C 84 80, 94 64, 104 54", fill="none", stroke=b, sw=1.55, role="contour"))
-        els.append(sk.path("M 24 36 C 40 48, 56 56, 72 54 C 86 52, 96 46, 104 42", fill="none", stroke=s, sw=1.45, role="contour", dash="3.5 2"))
-        for (px, py) in [(54, 80), (80, 76), (104, 54)]:
-            els.append(sk.circle(px, py, 3.0, fill=b, stroke=k, sw=0.9, role="detail"))
+        els.append(sk.path("M 24 38 C 40 48, 56 56, 72 54 C 86 52, 96 46, 104 42", fill="none", stroke=s, sw=1.45, role="contour", dash="3.5 2"))
+        for (px, py) in [(24, 38), (58, 82), (82, 74), (104, 54)]:
+            els.append(sk.circle(px, py, 2.8, fill=b, stroke=k, sw=0.9, role="detail"))
     elif variant == "flux_ocr":
-        # Extracellular flux mitochondrial stress test (basal -> oligo -> FCCP peak -> rot/AA)
+        # Extracellular flux mitochondrial stress test (basal -> oligo drop -> FCCP maximal spike -> rot/AA floor)
         pts = [(24, 58), (38, 58), (44, 84), (58, 84), (66, 28), (82, 28), (88, 94), (104, 94)]
         els.append(sk.polyline(pts, stroke=s, sw=1.55, role="contour"))
         # Vertical injection markers
         for ix in (41, 62, 85):
             els.append(sk.line(ix, 24, ix, 102, stroke=k, sw=0.95, role="detail", dash="2.5 2.5"))
             els.append(sk.polygon([(ix - 3, 22), (ix + 3, 22), (ix, 27)], fill=b, stroke=k, sw=0.9, role="detail"))
+    elif variant == "flux_ecar":
+        # Extracellular flux glycolysis stress test (basal -> Glucose rise -> Oligomycin maximal capacity -> 2-DG floor)
+        pts = [(24, 88), (38, 88), (44, 56), (58, 56), (66, 30), (82, 30), (88, 92), (104, 92)]
+        els.append(sk.polyline(pts, stroke=s, sw=1.55, role="contour"))
+        for ix in (41, 62, 85):
+            els.append(sk.line(ix, 24, ix, 102, stroke=k, sw=0.95, role="detail", dash="2.5 2.5"))
+            els.append(sk.polygon([(ix - 3, 22), (ix + 3, 22), (ix, 27)], fill=b, stroke=k, sw=0.9, role="detail"))
+    elif variant == "fplc":
+        # FPLC lipoprotein fractionation chromatogram: 3 distinct Gaussian peaks (VLDL, LDL, HDL)
+        els.append(sk.path(
+            "M 24 100 C 32 100, 36 52, 42 52 C 48 52, 52 100, 56 100 "
+            "C 60 100, 62 30, 68 30 C 74 30, 76 100, 80 100 "
+            "C 84 100, 86 62, 92 62 C 98 62, 100 100, 104 100",
+            fill=t, stroke=s, sw=1.55, role="contour"
+        ))
+        for (px, py) in [(42, 52), (68, 30), (92, 62)]:
+            els.append(sk.circle(px, py, 3.0, fill=b, stroke=k, sw=0.95, role="detail"))
     elif variant == "clamp":
         # Hyperinsulinemic-euglycemic clamp: flat euglycemia + rising GIR step
         els.append(sk.line(24, 56, 104, 56, stroke=b, sw=1.4, role="contour", dash="3.5 2"))
@@ -2297,13 +2451,13 @@ def build_batch_60() -> Tuple[Dict[str, Any], Dict[str, str]]:
          lambda p: draw_lipoprotein_particle(p, "large", "vldl")),
         ("idl_intermediate_lipoprotein", "IDL intermediate-density lipoprotein", "proteins-molecules", "dusty_plum",
          ["idl", "lipoprotein", "remnant", "vldl"], "Transitional lipolytic remnant between VLDL and LDL.",
-         lambda p: draw_lipoprotein_particle(p, "medium", "idl")),
+         lambda p: draw_lipoprotein_particle(p, "idl", "idl")),
         ("ldl_atherogenic_particle", "LDL low-density lipoprotein", "proteins-molecules", "terracotta",
          ["ldl", "apob100", "cholesterol", "atherosclerosis"], "Cholesteryl-ester-rich ApoB-100 lipoprotein delivering cholesterol.",
          lambda p: draw_lipoprotein_particle(p, "medium", "ldl")),
         ("small_dense_ldl_particle", "Small dense LDL particle", "proteins-molecules", "terracotta",
          ["sdldl", "atherogenic", "dyslipidemia"], "Compact dense atherogenic LDL subfraction prone to arterial retention.",
-         lambda p: _add_accent_badge(draw_lipoprotein_particle(p, "small", "ldl"), p, "diamond", (100, 26))),
+         lambda p: _add_accent_badge(draw_lipoprotein_particle(p, "sdldl", "ldl"), p, "diamond", (100, 26))),
         ("oxidized_ldl_particle", "Oxidized LDL particle", "proteins-molecules", "terracotta",
          ["oxldl", "oxidative", "foam-cell", "atherosclerosis"], "Oxidatively modified LDL displaying reactive lipid-peroxide epitopes.",
          lambda p: draw_lipoprotein_particle(p, "medium", "oxldl")),
@@ -3061,7 +3215,7 @@ def build_batch_65() -> Tuple[Dict[str, Any], Dict[str, str]]:
          lambda p: draw_assay_curve_plot(p, "flux_ocr")),
         ("extracellular_flux_ecar_profile", "Extracellular flux ECAR glycolysis", "labware-assays", "muted_ochre",
          ["ecar", "glycolysis", "acidification", "bioenergetics"], "Extracellular acidification rate trace tracking glycolytic capacity and reserve.",
-         lambda p: _add_accent_badge(draw_assay_curve_plot(p, "flux_ocr"), p, "hex", (102, 24))),
+         lambda p: draw_assay_curve_plot(p, "flux_ecar")),
         ("extracellular_flux_sensor_plate", "Multiwell extracellular flux cartridge", "labware-assays", "lab_graphite",
          ["flux-analyzer", "sensor-cartridge", "24-well", "respirometry"], "Optical O2/pH sensor probes suspended above a multiwell cell-metabolism plate.",
          lambda p: draw_metabolic_instrument(p, "flux_plate")),
@@ -3175,7 +3329,7 @@ def build_batch_65() -> Tuple[Dict[str, Any], Dict[str, str]]:
          lambda p: _add_accent_badge(draw_assay_curve_plot(p, "calorimetry"), p, "up", (102, 24))),
         ("lipoprotein_fplc_chromatogram", "FPLC lipoprotein fractionation profile", "labware-assays", "slate_blue",
          ["fplc", "vldl", "ldl", "hdl", "chromatography"], "Size-exclusion chromatography separating VLDL, LDL, and HDL cholesterol peaks.",
-         lambda p: _add_accent_badge(draw_assay_curve_plot(p, "flux_ocr"), p, "double_dot", (24, 24))),
+         lambda p: draw_assay_curve_plot(p, "fplc")),
         ("free_fatty_acid_nefa_assay", "Serum NEFA lipolysis biomarker", "labware-assays", "muted_ochre",
          ["nefa", "ffa", "lipolysis", "insulin-resistance"], "Enzymatic serum assay measuring circulating non-esterified fatty acid spillover.",
          lambda p: _add_accent_badge(draw_assay_curve_plot(p, "itt"), p, "down", (102, 24))),

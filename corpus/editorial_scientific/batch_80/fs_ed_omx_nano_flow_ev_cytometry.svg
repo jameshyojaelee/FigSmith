@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Nanoscale extracellular vesicle cytometry -->
-  <polygon points="36,18 92,18 74,52 54,52" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="34,18 94,18 74,52 54,52" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="56" y="52" width="16" height="54" rx="3" fill="#FFFFFF" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
-  <circle cx="64" cy="34" r="4.2" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="48" r="4.2" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="4.2" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="80" r="4.2" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="96" r="4.2" fill="#C99A49" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="18" y1="64" x2="106" y2="64" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="4 2" />
+  <polygon points="57,18 71,18 66.5,52 66.5,106 61.5,106 61.5,52" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M42,22 Q46,38 58,50" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M86,22 Q82,38 70,50" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M54.69,49.24 L58,50 L57.24,46.69" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M70.76,46.69 L70,50 L73.31,49.24" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="32" r="3.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="46" r="3.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="3.8" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="80" r="3.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="96" r="3.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="26" y1="64" x2="104" y2="64" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="4 2" />
   <rect x="16" y="58" width="12" height="12" rx="2" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="102,54 112,58 112,70 102,74" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="96" y="18" width="12" height="12" rx="2.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

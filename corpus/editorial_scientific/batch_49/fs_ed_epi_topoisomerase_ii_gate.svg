@@ -2,16 +2,14 @@
   <!-- Topoisomerase II duplex strand passage (fs_ed_epi_topoisomerase_ii_gate) | Palette: slate_blue -->
   <path d="M 34 32 C 34 22 94 22 94 32 L 90 54 L 38 54 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 38 74 L 90 74 L 94 96 C 94 106 34 106 34 96 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="26" y1="61" x2="26" y2="67" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="36" y1="61" x2="36" y2="67" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="46" y1="61" x2="46" y2="67" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="16" y1="61" x2="56" y2="61" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="16" y1="67" x2="56" y2="67" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="82" y1="61" x2="82" y2="67" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="92" y1="61" x2="92" y2="67" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="102" y1="61" x2="102" y2="67" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="72" y1="61" x2="112" y2="61" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="72" y1="67" x2="112" y2="67" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 36 67 L 37.43 66.61 L 38.86 66.1 L 40.29 65.47 L 41.71 64.78 L 43.14 64.04 L 44.57 63.3 L 46 62.6 L 47.43 61.97 L 48.86 61.44 L 50.29 61.04 L 51.71 60.78 L 53.14 60.69 L 54.57 60.76 L 56 61 M 16 67 L 17.43 67.24 L 18.86 67.31 L 20.29 67.22 L 21.71 66.96 L 23.14 66.56 L 24.57 66.03 L 26 65.4 L 27.43 64.7 L 28.86 63.96 L 30.29 63.22 L 31.71 62.53 L 33.14 61.9 L 34.57 61.39 L 36 61" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 22.67 63.71 L 22.67 66.71 M 36 67 L 36 61 M 49.33 61.29 L 49.33 64.29" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 36 61 L 37.43 60.76 L 38.86 60.69 L 40.29 60.78 L 41.71 61.04 L 43.14 61.44 L 44.57 61.97 L 46 62.6 L 47.43 63.3 L 48.86 64.04 L 50.29 64.78 L 51.71 65.47 L 53.14 66.1 L 54.57 66.61 L 56 67" fill="none" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 16 61 L 17.43 61.39 L 18.86 61.9 L 20.29 62.53 L 21.71 63.22 L 23.14 63.96 L 24.57 64.7 L 26 65.4 L 27.43 66.03 L 28.86 66.56 L 30.29 66.96 L 31.71 67.22 L 33.14 67.31 L 34.57 67.24 L 36 67" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 92 67 L 93.43 66.61 L 94.86 66.1 L 96.29 65.47 L 97.71 64.78 L 99.14 64.04 L 100.57 63.3 L 102 62.6 L 103.43 61.97 L 104.86 61.44 L 106.29 61.04 L 107.71 60.78 L 109.14 60.69 L 110.57 60.76 L 112 61 M 72 67 L 73.43 67.24 L 74.86 67.31 L 76.29 67.22 L 77.71 66.96 L 79.14 66.56 L 80.57 66.03 L 82 65.4 L 83.43 64.7 L 84.86 63.96 L 86.29 63.22 L 87.71 62.53 L 89.14 61.9 L 90.57 61.39 L 92 61" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78.67 63.71 L 78.67 66.71 M 92 67 L 92 61 M 105.33 61.29 L 105.33 64.29" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 92 61 L 93.43 60.76 L 94.86 60.69 L 96.29 60.78 L 97.71 61.04 L 99.14 61.44 L 100.57 61.97 L 102 62.6 L 103.43 63.3 L 104.86 64.04 L 106.29 64.78 L 107.71 65.47 L 109.14 66.1 L 110.57 66.61 L 112 67" fill="none" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 72 61 L 73.43 61.39 L 74.86 61.9 L 76.29 62.53 L 77.71 63.22 L 79.14 63.96 L 80.57 64.7 L 82 65.4 L 83.43 66.03 L 84.86 66.56 L 86.29 66.96 L 87.71 67.22 L 89.14 67.31 L 90.57 67.24 L 92 67" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="64" y1="24" x2="64" y2="104" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
   <polygon points="64,106 66.75,101 61.25,101" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

@@ -3,9 +3,11 @@
   <path d="M 28 64 C 28 34 100 34 100 64 C 100 88 82 91 64 84.4 C 46 91 28 88 28 64 Z" fill="#36766D" stroke="#24534C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 34 64 C 34 41.3 94 41.3 94 64 C 94 82.5 79 84.3 64 79.5 C 49 84.3 34 82.5 34 64 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <ellipse cx="64" cy="63" rx="25" ry="14" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="43.4" y="50" width="5.2" height="17.9" rx="2.6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="79.4" y="58.1" width="5.2" height="17.9" rx="2.6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="48" cy="71" r="2.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="55" r="2.2" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="80" cy="71" r="2.2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 43.4 49.5 L 43.4 64.88 A 2.6 2.6 0 0 0 48.6 64.88 L 48.6 49.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 79.4 76.5 L 79.4 61.12 A 2.6 2.6 0 0 1 84.6 61.12 L 84.6 76.5" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="4.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="1.8" fill="#4E9A8F" stroke="none" />
+  <circle cx="48" cy="71" r="2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="55" r="2" fill="#36766D" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="71" r="2" fill="#D6ECE8" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

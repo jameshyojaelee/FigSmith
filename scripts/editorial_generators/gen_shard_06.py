@@ -25,6 +25,7 @@ from svg_kit import (
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -128,35 +129,10 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             role="contour",
         )
     )
-    # Aortic arch with 3 superior branches
-    arch_d = (
-        "M 55 47 L 55 32 C 55 25, 58 21, 61 19 L 61 16 L 65 16 L 65 19 "
-        "L 68 19 L 68 15.5 L 72 15.5 L 72 19.5 L 75 20.5 L 76 16.5 L 80 17.5 "
-        "L 78 22.5 C 81 25, 83 29, 83 34 L 83 47 L 74 47 L 74 33 "
-        "C 74 29, 71 27, 68 27 C 65 27, 63 29, 63 33 L 63 47 Z"
-    )
-    if defect == "coarctation":
-        arch_d = (
-            "M 55 47 L 55 32 C 55 25, 58 21, 62 19 L 62 16 L 66 16 L 66 19 "
-            "L 71 19 L 71 16 L 75 16 L 75 21 C 79 24, 80 28, 78 32 "
-            "C 76 35, 81 37, 83 41 L 83 47 L 74 47 L 74 38 C 72 35, 73 32, 71 29 "
-            "C 68 27, 63 29, 63 33 L 63 47 Z"
-        )
-    els.append(path(arch_d, fill=p["base"], stroke=st, sw=1.35, role="contour"))
-
-    # Outer myocardial silhouette
-    if dilated:
-        outer_d = "M 42 44 C 28 45, 22 57, 23 72 C 25 90, 39 103, 56 109 C 68 113, 82 113, 89 106 C 97 98, 102 82, 102 66 C 102 52, 93 44, 81 44 C 73 43, 65 46, 60 46 C 54 46, 48 43, 42 44 Z"
-    elif mode == "apical_balloon":
-        outer_d = "M 45 45 C 34 46, 28 55, 29 67 C 30 82, 36 99, 54 109 C 68 115, 85 113, 92 103 C 98 94, 96 81, 95 69 C 94 56, 90 46, 80 45 C 72 44, 65 47, 60 47 C 55 47, 50 44, 45 45 Z"
-    else:
-        outer_d = "M 45 45 C 34 46, 28 55, 29 67 C 30 82, 41 96, 56 105 C 66 111, 76 113, 81 109 C 87 104, 94 90, 96 74 C 98 59, 92 47, 81 45 C 73 43, 65 47, 60 47 C 55 47, 50 44, 45 45 Z"
-    els.append(path(outer_d, fill=p["base"], stroke=st, sw=1.45, role="contour"))
-
-    # Pulmonary artery
+    # Pulmonary trunk bifurcating UNDER the aortic arch
     els.append(
         path(
-            "M 65 46 L 69 38 C 70 36, 72 35, 75 35 L 87 35 L 87 41 L 76 41 L 73 46 Z",
+            "M 54 48 L 61 36 C 63 34, 67 33, 72 33 L 89 33 L 89 39 L 72 39 L 64 48 Z",
             fill=p["lumen"],
             stroke=st,
             sw=1.2,
@@ -164,8 +140,32 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             data_role=p["lumen_role"],
         )
     )
+    # Aortic arch with 3 superior branches arching OVER the pulmonary trunk
+    arch_d = (
+        "M 55 47 L 55 31 C 55 24, 58 20.5, 61.5 18.5 L 61.5 15.5 L 65.5 15.5 L 65.5 18.5 "
+        "L 68.5 18.5 L 68.5 15 L 72.5 15 L 72.5 19 L 75.5 20 L 76.5 16 L 80.5 17 "
+        "L 78.5 22 C 81.5 24.5, 83.5 29, 83.5 34 L 83.5 47 L 75 47 L 75 33 "
+        "C 75 28.5, 71.5 26.5, 68 26.5 C 65 26.5, 63 28.5, 63 33 L 63 47 Z"
+    )
+    if defect == "coarctation":
+        arch_d = (
+            "M 55 47 L 55 31 C 55 24, 58 20.5, 62 18.5 L 62 15.5 L 66 15.5 L 66 18.5 "
+            "L 71 18.5 L 71 15.5 L 75 15.5 L 75 20.5 C 79 23.5, 80 28, 78 32 "
+            "C 76 35, 81 37, 83.5 41 L 83.5 47 L 75 47 L 75 38 C 72.5 35, 73 32, 71 28.5 "
+            "C 68 26.5, 63 28.5, 63 33 L 63 47 Z"
+        )
+    els.append(path(arch_d, fill=p["base"], stroke=st, sw=1.35, role="contour"))
 
-    # Septum
+    # Outer myocardial silhouette (apex pointing downward and to anatomical left / viewer's right)
+    if dilated:
+        outer_d = "M 42 44 C 28 45, 22 57, 23 72 C 25 90, 39 103, 56 109 C 68 113, 82 113, 89 106 C 97 98, 102 82, 102 66 C 102 52, 93 44, 81 44 C 73 43, 65 46, 60 46 C 54 46, 48 43, 42 44 Z"
+    elif mode == "apical_balloon":
+        outer_d = "M 45 45 C 34 46, 28 55, 29 67 C 30 82, 36 99, 54 109 C 68 115, 85 113, 92 103 C 98 94, 96 81, 95 69 C 94 56, 90 46, 80 45 C 72 44, 65 47, 60 47 C 55 47, 50 44, 45 45 Z"
+    else:
+        outer_d = "M 44 45 C 33 46, 27 55, 28 67 C 29 82, 40 97, 56 106 C 67 112, 77 114, 83 109 C 90 103, 97 89, 98 73 C 99 58, 92 47, 81 45 C 73 43, 65 47, 60 47 C 55 47, 49 44, 44 45 Z"
+    els.append(path(outer_d, fill=p["base"], stroke=st, sw=1.45, role="contour"))
+
+    # Interventricular septum
     septum_w = 8 if thick_lv else 5
     els.append(
         path(
@@ -175,9 +175,9 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         )
     )
 
-    # 4 Chambers
+    # 4 Chambers (anatomical LV on viewer's right has ~3x thicker myocardial wall than RV on viewer's left)
     if not show_coronary:
-        # RA
+        # RA (viewer's left, upper)
         els.append(
             path(
                 "M 44 50 C 37 51, 34 57, 35 64 C 36 67, 40 69, 46 69 L 55 68 L 55 52 C 52 50, 48 50, 44 50 Z",
@@ -188,7 +188,7 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 data_role=p["lumen_role"],
             )
         )
-        # LA
+        # LA (viewer's right, upper)
         els.append(
             path(
                 "M 65 51 L 79 50 C 85 51, 88 56, 87 63 C 86 67, 82 68, 76 68 L 65 67 Z",
@@ -199,11 +199,11 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 data_role=p["lumen_role"],
             )
         )
-        # RV
+        # RV (viewer's left, lower — thin free wall ~5 px in normal heart)
         rv_d = (
             "M 41 73 L 55 72 L 58 94 C 51 91, 44 84, 41 73 Z"
             if hypertrophy_rv
-            else "M 37 73 L 56 72 L 60 98 C 50 94, 41 86, 37 73 Z"
+            else "M 33 73 L 55 72 L 59 99 C 48 95, 38 86, 33 73 Z"
         )
         els.append(
             path(
@@ -215,13 +215,13 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 data_role=p["lumen_role"],
             )
         )
-        # LV
+        # LV (viewer's right, lower — thick myocardial wall ~15 px in normal heart)
         if thick_lv:
-            lv_d = "M 70 74 L 80 74 C 80 83, 78 92, 74 96 C 72 91, 70 83, 70 74 Z"
+            lv_d = "M 70 74 L 78 74 C 78 82, 77 90, 74 94 C 72 90, 70 82, 70 74 Z"
         elif dilated:
-            lv_d = "M 66 71 L 91 71 C 92 85, 86 98, 76 105 C 70 99, 67 86, 66 71 Z"
+            lv_d = "M 65 71 L 92 71 C 93 85, 87 98, 76 105 C 69 99, 66 86, 65 71 Z"
         else:
-            lv_d = "M 67 72 L 84 72 C 85 83, 81 95, 75 101 C 71 96, 68 85, 67 72 Z"
+            lv_d = "M 67 72 L 82 72 C 83 82, 80 93, 75 99 C 71 94, 68 84, 67 72 Z"
         els.append(
             path(
                 lv_d,
@@ -232,9 +232,9 @@ def render_heart_chamber(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 data_role=p["lumen_role"],
             )
         )
-        # AV valve leaflets
-        els.append(path("M 41 69 L 46 74 L 52 69", fill="none", stroke=st, sw=1.0, role="detail"))
-        els.append(path("M 69 68 L 75 74 L 81 68", fill="none", stroke=st, sw=1.0, role="detail"))
+        # AV valve leaflets opening strictly in forward-flow direction (atria -> ventricles)
+        els.append(path("M 38 69 L 43 75 M 52 69 L 47 75", fill="none", stroke=st, sw=1.05, role="detail"))
+        els.append(path("M 68 68 L 72 75 M 81 68 L 77 75", fill="none", stroke=st, sw=1.05, role="detail"))
 
     if defect == "asd":
         els.append(rect(54, 56, 12, 6, rx=2, fill=p["tint"], stroke=st, sw=0.95, role="detail"))
@@ -368,26 +368,92 @@ def render_waveform_trace(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(line(gx, 26, gx, 102, stroke=p["base"], sw=0.85, role="detail", dash="2.5 2.5"))
 
     if wtype == "ecg_normal":
-        pts = [(22, 68), (32, 68), (36, 61), (40, 68), (46, 68), (49, 74), (53, 34), (57, 82), (60, 68), (68, 68), (75, 55), (82, 68), (94, 68), (98, 62), (106, 68)]
-        els.append(polyline(pts, stroke=st, sw=1.55, role="contour"))
+        # Small rounded P -> isoelectric PR -> sharp narrow QRS -> isoelectric ST -> broader upright T
+        els.append(
+            path(
+                "M 22 68 L 30 68 Q 35 58, 40 68 L 46 68 L 48.5 74 L 52.5 32 L 56 81 L 59 68 L 68 68 C 72 53, 80 53, 85 68 L 94 68 Q 99 59, 104 68 L 106 68",
+                fill="none",
+                stroke=st,
+                sw=1.55,
+                role="contour",
+            )
+        )
+    elif wtype == "ecg_long_qt":
+        # Normal P-QRS followed by prolonged ST segment and delayed upright T wave
+        els.append(
+            path(
+                "M 22 68 L 28 68 Q 32 59, 36 68 L 42 68 L 44.5 74 L 48 33 L 51.5 81 L 54.5 68 L 76 68 C 81 53, 89 53, 95 68 L 106 68",
+                fill="none",
+                stroke=st,
+                sw=1.55,
+                role="contour",
+            )
+        )
+    elif wtype == "ecg_st_depression":
+        # Rounded P -> narrow QRS -> horizontal depressed ST segment -> upright T
+        els.append(
+            path(
+                "M 57 77 L 70 77 L 70 68 L 57 68 Z",
+                fill=p["base"],
+                stroke="none",
+            )
+        )
+        els.append(
+            path(
+                "M 22 68 L 30 68 Q 35 58, 40 68 L 46 68 L 48.5 74 L 52.5 32 L 56 82 L 58 77 L 70 77 C 74 56, 82 55, 87 68 L 106 68",
+                fill="none",
+                stroke=st,
+                sw=1.55,
+                role="contour",
+            )
+        )
     elif wtype == "ecg_afib":
-        pts = [(22, 68), (26, 64), (30, 71), (34, 65), (38, 69), (41, 36), (44, 79), (47, 66), (51, 71), (55, 65), (59, 70), (63, 66), (67, 72), (70, 38), (73, 80), (77, 65), (82, 70), (87, 64), (91, 35), (94, 78), (98, 66), (106, 69)]
+        # Absent P waves, undulating fibrillatory baseline, irregularly irregular narrow QRS
+        pts = [(22, 68), (25, 65), (28, 71), (31, 66), (34, 70), (37, 66), (40, 69), (42, 34), (44.5, 80), (47, 67), (50, 71), (54, 65), (58, 70), (62, 66), (66, 71), (69, 67), (71.5, 36), (74, 80), (77, 66), (81, 70), (85, 65), (89, 69), (91, 35), (93.5, 79), (97, 66), (101, 70), (106, 68)]
         els.append(polyline(pts, stroke=st, sw=1.5, role="contour"))
     elif wtype == "ecg_vtach":
-        pts = [(22, 74), (28, 36), (34, 86), (41, 35), (48, 86), (55, 36), (62, 86), (69, 35), (76, 86), (83, 36), (90, 86), (97, 36), (104, 82)]
-        els.append(polyline(pts, stroke=st, sw=1.55, role="contour"))
+        # Wide, regular, monomorphic rounded QRS complexes (no P waves)
+        els.append(
+            path(
+                "M 22 72 C 25 34, 31 34, 34 72 C 36 86, 38 86, 40 72 "
+                "C 43 34, 49 34, 52 72 C 54 86, 56 86, 58 72 "
+                "C 61 34, 67 34, 70 72 C 72 86, 74 86, 76 72 "
+                "C 79 34, 85 34, 88 72 C 90 86, 92 86, 94 72 "
+                "C 97 34, 102 34, 105 72",
+                fill="none",
+                stroke=st,
+                sw=1.55,
+                role="contour",
+            )
+        )
     elif wtype == "ecg_vfib":
         pts = [(22, 64), (27, 48), (32, 76), (37, 52), (41, 69), (46, 42), (51, 80), (57, 56), (61, 72), (66, 46), (71, 77), (76, 51), (82, 83), (87, 55), (92, 71), (98, 49), (105, 73)]
         els.append(polyline(pts, stroke=st, sw=1.5, role="contour"))
     elif wtype == "ecg_stemi":
-        pts = [(22, 70), (30, 70), (34, 63), (38, 70), (44, 70), (47, 76), (51, 36), (55, 50), (63, 47), (72, 54), (79, 70), (92, 70), (96, 63), (106, 70)]
-        els.append(path("M 55 50 C 61 44, 69 47, 77 70 L 55 70 Z", fill=p["base"], stroke="none"))
-        els.append(polyline(pts, stroke=st, sw=1.55, role="contour"))
+        # Rounded P -> narrow QRS -> convexly elevated tombstone ST segment
+        els.append(path("M 54.5 48 C 61 42, 71 45, 80 70 L 54.5 70 Z", fill=p["base"], stroke="none"))
+        els.append(
+            path(
+                "M 22 70 L 29 70 Q 34 60, 39 70 L 44 70 L 46.5 76 L 50.5 34 L 54.5 48 C 61 42, 71 45, 80 70 L 92 70 Q 97 61, 102 70 L 106 70",
+                fill="none",
+                stroke=st,
+                sw=1.55,
+                role="contour",
+            )
+        )
     elif wtype == "ecg_avblock":
-        pts = [(22, 68), (28, 60), (34, 68), (44, 68), (50, 60), (56, 68), (60, 74), (64, 34), (68, 82), (72, 68), (80, 56), (86, 68), (94, 60), (100, 68), (106, 68)]
-        els.append(polyline(pts, stroke=st, sw=1.5, role="contour"))
-        els.append(circle(28, 56, 2.2, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
-        els.append(circle(50, 56, 2.2, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
+        # Non-conducted rounded P wave followed by conducted P-QRS-T complex
+        els.append(
+            path(
+                "M 22 68 Q 27 58, 32 68 L 44 68 Q 49 58, 54 68 L 58 68 L 60.5 74 L 64 33 L 67.5 81 L 70.5 68 L 76 68 C 80 54, 86 54, 90 68 L 94 68 Q 98 59, 102 68 L 106 68",
+                fill="none",
+                stroke=st,
+                sw=1.5,
+                role="contour",
+            )
+        )
+        els.append(circle(27, 55, 2.2, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
+        els.append(circle(49, 55, 2.2, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
     elif wtype == "ap_ventricular":
         # Phase 0-4 ventricular myocyte action potential
         els.append(path("M 24 88 L 36 88 L 40 34 C 44 40, 48 44, 68 46 C 78 48, 84 68, 90 88 L 104 88", fill="none", stroke=st, sw=1.6, role="contour"))
@@ -445,28 +511,42 @@ def render_pv_loop(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             els.append(circle(cx, cy, 2.8, fill=p["tint"], stroke=st, sw=1.0, role="detail"))
         return els
 
-    # ESPVR & EDPVR lines
-    els.append(line(28, 98, 72, 28, stroke=p["shade"], sw=1.0, role="detail", dash="3 2"))
-    els.append(path("M 28 98 C 56 96, 82 91, 102 74", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="3 2"))
+    # ESPVR (upper-left slope touching end-systolic corner) & EDPVR (bottom concave-up curve)
+    if variant == "hfref":
+        els.append(line(30, 98, 82, 42, stroke=p["shade"], sw=1.0, role="detail", dash="3 2"))
+    else:
+        els.append(line(30, 98, 55, 24, stroke=p["shade"], sw=1.0, role="detail", dash="3 2"))
+    els.append(path("M 30 98 C 56 96, 82 91, 102 74", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="3 2"))
 
-    # Baseline loop
+    # Counterclockwise closed PV loop: vertical isovolumetric sides, EDPVR bottom, ESPVR upper-left
     if variant == "normal":
-        els.append(path("M 48 88 L 48 44 C 58 38, 72 38, 82 46 L 82 88 C 70 92, 58 92, 48 88 Z", fill=p["tint"], stroke=st, sw=1.5, role="contour"))
+        els.append(path("M 48 92 L 48 44 C 58 37, 72 39, 82 48 L 82 86 C 72 90, 58 92, 48 92 Z", fill=p["tint"], stroke=st, sw=1.5, role="contour"))
+        # Counterclockwise flow arrowheads on all 4 phases
+        els.append(_arrow_head(82, 66, -90, 3.2, st))
+        els.append(_arrow_head(64, 41, 180, 3.2, st))
+        els.append(_arrow_head(48, 68, 90, 3.2, st))
+        els.append(_arrow_head(66, 90, 0, 3.2, st))
     elif variant == "preload":
-        els.append(path("M 46 88 L 46 46 L 74 46 L 74 88 Z", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="2.5 2.5"))
-        els.append(path("M 46 88 L 46 44 C 60 36, 80 38, 94 46 L 94 86 C 78 92, 60 92, 46 88 Z", fill=p["tint"], stroke=st, sw=1.5, role="contour"))
-        els.append(line(76, 66, 90, 66, stroke=st, sw=1.1, role="detail"))
+        els.append(path("M 48 92 L 48 45 L 78 48 L 78 88 Z", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="2.5 2.5"))
+        els.append(path("M 48 92 L 48 44 C 62 36, 82 39, 94 48 L 94 82 C 80 88, 62 92, 48 92 Z", fill=p["tint"], stroke=st, sw=1.5, role="contour"))
+        els.append(_arrow_head(94, 64, -90, 3.0, st))
+        els.append(_arrow_head(70, 41, 180, 3.0, st))
+        els.append(line(78, 66, 90, 66, stroke=st, sw=1.1, role="detail"))
         els.append(_arrow_head(90, 66, 0, 3.2, st))
     elif variant == "afterload":
-        els.append(path("M 48 88 L 48 52 L 82 52 L 82 88 Z", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="2.5 2.5"))
-        els.append(path("M 58 88 L 58 32 C 66 28, 76 30, 82 36 L 82 88 C 74 91, 65 91, 58 88 Z", fill=p["tint"], stroke=st, sw=1.5, role="contour"))
-        els.append(line(70, 50, 70, 35, stroke=st, sw=1.1, role="detail"))
-        els.append(_arrow_head(70, 35, -90, 3.2, st))
+        els.append(path("M 48 92 L 48 48 L 82 50 L 82 86 Z", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="2.5 2.5"))
+        els.append(path("M 53 92 L 53 31 C 62 27, 74 30, 82 38 L 82 86 C 72 90, 61 92, 53 92 Z", fill=p["tint"], stroke=st, sw=1.5, role="contour"))
+        els.append(_arrow_head(82, 60, -90, 3.0, st))
+        els.append(_arrow_head(67, 30, 180, 3.0, st))
+        els.append(line(68, 50, 68, 36, stroke=st, sw=1.1, role="detail"))
+        els.append(_arrow_head(68, 36, -90, 3.2, st))
     else:  # hfref
-        els.append(path("M 44 88 L 44 44 L 74 44 L 74 88 Z", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="2.5 2.5"))
-        els.append(path("M 66 86 L 66 58 C 76 54, 88 55, 96 60 L 96 84 C 86 88, 74 88, 66 86 Z", fill=p["base"], stroke=st, sw=1.5, role="contour"))
+        els.append(path("M 46 92 L 46 44 L 78 48 L 78 88 Z", fill="none", stroke=p["shade"], sw=1.0, role="detail", dash="2.5 2.5"))
+        els.append(path("M 66 89 L 66 59 C 76 55, 88 57, 96 62 L 96 81 C 86 85, 74 88, 66 89 Z", fill=p["base"], stroke=st, sw=1.5, role="contour"))
+        els.append(_arrow_head(96, 70, -90, 3.0, st))
+        els.append(_arrow_head(80, 57, 180, 3.0, st))
 
-    for cx, cy in [(48, 46), (82, 46), (82, 88), (48, 88)] if variant == "normal" else [(66, 58), (96, 84)]:
+    for cx, cy in [(48, 44), (82, 48), (82, 86), (48, 92)] if variant == "normal" else [(66, 59), (96, 81)]:
         els.append(circle(cx, cy, 2.3, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
     return els
 
@@ -487,9 +567,14 @@ def render_sarcomere_muscle(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
         els.append(rect(z_r - 2.5, 26, 4.5, 76, rx=1.5, fill=p["shade"], stroke=st, sw=1.25, role="contour"))
         # M-line
         els.append(line(64, 28, 64, 100, stroke=st, sw=1.2, role="detail", dash="3 2"))
-        # Thick myosin filaments
+        # Thick myosin filaments in A-band + myosin cross-bridge heads
+        head_cmds: List[str] = []
         for y in (42, 64, 86):
             els.append(rect(44, y - 3, 40, 6, rx=2.5, fill=p["base"], stroke=st, sw=1.2, role="contour"))
+            for hx in (48, 54, 74, 80):
+                head_cmds.append(f"M {hx} {y - 3} L {hx} {y - 6.5}")
+                head_cmds.append(f"M {hx} {y + 3} L {hx} {y + 6.5}")
+        els.append(path(" ".join(head_cmds), fill="none", stroke=st, sw=0.95, role="detail"))
         # Thin actin filaments
         reach = 59 if contracted else 51
         for y in (34, 53, 75, 94):
@@ -567,6 +652,9 @@ def render_vessel_cross_section(p: Dict[str, str], cfg: Dict[str, Any]) -> List[
             for ang_d in (0, 60, 120, 180, 240, 300):
                 ang = math.radians(ang_d)
                 els.append(line(64 + 24 * math.cos(ang), 64 + 24 * math.sin(ang), 64 + 34 * math.cos(ang), 64 + 34 * math.sin(ang), stroke=st, sw=1.0, role="detail"))
+            # Closely apposed pericyte embracing the basement membrane
+            els.append(path("M 44 96 C 58 106, 78 104, 92 92 C 80 100, 60 101, 48 92 Z", fill=p["shade"], stroke=st, sw=1.0, role="detail"))
+            els.append(ellipse(70, 99, 6.5, 3.2, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
         elif vmode == "capillary_fenestrated":
             for ang_d in (20, 60, 120, 160, 200, 240, 300, 340):
                 ang = math.radians(ang_d)
@@ -608,24 +696,25 @@ def render_vessel_cross_section(p: Dict[str, str], cfg: Dict[str, Any]) -> List[
                 els.append(circle(64 + r * math.cos(ang), 64 + r * math.sin(ang), 3.3, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
         else:
             els.append(circle(64, 64, 25, fill=p["lumen"], stroke=st, sw=1.15, role="detail", data_role=p["lumen_role"]))
-            # Eccentric lipid plaque crescent
+            # Subendothelial intimal lipid core + foam cells + overlying fibrous cap (strictly inside intima r=25)
             if vmode == "plaque_early":
-                els.append(path("M 42 54 C 46 66, 62 76, 86 70 C 82 84, 54 90, 42 74 Z", fill=p["tint"], stroke=st, sw=1.2, role="contour"))
-                for fx, fy in [(52, 74), (62, 78), (72, 76), (80, 72)]:
-                    els.append(circle(fx, fy, 3.0, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
+                els.append(path("M 42 75 C 52 72, 76 72, 86 75 A 25 25 0 0 1 42 75 Z", fill=p["tint"], stroke=st, sw=1.2, role="contour"))
+                for fx, fy in [(52, 80), (60, 83), (68, 83), (76, 80)]:
+                    els.append(circle(fx, fy, 2.8, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
             elif vmode == "plaque_fibrous":
-                els.append(path("M 40 50 C 52 58, 72 60, 88 54 C 86 82, 50 92, 40 70 Z", fill=p["tint"], stroke=st, sw=1.3, role="contour"))
-                els.append(path("M 41 51 C 53 59, 73 61, 87 55", fill="none", stroke=st, sw=1.5, role="contour"))
-                for fx, fy in [(52, 72), (64, 76), (76, 72), (62, 66)]:
-                    els.append(circle(fx, fy, 3.2, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
+                els.append(path("M 40 58 C 52 63, 76 63, 88 58 A 25 25 0 0 1 40 58 Z", fill=p["tint"], stroke=st, sw=1.25, role="contour"))
+                # Distinct overlying smooth-muscle fibrous cap separating lipid core from narrowed lumen
+                els.append(path("M 40 58 C 52 63, 76 63, 88 58 C 76 68, 52 68, 40 58 Z", fill=p["base"], stroke=st, sw=1.25, role="contour"))
+                for fx, fy in [(52, 74), (64, 78), (76, 74), (64, 70)]:
+                    els.append(circle(fx, fy, 3.0, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
             elif vmode == "plaque_rupture":
-                els.append(path("M 40 50 C 50 56, 60 58, 63 54 L 66 64 L 70 55 C 76 58, 82 57, 88 53 C 86 82, 50 92, 40 70 Z", fill=p["tint"], stroke=st, sw=1.3, role="contour"))
-                for fx, fy in [(52, 74), (64, 78), (76, 73), (65, 50), (61, 45)]:
-                    els.append(circle(fx, fy, 3.0, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
+                els.append(path("M 40 58 C 50 62, 59 63, 62 59 L 65 68 L 69 59 C 75 63, 82 62, 88 58 A 25 25 0 0 1 40 58 Z", fill=p["tint"], stroke=st, sw=1.3, role="contour"))
+                for fx, fy in [(52, 76), (64, 80), (76, 75), (65, 53), (61, 48)]:
+                    els.append(circle(fx, fy, 2.9, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
             else:  # plaque_thrombus
-                els.append(path("M 40 54 C 52 60, 72 60, 88 54 C 86 82, 50 92, 40 70 Z", fill=p["tint"], stroke=st, sw=1.25, role="contour"))
-                els.append(ellipse(64, 48, 16, 10, fill=p["shade"], stroke=st, sw=1.2, role="contour"))
-                for lx1, ly1, lx2, ly2 in [(52, 44, 76, 52), (54, 52, 74, 44), (64, 40, 64, 56)]:
+                els.append(path("M 40 60 C 52 65, 76 65, 88 60 A 25 25 0 0 1 40 60 Z", fill=p["tint"], stroke=st, sw=1.25, role="contour"))
+                els.append(ellipse(64, 52, 15, 9, fill=p["shade"], stroke=st, sw=1.2, role="contour"))
+                for lx1, ly1, lx2, ly2 in [(52, 48, 76, 56), (54, 56, 74, 48), (64, 44, 64, 60)]:
                     els.append(line(lx1, ly1, lx2, ly2, stroke=p["tint"], sw=1.0, role="detail"))
     else:  # vasospasm / vasodilation
         r_in = 11 if vmode == "vasoconstriction" else 28
@@ -904,16 +993,28 @@ def render_nephron_tubule(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     nmode = cfg.get("nmode", "full_nephron")
 
     if nmode == "full_nephron":
-        # Bowman capsule + glomerulus
-        els.append(path("M 36 26 C 28 22, 20 28, 20 36 C 20 44, 28 48, 36 44", fill=p["tint"], stroke=st, sw=1.35, role="contour"))
-        els.append(circle(31, 35, 6.5, fill=p["base"], stroke=st, sw=1.15, role="contour"))
-        # PCT -> Loop of Henle -> DCT
-        els.append(path("M 36 38 C 44 38, 46 30, 52 30 C 58 30, 58 42, 54 48 L 54 96 C 54 104, 68 104, 68 96 L 68 46 C 68 38, 76 32, 82 36 C 88 40, 90 34, 96 34", fill="none", stroke=st, sw=1.55, role="contour"))
+        # Corticomedullary boundary line
+        els.append(line(18, 56, 94, 56, stroke=p["shade"], sw=0.95, role="detail", dash="3 2"))
+        # Afferent (wider) & efferent (narrower) arterioles at vascular pole
+        els.append(path("M 18 24 L 29 31", fill="none", stroke=st, sw=1.55, role="contour"))
+        els.append(path("M 29 38 L 18 44", fill="none", stroke=st, sw=1.1, role="detail"))
+        # Bowman's capsule cupping the glomerular capillary tuft (vascular pole left, urinary pole right)
+        els.append(path("M 28 27 C 37 22, 46 27, 46 35 C 46 43, 37 48, 28 43", fill=p["tint"], stroke=st, sw=1.35, role="contour"))
+        # Coiled glomerular capillary tuft
+        els.append(circle(35, 35, 6.2, fill=p["base"], stroke=st, sw=1.1, role="contour"))
+        els.append(path("M 31 33 C 34 30, 38 32, 36 36 C 34 39, 39 39, 39 35", fill="none", stroke=st, sw=0.9, role="detail"))
+        # PCT coiling in cortex -> thin descending limb & hairpin turn dipping into medulla
+        els.append(path("M 46 35 C 52 35, 53 45, 59 45 C 64 45, 63 36, 59 36 C 55 36, 55 48, 57 54 L 57 96 C 57 104, 71 104, 71 96 L 71 76", fill="none", stroke=st, sw=1.15, role="contour"))
+        # Thick ascending limb (TAL) rising from medulla into cortex & curving back to touch JG apparatus (macula densa!)
+        els.append(path("M 69 76 L 69 40 C 69 30, 56 26, 42 26 L 42 22 C 58 22, 73 27, 73 40 L 73 76 Z", fill=p["base"], stroke=st, sw=1.15, role="contour"))
+        # Macula densa contact plaque at JG vascular pole
+        els.append(circle(38, 25, 2.8, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
+        # Distal convoluted tubule (DCT) continuing from macula densa to collecting duct
+        els.append(path("M 42 24 C 52 18, 62 28, 74 24 C 82 21, 88 30, 96 30", fill="none", stroke=st, sw=1.45, role="contour"))
         # Collecting duct
-        els.append(rect(96, 22, 10, 86, rx=3, fill=p["tint"], stroke=st, sw=1.35, role="contour"))
+        els.append(rect(96, 20, 10, 88, rx=3, fill=p["tint"], stroke=st, sw=1.35, role="contour"))
         for ty in (44, 66, 86):
             els.append(line(106, ty, 111, ty - 4, stroke=st, sw=1.1, role="detail"))
-        els.append(line(18, 56, 94, 56, stroke=p["shade"], sw=0.95, role="detail", dash="3 2"))
     elif nmode == "countercurrent":
         # Hairpin Loop of Henle with osmolarity gradient bands
         els.append(rect(22, 24, 84, 24, rx=3, fill=p["tint"], stroke="none"))
@@ -931,8 +1032,9 @@ def render_nephron_tubule(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         # Juxtaglomerular apparatus: afferent/efferent arterioles + macula densa DCT + JG cells
         els.append(circle(44, 68, 22, fill=p["tint"], stroke=st, sw=1.4, role="contour"))
         els.append(circle(44, 68, 14, fill=p["base"], stroke=st, sw=1.2, role="contour"))
-        # Afferent arteriole with JG granular cells
+        # Afferent arteriole (wider) with JG granular cells & efferent arteriole (narrower)
         els.append(path("M 56 54 L 96 34 L 102 44 L 62 64 Z", fill=p["base"], stroke=st, sw=1.3, role="contour"))
+        els.append(path("M 52 84 L 70 104 L 64 108 L 46 88 Z", fill=p["tint"], stroke=st, sw=1.15, role="contour"))
         for jx, jy in [(72, 48), (80, 44), (88, 40)]:
             els.append(circle(jx, jy, 3.0, fill=p["shade"], stroke=st, sw=0.9, role="detail"))
         # Macula densa DCT cross-section
@@ -961,18 +1063,25 @@ def render_glomerulus_barrier(p: Dict[str, str], cfg: Dict[str, Any]) -> List[st
     gmode = cfg.get("gmode", "barrier")
 
     if gmode == "barrier":
-        # 3-layer barrier: fenestrated endothelium (bottom), GBM (middle), podocyte pedicels (top)
+        # 3-layer barrier: fenestrated endothelium (bottom), GBM (middle), interdigitating podocyte pedicels (top)
         els.append(rect(18, 76, 92, 18, rx=3, fill=p["tint"], stroke=st, sw=1.3, role="contour"))
         for fx in (32, 48, 64, 80, 96):
             els.append(rect(fx - 3, 76, 6, 18, fill=p["lumen"], stroke="none", data_role=p["lumen_role"]))
-        # GBM
+        # Glomerular basement membrane (GBM)
         els.append(rect(18, 62, 92, 12, rx=2, fill=p["shade"], stroke=st, sw=1.25, role="contour"))
-        # Podocyte foot processes (pedicels) with slit diaphragms
-        for px in (26, 42, 58, 74, 90):
-            els.append(path(f"M {px} 62 L {px + 3} 42 L {px + 11} 42 L {px + 14} 62 Z", fill=p["base"], stroke=st, sw=1.2, role="contour"))
-        # Podocyte cell body bridging above
-        els.append(ellipse(64, 30, 26, 11, fill=p["base"], stroke=st, sw=1.35, role="contour"))
-        els.append(ellipse(64, 30, 10, 5, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
+        # Interdigitating podocyte foot processes (alternating from left & right podocytes) + slit diaphragms
+        slit_cmds: List[str] = []
+        for idx, px in enumerate((22, 36, 50, 64, 78, 92)):
+            pfill = p["base"] if idx % 2 == 0 else p["tint"]
+            els.append(path(f"M {px} 62 L {px + 2} 44 L {px + 9} 44 L {px + 11} 62 Z", fill=pfill, stroke=st, sw=1.15, role="contour"))
+            if idx < 5:
+                slit_cmds.append(f"M {px + 10.5} 56 L {px + 14.5} 56")
+        els.append(path(" ".join(slit_cmds), fill="none", stroke=st, sw=0.95, role="detail"))
+        # Twin neighboring podocyte cell bodies bridging interdigitating pedicels above
+        els.append(ellipse(42, 30, 18, 9.5, fill=p["base"], stroke=st, sw=1.35, role="contour"))
+        els.append(ellipse(86, 30, 18, 9.5, fill=p["tint"], stroke=st, sw=1.35, role="contour"))
+        els.append(ellipse(42, 30, 7, 4, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
+        els.append(ellipse(86, 30, 7, 4, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
     elif gmode == "effacement":
         # Flattened fused podocyte foot processes + proteinuria spheres passing through
         els.append(rect(18, 76, 92, 18, rx=3, fill=p["tint"], stroke=st, sw=1.3, role="contour"))
@@ -1117,31 +1226,43 @@ def render_alveolus_gas(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             els.append(circle(cx, cy, 14, fill=p["tint"], stroke=st, sw=1.35, role="contour"))
             els.append(circle(cx, cy, 9, fill=p["lumen"], stroke=st, sw=0.95, role="detail", data_role=p["lumen_role"]))
     elif amode == "gas_exchange":
-        # Alveolus upper dome + capillary lower channel + O2/CO2 exchange arrows
-        els.append(path("M 22 66 C 22 28, 106 28, 106 66 Z", fill=p["tint"], stroke=st, sw=1.45, role="contour"))
-        els.append(path("M 30 62 C 30 36, 98 36, 98 62 Z", fill=p["lumen"], stroke=st, sw=1.1, role="detail", data_role=p["lumen_role"]))
-        # Capillary bed below
-        els.append(rect(18, 74, 92, 26, rx=10, fill=p["base"], stroke=st, sw=1.4, role="contour"))
+        # Alveolar-capillary membrane: ultra-thin Type I pneumocytes + cuboidal Type II cell + closely apposed RBC capillary
+        els.append(path("M 22 68 C 22 26, 106 26, 106 68 Z", fill=p["tint"], stroke=st, sw=1.4, role="contour"))
+        els.append(path("M 26 66 C 26 31, 102 31, 102 66 Z", fill=p["lumen"], stroke=st, sw=1.0, role="detail", data_role=p["lumen_role"]))
+        # Flat squamous Type I pneumocyte nuclei along ultra-thin alveolar wall
+        els.append(ellipse(46, 36, 5.5, 1.8, fill=p["shade"], stroke="none"))
+        # Cuboidal surfactant-secreting Type II pneumocyte with lamellar bodies in alveolar corner
+        els.append(rect(82, 46, 14, 14, rx=3.5, fill=p["base"], stroke=st, sw=1.15, role="contour"))
+        for lx, ly in [(86, 51), (92, 51), (89, 56)]:
+            els.append(circle(lx, ly, 1.6, fill=p["shade"], stroke="none"))
+        # Closely apposed RBC-carrying capillary (fused thin basement membrane at y=68..70)
+        els.append(rect(18, 70, 92, 26, rx=10, fill=p["base"], stroke=st, sw=1.4, role="contour"))
         for rx in (36, 64, 92):
-            els.append(ellipse(rx, 87, 8, 5, fill=p["shade"], stroke=st, sw=1.0, role="detail"))
-        # O2 down arrow, CO2 up arrow
-        els.append(line(50, 48, 50, 78, stroke=st, sw=1.25, role="detail"))
-        els.append(_arrow_head(50, 78, 90, 3.6, st))
-        els.append(line(78, 78, 78, 48, stroke=st, sw=1.25, role="detail"))
-        els.append(_arrow_head(78, 48, -90, 3.6, st))
+            els.append(ellipse(rx, 83, 8, 5, fill=p["shade"], stroke=st, sw=1.0, role="detail"))
+        # O2 down arrow, CO2 up arrow across thin membrane
+        els.append(line(48, 48, 48, 76, stroke=st, sw=1.25, role="detail"))
+        els.append(_arrow_head(48, 76, 90, 3.6, st))
+        els.append(line(72, 76, 72, 48, stroke=st, sw=1.25, role="detail"))
+        els.append(_arrow_head(72, 48, -90, 3.6, st))
     elif amode == "pneumocyte":
-        # Single alveolus showing Type I flat cells, Type II cuboidal cell with lamellar bodies & surfactant film
-        els.append(circle(64, 64, 40, fill=p["tint"], stroke=st, sw=1.45, role="contour"))
-        els.append(circle(64, 64, 32, fill=p["lumen"], stroke=st, sw=1.1, role="detail", data_role=p["lumen_role"]))
-        # Surfactant monolayer dashed inner ring
-        els.append(circle(64, 64, 28, fill="none", stroke=p["base"], sw=1.1, role="detail"))
+        # Single alveolus showing ultra-thin Type I cells, cuboidal Type II cell with lamellar bodies, surfactant film & apposed capillary
+        els.append(circle(64, 58, 36, fill=p["tint"], stroke=st, sw=1.4, role="contour"))
+        els.append(circle(64, 58, 31, fill=p["lumen"], stroke=st, sw=1.0, role="detail", data_role=p["lumen_role"]))
+        # Surfactant monolayer inner ring
+        els.append(circle(64, 58, 27, fill="none", stroke=p["base"], sw=1.0, role="detail"))
+        # Ultra-thin Type I pneumocyte squamous nucleus
+        els.append(ellipse(42, 34, 5.0, 1.8, fill=p["shade"], stroke="none", transform="rotate(-35 42 34)"))
         # Type II cuboidal pneumocyte with lamellar bodies
-        els.append(rect(72, 38, 18, 16, rx=4, fill=p["base"], stroke=st, sw=1.3, role="contour"))
-        for lx, ly in [(77, 44), (84, 44), (80, 49)]:
-            els.append(circle(lx, ly, 2.0, fill=p["shade"], stroke="none"))
+        els.append(rect(72, 34, 17, 15, rx=4, fill=p["base"], stroke=st, sw=1.25, role="contour"))
+        for lx, ly in [(77, 40), (84, 40), (80, 45)]:
+            els.append(circle(lx, ly, 1.9, fill=p["shade"], stroke="none"))
         # Alveolar macrophage in lumen
-        els.append(circle(52, 70, 9, fill=p["shade"], stroke=st, sw=1.15, role="contour"))
-        els.append(circle(50, 69, 3.5, fill=p["tint"], stroke="none"))
+        els.append(circle(52, 62, 8.5, fill=p["shade"], stroke=st, sw=1.15, role="contour"))
+        els.append(circle(50, 61, 3.2, fill=p["tint"], stroke="none"))
+        # Closely apposed RBC-carrying capillary at bottom
+        els.append(rect(28, 94, 72, 16, rx=7, fill=p["base"], stroke=st, sw=1.3, role="contour"))
+        for rx in (44, 64, 84):
+            els.append(ellipse(rx, 102, 6.5, 3.6, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
     elif amode == "emphysema":
         # Enlarged coalesced airspaces with broken septal walls
         els.append(circle(64, 64, 42, fill=p["tint"], stroke=st, sw=1.45, role="contour"))
@@ -1240,21 +1361,28 @@ def render_pancreas_islet(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         for ix, iy in [(42, 58), (62, 54), (80, 48), (52, 70), (92, 46), (34, 72)]:
             els.append(circle(ix, iy, 3.8, fill=p["tint"], stroke=st, sw=1.0, role="detail"))
     elif pmode in ("islet", "insulitis", "exhaustion"):
-        # Spherical islet cluster with beta-cell core & alpha/delta mantle
-        els.append(circle(64, 64, 40, fill=p["tint"], stroke=st, sw=1.45, role="contour"))
-        core_pts = [(56, 56), (72, 56), (64, 68), (52, 72), (76, 72), (64, 52)]
+        # Distinct surrounding exocrine acinar rosettes in corners
+        for ax, ay in [(26, 28), (102, 28), (26, 100), (102, 100)]:
+            els.append(circle(ax, ay, 8.5, fill=p["tint"], stroke=st, sw=1.1, role="detail"))
+            els.append(circle(ax, ay, 3.0, fill=p["lumen"], stroke=st, sw=0.85, role="detail", data_role=p["lumen_role"]))
+        # Encapsulated islet of Langerhans: majority beta-cells, peripheral alpha/delta cells, fenestrated capillaries
+        els.append(circle(64, 64, 35, fill=p["tint"], stroke=st, sw=1.45, role="contour"))
+        # Richly vascularized fenestrated islet capillary network
+        els.append(path("M 32 62 C 48 50, 78 76, 96 64 M 56 32 C 62 52, 66 76, 72 96", fill="none", stroke=st, sw=1.25, role="detail", dash="3 1.5"))
+        # Majority beta-cell core (7 cells)
+        core_pts = [(54, 54), (74, 54), (64, 64), (52, 72), (76, 72), (64, 48), (64, 80)]
         for i, (cx, cy) in enumerate(core_pts):
             cfill = p["lumen"] if (pmode == "exhaustion" and i % 2 == 0) else p["base"]
-            els.append(circle(cx, cy, 8.2, fill=cfill, stroke=st, sw=1.15, role="contour"))
-        # Mantle alpha/delta cells
-        for ang_d in (0, 60, 120, 180, 240, 300):
+            els.append(circle(cx, cy, 7.2, fill=cfill, stroke=st, sw=1.1, role="contour"))
+        # Peripheral mantle alpha/delta cells (4 cells — minority)
+        for ang_d in (30, 150, 210, 330):
             ang = math.radians(ang_d)
-            els.append(circle(64 + 28 * math.cos(ang), 64 + 28 * math.sin(ang), 6.2, fill=p["shade"], stroke=st, sw=1.05, role="detail"))
+            els.append(circle(64 + 25 * math.cos(ang), 64 + 25 * math.sin(ang), 5.5, fill=p["shade"], stroke=st, sw=1.0, role="detail"))
         if pmode == "insulitis":
             # Infiltrating autoreactive T-cells attacking islet margin
-            for tx, ty in [(24, 34), (20, 50), (28, 44), (102, 38), (104, 54)]:
-                els.append(circle(tx, ty, 5.2, fill=p["shade"], stroke=st, sw=1.15, role="contour"))
-                els.append(circle(tx, ty, 2.0, fill=p["tint"], stroke="none"))
+            for tx, ty in [(24, 50), (22, 64), (26, 78), (104, 52), (104, 70)]:
+                els.append(circle(tx, ty, 4.8, fill=p["shade"], stroke=st, sw=1.15, role="contour"))
+                els.append(circle(tx, ty, 1.8, fill=p["tint"], stroke="none"))
     else:  # islet_vascular
         els.append(circle(64, 64, 38, fill=p["tint"], stroke=st, sw=1.4, role="contour"))
         els.append(path("M 26 64 C 42 46, 86 82, 102 64", fill="none", stroke=st, sw=1.5, role="contour"))
@@ -1271,20 +1399,36 @@ def render_secretory_cell(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     smode = cfg.get("smode", "insulin_exocytosis")
 
     if smode == "insulin_exocytosis":
-        # Beta-cell plasma membrane arch + secretory granules docking & fusing
-        els.append(path("M 20 56 C 46 46, 82 46, 108 56 L 108 106 L 20 106 Z", fill=p["tint"], stroke=st, sw=1.4, role="contour"))
+        # Cytoplasmic interior below curved lipid bilayer plasma membrane + secretory granules docking & fusing
+        els.append(path("M 20 56 Q 64 46, 108 56 L 108 106 L 20 106 Z", fill=p["tint"], stroke=st, sw=1.3, role="contour"))
+        els.extend(
+            lipid_bilayer(
+                20, 108, 56, 5.2, p,
+                curve=-10.0,
+                head_r=1.8,
+                gap_ranges=[(56, 72)],
+                max_heads_per_leaflet=12,
+            )
+        )
         # Docked granules inside
-        for gx, gy in [(40, 82), (64, 86), (88, 80), (50, 66), (78, 66)]:
-            els.append(circle(gx, gy, 7.5, fill=p["base"], stroke=st, sw=1.15, role="contour"))
-            els.append(circle(gx, gy, 3.0, fill=p["shade"], stroke="none"))
+        for gx, gy in [(40, 82), (64, 88), (88, 82), (48, 68), (80, 68)]:
+            els.append(circle(gx, gy, 7.2, fill=p["base"], stroke=st, sw=1.15, role="contour"))
+            els.append(circle(gx, gy, 2.8, fill=p["shade"], stroke="none"))
         # Exocytosing omega-pore at top center
-        els.append(path("M 56 50 C 56 60, 72 60, 72 50", fill=p["lumen"], stroke=st, sw=1.25, role="contour", data_role=p["lumen_role"]))
+        els.append(path("M 56 49 C 56 61, 72 61, 72 49", fill=p["lumen"], stroke=st, sw=1.25, role="contour", data_role=p["lumen_role"]))
         # Released insulin hexamers above
-        for rx, ry in [(52, 30), (64, 24), (76, 30), (64, 38)]:
-            els.append(circle(rx, ry, 3.2, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
+        for rx, ry in [(52, 28), (64, 22), (76, 28), (64, 36)]:
+            els.append(circle(rx, ry, 3.0, fill=p["shade"], stroke=st, sw=0.95, role="detail"))
     elif smode == "glut2_katp":
-        # Membrane bilayer horizontal + GLUT2 (left), KATP (center), VGCC Ca2+ (right)
-        els.append(rect(18, 46, 92, 16, rx=3, fill=p["tint"], stroke=st, sw=1.35, role="contour"))
+        # Curvature-consistent lipid bilayer + GLUT2 (left), KATP (center), VGCC Ca2+ (right)
+        els.extend(
+            lipid_bilayer(
+                18, 110, 54, 7.2, p,
+                head_r=1.9,
+                gap_ranges=[(27, 41), (57, 71), (87, 101)],
+                max_heads_per_leaflet=12,
+            )
+        )
         # 3 membrane channels
         for cx, fill_c in [(34, p["base"]), (64, p["shade"]), (94, p["base"])]:
             els.append(rect(cx - 7, 38, 14, 32, rx=4, fill=fill_c, stroke=st, sw=1.3, role="contour"))
@@ -1300,17 +1444,35 @@ def render_secretory_cell(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(_arrow_head(94, 86, 90, 3.2, st))
         els.append(circle(94, 96, 6.5, fill=p["shade"], stroke=st, sw=1.1, role="contour"))
     else:  # hormone_gpcr
-        # 7-TM receptor serpentine in membrane + intracellular cAMP/PKA cascade
-        els.append(rect(18, 48, 92, 14, rx=3, fill=p["tint"], stroke=st, sw=1.3, role="contour"))
-        for tx in (44, 54, 64, 74, 84):
-            els.append(rect(tx - 3, 38, 6, 34, rx=3, fill=p["base"], stroke=st, sw=1.2, role="contour"))
+        # 7-TM serpentine GPCR embedded in lipid bilayer + intracellular G-protein/cAMP cascade
+        els.extend(
+            lipid_bilayer(
+                18, 110, 55, 7.0, p,
+                head_r=1.9,
+                gap_ranges=[(38, 90)],
+                max_heads_per_leaflet=12,
+            )
+        )
+        # 7 transmembrane alpha-helices with alternating extra/intracellular serpentine loops
+        helices = (43, 50, 57, 64, 71, 78, 85)
+        loop_cmds = [
+            "M 43 40 Q 46.5 34, 50 40",
+            "M 50 70 Q 53.5 76, 57 70",
+            "M 57 40 Q 60.5 34, 64 40",
+            "M 64 70 Q 67.5 76, 71 70",
+            "M 71 40 Q 74.5 34, 78 40",
+            "M 78 70 Q 81.5 76, 85 70",
+        ]
+        els.append(path(" ".join(loop_cmds), fill="none", stroke=st, sw=1.05, role="detail"))
+        for tx in helices:
+            els.append(rect(tx - 2.3, 39, 4.6, 32, rx=2.2, fill=p["base"], stroke=st, sw=1.1, role="contour"))
         # Ligand above
-        els.append(circle(64, 26, 7.5, fill=p["shade"], stroke=st, sw=1.25, role="contour"))
+        els.append(circle(64, 25, 7.0, fill=p["shade"], stroke=st, sw=1.25, role="contour"))
         # G-protein trimer below
-        els.append(ellipse(58, 86, 12, 7, fill=p["base"], stroke=st, sw=1.2, role="contour"))
-        els.append(circle(78, 86, 6.5, fill=p["shade"], stroke=st, sw=1.15, role="contour"))
-        els.append(line(64, 94, 64, 106, stroke=st, sw=1.2, role="detail"))
-        els.append(_arrow_head(64, 106, 90, 3.2, st))
+        els.append(ellipse(58, 88, 12, 6.8, fill=p["base"], stroke=st, sw=1.2, role="contour"))
+        els.append(circle(78, 88, 6.2, fill=p["shade"], stroke=st, sw=1.15, role="contour"))
+        els.append(line(64, 95, 64, 107, stroke=st, sw=1.2, role="detail"))
+        els.append(_arrow_head(64, 107, 90, 3.2, st))
     return els
 
 
@@ -1512,8 +1674,8 @@ def render_bone_joint(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     elif jmode == "remodeling":
         # Bone matrix with resorption Howship lacuna, multinucleated osteoclast, osteoblast seam
         els.append(path("M 18 54 L 38 54 C 46 72, 72 72, 80 54 L 110 54 L 110 104 L 18 104 Z", fill=p["tint"], stroke=st, sw=1.4, role="contour"))
-        # Multinucleated osteoclast with ruffled border
-        els.append(path("M 42 52 C 42 32, 76 32, 76 52 L 70 58 L 65 52 L 59 58 L 53 52 L 47 58 Z", fill=p["base"], stroke=st, sw=1.35, role="contour"))
+        # Multinucleated osteoclast with ruffled border tightly apposed to Howship's resorption pit
+        els.append(path("M 42 54 C 42 32, 76 32, 76 54 L 70 63 L 65 56 L 59 64 L 53 56 L 47 63 Z", fill=p["base"], stroke=st, sw=1.35, role="contour"))
         for nx, ny in [(52, 44), (60, 40), (68, 44)]:
             els.append(circle(nx, ny, 3.0, fill=p["shade"], stroke="none"))
         # Cuboidal osteoblasts laying new osteoid on right + buried osteocytes
@@ -1823,8 +1985,8 @@ def build_batch_67() -> Dict[str, Any]:
         _spec("ecg_ventricular_fibrillation", "Ventricular fibrillation ECG", "clinical-medical", "dusty_plum", "waveform", {"wtype": "ecg_vfib"}, ["VFib", "ECG", "cardiac-arrest", "arrhythmia"], "Chaotic low-to-high amplitude polymorphic ventricular fibrillation trace."),
         _spec("ecg_stemi_elevation", "STEMI ST-segment elevation", "clinical-medical", "terracotta", "waveform", {"wtype": "ecg_stemi"}, ["STEMI", "ST-elevation", "ECG", "MI"], "Tombstone ST-segment elevation shaded above the isoelectric baseline."),
         _spec("ecg_av_block_second", "Second-degree AV block ECG", "clinical-medical", "slate_blue", "waveform", {"wtype": "ecg_avblock"}, ["AV-block", "ECG", "conduction-block"], "Non-conducted P wave followed by normal P-QRS-T complex."),
-        _spec("ecg_long_qt_syndrome", "Long QT interval ECG", "clinical-medical", "dusty_plum", "waveform", {"wtype": "ecg_normal"}, ["long-QT", "repolarization", "ECG"], "Prolonged QT repolarization interval marked across the ventricular complex.", {"type": "arc_bracket", "d": "M 49 92 L 82 92", "dash": "2.5 2"}),
-        _spec("ecg_st_depression", "Subendocardial ST depression", "clinical-medical", "muted_ochre", "waveform", {"wtype": "ecg_normal"}, ["NSTEMI", "ischemia", "ST-depression", "ECG"], "Horizontal ST-segment depression marker following the QRS complex.", {"type": "bars", "rects": [(58, 73, 14, 4)]}),
+        _spec("ecg_long_qt_syndrome", "Long QT interval ECG", "clinical-medical", "dusty_plum", "waveform", {"wtype": "ecg_long_qt"}, ["long-QT", "repolarization", "ECG"], "Prolonged QT repolarization interval marked across the ventricular complex.", {"type": "arc_bracket", "d": "M 44 92 L 95 92", "dash": "2.5 2"}),
+        _spec("ecg_st_depression", "Subendocardial ST depression", "clinical-medical", "muted_ochre", "waveform", {"wtype": "ecg_st_depression"}, ["NSTEMI", "ischemia", "ST-depression", "ECG"], "Horizontal ST-segment depression marker following the QRS complex."),
         _spec("pv_loop_normal", "Normal cardiac PV loop", "signaling-arrows", "slate_blue", "pv_loop", {"variant": "normal"}, ["PV-loop", "hemodynamics", "stroke-volume", "ESPVR"], "Left ventricular pressure-volume loop bounded by ESPVR and EDPVR slopes."),
         _spec("pv_loop_increased_preload", "Increased preload PV loop", "signaling-arrows", "sage_teal", "pv_loop", {"variant": "preload"}, ["preload", "EDV", "PV-loop", "Frank-Starling"], "Rightward shift in end-diastolic volume expanding stroke volume."),
         _spec("pv_loop_increased_afterload", "Increased afterload PV loop", "signaling-arrows", "terracotta", "pv_loop", {"variant": "afterload"}, ["afterload", "hypertension", "PV-loop"], "Taller narrower pressure-volume loop under elevated arterial resistance."),

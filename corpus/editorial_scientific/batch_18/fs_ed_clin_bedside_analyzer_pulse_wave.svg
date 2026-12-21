@@ -2,9 +2,9 @@
   <!-- Bedside analyzer (pulse wave) (fs_ed_clin_bedside_analyzer_pulse_wave) | Palette: sage_teal -->
   <rect x="21" y="26" width="85" height="74" rx="9" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="28" y="33" width="48" height="48" rx="4" fill="#FFFFFF" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 33 67 Q 37 67 40 44 Q 43 43 47 56 L 51 53 L 54 67 Q 59 67 62 44 L 67 57 L 71 55" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 33 67 H 36 C 38 67 39 46 42 46 C 44 46 45 55 47 57 C 49 58 50 54 52 56 C 54 59 55 67 58 67 C 60 67 61 46 64 46 C 66 46 67 55 69 57 L 71 56" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 34 72 H 70" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="40" cy="44" r="3" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="42" cy="46" r="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <rect x="83" y="34" width="15" height="34" rx="4" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="90" cy="42" r="4" fill="#FFFFFF" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="90" cy="58" r="4" fill="#36766D" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

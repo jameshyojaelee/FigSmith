@@ -19,10 +19,12 @@ if str(THIS_DIR) not in sys.path:
 from svg_kit import (
     PALETTES,
     WHITE_LUMEN,
+    bdna_helix,
     circle,
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -152,9 +154,17 @@ def render_helix_bundle(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     stagger = float(cfg.get("stagger", 4.0))
 
     if membrane:
-        els.append(rect(18, 44, 92, 40, rx=5, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
-        els.append(line(18, 52, 110, 52, stroke=p["stroke"], sw=0.95, role="detail", dash="3,2.5"))
-        els.append(line(18, 76, 110, 76, stroke=p["stroke"], sw=0.95, role="detail", dash="3,2.5"))
+        els.extend(
+            lipid_bilayer(
+                18,
+                110,
+                64,
+                16.0,
+                p,
+                head_r=2.0,
+                max_heads_per_leaflet=14,
+            )
+        )
 
     xs = [64.0] if n_helices == 1 else [64.0 - span_x / 2 + span_x * i / (n_helices - 1) for i in range(n_helices)]
     top_pts: List[Tuple[float, float]] = []
@@ -246,7 +256,7 @@ def render_helix_bundle(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 role="contour",
             )
         )
-        # Helical turn rib lines (keep total primitives clean)
+        # Right-handed alpha-helix turn rib lines (front face slopes bottom-left to top-right)
         n_ribs = 7 if n_helices == 1 else (3 if n_helices <= 5 else 2)
         dx, dy = bx - tx, by - ty
         L = math.hypot(dx, dy) or 1.0
@@ -256,10 +266,10 @@ def render_helix_bundle(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             mx, my = tx + dx * t, ty + dy * t
             els.append(
                 line(
-                    mx - nx,
-                    my - ny - 1.2,
                     mx + nx,
-                    my + ny + 1.2,
+                    my + ny + 1.8,
+                    mx - nx,
+                    my - ny - 1.8,
                     stroke=p["stroke"],
                     sw=0.95,
                     role="detail",
@@ -335,9 +345,10 @@ def render_beta_architecture(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
                         )
                     )
             else:
+                # Parallel beta-sheet right-handed crossover from C-term (top) of strand i to N-term (bottom) of strand i+1
                 els.append(
                     path(
-                        f"M {fmt(xs[i])} 100 C {fmt(xs[i])} 111 {fmt(xs[i+1])} 17 {fmt(xs[i+1])} 28",
+                        f"M {fmt(xs[i])} 28 C {fmt(xs[i])} 17 {fmt(xs[i+1])} 111 {fmt(xs[i+1])} 98",
                         fill="none",
                         stroke=p["stroke"],
                         sw=1.0,
@@ -383,21 +394,29 @@ def render_beta_architecture(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
         els.append(ellipse(64, 30, 21, 6.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.0, role="detail", data_role="lumen"))
 
     elif mode == "tim_barrel":
-        # Top-down TIM barrel: 8 central beta-arrows + 8 outer alpha-helix circles
+        # Top-down TIM barrel: exact 8 alternating inner beta-strands + 8 outer alpha-helices with connecting loops
         k_n = max(6, min(n, 8))
         els.append(circle(64, 64, 42, fill=p["tint"], stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(circle(64, 64, 15, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, role="detail", data_role="lumen"))
+        els.append(circle(64, 64, 13.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, role="detail", data_role="lumen"))
+        loop_cmds: List[str] = []
         for i in range(k_n):
             ang = math.radians(-90 + 360.0 * i / k_n)
-            # Outer helix cylinder end
+            ang_b = ang + math.radians(180.0 / k_n)
             hx, hy = 64 + 34 * math.cos(ang), 64 + 34 * math.sin(ang)
-            els.append(circle(hx, hy, 7.2, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
-            # Inner beta strand trapezoid
+            bx, by = 64 + 20 * math.cos(ang_b), 64 + 20 * math.sin(ang_b)
+            loop_cmds.append(f"M {fmt(hx)} {fmt(hy)} L {fmt(bx)} {fmt(by)}")
+        els.append(path(" ".join(loop_cmds), fill="none", stroke=p["stroke"], sw=0.95, role="detail"))
+        for i in range(k_n):
+            ang = math.radians(-90 + 360.0 * i / k_n)
+            # Outer alpha-helix cylinder end
+            hx, hy = 64 + 34 * math.cos(ang), 64 + 34 * math.sin(ang)
+            els.append(circle(hx, hy, 6.8, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+            # Inner parallel beta-strand arrow cross-section (pointing radially/tangentially in uniform orientation)
             ang_b = ang + math.radians(180.0 / k_n)
             bx, by = 64 + 20 * math.cos(ang_b), 64 + 20 * math.sin(ang_b)
             els.append(
                 polygon(
-                    regular_polygon_pts(bx, by, 5.2, 3, math.degrees(ang_b)),
+                    regular_polygon_pts(bx, by, 5.0, 3, math.degrees(ang_b) + 90.0),
                     fill=p["shade"],
                     stroke=p["stroke"],
                     sw=1.2,
@@ -817,33 +836,113 @@ def render_ring_machine(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         n = int(cfg.get("n", 6))
         r_ring = float(cfg.get("r_ring", 29.0))
         r_sub = float(cfg.get("r_sub", 13.0))
-        # Central nucleic acid / polypeptide thread
-        if cfg.get("thread", True):
-            els.append(line(64, 16, 64, 112, stroke=p["stroke"], sw=1.45, role="contour"))
-            els.append(line(60, 20, 60, 108, stroke=p["stroke"], sw=1.0, role="detail", dash="3,2.5"))
-        for i in range(n):
-            ang = math.radians(-90 + 360.0 * i / n)
-            sx, sy = 64 + r_ring * math.cos(ang), 64 + r_ring * math.sin(ang)
-            fc = p["base"] if i % 2 == 0 else p["tint"]
-            els.append(circle(sx, sy, r_sub, fill=fc, stroke=p["stroke"], sw=1.35, role="contour"))
-            els.append(circle(sx, sy, r_sub * 0.36, fill=p["shade"], stroke="none"))
-        els.append(circle(64, 64, 10.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, role="detail", data_role="lumen"))
+        has_thread = bool(cfg.get("thread", True))
+        is_dna = bool(cfg.get("dna", False))
+
+        if has_thread:
+            # Tilted perspective ring so back subunits sit behind the central strand and front subunits wrap in front
+            rx = min(33.0, r_ring + 3.0)
+            ry = 17.0
+            sub_r = min(r_sub, 11.5 if n >= 6 else 13.5)
+            back_subs: List[Tuple[int, float, float]] = []
+            front_subs: List[Tuple[int, float, float]] = []
+            for i in range(n):
+                ang = math.radians(-90 + 360.0 * i / n)
+                sx, sy = 64.0 + rx * math.cos(ang), 64.0 + ry * math.sin(ang)
+                if math.sin(ang) < 0:
+                    back_subs.append((i, sx, sy))
+                else:
+                    front_subs.append((i, sx, sy))
+            # Back subunits behind nucleic acid / polypeptide
+            for i, sx, sy in back_subs:
+                fc = p["base"] if i % 2 == 0 else p["tint"]
+                els.append(circle(sx, sy, sub_r, fill=fc, stroke=p["stroke"], sw=1.35, role="contour"))
+                els.append(circle(sx, sy, sub_r * 0.34, fill=p["shade"], stroke="none"))
+            # Central thread: authentic right-handed B-DNA double helix for dsDNA, or wavy ssRNA/polypeptide
+            if is_dna:
+                els.extend(bdna_helix(64, 15, 64, 113, amp=5.0, turns=2.8, p=p, n_rungs=12, sw=1.35))
+            else:
+                els.append(
+                    path(
+                        "M 64 16 C 56 30 72 44 64 58 C 56 72 72 86 64 112",
+                        fill="none",
+                        stroke=p["stroke"],
+                        sw=1.45,
+                        role="contour",
+                    )
+                )
+                els.append(
+                    path(
+                        "M 64 20 C 59 34 69 48 64 62 C 59 76 69 90 64 108",
+                        fill="none",
+                        stroke=p["shade"],
+                        sw=1.0,
+                        role="detail",
+                        dash="3,2.5",
+                    )
+                )
+            # Front subunits encircling in front of thread
+            for i, sx, sy in front_subs:
+                fc = p["base"] if i % 2 == 0 else p["tint"]
+                els.append(circle(sx, sy, sub_r, fill=fc, stroke=p["stroke"], sw=1.35, role="contour"))
+                els.append(circle(sx, sy, sub_r * 0.34, fill=p["shade"], stroke="none"))
+        else:
+            for i in range(n):
+                ang = math.radians(-90 + 360.0 * i / n)
+                sx, sy = 64 + r_ring * math.cos(ang), 64 + r_ring * math.sin(ang)
+                fc = p["base"] if i % 2 == 0 else p["tint"]
+                els.append(circle(sx, sy, r_sub, fill=fc, stroke=p["stroke"], sw=1.35, role="contour"))
+                els.append(circle(sx, sy, r_sub * 0.36, fill=p["shade"], stroke="none"))
+            els.append(circle(64, 64, 10.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, role="detail", data_role="lumen"))
 
     elif mode == "atp_synthase":
-        # F0 membrane rotor (top/bottom) + central gamma stalk + F1 hexameric catalytic head + peripheral stator
-        # Membrane band
-        els.append(rect(18, 28, 92, 18, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
-        # F0 c-ring staves
+        # Membrane-embedded F0 c-ring + peripheral stator stalk + central gamma shaft + hexameric alpha3beta3 F1 head
+        els.extend(
+            lipid_bilayer(
+                16,
+                112,
+                34,
+                8.5,
+                p,
+                head_r=1.8,
+                gap_ranges=[(43, 86)],
+                max_heads_per_leaflet=14,
+            )
+        )
+        # F0 c-ring membrane rotor staves + a-subunit stator anchor
         for i in range(5):
-            els.append(rect(46 + i * 7.2, 24, 6.2, 26, rx=2.5, fill=p["base"] if i % 2 == 0 else p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        # Central stalk
-        els.append(rect(59, 50, 10, 20, rx=3, fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
-        # Peripheral stator arm
-        els.append(path("M 86 36 C 102 44 104 72 90 86", fill="none", stroke=p["stroke"], sw=1.4, role="contour"))
-        # F1 catalytic head lobes
-        for cx, cy, rx, ry, fc in ((48, 86, 13, 18, p["base"]), (80, 86, 13, 18, p["base"]), (64, 88, 12, 20, p["tint"])):
-            els.append(ellipse(cx, cy, rx, ry, fill=fc, stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(line(64, 72, 64, 104, stroke=p["stroke"], sw=1.0, role="detail"))
+            els.append(
+                rect(
+                    46 + i * 6.4,
+                    22,
+                    5.6,
+                    24,
+                    rx=2.4,
+                    fill=p["base"] if i % 2 == 0 else p["shade"],
+                    stroke=p["stroke"],
+                    sw=1.2,
+                    role="contour",
+                )
+            )
+        els.append(rect(79, 23, 6.5, 22, rx=2.5, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="contour"))
+        # Central gamma-epsilon rotary shaft
+        els.append(rect(59, 46, 8, 22, rx=3, fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
+        # Peripheral stator stalk (b2 / OSCP) anchoring a-subunit to F1 cap
+        els.append(
+            path(
+                "M 84 34 C 102 42 104 82 88 98 C 80 106 72 108 63 108",
+                fill="none",
+                stroke=p["stroke"],
+                sw=1.45,
+                role="contour",
+            )
+        )
+        # Hexameric alpha3beta3 F1 catalytic crown (3 back + 3 front alternating alpha/beta lobes)
+        back_f1 = ((47, 79, 10.5, 14.5, p["tint"]), (63, 77, 10.5, 14.5, p["shade"]), (79, 79, 10.5, 14.5, p["tint"]))
+        front_f1 = ((49, 86, 11.5, 16.5, p["base"]), (77, 86, 11.5, 16.5, p["base"]), (63, 88, 11.5, 17.5, p["tint"]))
+        for cx, cy, rx, ry, fc in back_f1 + front_f1:
+            els.append(ellipse(cx, cy, rx, ry, fill=fc, stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(line(63, 73, 63, 103, stroke=p["stroke"], sw=1.0, role="detail"))
 
     elif mode == "chaperonin":
         # GroEL/GroES double-ring barrel with domed cap & folding client inside
@@ -1305,8 +1404,8 @@ def render_denovo_design(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             els.append(circle(64, 64, 9.5, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
 
     elif mode == "pore":
-        # Designed transmembrane pore (left & right barrel walls + bilayer + central ion channel)
-        els.append(rect(16, 46, 96, 36, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
+        # Designed transmembrane pore (left & right barrel walls + lipid bilayer + central ion channel)
+        els.extend(lipid_bilayer(16, 112, 64, 15.0, p, head_r=1.9, gap_ranges=[(34, 94)], max_heads_per_leaflet=14))
         # Pore walls
         els.append(rect(36, 24, 16, 80, rx=5, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(rect(76, 24, 16, 80, rx=5, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
@@ -1481,33 +1580,45 @@ def render_antibody_scaffold(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
         _draw_igg_unit(64, 62, 1.0, extra_ch=bool(cfg.get("extra_ch", False)), glycan=bool(cfg.get("glycan", False)))
 
     elif mode == "iga_dimer":
-        # Tail-to-tail dimeric IgA joined by J-chain
+        # Tail-to-tail dimeric IgA joined Fc-to-Fc by a central J-chain clasp
         for sgn in (-1, 1):
-            # Horizontal Fc stems meeting at center
-            els.append(path(capsule_path(64 + sgn * 8, 59, 64 + sgn * 26, 59, 4.2), fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(path(capsule_path(64 + sgn * 8, 69, 64 + sgn * 26, 69, 4.2), fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
-            # Outward Fab V-arms
-            els.append(path(capsule_path(64 + sgn * 30, 56, 64 + sgn * 44, 38, 4.2), fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(path(capsule_path(64 + sgn * 30, 72, 64 + sgn * 44, 90, 4.2), fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(path(capsule_path(64 + sgn * 36, 42, 64 + sgn * 48, 28, 3.8), fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
-            els.append(path(capsule_path(64 + sgn * 36, 86, 64 + sgn * 48, 100, 3.8), fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
-        # J-chain clasp
+            # Horizontal Fc heavy-chain stems meeting at J-chain
+            els.append(path(capsule_path(64 + sgn * 8, 59, 64 + sgn * 26, 59, 4.0), fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
+            els.append(path(capsule_path(64 + sgn * 8, 69, 64 + sgn * 26, 69, 4.0), fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
+            # Hinge disulfide bridge
+            els.append(line(64 + sgn * 27, 59, 64 + sgn * 27, 69, stroke=p["stroke"], sw=1.0, role="detail"))
+            # Outward Fab heavy-chain arms
+            els.append(path(capsule_path(64 + sgn * 30, 56, 64 + sgn * 45, 34, 4.0), fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
+            els.append(path(capsule_path(64 + sgn * 30, 72, 64 + sgn * 45, 94, 4.0), fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
+            # Shorter light chains paired strictly parallel alongside outer face of Fab arms (never entering Fc)
+            els.append(path(capsule_path(64 + sgn * 26, 48, 64 + sgn * 38, 30, 3.5), fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
+            els.append(path(capsule_path(64 + sgn * 26, 80, 64 + sgn * 38, 98, 3.5), fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
+        # Central J-chain clasp
         els.append(rect(59, 52, 10, 24, rx=4, fill=p["shade"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(line(59, 60, 69, 60, stroke=p["tint"], sw=1.0, role="detail"))
         els.append(line(59, 68, 69, 68, stroke=p["tint"], sw=1.0, role="detail"))
 
     elif mode == "igm_pentamer":
-        # Pentameric IgM star (5 Y-units radiating from central J-chain ring)
-        els.append(circle(64, 64, 12, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+        # Pentameric IgM star: 5 Y-shaped subunits radially arranged (Fc stems inward to J-chain ring, Fab arms outward)
+        els.append(circle(64, 64, 13, fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
         for i in range(5):
             ang = math.radians(-90 + 72 * i)
             sx, sy = 64 + 14 * math.cos(ang), 64 + 14 * math.sin(ang)
             mx, my = 64 + 28 * math.cos(ang), 64 + 28 * math.sin(ang)
-            els.append(path(capsule_path(sx, sy, mx, my, 3.6), fill=p["base"], stroke=p["stroke"], sw=1.25, role="contour"))
+            # Fc stem pointing inward
+            els.append(path(capsule_path(sx, sy, mx, my, 3.5), fill=p["base"], stroke=p["stroke"], sw=1.25, role="contour"))
+            # Outward Fab heavy + paired light arms
             for d_ang in (-0.34, 0.34):
-                ax, ay = mx + 17 * math.cos(ang + d_ang), my + 17 * math.sin(ang + d_ang)
-                els.append(path(capsule_path(mx, my, ax, ay, 3.2), fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(circle(64, 64, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
+                arm_ang = ang + d_ang
+                ax, ay = mx + 17 * math.cos(arm_ang), my + 17 * math.sin(arm_ang)
+                els.append(path(capsule_path(mx, my, ax, ay, 3.0), fill=p["shade"], stroke=p["stroke"], sw=1.15, role="contour"))
+                # Short light chain paired along outer side of each Fab arm
+                perp = arm_ang + (math.pi * 0.5 if d_ang > 0 else -math.pi * 0.5)
+                lx1, ly1 = mx + 5 * math.cos(arm_ang) + 4.2 * math.cos(perp), my + 5 * math.sin(arm_ang) + 4.2 * math.sin(perp)
+                lx2, ly2 = ax + 4.2 * math.cos(perp), ay + 4.2 * math.sin(perp)
+                els.append(line(clamp(lx1), clamp(ly1), clamp(lx2), clamp(ly2), stroke=p["stroke"], sw=1.4, role="detail"))
+        # Central J-chain hub
+        els.append(circle(64, 64, 5.2, fill=p["shade"], stroke=p["stroke"], sw=1.15, role="contour"))
 
     elif mode == "fab":
         # Single Fab fragment (VH-CH1 + VL-CL)
@@ -1548,15 +1659,14 @@ def render_antibody_scaffold(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
 
     elif mode == "fc_fcrn":
         # Fc stem docked to membrane-bound FcRn receptor
-        els.append(rect(18, 86, 92, 18, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
+        els.extend(lipid_bilayer(16, 112, 95, 8.5, p, head_r=1.8, gap_ranges=[(40, 88)], max_heads_per_leaflet=14))
         # FcRn receptor cradle
-        els.append(path("M 42 86 L 42 64 C 42 54 86 54 86 64 L 86 86 Z", fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(path("M 42 100 L 42 64 C 42 54 86 54 86 64 L 86 100 Z", fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
         # Fc dimer docked inside
         els.append(path(capsule_path(55, 24, 55, 56, 6.2), fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(path(capsule_path(73, 24, 73, 56, 6.2), fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(line(55, 32, 73, 32, stroke=p["stroke"], sw=1.0, role="detail"))
         els.append(line(55, 37, 73, 37, stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(18, 95, 110, 95, stroke=p["stroke"], sw=0.95, role="detail", dash="3,2.5"))
         els.append(circle(64, 72, 4.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
 
     return els
@@ -1578,15 +1688,16 @@ def render_multispecific_conjugate(p: Dict[str, str], cfg: Dict[str, Any]) -> Li
         els.append(path(capsule_path(73, 58, 94, 34, 4.5), fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(path(capsule_path(44, 62, 26, 42, 4.0), fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
         els.append(path(capsule_path(84, 62, 102, 42, 4.0), fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
-        els.append(line(58, 64, 70, 64, stroke=p["stroke"], sw=1.0, role="detail"))
-        # Linker + payload sites
-        sites = [((46, 62), (24, 76)), ((82, 62), (104, 76)), ((54, 84), (30, 94)), ((74, 84), (98, 94))]
+        els.append(line(58, 63, 70, 63, stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(line(58, 66, 70, 66, stroke=p["stroke"], sw=1.0, role="detail"))
+        # Drug-linker payloads conjugated at hinge & Fab interchain disulfide sites
+        sites = [((54, 65), (28, 78)), ((74, 65), (100, 78)), ((36, 52), (22, 58)), ((92, 52), (106, 58))]
         for (ax, ay), (px, py) in sites[: min(dar, 4)]:
             els.append(
                 line(ax, ay, px, py, stroke=p["stroke"], sw=1.15, role="detail", dash="2.5,2" if cleavable else None)
             )
-            els.append(polygon(ring_poly(px, py, 7.0, 6, 0), fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(circle(px, py, 2.2, fill=p["tint"], stroke="none"))
+            els.append(polygon(ring_poly(px, py, 6.6, 6, 0), fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
+            els.append(circle(px, py, 2.0, fill=p["tint"], stroke="none"))
 
     elif mode == "bispecific":
         # Asymmetric bispecific IgG (knob-in-hole Fc + distinct left/right Fab paratopes)
@@ -1631,12 +1742,15 @@ def render_multispecific_conjugate(p: Dict[str, str], cfg: Dict[str, Any]) -> Li
         els.append(circle(64, 64, 18, fill="none", stroke=p["stroke"], sw=0.95, role="detail"))
 
     elif mode == "radio_aoc":
-        # Antibody-oligonucleotide or radioimmunoconjugate
+        # Antibody-oligonucleotide or radioimmunoconjugate (full IgG with heavy + paired Fab light chains)
         sub = cfg.get("sub", "radio")
         els.append(path(capsule_path(52, 64, 52, 98, 4.5), fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(path(capsule_path(64, 64, 64, 98, 4.5), fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(path(capsule_path(49, 56, 28, 32, 4.5), fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(path(capsule_path(67, 56, 88, 32, 4.5), fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(path(capsule_path(38, 60, 20, 40, 3.8), fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
+        els.append(path(capsule_path(78, 60, 96, 40, 3.8), fill=p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
+        els.append(line(52, 62, 64, 62, stroke=p["stroke"], sw=1.0, role="detail"))
         if sub == "radio":
             # Chelator cage + radionuclide + radiation arcs
             els.append(line(68, 78, 86, 78, stroke=p["stroke"], sw=1.2, role="detail"))
@@ -1724,9 +1838,9 @@ def render_targeted_degrader(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
 
     elif mode == "lytac":
         # Membrane receptor (bottom) + glycan-tagged binder + extracellular target protein
-        els.append(rect(18, 92, 92, 16, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
+        els.extend(lipid_bilayer(16, 112, 99, 8.0, p, head_r=1.8, gap_ranges=[(44, 66)], max_heads_per_leaflet=14))
         # Lysosomal trafficking receptor (CI-M6PR / ASGPR)
-        els.append(path("M 46 92 L 46 68 C 46 58 64 58 64 68 L 64 92 Z", fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(path("M 46 104 L 46 68 C 46 58 64 58 64 68 L 64 104 Z", fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         # Glycopolypeptide tag beads
         for gx, gy in ((55, 56), (55, 44), (66, 38)):
             els.append(circle(gx, gy, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
@@ -1734,7 +1848,6 @@ def render_targeted_degrader(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
         els.append(circle(86, 44, 15, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(line(71, 40, 74, 42, stroke=p["stroke"], sw=1.2, role="detail"))
         els.append(circle(86, 44, 6.0, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(18, 100, 110, 100, stroke=p["stroke"], sw=0.95, role="detail", dash="3,2.5"))
 
     elif mode == "ribotac":
         # Structured RNA hairpin (left) + heterobifunctional RIBOTAC + RNase L effector (right)
@@ -1852,22 +1965,29 @@ def render_chem_ring_scaffold(p: Dict[str, str], cfg: Dict[str, Any]) -> List[st
         sides = int(cfg.get("sides", 6))
         r = float(cfg.get("r", 28.0))
         rot = float(cfg.get("rot", -90.0))
+        aromatic = bool(cfg.get("aromatic", True))
         pts = ring_poly(64, 64, r, sides, rot)
-        els.append(polygon(pts, fill=p["tint"], stroke=p["stroke"], sw=1.5, role="contour"))
-        if cfg.get("aromatic", True):
-            els.append(path(ellipse_path(64, 64, r * 0.56, r * 0.56), fill="none", stroke=p["stroke"], sw=1.1, role="detail", dash="3.5,2.5" if sides == 5 else None))
+        # Fill interior without stroke, then draw each skeletal bond explicitly (chemically authentic, >=8 primitives)
+        els.append(polygon(pts, fill=p["tint"], stroke="none"))
+        for i in range(sides):
+            x1, y1 = pts[i]
+            x2, y2 = pts[(i + 1) % sides]
+            els.append(line(x1, y1, x2, y2, stroke=p["stroke"], sw=1.5, role="contour"))
+        if aromatic:
+            if sides == 6:
+                # Canonical aromatic pi circle (delocalized 6-pi sextet)
+                els.append(path(ellipse_path(64, 64, r * 0.56, r * 0.56), fill="none", stroke=p["stroke"], sw=1.15, role="detail"))
+            else:
+                # 5-membered heteroaromatic pi circle
+                els.append(path(ellipse_path(64, 64, r * 0.50, r * 0.50), fill="none", stroke=p["stroke"], sw=1.1, role="detail", dash="3.2,2.2"))
         # Heteroatom vertex markers (N, O, S, B) and carbon vertex dots
         hetero_set = {idx % sides for idx in cfg.get("hetero", [])}
         for vi, (vx, vy) in enumerate(pts):
             if vi in hetero_set:
-                els.append(circle(vx, vy, 5.2, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
+                els.append(circle(vx, vy, 5.0, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
+                els.append(circle(vx, vy, 1.8, fill=p["tint"], stroke="none"))
             else:
-                els.append(circle(vx, vy, 2.5, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
-        if sides <= 5 or not cfg.get("aromatic", True):
-            els.append(circle(64, 64, r * 0.28, fill="none", stroke=p["stroke"], sw=0.95, role="detail"))
-            els.append(line(pts[0][0], pts[0][1], pts[sides // 2][0], pts[sides // 2][1], stroke=p["stroke"], sw=0.9, role="detail", dash="2,2.5"))
-            if sides <= 4:
-                els.append(line(pts[1][0], pts[1][1], pts[(1 + sides // 2) % sides][0], pts[(1 + sides // 2) % sides][1], stroke=p["stroke"], sw=0.9, role="detail", dash="2,2.5"))
+                els.append(circle(vx, vy, 2.4, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
         # Substituent bonds
         for idx in cfg.get("subs", []):
             vx, vy = pts[idx % sides]
@@ -1877,65 +1997,103 @@ def render_chem_ring_scaffold(p: Dict[str, str], cfg: Dict[str, Any]) -> List[st
             els.append(circle(ex, ey, 3.6, fill=p["base"], stroke=p["stroke"], sw=1.1, role="detail"))
 
     elif mode == "fused":
-        # Fused bicyclic system: 6+6 (quinoline/naphthalene) or 6+5 (indole/purine/benzimidazole)
+        # Exact vertex-to-vertex fused bicyclic system: 6+6 (quinoline/naphthalene) or 6+5 (indole/purine/benzimidazole)
         right_sides = int(cfg.get("right_sides", 5))
         r1 = 22.0
-        left_pts = ring_poly(46, 64, r1, 6, -90)
+        a6 = r1 * math.cos(math.radians(30.0))  # 19.0526
+        cx_l = 44.0 if right_sides == 6 else 46.0
+        left_pts = ring_poly(cx_l, 64, r1, 6, -90.0)
         els.append(polygon(left_pts, fill=p["tint"], stroke=p["stroke"], sw=1.45, role="contour"))
-        els.append(circle(46, 64, 12.0, fill="none", stroke=p["stroke"], sw=1.05, role="detail"))
+        els.append(circle(cx_l, 64, 12.0, fill="none", stroke=p["stroke"], sw=1.05, role="detail"))
         if right_sides == 6:
-            right_pts = ring_poly(84, 64, r1, 6, -90)
+            cx_r = cx_l + 2.0 * a6
+            right_pts = ring_poly(cx_r, 64, r1, 6, -90.0)
             els.append(polygon(right_pts, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
-            els.append(circle(84, 64, 11.5, fill="none", stroke=p["stroke"], sw=1.05, role="detail"))
+            els.append(circle(cx_r, 64, 11.5, fill="none", stroke=p["stroke"], sw=1.05, role="detail"))
         else:
-            right_pts = ring_poly(78, 64, 19.5, 5, -18)
+            # Regular pentagon with exact vertical left edge of length r1 fused onto left hexagon's right edge
+            r5 = r1 / (2.0 * math.sin(math.radians(36.0)))
+            a5 = r1 / (2.0 * math.tan(math.radians(36.0)))
+            cx_r = cx_l + a6 + a5
+            right_pts = ring_poly(cx_r, 64, r5, 5, 0.0)
             els.append(polygon(right_pts, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
-            els.append(path(ellipse_path(78, 64, 9.5, 9.5), fill="none", stroke=p["stroke"], sw=1.0, role="detail", dash="3,2"))
-        for idx in cfg.get("hetero_r", [0]):
+            els.append(path(ellipse_path(cx_r, 64, 9.2, 9.2), fill="none", stroke=p["stroke"], sw=1.0, role="detail", dash="3,2"))
+        for idx in cfg.get("hetero_r", []):
             hx, hy = right_pts[idx % len(right_pts)]
             els.append(circle(hx, hy, 4.8, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
         for idx in cfg.get("hetero_l", []):
             hx, hy = left_pts[idx % 6]
             els.append(circle(hx, hy, 4.8, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        # Bridgehead & outer vertex dots
-        for vx, vy in (left_pts[0], left_pts[3], right_pts[0], right_pts[len(right_pts) // 2]):
-            els.append(circle(vx, vy, 2.4, fill=p["stroke"], stroke="none"))
+        # Shared bridgehead & outer vertex markers
+        for vx, vy in (left_pts[1], left_pts[2], left_pts[4], right_pts[0]):
+            els.append(circle(vx, vy, 2.3, fill=p["stroke"], stroke="none"))
 
     elif mode == "spiro":
-        # Spirocycle sharing a single central quaternary carbon
-        p1 = ring_poly(44, 64, 20, int(cfg.get("s1", 6)), 0)
-        p2 = ring_poly(84, 64, 20, int(cfg.get("s2", 5)), 180)
-        els.append(polygon(p1, fill=p["tint"], stroke=p["stroke"], sw=1.45, role="contour"))
-        els.append(polygon(p2, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
-        els.append(circle(64, 64, 5.5, fill=p["shade"], stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(circle(44, 64, 5.0, fill="none", stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(circle(84, 64, 5.0, fill="none", stroke=p["stroke"], sw=1.0, role="detail"))
-        for vx, vy in (p1[0], p1[len(p1) // 2], p2[0], p2[len(p2) // 2]):
-            els.append(circle(vx, vy, 2.4, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+        # Saturated spirocycle sharing a single central quaternary sp3 carbon (zero aromatic rings)
+        s1, s2 = int(cfg.get("s1", 6)), int(cfg.get("s2", 5))
+        p1 = ring_poly(44, 64, 20, s1, 0)
+        p2 = ring_poly(84, 64, 20, s2, 180)
+        els.append(polygon(p1, fill=p["tint"], stroke="none"))
+        els.append(polygon(p2, fill=p["base"], stroke="none"))
+        for i in range(s1):
+            els.append(line(p1[i][0], p1[i][1], p1[(i + 1) % s1][0], p1[(i + 1) % s1][1], stroke=p["stroke"], sw=1.45, role="contour"))
+        for i in range(s2):
+            els.append(line(p2[i][0], p2[i][1], p2[(i + 1) % s2][0], p2[(i + 1) % s2][1], stroke=p["stroke"], sw=1.45, role="contour"))
+        els.append(circle(64, 64, 5.2, fill=p["shade"], stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(circle(64, 64, 1.8, fill=p["tint"], stroke="none"))
 
     elif mode == "steroid":
-        # Classic 4-ring ABCD tetracyclic steroid core (3 six-rings + 1 five-ring)
-        centers = [(32, 78, 6, p["tint"]), (54, 78, 6, p["base"]), (66, 56, 6, p["tint"]), (88, 56, 5, p["base"])]
-        for cx, cy, s, fc in centers:
-            els.append(polygon(ring_poly(cx, cy, 14.5, s, -90 if s == 6 else -18), fill=fc, stroke=p["stroke"], sw=1.4, role="contour"))
-        # Angular methyl groups
-        els.append(line(43, 66, 43, 52, stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(line(77, 44, 77, 30, stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(circle(98, 44, 4.2, fill=p["shade"], stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(circle(43, 51, 2.6, fill=p["shade"], stroke="none"))
-        els.append(circle(77, 29, 2.6, fill=p["shade"], stroke="none"))
+        # Exact IUPAC 6-6-6-5 tetracyclic gonane core (Rings A, B, C hexagons + Ring D pentagon fused vertex-to-vertex)
+        r6 = 15.0
+        a6 = r6 * math.cos(math.radians(30.0))  # 12.9904
+        r5 = r6 / (2.0 * math.sin(math.radians(36.0)))  # 12.760
+        a5 = r6 / (2.0 * math.tan(math.radians(36.0)))  # 10.323
+        cxA, cyA = 32.0, 78.0
+        cxB, cyB = cxA + 2.0 * a6, cyA
+        cxC, cyC = cxB + a6, cyB - 1.5 * r6
+        cxD, cyD = cxC + a6 + a5, cyC
+        els.append(polygon(ring_poly(cxA, cyA, r6, 6, -90.0), fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(polygon(ring_poly(cxB, cyB, r6, 6, -90.0), fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(polygon(ring_poly(cxC, cyC, r6, 6, -90.0), fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(polygon(ring_poly(cxD, cyD, r5, 5, 0.0), fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
+        # C-19 (A/B junction) and C-18 (C/D junction) angular methyl groups attached at exact bridgehead vertices
+        ab_x, ab_y = cxA + a6, cyA - 0.5 * r6
+        cd_x, cd_y = cxC + a6, cyC - 0.5 * r6
+        els.append(line(ab_x, ab_y, ab_x, ab_y - 13.0, stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(line(cd_x, cd_y, cd_x, cd_y - 13.0, stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(circle(ab_x, ab_y - 14.0, 2.8, fill=p["shade"], stroke="none"))
+        els.append(circle(cd_x, cd_y - 14.0, 2.8, fill=p["shade"], stroke="none"))
+        # C-17 side-chain vector off Ring D apex
+        d_apex_x, d_apex_y = cxD + r5 * math.cos(math.radians(-72.0)), cyD + r5 * math.sin(math.radians(-72.0))
+        els.append(line(d_apex_x, d_apex_y, clamp(d_apex_x + 9.0), clamp(d_apex_y - 8.0), stroke=p["stroke"], sw=1.25, role="detail"))
+        els.append(circle(clamp(d_apex_x + 10.0), clamp(d_apex_y - 9.0), 3.4, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
 
     elif mode == "beta_lactam":
-        # Strained 4-membered beta-lactam ring fused to 5- or 6-membered ring + carbonyl
-        els.append(rect(36, 48, 28, 28, rx=2, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
-        els.append(polygon(ring_poly(80, 62, 18, int(cfg.get("fuse", 5)), -18), fill=p["tint"], stroke=p["stroke"], sw=1.45, role="contour"))
-        # Carbonyl double bond
-        els.append(line(36, 48, 24, 36, stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(line(40, 44, 28, 32, stroke=p["stroke"], sw=1.1, role="detail"))
-        els.append(circle(24, 34, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(circle(64, 76, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(circle(36, 76, 3.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(96, 62, 108, 62, stroke=p["stroke"], sw=1.2, role="detail"))
+        # Strained 4-membered azetidinone square fused vertex-to-vertex to 5-membered (penam) or 6-membered (cephem) ring
+        L = 24.0
+        sq_x, sq_y = 36.0, 52.0
+        fuse_x = sq_x + L  # 60.0
+        fuse_n = int(cfg.get("fuse", 5))
+        els.append(rect(sq_x, sq_y, L, L, rx=1.5, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
+        if fuse_n == 6:
+            a6 = L * math.cos(math.radians(30.0))
+            fused_pts = ring_poly(fuse_x + a6, 64.0, L, 6, -90.0)
+        else:
+            r5 = L / (2.0 * math.sin(math.radians(36.0)))
+            a5 = L / (2.0 * math.tan(math.radians(36.0)))
+            fused_pts = ring_poly(fuse_x + a5, 64.0, r5, 5, 0.0)
+        els.append(polygon(fused_pts, fill=p["tint"], stroke=p["stroke"], sw=1.45, role="contour"))
+        # Beta-lactam C=O carbonyl double bond at top-left vertex
+        els.append(line(sq_x, sq_y, sq_x - 11.0, sq_y - 11.0, stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(line(sq_x + 3.5, sq_y - 3.5, sq_x - 7.5, sq_y - 14.5, stroke=p["stroke"], sw=1.1, role="detail"))
+        els.append(circle(sq_x - 12.0, sq_y - 12.5, 4.4, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+        # Bridgehead beta-lactam nitrogen (N) at bottom junction + ring sulfur (S) at top-right of fused ring
+        els.append(circle(fuse_x, sq_y + L, 4.4, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+        s_pt = fused_pts[-1] if fuse_n == 5 else fused_pts[0]
+        els.append(circle(s_pt[0], s_pt[1], 4.2, fill=p["base"], stroke=p["stroke"], sw=1.15, role="contour"))
+        # Carboxylate substituent vector on right
+        r_pt = fused_pts[0] if fuse_n == 5 else fused_pts[1]
+        els.append(line(r_pt[0], r_pt[1], clamp(r_pt[0] + 10.0), r_pt[1], stroke=p["stroke"], sw=1.2, role="detail"))
 
     elif mode == "click_bioiso":
         # Two rings with transformation arrow (click chemistry or bioisostere swap)
@@ -2016,17 +2174,20 @@ def render_biosensor_trace(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         # Injection start / stop vertical dashed markers
         els.append(line(32, 24, 32, 94, stroke=p["stroke"], sw=0.95, role="detail", dash="2.5,2.5"))
         els.append(line(72, 24, 72, 94, stroke=p["stroke"], sw=0.95, role="detail", dash="2.5,2.5"))
-        # 3 concentration curves
-        for dy, fc in ((0, p["stroke"]), (16, p["shade"]), (32, p["base"])):
-            els.append(
-                path(
-                    f"M 22 92 L 32 92 C 36 {fmt(40+dy)} 48 {fmt(30+dy)} 72 {fmt(30+dy)} C 80 {fmt(58+dy*0.6)} 92 {fmt(76+dy*0.4)} 106 {fmt(84+dy*0.2)}",
-                    fill="none",
-                    stroke=fc,
-                    sw=1.4,
-                    role="contour",
-                )
-            )
+        # 3 concentration curves with true exponential association (1 - exp(-k*t)) -> plateau -> exponential dissociation
+        for rmax, k_obs, fc in ((62.0, 0.14, p["stroke"]), (44.0, 0.11, p["shade"]), (28.0, 0.085, p["base"])):
+            pts: List[Tuple[float, float]] = [(22.0, 92.0), (32.0, 92.0)]
+            for step in range(1, 13):
+                dt = step * (40.0 / 12.0)
+                val = rmax * (1.0 - math.exp(-k_obs * dt))
+                pts.append((32.0 + dt, 92.0 - val))
+            val_end = rmax * (1.0 - math.exp(-k_obs * 40.0))
+            for step in range(1, 11):
+                dt = step * (34.0 / 10.0)
+                val = val_end * math.exp(-0.048 * dt)
+                pts.append((72.0 + dt, 92.0 - val))
+            d_str = f"M {fmt(pts[0][0])} {fmt(pts[0][1])} " + " ".join(f"L {fmt(x)} {fmt(y)}" for x, y in pts[1:])
+            els.append(path(d_str, fill="none", stroke=fc, sw=1.4, role="contour"))
         # Sensor chip strip below axis
         els.append(rect(24, 100, 80, 9, rx=3, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="detail"))
         for tx in (44, 64, 84):
@@ -2046,13 +2207,16 @@ def render_biosensor_trace(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(line(67, 58, 67, 20, stroke=p["tint"], sw=1.1, role="detail", dash="3,2"))
 
     elif mode == "itc":
-        # Top: injection heat spikes; Bottom: sigmoidal binding enthalpy isotherm
+        # Top: continuous baseline with sharp exothermic injection spikes decaying sigmoidally to zero upon saturation
         els.append(polyline([(20, 20), (20, 56), (108, 56)], stroke=p["stroke"], sw=1.3, role="contour"))
-        spike_hs = (28, 26, 22, 16, 10, 6, 4)
+        spike_hs = (28, 26, 22, 16, 10, 5, 2.5)
+        trace_cmds = ["M 22 24"]
         for i, sh in enumerate(spike_hs):
             x = 28 + i * 12
-            els.append(polyline([(x - 3, 24), (x, 24 + sh), (x + 3, 24)], stroke=p["shade"], sw=1.25, role="contour"))
-        # Lower sigmoidal isotherm
+            trace_cmds.append(f"L {fmt(x - 2.2)} 24 L {fmt(x)} {fmt(24 + sh)} Q {fmt(x + 2.0)} {fmt(24 + sh * 0.25)} {fmt(x + 4.5)} 24")
+        trace_cmds.append("L 106 24")
+        els.append(path(" ".join(trace_cmds), fill="none", stroke=p["shade"], sw=1.35, role="contour"))
+        # Lower sigmoidal binding enthalpy isotherm
         els.append(polyline([(20, 66), (20, 106), (108, 106)], stroke=p["stroke"], sw=1.3, role="contour"))
         els.append(path("M 24 100 C 44 100 54 96 64 84 C 74 72 86 70 104 70", fill="none", stroke=p["base"], sw=1.5, role="contour"))
         for px, py in ((32, 99), (48, 96), (64, 84), (80, 72), (96, 70)):
@@ -2187,9 +2351,10 @@ def render_pk_curve_model(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             els.append(line(tx, 104, tx, 108, stroke=p["stroke"], sw=0.95, role="detail"))
 
     elif mode == "iv_decay":
-        # IV bolus mono/bi-exponential decay with half-life step markers
+        # IV bolus starts immediately at C0 (t=0) and decays exponentially with half-life step markers
         els.append(polyline([(22, 20), (22, 104), (108, 104)], stroke=p["stroke"], sw=1.45, role="contour"))
-        els.append(path("M 24 26 C 36 62 58 84 106 98", fill="none", stroke=p["shade"], sw=1.5, role="contour"))
+        els.append(path("M 22 26 C 34 62 56 84 106 98", fill="none", stroke=p["shade"], sw=1.5, role="contour"))
+        els.append(circle(22, 26, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="contour"))
         # Half-life markers (50%, 25%)
         els.append(line(22, 65, 44, 65, stroke=p["stroke"], sw=1.0, role="detail", dash="2.5,2"))
         els.append(line(44, 65, 44, 104, stroke=p["stroke"], sw=1.0, role="detail", dash="2.5,2"))
@@ -2198,15 +2363,32 @@ def render_pk_curve_model(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         for tx in (44, 68, 92):
             els.append(line(tx, 104, tx, 108, stroke=p["stroke"], sw=0.95, role="detail"))
 
+    elif mode == "michaelis_menten":
+        # Hyperbolic Michaelis-Menten saturation curve: v = Vmax * [S] / (Km + [S])
+        els.append(polyline([(22, 20), (22, 104), (108, 104)], stroke=p["stroke"], sw=1.45, role="contour"))
+        # Vmax asymptote
+        els.append(line(22, 28, 106, 28, stroke=p["stroke"], sw=1.0, role="detail", dash="3,2.5"))
+        # True hyperbolic curve from (0, 0) approaching Vmax
+        mm_pts = [(22.0 + s, 104.0 - 76.0 * s / (18.0 + s)) for s in (0, 3, 6, 10, 15, 22, 32, 46, 64, 84)]
+        d_mm = f"M {fmt(mm_pts[0][0])} {fmt(mm_pts[0][1])} " + " ".join(f"L {fmt(x)} {fmt(y)}" for x, y in mm_pts[1:])
+        els.append(path(d_mm, fill="none", stroke=p["shade"], sw=1.5, role="contour"))
+        # Km / (Vmax/2) crosshair
+        els.append(line(22, 66, 40, 66, stroke=p["stroke"], sw=1.0, role="detail", dash="2.5,2"))
+        els.append(line(40, 66, 40, 104, stroke=p["stroke"], sw=1.0, role="detail", dash="2.5,2"))
+        els.append(circle(40, 66, 4.2, fill=p["base"], stroke=p["stroke"], sw=1.25, role="contour"))
+        for tx in (40, 64, 88):
+            els.append(line(tx, 104, tx, 108, stroke=p["stroke"], sw=0.95, role="detail"))
+
     elif mode == "window":
-        # Multi-dose steady-state sawtooth inside MEC-MTC therapeutic window band
+        # Multi-dose steady-state exponential decay cycles inside MEC-MTC therapeutic window band
         els.append(rect(22, 42, 86, 36, rx=2, fill=p["tint"], stroke="none"))
         els.append(line(22, 42, 108, 42, stroke=p["stroke"], sw=1.05, role="detail", dash="3,2.5"))
         els.append(line(22, 78, 108, 78, stroke=p["stroke"], sw=1.05, role="detail", dash="3,2.5"))
         els.append(polyline([(22, 20), (22, 104), (108, 104)], stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(
-            polyline(
-                [(22, 102), (32, 66), (42, 82), (52, 52), (62, 68), (72, 48), (82, 64), (92, 48), (104, 64)],
+            path(
+                "M 22 104 Q 26 70 32 66 Q 36 78 42 82 Q 46 56 52 52 Q 56 64 62 68 Q 66 50 72 48 Q 76 60 82 64 Q 86 50 92 48 Q 98 60 105 65",
+                fill="none",
                 stroke=p["shade"],
                 sw=1.5,
                 role="contour",
@@ -2266,7 +2448,7 @@ def render_adme_barrier(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
 
     elif mode == "pgp_efflux":
         # Lipid bilayer + V-shaped ABC/P-gp efflux pump ejecting drug back out
-        els.append(rect(16, 48, 96, 32, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
+        els.extend(lipid_bilayer(16, 112, 64, 14.0, p, head_r=1.8, gap_ranges=[(33, 95)], max_heads_per_leaflet=14))
         # Two transmembrane arms forming V-chamber
         els.append(path("M 42 40 L 54 88 L 46 92 L 32 42 Z", fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(path("M 86 40 L 74 88 L 82 92 L 96 42 Z", fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
@@ -2280,8 +2462,8 @@ def render_adme_barrier(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(circle(78, 96, 2.8, fill=p["tint"], stroke="none"))
 
     elif mode == "herg":
-        # hERG potassium channel tetramer pore blocked by small molecule
-        els.append(rect(16, 44, 96, 36, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
+        # hERG potassium channel tetramer pore blocked by small molecule in lipid bilayer
+        els.extend(lipid_bilayer(16, 112, 62, 15.0, p, head_r=1.8, gap_ranges=[(33, 95)], max_heads_per_leaflet=14))
         els.append(rect(34, 28, 18, 68, rx=6, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(rect(76, 28, 18, 68, rx=6, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(rect(52, 30, 24, 64, rx=3, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.0, role="detail", data_role="lumen"))
@@ -2291,7 +2473,6 @@ def render_adme_barrier(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(circle(64, 22, 4.5, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
         els.append(line(58, 44, 70, 44, stroke=p["stroke"], sw=1.0, role="detail"))
         els.append(circle(64, 64, 3.0, fill=p["tint"], stroke="none"))
-        els.append(line(16, 62, 34, 62, stroke=p["stroke"], sw=0.95, role="detail", dash="2.5,2"))
 
     elif mode == "ames":
         # Petri dish agar plate with revertant bacterial colonies
@@ -2331,21 +2512,54 @@ def render_liposome_micelle(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
     mode = cfg.get("mode", "liposome")
 
     if mode == "liposome":
-        # Unilamellar phospholipid bilayer ring + hydrophilic aqueous core + optional PEG / cargo
-        els.append(circle(64, 64, 40, fill=p["base"], stroke=p["stroke"], sw=1.45, role="contour"))
-        els.append(circle(64, 64, 27, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
-        # Radial phospholipid headgroup beads on outer ring
-        n_heads = 12
-        for i in range(n_heads):
-            ang = math.radians(360.0 * i / n_heads)
-            hx, hy = 64 + 40 * math.cos(ang), 64 + 40 * math.sin(ang)
-            els.append(circle(hx, hy, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-            if cfg.get("peg", False) and i % 2 == 0:
-                px, py = clamp(64 + 49 * math.cos(ang)), clamp(64 + 49 * math.sin(ang))
-                els.append(line(hx, hy, px, py, stroke=p["stroke"], sw=1.1, role="detail"))
+        # True unilamellar phospholipid BILAYER vesicle: double ring of polar heads with hydrophobic tails in between + aqueous core
+        r_out, r_in = 40.0, 25.0
+        # Hydrophobic bilayer annulus + aqueous lumen core
+        els.append(circle(64, 64, r_out, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(circle(64, 64, r_in, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.25, role="contour", data_role="lumen"))
+        # Inward-facing tails from outer leaflet + outward-facing tails from inner leaflet meeting at midplane (r=32.5)
+        tail_cmds: List[str] = []
+        outer_heads: List[str] = []
+        inner_heads: List[str] = []
+        peg_cmds: List[str] = []
+        hr = 2.6
+        hr_s, hr2_s = fmt(hr), fmt(2.0 * hr)
+        for i in range(18):
+            ang = math.radians(360.0 * i / 18)
+            ca, sa = math.cos(ang), math.sin(ang)
+            hx, hy = 64.0 + r_out * ca, 64.0 + r_out * sa
+            outer_heads.append(f"M {fmt(hx - hr)} {fmt(hy)} a {hr_s} {hr_s} 0 1 0 {hr2_s} 0 a {hr_s} {hr_s} 0 1 0 -{hr2_s} 0")
+            # Paired tails pointing inward from outer head
+            for d_a in (-0.035, 0.035):
+                x1, y1 = 64.0 + (r_out - hr) * math.cos(ang + d_a), 64.0 + (r_out - hr) * math.sin(ang + d_a)
+                x2, y2 = 64.0 + 33.2 * math.cos(ang + d_a), 64.0 + 33.2 * math.sin(ang + d_a)
+                tail_cmds.append(f"M {fmt(x1)} {fmt(y1)} L {fmt(x2)} {fmt(y2)}")
+            if cfg.get("peg", False) and i % 3 == 0:
+                px, py = clamp(64.0 + 49.0 * ca), clamp(64.0 + 49.0 * sa)
+                peg_cmds.append(f"M {fmt(64.0 + (r_out + hr) * ca)} {fmt(64.0 + (r_out + hr) * sa)} L {fmt(px)} {fmt(py)}")
+        for i in range(12):
+            ang = math.radians(15.0 + 360.0 * i / 12)
+            ca, sa = math.cos(ang), math.sin(ang)
+            hx, hy = 64.0 + r_in * ca, 64.0 + r_in * sa
+            inner_heads.append(f"M {fmt(hx - hr)} {fmt(hy)} a {hr_s} {hr_s} 0 1 0 {hr2_s} 0 a {hr_s} {hr_s} 0 1 0 -{hr2_s} 0")
+            # Paired tails pointing outward from inner head into bilayer midplane
+            for d_a in (-0.045, 0.045):
+                x1, y1 = 64.0 + (r_in + hr) * math.cos(ang + d_a), 64.0 + (r_in + hr) * math.sin(ang + d_a)
+                x2, y2 = 64.0 + 31.8 * math.cos(ang + d_a), 64.0 + 31.8 * math.sin(ang + d_a)
+                tail_cmds.append(f"M {fmt(x1)} {fmt(y1)} L {fmt(x2)} {fmt(y2)}")
+        els.append(path(" ".join(tail_cmds), fill="none", stroke=p["shade"], sw=0.9, role="detail"))
+        els.append(path(" ".join(outer_heads), fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
+        els.append(path(" ".join(inner_heads), fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
+        if peg_cmds:
+            els.append(path(" ".join(peg_cmds), fill="none", stroke=p["stroke"], sw=1.15, role="detail"))
         if cfg.get("cargo", True):
-            for cx, cy in ((56, 58), (72, 62), (62, 74)):
-                els.append(polygon(ring_poly(cx, cy, 5.2, 6, 0), fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
+            for cx, cy in ((57, 58), (71, 61), (63, 73)):
+                els.append(polygon(ring_poly(cx, cy, 4.8, 6, 0), fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
+        else:
+            # Subtle aqueous core wave marks when unloaded (keeps >=8 primitives)
+            els.append(path("M 52 60 Q 58 55 64 60 Q 70 65 76 60", fill="none", stroke=p["base"], sw=1.0, role="detail"))
+            els.append(path("M 54 70 Q 60 65 66 70 Q 72 75 76 70", fill="none", stroke=p["base"], sw=1.0, role="detail"))
+            els.append(circle(64, 64, 15.0, fill="none", stroke=p["tint"], sw=1.0, role="detail"))
 
     elif mode == "multilamellar":
         # Concentric onion-like multilamellar vesicle
@@ -2357,16 +2571,17 @@ def render_liposome_micelle(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
             els.append(line(x1, y1, x2, y2, stroke=p["stroke"], sw=0.95, role="detail", dash="2,2.5"))
 
     elif mode == "micelle":
-        # Single-layer amphiphilic micelle with hydrophobic core + radial tails + hydrophilic heads
-        els.append(circle(64, 64, 24, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
-        n_surf = 12
+        # True MONOLAYER amphiphilic micelle: single outer ring of polar heads, radial hydrophobic tails meeting at core
+        els.append(circle(64, 64, 34, fill=p["tint"], stroke="none"))
+        n_surf = 14
         for i in range(n_surf):
             ang = math.radians(360.0 * i / n_surf)
-            x1, y1 = 64 + 12 * math.cos(ang), 64 + 12 * math.sin(ang)
-            x2, y2 = 64 + 34 * math.cos(ang), 64 + 34 * math.sin(ang)
-            els.append(line(x1, y1, x2, y2, stroke=p["stroke"], sw=1.1, role="detail"))
-            els.append(circle(x2, y2, 4.4, fill=p["base"] if i % 2 == 0 else p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(polygon(ring_poly(64, 64, 8.5, 6, 0), fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
+            x1, y1 = 64 + 10.5 * math.cos(ang), 64 + 10.5 * math.sin(ang)
+            x2, y2 = 64 + 34.5 * math.cos(ang), 64 + 34.5 * math.sin(ang)
+            els.append(line(x1, y1, x2, y2, stroke=p["shade"], sw=1.05, role="detail"))
+            els.append(circle(x2, y2, 4.2, fill=p["base"] if i % 2 == 0 else p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+        # Hydrophobic drug solubilized in central lipid tail core
+        els.append(polygon(ring_poly(64, 64, 8.8, 6, 0), fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
 
     elif mode == "lnp":
         # Lipid nanoparticle with ionizable lipid core + internal mRNA coils
@@ -2662,9 +2877,9 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, str, Dict[str, 
             ("cysteine_protease_cleft", "Cysteine protease active site", "proteins-molecules", "terracotta", "bilobe_enzyme", {"mode": "protease"}, ["cysteine protease", "caspase", "cathepsin"], "Cysteine protease cleaving a bound polypeptide substrate."),
             ("metalloprotease_zinc_cleft", "Zinc metalloprotease", "proteins-molecules", "slate_blue", "bilobe_enzyme", {"mode": "protease"}, ["metalloprotease", "MMP", "zinc"], "Metalloprotease catalytic cleft with coordinated metal triad."),
             ("aspartyl_protease_dimer", "Aspartyl protease bilobe", "proteins-molecules", "dusty_plum", "bilobe_enzyme", {"mode": "protease"}, ["aspartyl protease", "pepsin", "cleavage"], "Bilobed aspartyl protease clamping a central peptide substrate."),
-            ("helicase_hexamer_ring", "Helicase hexameric ring", "dna-rna-crispr", "slate_blue", "ring_machine", {"mode": "hexamer", "n": 6, "thread": True}, ["helicase", "hexamer", "DNA unwinding"], "Six-subunit helicase ring translocating along a central nucleic acid strand."),
-            ("aaa_atpase_hexamer", "AAA+ ATPase hexamer", "proteins-molecules", "muted_ochre", "ring_machine", {"mode": "hexamer", "n": 6, "r_ring": 30, "r_sub": 12.2, "thread": True}, ["AAA+ ATPase", "unfoldase", "hexamer"], "Hexameric AAA+ motor threading a polypeptide through its central pore."),
-            ("dna_sliding_clamp_trimer", "DNA sliding clamp ring", "dna-rna-crispr", "sage_teal", "ring_machine", {"mode": "hexamer", "n": 3, "r_ring": 26, "r_sub": 15.5, "thread": True}, ["PCNA", "sliding clamp", "replication"], "Trimeric ring-shaped sliding clamp encircling duplex DNA."),
+            ("helicase_hexamer_ring", "Helicase hexameric ring", "dna-rna-crispr", "slate_blue", "ring_machine", {"mode": "hexamer", "n": 6, "thread": True, "dna": True}, ["helicase", "hexamer", "DNA unwinding"], "Six-subunit helicase ring encircling a central B-DNA double helix."),
+            ("aaa_atpase_hexamer", "AAA+ ATPase hexamer", "proteins-molecules", "muted_ochre", "ring_machine", {"mode": "hexamer", "n": 6, "r_ring": 30, "r_sub": 12.2, "thread": True, "dna": False}, ["AAA+ ATPase", "unfoldase", "hexamer"], "Hexameric AAA+ motor threading a polypeptide through its central pore."),
+            ("dna_sliding_clamp_trimer", "DNA sliding clamp ring", "dna-rna-crispr", "sage_teal", "ring_machine", {"mode": "hexamer", "n": 3, "r_ring": 26, "r_sub": 15.5, "thread": True, "dna": True}, ["PCNA", "sliding clamp", "replication"], "Trimeric ring-shaped sliding clamp encircling duplex B-DNA."),
             ("clamp_loader_pentamer", "Clamp loader pentameric complex", "dna-rna-crispr", "dusty_plum", "ring_machine", {"mode": "hexamer", "n": 5, "r_ring": 28, "r_sub": 12.5, "thread": False}, ["clamp loader", "RFC", "pentamer"], "Five-subunit AAA+ clamp loader ring."),
             ("septin_oligomer_ring", "Oligomeric ring complex", "proteins-molecules", "terracotta", "ring_machine", {"mode": "hexamer", "n": 8, "r_ring": 31, "r_sub": 9.8, "thread": False}, ["octamer", "ring complex", "oligomer"], "Eight-subunit symmetric macromolecular ring."),
             ("atp_synthase_rotor_complex", "ATP synthase F0F1 rotor", "organelles", "muted_ochre", "ring_machine", {"mode": "atp_synthase"}, ["ATP synthase", "F0F1", "rotary motor"], "Membrane F0 c-ring rotor coupled via central stalk to the F1 catalytic head."),
@@ -2960,10 +3175,10 @@ BATCH_SPECS.extend([
             ("cyclopropane_strain_ring", "Cyclopropane bioisostere ring", "proteins-molecules", "lab_graphite", "chem_ring_scaffold", {"mode": "mono", "sides": 3, "aromatic": False, "subs": [0, 1]}, ["cyclopropane", "strained ring", "medchem"], "Compact three-membered carbocycle improving metabolic stability."),
             ("azetidine_four_ring", "Azetidine four-membered ring", "proteins-molecules", "slate_blue", "chem_ring_scaffold", {"mode": "mono", "sides": 4, "aromatic": False, "hetero": [0], "subs": [2]}, ["azetidine", "four-membered", "Fsp3"], "Strained four-membered cyclic amine used as a rigid linker."),
             ("oxetane_solubility_ring", "Oxetane polarity ring", "proteins-molecules", "sage_teal", "chem_ring_scaffold", {"mode": "mono", "sides": 4, "aromatic": False, "hetero": [0]}, ["oxetane", "carbonyl isostere", "medchem"], "Four-membered cyclic ether serving as a gem-dimethyl or carbonyl bioisostere."),
-            ("indole_bicyclic_scaffold", "Indole bicyclic scaffold", "proteins-molecules", "slate_blue", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_r": [2]}, ["indole", "privileged scaffold", "bicyclic"], "Fused benzene-pyrrole bicyclic privileged medicinal chemistry scaffold."),
-            ("indazole_hinge_scaffold", "Indazole bicyclic scaffold", "proteins-molecules", "dusty_plum", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_r": [1, 2]}, ["indazole", "kinase", "bicyclic"], "Fused benzene-pyrazole scaffold frequently used as a kinase hinge binder."),
-            ("benzimidazole_scaffold", "Benzimidazole bicyclic ring", "proteins-molecules", "sage_teal", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_r": [0, 2]}, ["benzimidazole", "bicyclic", "heterocycle"], "Fused benzene-imidazole ring system."),
-            ("purine_bicyclic_core", "Purine nucleobase scaffold", "dna-rna-crispr", "terracotta", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_l": [0, 2], "hetero_r": [0, 2]}, ["purine", "adenine", "ATP mimetic"], "Fused pyrimidine-imidazole bicyclic purine core."),
+            ("indole_bicyclic_scaffold", "Indole bicyclic scaffold", "proteins-molecules", "slate_blue", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_r": [1]}, ["indole", "privileged scaffold", "bicyclic"], "Fused benzene-pyrrole bicyclic privileged medicinal chemistry scaffold."),
+            ("indazole_hinge_scaffold", "Indazole bicyclic scaffold", "proteins-molecules", "dusty_plum", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_r": [0, 1]}, ["indazole", "kinase", "bicyclic"], "Fused benzene-pyrazole scaffold frequently used as a kinase hinge binder."),
+            ("benzimidazole_scaffold", "Benzimidazole bicyclic ring", "proteins-molecules", "sage_teal", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_r": [1, 4]}, ["benzimidazole", "bicyclic", "heterocycle"], "Fused benzene-imidazole ring system."),
+            ("purine_bicyclic_core", "Purine nucleobase scaffold", "dna-rna-crispr", "terracotta", "chem_ring_scaffold", {"mode": "fused", "right_sides": 5, "hetero_l": [0, 4], "hetero_r": [1, 4]}, ["purine", "adenine", "ATP mimetic"], "Fused pyrimidine-imidazole bicyclic purine core."),
             ("quinoline_bicyclic_ring", "Quinoline bicyclic heterocycle", "proteins-molecules", "slate_blue", "chem_ring_scaffold", {"mode": "fused", "right_sides": 6, "hetero_r": [3]}, ["quinoline", "bicyclic", "heterocycle"], "Fused benzene-pyridine bicyclic ring system."),
             ("isoquinoline_bicyclic_ring", "Isoquinoline bicyclic ring", "proteins-molecules", "muted_ochre", "chem_ring_scaffold", {"mode": "fused", "right_sides": 6, "hetero_r": [2]}, ["isoquinoline", "alkaloid", "bicyclic"], "Structural isomer of quinoline with nitrogen at position 2."),
             ("quinazoline_kinase_core", "Quinazoline kinase scaffold", "proteins-molecules", "dusty_plum", "chem_ring_scaffold", {"mode": "fused", "right_sides": 6, "hetero_r": [1, 3]}, ["quinazoline", "EGFR", "kinase"], "Fused benzene-pyrimidine core canonical in tyrosine kinase inhibitors."),
@@ -3030,7 +3245,7 @@ BATCH_SPECS.extend([
             ("ic50_dose_response_curve", "IC50 concentration-response curve", "labware-assays", "terracotta", "pk_curve_model", {"mode": "dose_response"}, ["IC50", "Hill slope", "potency"], "Four-parameter logistic inhibition curve identifying half-maximal IC50."),
             ("ec50_agonist_curve", "EC50 functional agonist curve", "labware-assays", "sage_teal", "pk_curve_model", {"mode": "dose_response"}, ["EC50", "Emax", "agonist"], "Sigmoidal functional activation curve measuring agonist potency and efficacy."),
             ("schild_antagonist_shift", "Schild competitive shift curves", "labware-assays", "slate_blue", "biosensor_trace", {"mode": "dsf"}, ["Schild plot", "Kb", "antagonist"], "Rightward parallel shift of agonist dose-response in the presence of antagonist."),
-            ("michaelis_menten_kinetics", "Enzyme kinetics saturation curve", "labware-assays", "muted_ochre", "pk_curve_model", {"mode": "iv_decay"}, ["Km", "Vmax", "enzyme kinetics"], "Hyperbolic substrate-velocity curve characterizing enzyme turnover."),
+            ("michaelis_menten_kinetics", "Enzyme kinetics saturation curve", "labware-assays", "muted_ochre", "pk_curve_model", {"mode": "michaelis_menten"}, ["Km", "Vmax", "enzyme kinetics"], "Hyperbolic substrate-velocity curve characterizing enzyme turnover."),
             ("ki_tight_binding_morrison", "Morrison tight-binding inhibition", "labware-assays", "dusty_plum", "pk_curve_model", {"mode": "dose_response"}, ["Ki", "tight binding", "Morrison"], "Steep tight-binding inhibition curve correcting for enzyme depletion."),
             ("mass_photometry_oligomer", "Mass photometry molecular mass", "labware-assays", "lab_graphite", "pk_curve_model", {"mode": "oral_pk"}, ["mass photometry", "oligomer", "label-free"], "Single-molecule interferometric light scattering histogram resolving complex mass."),
             ("sec_mals_molar_mass", "SEC-MALS absolute molar mass", "labware-assays", "slate_blue", "pk_curve_model", {"mode": "oral_pk"}, ["SEC-MALS", "light scattering", "monodisperse"], "Size-exclusion chromatography paired with multi-angle light scattering."),

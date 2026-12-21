@@ -4,18 +4,11 @@
   <path d="M 70 20 L 70 50 C 70 54 74 58 78 58 L 108 58" fill="none" stroke="#9E742B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 108 70 L 78 70 C 74 70 70 74 70 78 L 70 108" fill="none" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 58 108 L 58 78 C 58 74 54 70 50 70 L 20 70" fill="none" stroke="#9E742B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="28" y1="58" x2="28" y2="70" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="38" y1="58" x2="38" y2="70" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="48" y1="58" x2="48" y2="70" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="80" y1="58" x2="80" y2="70" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="90" y1="58" x2="90" y2="70" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="100" y1="58" x2="100" y2="70" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="28" x2="70" y2="28" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="38" x2="70" y2="38" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="48" x2="70" y2="48" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="80" x2="70" y2="80" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="90" x2="70" y2="90" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="100" x2="70" y2="100" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="58,18 55.69,22.2 60.31,22.2" fill="#73531D" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="110,58 105.8,55.69 105.8,60.31" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="70,110 72.31,105.8 67.69,105.8" fill="#73531D" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="18,70 22.2,72.31 22.2,67.69" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 28 58 L 28 70 M 38 58 L 38 70 M 48 58 L 48 70 M 80 58 L 80 70 M 90 58 L 90 70 M 100 58 L 100 70 M 58 28 L 70 28 M 58 38 L 70 38 M 58 48 L 70 48 M 58 80 L 70 80 M 58 90 L 70 90 M 58 100 L 70 100" fill="none" stroke="#C99A49" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 42 42 C 54 34 74 34 86 42" fill="none" stroke="#C99A49" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="88,43 85.16,38.31 82.52,42.89" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

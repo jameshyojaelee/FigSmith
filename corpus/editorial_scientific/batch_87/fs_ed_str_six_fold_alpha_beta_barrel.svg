@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_str_six_fold_alpha_beta_barrel: Six-fold alpha/beta barrel -->
   <circle cx="64" cy="64" r="42" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="15" fill="#FFFFFF" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
-  <circle cx="64" cy="30" r="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="76.6,42.18 76.6,51.18 68.8,46.68" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="93.44" cy="47" r="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="89.2,64 81.4,68.5 81.4,59.5" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="93.44" cy="81" r="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="76.6,85.82 68.8,81.32 76.6,76.82" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="98" r="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="51.4,85.82 51.4,76.82 59.2,81.32" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="34.56" cy="81" r="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="38.8,64 46.6,59.5 46.6,68.5" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="34.56" cy="47" r="7.2" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="51.4,42.18 59.2,46.68 51.4,51.18" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="13.5" fill="#FFFFFF" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <path d="M 64 30 L 74 46.68 M 93.44 47 L 84 64 M 93.44 81 L 74 81.32 M 64 98 L 54 81.32 M 34.56 81 L 44 64 M 34.56 47 L 54 46.68" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="30" r="6.8" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="78.33,49.18 69.67,49.18 74,41.68" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="93.44" cy="47" r="6.8" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="84,69 79.67,61.5 88.33,61.5" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="93.44" cy="81" r="6.8" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="69.67,83.82 74,76.32 78.33,83.82" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="98" r="6.8" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="49.67,78.82 58.33,78.82 54,86.32" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34.56" cy="81" r="6.8" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="44,59 48.33,66.5 39.67,66.5" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="34.56" cy="47" r="6.8" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="58.33,44.18 54,51.68 49.67,44.18" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
 </svg>

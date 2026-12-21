@@ -6,8 +6,9 @@
   <path d="M 27 95 L 52 90" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 33 100 L 49 97" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="37" cy="38" r="4" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 70 80 H 106" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 71 52 V 80" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 72 78 L 78 55 L 83 66 L 89 63 L 92 78 L 98 51 L 103 68 L 106 78 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 74 70 H 104" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 70 68 H 106" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 73 51 V 83" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 73 68 C 76 53 84 52 103 68 C 93 81 79 82 73 68 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 80 57 V 68" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 87 68 V 78" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

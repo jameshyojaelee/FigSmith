@@ -283,12 +283,13 @@ pub fn membrane_crossings(route: &Spine, membrane: &Spine) -> Vec<f64> {
             let u = (c - a).cross(r) / den;
             if (0.0..1.0).contains(&t) && (0.0..=1.0).contains(&u) {
                 let sv = route.length() * (i as f64 + t) / n as f64;
-                if out.last().is_none_or(|&l: &f64| (sv - l).abs() > 1.0) {
-                    out.push(sv);
-                }
+                out.push(sv);
             }
         }
     }
+    // One route segment can intersect several folds in reverse membrane order.
+    out.sort_by(f64::total_cmp);
+    out.dedup_by(|a, b| (*a - *b).abs() < 1e-8);
     out
 }
 

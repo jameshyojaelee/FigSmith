@@ -16,10 +16,12 @@ from typing import Any, Dict, List, Sequence, Tuple
 from svg_kit import (
     PALETTES,
     WHITE_LUMEN,
+    bdna_helix,
     circle,
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -153,24 +155,32 @@ def _node_glyph(
     ]
 
 
-def _bilayer(y: float, h: float, pal: Dict[str, str], x1: float = 16, x2: float = 112, curved: float = 0.0) -> List[str]:
-    s = pal["stroke"]
-    if abs(curved) < 0.1:
-        return [
-            rect(x1, y, x2 - x1, h, rx=3.0, fill=pal["tint"], stroke=s, sw=1.3, role="contour", data_role="membrane"),
-            line(x1 + 3, y + h * 0.32, x2 - 3, y + h * 0.32, stroke=s, sw=0.95, role="detail"),
-            line(x1 + 3, y + h * 0.68, x2 - 3, y + h * 0.68, stroke=s, sw=0.95, role="detail"),
-        ]
-    mx = (x1 + x2) / 2
-    d_outer = (
-        f"M {fmt(x1)} {fmt(y)} Q {fmt(mx)} {fmt(y + curved)} {fmt(x2)} {fmt(y)} "
-        f"L {fmt(x2)} {fmt(y + h)} Q {fmt(mx)} {fmt(y + h + curved)} {fmt(x1)} {fmt(y + h)} Z"
+def _bilayer(
+    y: float,
+    h: float,
+    pal: Dict[str, str],
+    x1: float = 16,
+    x2: float = 112,
+    curved: float = 0.0,
+    gap_ranges: Sequence[Tuple[float, float]] = (),
+) -> List[str]:
+    """Curvature-adaptive normal-offset lipid bilayer with inward acyl tails and receptor gaps."""
+    y_mid = y + h * 0.5
+    half_t = max(4.5, h * 0.5)
+    head_r = min(2.0, max(1.5, h * 0.135))
+    return lipid_bilayer(
+        x1,
+        x2,
+        y_mid,
+        half_t,
+        pal,
+        curve=curved,
+        head_r=head_r,
+        pitch_factor=1.15,
+        draw_tails=True,
+        gap_ranges=gap_ranges,
+        max_heads_per_leaflet=16,
     )
-    d_mid = f"M {fmt(x1 + 2)} {fmt(y + h * 0.5)} Q {fmt(mx)} {fmt(y + h * 0.5 + curved)} {fmt(x2 - 2)} {fmt(y + h * 0.5)}"
-    return [
-        path(d_outer, fill=pal["tint"], stroke=s, sw=1.3, role="contour", data_role="membrane"),
-        path(d_mid, fill="none", stroke=s, sw=0.95, role="detail"),
-    ]
 
 
 def _phospho_dots(coords: Sequence[Tuple[float, float]], pal: Dict[str, str], r: float = 3.2) -> List[str]:
@@ -180,24 +190,32 @@ def _phospho_dots(coords: Sequence[Tuple[float, float]], pal: Dict[str, str], r:
     return out
 
 
-def _dna_bar(x1: float, x2: float, y: float, pal: Dict[str, str]) -> List[str]:
-    s = pal["stroke"]
-    out = [
-        line(x1, y - 2.5, x2, y - 2.5, stroke=s, sw=1.35, role="contour"),
-        line(x1, y + 2.5, x2, y + 2.5, stroke=s, sw=1.35, role="contour"),
-    ]
-    steps = max(3, int((x2 - x1) / 10))
-    for i in range(steps):
-        rx = x1 + 4 + i * ((x2 - x1 - 8) / max(1, steps - 1))
-        out.append(line(rx, y - 2.2, rx, y + 2.2, stroke=s, sw=0.95, role="detail"))
-    return out
+def _dna_bar(x1: float, x2: float, y: float, pal: Dict[str, str], amp: float = 4.8, turns: float = 2.0) -> List[str]:
+    """Right-handed B-DNA double helix (130 deg major/minor groove asymmetry)."""
+    return bdna_helix(x1, y, x2, y, amp, turns, pal, groove_deg=130.0, sw=1.35)
 
 
 def _kinase_bilobe(cx: float, cy: float, w: float, h: float, pal: Dict[str, str], fill_key: str = "base") -> List[str]:
+    """Bilobed protein kinase domain (smaller N-lobe + larger C-lobe with ATP-binding cleft)."""
     s = pal["stroke"]
+    x0, y0 = cx - w / 2, cy - h / 2
+    x1, y1 = cx + w / 2, cy + h / 2
+    yc = cy - h * 0.06
+    cleft_x = cx - w * 0.18
+    r = min(4.2, h * 0.28)
+    # Bilobed silhouette with catalytic cleft on the left/right hinge
+    d = (
+        f"M {fmt(x0 + r)} {fmt(y0)} L {fmt(x1 - r)} {fmt(y0)} "
+        f"Q {fmt(x1)} {fmt(y0)} {fmt(x1)} {fmt(y0 + r)} "
+        f"L {fmt(x1)} {fmt(yc - 1.5)} L {fmt(x1 - w * 0.16)} {fmt(yc)} L {fmt(x1)} {fmt(yc + 1.8)} "
+        f"L {fmt(x1)} {fmt(y1 - r)} Q {fmt(x1)} {fmt(y1)} {fmt(x1 - r)} {fmt(y1)} "
+        f"L {fmt(x0 + r)} {fmt(y1)} Q {fmt(x0)} {fmt(y1)} {fmt(x0)} {fmt(y1 - r)} "
+        f"L {fmt(x0)} {fmt(yc + 1.8)} L {fmt(cleft_x)} {fmt(yc)} L {fmt(x0)} {fmt(yc - 1.5)} "
+        f"L {fmt(x0)} {fmt(y0 + r)} Q {fmt(x0)} {fmt(y0)} {fmt(x0 + r)} {fmt(y0)} Z"
+    )
     return [
-        rect(cx - w / 2, cy - h / 2, w, h, rx=min(5.0, h * 0.35), fill=pal[fill_key], stroke=s, sw=1.35, role="contour"),
-        line(cx - w * 0.34, cy, cx + w * 0.34, cy, stroke=s, sw=1.0, role="detail"),
+        path(d, fill=pal[fill_key], stroke=s, sw=1.35, role="contour"),
+        line(cleft_x + 2, yc, x1 - w * 0.22, yc, stroke=s, sw=0.95, role="detail"),
     ]
 
 
@@ -470,77 +488,112 @@ def arch_gradient_wave(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
 
 # 4. GPCR & G-Protein Complex Renderer (Batch 38)
 def arch_gpcr_complex(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
+    """Strict 7-TM serpentine GPCR: extracellular N-terminus (top, TM1) -> 3 ICL + 3 ECL -> intracellular C-terminus (bottom, TM7)."""
     s = pal["stroke"]
     variant = p.get("variant", "heterotrimer")
     lig = p.get("ligand", "oval")
+    ecto = p.get("ecto", "standard")
     els: List[str] = []
-    els += _bilayer(40, 22, pal)
 
-    # 7-TM helices
-    n_tm = p.get("tm", 7)
-    x0 = 28 if n_tm == 7 else 34
-    step = 11 if n_tm == 7 else 12
+    # 7 transmembrane helices (always 7-TM for Class A/B/C/F GPCRs)
+    n_tm = 7
+    x0 = 26.0
+    step = 11.2
+    hw = 6.4
+    els += _bilayer(40, 22, pal, gap_ranges=[(x0 - 1.2, x0 + (n_tm - 1) * step + hw + 1.2)])
+
+    # Serpentine topology:
+    # Extracellular N-terminus entering top of TM1 (i=0)
+    nx0 = x0 + hw * 0.5
+    if ecto == "class_b":
+        # Class B large N-terminal extracellular domain (ECD) cradling peptide
+        els.append(path(f"M {fmt(nx0)} 32 C {fmt(nx0)} 22, 34 19, 44 21", fill="none", stroke=s, sw=1.3, role="contour"))
+        els.append(ellipse(44, 21, 7.5, 4.5, fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+    elif ecto == "class_c":
+        # Class C Venus flytrap (VFT) bilobed N-terminal ectodomain
+        els.append(path(f"M {fmt(nx0)} 32 C {fmt(nx0)} 24, 34 22, 40 22", fill="none", stroke=s, sw=1.3, role="contour"))
+        els.append(ellipse(45, 19, 6.5, 3.8, fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+        els.append(ellipse(45, 26, 6.5, 3.8, fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+    else:
+        els.append(path(f"M {fmt(nx0)} 32 C {fmt(nx0)} 23, {fmt(nx0 - 7)} 21, {fmt(nx0 - 10)} 24", fill="none", stroke=s, sw=1.3, role="contour"))
+        els.append(circle(nx0 - 10, 24, 2.3, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
+
+    # Intracellular loops (ICL1: 0-1, ICL2: 2-3, ICL3: 4-5)
+    icl_cmds: List[str] = []
+    for i in (0, 2, 4):
+        x1 = x0 + i * step + hw * 0.5
+        x2 = x0 + (i + 1) * step + hw * 0.5
+        depth = 80 if i == 4 else 77
+        icl_cmds.append(f"M {fmt(x1)} 70 C {fmt(x1)} {depth}, {fmt(x2)} {depth}, {fmt(x2)} 70")
+    els.append(path(" ".join(icl_cmds), fill="none", stroke=s, sw=1.3, role="contour"))
+
+    # Extracellular loops (ECL1: 1-2, ECL2: 3-4, ECL3: 5-6)
+    ecl_cmds: List[str] = []
+    for i in (1, 3, 5):
+        x1 = x0 + i * step + hw * 0.5
+        x2 = x0 + (i + 1) * step + hw * 0.5
+        ecl_cmds.append(f"M {fmt(x1)} 32 C {fmt(x1)} 23, {fmt(x2)} 23, {fmt(x2)} 32")
+    els.append(path(" ".join(ecl_cmds), fill="none", stroke=s, sw=1.3, role="contour"))
+
+    # Intracellular C-terminal tail exiting bottom of TM7 (i=6)
+    cx7 = x0 + 6 * step + hw * 0.5
+    els.append(path(f"M {fmt(cx7)} 70 C {fmt(cx7)} 78, {fmt(cx7 + 8)} 79, {fmt(cx7 + 10)} 75", fill="none", stroke=s, sw=1.3, role="contour"))
+    els.append(circle(cx7 + 10, 75, 2.2, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+
+    # 7-TM alpha-helices drawn over loops for clean depth
     for i in range(n_tm):
         hx = x0 + i * step
-        els.append(rect(hx, 32, 6.8, 38, rx=3.4, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-    # Extracellular & intracellular loops
-    for i in range(0, n_tm - 1, 2):
-        x1 = x0 + i * step + 3.4
-        x2 = x0 + (i + 1) * step + 3.4
-        els.append(path(f"M {fmt(x1)} 32 C {fmt(x1)} 22, {fmt(x2)} 22, {fmt(x2)} 32", fill="none", stroke=s, sw=1.3, role="contour"))
-    for i in range(1, n_tm - 1, 2):
-        x1 = x0 + i * step + 3.4
-        x2 = x0 + (i + 1) * step + 3.4
-        els.append(path(f"M {fmt(x1)} 70 C {fmt(x1)} 78, {fmt(x2)} 78, {fmt(x2)} 70", fill="none", stroke=s, sw=1.3, role="contour"))
+        els.append(rect(hx, 32, hw, 38, rx=3.2, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
 
-    # Ligand above pocket
+    # Ligand above orthosteric binding pocket
     if lig == "oval":
-        els.append(ellipse(64, 22, 10, 5.5, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        els.append(ellipse(64, 21, 9.5, 5.0, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
     elif lig == "peptide":
-        els.append(path("M 46 22 C 52 16, 60 28, 66 20 C 72 16, 78 24, 84 20", fill="none", stroke=s, sw=1.45, role="contour"))
-        els.append(circle(64, 22, 4, fill=pal["shade"], stroke=s, sw=1.1, role="contour"))
+        els.append(path("M 50 21 C 56 16, 62 26, 68 19 C 74 16, 80 23, 86 19", fill="none", stroke=s, sw=1.45, role="contour"))
+        els.append(circle(68, 20, 3.8, fill=pal["shade"], stroke=s, sw=1.1, role="contour"))
     elif lig == "diamond":
-        els += _node_glyph(64, 21, 6.5, "diamond", pal, "shade")
+        els += _node_glyph(64, 21, 6.0, "diamond", pal, "shade")
     elif lig == "allosteric":
-        els.append(ellipse(60, 22, 8, 5, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
-        els.append(circle(92, 26, 5.5, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+        els.append(ellipse(60, 21, 7.5, 4.8, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        els.append(circle(92, 24, 5.0, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
     elif lig == "dimer_lig":
-        els.append(circle(56, 22, 5.5, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
-        els.append(circle(72, 22, 5.5, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
+        els.append(circle(58, 21, 5.2, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        els.append(circle(70, 21, 5.2, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
 
-    # Intracellular effector
+    # Intracellular heterotrimeric G-protein (G-alpha, G-beta, G-gamma) or effector
     if variant == "heterotrimer":
-        els.append(ellipse(48, 92, 15, 11, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(circle(48, 92, 4.2, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
-        els.append(ellipse(78, 91, 12, 9.5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-        els.append(ellipse(86, 102, 10, 4.5, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+        # G-alpha coupled to ICL3/ICL2, G-beta + G-gamma on cytosolic face
+        els.append(ellipse(48, 92, 15, 10.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(circle(48, 92, 4.0, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
+        els.append(ellipse(78, 91, 12, 9.0, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(ellipse(86, 102, 10, 4.2, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
     elif variant == "dissociated":
-        els.append(ellipse(38, 95, 13, 10, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(circle(38, 95, 3.8, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
+        els.append(ellipse(38, 95, 13, 9.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(circle(38, 95, 3.6, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
         els.append(line(54, 95, 70, 95, stroke=s, sw=1.2, role="detail", dash="2.5 2.5"))
         els += _arrowhead(71, 95, 0, 5.0, pal, "triangle")
         els.append(ellipse(88, 93, 11, 8.5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-        els.append(ellipse(94, 103, 9, 4, fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+        els.append(ellipse(94, 103, 9, 4.0, fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
     elif variant == "arrestin":
         els.append(path("M 42 86 C 46 78, 60 80, 64 86 C 68 80, 82 78, 86 86 C 90 98, 76 108, 64 102 C 52 108, 38 98, 42 86 Z", fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els += _phospho_dots([(52, 76), (64, 77), (76, 76)], pal, 2.8)
+        els += _phospho_dots([(74, 78), (86, 78), (96, 77)], pal, 2.7)
     elif variant == "grk":
-        els += _kinase_bilobe(64, 93, 28, 18, pal, "shade")
-        els += _phospho_dots([(44, 75), (56, 77), (72, 77), (84, 75)], pal, 2.8)
+        els += _kinase_bilobe(66, 94, 28, 17, pal, "shade")
+        els += _phospho_dots([(72, 78), (84, 78), (96, 77)], pal, 2.7)
     elif variant == "rgs":
-        els.append(ellipse(46, 94, 14, 10, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(polygon([(74, 82), (96, 86), (92, 104), (70, 100)], fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
+        els.append(ellipse(46, 94, 14, 9.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(polygon([(74, 83), (96, 87), (92, 104), (70, 100)], fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
         els.append(line(70, 93, 61, 93, stroke=s, sw=1.2, role="detail"))
         els += _arrowhead(61, 93, 180, 5.0, pal, "tbar")
     elif variant == "endocytosis":
-        els.append(path("M 24 84 C 34 112, 94 112, 104 84", fill="none", stroke=s, sw=1.4, role="contour", dash="4 3"))
-        els.append(circle(64, 92, 12, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(circle(64, 92, 5, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+        els.append(path("M 24 85 C 34 112, 94 112, 104 85", fill="none", stroke=s, sw=1.4, role="contour", dash="4 3"))
+        els.append(circle(64, 93, 11.5, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        els.append(circle(64, 93, 4.8, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
     else:  # biased / constitutive
         els.append(ellipse(44, 94, 12, 9, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(72, 85, 22, 18, rx=6, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-        els.append(line(64, 76, 48, 84, stroke=s, sw=1.1, role="detail"))
-        els.append(line(64, 76, 80, 84, stroke=s, sw=1.1, role="detail"))
+        els.append(line(64, 78, 48, 84, stroke=s, sw=1.1, role="detail"))
+        els.append(line(74, 78, 82, 84, stroke=s, sw=1.1, role="detail"))
     return els
 
 
@@ -550,7 +603,7 @@ def arch_rtk_dimer(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     ecto = p.get("ecto", "lobes")
     adaptor = p.get("adaptor", "phospho")
     els: List[str] = []
-    els += _bilayer(50, 14, pal)
+    els += _bilayer(50, 14, pal, gap_ranges=[(40, 48), (80, 88)])
 
     # Transmembrane stems
     els.append(rect(41, 44, 6, 26, rx=2.5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
@@ -631,7 +684,7 @@ def arch_second_messenger(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind == "ac_camp":
-        els += _bilayer(34, 16, pal)
+        els += _bilayer(34, 16, pal, gap_ranges=[(33, 52), (77, 96)])
         for x in (34, 44, 78, 88):
             els.append(rect(x, 28, 6.5, 28, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els.append(ellipse(54, 68, 13, 10, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
@@ -859,42 +912,53 @@ def arch_mtor_hub(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
 
 # 10. JAK-STAT Cytokine Signaling Renderer (Batch 40)
 def arch_jak_stat(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
+    """Cytokine receptor chains with non-covalently associated juxtamembrane JAKs (not intrinsic kinase domains)."""
     s = pal["stroke"]
     stage = p.get("stage", "receptor_jak")
     els: List[str] = []
 
     if stage == "receptor_jak":
-        els += _bilayer(42, 14, pal)
-        els.append(rect(40, 24, 7, 56, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-        els.append(rect(81, 24, 7, 56, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-        els.append(ellipse(64, 28, 13, 8, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els += _kinase_bilobe(32, 72, 18, 16, pal, "shade")
-        els += _kinase_bilobe(96, 72, 18, 16, pal, "shade")
-        els += _phospho_dots([(43, 88), (84, 88), (43, 98), (84, 98)], pal, 3.0)
+        els += _bilayer(42, 14, pal, gap_ranges=[(42, 51), (77, 86)])
+        # Single-pass cytokine receptor chains extending to cytoplasmic tails (no intrinsic kinase domain)
+        els.append(rect(43, 24, 7, 78, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(rect(78, 24, 7, 78, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(ellipse(64, 28, 12, 7.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        # Non-covalently bound JAKs flanking juxtamembrane Box1/Box2 region (distinct gap + dashed contact)
+        els += _kinase_bilobe(29, 70, 17, 15, pal, "shade")
+        els += _kinase_bilobe(99, 70, 17, 15, pal, "shade")
+        els.append(line(38, 70, 42, 70, stroke=s, sw=1.05, role="detail", dash="1.5 1.5"))
+        els.append(line(86, 70, 90, 70, stroke=s, sw=1.05, role="detail", dash="1.5 1.5"))
+        # Phospho-tyrosine docking sites directly on cytoplasmic receptor tails
+        els += _phospho_dots([(46.5, 88), (81.5, 88), (46.5, 98), (81.5, 98)], pal, 2.9)
     elif stage == "stat_dimer":
-        els.append(rect(24, 42, 34, 20, rx=8, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        els.append(rect(70, 42, 34, 20, rx=8, fill=pal["shade"], stroke=s, sw=1.4, role="contour"))
-        els.append(line(58, 48, 70, 56, stroke=s, sw=1.3, role="contour"))
-        els.append(line(58, 56, 70, 48, stroke=s, sw=1.3, role="contour"))
-        els += _phospho_dots([(59, 44), (69, 60)], pal, 3.3)
-        els.append(line(64, 66, 64, 86, stroke=s, sw=1.35, role="contour"))
-        els += _arrowhead(64, 87, 90, 5.5, pal, "triangle")
+        els.append(rect(24, 40, 34, 20, rx=8, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
+        els.append(rect(70, 40, 34, 20, rx=8, fill=pal["shade"], stroke=s, sw=1.4, role="contour"))
+        els.append(line(58, 46, 70, 54, stroke=s, sw=1.3, role="contour"))
+        els.append(line(58, 54, 70, 46, stroke=s, sw=1.3, role="contour"))
+        els += _phospho_dots([(59, 42), (69, 58)], pal, 3.2)
+        els.append(line(64, 64, 64, 84, stroke=s, sw=1.35, role="contour"))
+        els += _arrowhead(64, 85, 90, 5.5, pal, "triangle")
         els += _dna_bar(24, 104, 98, pal)
     elif stage == "trimer_rec":
-        els += _bilayer(44, 14, pal)
-        for x in (34, 60, 86):
-            els.append(rect(x, 26, 7, 52, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
+        els += _bilayer(44, 14, pal, gap_ranges=[(37, 46), (60, 69), (83, 92)])
+        for x in (38, 61, 84):
+            els.append(rect(x, 26, 7, 72, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els.append(circle(64, 24, 8, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
-        els += _kinase_bilobe(48, 88, 20, 14, pal, "shade")
-        els += _kinase_bilobe(80, 88, 20, 14, pal, "shade")
+        # Non-covalently bound JAKs on flanking juxtamembrane tails
+        els += _kinase_bilobe(26, 74, 15, 14, pal, "shade")
+        els += _kinase_bilobe(102, 74, 15, 14, pal, "shade")
+        els.append(line(34, 74, 37, 74, stroke=s, sw=1.0, role="detail", dash="1.5 1.5"))
+        els.append(line(92, 74, 94, 74, stroke=s, sw=1.0, role="detail", dash="1.5 1.5"))
+        els += _phospho_dots([(64.5, 92)], pal, 2.8)
     else:  # socs_inhib
-        els += _bilayer(36, 13, pal)
-        els.append(rect(44, 24, 7, 50, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
-        els += _kinase_bilobe(34, 66, 16, 14, pal, "tint")
-        els.append(polygon(regular_polygon_pts(78, 74, 14, 6, 0), fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(line(64, 74, 52, 74, stroke=s, sw=1.4, role="contour"))
-        els += _arrowhead(51, 74, 180, 5.5, pal, "tbar")
-        els += _phospho_dots([(47, 82)], pal, 3.0)
+        els += _bilayer(36, 13, pal, gap_ranges=[(43, 52)])
+        els.append(rect(44, 24, 7, 68, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
+        els += _kinase_bilobe(31, 66, 16, 14, pal, "tint")
+        els.append(line(40, 66, 43, 66, stroke=s, sw=1.0, role="detail", dash="1.5 1.5"))
+        els.append(polygon(regular_polygon_pts(80, 72, 14, 6, 0), fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(line(66, 72, 54, 72, stroke=s, sw=1.4, role="contour"))
+        els += _arrowhead(53, 72, 180, 5.5, pal, "tbar")
+        els += _phospho_dots([(47.5, 84)], pal, 3.0)
     return els
 
 
@@ -938,7 +1002,7 @@ def arch_nfkb_pathway(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(rect(34, 86, 26, 16, rx=5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(64, 86, 26, 16, rx=5, fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
     else:  # tnfr_signalosome
-        els += _bilayer(34, 13, pal)
+        els += _bilayer(34, 13, pal, gap_ranges=[(45, 53), (60, 68), (75, 83)])
         for x in (46, 61, 76):
             els.append(rect(x, 22, 6, 36, rx=2.5, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els.append(rect(40, 62, 48, 14, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
@@ -954,7 +1018,7 @@ def arch_innate_sensor(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind == "tlr":
-        els += _bilayer(56, 14, pal)
+        els += _bilayer(56, 14, pal, gap_ranges=[(45, 54), (74, 83)])
         # Paired horseshoe LRR ectodomains
         els.append(path("M 48 56 C 24 52, 22 22, 46 22 C 56 22, 58 32, 52 36", fill="none", stroke=s, sw=1.45, role="contour"))
         els.append(path("M 80 56 C 104 52, 106 22, 82 22 C 72 22, 70 32, 76 36", fill="none", stroke=s, sw=1.45, role="contour"))
@@ -966,12 +1030,12 @@ def arch_innate_sensor(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(circle(78.5, 84, 8, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
         els.append(rect(46, 95, 36, 12, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
     elif kind == "cgas_sting":
-        els += _dna_bar(24, 104, 26, pal)
+        els += _dna_bar(24, 104, 24, pal, amp=4.4, turns=2.0)
         els.append(ellipse(50, 42, 14, 10, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(ellipse(78, 42, 14, 10, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(line(64, 54, 64, 66, stroke=s, sw=1.25, role="detail"))
         els += _arrowhead(64, 67, 90, 5.0, pal, "triangle")
-        els += _bilayer(76, 13, pal)
+        els += _bilayer(76, 13, pal, gap_ranges=[(45, 61), (67, 83)])
         els.append(rect(46, 70, 14, 28, rx=4, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(68, 70, 14, 28, rx=4, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(circle(64, 72, 4.5, fill=pal["tint"], stroke=s, sw=1.1, role="detail"))
@@ -1002,13 +1066,29 @@ def arch_wnt_destruction(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind == "fzd_lrp":
-        els += _bilayer(42, 16, pal)
-        for i in range(5):
-            els.append(rect(24 + i * 9, 34, 5.5, 32, rx=2.5, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
-        els.append(rect(84, 24, 8, 52, rx=3.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(ellipse(68, 26, 12, 7, fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
-        els.append(rect(36, 78, 34, 16, rx=6, fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
-        els += _phospho_dots([(88, 82), (88, 92)], pal, 3.0)
+        # Frizzled is a Class F 7-TM GPCR paired with single-pass LRP5/6 co-receptor
+        els += _bilayer(42, 16, pal, gap_ranges=[(23, 75), (85, 95)])
+        fx0, fstep, fhw = 24.0, 7.5, 4.8
+        # Serpentine 7-TM loops for Frizzled (N-term CRD at TM1 top -> ICL1/2/3 -> ECL1/2/3 -> C-tail at TM7 bottom)
+        icl = [
+            f"M {fmt(fx0 + i * fstep + 2.4)} 66 C {fmt(fx0 + i * fstep + 2.4)} 72, {fmt(fx0 + (i + 1) * fstep + 2.4)} 72, {fmt(fx0 + (i + 1) * fstep + 2.4)} 66"
+            for i in (0, 2, 4)
+        ]
+        ecl = [
+            f"M {fmt(fx0 + i * fstep + 2.4)} 34 C {fmt(fx0 + i * fstep + 2.4)} 28, {fmt(fx0 + (i + 1) * fstep + 2.4)} 28, {fmt(fx0 + (i + 1) * fstep + 2.4)} 34"
+            for i in (1, 3, 5)
+        ]
+        els.append(path(" ".join(icl), fill="none", stroke=s, sw=1.15, role="contour"))
+        els.append(path(" ".join(ecl), fill="none", stroke=s, sw=1.15, role="contour"))
+        for i in range(7):
+            els.append(rect(fx0 + i * fstep, 34, fhw, 32, rx=2.2, fill=pal["base"], stroke=s, sw=1.2, role="contour"))
+        # Extracellular N-terminal CRD + Wnt ligand bridging to LRP5/6
+        els.append(ellipse(32, 24, 9, 5.5, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+        els.append(rect(86, 24, 8, 52, rx=3.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(ellipse(68, 25, 11, 6.5, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        # Intracellular Dishevelled (Dvl) recruited to Frizzled + LRP6 PPPSP phosphorylation
+        els.append(rect(34, 78, 34, 16, rx=6, fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
+        els += _phospho_dots([(90, 82), (90, 92)], pal, 3.0)
     elif kind == "destruction":
         # Axin scaffold cradle + APC + GSK3 + CK1 + beta-catenin
         els.append(path("M 22 86 C 28 104, 100 104, 106 86 L 98 78 C 90 92, 38 92, 30 78 Z", fill=pal["tint"], stroke=s, sw=1.4, role="contour"))
@@ -1020,6 +1100,7 @@ def arch_wnt_destruction(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     elif kind == "bcat_tcf":
         els += _dna_bar(22, 106, 94, pal)
         els.append(rect(42, 70, 44, 16, rx=5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(line(50, 78, 78, 78, stroke=s, sw=0.95, role="detail"))
         els.append(ellipse(64, 48, 24, 13, fill=pal["shade"], stroke=s, sw=1.4, role="contour"))
         els.append(circle(36, 44, 8, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
         els.append(circle(92, 44, 8, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
@@ -1042,8 +1123,8 @@ def arch_notch_cleavage(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind == "juxtacrine":
-        els += _bilayer(20, 12, pal)
-        els += _bilayer(76, 12, pal)
+        els += _bilayer(20, 12, pal, gap_ranges=[(59, 69)])
+        els += _bilayer(76, 12, pal, gap_ranges=[(59, 69)])
         # Delta from top cell
         els.append(rect(60, 26, 8, 22, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(ellipse(64, 52, 10, 6, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
@@ -1054,7 +1135,7 @@ def arch_notch_cleavage(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
             els.append(line(42, 70, 86, 70, stroke=s, sw=1.2, role="detail", dash="3 2"))
             els.append(circle(86, 70, 4.5, fill=pal["shade"], stroke=s, sw=1.1, role="detail"))
     elif kind == "gamma_sec":
-        els += _bilayer(42, 18, pal)
+        els += _bilayer(42, 18, pal, gap_ranges=[(41, 87)])
         els.append(rect(60, 32, 8, 42, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(42, 40, 14, 24, rx=4, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
         els.append(rect(72, 40, 14, 24, rx=4, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
@@ -1065,8 +1146,11 @@ def arch_notch_cleavage(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     else:  # nicd_rbpj
         els += _dna_bar(22, 106, 94, pal)
         els.append(rect(46, 70, 36, 16, rx=5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(line(54, 78, 74, 78, stroke=s, sw=0.95, role="detail"))
         els.append(ellipse(64, 50, 22, 12, fill=pal["shade"], stroke=s, sw=1.4, role="contour"))
         els.append(rect(40, 26, 48, 12, rx=5, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        els.append(line(64, 38, 64, 42, stroke=s, sw=1.05, role="detail"))
+        els.append(line(64, 62, 64, 70, stroke=s, sw=1.05, role="detail"))
     return els
 
 
@@ -1087,7 +1171,7 @@ def arch_hh_tgfb_hippo(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(circle(26, 54, 6, fill=pal["shade"], stroke=s, sw=1.25, role="contour"))
         els.append(ellipse(64, 28, 10, 6, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
     elif kind == "tgfb_smad":
-        els += _bilayer(42, 14, pal)
+        els += _bilayer(42, 14, pal, gap_ranges=[(31, 40), (47, 56), (71, 80), (87, 96)])
         for x, fk in [(32, "base"), (48, "shade"), (72, "shade"), (88, "base")]:
             els.append(rect(x, 28, 7, 42, rx=3, fill=pal[fk], stroke=s, sw=1.3, role="contour"))
         els.append(ellipse(64, 24, 14, 6.5, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
@@ -1107,6 +1191,7 @@ def arch_hh_tgfb_hippo(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     else:  # hippo_off_yap_tead
         els += _dna_bar(22, 106, 96, pal)
         els.append(rect(44, 72, 40, 16, rx=5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(line(52, 80, 76, 80, stroke=s, sw=0.95, role="detail"))
         els.append(ellipse(50, 48, 16, 11, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(ellipse(78, 48, 16, 11, fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
         els.append(line(64, 60, 64, 70, stroke=s, sw=1.2, role="detail"))
@@ -1120,36 +1205,71 @@ def arch_ion_channel(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind == "voltage_gated":
-        els += _bilayer(46, 22, pal)
-        # VSD paddles + central pore walls
-        els.append(rect(24, 36, 12, 42, rx=4, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(rect(92, 36, 12, 42, rx=4, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(rect(42, 34, 14, 46, rx=5, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        els.append(rect(72, 34, 14, 46, rx=5, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        # Ion flow arrow
-        els.append(line(64, 22, 64, 96, stroke=s, sw=1.35, role="contour"))
-        els += _arrowhead(64, 97, 90 if p.get("dir", "in") == "in" else -90, 6.0, pal, "triangle")
-        els.append(circle(64, 30, 4.2, fill=pal["shade"], stroke=s, sw=1.1, role="detail"))
-        # Charge ticks on VSD
-        for y in (46, 56, 66):
-            els.append(line(28, y, 32, y, stroke=s, sw=0.95, role="detail"))
-            els.append(line(96, y, 100, y, stroke=s, sw=0.95, role="detail"))
+        # Tetrameric/4-domain pore + flanking S4 voltage-sensor paddles + S4-S5 linkers
+        els += _bilayer(46, 22, pal, gap_ranges=[(25, 103)])
+        # Flanking voltage-sensor paddles (S1-S4) with positively charged S4 gating ticks
+        els.append(rect(26, 36, 11, 42, rx=4, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        els.append(rect(91, 36, 11, 42, rx=4, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        # S4-S5 intracellular linkers connecting VSD paddles to central pore
+        els.append(line(37, 74, 42, 74, stroke=s, sw=1.3, role="contour"))
+        els.append(line(86, 74, 91, 74, stroke=s, sw=1.3, role="contour"))
+        # Tetrameric 4-domain central pore (2 outer + 2 inner pore helices with selectivity filter constriction)
+        els.append(rect(42, 34, 8, 46, rx=3.5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(rect(51, 36, 6.5, 42, rx=3, fill=pal["shade"], stroke=s, sw=1.2, role="contour"))
+        els.append(rect(70.5, 36, 6.5, 42, rx=3, fill=pal["shade"], stroke=s, sw=1.2, role="contour"))
+        els.append(rect(78, 34, 8, 46, rx=3.5, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        # Ion flow arrow (influx points down at bottom; efflux points up at top!)
+        is_in = p.get("dir", "in") == "in"
+        if is_in:
+            els.append(line(64, 22, 64, 94, stroke=s, sw=1.35, role="contour"))
+            els += _arrowhead(64, 96, 90, 6.0, pal, "triangle")
+            els.append(circle(64, 29, 4.0, fill=pal["shade"], stroke=s, sw=1.1, role="detail"))
+        else:
+            els.append(line(64, 96, 64, 24, stroke=s, sw=1.35, role="contour"))
+            els += _arrowhead(64, 22, -90, 6.0, pal, "triangle")
+            els.append(circle(64, 90, 4.0, fill=pal["shade"], stroke=s, sw=1.1, role="detail"))
+        # S4 positive charge ticks (batched into 1 path for lean primitive count)
+        tick_cmds = []
+        for y in (45, 55, 65):
+            tick_cmds.append(f"M 29.5 {y} L 33.5 {y} M 31.5 {y - 2} L 31.5 {y + 2}")
+            tick_cmds.append(f"M 94.5 {y} L 98.5 {y} M 96.5 {y - 2} L 96.5 {y + 2}")
+        els.append(path(" ".join(tick_cmds), fill="none", stroke=s, sw=0.95, role="detail"))
         if p.get("ball_gate"):
-            els.append(path("M 49 80 C 49 96, 56 96, 60 88", fill="none", stroke=s, sw=1.2, role="detail"))
-            els.append(circle(64, 84, 5.5, fill=pal["shade"], stroke=s, sw=1.25, role="contour"))
+            els.append(path("M 49 80 C 49 95, 56 95, 60 87", fill="none", stroke=s, sw=1.2, role="detail"))
+            els.append(circle(64, 83, 5.2, fill=pal["shade"], stroke=s, sw=1.25, role="contour"))
     elif kind == "ligand_gated":
-        els += _bilayer(52, 20, pal)
-        # Funnel ectodomain + transmembrane pore
-        els.append(path("M 32 24 L 54 24 L 58 84 L 44 84 L 40 52 Z", fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        els.append(path("M 96 24 L 74 24 L 70 84 L 84 84 L 88 52 Z", fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        els.append(circle(36, 36, 5.5, fill=pal["shade"], stroke=s, sw=1.25, role="contour"))
-        els.append(circle(92, 36, 5.5, fill=pal["shade"], stroke=s, sw=1.25, role="contour"))
-        els.append(line(64, 24, 64, 98, stroke=s, sw=1.3, role="contour", dash=p.get("dash")))
+        # Pentameric Cys-loop (nAChR/GABAA/GlyR: 5 subunits), tetrameric iGluR (4), or trimeric ASIC (3)
+        subunits = p.get("subunits", 5)
+        els += _bilayer(52, 20, pal, gap_ranges=[(38, 90)])
+        # Rear/mid ectodomain subunit lobes arranged in a ring around the central vestibule
+        if subunits == 5:
+            # 5 distinct subunits around central pore (back-center + 2 mid-flank + 2 front-outer)
+            els.append(ellipse(64, 26, 7.5, 11, fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+            els.append(ellipse(50, 29, 8.0, 13, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
+            els.append(ellipse(78, 29, 8.0, 13, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
+            els.append(path("M 34 26 C 34 38, 39 50, 42 52 L 42 84 L 54 84 L 54 46 C 48 44, 46 32, 46 26 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+            els.append(path("M 94 26 C 94 38, 89 50, 86 52 L 86 84 L 74 84 L 74 46 C 80 44, 82 32, 82 26 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        elif subunits == 4:
+            # Tetrameric iGluR (NMDA/AMPA/Kainate: 4 subunits)
+            els.append(ellipse(53, 28, 8.5, 12, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+            els.append(ellipse(75, 28, 8.5, 12, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+            els.append(path("M 34 26 L 48 26 L 54 84 L 42 84 L 40 52 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+            els.append(path("M 94 26 L 80 26 L 74 84 L 86 84 L 88 52 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        else:
+            # Trimeric (ASIC: 3 subunits)
+            els.append(ellipse(64, 27, 9.0, 11.5, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+            els.append(path("M 36 28 L 52 28 L 56 84 L 44 84 L 42 52 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+            els.append(path("M 92 28 L 76 28 L 72 84 L 84 84 L 86 52 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        # Agonist molecules bound at extracellular subunit interfaces
+        els.append(circle(38, 37, 4.8, fill=pal["shade"], stroke=s, sw=1.2, role="contour"))
+        els.append(circle(90, 37, 4.8, fill=pal["shade"], stroke=s, sw=1.2, role="contour"))
+        # Central ion conduction path
+        els.append(line(64, 34, 64, 98, stroke=s, sw=1.3, role="contour", dash=p.get("dash")))
         els += _arrowhead(64, 99, 90, 5.5, pal, "triangle")
         if p.get("mg_plug"):
-            els.append(circle(64, 62, 5.5, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+            els.append(circle(64, 62, 5.2, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
     elif kind == "piezo_dome":
-        els += _bilayer(58, 16, pal, curved=-18)
+        els += _bilayer(58, 16, pal, curved=-18, gap_ranges=[(51, 77)])
         # Three propeller blades radiating from central cap
         els.append(ellipse(64, 38, 12, 8, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(path("M 52 42 C 36 48, 26 56, 22 68", fill="none", stroke=s, sw=1.45, role="contour"))
@@ -1159,14 +1279,22 @@ def arch_ion_channel(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(line(64, 52, 64, 96, stroke=s, sw=1.25, role="detail"))
         els += _arrowhead(64, 97, 90, 5.0, pal, "triangle")
     elif kind == "aquaporin":
-        els += _bilayer(44, 24, pal)
-        # Hourglass water pore
-        els.append(path("M 36 34 C 52 46, 52 66, 36 78 L 36 34 Z", fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        els.append(path("M 92 34 C 76 46, 76 66, 92 78 L 92 34 Z", fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        for y in (32, 46, 60, 74, 88):
-            els.append(circle(64, y, 4.0, fill=pal["shade"] if y == 60 else pal["tint"], stroke=s, sw=1.1, role="detail"))
+        # Aquaporin tetramer (4 monomers in membrane) with central hourglass NPA constriction
+        els += _bilayer(44, 24, pal, gap_ranges=[(27, 101)])
+        # Outer 2 flanking monomers of the tetramer
+        els.append(rect(28, 36, 11, 40, rx=4, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+        els.append(rect(89, 36, 11, 40, rx=4, fill=pal["tint"], stroke=s, sw=1.25, role="contour"))
+        # Central 2 monomers cut away to reveal the hourglass water channel + NPA constriction loops
+        els.append(path("M 42 34 L 54 34 C 54 44, 60 50, 60 56 C 60 62, 54 68, 54 78 L 42 78 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(path("M 86 34 L 74 34 C 74 44, 68 50, 68 56 C 68 62, 74 68, 74 78 L 86 78 Z", fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        # NPA half-helix constriction loops meeting at bilayer midplane (y=56)
+        els.append(circle(58, 56, 2.8, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+        els.append(circle(70, 56, 2.8, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+        # Single-file water molecules passing through hourglass NPA constriction
+        for y in (30, 43, 56, 69, 84):
+            els.append(circle(64, y, 3.4, fill=pal["shade"] if y == 56 else pal["tint"], stroke=s, sw=1.05, role="detail"))
     elif kind == "cftr":
-        els += _bilayer(36, 18, pal)
+        els += _bilayer(36, 18, pal, gap_ranges=[(41, 87)])
         els.append(rect(42, 28, 14, 38, rx=4, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(72, 28, 14, 38, rx=4, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(38, 70, 22, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
@@ -1193,32 +1321,55 @@ def arch_transporter_pump(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind in ("abc_inward", "abc_outward"):
-        els += _bilayer(40, 20, pal)
+        # 2 transmembrane domains (TMDs) + 2 intracellular nucleotide-binding domains (NBDs) binding 2 ATP
+        els += _bilayer(40, 20, pal, gap_ranges=[(35, 93)])
         if kind == "abc_inward":
+            # Inward-facing (open to cytosol), NBDs separated with approaching ATP
             els.append(polygon([(46, 30), (60, 30), (50, 74), (36, 74)], fill=pal["base"], stroke=s, sw=1.4, role="contour"))
             els.append(polygon([(68, 30), (82, 30), (92, 74), (78, 74)], fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-            els.append(rect(34, 78, 22, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-            els.append(rect(72, 78, 22, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+            els.append(rect(32, 78, 22, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+            els.append(rect(74, 78, 22, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+            # Two unbound/approaching ATP pentagons in the cytosolic cleft between NBDs
+            els.append(polygon(regular_polygon_pts(59, 86, 4.2, 5, -90), fill=pal["tint"], stroke=s, sw=1.05, role="detail"))
+            els.append(polygon(regular_polygon_pts(69, 86, 4.2, 5, -90), fill=pal["tint"], stroke=s, sw=1.05, role="detail"))
         else:
+            # Outward-facing (open to extracellular), NBDs tightly dimerized sandwiching 2 ATP molecules
             els.append(polygon([(36, 30), (50, 30), (60, 74), (46, 74)], fill=pal["base"], stroke=s, sw=1.4, role="contour"))
             els.append(polygon([(78, 30), (92, 30), (82, 74), (68, 74)], fill=pal["base"], stroke=s, sw=1.4, role="contour"))
             els.append(rect(42, 78, 20, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
             els.append(rect(66, 78, 20, 16, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(circle(64, 54, 5, fill=pal["tint"], stroke=s, sw=1.1, role="detail"))
-        els.append(line(64, 68, 64, 24, stroke=s, sw=1.25, role="detail"))
+            # Two ATP molecules sandwiched at the NBD1-NBD2 dimer interface
+            els.append(polygon(regular_polygon_pts(64, 82, 4.0, 5, -90), fill=pal["tint"], stroke=s, sw=1.05, role="detail"))
+            els.append(polygon(regular_polygon_pts(64, 90, 4.0, 5, -90), fill=pal["tint"], stroke=s, sw=1.05, role="detail"))
+        els.append(circle(64, 52, 4.8, fill=pal["tint"], stroke=s, sw=1.1, role="detail"))
+        els.append(line(64, 64, 64, 24, stroke=s, sw=1.25, role="detail"))
         els += _arrowhead(64, 23, -90, 5.0, pal, "triangle")
     elif kind == "p_type_atpase":
-        els += _bilayer(36, 18, pal)
-        els.append(rect(44, 28, 40, 34, rx=6, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
-        els.append(circle(46, 80, 11, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(circle(64, 88, 12, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(circle(82, 80, 11, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(line(56, 62, 56, 22, stroke=s, sw=1.3, role="contour"))
-        els += _arrowhead(56, 21, -90, 5.0, pal, "triangle")
-        els.append(line(72, 22, 72, 62, stroke=s, sw=1.3, role="contour"))
-        els += _arrowhead(72, 63, 90, 5.0, pal, "triangle")
+        # P-type ATPase with explicit ion stoichiometry (e.g. Na+/K+-ATPase: 3 Na+ out, 2 K+ in)
+        out_n = p.get("out_count", 3)
+        in_n = p.get("in_count", 2)
+        els += _bilayer(42, 18, pal, gap_ranges=[(43, 85)])
+        els.append(rect(44, 34, 40, 34, rx=6, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
+        # Cytoplasmic A, P (phosphorylated), and N (nucleotide-binding) domains
+        els.append(circle(46, 84, 10, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        els.append(circle(64, 90, 11, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(circle(82, 84, 10, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        els += _phospho_dots([(64, 102)], pal, 2.8)
+        # Efflux arrow + exact exported ion count (e.g. 3 Na+ out)
+        els.append(line(56, 68, 56, 26, stroke=s, sw=1.3, role="contour"))
+        els += _arrowhead(56, 24, -90, 5.0, pal, "triangle")
+        for i in range(out_n):
+            ix = 44 + i * 9 if out_n == 3 else (49 + i * 10 if out_n == 2 else 56)
+            els.append(circle(ix, 18, 3.0, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+        # Influx arrow + exact imported ion count (e.g. 2 K+ in)
+        if in_n > 0:
+            els.append(line(72, 24, 72, 66, stroke=s, sw=1.3, role="contour"))
+            els += _arrowhead(72, 68, 90, 5.0, pal, "triangle")
+            for i in range(in_n):
+                ix = 68 + i * 9 if in_n == 2 else 72
+                els.append(circle(ix, 76, 3.0, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
     elif kind == "v_f_atpase":
-        els += _bilayer(34, 16, pal)
+        els += _bilayer(34, 16, pal, gap_ranges=[(47, 81)])
         els.append(rect(48, 26, 32, 30, rx=5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
         els.append(rect(60, 56, 8, 18, rx=3, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
         els.append(ellipse(64, 88, 24, 14, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
@@ -1227,7 +1378,7 @@ def arch_transporter_pump(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(path("M 42 66 Q 64 58 86 66", fill="none", stroke=s, sw=1.1, role="detail"))
         els += _arrowhead(86, 66, 20, 4.5, pal, "triangle")
     elif kind in ("symporter", "antiporter", "uniporter"):
-        els += _bilayer(46, 22, pal)
+        els += _bilayer(46, 22, pal, gap_ranges=[(39, 89)])
         els.append(rect(40, 36, 48, 42, rx=10, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
         if kind == "uniporter":
             els.append(line(64, 24, 64, 96, stroke=s, sw=1.4, role="contour"))
@@ -1250,8 +1401,8 @@ def arch_transporter_pump(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
             els.append(circle(54, 57, 4.2, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
             els.append(circle(74, 57, 4.2, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
     else:  # stim_orai
-        els += _bilayer(26, 13, pal)
-        els += _bilayer(88, 13, pal)
+        els += _bilayer(26, 13, pal, gap_ranges=[(51, 77)])
+        els += _bilayer(88, 13, pal, gap_ranges=[(45, 83)])
         els.append(rect(52, 20, 8, 24, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els.append(rect(68, 20, 8, 24, rx=3, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els.append(line(56, 44, 56, 86, stroke=s, sw=1.35, role="contour"))
@@ -1467,52 +1618,69 @@ def arch_immune_receptor(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
     els: List[str] = []
 
     if kind == "tcr_cd3":
-        els += _bilayer(52, 14, pal)
-        # Central TCR alpha/beta
-        els.append(rect(55, 24, 7, 48, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(rect(66, 24, 7, 48, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        # Flanking CD3 chains
-        for x in (34, 44, 80, 90):
-            els.append(rect(x, 38, 6, 48, rx=2.5, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
-        # ITAM boxes on cytoplasmic tails
-        for x in (37, 47, 83, 93):
-            els.append(rect(x - 3, 90, 6, 8, rx=1.5, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
+        # TCR alpha/beta heterodimer (V/C Ig domains, short tail, no ITAM) + CD3 delta/epsilon, gamma/epsilon (1 ITAM each) + zeta/zeta (3 ITAMs each)
+        els += _bilayer(50, 14, pal, gap_ranges=[(29, 99)])
+        # Central TCR alpha/beta with V/C Ig domain constriction and interchain disulfide
+        els.append(rect(56, 22, 6.5, 48, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(rect(65.5, 22, 6.5, 48, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(line(56, 35, 72, 35, stroke=s, sw=0.95, role="detail"))
+        # Flanking CD3 delta-epsilon (left) and CD3 gamma-epsilon (right) with 1 ITAM each
+        for x in (31, 41, 81, 91):
+            els.append(rect(x, 38, 5.8, 46, rx=2.5, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
+            els.append(rect(x + 0.4, 76, 5.0, 5.5, rx=1.2, fill=pal["tint"], stroke=s, sw=0.95, role="detail"))
+        # Central CD3 zeta-zeta homodimer (short ecto, long cytoplasmic tails with 3 ITAMs each!)
+        els.append(rect(58.5, 71, 4.2, 35, rx=1.8, fill=pal["base"], stroke=s, sw=1.2, role="contour"))
+        els.append(rect(65.3, 71, 4.2, 35, rx=1.8, fill=pal["base"], stroke=s, sw=1.2, role="contour"))
+        # 3 ITAM bars on each zeta chain (batched into 1 path for lean primitive count)
+        itam_cmds = []
+        for y in (78, 88, 98):
+            itam_cmds.append(f"M 57.5 {y} L 63.7 {y} M 64.3 {y} L 70.5 {y}")
+        els.append(path(" ".join(itam_cmds), fill="none", stroke=s, sw=1.35, role="detail"))
     elif kind == "bcr":
-        els += _bilayer(56, 14, pal)
-        # Y-shaped mIg
-        els.append(rect(60, 44, 8, 36, rx=3, fill=pal["shade"], stroke=s, sw=1.4, role="contour"))
-        els.append(line(62, 46, 42, 24, stroke=s, sw=1.5, role="contour"))
-        els.append(line(66, 46, 86, 24, stroke=s, sw=1.5, role="contour"))
+        # Y-shaped membrane Ig (paired heavy + light chain Fab arms + Fc stem) + Ig-alpha/Ig-beta ITAMs
+        els += _bilayer(56, 14, pal, gap_ranges=[(42, 86)])
+        # Fc stem
+        els.append(rect(60, 44, 8, 34, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        # Left & right Y-shape Fab arms (heavy chain + light chain)
+        els.append(polygon([(61, 46), (56, 42), (40, 24), (46, 20)], fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        els.append(polygon([(52, 40), (47, 44), (34, 29), (39, 25)], fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+        els.append(polygon([(67, 46), (72, 42), (88, 24), (82, 20)], fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        els.append(polygon([(76, 40), (81, 44), (94, 29), (89, 25)], fill=pal["tint"], stroke=s, sw=1.2, role="contour"))
+        # Flanking Ig-alpha / Ig-beta (CD79A/B) with cytoplasmic ITAM phospho-dots
         els.append(rect(44, 48, 6, 40, rx=2.5, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els.append(rect(78, 48, 6, 40, rx=2.5, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
         els += _phospho_dots([(47, 94), (81, 94)], pal, 3.2)
     elif kind == "checkpoint":
-        # Two apposed membranes with inhibitory receptor-ligand pair + ITIM/SHP2
-        els += _bilayer(22, 12, pal)
-        els += _bilayer(76, 12, pal)
-        els.append(rect(60, 28, 8, 22, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
-        els.append(rect(60, 56, 8, 36, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
-        els.append(ellipse(64, 53, 12, 6, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(circle(64, 98, 8, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
-        els.append(line(74, 98, 96, 98, stroke=s, sw=1.35, role="contour"))
+        # PD-1 / PD-L1 trans-interaction across opposing membranes + ITIM/ITSM recruiting SHP2 -> T-bar
+        els += _bilayer(22, 12, pal, gap_ranges=[(59, 69)])
+        els += _bilayer(76, 12, pal, gap_ranges=[(59, 69)])
+        # Top cell ligand (PD-L1) with IgV ectodomain
+        els.append(rect(60.5, 26, 7, 19, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
+        els.append(ellipse(64, 48, 9.5, 5.5, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
+        # Bottom T-cell receptor (PD-1) with IgV ectodomain engaging in trans
+        els.append(rect(60.5, 62, 7, 30, rx=3, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        els.append(ellipse(64, 58, 9.5, 5.5, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        # Cytoplasmic ITIM/ITSM recruiting SHP2 phosphatase -> flat T-bar inhibition
+        els.append(circle(64, 98, 7.5, fill=pal["shade"], stroke=s, sw=1.3, role="contour"))
+        els.append(line(73, 98, 96, 98, stroke=s, sw=1.35, role="contour"))
         els += _arrowhead(97, 98, 0, 5.5, pal, "tbar")
     elif kind == "costim":
-        els += _bilayer(22, 12, pal)
-        els += _bilayer(76, 12, pal)
+        els += _bilayer(22, 12, pal, gap_ranges=[(51, 76)])
+        els += _bilayer(76, 12, pal, gap_ranges=[(51, 76)])
         for x in (52, 68):
             els.append(rect(x, 28, 7, 22, rx=3, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
             els.append(rect(x, 56, 7, 36, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         els.append(line(64, 94, 64, 106, stroke=s, sw=1.35, role="contour"))
         els += _arrowhead(64, 107, 90, 5.5, pal, "triangle")
     elif kind == "fcr":
-        els += _bilayer(54, 14, pal)
+        els += _bilayer(54, 14, pal, gap_ranges=[(57, 71)])
         els.append(rect(58, 36, 12, 44, rx=4, fill=pal["base"], stroke=s, sw=1.4, role="contour"))
         # Antibody Fc bound on top
         els.append(line(64, 36, 48, 20, stroke=s, sw=1.45, role="contour"))
         els.append(line(64, 36, 80, 20, stroke=s, sw=1.45, role="contour"))
         els += _kinase_bilobe(64, 94, 28, 15, pal, "shade")
     else:  # lat_signalosome / zap70
-        els += _bilayer(24, 13, pal)
+        els += _bilayer(24, 13, pal, gap_ranges=[(59, 69)])
         els.append(rect(60, 28, 8, 56, rx=3, fill=pal["base"], stroke=s, sw=1.35, role="contour"))
         for i, y in enumerate((50, 66, 82)):
             els += _phospho_dots([(52, y), (76, y)], pal, 2.8)
@@ -1528,23 +1696,43 @@ def arch_complement_inflammasome(pal: Dict[str, str], p: Dict[str, Any]) -> List
     els: List[str] = []
 
     if kind == "inflammasome":
+        # 3-layer inflammasome wheel: outer NLRP3/NLRC4 LRR+NACHT spokes + middle ASC adaptor ring + central pro-caspase-1 core
         n = p.get("spokes", 7)
+        spoke_cmds = []
         for i in range(n):
             ang = math.radians(-90 + 360.0 * i / n)
-            x1, y1 = 64 + 14 * math.cos(ang), 64 + 14 * math.sin(ang)
-            x2, y2 = 64 + 36 * math.cos(ang), 64 + 36 * math.sin(ang)
-            els.append(line(x1, y1, x2, y2, stroke=s, sw=1.35, role="contour"))
-            els.append(circle(x2, y2, 7.0, fill=pal["base"], stroke=s, sw=1.3, role="contour"))
-        els.append(circle(64, 64, 15, fill=pal["shade"], stroke=s, sw=1.4, role="contour"))
-        els.append(circle(64, 64, 6.5, fill=pal["tint"], stroke=s, sw=1.0, role="detail"))
+            x1, y1 = 64 + 17 * math.cos(ang), 64 + 17 * math.sin(ang)
+            x2, y2 = 64 + 37 * math.cos(ang), 64 + 37 * math.sin(ang)
+            spoke_cmds.append(f"M {fmt(x1)} {fmt(y1)} L {fmt(x2)} {fmt(y2)}")
+            els.append(circle(x2, y2, 6.2, fill=pal["base"], stroke=s, sw=1.25, role="contour"))
+        els.append(path(" ".join(spoke_cmds), fill="none", stroke=s, sw=1.35, role="contour"))
+        # Middle ASC adaptor ring (PYD-CARD bridge)
+        els.append(circle(64, 64, 18.5, fill=pal["tint"], stroke=s, sw=1.35, role="contour"))
+        # Inner pro-caspase-1 catalytic core subunits
+        els.append(circle(64, 64, 10.5, fill=pal["shade"], stroke=s, sw=1.35, role="contour"))
+        for ang_deg in (0, 120, 240):
+            rad = math.radians(ang_deg - 90)
+            els.append(circle(64 + 4.8 * math.cos(rad), 64 + 4.8 * math.sin(rad), 2.3, fill=pal["tint"], stroke=s, sw=0.95, role="detail"))
     elif kind == "mac_pore":
-        els += _bilayer(48, 22, pal)
-        for i in range(5):
-            x = 38 + i * 11
-            els.append(rect(x, 32, 8, 54, rx=3.5, fill=pal["shade"] if i in (0, 4) else pal["base"], stroke=s, sw=1.3, role="contour"))
-        els.append(ellipse(64, 32, 26, 7, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
-        els.append(line(64, 20, 64, 102, stroke=s, sw=1.25, role="detail", dash="3 2"))
-        els += _arrowhead(64, 103, 90, 5.5, pal, "triangle")
+        # Hollow transmembrane beta-barrel pore (MAC C5b-9 or Gasdermin-D pyroptotic pore)
+        efflux = p.get("efflux", False)
+        els += _bilayer(48, 22, pal, gap_ranges=[(35, 93)])
+        # Open central pore lumen framed by curved beta-barrel staves
+        els.append(rect(48, 34, 32, 52, rx=4, fill=WHITE_LUMEN, stroke="none", data_role="lumen"))
+        for x, fk in [(36, "shade"), (45, "base"), (75, "base"), (84, "shade")]:
+            els.append(rect(x, 32, 8, 54, rx=3.5, fill=pal[fk], stroke=s, sw=1.3, role="contour"))
+        # Extracellular barrel rim
+        els.append(ellipse(64, 32, 28, 6.5, fill=pal["tint"], stroke=s, sw=1.3, role="contour"))
+        els.append(ellipse(64, 32, 14, 3.2, fill=WHITE_LUMEN, stroke=s, sw=1.0, role="detail"))
+        if efflux:
+            # Gasdermin-D pyroptotic pore: IL-1beta / IL-18 cytokines exiting outward through open lumen
+            els.append(line(64, 96, 64, 22, stroke=s, sw=1.3, role="contour", dash="3 2"))
+            els += _arrowhead(64, 20, -90, 5.5, pal, "triangle")
+            els.append(circle(56, 22, 3.2, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+            els.append(circle(72, 22, 3.2, fill=pal["shade"], stroke=s, sw=1.0, role="detail"))
+        else:
+            els.append(line(64, 24, 64, 98, stroke=s, sw=1.25, role="detail", dash="3 2"))
+            els += _arrowhead(64, 100, 90, 5.5, pal, "triangle")
     elif kind == "complement_cascade":
         for i, (cx, cy, r) in enumerate([(30, 32, 10), (64, 54, 12), (98, 78, 14)]):
             els.append(circle(cx, cy, r, fill=[pal["tint"], pal["base"], pal["shade"]][i], stroke=s, sw=1.35, role="contour"))
@@ -1636,35 +1824,48 @@ def arch_kinetics_plot(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(line(tx, 100, tx, 104, stroke=s, sw=0.95, role="detail"))
 
     if curve in ("sigmoid", "ic50", "hill_family"):
-        hills = [1.0, 2.5, 6.0] if curve == "hill_family" else [3.0]
+        # True log-concentration Hill sigmoid: 1 / (1 + 10^(-n * u)), u in [-2, +2]
+        # Smoothly monotonic between lower (y=94) and upper (y=30) asymptotes
+        hills = [1.0, 2.0, 4.5] if curve == "hill_family" else [1.6]
         for idx, n in enumerate(hills):
             pts = []
-            for i in range(36):
-                t = i / 35.0
+            for i in range(40):
+                t = i / 39.0
+                u = -2.0 + 4.0 * t
                 x = 24 + t * 80
-                val = (t ** n) / (t ** n + 0.5 ** n) if t > 0 else 0.0
+                val = 1.0 / (1.0 + 10.0 ** (-n * u))
                 if curve == "ic50":
                     val = 1.0 - val
                 y = 94 - val * 64
                 pts.append((x, y))
             els.append(polyline(pts, stroke=s, sw=1.45 if idx == 0 else 1.1, role="contour" if idx == 0 else "detail", dash=None if idx == 0 else "3 2"))
-        # Half-max EC50/IC50 crosshair
+        # Half-max EC50/IC50 crosshair (exact midpoint at u=0, x=64, y=62)
         els.append(line(22, 62, 64, 62, stroke=s, sw=0.95, role="detail", dash="2.5 2.5"))
         els.append(line(64, 62, 64, 100, stroke=s, sw=0.95, role="detail", dash="2.5 2.5"))
         els.append(circle(64, 62, 4.5, fill=pal["shade"], stroke=s, sw=1.2, role="contour"))
     elif curve in ("mm", "mm_inhibited"):
+        # Exact Michaelis-Menten hyperbola: v([S]) = Vmax * [S] / (Km + [S])
+        # Starts cleanly at origin (22, 100), monotonically saturating toward Vmax (y=28)
+        vmax_h = 72.0
+        km_t = 0.20
         pts = []
-        for i in range(36):
-            t = i / 35.0
-            x = 24 + t * 80
-            y = 96 - (68 * t / (0.18 + t))
+        for i in range(40):
+            t = i / 39.0
+            x = 22 + t * 84
+            y = 100 - (vmax_h * t / (km_t + t))
             pts.append((x, y))
         els.append(polyline(pts, stroke=s, sw=1.5, role="contour"))
+        # Vmax upper asymptote dashed line
         els.append(line(22, 28, 106, 28, stroke=s, sw=0.95, role="detail", dash="3 2.5"))
         if curve == "mm_inhibited":
-            pts2 = [(24 + (i / 35.0) * 80, 96 - (44 * (i / 35.0) / (0.28 + (i / 35.0)))) for i in range(36)]
+            pts2 = [(22 + (i / 39.0) * 84, 100 - (46.0 * (i / 39.0) / (0.30 + (i / 39.0)))) for i in range(40)]
             els.append(polyline(pts2, stroke=s, sw=1.2, role="detail", dash="3 2"))
-        els.append(circle(38, 62, 4.2, fill=pal["base"], stroke=s, sw=1.15, role="contour"))
+        # Half-max Km indicator with dashed crosshairs to Vmax/2 (y=64) and Km (x=38.8)
+        km_x = 22 + km_t * 84
+        km_y = 100 - vmax_h * 0.5
+        els.append(line(22, km_y, km_x, km_y, stroke=s, sw=0.95, role="detail", dash="2.5 2.5"))
+        els.append(line(km_x, km_y, km_x, 100, stroke=s, sw=0.95, role="detail", dash="2.5 2.5"))
+        els.append(circle(km_x, km_y, 4.2, fill=pal["base"], stroke=s, sw=1.15, role="contour"))
     elif curve == "lineweaver":
         els.append(line(54, 22, 54, 100, stroke=s, sw=1.1, role="detail"))
         els.append(line(26, 86, 104, 34, stroke=s, sw=1.45, role="contour"))
@@ -1694,17 +1895,18 @@ def arch_kinetics_plot(pal: Dict[str, str], p: Dict[str, Any]) -> List[str]:
         els.append(path("M 58 64 Q 78 34 104 30", fill="none", stroke=s, sw=1.45, role="contour"))
         els.append(path("M 58 64 Q 78 94 104 98", fill="none", stroke=s, sw=1.45, role="contour"))
         els.append(circle(58, 64, 4.8, fill=pal["shade"], stroke=s, sw=1.25, role="contour"))
-    else:  # schild_shift
-        for idx, off in enumerate((0.25, 0.48, 0.72)):
+    else:  # schild_shift (parallel rightward EC50 shifts with identical Emax on log-dose axis)
+        for idx, u0 in enumerate((-0.85, 0.0, 0.85)):
             pts = []
-            for i in range(32):
-                t = i / 31.0
+            for i in range(36):
+                t = i / 35.0
+                u = -2.2 + 4.4 * t
                 x = 24 + t * 80
-                val = (t ** 4) / (t ** 4 + off ** 4) if t > 0 else 0.0
+                val = 1.0 / (1.0 + 10.0 ** (-1.8 * (u - u0)))
                 pts.append((x, 94 - val * 64))
             els.append(polyline(pts, stroke=s, sw=1.45 if idx == 0 else 1.15, role="contour" if idx == 0 else "detail", dash=None if idx == 0 else "3 2"))
-        els.append(line(44, 62, 82, 62, stroke=s, sw=1.1, role="detail"))
-        els += _arrowhead(83, 62, 0, 4.5, pal, "triangle")
+        els.append(line(48, 62, 79, 62, stroke=s, sw=1.1, role="detail"))
+        els += _arrowhead(80, 62, 0, 4.5, pal, "triangle")
     return els
 
 
@@ -1938,8 +2140,8 @@ def _batch_38() -> Tuple[str, str, List[IconSpec]]:
         ("gpcr_endocytic_pit", "GPCR clathrin-pit internalization", rm, "sage_teal", "gpcr_complex", {"variant": "endocytosis", "ligand": "oval"}, ["GPCR", "endocytosis", "internalization"]),
         ("gpcr_allosteric_site", "GPCR orthosteric and allosteric binding", rm, "muted_ochre", "gpcr_complex", {"variant": "heterotrimer", "ligand": "allosteric"}, ["GPCR", "allosteric", "modulator"]),
         ("gpcr_biased_agonism", "GPCR biased G-protein vs arrestin", rm, "terracotta", "gpcr_complex", {"variant": "biased", "ligand": "diamond"}, ["GPCR", "biased-agonism", "signaling"]),
-        ("gpcr_class_b_secretin", "Class B peptide-binding GPCR", rm, "slate_blue", "gpcr_complex", {"variant": "dissociated", "ligand": "peptide", "tm": 6}, ["GPCR", "class-B", "peptide"]),
-        ("gpcr_class_c_dimer", "Class C metabotropic GPCR", rm, "sage_teal", "gpcr_complex", {"variant": "biased", "ligand": "dimer_lig", "tm": 6}, ["GPCR", "class-C", "metabotropic"]),
+        ("gpcr_class_b_secretin", "Class B peptide-binding GPCR", rm, "slate_blue", "gpcr_complex", {"variant": "dissociated", "ligand": "peptide", "ecto": "class_b"}, ["GPCR", "class-B", "peptide"]),
+        ("gpcr_class_c_dimer", "Class C metabotropic GPCR", rm, "sage_teal", "gpcr_complex", {"variant": "biased", "ligand": "dimer_lig", "ecto": "class_c"}, ["GPCR", "class-C", "metabotropic"]),
         ("gpcr_chemokine_rec", "Chemokine receptor GPCR complex", rm, "terracotta", "gpcr_complex", {"variant": "dissociated", "ligand": "allosteric"}, ["chemokine", "GPCR", "migration"]),
         ("gpcr_adrenergic_beta", "Beta-adrenergic GPCR signaling", rm, "slate_blue", "gpcr_complex", {"variant": "grk", "ligand": "diamond"}, ["adrenergic", "GPCR", "cAMP"]),
         ("gpcr_muscarinic_m1", "Muscarinic GPCR receptor module", rm, "dusty_plum", "gpcr_complex", {"variant": "rgs", "ligand": "oval"}, ["muscarinic", "GPCR", "acetylcholine"]),
@@ -2167,9 +2369,9 @@ def _batch_42() -> Tuple[str, str, List[IconSpec]]:
         ("nachr_pentamer_pore", "Nicotinic acetylcholine receptor nAChR", rm, "terracotta", "ion_channel", {"kind": "ligand_gated"}, ["nAChR", "ligand-gated", "pentamer"]),
         ("gabaa_chloride_channel", "GABAA inhibitory chloride channel", rm, "slate_blue", "ion_channel", {"kind": "ligand_gated", "dash": "3 2"}, ["GABAA", "chloride", "inhibitory"]),
         ("glycine_receptor_pore", "Glycine receptor chloride channel", rm, "sage_teal", "ion_channel", {"kind": "ligand_gated", "accent": "corner_tag_ring"}, ["GlyR", "chloride", "synapse"]),
-        ("nmda_mg_blocked", "NMDA receptor with Mg2+ pore plug", rm, "dusty_plum", "ion_channel", {"kind": "ligand_gated", "mg_plug": True}, ["NMDA", "glutamate", "magnesium"]),
-        ("ampa_glutamate_channel", "AMPA fast excitatory glutamate pore", rm, "terracotta", "ion_channel", {"kind": "ligand_gated", "accent": "top_left_hex"}, ["AMPA", "glutamate", "excitatory"]),
-        ("kainate_receptor_pore", "Kainate ionotropic glutamate channel", rm, "muted_ochre", "ion_channel", {"kind": "ligand_gated", "accent": "corner_tag_diamond"}, ["kainate", "glutamate", "channel"]),
+        ("nmda_mg_blocked", "NMDA receptor with Mg2+ pore plug", rm, "dusty_plum", "ion_channel", {"kind": "ligand_gated", "subunits": 4, "mg_plug": True}, ["NMDA", "glutamate", "magnesium"]),
+        ("ampa_glutamate_channel", "AMPA fast excitatory glutamate pore", rm, "terracotta", "ion_channel", {"kind": "ligand_gated", "subunits": 4, "accent": "top_left_hex"}, ["AMPA", "glutamate", "excitatory"]),
+        ("kainate_receptor_pore", "Kainate ionotropic glutamate channel", rm, "muted_ochre", "ion_channel", {"kind": "ligand_gated", "subunits": 4, "accent": "corner_tag_diamond"}, ["kainate", "glutamate", "channel"]),
         ("p2x_atp_trimeric", "P2X ATP-gated purinergic channel", rm, "muted_ochre", "ion_channel", {"kind": "top_down_pentamer", "subunits": 3}, ["P2X", "ATP", "purinergic"]),
         ("serotonin_5ht3_pore", "5-HT3 pentameric cation channel", rm, "dusty_plum", "ion_channel", {"kind": "top_down_pentamer", "subunits": 5}, ["5-HT3", "serotonin", "pentamer"]),
         ("piezo1_mechano_dome", "Piezo1 mechanosensitive propeller dome", rm, "sage_teal", "ion_channel", {"kind": "piezo_dome"}, ["Piezo1", "mechanosensitive", "dome"]),
@@ -2177,7 +2379,7 @@ def _batch_42() -> Tuple[str, str, List[IconSpec]]:
         ("trpv1_heat_channel", "TRPV1 thermosensitive cation tetramer", rm, "terracotta", "ion_channel", {"kind": "top_down_pentamer", "subunits": 4}, ["TRPV1", "TRP", "heat"]),
         ("trpm8_cold_channel", "TRPM8 cold-sensing cation channel", rm, "slate_blue", "ion_channel", {"kind": "top_down_pentamer", "subunits": 4, "accent": "corner_tag_hex"}, ["TRPM8", "TRP", "cold"]),
         ("trpa1_irritant_pore", "TRPA1 chemosensory TRP channel", rm, "muted_ochre", "ion_channel", {"kind": "piezo_dome", "accent": "bottom_bar"}, ["TRPA1", "TRP", "channel"]),
-        ("asic_proton_channel", "ASIC acid-sensing sodium channel", rm, "terracotta", "ion_channel", {"kind": "ligand_gated", "accent": "bottom_bar"}, ["ASIC", "proton", "acid-sensing"]),
+        ("asic_proton_channel", "ASIC acid-sensing sodium channel", rm, "terracotta", "ion_channel", {"kind": "ligand_gated", "subunits": 3, "accent": "bottom_bar"}, ["ASIC", "proton", "acid-sensing"]),
         ("enac_epithelial_na", "ENaC epithelial sodium channel", rm, "slate_blue", "ion_channel", {"kind": "top_down_pentamer", "subunits": 3, "accent": "bottom_bar"}, ["ENaC", "sodium", "epithelium"]),
         ("cftr_chloride_channel", "CFTR phosphorylated chloride channel", rm, "sage_teal", "ion_channel", {"kind": "cftr"}, ["CFTR", "chloride", "ABC"]),
         ("aquaporin_water_pore", "Aquaporin hourglass water channel", rm, "slate_blue", "ion_channel", {"kind": "aquaporin"}, ["aquaporin", "water", "channel"]),
@@ -2191,9 +2393,9 @@ def _batch_42() -> Tuple[str, str, List[IconSpec]]:
         ("abc_outward_facing", "ABC transporter outward-facing efflux", rm, "terracotta", "transporter_pump", {"kind": "abc_outward"}, ["ABC", "transporter", "outward"]),
         ("mdr1_pglycoprotein", "Multidrug efflux ABCB1 transporter", rm, "dusty_plum", "transporter_pump", {"kind": "abc_outward", "accent": "corner_tag_tri"}, ["ABCB1", "efflux", "MDR"]),
         ("tap1_tap2_peptide", "TAP1-TAP2 ER peptide ABC transporter", rm, "sage_teal", "transporter_pump", {"kind": "abc_inward", "accent": "top_left_hex"}, ["TAP", "MHC-I", "ABC"]),
-        ("na_k_atpase_pump", "Na+/K+-ATPase electrogenic P-type pump", rm, "slate_blue", "transporter_pump", {"kind": "p_type_atpase"}, ["Na-K-ATPase", "P-type", "pump"]),
-        ("serca_ca_atpase", "SERCA ER calcium P-type ATPase", rm, "muted_ochre", "transporter_pump", {"kind": "p_type_atpase", "accent": "corner_tag_hex"}, ["SERCA", "calcium", "ATPase"]),
-        ("h_k_atpase_gastric", "H+/K+-ATPase gastric proton pump", rm, "terracotta", "transporter_pump", {"kind": "p_type_atpase", "accent": "bottom_bar"}, ["H-K-ATPase", "proton", "pump"]),
+        ("na_k_atpase_pump", "Na+/K+-ATPase electrogenic P-type pump", rm, "slate_blue", "transporter_pump", {"kind": "p_type_atpase", "out_count": 3, "in_count": 2}, ["Na-K-ATPase", "P-type", "pump"]),
+        ("serca_ca_atpase", "SERCA ER calcium P-type ATPase", rm, "muted_ochre", "transporter_pump", {"kind": "p_type_atpase", "out_count": 2, "in_count": 0, "accent": "corner_tag_hex"}, ["SERCA", "calcium", "ATPase"]),
+        ("h_k_atpase_gastric", "H+/K+-ATPase gastric proton pump", rm, "terracotta", "transporter_pump", {"kind": "p_type_atpase", "out_count": 1, "in_count": 1, "accent": "bottom_bar"}, ["H-K-ATPase", "proton", "pump"]),
         ("v_type_proton_pump", "V-ATPase lysosomal rotary proton pump", rm, "dusty_plum", "transporter_pump", {"kind": "v_f_atpase"}, ["V-ATPase", "lysosome", "proton"]),
         ("f_type_atp_synthase", "F-type mitochondrial ATP synthase", rm, "muted_ochre", "transporter_pump", {"kind": "v_f_atpase", "accent": "corner_tag_ring"}, ["ATP-synthase", "mitochondria", "rotary"]),
         ("sglt_na_glucose_symp", "SGLT Na+-glucose coupled symporter", rm, "sage_teal", "transporter_pump", {"kind": "symporter"}, ["SGLT", "symporter", "glucose"]),
@@ -2367,8 +2569,8 @@ def _batch_45() -> Tuple[str, str, List[IconSpec]]:
         ("aim2_dna_inflammasome", "AIM2 cytosolic DNA inflammasome", ci, "slate_blue", "complement_inflammasome", {"kind": "inflammasome", "spokes": 6}, ["AIM2", "dsDNA", "inflammasome"]),
         ("pyrin_inflammasome", "Pyrin Rho-inactivation inflammasome", ci, "muted_ochre", "complement_inflammasome", {"kind": "inflammasome", "spokes": 5}, ["Pyrin", "inflammasome", "ASC"]),
         ("noncanonical_casp4_5", "Caspase-4/5/11 cytosolic LPS sensor", ci, "terracotta", "complement_inflammasome", {"kind": "inflammasome", "spokes": 8}, ["caspase-11", "LPS", "pyroptosis"]),
-        ("gasdermin_d_pyroptosis", "Gasdermin-D N-terminal pyroptotic pore", rm, "terracotta", "complement_inflammasome", {"kind": "mac_pore", "accent": "corner_tag_tri"}, ["GSDMD", "pyroptosis", "pore"]),
-        ("gasdermin_e_pore", "Gasdermin-E caspase-3 lytic pore", rm, "dusty_plum", "complement_inflammasome", {"kind": "mac_pore", "accent": "top_left_hex"}, ["GSDME", "pyroptosis", "caspase-3"]),
+        ("gasdermin_d_pyroptosis", "Gasdermin-D N-terminal pyroptotic pore", rm, "terracotta", "complement_inflammasome", {"kind": "mac_pore", "efflux": True, "accent": "corner_tag_tri"}, ["GSDMD", "pyroptosis", "pore"]),
+        ("gasdermin_e_pore", "Gasdermin-E caspase-3 lytic pore", rm, "dusty_plum", "complement_inflammasome", {"kind": "mac_pore", "efflux": True, "accent": "top_left_hex"}, ["GSDME", "pyroptosis", "caspase-3"]),
         ("perforin_granzyme_pore", "Perforin pore delivering granzyme B", ci, "slate_blue", "complement_inflammasome", {"kind": "mac_pore", "accent": "bottom_bar"}, ["perforin", "granzyme", "CTL"]),
         ("mlkl_necroptosis_pore", "Phospho-MLKL necroptotic membrane pore", rm, "muted_ochre", "complement_inflammasome", {"kind": "mac_pore", "accent": "corner_tag_diamond"}, ["MLKL", "necroptosis", "pore"]),
         ("immunological_synapse", "Bullseye cSMAC/pSMAC immune synapse", ci, "slate_blue", "complement_inflammasome", {"kind": "immune_synapse_bullseye"}, ["immune-synapse", "cSMAC", "pSMAC"]),

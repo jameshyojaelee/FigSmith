@@ -5,7 +5,7 @@
   <circle cx="36" cy="42" r="8" fill="#FFFFFF" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="36" cy="42" r="3" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 48 73 L 105 62 L 92 79 H 48 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 49 76 L 100 68" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 53 71 Q 63 61 73 67 Q 83 73 93 63 L 97 67 Q 85 78 73 72 Q 63 66 55 74 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 31 91 H 63" fill="none" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 64 33 L 82 25 L 100 33 L 82 41 Z" fill="#846B9E" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 64 41 L 82 49 L 100 41 V 47 L 82 55 L 64 47 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

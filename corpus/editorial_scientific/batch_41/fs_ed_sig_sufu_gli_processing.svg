@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- SUFU-Gli repressor to activator switch (fs_ed_sig_sufu_gli_processing) -->
-  <rect x="47" y="20" width="34" height="16" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="52.44" y1="28" x2="75.56" y2="28" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 51.2 20 L 76.8 20 Q 81 20 81 24.2 L 81 25.54 L 75.56 27.04 L 81 28.84 L 81 31.8 Q 81 36 76.8 36 L 51.2 36 Q 47 36 47 31.8 L 47 28.84 L 57.88 27.04 L 47 25.54 L 47 24.2 Q 47 20 51.2 20 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="59.88" y1="27.04" x2="73.52" y2="27.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="64" y1="38" x2="64" y2="48" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
   <polygon points="64,49 60.75,43.5 64,44.9 67.25,43.5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="47" y="52" width="34" height="16" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="52.44" y1="60" x2="75.56" y2="60" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 51.2 52 L 76.8 52 Q 81 52 81 56.2 L 81 57.54 L 75.56 59.04 L 81 60.84 L 81 63.8 Q 81 68 76.8 68 L 51.2 68 Q 47 68 47 63.8 L 47 60.84 L 57.88 59.04 L 47 57.54 L 47 56.2 Q 47 52 51.2 52 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="59.88" y1="59.04" x2="73.52" y2="59.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="64" y1="70" x2="64" y2="82" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
   <line x1="68.5" y1="83" x2="59.5" y2="83" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
   <line x1="66.75" y1="80.8" x2="61.25" y2="80.8" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />

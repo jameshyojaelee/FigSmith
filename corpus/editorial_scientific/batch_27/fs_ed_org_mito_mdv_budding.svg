@@ -3,13 +3,15 @@
   <path d="M 22 64 C 22 33 106 33 106 64 C 106 89 85 92 64 85.4 C 43 92 22 89 22 64 Z" fill="#A14D3A" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 28 64 C 28 40.3 100 40.3 100 64 C 100 83.5 82 85.3 64 80.5 C 46 85.3 28 83.5 28 64 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <ellipse cx="64" cy="63" rx="31" ry="15" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="39.08" y="49" width="5.2" height="19.25" rx="2.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="53.96" y="57.75" width="5.2" height="19.25" rx="2.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="68.84" y="49" width="5.2" height="19.25" rx="2.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="83.72" y="57.75" width="5.2" height="19.25" rx="2.6" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="48" cy="71" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="55" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="80" cy="71" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 39.08 48.5 L 39.08 65.2 A 2.6 2.6 0 0 0 44.28 65.2 L 44.28 48.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 53.96 77.5 L 53.96 60.8 A 2.6 2.6 0 0 1 59.16 60.8 L 59.16 77.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68.84 48.5 L 68.84 65.2 A 2.6 2.6 0 0 0 74.04 65.2 L 74.04 48.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 83.72 77.5 L 83.72 60.8 A 2.6 2.6 0 0 1 88.92 60.8 L 88.92 77.5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="4.2" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="1.8" fill="#C86D58" stroke="none" />
+  <circle cx="48" cy="71" r="2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="55" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="71" r="2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="22" cy="100" r="2.4" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="29" cy="104" r="2.4" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="36" cy="100" r="2.4" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

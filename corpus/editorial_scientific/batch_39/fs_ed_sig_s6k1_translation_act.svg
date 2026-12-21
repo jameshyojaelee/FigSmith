@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- S6K1 ribosomal translation kinase (fs_ed_sig_s6k1_translation_act) -->
-  <rect x="23" y="54" width="26" height="20" rx="5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="27.16" y1="64" x2="44.84" y2="64" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 27.2 54 L 44.8 54 Q 49 54 49 58.2 L 49 61.3 L 44.84 62.8 L 49 64.6 L 49 69.8 Q 49 74 44.8 74 L 27.2 74 Q 23 74 23 69.8 L 23 64.6 L 31.32 62.8 L 23 61.3 L 23 58.2 Q 23 54 27.2 54 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="33.32" y1="62.8" x2="43.28" y2="62.8" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="51" y1="64" x2="74" y2="64" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
   <polygon points="75,64 68.4,67.9 70.08,64 68.4,60.1" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="75.75" y="54.64" width="32.5" height="18.72" rx="9.36" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

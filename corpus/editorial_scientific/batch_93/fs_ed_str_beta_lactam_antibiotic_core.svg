@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_str_beta_lactam_antibiotic_core: Beta-lactam antibiotic core -->
-  <rect x="36" y="48" width="28" height="28" rx="2" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="97.12,56.44 90.58,76.56 69.42,76.56 62.88,56.44 80,44" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="36" y1="48" x2="24" y2="36" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="40" y1="44" x2="28" y2="32" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
-  <circle cx="24" cy="34" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="76" r="4.5" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="36" cy="76" r="3" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="96" y1="62" x2="108" y2="62" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <rect x="36" y="52" width="24" height="24" rx="1.5" fill="#C86D58" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="96.93,64 82.83,83.42 60,76 60,52 82.83,44.58" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="36" y1="52" x2="25" y2="41" stroke="#783526" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="39.5" y1="48.5" x2="28.5" y2="37.5" stroke="#783526" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="24" cy="39.5" r="4.4" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="60" cy="76" r="4.4" fill="#A14D3A" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="82.83" cy="44.58" r="4.2" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="96.93" y1="64" x2="106.93" y2="64" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
 </svg>

@@ -16,10 +16,12 @@ from svg_kit import (
     PALETTES,
     TISSUE_HEXES,
     WHITE_LUMEN,
+    bdna_helix,
     circle,
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -70,20 +72,6 @@ def _badge_shape(cx: float, cy: float, r: float, kind: str, fill: str, stroke: s
     if kind == "sq":
         return rect(cx - r * 0.8, cy - r * 0.8, r * 1.6, r * 1.6, rx=1.4, fill=fill, stroke=stroke, sw=1.1, role="detail")
     return circle(cx, cy, r, fill=fill, stroke=stroke, sw=1.1, role="detail")
-
-
-def _bilayer_strip(y: float, x1: float, x2: float, step: float, pal: Dict[str, str], gap: Tuple[float, float] | None = None) -> List[str]:
-    els: List[str] = []
-    els.append(rect(x1, y - 4, x2 - x1, 8, rx=2, fill=pal["tint"], stroke="none"))
-    x = x1 + step * 0.5
-    while x <= x2 - step * 0.4:
-        if gap and gap[0] <= x <= gap[1]:
-            x += step
-            continue
-        els.append(circle(x, y - 4.2, 2.3, fill=pal["base"], stroke=pal["stroke"], sw=0.95, role="detail"))
-        els.append(circle(x, y + 4.2, 2.3, fill=pal["base"], stroke=pal["stroke"], sw=0.95, role="detail"))
-        x += step
-    return els
 
 
 # ---------------------------------------------------------------------------
@@ -253,15 +241,15 @@ def render_logic_circuit(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             els.append(path("M 28 48 L 28 38 L 35 38", fill="none", stroke=pal["shade"], sw=1.0, role="detail"))
             els.append(path("M 28 80 L 28 70 L 35 70", fill="none", stroke=pal["shade"], sw=1.0, role="detail"))
     elif mode == "toggle":
-        # Mutual repression toggle switch
+        # Mutual repression toggle switch (blunt T-bar inhibition arrows perpendicular to arcs)
         els.append(circle(36, 64, 16, fill=pal["base"], stroke=pal["stroke"], sw=1.45, role="contour"))
         els.append(circle(36, 64, 8, fill=pal["tint"], stroke=pal["stroke"], sw=1.0, role="detail"))
         els.append(circle(92, 64, 16, fill=pal["shade"], stroke=pal["stroke"], sw=1.45, role="contour"))
         els.append(circle(92, 64, 8, fill=pal["tint"], stroke=pal["stroke"], sw=1.0, role="detail"))
         els.append(path("M 48 50 Q 64 34 78 48", fill="none", stroke=pal["stroke"], sw=1.4, role="contour"))
-        els.append(_tbar_end(78, 48, 3, 2, 5.5, pal["stroke"], 1.35))
+        els.append(_tbar_end(78, 48, 14, 14, 5.5, pal["stroke"], 1.35))
         els.append(path("M 80 78 Q 64 94 50 80", fill="none", stroke=pal["stroke"], sw=1.4, role="contour"))
-        els.append(_tbar_end(50, 80, -3, -2, 5.5, pal["stroke"], 1.35))
+        els.append(_tbar_end(50, 80, -14, -14, 5.5, pal["stroke"], 1.35))
         if cfg.get("inducers", True):
             els.append(line(36, 22, 36, 44, stroke=pal["shade"], sw=1.15, role="detail"))
             els.append(_arrow_head(36, 44, 0, 1, 4.5, pal["shade"], 1.1))
@@ -394,12 +382,19 @@ def render_bioreactor_vessel(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[s
     # Motor / top port
     if kind in ("stirred", "perfusion", "fedbatch", "inactivation"):
         els.append(rect(57, 16, 14, 13, rx=2.5, fill=pal["shade"], stroke=pal["stroke"], sw=1.25, role="contour"))
-        els.append(line(64, 29, 64, 92, stroke=pal["stroke"], sw=1.4, role="contour"))
-        # Impellers
-        for iy in (66, 84):
+        els.append(line(64, 29, 64, 91, stroke=pal["stroke"], sw=1.4, role="contour"))
+        # Vertical wall baffles
+        els.append(line(vx + 5, 42, vx + 5, 90, stroke=pal["stroke"], sw=1.25, role="detail"))
+        els.append(line(vx + vw - 5, 42, vx + vw - 5, 90, stroke=pal["stroke"], sw=1.25, role="detail"))
+        # Rushton / pitched impeller blades
+        for iy in (64, 81):
             els.append(rect(47, iy - 3, 34, 6, rx=2, fill=pal["tint"], stroke=pal["stroke"], sw=1.15, role="detail"))
             els.append(line(54, iy - 3, 54, iy + 3, stroke=pal["stroke"], sw=1.0, role="detail"))
             els.append(line(74, iy - 3, 74, iy + 3, stroke=pal["stroke"], sw=1.0, role="detail"))
+        # Bottom sparger ring & rising gas bubbles
+        els.append(ellipse(64, 96, 13, 2.8, fill=pal["tint"], stroke=pal["stroke"], sw=1.15, role="detail"))
+        for bx, by in ((53, 89), (75, 89), (58, 73)):
+            els.append(circle(bx, by, 2.0, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=0.9, role="detail", data_role="lumen"))
     if kind == "column":
         # Airlift / bubble column draft tube + rising bubbles
         els.append(rect(54, 46, 20, 44, rx=2, fill=pal["tint"], stroke=pal["stroke"], sw=1.1, role="detail"))
@@ -562,43 +557,50 @@ def render_chromatography_column(pal: Dict[str, str], cfg: Dict[str, Any]) -> Li
     els: List[str] = []
     kind = cfg.get("kind", "affinity")
     if kind in ("affinity", "iex", "hic", "sec", "multimodal"):
-        # Vertical chromatography column with resin bed & eluted bands
-        els.append(rect(40, 26, 48, 76, rx=5, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
-        els.append(rect(36, 22, 56, 8, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.3, role="contour"))
-        els.append(rect(36, 98, 56, 8, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.3, role="contour"))
-        els.append(line(64, 16, 64, 22, stroke=pal["stroke"], sw=1.4, role="contour"))
-        els.append(line(64, 106, 64, 112, stroke=pal["stroke"], sw=1.4, role="contour"))
+        # Vertical chromatography column with packed resin bed, top/bottom flow adapters & elution chromatogram
+        els.append(rect(24, 26, 38, 76, rx=5, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
+        els.append(rect(20, 22, 46, 8, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.3, role="contour"))
+        els.append(rect(20, 98, 46, 8, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.3, role="contour"))
+        els.append(line(43, 16, 43, 22, stroke=pal["stroke"], sw=1.4, role="contour"))
+        els.append(line(43, 106, 43, 112, stroke=pal["stroke"], sw=1.4, role="contour"))
         if kind == "sec":
             # Size-exclusion: large beads at top, smaller bands separating
             for ry in (40, 54, 68, 82):
-                r = 4.2 if ry < 60 else 2.8
-                for rx in (50, 64, 78):
+                r = 3.8 if ry < 60 else 2.5
+                for rx in (33, 43, 53):
                     els.append(circle(rx, ry, r, fill=pal["base"] if ry < 60 else pal["shade"], stroke=pal["stroke"], sw=0.95, role="detail"))
         elif kind == "affinity":
             # Resin beads with Y-shaped capture ligands
-            for rx, ry in ((52, 46), (74, 46), (63, 64), (52, 82), (74, 82)):
-                els.append(circle(rx, ry, 6.2, fill=pal["base"], stroke=pal["stroke"], sw=1.05, role="detail"))
-                els.append(path(f"M {rx} {ry + 1} L {rx} {ry - 2} M {rx} {ry - 2} L {rx - 3} {ry - 5} M {rx} {ry - 2} L {rx + 3} {ry - 5}", fill="none", stroke=WHITE_LUMEN, sw=1.0, role="detail"))
+            for rx, ry in ((35, 46), (51, 46), (43, 64), (35, 82), (51, 82)):
+                els.append(circle(rx, ry, 5.4, fill=pal["base"], stroke=pal["stroke"], sw=1.05, role="detail"))
+                els.append(path(f"M {rx} {ry + 1} L {rx} {ry - 2} M {rx} {ry - 2} L {rx - 2.6} {ry - 4.6} M {rx} {ry - 2} L {rx + 2.6} {ry - 4.6}", fill="none", stroke=WHITE_LUMEN, sw=1.0, role="detail"))
         else:
             # Banded elution zones
-            els.append(rect(42, 38, 44, 12, rx=2, fill=pal["base"], stroke="none"))
-            els.append(rect(42, 58, 44, 10, rx=2, fill=pal["shade"], stroke="none"))
-            els.append(rect(42, 76, 44, 12, rx=2, fill=pal["base"], stroke="none"))
-            for rx, ry in ((52, 44), (64, 63), (76, 82)):
-                els.append(_badge_shape(rx, ry, 3.2, "diamond" if kind == "iex" else "hex", WHITE_LUMEN, pal["stroke"]))
+            els.append(rect(26, 38, 34, 12, rx=2, fill=pal["base"], stroke="none"))
+            els.append(rect(26, 58, 34, 10, rx=2, fill=pal["shade"], stroke="none"))
+            els.append(rect(26, 76, 34, 12, rx=2, fill=pal["base"], stroke="none"))
+            for rx, ry in ((34, 44), (43, 63), (52, 82)):
+                els.append(_badge_shape(rx, ry, 2.8, "diamond" if kind == "iex" else "hex", WHITE_LUMEN, pal["stroke"]))
+        # Paired elution chromatogram peaks on right
+        els.append(rect(70, 52, 40, 44, rx=4, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=1.15, role="detail", data_role="cutout"))
+        els.append(line(74, 88, 106, 88, stroke=pal["stroke"], sw=1.0, role="detail"))
+        els.append(line(74, 58, 74, 88, stroke=pal["stroke"], sw=1.0, role="detail"))
+        els.append(path("M 75 87 L 80 87 Q 84 66 88 87 L 93 87 Q 98 60 103 87 L 106 87", fill=pal["base"], stroke=pal["stroke"], sw=1.15, role="detail"))
     elif kind == "tff":
-        # Tangential Flow Filtration cassette with feed/retentate/permeate
-        els.append(rect(24, 34, 80, 60, rx=6, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
-        els.append(rect(32, 58, 64, 10, rx=2, fill=pal["base"], stroke=pal["stroke"], sw=1.25, role="contour"))
+        # Tangential Flow Filtration cassette with parallel cross-flow retentate & perpendicular permeate filtrate
+        els.append(rect(24, 32, 80, 58, rx=6, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
+        els.append(rect(32, 56, 64, 10, rx=2, fill=pal["base"], stroke=pal["stroke"], sw=1.25, role="contour"))
         for px in (40, 50, 60, 70, 80, 88):
-            els.append(line(px, 58, px, 68, stroke=WHITE_LUMEN, sw=1.0, role="detail"))
-        # Cross-flow top arrow
-        els.append(line(18, 46, 108, 46, stroke=pal["stroke"], sw=1.35, role="contour"))
-        els.append(_arrow_head(108, 46, 1, 0, 5, pal["stroke"], 1.25))
-        # Permeate downward arrows
+            els.append(line(px, 56, px, 66, stroke=WHITE_LUMEN, sw=1.0, role="detail"))
+        # Cross-flow feed -> retentate arrow parallel to membrane
+        els.append(line(16, 44, 110, 44, stroke=pal["stroke"], sw=1.4, role="contour"))
+        els.append(_arrow_head(110, 44, 1, 0, 5, pal["stroke"], 1.25))
+        # Perpendicular permeate filtrate arrows through membrane + bottom permeate outlet
         for px in (46, 64, 82):
-            els.append(line(px, 70, px, 86, stroke=pal["shade"], sw=1.2, role="detail"))
-            els.append(_arrow_head(px, 86, 0, 1, 4, pal["shade"], 1.1))
+            els.append(line(px, 68, px, 83, stroke=pal["shade"], sw=1.2, role="detail"))
+            els.append(_arrow_head(px, 83, 0, 1, 3.8, pal["shade"], 1.1))
+        els.append(line(64, 90, 64, 108, stroke=pal["shade"], sw=1.4, role="contour"))
+        els.append(_arrow_head(64, 108, 0, 1, 4.5, pal["shade"], 1.2))
     elif kind == "depth_filter":
         # Stacked depth filtration housing
         els.append(rect(26, 26, 76, 76, rx=7, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
@@ -680,9 +682,14 @@ def render_plant_cell_organelle(pal: Dict[str, str], cfg: Dict[str, Any]) -> Lis
         els.append(path("M 42 54 Q 62 42 82 56 Q 88 74 70 84 Q 44 88 40 70 Z", fill=WHITE_LUMEN, stroke=pal["shade"], sw=1.2, role="detail", data_role="lumen"))
         # Nucleus
         els.append(circle(48, 46, 9, fill=pal["shade"], stroke=pal["stroke"], sw=1.2, role="detail"))
-        # Chloroplasts
+        # Chloroplasts with internal stacked thylakoid grana
+        grana_cmds: List[str] = []
         for cx, cy in ((78, 44), (84, 72), (44, 80)):
-            els.append(ellipse(cx, cy, 7, 4.2, fill=pal["base"], stroke=pal["stroke"], sw=1.0, role="detail"))
+            els.append(ellipse(cx, cy, 8.5, 5.2, fill=pal["base"], stroke=pal["stroke"], sw=1.05, role="detail"))
+            for gx in (cx - 3.2, cx + 3.2):
+                for gy in (cy - 1.8, cy, cy + 1.8):
+                    grana_cmds.append(f"M {fmt(gx - 2.0)} {fmt(gy)} L {fmt(gx + 2.0)} {fmt(gy)}")
+        els.append(path(" ".join(grana_cmds), fill="none", stroke=pal["stroke"], sw=0.95, role="detail"))
         # Plasmodesmata channels
         for a in (30, 150, 270):
             rad = math.radians(a)
@@ -766,18 +773,23 @@ def render_plant_tissue_section(pal: Dict[str, str], cfg: Dict[str, Any]) -> Lis
     els: List[str] = []
     kind = cfg.get("kind", "leaf")
     if kind == "leaf":
-        # Leaf cross-section: cuticle, upper epidermis, palisade, spongy, lower epidermis
-        els.append(rect(18, 24, 92, 80, rx=5, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
-        els.append(rect(18, 24, 92, 10, rx=3, fill=pal["shade"], stroke=pal["stroke"], sw=1.15, role="detail"))
-        # Palisade vertical columns
+        # Leaf cross-section: upper cuticle + upper epidermis -> palisade mesophyll -> spongy mesophyll -> lower epidermis with stomata
+        els.append(rect(18, 22, 92, 82, rx=5, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
+        # Upper waxy cuticle layer
+        els.append(rect(18, 20, 92, 4.5, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.05, role="detail"))
+        # Upper epidermis
+        els.append(rect(18, 24.5, 92, 9.5, rx=1.5, fill=pal["tint"], stroke=pal["stroke"], sw=1.1, role="detail"))
+        # Tightly packed vertical palisade mesophyll columns
         for px in range(22, 100, 12):
-            els.append(rect(px, 36, 9, 26, rx=2.5, fill=pal["base"], stroke=pal["stroke"], sw=1.0, role="detail"))
-        # Spongy mesophyll rounded cells
-        for sx, sy in ((30, 74), (48, 78), (66, 72), (84, 78), (98, 72)):
-            els.append(circle(sx, sy, 6.5, fill=pal["base"], stroke=pal["stroke"], sw=1.0, role="detail"))
-        # Lower epidermis with stomatal gap
-        els.append(rect(18, 94, 38, 10, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.1, role="detail"))
-        els.append(rect(72, 94, 38, 10, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.1, role="detail"))
+            els.append(rect(px, 36, 9, 25, rx=2.5, fill=pal["base"], stroke=pal["stroke"], sw=1.0, role="detail"))
+        # Loose spongy mesophyll rounded cells with intercellular air spaces
+        for sx, sy in ((30, 74), (48, 79), (66, 72), (84, 79), (98, 73)):
+            els.append(circle(sx, sy, 6.2, fill=pal["base"], stroke=pal["stroke"], sw=1.0, role="detail"))
+        # Lower epidermis flanking a central stomatal pore framed by paired guard cells
+        els.append(rect(18, 94, 34, 10, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.1, role="detail"))
+        els.append(rect(76, 94, 34, 10, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.1, role="detail"))
+        els.append(ellipse(57.5, 99, 4.5, 5.5, fill=pal["base"], stroke=pal["stroke"], sw=1.1, role="detail"))
+        els.append(ellipse(70.5, 99, 4.5, 5.5, fill=pal["base"], stroke=pal["stroke"], sw=1.1, role="detail"))
     elif kind == "vascular":
         # Xylem + Phloem vascular bundle cross-section
         els.append(circle(64, 64, 44, fill=pal["tint"], stroke=pal["stroke"], sw=1.5, role="contour"))
@@ -920,22 +932,23 @@ def render_bacterial_cell(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
     els: List[str] = []
     kind = cfg.get("kind", "gram_pos_env")
     if kind in ("gram_pos_env", "gram_neg_env"):
-        # Cross-section of bacterial cell envelope
-        # Cytoplasmic membrane bilayer at bottom
-        els.extend(_bilayer_strip(92, 20, 108, 11, pal))
+        # Cross-section of bacterial cell envelope using curvature-consistent svg_kit.lipid_bilayer
+        # Single inner cytoplasmic plasma membrane at bottom
+        els.extend(lipid_bilayer(20, 108, 94, 5.2, pal, head_r=2.0, max_heads_per_leaflet=13))
         if kind == "gram_pos_env":
-            # Thick peptidoglycan mesh layer
-            els.append(rect(20, 32, 88, 44, rx=4, fill=pal["base"], stroke=pal["stroke"], sw=1.45, role="contour"))
-            for py in (42, 54, 66):
+            # THICK outer peptidoglycan mesh layer with spanning teichoic acids
+            els.append(rect(20, 30, 88, 46, rx=4, fill=pal["base"], stroke=pal["stroke"], sw=1.45, role="contour"))
+            for py in (40, 52, 64):
                 els.append(line(24, py, 104, py, stroke=pal["stroke"], sw=1.0, role="detail"))
-            for px in (36, 56, 76, 94):
-                els.append(line(px, 24, px, 76, stroke=pal["shade"], sw=1.3, role="detail"))
+            for px in (34, 54, 74, 94):
+                els.append(polyline([(px, 20), (px - 2.5, 32), (px + 2.5, 48), (px - 2, 64), (px, 78)], stroke=pal["shade"], sw=1.25, role="detail"))
+                els.append(circle(px, 20, 2.2, fill=pal["tint"], stroke=pal["stroke"], sw=0.9, role="detail"))
         else:
-            # Outer LPS membrane + thin PG in periplasm
-            els.extend(_bilayer_strip(36, 20, 108, 11, pal))
+            # Outer LPS-studded membrane + THIN periplasmic peptidoglycan layer
+            els.extend(lipid_bilayer(20, 108, 38, 5.2, pal, head_r=2.0, max_heads_per_leaflet=13))
             for lx in (28, 46, 64, 82, 100):
-                els.append(polyline([(lx, 30), (lx - 3, 24), (lx + 3, 18)], stroke=pal["shade"], sw=1.2, role="detail"))
-            els.append(rect(22, 60, 84, 10, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.2, role="contour"))
+                els.append(polyline([(lx, 31), (lx - 3, 24), (lx + 3, 18)], stroke=pal["shade"], sw=1.2, role="detail"))
+            els.append(rect(22, 63, 84, 7, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=1.2, role="contour"))
     elif kind == "endospore":
         # Rod bacterium housing refractile multilayer endospore
         els.append(rect(20, 42, 88, 44, rx=22, fill=pal["tint"], stroke=pal["stroke"], sw=1.5, role="contour"))
@@ -1027,11 +1040,15 @@ def render_bacterial_machinery(pal: Dict[str, str], cfg: Dict[str, Any]) -> List
             els.append(rect(bx - 8, by - 4, 16, 8, rx=4, fill=pal["base"], stroke=pal["stroke"], sw=1.1, role="detail", transform=f"rotate({ang} {bx} {by})"))
     else:  # quorum_sensing / crispr_array
         if cfg.get("sub") == "crispr":
-            els.append(line(18, 64, 110, 64, stroke=pal["stroke"], sw=1.4, role="contour"))
+            els.append(line(18, 46, 110, 46, stroke=pal["stroke"], sw=1.4, role="contour"))
             for i, x in enumerate((26, 46, 66, 86)):
-                els.append(polygon([(x, 54), (x + 8, 64), (x, 74), (x - 8, 64)], fill=pal["shade"], stroke=pal["stroke"], sw=1.2, role="contour"))
+                els.append(polygon([(x, 36), (x + 8, 46), (x, 56), (x - 8, 46)], fill=pal["shade"], stroke=pal["stroke"], sw=1.2, role="contour"))
                 if i < 3:
-                    els.append(rect(x + 9, 57, 10, 14, rx=2, fill=pal["base"] if i % 2 == 0 else pal["tint"], stroke=pal["stroke"], sw=1.1, role="detail"))
+                    els.append(rect(x + 9, 39, 10, 14, rx=2, fill=pal["base"] if i % 2 == 0 else pal["tint"], stroke=pal["stroke"], sw=1.1, role="detail"))
+            # Target phage dsDNA rendered with accurate right-handed B-DNA helix
+            els.extend(bdna_helix(24, 88, 104, 88, amp=6.0, turns=2.0, p=pal, n_rungs=10, sw=1.2))
+            els.append(line(60, 56, 60, 76, stroke=pal["shade"], sw=1.15, role="detail", dash="3 2"))
+            els.append(_arrow_head(60, 76, 0, 1, 4.2, pal["shade"], 1.1))
         else:
             # Quorum sensing cells + diffusing autoinducer molecules
             for cx, cy in ((34, 42), (92, 44), (62, 86)):
@@ -1052,12 +1069,24 @@ def render_bacteriophage(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(polygon([(64, 16), (80, 25), (64, 34), (48, 25)], fill=pal["base"], stroke=pal["stroke"], sw=1.0, role="detail"))
         els.append(polygon([(64, 34), (80, 25), (80, 43), (64, 52)], fill=pal["shade"], stroke=pal["stroke"], sw=1.0, role="detail"))
         if kind == "t4":
-            els.append(rect(59, 52, 10, 34, rx=2, fill=pal["base"], stroke=pal["stroke"], sw=1.35, role="contour"))
-            for y in (58, 66, 74, 82):
-                els.append(line(60, y, 68, y, stroke=pal["stroke"], sw=0.95, role="detail"))
-            els.append(polygon([(52, 86), (76, 86), (73, 92), (55, 92)], fill=pal["shade"], stroke=pal["stroke"], sw=1.3, role="contour"))
-            for sx, ex, midx in ((54, 24, 36), (57, 36, 44), (74, 104, 92), (71, 92, 84)):
-                els.append(polyline([(sx, 90), (midx, 82), (ex, 108)], stroke=pal["stroke"], sw=1.3, role="contour"))
+            # Neck/collar
+            els.append(rect(56, 51, 16, 4.5, rx=1.5, fill=pal["shade"], stroke=pal["stroke"], sw=1.2, role="contour"))
+            # Helical contractile tail sheath
+            els.append(rect(59, 55.5, 10, 28.5, rx=1.5, fill=pal["base"], stroke=pal["stroke"], sw=1.35, role="contour"))
+            for y in (59, 65, 71, 77):
+                els.append(line(60, y, 68, y + 3, stroke=pal["stroke"], sw=0.95, role="detail"))
+            # Hexagonal baseplate
+            els.append(polygon([(51, 87), (55, 84), (73, 84), (77, 87), (73, 91), (55, 91)], fill=pal["shade"], stroke=pal["stroke"], sw=1.3, role="contour"))
+            # Exact 6 articulated tail fibers (3 left, 3 right)
+            for sx, sy, midx, midy, ex, ey in (
+                (52, 87, 34, 77, 20, 106),
+                (55, 89, 40, 82, 32, 108),
+                (58, 90, 47, 87, 44, 108),
+                (76, 87, 94, 77, 108, 106),
+                (73, 89, 88, 82, 96, 108),
+                (70, 90, 81, 87, 84, 108),
+            ):
+                els.append(polyline([(sx, sy), (midx, midy), (ex, ey)], stroke=pal["stroke"], sw=1.25, role="contour"))
         elif kind == "lambda":
             # Long flexible non-contractile tail
             els.append(rect(59, 51, 10, 4, rx=1.5, fill=pal["shade"], stroke=pal["stroke"], sw=1.0, role="detail"))
@@ -1127,9 +1156,9 @@ def render_eukaryotic_virus(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[st
     elif kind == "influenza":
         # Enveloped virion with 8 segmented RNP coils + HA/NA spikes
         els.append(circle(64, 64, 34, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
-        for rx in (44, 50, 56, 62, 68, 74, 80):
-            h = 26 if 50 <= rx <= 74 else 18
-            els.append(line(rx, 64 - h / 2, rx, 64 + h / 2, stroke=pal["shade"], sw=1.45, role="detail"))
+        for rx in (43, 49, 55, 61, 67, 73, 79, 85):
+            h = 26 if 49 <= rx <= 79 else 18
+            els.append(line(rx, 64 - h / 2, rx, 64 + h / 2, stroke=pal["shade"], sw=1.4, role="detail"))
         for a in range(0, 360, 36):
             rad = math.radians(a)
             els.append(line(64 + 34 * math.cos(rad), 64 + 34 * math.sin(rad), 64 + 43 * math.cos(rad), 64 + 43 * math.sin(rad), stroke=pal["stroke"], sw=1.2, role="detail"))
@@ -1196,23 +1225,40 @@ def render_invertebrate_model(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[
     els: List[str] = []
     kind = cfg.get("kind", "celegans")
     if kind == "celegans":
-        # S-curved nematode with pharynx bulb, intestine, embryos & vulva
-        els.append(path("M 22 86 C 28 38 64 34 74 64 C 82 88 102 84 108 46", fill="none", stroke=pal["stroke"], sw=1.6, role="contour"))
-        els.append(path("M 26 84 C 34 46 62 42 70 64 C 78 82 96 78 104 48", fill="none", stroke=pal["base"], sw=1.35, role="detail"))
-        els.append(circle(33, 62, 5.5, fill=pal["shade"], stroke=pal["stroke"], sw=1.1, role="detail"))
-        els.append(circle(44, 48, 3.8, fill=pal["tint"], stroke=pal["stroke"], sw=0.95, role="detail"))
-        els.append(circle(56, 46, 3.8, fill=pal["tint"], stroke=pal["stroke"], sw=0.95, role="detail"))
-        els.append(ellipse(68, 62, 9, 4.5, fill=pal["tint"], stroke=pal["stroke"], sw=1.05, role="detail", transform="rotate(42 68 62)"))
-        els.append(circle(74, 72, 3.2, fill=pal["shade"], stroke=pal["stroke"], sw=0.95, role="detail"))
-        els.append(circle(92, 74, 3.4, fill=pal["base"], stroke=pal["stroke"], sw=0.95, role="detail"))
+        # Smooth, unsegmented cylindrical nematode tapered cleanly at both ends with anterior pharynx bulb
+        els.append(path("M 18 82 C 26 38 56 32 72 58 C 84 78 98 74 110 46 C 102 86 78 92 62 68 C 50 48 32 54 18 82 Z", fill=pal["tint"], stroke=pal["stroke"], sw=1.5, role="contour"))
+        # Smooth internal intestinal lumen (unsegmented)
+        els.append(path("M 36 58 C 50 46 62 56 70 68 C 80 80 92 78 102 60", fill="none", stroke=pal["base"], sw=1.2, role="detail"))
+        # Anterior pharynx (procorpus + terminal bulb)
+        els.append(ellipse(31, 62, 4.5, 3.0, fill=pal["shade"], stroke=pal["stroke"], sw=1.0, role="detail", transform="rotate(-52 31 62)"))
+        els.append(circle(38, 54, 4.2, fill=pal["shade"], stroke=pal["stroke"], sw=1.05, role="detail"))
+        # Developing oval embryos in midbody gonad
+        els.append(ellipse(55, 53, 4.2, 2.6, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=0.95, role="detail", transform="rotate(14 55 53)", data_role="lumen"))
+        els.append(ellipse(65, 61, 4.2, 2.6, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=0.95, role="detail", transform="rotate(48 65 61)", data_role="lumen"))
+        els.append(ellipse(75, 72, 4.0, 2.5, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=0.95, role="detail", transform="rotate(32 75 72)", data_role="lumen"))
+        els.append(circle(86, 75, 2.6, fill=pal["base"], stroke=pal["stroke"], sw=0.9, role="detail"))
     elif kind == "drosophila":
-        # Fruit fly top-down: red eyes, thorax, striped abdomen, veined wings
+        # Fruit fly top-down: 3 body segments (head w/ compound eyes, thorax, striped abdomen), 6 legs on thorax, 2 wings
+        # 6 articulated legs (3 pairs attached to thorax)
+        for leg_pts in (
+            [(55, 48), (42, 41), (34, 32)],
+            [(53, 55), (36, 56), (26, 62)],
+            [(55, 62), (40, 74), (32, 90)],
+            [(73, 48), (86, 41), (94, 32)],
+            [(75, 55), (92, 56), (102, 62)],
+            [(73, 62), (88, 74), (96, 90)],
+        ):
+            els.append(polyline(leg_pts, stroke=pal["stroke"], sw=1.2, role="detail"))
+        # 2 veined wings
         els.append(ellipse(42, 60, 12, 26, fill=pal["tint"], stroke=pal["stroke"], sw=1.25, role="contour", transform="rotate(28 42 60)"))
         els.append(ellipse(86, 60, 12, 26, fill=pal["tint"], stroke=pal["stroke"], sw=1.25, role="contour", transform="rotate(-28 86 60)"))
+        # Striped abdomen
         els.append(ellipse(64, 82, 11, 18, fill=pal["base"], stroke=pal["stroke"], sw=1.4, role="contour"))
         for ay in (74, 82, 90):
             els.append(line(55, ay, 73, ay, stroke=pal["stroke"], sw=1.05, role="detail"))
+        # Thorax
         els.append(ellipse(64, 54, 11, 13, fill=pal["shade"], stroke=pal["stroke"], sw=1.4, role="contour"))
+        # Head with paired compound eyes
         els.append(circle(64, 36, 9, fill=pal["base"], stroke=pal["stroke"], sw=1.35, role="contour"))
         els.append(circle(56, 35, 4.2, fill=pal["shade"], stroke=pal["stroke"], sw=1.0, role="detail"))
         els.append(circle(72, 35, 4.2, fill=pal["shade"], stroke=pal["stroke"], sw=1.0, role="detail"))
@@ -1382,8 +1428,7 @@ def render_mammalian_model(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[str
         els.append(circle(70, 62, 8.5, fill=pal["shade"], stroke=pal["stroke"], sw=1.25, role="detail"))
         els.append(circle(72, 60, 3.2, fill=pal["tint"], stroke="none"))
     elif cue == "gene":
-        els.append(path("M 74 24 Q 84 30 74 36 Q 64 42 74 48", fill="none", stroke=pal["shade"], sw=1.3, role="detail"))
-        els.append(path("M 84 24 Q 74 30 84 36 Q 94 42 84 48", fill="none", stroke=pal["base"], sw=1.3, role="detail"))
+        els.extend(bdna_helix(78, 20, 78, 48, amp=5.0, turns=1.35, p=pal, n_rungs=8, sw=1.15))
     elif cue == "syringe":
         els.append(line(76, 24, 62, 54, stroke=pal["stroke"], sw=1.35, role="detail"))
         els.append(rect(72, 18, 12, 18, rx=2, fill=pal["base"], stroke=pal["stroke"], sw=1.15, role="detail", transform="rotate(24 78 27)"))
@@ -1450,19 +1495,26 @@ def render_organ_on_chip(pal: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     els: List[str] = []
     kind = cfg.get("kind", "dual_channel")
     if kind == "dual_channel":
-        # Classic PDMS lung/gut/BBB chip with porous membrane & optional vacuum side chambers
-        els.append(rect(18, 26, 92, 76, rx=7, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
-        els.append(rect(28, 44, 72, 40, rx=4, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=1.2, role="contour", data_role="lumen"))
-        # Porous center membrane
-        els.append(line(30, 64, 98, 64, stroke=pal["stroke"], sw=1.35, role="contour", dash="4 3"))
+        # Classic PDMS lung/gut/BBB chip with parallel perfusable microchannels, porous membrane & vacuum side chambers
+        els.append(rect(16, 26, 96, 76, rx=7, fill=pal["tint"], stroke=pal["stroke"], sw=1.45, role="contour"))
+        # Left & right hollow vacuum side chambers for cyclic mechanical stretch
+        els.append(rect(22, 42, 10, 44, rx=3, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=1.15, role="contour", data_role="lumen"))
+        els.append(rect(96, 42, 10, 44, rx=3, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=1.15, role="contour", data_role="lumen"))
+        els.append(line(29, 64, 24, 64, stroke=pal["shade"], sw=1.1, role="detail"))
+        els.append(_arrow_head(24, 64, -1, 0, 3.2, pal["shade"], 1.05))
+        els.append(line(99, 64, 104, 64, stroke=pal["shade"], sw=1.1, role="detail"))
+        els.append(_arrow_head(104, 64, 1, 0, 3.2, pal["shade"], 1.05))
+        # Central parallel perfusable microchannels separated by porous membrane
+        els.append(rect(36, 42, 56, 44, rx=3, fill=WHITE_LUMEN, stroke=pal["stroke"], sw=1.2, role="contour", data_role="lumen"))
+        els.append(line(38, 64, 90, 64, stroke=pal["stroke"], sw=1.35, role="contour", dash="4 3"))
         # Top epithelial cells
-        for cx in (36, 48, 60, 72, 84):
+        for cx in (41, 53, 65, 77):
             els.append(rect(cx, 53, 9, 9, rx=2, fill=pal["base"], stroke=pal["stroke"], sw=0.95, role="detail"))
         # Bottom endothelial cells
-        for cx in (36, 52, 68, 84):
+        for cx in (41, 57, 73):
             els.append(rect(cx, 66, 12, 6, rx=2, fill=pal["shade"], stroke=pal["stroke"], sw=0.95, role="detail"))
-        # Inlet/outlet ports
-        for px, py in ((28, 22), (92, 22), (28, 102), (92, 102)):
+        # Microchannel inlet/outlet ports
+        for px, py in ((38, 22), (82, 22), (38, 102), (82, 102)):
             els.append(rect(px, py, 8, 4, rx=1, fill=pal["shade"], stroke=pal["stroke"], sw=1.0, role="detail"))
     elif kind == "multi_organ":
         # Body-on-chip linked organ chambers

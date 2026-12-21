@@ -9,9 +9,10 @@
   <path d="M 35 61 H 39" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 35 67 H 42" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 36 80 H 48" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="73" y="53" width="22" height="29" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="72" y="46" width="24" height="8" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="76" y="67" width="16" height="12" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 77 59 H 84" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 77 63 H 81" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 77 57 V 53 H 91 V 57 L 95 61 V 79 Q 95 82 92 82 H 76 Q 73 82 73 79 V 61 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="75" y="48" width="18" height="5" rx="1" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="78" y="45" width="12" height="3" rx="1" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="75" y="68" width="18" height="12" rx="2" fill="#D6ECE8" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 77 62 H 83" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 77 65 H 81" fill="none" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

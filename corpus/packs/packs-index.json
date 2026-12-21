@@ -14,8 +14,8 @@
         "viruses-microbes": 249
       },
       "cc_by_3_count": 1114,
-      "compressed_bytes": 21964690,
-      "compressed_mb": 20.947,
+      "compressed_bytes": 22061390,
+      "compressed_mb": 21.039,
       "filename": "pack-core-hero.fspack",
       "icon_count": 7020,
       "license_counts": {
@@ -27,14 +27,14 @@
       "pack_id": "pack-core-hero",
       "path": "corpus/packs/pack-core-hero.fspack",
       "ruzstd_verified": true,
-      "sha256": "d0c0f0e7da6f16d403200a2b559bb9863b80b4d1ddba303352f77e8c9e70400b",
+      "sha256": "8f73c498bfc63ec9d46186c2bda3f64ac151b02ae249aad47a1c469caf384e8e",
       "source_counts": {
         "bioicons_servier": 1114,
         "figsmith_editorial": 5128,
         "figsmith_studio": 192,
         "niaid_bioart": 586
       },
-      "uncompressed_tar_bytes": 108075008,
+      "uncompressed_tar_bytes": 110207488,
       "zero_attribution_count": 5902,
       "zero_attribution_only": false
     },

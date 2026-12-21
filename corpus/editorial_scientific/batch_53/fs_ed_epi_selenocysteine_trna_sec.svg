@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Selenocysteine tRNA UGA recoding (fs_ed_epi_selenocysteine_trna_sec) | Palette: muted_ochre -->
-  <path d="M 58 22 L 58 46 C 46 46 34 38 30 50 C 26 62 42 66 56 62 L 56 84 C 56 96 72 96 72 84 L 72 62 C 86 66 102 62 98 50 C 94 38 82 46 70 46 L 70 22" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="58" y1="28" x2="70" y2="28" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="34" x2="70" y2="34" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="58" y1="40" x2="70" y2="40" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="56" y1="68" x2="72" y2="68" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="56" y1="74" x2="72" y2="74" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="56" y1="80" x2="72" y2="80" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <circle cx="36" cy="52" r="3" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="92" cy="52" r="3" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="70" cy="20" r="5.5" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 58 26 L 58 46 L 46 46 C 32 42 26 52 30 60 C 34 68 44 64 46 60 L 56 60 L 56 84 C 56 96 72 96 72 84 L 72 68 C 77 75 84 74 82 66 C 80 63 77 61 75 60 L 82 60 C 86 66 98 66 100 56 C 102 46 88 42 82 46 L 70 46 L 70 18" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 58 30 L 70 30 M 58 36 L 70 36 M 58 42 L 70 42 M 46 46 L 46 60 M 51 46 L 51 60 M 77 46 L 77 60 M 82 46 L 82 60 M 56 68 L 72 68 M 56 74 L 72 74 M 56 80 L 72 80" fill="none" stroke="#C99A49" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 70 20 L 74 20 M 70 23 L 74 23" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="36" cy="54" r="2.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="93" cy="54" r="2.8" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="59" y1="93" x2="59" y2="97" stroke="#9E742B" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="93" x2="64" y2="97" stroke="#9E742B" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="69" y1="93" x2="69" y2="97" stroke="#9E742B" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="70" cy="17" r="5.2" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="100,19.2 104.8,24 100,28.8 95.2,24" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

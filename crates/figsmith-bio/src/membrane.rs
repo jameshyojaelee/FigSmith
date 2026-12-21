@@ -180,7 +180,7 @@ pub struct Bilayer {
     pub interior: Option<Leaflet>,
     /// Lattice head counts before exclusion carving: `(left, right)`.
     pub lattice_counts: (usize, usize),
-    /// Heads removed by the Euclidean collision guard.
+    /// Lipids omitted due to collisions or insufficient room for tails.
     pub guard_removed: usize,
 }
 
@@ -205,6 +205,10 @@ fn h_eff(h: f64, sigma: f64, kappa: f64) -> f64 {
     } else {
         h
     }
+}
+
+fn tail_length(h: f64, r: f64) -> f64 {
+    0.88 * h - 0.85 * r
 }
 
 /// Merged exclusion intervals in spine coordinates.
@@ -247,15 +251,16 @@ impl Exclusions {
                 _ => merged.push(s),
             }
         }
-        if closed && merged.len() > 1 {
+        while closed && merged.len() > 1 {
             // wrap-around merge: last span running past L into the first one
             let first = merged[0];
             let last = *merged.last().unwrap();
-            if last.1 >= first.0 + length {
-                merged.remove(0);
-                let l = merged.last_mut().unwrap();
-                l.1 = l.1.max(first.1 + length);
+            if last.1 < first.0 + length {
+                break;
             }
+            merged.remove(0);
+            let l = merged.last_mut().unwrap();
+            l.1 = l.1.max(first.1 + length);
         }
         Exclusions {
             closed,
@@ -440,6 +445,11 @@ pub fn build_bilayer(
             }
             let f = spine.frame_at(s);
             let he = h_eff(h, sigma, f.curvature);
+            // Omit the whole lipid when the concave offset cannot fit its tails.
+            if params.tails && tail_length(he, r) < 0.5 {
+                guard_removed += 1;
+                continue;
+            }
             let outward = f.normal * sigma;
             let center = f.pos + outward * he;
             // Euclidean collision guard (deterministic: lookup only, insertion order fixed)
@@ -484,10 +494,7 @@ pub fn build_bilayer(
                 .enumerate()
                 .filter(|(_, hd)| hd.leaflet == leaflet)
             {
-                let len = hd.h_eff - 0.85 * r - 0.12 * hd.h_eff;
-                if len < 0.5 {
-                    continue;
-                }
+                let len = tail_length(hd.h_eff, r);
                 let inward = -hd.outward;
                 for (ti, side) in [-1.0f64, 1.0].into_iter().enumerate() {
                     let a = hd.center + hd.tangent * (side * 0.38 * r) + inward * (0.85 * r);
@@ -503,7 +510,7 @@ pub fn build_bilayer(
                         // cis double bond: straight half, then rotate the remainder by 30 deg outward
                         let mid = a.lerp(e, 0.5);
                         let rest = e - mid;
-                        let ang = 30f64.to_radians() * side;
+                        let ang = 30f64.to_radians() * side * leaflet.sign();
                         let rot = Vec2::new(
                             rest.x * ang.cos() - rest.y * ang.sin(),
                             rest.x * ang.sin() + rest.y * ang.cos(),

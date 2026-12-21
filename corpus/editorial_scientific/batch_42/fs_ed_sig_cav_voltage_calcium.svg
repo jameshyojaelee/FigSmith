@@ -1,20 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Voltage-gated calcium channel Cav (fs_ed_sig_cav_voltage_calcium) -->
-  <rect x="16" y="46" width="96" height="22" rx="3" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="membrane" />
-  <line x1="19" y1="53.04" x2="109" y2="53.04" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="19" y1="60.96" x2="109" y2="60.96" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="24" y="36" width="12" height="42" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="92" y="36" width="12" height="42" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="42" y="34" width="14" height="46" rx="5" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="72" y="34" width="14" height="46" rx="5" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="64" y1="22" x2="64" y2="96" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="64,97 60.1,90.4 64,92.08 67.9,90.4" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="30" r="4.2" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="28" y1="46" x2="32" y2="46" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="96" y1="46" x2="100" y2="46" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="28" y1="56" x2="32" y2="56" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="96" y1="56" x2="100" y2="56" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="28" y1="66" x2="32" y2="66" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="96" y1="66" x2="100" y2="66" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 18.16 47.7 L 18.16 56.1 M 19.84 47.7 L 19.84 56.1 M 108.16 47.7 L 108.16 56.1 M 109.84 47.7 L 109.84 56.1 M 18.16 66.3 L 18.16 57.9 M 19.84 66.3 L 19.84 57.9 M 108.16 66.3 L 108.16 57.9 M 109.84 66.3 L 109.84 57.9" fill="none" stroke="#9E742B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 16 46 L 19 46 L 22 46 M 106 46 L 109 46 L 112 46" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 16 68 L 19 68 L 22 68 M 106 68 L 109 68 L 112 68" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="19" cy="46" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="109" cy="46" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="19" cy="68" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="109" cy="68" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="26" y="36" width="11" height="42" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="91" y="36" width="11" height="42" rx="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="37" y1="74" x2="42" y2="74" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="86" y1="74" x2="91" y2="74" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
+  <rect x="42" y="34" width="8" height="46" rx="3.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="51" y="36" width="6.5" height="42" rx="3" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="70.5" y="36" width="6.5" height="42" rx="3" fill="#9E742B" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="78" y="34" width="8" height="46" rx="3.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="64" y1="22" x2="64" y2="94" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="64,96 60.1,89.4 64,91.08 67.9,89.4" fill="#9E742B" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="29" r="4" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 29.5 45 L 33.5 45 M 31.5 43 L 31.5 47 M 94.5 45 L 98.5 45 M 96.5 43 L 96.5 47 M 29.5 55 L 33.5 55 M 31.5 53 L 31.5 57 M 94.5 55 L 98.5 55 M 96.5 53 L 96.5 57 M 29.5 65 L 33.5 65 M 31.5 63 L 31.5 67 M 94.5 65 L 98.5 65 M 96.5 63 L 96.5 67" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <polygon points="109.5,24 106.75,28.76 101.25,28.76 98.5,24 101.25,19.24 106.75,19.24" fill="#F4EAD2" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

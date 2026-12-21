@@ -1,27 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_org_mem_lipid_raft_gpi: Lipid raft microdomain & GPI proteins -->
-  <path d="M 18 59 Q 30 59 42 59 L 42 69 Q 30 69 18 69 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 18 59 Q 30 59 42 59" fill="none" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 18 69 Q 30 69 42 69" fill="none" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="18" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="18" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="26" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="26" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="34" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="34" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="42" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="42" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 86 59 Q 98 59 110 59 L 110 69 Q 98 69 86 69 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 86 59 Q 98 59 110 59" fill="none" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 86 69 Q 98 69 110 69" fill="none" stroke="#73531D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="86" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="86" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="94" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="94" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="102" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="102" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="110" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="110" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 20.45 60.7 L 20.45 63.1 M 22.13 60.7 L 22.13 63.1 M 27.02 60.7 L 27.02 63.1 M 28.7 60.7 L 28.7 63.1 M 33.59 60.7 L 33.59 63.1 M 35.27 60.7 L 35.27 63.1 M 92.73 60.7 L 92.73 63.1 M 94.41 60.7 L 94.41 63.1 M 99.3 60.7 L 99.3 63.1 M 100.98 60.7 L 100.98 63.1 M 105.87 60.7 L 105.87 63.1 M 107.55 60.7 L 107.55 63.1 M 20.45 67.3 L 20.45 64.9 M 22.13 67.3 L 22.13 64.9 M 27.02 67.3 L 27.02 64.9 M 28.7 67.3 L 28.7 64.9 M 33.59 67.3 L 33.59 64.9 M 35.27 67.3 L 35.27 64.9 M 92.73 67.3 L 92.73 64.9 M 94.41 67.3 L 94.41 64.9 M 99.3 67.3 L 99.3 64.9 M 100.98 67.3 L 100.98 64.9 M 105.87 67.3 L 105.87 64.9 M 107.55 67.3 L 107.55 64.9" fill="none" stroke="#9E742B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 18 59 L 20.88 59 L 23.75 59 L 26.62 59 L 29.5 59 L 32.38 59 L 35.25 59 L 38.12 59 M 89.88 59 L 92.75 59 L 95.62 59 L 98.5 59 L 101.38 59 L 104.25 59 L 107.12 59 L 110 59" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 18 69 L 20.88 69 L 23.75 69 L 26.62 69 L 29.5 69 L 32.38 69 L 35.25 69 L 38.12 69 M 89.88 69 L 92.75 69 L 95.62 69 L 98.5 69 L 101.38 69 L 104.25 69 L 107.12 69 L 110 69" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="21.29" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="27.86" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34.43" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="93.57" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100.14" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="106.71" cy="59" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="21.29" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="27.86" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34.43" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="93.57" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100.14" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="106.71" cy="69" r="2" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <rect x="42" y="54" width="44" height="20" rx="4" fill="#C99A49" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="49" y1="56" x2="49" y2="72" stroke="#F4EAD2" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="59" y1="56" x2="59" y2="72" stroke="#F4EAD2" stroke-width="1.4" stroke-linecap="round" data-stroke-role="detail" />

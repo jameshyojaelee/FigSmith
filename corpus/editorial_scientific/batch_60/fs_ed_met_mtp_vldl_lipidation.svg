@@ -1,28 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- MTP microsomal triglyceride transfer (fs_ed_met_mtp_vldl_lipidation) -->
-  <circle cx="64" cy="64" r="36" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="64" r="29.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="96.8" cy="64" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="94.3" cy="76.55" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="87.19" cy="87.19" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="76.55" cy="94.3" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="64" cy="96.8" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="51.45" cy="94.3" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="40.81" cy="87.19" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="33.7" cy="76.55" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="31.2" cy="64" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="33.7" cy="51.45" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="40.81" cy="40.81" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="51.45" cy="33.7" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="64" cy="31.2" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="76.55" cy="33.7" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="87.19" cy="40.81" r="2" fill="#3F648C" stroke="none" />
-  <circle cx="94.3" cy="51.45" r="2" fill="#3F648C" stroke="none" />
-  <ellipse cx="76.18" cy="68.43" rx="5" ry="3.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="63.55" cy="76.95" rx="5" ry="3.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="51.54" cy="67.57" rx="5" ry="3.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="56.75" cy="53.26" rx="5" ry="3.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="71.98" cy="53.79" rx="5" ry="3.2" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 34.51 39.25 A 38.5 38.5 0 0 1 93.49 88.75" fill="none" stroke="#3F648C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="32.8" fill="#DCE7F3" stroke="none" />
+  <path d="M 95 64 L 90.8 64 M 94.64 68.73 L 90.49 68.09 M 93.56 73.35 L 89.55 72.09 M 91.78 77.76 L 88.02 75.89 M 89.36 81.83 L 85.92 79.42 M 86.34 85.5 L 83.31 82.58 M 82.79 88.65 L 80.25 85.31 M 78.81 91.23 L 76.8 87.54 M 74.48 93.18 L 73.06 89.22 M 69.9 94.43 L 69.1 90.31 M 65.19 94.98 L 65.03 90.78 M 60.44 94.8 L 60.93 90.62 M 55.79 93.89 L 56.9 89.84 M 51.32 92.29 L 53.04 88.46 M 47.15 90.02 L 49.43 86.49 M 43.37 87.14 L 46.17 84.01 M 40.08 83.72 L 43.32 81.05 M 37.35 79.84 L 40.96 77.7 M 35.25 75.59 L 39.14 74.02 M 33.82 71.06 L 37.9 70.11 M 33.09 66.37 L 37.28 66.05 M 33.09 61.63 L 37.28 61.95 M 33.82 56.94 L 37.9 57.89 M 35.25 52.41 L 39.14 53.98 M 37.35 48.16 L 40.96 50.3 M 40.08 44.28 L 43.32 46.95 M 43.37 40.86 L 46.17 43.99 M 47.15 37.98 L 49.43 41.51 M 51.32 35.71 L 53.04 39.54 M 55.79 34.11 L 56.9 38.16 M 60.44 33.2 L 60.93 37.38 M 65.19 33.02 L 65.03 37.22 M 69.9 33.57 L 69.1 37.69 M 74.48 34.82 L 73.06 38.78 M 78.81 36.77 L 76.8 40.46 M 82.79 39.35 L 80.25 42.69 M 86.34 42.5 L 83.31 45.42 M 89.36 46.17 L 85.92 48.58 M 91.78 50.24 L 88.02 52.11 M 93.56 54.65 L 89.55 55.91 M 94.64 59.27 L 90.49 59.91" fill="none" stroke="#3F648C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 95 64 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 94.61 69.04 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 93.46 73.96 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 91.57 78.64 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 88.99 82.99 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 85.78 86.88 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 82.01 90.24 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 77.76 92.99 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 73.15 95.06 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 68.28 96.4 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 63.26 96.98 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 58.22 96.78 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 53.26 95.82 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 48.5 94.11 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 44.06 91.7 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 40.04 88.64 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 36.54 85 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 33.63 80.86 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 31.39 76.34 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 29.87 71.52 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 29.1 66.53 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 29.1 61.47 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 29.87 56.48 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 31.39 51.66 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 33.63 47.14 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 36.54 43 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 40.04 39.36 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 44.06 36.3 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 48.5 33.89 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 53.26 32.18 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 58.22 31.22 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 63.26 31.02 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 68.28 31.6 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 73.15 32.94 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 77.76 35.01 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 82.01 37.76 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 85.78 41.12 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 88.99 45.01 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 91.57 49.36 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 93.46 54.04 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 94.61 58.96 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="75.18" cy="68.07" rx="4.6" ry="2.9" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="63.58" cy="75.89" rx="4.6" ry="2.9" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="52.56" cy="67.28" rx="4.6" ry="2.9" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="57.35" cy="54.13" rx="4.6" ry="2.9" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="71.33" cy="54.62" rx="4.6" ry="2.9" fill="#5B84B1" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="2.6" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 35.35 39.96 A 37.4 37.4 0 0 1 92.65 88.04" fill="none" stroke="#3F648C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="31.5,24 27.75,30.5 20.25,30.5 16.5,24 20.25,17.5 27.75,17.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
 </svg>

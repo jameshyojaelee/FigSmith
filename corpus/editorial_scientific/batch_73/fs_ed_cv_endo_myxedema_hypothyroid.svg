@@ -7,8 +7,8 @@
   <line x1="42" y1="26" x2="42" y2="102" stroke="#5B84B1" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
   <line x1="64" y1="26" x2="64" y2="102" stroke="#5B84B1" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
   <line x1="86" y1="26" x2="86" y2="102" stroke="#5B84B1" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
-  <polyline points="22,68 28,60 34,68 44,68 50,60 56,68 60,74 64,34 68,82 72,68 80,56 86,68 94,60 100,68 106,68" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="28" cy="56" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="50" cy="56" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 22 68 Q 27 58, 32 68 L 44 68 Q 49 58, 54 68 L 58 68 L 60.5 74 L 64 33 L 67.5 81 L 70.5 68 L 76 68 C 80 54, 86 54, 90 68 L 94 68 Q 98 59, 102 68 L 106 68" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="27" cy="55" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="49" cy="55" r="2.2" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <rect x="26" y="94" width="76" height="4" rx="1.5" fill="#3F648C" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Basal ganglia hyperdirect pathway (fs_ed_neu_basal_ganglia_hyperdirect_pathway) -->
   <line x1="54.69" y1="33.57" x2="42.09" y2="43.8" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="44.3,39.09 42.09,43.8 47.15,42.61" fill="#73531D" stroke="none" />
+  <polygon points="44.21,39.28 42.09,43.8 46.96,42.65" fill="#73531D" stroke="none" />
   <line x1="36.92" y1="62.94" x2="45.08" y2="81.06" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="41.09,77.72 45.08,81.06 45.22,75.86" fill="#73531D" stroke="none" />
+  <polygon points="41.24,77.84 45.08,81.06 45.21,76.06" fill="#73531D" stroke="none" />
   <line x1="61" y1="92" x2="70" y2="92" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="65.32,94.26 70,92 65.32,89.74" fill="#73531D" stroke="none" />
+  <polygon points="65.5,94.17 70,92 65.5,89.83" fill="#73531D" stroke="none" />
   <line x1="85.63" y1="81.62" x2="91.71" y2="64.27" stroke="#9E742B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" stroke-dasharray="3.5 2.5" />
   <line x1="87.46" y1="62.78" x2="95.95" y2="65.76" stroke="#9E742B" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
   <line x1="86.69" y1="44.43" x2="74.09" y2="34.2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="79.15,35.39 74.09,34.2 76.3,38.91" fill="#73531D" stroke="none" />
-  <line x1="44" y1="52" x2="83" y2="52" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="78.32,54.26 83,52 78.32,49.74" fill="#73531D" stroke="none" />
+  <polygon points="78.96,35.35 74.09,34.2 76.21,38.72" fill="#73531D" stroke="none" />
+  <line x1="41.37" y1="59.5" x2="72.63" y2="84.5" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
+  <polygon points="67.76,83.39 72.63,84.5 70.47,79.99" fill="#73531D" stroke="none" />
   <circle cx="64" cy="26" r="10" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="26" r="3.6" fill="#73531D" stroke="none" />
   <circle cx="32" cy="52" r="10" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

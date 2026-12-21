@@ -1,14 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_cv_pulm_diffusion_dlco_thick: Thickened diffusion barrier DLCO -->
-  <path d="M 22 66 C 22 28, 106 28, 106 66 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 30 62 C 30 36, 98 36, 98 62 Z" fill="#FFFFFF" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
-  <rect x="18" y="74" width="92" height="26" rx="10" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <ellipse cx="36" cy="87" rx="8" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="64" cy="87" rx="8" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="92" cy="87" rx="8" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="50" y1="48" x2="50" y2="78" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
-  <path d="M 48.2 74.88 L 50 78 L 51.8 74.88" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="78" y1="78" x2="78" y2="48" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
-  <path d="M 79.8 51.12 L 78 48 L 76.2 51.12" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 22 68 C 22 26, 106 26, 106 68 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 26 66 C 26 31, 102 31, 102 66 Z" fill="#FFFFFF" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <ellipse cx="46" cy="36" rx="5.5" ry="1.8" fill="#634C7C" stroke="none" />
+  <rect x="82" y="46" width="14" height="14" rx="3.5" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="86" cy="51" r="1.6" fill="#634C7C" stroke="none" />
+  <circle cx="92" cy="51" r="1.6" fill="#634C7C" stroke="none" />
+  <circle cx="89" cy="56" r="1.6" fill="#634C7C" stroke="none" />
+  <rect x="18" y="70" width="92" height="26" rx="10" fill="#846B9E" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="36" cy="83" rx="8" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="83" rx="8" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="92" cy="83" rx="8" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="48" y1="48" x2="48" y2="76" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 46.2 72.88 L 48 76 L 49.8 72.88" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="72" y1="76" x2="72" y2="48" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 73.8 51.12 L 72 48 L 70.2 51.12" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <rect x="22" y="66" width="84" height="7" rx="1.5" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

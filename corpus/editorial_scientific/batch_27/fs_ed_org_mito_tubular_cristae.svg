@@ -13,6 +13,8 @@
   <circle cx="75.56" cy="68.5" r="1.8" fill="#A14D3A" stroke="none" />
   <circle cx="87.12" cy="57.5" r="5" fill="#F3DDD7" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="87.12" cy="57.5" r="1.8" fill="#A14D3A" stroke="none" />
-  <circle cx="48" cy="71" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="80" cy="55" r="2.2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="4.2" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="1.8" fill="#C86D58" stroke="none" />
+  <circle cx="48" cy="71" r="2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="55" r="2" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

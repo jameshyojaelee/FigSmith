@@ -19,10 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from svg_kit import (
     PALETTES,
     WHITE_LUMEN,
+    bdna_helix,
     circle,
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -474,8 +476,8 @@ def render_multiome_nucleus(p: Dict[str, str], cfg: Dict[str, Any], title: str) 
     if mode in ("joint", "cite", "hto"):
         els.append(circle(64, 64, 34, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(circle(64, 64, 18, fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
-        # Chromatin loop inside nucleus
-        els.append(path("M54,64 C54,54 74,54 74,64 C74,74 54,74 54,64 Z", fill=p["tint"], stroke=p["stroke"], sw=1.0))
+        # Right-handed B-DNA chromatin helix inside nucleus (130 deg major/minor groove)
+        els.extend(bdna_helix(51, 64, 77, 64, amp=4.8, turns=1.35, p=p, n_rungs=5, sw=1.15))
     else:
         # Isolated nucleus with pores
         els.append(circle(64, 64, 32, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
@@ -512,10 +514,21 @@ def render_repertoire_clones(p: Dict[str, str], cfg: Dict[str, Any], title: str)
     mode = cfg.get("mode", "tcr")
     els: List[str] = []
     if mode == "tcr":
-        # Two transmembrane chains with V/C domains + CDR3 loop
-        els.append(rect(18, 88, 92, 10, rx=3, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="contour"))
+        # Two transmembrane chains embedded in a true lipid bilayer with clean receptor gaps
+        els.extend(
+            lipid_bilayer(
+                18,
+                110,
+                93,
+                6.0,
+                p,
+                head_r=1.7,
+                gap_ranges=[(44, 52), (76, 84)],
+                max_heads_per_leaflet=14,
+            )
+        )
         for cx, fill in ((48, p["base"]), (80, p["shade"])):
-            els.append(line(cx, 88, cx, 74, stroke=p["stroke"], sw=1.4, role="contour"))
+            els.append(line(cx, 102, cx, 74, stroke=p["stroke"], sw=1.4, role="contour"))
             els.append(rect(cx - 8, 52, 16, 22, rx=5, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
             els.append(rect(cx - 9, 26, 18, 24, rx=6, fill=fill, stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(line(56, 66, 72, 66, stroke=p["stroke"], sw=1.1, dash="2 2"))
@@ -618,6 +631,7 @@ def render_mass_analyzer(p: Dict[str, str], cfg: Dict[str, Any], title: str) -> 
         els.append(line(20, 64, 108, 64, stroke=p["stroke"], sw=1.0, dash="3 2"))
     elif mode == "tof":
         # Field-free flight tube + reflectron ion mirror at right + detector
+        # Physics: smaller m/z ions travel faster (v ~ sqrt(z/m)) and lead/arrive FIRST
         els.append(rect(18, 40, 92, 48, rx=6, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(24, 46, 80, 36, rx=3, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.0, role="detail", data_role="lumen"))
         # Reflectron rings on right
@@ -626,8 +640,12 @@ def render_mass_analyzer(p: Dict[str, str], cfg: Dict[str, Any], title: str) -> 
         # Ion path reflecting back to detector
         els.append(path("M26,56 H94 Q102,64 94,72 H38", stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(_arrow_head(46, 72, 36, 72, stroke=p["stroke"], size=4.2))
-        for ix, r in ((44, 2.6), (62, 3.4), (78, 4.2)):
+        # Forward drift (left -> right): heavy m/z lags behind (left), light m/z leads ahead (right)
+        for ix, r in ((44, 4.2), (62, 3.2), (78, 2.2)):
             els.append(circle(ix, 56, r, fill=p["shade"], stroke="none"))
+        # Reflected return (right -> left): smallest m/z arrives at detector FIRST
+        els.append(circle(50, 72, 2.2, fill=p["base"], stroke=p["stroke"], sw=0.85))
+        els.append(circle(68, 72, 3.2, fill=p["shade"], stroke="none"))
         els.append(rect(26, 66, 8, 12, rx=2, fill=p["base"], stroke=p["stroke"], sw=1.1))
     else:
         # Tandem MS/MS collision cell fragmenting precursor ion into product ions
@@ -735,15 +753,30 @@ def render_cytometry_nozzle(p: Dict[str, str], cfg: Dict[str, Any], title: str) 
     """Hydrodynamic/acoustic focusing nozzle + laser interrogation + FSC/SSC optics."""
     mode = cfg.get("mode", "hydro")
     els: List[str] = []
-    # Funnel nozzle
-    els.append(polygon([(36, 18), (92, 18), (74, 52), (54, 52)], fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+    # Outer sheath-fluid funnel nozzle
+    els.append(polygon([(34, 18), (94, 18), (74, 52), (54, 52)], fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
     els.append(rect(56, 52, 16, 54, rx=3, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.3, role="contour", data_role="lumen"))
-    # Single-file cells
-    for cy in (34, 48, 64, 80, 96):
-        els.append(circle(64, cy, 4.2, fill=p["shade"] if cy == 64 else p["base"], stroke=p["stroke"], sw=1.0))
+    # Narrow central sample core funneled by outer sheath fluid into single-file stream
+    els.append(
+        polygon(
+            [(57, 18), (71, 18), (66.5, 52), (66.5, 106), (61.5, 106), (61.5, 52)],
+            fill=p["tint"],
+            stroke=p["stroke"],
+            sw=0.95,
+            role="detail",
+        )
+    )
+    # Outer sheath-fluid converging streamlines
+    els.append(path("M42,22 Q46,38 58,50", stroke=p["stroke"], sw=1.0, role="detail"))
+    els.append(path("M86,22 Q82,38 70,50", stroke=p["stroke"], sw=1.0, role="detail"))
+    els.append(_arrow_head(46, 38, 58, 50, stroke=p["stroke"], size=3.4))
+    els.append(_arrow_head(82, 38, 70, 50, stroke=p["stroke"], size=3.4))
+    # Single-file cells crossing laser interrogation point
+    for cy in (32, 46, 64, 80, 96):
+        els.append(circle(64, cy, 3.8, fill=p["shade"] if cy == 64 else p["base"], stroke=p["stroke"], sw=0.95))
     if mode == "hydro":
-        # Laser beam from left + forward & side scatter detectors
-        els.append(line(18, 64, 106, 64, stroke=p["stroke"], sw=1.3, dash="4 2", role="detail"))
+        # Laser beam from left + forward scatter (FSC) detector on right
+        els.append(line(26, 64, 104, 64, stroke=p["stroke"], sw=1.3, dash="4 2", role="detail"))
         els.append(rect(16, 58, 12, 12, rx=2, fill=p["shade"], stroke=p["stroke"], sw=1.2))
         els.append(polygon([(102, 54), (112, 58), (112, 70), (102, 74)], fill=p["base"], stroke=p["stroke"], sw=1.2))
     elif mode == "acoustic":
@@ -840,24 +873,26 @@ def render_cytometry_gating(p: Dict[str, str], cfg: Dict[str, Any], title: str) 
 
 
 def render_flowcell_clusters(p: Dict[str, str], cfg: Dict[str, Any], title: str) -> str:
-    """Flow-cell lane with bridge-amplified DNA clusters and cyclic imaging."""
+    """Flow-cell lane with bridge-amplified DNA clusters and right-handed B-DNA library duplex."""
     lanes = cfg.get("lanes", 2)
     seed = cfg.get("seed", 1)
     els: List[str] = [
-        rect(18, 22, 92, 84, rx=6, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"),
+        # Right-handed B-DNA library duplex feeding into flow cell
+        *bdna_helix(30, 21, 98, 21, amp=4.0, turns=2.0, p=p, n_rungs=8, sw=1.15),
+        rect(18, 30, 92, 78, rx=6, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"),
     ]
-    lane_h = 64.0 / lanes
+    lane_h = 58.0 / lanes
     for l in range(lanes):
-        ly = 30 + l * (lane_h + 4)
+        ly = 37 + l * (lane_h + 4)
         els.append(rect(26, ly, 76, lane_h - 4, rx=3, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.15, role="detail", data_role="lumen"))
         for c in range(5):
             cx = 36 + c * 14
             cy = ly + (lane_h - 4) / 2
-            r = 3.2 + (_seed_float(seed, l * 8 + c) * 1.8)
+            r = 3.0 + (_seed_float(seed, l * 8 + c) * 1.6)
             els.append(circle(cx, cy, r, fill=p["shade"] if (c + l) % 2 == 0 else p["base"], stroke=p["stroke"], sw=0.9))
     # Inlet / outlet ports
-    els.append(circle(22, 64, 2.6, fill=p["shade"], stroke="none"))
-    els.append(circle(106, 64, 2.6, fill=p["shade"], stroke="none"))
+    els.append(circle(22, 69, 2.6, fill=p["shade"], stroke="none"))
+    els.append(circle(106, 69, 2.6, fill=p["shade"], stroke="none"))
     return svg_doc(title, els)
 
 
@@ -866,27 +901,41 @@ def render_waveguide_pore(p: Dict[str, str], cfg: Dict[str, Any], title: str) ->
     mode = cfg.get("mode", "zmw")
     els: List[str] = []
     if mode == "zmw":
-        # Metallic cladding walls + glass substrate + polymerase + circular DNA
+        # Metallic cladding walls + glass substrate + polymerase + SMRTbell B-DNA template
         els.append(rect(18, 86, 92, 16, rx=3, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(22, 26, 26, 60, rx=3, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(80, 26, 26, 60, rx=3, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
-        # Polymerase at bottom of nanowell + circular template
+        # Right-handed B-DNA SMRTbell insert + top hairpin adapter inside nanowell
+        els.append(path("M58,28 C58,18 70,18 70,28", stroke=p["stroke"], sw=1.25, role="contour"))
+        els.extend(bdna_helix(64, 28, 64, 68, amp=5.8, turns=1.5, p=p, n_rungs=6, sw=1.2))
+        # Polymerase immobilized at bottom of nanowell
         els.append(circle(64, 76, 8.5, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
-        els.append(ellipse(64, 54, 11, 14, fill="none", stroke=p["stroke"], sw=1.3, role="contour"))
         # Evanescent light cone from bottom
         els.append(polygon([(52, 86), (76, 86), (70, 72), (58, 72)], fill=p["tint"], stroke="none"))
         els.append(line(64, 108, 64, 92, stroke=p["stroke"], sw=1.3))
         els.append(_arrow_head(64, 108, 64, 91, stroke=p["stroke"], size=4.0))
     else:
-        # Lipid bilayer membrane + transmembrane protein pore + translocating nucleic acid + squiggle
-        els.append(rect(18, 52, 34, 18, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(rect(76, 52, 34, 18, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
+        # True lipid bilayer membrane with clean pore exclusion gap + barrel pore + dsDNA -> ssDNA
+        els.extend(
+            lipid_bilayer(
+                18,
+                110,
+                61,
+                8.0,
+                p,
+                head_r=1.9,
+                gap_ranges=[(50, 78)],
+                max_heads_per_leaflet=14,
+            )
+        )
         # Barrel pore walls
-        els.append(polygon([(50, 40), (59, 44), (59, 78), (50, 82)], fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(polygon([(78, 40), (69, 44), (69, 78), (78, 82)], fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
-        # Translocating strand with nucleotide base ticks
-        els.append(path("M64,18 C58,28 70,38 64,52 V86 C64,94 72,96 72,102", stroke=p["stroke"], sw=1.45, role="contour"))
-        for by in (26, 36, 62, 74):
+        els.append(polygon([(50, 42), (59, 46), (59, 78), (50, 82)], fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(polygon([(78, 42), (69, 46), (69, 78), (78, 82)], fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+        # Incoming right-handed B-DNA duplex unwinding above pore
+        els.extend(bdna_helix(64, 16, 64, 42, amp=5.4, turns=1.2, p=p, n_rungs=5, sw=1.2))
+        # Single-stranded nucleic acid translocating through pore constriction
+        els.append(path("M64,42 V86 C64,94 72,96 72,104", stroke=p["stroke"], sw=1.45, role="contour"))
+        for by in (54, 64, 74):
             els.append(circle(64, by, 2.0, fill=p["shade"], stroke="none"))
         # Ionic current squiggle trace on bottom-left
         els.append(polyline([(20, 98), (28, 98), (30, 90), (36, 90), (38, 104), (44, 104), (46, 94), (54, 94)], stroke=p["stroke"], sw=1.25))
@@ -898,27 +947,32 @@ def render_epigenome_track(p: Dict[str, str], cfg: Dict[str, Any], title: str) -
     mode = cfg.get("mode", "peaks")
     els: List[str] = []
     if mode == "peaks":
-        # Two stacked signal tracks + gene model below
-        for ty, heights in ((48, (8, 22, 10, 26, 6)), (82, (14, 10, 24, 8, 18))):
+        # Two stacked signal tracks + right-handed B-DNA chromatin axis + gene exons below
+        for ty, heights in ((46, (8, 22, 10, 26, 6)), (76, (14, 10, 24, 8, 18))):
             els.append(line(20, ty, 108, ty, stroke=p["stroke"], sw=1.3, role="contour"))
             pts = [f"M22,{fmt(ty)}"]
             for i, h in enumerate(heights):
                 cx = 30 + i * 17
                 pts.append(f"L{fmt(cx-6)},{fmt(ty)} Q{fmt(cx)},{fmt(ty-h)} {fmt(cx+6)},{fmt(ty)}")
             pts.append(f"L106,{fmt(ty)} Z")
-            els.append(path(" ".join(pts), fill=p["base"] if ty == 48 else p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
-        # Gene exon-intron track at bottom
-        els.append(line(22, 98, 106, 98, stroke=p["stroke"], sw=1.2))
-        for ex, ew in ((26, 16), (56, 22), (90, 14)):
-            els.append(rect(ex, 93, ew, 10, rx=2, fill=p["shade"], stroke=p["stroke"], sw=1.1))
+            els.append(path(" ".join(pts), fill=p["base"] if ty == 46 else p["tint"], stroke=p["stroke"], sw=1.25, role="contour"))
+        # Underlying right-handed B-DNA axis + exon blocks
+        els.extend(bdna_helix(20, 96, 108, 96, amp=4.0, turns=2.5, p=p, n_rungs=9, sw=1.1))
+        for ex, ew in ((28, 14), (58, 18), (88, 12)):
+            els.append(rect(ex, 92, ew, 8, rx=2, fill=p["shade"], stroke=p["stroke"], sw=1.0))
     elif mode == "nucleosome":
-        # ATAC fragment size periodicity curve (NFR + mono + di + tri-nucleosome)
-        els.extend(_axes(20, 22, 108, 102, p["stroke"], ticks=3))
-        d = "M22,102 C28,102 32,32 38,32 C44,32 48,88 54,88 C60,88 64,52 70,52 C76,52 80,92 86,92 C92,92 96,74 100,74 C104,74 106,102 108,102 Z"
+        # ATAC-seq fragment size periodicity curve: NFR (<100bp) + mono (~200bp) + di (~400bp) + tri (~600bp)
+        els.extend(_axes(20, 22, 108, 102, p["stroke"], ticks=4))
+        d = (
+            "M22,102 C25,102 27,26 32,26 C37,26 40,86 45,86 "
+            "C49,86 52,48 56,48 C60,48 63,89 68,89 "
+            "C72,89 74,70 78,70 C82,70 85,94 89,94 "
+            "C93,94 95,84 98,84 C101,84 104,102 108,102 Z"
+        )
         els.append(path(d, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
-        for nx, ny in ((38, 32), (70, 52), (100, 74)):
+        for nx, ny in ((32, 26), (56, 48), (78, 70), (98, 84)):
             els.append(line(nx, ny, nx, 102, stroke=p["stroke"], sw=0.95, dash="2 2"))
-            els.append(circle(nx, ny, 3.0, fill=p["shade"], stroke=p["stroke"], sw=0.9))
+            els.append(circle(nx, ny, 2.7, fill=p["shade"], stroke=p["stroke"], sw=0.9))
     else:
         # Ribosome profiling 3-nt periodicity footprint over mRNA
         els.append(line(18, 76, 110, 76, stroke=p["stroke"], sw=1.45, role="contour"))
@@ -933,32 +987,34 @@ def render_epigenome_track(p: Dict[str, str], cfg: Dict[str, Any], title: str) -
 
 
 def render_hic_contact_map(p: Dict[str, str], cfg: Dict[str, Any], title: str) -> str:
-    """Triangular Hi-C 3D chromatin contact matrix with TADs and loop anchors, or optical map."""
+    """Triangular Hi-C 3D chromatin contact matrix with TADs on main diagonal, or optical map."""
     mode = cfg.get("mode", "triangle")
     els: List[str] = []
     if mode == "triangle":
-        # Triangular upper-half contact heatmap
-        els.append(polygon([(20, 84), (64, 32), (108, 84)], fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
-        # Nested TAD sub-triangles
-        els.append(polygon([(20, 84), (40, 60), (60, 84)], fill=p["base"], stroke=p["stroke"], sw=1.2, role="detail"))
-        els.append(polygon([(60, 84), (84, 56), (108, 84)], fill=p["base"], stroke=p["stroke"], sw=1.2, role="detail"))
-        els.append(polygon([(28, 84), (40, 70), (52, 84)], fill=p["shade"], stroke=p["stroke"], sw=1.0))
-        els.append(polygon([(72, 84), (84, 70), (96, 84)], fill=p["shade"], stroke=p["stroke"], sw=1.0))
-        # Loop anchor arcs and genomic coordinate bar below
-        els.append(line(20, 88, 108, 88, stroke=p["stroke"], sw=1.2))
-        els.append(path("M30,88 Q64,112 98,88", stroke=p["stroke"], sw=1.3, role="detail"))
-        els.append(circle(30, 88, 2.6, fill=p["shade"], stroke="none"))
-        els.append(circle(98, 88, 2.6, fill=p["shade"], stroke="none"))
-        els.append(circle(64, 46, 3.8, fill=p["shade"], stroke=p["stroke"], sw=1.0))
+        # True 45-deg rotated upper-right Hi-C contact matrix (dx == dy)
+        els.append(polygon([(20, 84), (64, 40), (108, 84)], fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        # Square TAD blocks (45-45-90 right triangles) sitting directly on main diagonal y=84
+        els.append(polygon([(20, 84), (42, 62), (64, 84)], fill=p["base"], stroke=p["stroke"], sw=1.2, role="detail"))
+        els.append(polygon([(64, 84), (86, 62), (108, 84)], fill=p["base"], stroke=p["stroke"], sw=1.2, role="detail"))
+        # Nested sub-TADs on the diagonal
+        els.append(polygon([(24, 84), (36, 72), (48, 84)], fill=p["shade"], stroke=p["stroke"], sw=1.0))
+        els.append(polygon([(72, 84), (84, 72), (96, 84)], fill=p["shade"], stroke=p["stroke"], sw=1.0))
+        # Strongest contact intensity band right along the entire main diagonal
+        els.append(rect(20, 80, 88, 4.5, fill=p["shade"], stroke=p["stroke"], sw=0.95, role="detail"))
+        # Chromatin loop apex spot at corner of TAD interaction + genomic anchor arc below
+        els.append(circle(64, 52, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.0))
+        els.append(path("M30,86 Q64,112 98,86", stroke=p["stroke"], sw=1.3, role="detail"))
+        els.append(circle(30, 86, 2.5, fill=p["shade"], stroke="none"))
+        els.append(circle(98, 86, 2.5, fill=p["shade"], stroke="none"))
     else:
-        # Optical genome mapping linearized DNA fibers with nick-label barcodes
-        for row, y in enumerate((34, 58, 82)):
-            els.append(rect(18, y - 5, 92, 10, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
-            marks = [28, 44, 54, 72, 88, 98] if row != 1 else [28, 44, 62, 72, 92]
+        # Optical genome mapping linearized right-handed B-DNA fibers with nick-label barcodes
+        for row, y in enumerate((34, 60, 86)):
+            els.extend(bdna_helix(18, y, 110, y, amp=4.4, turns=2.6, p=p, n_rungs=9, sw=1.1))
+            marks = [28, 44, 56, 72, 88, 98] if row != 1 else [28, 44, 62, 72, 92]
             for mx in marks:
-                els.append(rect(mx, y - 5, 3.5, 10, fill=p["shade"], stroke="none"))
-        els.append(line(45.5, 39, 45.5, 77, stroke=p["stroke"], sw=1.0, dash="2 2"))
-        els.append(line(73.5, 39, 73.5, 77, stroke=p["stroke"], sw=1.0, dash="2 2"))
+                els.append(circle(mx, y, 2.7, fill=p["shade"], stroke=p["stroke"], sw=0.85))
+        els.append(line(44, 39, 44, 81, stroke=p["stroke"], sw=1.0, dash="2 2"))
+        els.append(line(72, 39, 72, 81, stroke=p["stroke"], sw=1.0, dash="2 2"))
     return svg_doc(title, els)
 
 
@@ -1069,46 +1125,91 @@ def render_pca_alignment(p: Dict[str, str], cfg: Dict[str, Any], title: str) -> 
 
 
 def render_volcano_manhattan(p: Dict[str, str], cfg: Dict[str, Any], title: str) -> str:
-    """Volcano plot, Manhattan plot, QQ plot, MA plot, or Bland-Altman plot."""
+    """Volcano plot, Manhattan plot, QQ plot, or MA funnel plot."""
     mode = cfg.get("mode", "volcano")
     seed = cfg.get("seed", 1)
     els: List[str] = _axes(20, 20, 108, 104, p["stroke"])
     if mode == "volcano":
-        els.append(line(20, 66, 108, 66, stroke=p["stroke"], sw=1.0, dash="3 2"))
+        # Horizontal p-value threshold + symmetric vertical ±log2FC thresholds
+        els.append(line(20, 64, 108, 64, stroke=p["stroke"], sw=1.0, dash="3 2"))
         els.append(line(52, 20, 52, 104, stroke=p["stroke"], sw=1.0, dash="3 2"))
         els.append(line(76, 20, 76, 104, stroke=p["stroke"], sw=1.0, dash="3 2"))
-        pts = [
-            (32, 34, p["shade"]), (38, 46, p["shade"]), (44, 56, p["shade"]),
-            (96, 30, p["base"]), (90, 44, p["base"]), (84, 54, p["base"]),
-            (58, 76, p["tint"]), (64, 84, p["tint"]), (70, 78, p["tint"]),
-            (62, 94, p["tint"]), (50, 88, p["tint"]), (78, 86, p["tint"]),
+        # Symmetric U/V-shaped volcano cloud centered at log2FC=0 (x=64)
+        # Rising steeply on BOTH left (downregulated) and right (upregulated)
+        down_pts = [(26, 28), (31, 37), (36, 45), (41, 52), (46, 58), (33, 50), (44, 42)]
+        up_pts = [(102, 28), (97, 37), (92, 45), (87, 52), (82, 58), (95, 50), (84, 42)]
+        ns_pts = [
+            (64, 98), (59, 95), (69, 95), (55, 89), (64, 88), (73, 89),
+            (51, 81), (60, 79), (68, 79), (77, 81), (56, 71), (64, 70), (72, 71),
         ]
-        for px, py, f in pts:
-            els.append(circle(px, py, 3.3, fill=f, stroke=p["stroke"], sw=0.95))
+        for px, py in down_pts:
+            els.append(circle(px, py, 2.9, fill=p["shade"], stroke=p["stroke"], sw=0.85))
+        for px, py in up_pts:
+            els.append(circle(px, py, 2.9, fill=p["base"], stroke=p["stroke"], sw=0.85))
+        for px, py in ns_pts:
+            els.append(circle(px, py, 2.4, fill=p["tint"], stroke=p["stroke"], sw=0.8))
     elif mode == "manhattan":
+        # Genome-wide significance threshold line (p = 5e-8)
         els.append(line(20, 44, 108, 44, stroke=p["stroke"], sw=1.1, dash="4 2"))
-        for col in range(14):
-            x = 25 + col * 6.0
-            f = p["shade"] if col % 2 == 0 else p["base"]
-            top = 26 if col in (3, 9) else (72 + ((col * 13 + seed * 7) % 24))
-            els.append(circle(x, top, 2.6, fill=f, stroke=p["stroke"], sw=0.85))
-            els.append(circle(x, min(100, top + 14), 2.3, fill=f, stroke="none"))
-            if col in (3, 9):
-                els.append(circle(x, top + 24, 2.3, fill=f, stroke="none"))
+        # Alternating chromosome color bands along x-axis baseline
+        chr_bands = [
+            (22, 14, p["base"]),
+            (36, 14, p["shade"]),
+            (50, 14, p["base"]),
+            (64, 14, p["shade"]),
+            (78, 14, p["base"]),
+            (92, 14, p["shade"]),
+        ]
+        for bx, bw, bf in chr_bands:
+            els.append(rect(bx, 86, bw - 1.5, 16, rx=1.5, fill=bf, stroke=p["stroke"], sw=0.8))
+        # Discrete vertical SNP "skyscrapers" rising above genome-wide significance
+        peak_xs = (42, 84) if seed % 2 == 1 else (30, 70)
+        for pi, px in enumerate(peak_xs):
+            f = p["shade"] if (px in (42, 70)) else p["base"]
+            top_y = 26 if pi == 0 else 32
+            for sy in range(top_y, 85, 8):
+                r = 2.9 if sy == top_y else 2.2
+                els.append(circle(px, sy, r, fill=f, stroke=p["stroke"], sw=0.85 if sy == top_y else 0.7))
+            # Shoulder SNPs in linkage disequilibrium
+            els.append(circle(px - 3.5, top_y + 18, 2.0, fill=f, stroke="none"))
+            els.append(circle(px + 3.5, top_y + 22, 2.0, fill=f, stroke="none"))
+        # Background baseline noise dots
+        for i in range(10):
+            nx = 25 + i * 8.5
+            ny = 76 + ((i * 11 + seed * 5) % 9)
+            els.append(circle(nx, ny, 2.0, fill=p["base"] if i % 2 == 0 else p["shade"], stroke="none"))
     elif mode == "qq":
-        els.append(line(22, 102, 104, 24, stroke=p["stroke"], sw=1.15, dash="3 2"))
-        pts = [(28, 96), (38, 87), (48, 78), (58, 69), (68, 59), (78, 47), (86, 34), (94, 24)]
+        # 95% null confidence wedge + exact 45-deg expected diagonal
+        els.append(polygon([(22, 102), (102, 26), (102, 18)], fill=p["tint"], stroke="none"))
+        els.append(line(22, 102, 102, 22, stroke=p["stroke"], sw=1.15, dash="3 2"))
+        # Monotonic points hugging 45-deg diagonal at low expected values, curving UPWARD at right tail
+        pts = [
+            (26, 98), (33, 91), (40, 84), (47, 77), (54, 70),
+            (61, 63), (68, 54), (75, 43), (82, 31), (89, 22),
+        ]
         for i, (px, py) in enumerate(pts):
-            els.append(circle(px, py, 3.1, fill=p["shade"] if i >= 5 else p["base"], stroke=p["stroke"], sw=0.95))
+            els.append(circle(px, py, 2.9, fill=p["shade"] if i >= 6 else p["base"], stroke=p["stroke"], sw=0.9))
     else:
-        # MA / Bland-Altman horizontal band plot
+        # MA plot: funnel-shaped distribution centered around M=0 (y=62) narrowing at high A (right)
         els.append(line(20, 62, 108, 62, stroke=p["stroke"], sw=1.25))
-        els.append(line(20, 38, 108, 38, stroke=p["stroke"], sw=1.0, dash="3 2"))
-        els.append(line(20, 86, 108, 86, stroke=p["stroke"], sw=1.0, dash="3 2"))
-        for i in range(11):
-            x = 26 + i * 7.5
-            y = 62 + (((i * 19 + seed * 11) % 46) - 23)
-            els.append(circle(x, y, 3.0, fill=p["shade"] if abs(y - 62) > 16 else p["base"], stroke=p["stroke"], sw=0.9))
+        els.append(line(20, 44, 108, 44, stroke=p["stroke"], sw=0.95, dash="3 2"))
+        els.append(line(20, 80, 108, 80, stroke=p["stroke"], sw=0.95, dash="3 2"))
+        # Subtle funnel envelope guides narrowing left -> right
+        els.append(path("M24,30 Q60,52 104,57", stroke=p["stroke"], sw=0.9, dash="2 2"))
+        els.append(path("M24,94 Q60,72 104,67", stroke=p["stroke"], sw=0.9, dash="2 2"))
+        # Funnel-distributed points: wide variance at low A (left), tight around M=0 at high A (right)
+        ma_pts = [
+            (26, 36), (28, 88), (32, 48), (34, 76), (38, 60),
+            (44, 44), (46, 80), (50, 56), (54, 68),
+            (60, 52), (64, 70), (68, 60),
+            (74, 56), (78, 67), (84, 59), (88, 65),
+            (94, 61), (100, 63),
+            # Highlighted DE hits at moderate/high expression
+            (70, 34), (82, 86),
+        ]
+        for idx, (px, py) in enumerate(ma_pts):
+            is_de = abs(py - 62) > 18 and px > 55
+            els.append(circle(px, py, 2.9 if is_de else 2.4, fill=p["shade"] if is_de else p["base"], stroke=p["stroke"], sw=0.85))
     return svg_doc(title, els)
 
 
@@ -1119,19 +1220,25 @@ def render_distribution_plot(p: Dict[str, str], cfg: Dict[str, Any], title: str)
     els: List[str] = []
     if mode == "violin":
         els.extend(_axes(20, 20, 108, 104, p["stroke"]))
-        for i, (cx, top, bot, f) in enumerate(((40, 32, 92, p["tint"]), (66, 26, 86, p["base"]), (92, 42, 96, p["shade"]))):
-            mid = (top + bot) / 2
-            els.append(
-                path(
-                    f"M{fmt(cx)},{fmt(top)} C{fmt(cx+11)},{fmt(top+12)} {fmt(cx+11)},{fmt(bot-12)} {fmt(cx)},{fmt(bot)} C{fmt(cx-11)},{fmt(bot-12)} {fmt(cx-11)},{fmt(top+12)} {fmt(cx)},{fmt(top)} Z",
-                    fill=f,
-                    stroke=p["stroke"],
-                    sw=1.3,
-                    role="contour",
-                )
+        # Horizontally symmetric mirrored KDE violin curves with inner whisker + IQR box + median
+        specs = (
+            (38, 28, 94, 10.5, 58, p["tint"]),
+            (64, 24, 90, 11.5, 52, p["base"]),
+            (90, 36, 98, 10.0, 68, p["shade"]),
+        )
+        for cx, top, bot, w, mode_y, f in specs:
+            h = bot - top
+            d = (
+                f"M{fmt(cx)},{fmt(top)} "
+                f"C{fmt(cx+w*0.25)},{fmt(top+h*0.18)} {fmt(cx+w)},{fmt(mode_y-h*0.18)} {fmt(cx+w)},{fmt(mode_y)} "
+                f"C{fmt(cx+w)},{fmt(mode_y+h*0.18)} {fmt(cx+w*0.25)},{fmt(bot-h*0.18)} {fmt(cx)},{fmt(bot)} "
+                f"C{fmt(cx-w*0.25)},{fmt(bot-h*0.18)} {fmt(cx-w)},{fmt(mode_y+h*0.18)} {fmt(cx-w)},{fmt(mode_y)} "
+                f"C{fmt(cx-w)},{fmt(mode_y-h*0.18)} {fmt(cx-w*0.25)},{fmt(top+h*0.18)} {fmt(cx)},{fmt(top)} Z"
             )
-            els.append(rect(cx - 2.5, mid - 8, 5, 16, rx=1, fill=WHITE_LUMEN, stroke=p["stroke"], sw=0.95, data_role="lumen"))
-            els.append(line(cx - 3, mid, cx + 3, mid, stroke=p["stroke"], sw=1.2))
+            els.append(path(d, fill=f, stroke=p["stroke"], sw=1.3, role="contour"))
+            els.append(line(cx, top + 8, cx, bot - 8, stroke=p["stroke"], sw=1.05))
+            els.append(rect(cx - 2.6, mode_y - 8, 5.2, 16, rx=1, fill=WHITE_LUMEN, stroke=p["stroke"], sw=0.95, data_role="lumen"))
+            els.append(circle(cx, mode_y, 2.0, fill=p["stroke"], stroke="none"))
     elif mode == "ridge":
         # Stacked ridge / joy density curves with vertical median markers
         els.append(line(20, 22, 20, 104, stroke=p["stroke"], sw=1.25, role="contour"))
@@ -1246,17 +1353,21 @@ def render_roc_calibration(p: Dict[str, str], cfg: Dict[str, Any], title: str) -
     if mode == "roc":
         els.extend(_axes(20, 20, 108, 104, p["stroke"], ticks=3, frame=True))
         els.append(line(20, 104, 108, 20, stroke=p["stroke"], sw=1.05, dash="3 2"))
+        # Monotonically non-decreasing concave ROC curve from (0,0) to (1,1) above diagonal
         els.append(path("M20,104 C22,52 34,26 108,20 L108,104 Z", fill=p["tint"], stroke="none"))
         els.append(path("M20,104 C22,52 34,26 108,20", stroke=p["stroke"], sw=1.5, role="contour"))
         els.append(path("M20,104 C28,70 50,42 108,20", stroke=p["stroke"], sw=1.2, dash="4 2"))
-        els.append(circle(36, 40, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.0))
+        # Exact operating point on the ROC curve at t=0.5 (x=36.5, y=44.5)
+        els.append(circle(36.5, 44.5, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.0))
     elif mode == "pr":
         els.extend(_axes(20, 20, 108, 104, p["stroke"], ticks=3, frame=True))
-        els.append(path("M20,24 H64 C84,24 96,46 108,96 L108,104 H20 Z", fill=p["tint"], stroke="none"))
-        els.append(path("M20,24 H64 C84,24 96,46 108,96", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(path("M20,38 H50 C72,38 88,62 108,98", stroke=p["stroke"], sw=1.15, dash="3 2"))
+        # PR curve starts at (0, 1) -> (20, 22) and decreases smoothly to baseline prevalence at recall=1 (108, 82)
+        els.append(path("M20,22 H56 C78,22 94,44 108,82 L108,104 H20 Z", fill=p["tint"], stroke="none"))
+        els.append(path("M20,22 H56 C78,22 94,44 108,82", stroke=p["stroke"], sw=1.5, role="contour"))
+        els.append(path("M20,34 H46 C68,34 86,56 108,82", stroke=p["stroke"], sw=1.15, dash="3 2"))
+        # Baseline prevalence horizontal dashed line
         els.append(line(20, 82, 108, 82, stroke=p["stroke"], sw=1.0, dash="3 2"))
-        for px, py in ((44, 24), (76, 30), (94, 54)):
+        for px, py in ((44, 22), (83.5, 37.5), (108, 82)):
             els.append(circle(px, py, 2.8, fill=p["shade"], stroke=p["stroke"], sw=0.95))
     elif mode == "calibration":
         els.extend(_axes(20, 20, 108, 104, p["stroke"], frame=True))
@@ -1375,13 +1486,23 @@ def render_dendrogram_gsea(p: Dict[str, str], cfg: Dict[str, Any], title: str) -
     mode = cfg.get("mode", "gsea")
     els: List[str] = []
     if mode == "gsea":
-        # Running enrichment score green-style curve + ranked barcode rug below
+        # Running enrichment score mountain curve: starts at 0, peaks at leading edge, returns to 0
         els.extend(_axes(20, 20, 108, 76, p["stroke"]))
-        els.append(path("M20,66 L36,28 L54,42 L72,56 L92,68 L108,66", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(line(20, 66, 108, 66, stroke=p["stroke"], sw=0.95, dash="3 2"))
-        # Barcode rug
+        els.append(line(20, 68, 108, 68, stroke=p["stroke"], sw=0.95, dash="3 2"))
+        els.append(
+            path(
+                "M20,68 L25,58 L28,60 L33,44 L36,46 L42,26 L56,42 L72,54 L90,63 L108,68",
+                stroke=p["stroke"],
+                sw=1.5,
+                role="contour",
+            )
+        )
+        # Leading-edge ES peak marker + drop-line to barcode rug
+        els.append(line(42, 26, 42, 84, stroke=p["stroke"], sw=0.9, dash="2 2"))
+        els.append(circle(42, 26, 2.8, fill=p["shade"], stroke=p["stroke"], sw=0.9))
+        # Barcode rug: densest hits under the rising leading edge, sparse in tail
         els.append(rect(20, 84, 88, 18, rx=2, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="contour"))
-        for bx in (26, 30, 35, 39, 44, 52, 60, 74, 92):
+        for bx in (24, 27, 31, 34, 38, 41, 45, 58, 76, 95):
             els.append(line(bx, 85, bx, 101, stroke=p["stroke"], sw=1.2))
     elif mode == "wgcna":
         # Hierarchical tree + leaf ticks + module color bar below

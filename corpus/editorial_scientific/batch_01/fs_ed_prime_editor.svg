@@ -16,22 +16,22 @@
   <!-- Right dsDNA rungs -->
   <line x1="100" y1="62" x2="100" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="106" y1="62" x2="106" y2="70" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
-  <!-- Upper continuous DNA strand -->
-  <path d="M 16 62 L 31 62 C 38 62 42 49 51 49 C 60 49 64 62 72 62 L 112 62" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <!-- Lower DNA strand (left intact up to nick, 3' flap angled toward RT) -->
-  <path d="M 16 70 L 33 70 C 42 70 46 73 55 73 L 71 73 C 78 73 83 70 87 65" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <!-- Lower DNA strand (right side after nick) -->
-  <path d="M 94 70 L 112 70" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Displaced non-target strand, 3' end annealed to PBS -->
+  <path d="M 16 62 L 31 62 C 38 62 42 49 51 49 C 63 49 68 61 79 61 L 89 61" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Continuous target strand paired with spacer -->
+  <path d="M 16 70 L 33 70 C 42 70 46 73 55 73 C 76 73 85 70 100 70 L 112 70" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <!-- Downstream non-target strand -->
+  <path d="M 96 62 L 112 62" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <!-- Spacer-DNA pairing rungs in cleft -->
   <line x1="39" y1="65" x2="39" y2="71" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="46" y1="66" x2="46" y2="72" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="53" y1="66" x2="53" y2="73" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="60" y1="66" x2="60" y2="73" stroke="#3F648C" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <!-- Extended pegRNA: paired spacer -> scaffold loop -> bends cleanly around RT toward nicked 3' flap -->
-  <path d="M 35 65 C 44 67 59 67 67 65 C 72 63 73 56 73 46 L 73 30 C 73 24 81 24 81 30 L 81 44 C 81 53 96 55 96 63 C 96 71 89 76 81 76 L 77 76" fill="none" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 35 65 C 44 67 59 67 67 65 C 72 63 73 56 73 46 L 73 30 C 73 24 81 24 81 30 L 81 44 C 81 51 95 52 95 55 Q 95 56 91 56 L 79 56" fill="none" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <!-- pegRNA PBS pairing rungs to nicked DNA 3' flap -->
-  <line x1="81" y1="70" x2="83" y2="75" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="86" y1="67" x2="89" y2="72" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="82" y1="56" x2="82" y2="61" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="87" y1="56" x2="87" y2="61" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <!-- Scaffold hairpin stem rungs -->
   <line x1="74.5" y1="32" x2="79.5" y2="32" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="74.5" y1="38" x2="79.5" y2="38" stroke="#2B4663" stroke-width="1.0" stroke-linecap="round" data-stroke-role="detail" />

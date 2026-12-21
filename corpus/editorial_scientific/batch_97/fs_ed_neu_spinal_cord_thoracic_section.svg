@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Thoracic spinal cord cross-section (fs_ed_neu_spinal_cord_thoracic_section) -->
   <ellipse cx="64" cy="64" rx="38" ry="35" fill="#EFE8DF" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="64" y1="29" x2="64" y2="54" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="64" y1="29" x2="64" y2="56" stroke="#24534C" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
   <path d="M62 99 L64 88 L66 99" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
-  <path d="M44 43 C48 42 54 50 58 58 L70 58 C74 50 80 42 84 43 C87 46 83 56 80 63 C85 70 88 80 82 84 C76 87 71 78 69 70 L59 70 C57 78 52 87 46 84 C40 80 43 70 48 63 C45 56 41 46 44 43 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M45 39 C48 38 52 46 56 57 L72 57 C76 46 80 38 83 39 C85 42 81 53 78 62 C86 68 90 80 83 86 C76 90 71 80 70 70 L58 70 C57 80 52 90 45 86 C38 80 42 68 50 62 C47 53 43 42 45 39 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="64" r="2.8" fill="#FFFFFF" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
-  <line x1="56" y1="61" x2="72" y2="61" stroke="#D6ECE8" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="56" y1="67" x2="72" y2="67" stroke="#D6ECE8" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <ellipse cx="36" cy="58" rx="5.5" ry="7" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="92" cy="58" rx="5.5" ry="7" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="60.5" x2="72" y2="60.5" stroke="#D6ECE8" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56" y1="67.5" x2="72" y2="67.5" stroke="#D6ECE8" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <ellipse cx="35" cy="58" rx="5.2" ry="6.8" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="93" cy="58" rx="5.2" ry="6.8" fill="#36766D" stroke="#24534C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M24 44 L38 48 M104 44 L90 48" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M24 84 L38 80 M104 84 L90 80" fill="none" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <ellipse cx="22" cy="43" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="106" cy="43" rx="5" ry="3.2" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
 </svg>

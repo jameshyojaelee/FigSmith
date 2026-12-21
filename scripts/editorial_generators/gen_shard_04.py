@@ -21,10 +21,12 @@ if str(THIS_DIR) not in sys.path:
 from svg_kit import (
     PALETTES,
     WHITE_LUMEN,
+    bdna_helix,
     circle,
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -113,34 +115,50 @@ def _dna_duplex_segment(
     x1: float, x2: float, y: float, sep: float, p: Dict[str, str],
     n_rungs: int = 6, rung_stroke: str | None = None, strand_sw: float = 1.4,
 ) -> List[str]:
-    els: List[str] = []
-    rs = rung_stroke or p["stroke"]
-    half = sep / 2.0
-    if n_rungs > 0 and x2 > x1 + 4:
-        step = (x2 - x1) / (n_rungs + 1)
-        for i in range(1, n_rungs + 1):
-            rx = x1 + step * i
-            els.append(line(rx, y - half, rx, y + half, stroke=rs, sw=0.95, role="detail"))
-    els.append(line(x1, y - half, x2, y - half, stroke=p["stroke"], sw=strand_sw, role="contour"))
-    els.append(line(x1, y + half, x2, y + half, stroke=p["stroke"], sw=strand_sw, role="contour"))
-    return els
+    """Mathematically accurate right-handed B-DNA helix segment (130 deg major/minor groove).
+
+    Uses phase0_deg=-65.0 and half-integer turns so both strands arrive cleanly open at
+    y +/- sep/2 at x1 and x2 for seamless junctions with forks, bubbles, overhangs, and loops.
+    """
+    length = x2 - x1
+    if length <= 4.0:
+        return []
+    # Half-integer turn count (~34 px per full 10.5 bp helical turn)
+    turns = max(0.5, round(length / 17.0) * 0.5)
+    # sin(65 deg) = 0.9063 -> endpoints open cleanly at y +/- sep/2
+    amp = max(2.8, (sep / 2.0) / 0.9063)
+    return bdna_helix(
+        x1, y, x2, y,
+        amp=amp,
+        turns=turns,
+        p=p,
+        phase0_deg=-65.0,
+        groove_deg=130.0,
+        left_handed=False,
+        n_rungs=max(3, n_rungs) if n_rungs > 0 else 0,
+        sw=strand_sw,
+    )
 
 
 def _nucleosome_mini(
     cx: float, cy: float, r: float, p: Dict[str, str], fill_core: str | None = None,
     wrap_sw: float = 1.3
 ) -> List[str]:
+    """Nucleosome core particle with ~1.65 left-handed superhelical DNA turns (upper-left to lower-right front wrap)."""
     fc = fill_core or p["tint"]
     els = [
+        # Histone octamer disc (H2A/H2B/H3/H4 x 2)
         circle(cx, cy, r, fill=fc, stroke=p["stroke"], sw=1.35, role="contour"),
+        # Upper front superhelical turn sloping down-right (left-handed wrap)
         path(
-            f"M {fmt(cx - r * 0.92)} {fmt(cy - r * 0.25)} "
-            f"C {fmt(cx - r * 0.3)} {fmt(cy + r * 0.15)} {fmt(cx + r * 0.3)} {fmt(cy + r * 0.15)} {fmt(cx + r * 0.92)} {fmt(cy - r * 0.25)}",
+            f"M {fmt(cx - r * 0.94)} {fmt(cy - r * 0.44)} "
+            f"C {fmt(cx - r * 0.25)} {fmt(cy - r * 0.22)} {fmt(cx + r * 0.35)} {fmt(cy - r * 0.08)} {fmt(cx + r * 0.95)} {fmt(cy + r * 0.06)}",
             fill="none", stroke=p["shade"], sw=wrap_sw, role="contour",
         ),
+        # Lower front superhelical turn sloping down-right (~1.65 left-handed turns)
         path(
-            f"M {fmt(cx - r * 0.88)} {fmt(cy + r * 0.32)} "
-            f"C {fmt(cx - r * 0.3)} {fmt(cy + r * 0.65)} {fmt(cx + r * 0.3)} {fmt(cy + r * 0.65)} {fmt(cx + r * 0.88)} {fmt(cy + r * 0.32)}",
+            f"M {fmt(cx - r * 0.94)} {fmt(cy + r * 0.08)} "
+            f"C {fmt(cx - r * 0.25)} {fmt(cy + r * 0.30)} {fmt(cx + r * 0.35)} {fmt(cy + r * 0.44)} {fmt(cx + r * 0.94)} {fmt(cy + r * 0.56)}",
             fill="none", stroke=p["stroke"], sw=wrap_sw, role="contour",
         ),
     ]
@@ -213,10 +231,10 @@ def render_nucleosome_array(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
             els.extend(_nucleosome_mini(cx, cy, 9.5, p, fill_core=p["tint"]))
 
     if linker_h1:
-        # Linker histone H1 globular domain perched on entry/exit DNA
-        els.append(ellipse(64, 84, 7.5, 5.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(line(58, 86, 50, 96, stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(70, 86, 78, 96, stroke=p["stroke"], sw=1.0, role="detail"))
+        # Linker histone H1 globular domain clamping the entry/exit dyad linker DNA of central nucleosome
+        els.append(ellipse(64, 72, 6.8, 4.8, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+        els.append(line(58, 74, 51, 82, stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(line(70, 74, 77, 82, stroke=p["stroke"], sw=1.0, role="detail"))
 
     if slide_arrow and layout != "sliding":
         els.append(path("M 46 28 C 58 22 70 22 82 28", fill="none", stroke=p["stroke"], sw=1.2, role="detail"))
@@ -230,20 +248,22 @@ def render_nucleosome_array(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
 
 
 def render_histone_octamer_mark(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
-    """2. Close-up histone octamer with protruding N-terminal tails & PTM glyphs."""
+    """2. Close-up histone octamer (H2A/H2B/H3/H4 x 2 = 8 subunits) with ~1.65 left-handed superhelical DNA wrap & PTM tails."""
     els: List[str] = []
-    cx, cy = 64.0, 68.0
-    # Back-turn DNA loops
-    els.append(path("M 36 62 C 25 64 25 74 36 76 L 36 70 C 31 69.5 31 68 36 67 Z",
+    # Back-turn DNA loops completing the ~1.65 left-handed superhelical turns
+    els.append(path("M 36 62 C 24 64 24 74 36 76 L 36 70 C 30 69.5 30 68 36 67 Z",
                     fill=p["base"], stroke=p["stroke"], sw=1.25, role="contour"))
-    els.append(path("M 92 56 C 103 58 103 68 92 70 L 92 64 C 97 63.5 97 62 92 61 Z",
+    els.append(path("M 92 56 C 104 58 104 68 92 70 L 92 64 C 98 63.5 98 62 92 61 Z",
                     fill=p["base"], stroke=p["stroke"], sw=1.25, role="contour"))
-    # Four paired octamer discs
-    els.append(circle(53, 56, 13.5, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
-    els.append(circle(75, 56, 13.5, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
-    els.append(circle(53, 76, 13.5, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
-    els.append(circle(75, 76, 13.5, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
-    # Two front DNA wraps
+    # Back quartet of histone octamer subunits (second copy of H2A/H2B/H3/H4)
+    for bx, by in [(46, 52), (82, 52), (46, 80), (82, 80)]:
+        els.append(circle(bx, by, 9.5, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
+    # Front quartet of histone octamer subunits (H3/H4 tetramer + H2A/H2B dimers = 8 subunits total)
+    els.append(circle(53, 56, 13.0, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
+    els.append(circle(75, 56, 13.0, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
+    els.append(circle(53, 76, 13.0, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+    els.append(circle(75, 76, 13.0, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+    # Two front left-handed superhelical DNA wraps sloping down-right (entry upper-left -> exit lower-right)
     els.append(path(
         "M 18 48 C 28 48 38 56 64 59 C 80 61 88 61 95 62 L 94 67 C 87 66 79 66 63 64 C 37 61 27 53 18 53 Z",
         fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour",
@@ -252,7 +272,10 @@ def render_histone_octamer_mark(p: Dict[str, str], cfg: Dict[str, Any]) -> List[
         "M 33 70 C 42 72 54 74 65 76 C 85 79 96 84 110 84 L 110 89 C 95 89 84 84 64 81 C 53 79 41 77 32 75 Z",
         fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour",
     ))
-    # Protruding histone tails + chemical marks
+    # Subtle B-DNA groove ticks along the wrapped gyres
+    els.append(path("M 46 57 L 45 62 M 64 59 L 63 64 M 82 61 L 81 66 M 48 73 L 47 78 M 66 76 L 65 81 M 84 79 L 83 84",
+                    fill="none", stroke=p["tint"], sw=0.95, role="detail"))
+    # Protruding N-terminal histone tails + chemical PTM marks
     tails = cfg.get("tails", [("left_up", "me3")])
     tail_anchors = {
         "left_up": ((46, 44), (36, 30), (34, 24)),
@@ -435,11 +458,17 @@ def render_epigenome_editor(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
         "M 28 74 C 37 78 45 79 54 79 C 63 79 71 78 79 74 C 80 90 70 100 54 100 C 38 100 27 90 28 74 Z",
         fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour",
     ))
-    # Horizontal DNA duplex through cleft
-    els.extend(_dna_duplex_segment(16, 112, 66, 7.0, p, n_rungs=8))
-    # sgRNA hairpin
-    els.append(path("M 36 65 C 46 67 62 67 70 64 L 70 40 C 70 35 77 35 77 40 L 77 50",
+    # Horizontal B-DNA flanking duplexes with open R-loop inside Cas9 cleft
+    els.extend(_dna_duplex_segment(16, 36, 66, 7.0, p, n_rungs=3))
+    els.extend(_dna_duplex_segment(74, 112, 66, 7.0, p, n_rungs=4))
+    # Displaced non-target ssDNA arching upward & target DNA strand hybridized to sgRNA spacer
+    els.append(path("M 36 62.5 C 44 54 66 54 74 62.5", fill="none", stroke=p["stroke"], sw=1.4, role="contour"))
+    els.append(path("M 36 69.5 C 46 72 64 72 74 69.5", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
+    # sgRNA spacer-target heteroduplex + 3' scaffold hairpin
+    els.append(path("M 40 65 L 68 65 L 70 40 C 70 35 77 35 77 40 L 77 50",
                     fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+    els.append(path("M 45 65 L 45 70.5 M 53 65 L 53 71 M 61 65 L 61 70.5",
+                    fill="none", stroke=p["shade"], sw=0.95, role="detail"))
     # Flexible linker to effector domain on upper-right
     els.append(path("M 80 42 C 86 38 88 34 92 34", fill="none", stroke=p["stroke"], sw=1.2, role="detail", dash="2 2"))
     if effector == "vp64":
@@ -472,43 +501,50 @@ def render_epigenome_editor(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
 
 
 def render_replication_fork(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
-    """6. Y-shaped DNA replication fork, helicase, PCNA, Pol, Okazaki fragments, RPA."""
+    """6. Y-shaped DNA replication fork, MCM helicase, PCNA trimer, Pol, Okazaki fragments, RPA."""
     els: List[str] = []
     feature = cfg.get("feature", "standard")
-    # Parental duplex on left (x=18..52)
+    # Parental B-DNA duplex on left (x=18..52)
     els.extend(_dna_duplex_segment(18, 52, 64, 8.0, p, n_rungs=5))
-    # Forking upper parental strand & lower parental strand
+    # Forking upper parental template (3'->5' toward fork) & lower parental template (5'->3' toward fork)
     els.append(path("M 52 60 C 66 58 76 34 110 34", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
     els.append(path("M 52 68 C 66 70 76 94 110 94", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
 
-    if feature in ("standard", "leading", "pol_epsilon"):
-        # Continuous leading strand synthesized inside upper arm
+    if feature in ("standard", "leading", "pol_epsilon", "pcna"):
+        # Continuous leading strand synthesized 5'->3' TOWARD the fork apex
         els.append(path("M 108 42 L 76 42 C 70 42 64 52 60 56", fill="none", stroke=p["shade"], sw=1.45, role="contour"))
         els.append(_arrow_head(58, 58, 135, 5.5, p["shade"], p["stroke"]))
+        els.append(path("M 78 34 L 78 42 M 88 34 L 88 42 M 98 34 L 98 42",
+                        fill="none", stroke=p["base"], sw=0.95, role="detail"))
     if feature in ("standard", "okazaki", "lagging", "primase"):
-        # Segmented Okazaki fragments on lower arm
-        for x1, x2 in [(66, 80), (84, 96), (100, 110)]:
+        # Discontinuous lagging strand: short Okazaki fragments synthesized 5'->3' AWAY from the fork with 5' RNA primers
+        for x1, x2 in [(66, 79), (83, 95), (99, 109)]:
             els.append(line(x1, 86, x2, 86, stroke=p["shade"], sw=1.45, role="contour"))
-            els.append(line(x1, 86, x1 + 4, 86, stroke=p["base"], sw=1.5, role="contour"))
-            els.append(_arrow_head(x2 + 1, 86, 0, 4.2, p["shade"], p["stroke"]))
+            els.append(circle(x1, 86, 2.2, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+            els.append(_arrow_head(x2 + 1, 86, 0, 4.0, p["shade"], p["stroke"]))
+        els.append(path("M 72 86 L 72 94 M 89 86 L 89 94 M 104 86 L 104 94",
+                        fill="none", stroke=p["base"], sw=0.95, role="detail"))
 
     if feature == "helicase":
-        # Hexameric MCM ring encircling the fork vertex
-        pts = regular_polygon_pts(56, 64, 15, 6, 30)
+        # Hexameric MCM2-7 helicase ring encircling the leading-strand template at the fork apex
+        pts = regular_polygon_pts(58, 55, 14, 6, 30)
         els.append(polygon(pts, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
-        els.append(circle(56, 64, 6.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, data_role="lumen"))
+        els.append(circle(58, 55, 6.0, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, data_role="lumen"))
+        # Leading template threading cleanly through MCM central channel
+        els.append(path("M 51 60 C 56 58 61 52 67 47", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
         for vx, vy in pts:
-            els.append(circle(vx, vy, 3.2, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
+            els.append(circle(vx, vy, 3.0, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
     elif feature == "pcna":
-        # Trimeric sliding clamp donut around leading arm
-        els.append(circle(84, 38, 12, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(circle(84, 38, 5.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, data_role="lumen"))
+        # Trimeric PCNA sliding clamp ring encircling the nascent leading duplex
+        els.append(circle(86, 38, 12, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(circle(86, 38, 5.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.1, data_role="lumen"))
         for ang in (-90, 30, 150):
-            p1 = _rot_pt(84, 38, 84, 32.5, ang)
-            p2 = _rot_pt(84, 38, 84, 26.0, ang)
+            p1 = _rot_pt(86, 38, 86, 32.5, ang)
+            p2 = _rot_pt(86, 38, 86, 26.0, ang)
             els.append(line(p1[0], p1[1], p2[0], p2[1], stroke=p["stroke"], sw=1.1, role="detail"))
-        els.append(circle(64, 94, 3.2, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(circle(34, 64, 3.2, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
+        # Duplex passing through central lumen
+        els.append(line(79, 36, 93, 36, stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(line(79, 41, 93, 41, stroke=p["shade"], sw=1.35, role="contour"))
     elif feature == "pol_epsilon":
         els.append(ellipse(76, 48, 13, 10, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(circle(82, 46, 4.5, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
@@ -530,77 +566,149 @@ def render_replication_fork(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
     elif feature == "primase":
         els.append(ellipse(72, 78, 10, 7.5, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
     elif feature == "origin_bubble":
-        # Bidirectional replication bubble
+        # Bidirectional replication bubble: leading + lagging strands at BOTH diverging forks
         els.clear()
         els.extend(_dna_duplex_segment(16, 34, 64, 7, p, n_rungs=3))
         els.extend(_dna_duplex_segment(94, 112, 64, 7, p, n_rungs=3))
         els.append(path("M 34 60.5 C 46 34 82 34 94 60.5", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
         els.append(path("M 34 67.5 C 46 94 82 94 94 67.5", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(path("M 44 54 C 52 44 76 44 84 54", fill="none", stroke=p["shade"], sw=1.35, role="contour"))
-        els.append(path("M 44 74 C 52 84 76 84 84 74", fill="none", stroke=p["shade"], sw=1.35, role="contour"))
-        els.append(_arrow_head(42, 55, 145, 4.8, p["shade"], p["stroke"]))
-        els.append(_arrow_head(86, 73, -35, 4.8, p["shade"], p["stroke"]))
+        # Upper-left leading (5'->3' left) + upper-right Okazaki fragments (5'->3' left)
+        els.append(path("M 64 46 C 54 46 47 50 43 55", fill="none", stroke=p["shade"], sw=1.35, role="contour"))
+        els.append(_arrow_head(42, 56, 145, 4.5, p["shade"], p["stroke"]))
+        els.append(line(69, 46, 79, 49, stroke=p["base"], sw=1.3, role="contour"))
+        # Lower-right leading (5'->3' right) + lower-left Okazaki fragments (5'->3' right)
+        els.append(path("M 64 82 C 74 82 81 78 85 73", fill="none", stroke=p["shade"], sw=1.35, role="contour"))
+        els.append(_arrow_head(86, 72, -35, 4.5, p["shade"], p["stroke"]))
+        els.append(line(49, 79, 59, 82, stroke=p["base"], sw=1.3, role="contour"))
     return els
 
 
 def render_dna_topology(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
-    """7. Non-B DNA & topological structures: G4, Z-DNA, cruciform, supercoil, catenane, R-loop, Topo I/II."""
+    """7. Non-B DNA & topological structures: G4, Z-DNA, A-DNA, cruciform, supercoil, catenane, R-loop, Topo I/II."""
     els: List[str] = []
     mode = cfg.get("mode", "g_quadruplex")
 
     if mode == "g_quadruplex":
-        # Three stacked G-quartet parallelogram planes + connecting propeller loops
+        # Back vertical G-tract backbone pillar behind the 3 G-tetrad planes
+        els.append(line(64, 29, 64, 82, stroke=p["base"], sw=1.25, role="detail"))
+        # Three stacked planar G-tetrad parallelograms with 4 Hoogsteen-paired guanines each
         for y in (42, 62, 82):
             pts = [(38, y), (64, y - 9), (90, y), (64, y + 9)]
             els.append(polygon(pts, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
             for gx, gy in [(48, y), (64, y - 5), (80, y), (64, y + 5)]:
-                els.append(circle(gx, gy, 2.6, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
-        # Central K+ ion
+                els.append(circle(gx, gy, 2.5, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+        # Two central monovalent K+/Na+ cations coordinated between G-tetrad planes
         els.append(circle(64, 52, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
         els.append(circle(64, 72, 3.6, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-        # Backbone vertical pillars & loops
+        # Left, right, and front G-tract backbone pillars + connecting propeller/lateral loops
         els.append(path("M 38 30 L 38 92 C 38 102 48 102 48 92", fill="none", stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(path("M 90 96 L 90 36 C 90 26 80 26 80 36", fill="none", stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(path("M 64 51 L 64 95 C 64 103 76 103 76 94", fill="none", stroke=p["stroke"], sw=1.35, role="contour"))
     elif mode == "cruciform":
-        # 4-way DNA cruciform with upper & lower stem-loops
+        # 4-way DNA cruciform with B-DNA flanking arms + upper & lower stem-loops
         els.extend(_dna_duplex_segment(18, 56, 64, 8, p, n_rungs=4))
         els.extend(_dna_duplex_segment(72, 110, 64, 8, p, n_rungs=4))
-        # Upper hairpin
         els.append(path("M 58 60 L 58 30 C 58 20 70 20 70 30 L 70 60", fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
-        # Lower hairpin
         els.append(path("M 58 68 L 58 98 C 58 108 70 108 70 98 L 70 68", fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         for y in (34, 42, 50, 78, 86, 94):
             els.append(line(58, y, 70, y, stroke=p["stroke"], sw=0.95, role="detail"))
     elif mode == "supercoil":
-        # Plectonemic figure-8 / triple-loop supercoiled plasmid
-        d1 = "M 22 64 C 22 40 44 40 50 64 C 56 88 72 88 78 64 C 84 40 106 40 106 64"
-        d2 = "M 22 64 C 22 88 44 88 50 64 C 56 40 72 40 78 64 C 84 88 106 88 106 64"
-        els.append(path(d1, fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(path(d2, fill="none", stroke=p["base"], sw=1.5, role="contour"))
-        for cx in (36, 64, 92):
-            els.append(circle(cx, 64, 4.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-            els.append(line(cx, 54, cx, 74, stroke=p["stroke"], sw=0.95, role="detail"))
-        if cfg.get("twist_arrow"):
+        # Plectonemic interwound supercoiled plasmid with true over/under strand breaks at every node
+        positive = bool(cfg.get("twist_arrow"))
+        # Left and right apical hairpin loops of the closed plasmid
+        els.append(path("M 34 50 C 16 42 16 86 34 78", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+        els.append(path("M 94 50 C 112 42 112 86 94 78", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+        # Interwound plectonemic crossovers at x=42, x=64, x=86 with clean 3.5px under-breaks
+        # Over-strand passes continuously; under-strand stops short on both sides of the crossing
+        if not positive:
+            # Right-handed plectoneme (negative supercoil): down-right strands OVER, up-right strands UNDER
+            els.append(path("M 34 50 C 42 54 44 74 53 78 M 53 50 C 62 50 66 78 75 78 M 75 50 C 84 50 86 74 94 78",
+                            fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+            els.append(path("M 34 78 C 38 76 40 72 41 68 M 45 59 C 47 54 50 50 53 50 "
+                            "M 53 78 C 57 78 60 73 62 68 M 66 59 C 68 54 71 50 75 50 "
+                            "M 75 78 C 79 78 82 73 84 68 M 88 59 C 90 54 92 52 94 50",
+                            fill="none", stroke=p["base"], sw=1.45, role="contour"))
+        else:
+            # Left-handed plectoneme (positive supercoil): up-right strands OVER, down-right strands UNDER
+            els.append(path("M 34 78 C 42 74 44 54 53 50 M 53 78 C 62 78 66 50 75 50 M 75 78 C 84 78 86 54 94 50",
+                            fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+            els.append(path("M 34 50 C 38 52 40 56 41 60 M 45 69 C 47 74 50 78 53 78 "
+                            "M 53 50 C 57 50 60 55 62 60 M 66 69 C 68 74 71 78 75 78 "
+                            "M 75 50 C 79 50 82 55 84 60 M 88 69 C 90 74 92 76 94 78",
+                            fill="none", stroke=p["base"], sw=1.45, role="contour"))
+        # Apical loop base-pair accent ticks & writhe axis guides
+        els.append(path("M 24 58 L 28 60 M 24 70 L 28 68 M 104 58 L 100 60 M 104 70 L 100 68",
+                        fill="none", stroke=p["shade"], sw=1.0, role="detail"))
+        for cx in (43, 64, 85):
+            els.append(circle(cx, 64, 2.2, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+        if positive:
             els.append(path("M 54 26 C 60 20 68 20 74 26", fill="none", stroke=p["shade"], sw=1.2, role="detail"))
             els.append(_arrow_head(76, 27, 35, 4.8, p["shade"], p["stroke"]))
     elif mode == "catenane":
-        # Two interlocked DNA rings
-        els.append(circle(50, 64, 24, fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(circle(50, 64, 19, fill="none", stroke=p["base"], sw=1.3, role="contour"))
-        els.append(circle(78, 64, 24, fill="none", stroke=p["shade"], sw=1.5, role="contour"))
-        els.append(circle(78, 64, 19, fill="none", stroke=p["stroke"], sw=1.3, role="contour"))
-        els.append(circle(64, 52, 4.5, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(circle(64, 76, 4.5, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(28, 64, 33, 64, stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(95, 64, 100, 64, stroke=p["stroke"], sw=1.0, role="detail"))
+        # Two topologically interlocked DNA rings (Hopf link) with genuine over/under strand breaks
+        # Left ring full back/base + right ring with break at top crossing (left OVER right)
+        els.append(circle(50, 64, 23, fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+        els.append(circle(50, 64, 18.5, fill="none", stroke=p["base"], sw=1.2, role="detail"))
+        # Right ring drawn as arc leaving gap at top intersection (~64, 46) and passing OVER at bottom (~64, 82)
+        els.append(path("M 68 43 A 23 23 0 1 1 58 46", fill="none", stroke=p["shade"], sw=1.5, role="contour"))
+        els.append(path("M 68 48 A 18.5 18.5 0 1 1 61 50", fill="none", stroke=p["stroke"], sw=1.2, role="detail"))
+        # Over-bridge white mask + right-ring continuous arc at bottom crossing
+        els.append(path("M 59 79 A 23 23 0 0 0 70 86", fill="none", stroke=WHITE_LUMEN, sw=1.8, role="detail"))
+        els.append(path("M 59 79 A 23 23 0 0 0 70 86", fill="none", stroke=p["shade"], sw=1.5, role="contour"))
+        els.append(line(27, 64, 32, 64, stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(line(96, 64, 101, 64, stroke=p["stroke"], sw=1.0, role="detail"))
     elif mode == "z_dna":
-        # Left-handed zigzag phosphate backbone
-        pts1 = [(22, 44), (36, 78), (50, 44), (64, 78), (78, 44), (92, 78), (106, 44)]
-        pts2 = [(22, 62), (36, 94), (50, 62), (64, 94), (78, 62), (92, 94), (106, 62)]
-        for (x1, y1), (x2, y2) in zip(pts1, pts2):
-            els.append(line(x1, y1, x2, y2, stroke=p["base"], sw=1.0, role="detail"))
-        els.append(polyline(pts1, fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(polyline(pts2, fill="none", stroke=p["shade"], sw=1.5, role="contour"))
+        # Genuinely LEFT-HANDED Z-DNA helix with zigzag phosphate backbone (visibly opposite handedness to B-DNA!)
+        els.extend(bdna_helix(
+            18, 64, 110, 64,
+            amp=12.0,
+            turns=2.5,
+            p=p,
+            phase0_deg=-85.0,
+            groove_deg=170.0,
+            left_handed=True,
+            zigzag=0.15,
+            n_rungs=14,
+            sw=1.5,
+        ))
+        # Left-handed helical twist arrow & subtle backbone zigzag corner markers
+        els.append(path("M 74 30 C 66 24 58 24 52 30", fill="none", stroke=p["shade"], sw=1.2, role="detail"))
+        els.append(_arrow_head(50, 31, 145, 4.6, p["shade"], p["stroke"]))
+        els.append(circle(36, 52, 2.3, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+        els.append(circle(92, 76, 2.3, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+    elif mode == "a_dna":
+        # Compact right-handed A-DNA: wider diameter, narrower deep major groove, tilted (~20 deg) base pairs, hollow central axis
+        els.extend(bdna_helix(
+            20, 64, 108, 64,
+            amp=15.5,
+            turns=3.0,
+            p=p,
+            phase0_deg=-55.0,
+            groove_deg=110.0,
+            left_handed=False,
+            zigzag=0.0,
+            n_rungs=0,
+            sw=1.5,
+        ))
+        # Tilted base-pair rungs (~20 deg inclination characteristic of A-DNA)
+        rung_cmds: List[str] = []
+        dphi = math.radians(110.0)
+        phi0 = math.radians(-55.0)
+        for k in range(14):
+            u = (k + 0.5) / 14.0
+            phi = 2.0 * math.pi * 3.0 * u + phi0
+            x_base = 20.0 + u * 88.0
+            y1 = 64.0 + 15.5 * math.sin(phi)
+            y2 = 64.0 + 15.5 * math.sin(phi + dphi)
+            if abs(y2 - y1) >= 3.0:
+                tilt_dx = 0.28 * (y2 - y1)
+                rung_cmds.append(f"M {fmt(x_base - tilt_dx * 0.5)} {fmt(y1)} L {fmt(x_base + tilt_dx * 0.5)} {fmt(y2)}")
+        els.append(path(" ".join(rung_cmds), fill="none", stroke=p["shade"], sw=1.0, role="detail"))
+        # Hollow central axial channel characteristic of A-DNA
+        els.append(line(20, 64, 108, 64, stroke=p["tint"], sw=1.3, role="detail", dash="3 2"))
+        # Right-handed twist indicator arrow
+        els.append(path("M 54 28 C 60 22 68 22 74 28", fill="none", stroke=p["shade"], sw=1.2, role="detail"))
+        els.append(_arrow_head(76, 29, 35, 4.6, p["shade"], p["stroke"]))
     elif mode == "r_loop":
         # dsDNA with displaced ssDNA loop above and RNA:DNA hybrid below
         els.extend(_dna_duplex_segment(16, 38, 66, 8, p, n_rungs=3))
@@ -662,6 +770,8 @@ def render_dna_break_repair(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
         els.extend(_dna_duplex_segment(76, 112, 64, 9, p, n_rungs=4))
         els.append(line(52, 59.5, 66, 59.5, stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(line(62, 68.5, 76, 68.5, stroke=p["stroke"], sw=1.45, role="contour"))
+        els.append(path("M 56 59.5 L 56 62.5 M 62 59.5 L 62 62.5 M 66 68.5 L 66 65.5 M 72 68.5 L 72 65.5",
+                        fill="none", stroke=p["shade"], sw=0.95, role="detail"))
     elif lesion == "ssb_nick":
         els.extend(_dna_duplex_segment(16, 58, 64, 9, p, n_rungs=4))
         els.extend(_dna_duplex_segment(70, 112, 64, 9, p, n_rungs=4))
@@ -701,14 +811,23 @@ def render_dna_break_repair(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
         els.append(circle(64, 59.5, 5.5, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.25, data_role="lumen"))
         els.append(line(64, 44, 64, 52, stroke=p["shade"], sw=1.2, role="detail"))
     elif lesion == "resection":
-        # 5'->3' end resection leaving long 3' ssDNA overhang coated by filament
+        # 5'->3' end resection leaving a clean 3' ssDNA overhang coated by RAD51 nucleoprotein filament
         els.extend(_dna_duplex_segment(16, 52, 64, 9, p, n_rungs=4))
-        els.append(line(52, 68.5, 110, 68.5, stroke=p["stroke"], sw=1.5, role="contour"))
-        for fx in (60, 72, 84, 96):
-            els.append(ellipse(fx, 68.5, 5.2, 6.8, fill=p["base"], stroke=p["stroke"], sw=1.15, role="contour"))
+        # Excised 5' nucleotide fragments drifting away from recessed 5' end
+        for nx, ny in [(58, 53), (66, 48), (74, 52)]:
+            els.append(circle(nx, ny, 2.0, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+        # 3' single-stranded overhang with 3' directional arrowhead
+        els.append(line(52, 68.5, 108, 68.5, stroke=p["stroke"], sw=1.5, role="contour"))
+        els.append(_arrow_head(110, 68.5, 0, 4.6, p["shade"], p["stroke"]))
+        # Helical RAD51 recombinase monomers coating the 3' ssDNA tail
+        for fx in (60, 71, 82, 93):
+            els.append(ellipse(fx, 68.5, 5.0, 6.8, fill=p["base"], stroke=p["stroke"], sw=1.15, role="contour"))
     else:
+        # Oxidative/alkylation base adduct lesion (e.g. 8-oxoG, O6-meG) on right-handed B-DNA
         els.extend(_dna_duplex_segment(16, 112, 64, 9, p, n_rungs=8))
-        els.append(circle(64, 54, 6.5, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
+        els.append(line(64, 48, 64, 59, stroke=p["stroke"], sw=1.1, role="detail"))
+        els.append(circle(64, 46, 6.2, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
+        els.append(circle(64, 46, 2.4, fill=p["tint"], stroke=p["stroke"], sw=0.95, role="detail"))
 
     # Repair machinery overlay
     if machinery == "ku_ring":
@@ -755,16 +874,21 @@ def render_holliday_junction(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
     mode = cfg.get("mode", "open_x")
 
     if mode == "open_x":
-        # 4-way planar Holliday junction
+        # 4-way symmetric planar Holliday junction with antiparallel 5'->3' strands
         els.append(path("M 20 58 L 54 58 C 58 58 58 54 58 50 L 58 20", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
         els.append(path("M 70 20 L 70 50 C 70 54 74 58 78 58 L 108 58", fill="none", stroke=p["shade"], sw=1.5, role="contour"))
         els.append(path("M 108 70 L 78 70 C 74 70 70 74 70 78 L 70 108", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
         els.append(path("M 58 108 L 58 78 C 58 74 54 70 50 70 L 20 70", fill="none", stroke=p["shade"], sw=1.5, role="contour"))
-        # Rungs on all 4 arms
-        for x in (28, 38, 48, 80, 90, 100):
-            els.append(line(x, 58, x, 70, stroke=p["stroke"], sw=0.95, role="detail"))
-        for y in (28, 38, 48, 80, 90, 100):
-            els.append(line(58, y, 70, y, stroke=p["stroke"], sw=0.95, role="detail"))
+        # Antiparallel 3'-end arrowheads on all 4 arms
+        els.append(_arrow_head(58, 18, -90, 4.2, p["stroke"], p["stroke"]))
+        els.append(_arrow_head(110, 58, 0, 4.2, p["shade"], p["stroke"]))
+        els.append(_arrow_head(70, 110, 90, 4.2, p["stroke"], p["stroke"]))
+        els.append(_arrow_head(18, 70, 180, 4.2, p["shade"], p["stroke"]))
+        # Rungs on all 4 arms (batched cleanly)
+        rungs = [f"M {x} 58 L {x} 70" for x in (28, 38, 48, 80, 90, 100)] + [
+            f"M 58 {y} L 70 {y}" for y in (28, 38, 48, 80, 90, 100)
+        ]
+        els.append(path(" ".join(rungs), fill="none", stroke=p["base"], sw=0.95, role="detail"))
         if cfg.get("resolvase"):
             els.append(circle(64, 64, 11, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
             els.append(line(52, 52, 76, 76, stroke=p["shade"], sw=1.2, role="detail", dash="2.5 2"))
@@ -772,14 +896,15 @@ def render_holliday_junction(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
             els.append(path("M 42 42 C 54 34 74 34 86 42", fill="none", stroke=p["base"], sw=1.25, role="contour"))
             els.append(_arrow_head(88, 43, 30, 4.8, p["base"], p["stroke"]))
     elif mode == "double_hj":
-        # Double Holliday junction (two crossovers linking parallel homologous duplexes)
+        # Double Holliday junction (two antiparallel crossovers with over/under breaks linking homologous B-DNA duplexes)
         els.extend(_dna_duplex_segment(16, 44, 46, 7, p, n_rungs=3))
         els.extend(_dna_duplex_segment(84, 112, 46, 7, p, n_rungs=3))
         els.extend(_dna_duplex_segment(16, 44, 82, 7, p, n_rungs=3))
         els.extend(_dna_duplex_segment(84, 112, 82, 7, p, n_rungs=3))
-        # Crossover 1 & 2
-        els.append(path("M 44 49.5 L 54 78.5 M 44 78.5 L 54 49.5", fill="none", stroke=p["shade"], sw=1.45, role="contour"))
-        els.append(path("M 74 49.5 L 84 78.5 M 74 78.5 L 84 49.5", fill="none", stroke=p["shade"], sw=1.45, role="contour"))
+        # Crossover 1 & 2 with clean over/under strand breaks
+        els.append(path("M 44 49.5 L 54 78.5 M 74 49.5 L 84 78.5", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
+        els.append(path("M 44 78.5 L 47.6 68 M 50.4 60 L 54 49.5 M 74 78.5 L 77.6 68 M 80.4 60 L 84 49.5",
+                        fill="none", stroke=p["shade"], sw=1.45, role="contour"))
         els.append(line(44, 42.5, 84, 42.5, stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(line(54, 49.5, 74, 49.5, stroke=p["stroke"], sw=1.45, role="contour"))
         els.append(line(54, 78.5, 74, 78.5, stroke=p["stroke"], sw=1.45, role="contour"))
@@ -1007,20 +1132,25 @@ def render_rna_structure(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 els.append(line(mx, 55, mx, 44, stroke=p["stroke"], sw=1.0, role="detail"))
                 els.extend(_mark_glyph(mx, 39, "ub", p, r=3.5))
     elif mode == "circ_rna":
-        # Closed covalent circular RNA with back-splice junction marker & optional miRNA sponges
-        els.append(circle(64, 64, 28, fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
-        els.append(circle(64, 64, 23, fill=p["tint"], stroke=p["base"], sw=1.1, role="detail"))
-        els.append(circle(64, 64, 16, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.0, data_role="lumen"))
-        # Back-splice junction diamond at top
-        els.extend(_mark_glyph(64, 36, "hmc", p, r=4.8))
-        for ang in (90, 180, 270, 0):
-            p1 = _rot_pt(64, 64, 64, 41, ang)
-            p2 = _rot_pt(64, 64, 64, 36, ang)
-            els.append(line(p1[0], p1[1], p2[0], p2[1], stroke=p["stroke"], sw=1.0, role="detail"))
+        # Single-stranded covalently closed circular RNA with inward base ticks & back-splice junction
+        els.append(circle(64, 64, 27, fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+        ticks = []
+        for ang in range(0, 360, 30):
+            p1 = _rot_pt(64, 64, 64, 37, ang)
+            p2 = _rot_pt(64, 64, 64, 42, ang)
+            ticks.append(f"M {fmt(p1[0])} {fmt(p1[1])} L {fmt(p2[0])} {fmt(p2[1])}")
+        els.append(path(" ".join(ticks), fill="none", stroke=p["base"], sw=1.05, role="detail"))
+        # Back-splice junction diamond at top flanked by exon-exon junction beads
+        els.extend(_mark_glyph(64, 37, "hmc", p, r=4.8))
+        els.append(circle(54, 39, 2.3, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+        els.append(circle(74, 39, 2.3, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
         if cfg.get("sponges"):
-            for ang in (30, 150, 270):
-                sx, sy = _rot_pt(64, 64, 64, 28, ang)
-                els.append(circle(sx, sy, 5.2, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
+            for ang in (45, 165, 285):
+                sx, sy = _rot_pt(64, 64, 64, 29, ang)
+                els.append(circle(sx, sy, 4.8, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
+        else:
+            els.append(circle(64, 64, 12, fill=p["tint"], stroke=p["base"], sw=1.0, role="detail"))
+            els.append(circle(64, 64, 6, fill=WHITE_LUMEN, stroke=p["stroke"], sw=0.95, data_role="lumen"))
     elif mode == "lnc_rna":
         # Multi-domain folded lncRNA scaffold with 3 stem-loops + protein partner spheres
         els.append(path(
@@ -1149,18 +1279,28 @@ def render_ribosome_complex(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
     mode = cfg.get("mode", "80s")
 
     if mode == "80s":
-        # Large 60S dome + Small 40S base + mRNA + A/P tRNAs + nascent peptide
-        els.append(path("M 30 66 C 28 36 44 24 66 24 C 88 24 100 38 98 66 C 84 69 44 69 30 66 Z",
+        # Large 60S/50S dome (PTC + exit tunnel) + Small 40S/30S subunit cradling mRNA + 3 distinct E, P, A sites (E<-P<-A)
+        els.append(path("M 26 66 C 24 34 42 22 64 22 C 86 22 104 34 102 66 C 88 69 40 69 26 66 Z",
                         fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(path("M 34 74 C 46 72 82 72 94 74 C 94 94 82 104 64 104 C 46 104 34 94 34 74 Z",
+        # Large-subunit polypeptide exit tunnel from PTC (64,46) out top of 60S
+        els.append(path("M 64 46 L 64 23", fill="none", stroke=p["tint"], sw=1.5, role="detail", dash="2.5 2"))
+        # Small 40S/30S subunit cradling the mRNA decoding channel
+        els.append(path("M 32 74 C 46 72 82 72 96 74 C 96 94 84 104 64 104 C 44 104 32 94 32 74 Z",
                         fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        # mRNA strand threading 5'->3' through decoding groove (E <- P <- A)
         els.append(line(16, 70, 112, 70, stroke=p["stroke"], sw=1.5, role="contour"))
-        # P-site and A-site tRNAs
-        els.append(path("M 56 68 L 56 48 L 62 48", fill="none", stroke=p["tint"], sw=1.45, role="contour"))
-        els.append(path("M 74 68 L 74 48 L 80 48", fill="none", stroke=p["tint"], sw=1.45, role="contour"))
-        # Nascent polypeptide beads exiting top
-        for bx, by in [(64, 34), (68, 22), (76, 17)]:
-            els.append(circle(bx, by, 3.3, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(_arrow_head(22, 70, 180, 4.2, p["stroke"], p["stroke"]))
+        # 3 distinct ribosomal tRNA sites: E (x=47), P (x=64, PTC), A (x=81)
+        # E-site: exiting uncharged tRNA
+        els.append(path("M 49 68 L 46 50 L 41 50", fill="none", stroke=p["tint"], sw=1.35, role="contour"))
+        # P-site: peptidyl-tRNA anchored in peptidyl transferase center
+        els.append(path("M 64 68 L 64 48 L 69 48", fill="none", stroke=p["tint"], sw=1.45, role="contour"))
+        # A-site: incoming aminoacyl-tRNA with amino acid bead
+        els.append(path("M 79 68 L 81 50 L 86 50", fill="none", stroke=p["tint"], sw=1.45, role="contour"))
+        els.append(circle(86, 48, 2.7, fill=p["shade"], stroke=p["stroke"], sw=0.95, role="detail"))
+        # Nascent polypeptide chain emerging through the 60S exit tunnel
+        for bx, by in [(64, 41), (64, 33), (66, 25), (72, 18)]:
+            els.append(circle(bx, by, 3.0, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
     elif mode == "40s":
         els.append(path("M 26 62 C 26 42 44 36 64 36 C 84 36 102 42 102 62 C 102 82 86 92 64 92 C 42 92 26 82 26 62 Z",
                         fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
@@ -1213,17 +1353,15 @@ def render_ribosome_complex(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]
         for ax in (92, 98, 104):
             els.append(circle(ax, 78, 2.5, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
     elif mode == "srp_translocon":
-        # Ribosome docked on horizontal ER lipid bilayer + Sec61 translocon channel
-        els.append(rect(16, 74, 96, 14, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+        # Ribosome docked on authentic ER phospholipid bilayer + Sec61 translocon channel
+        els.extend(lipid_bilayer(16, 112, 81, 6.5, p, head_r=1.8, gap_ranges=[(53, 75)], max_heads_per_leaflet=14))
         els.append(rect(54, 70, 20, 22, rx=4, fill=p["shade"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(rect(61, 70, 6, 22, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.0, data_role="lumen"))
         # Ribosome above channel
         els.append(path("M 40 52 C 40 26 88 26 88 52 Z", fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(ellipse(64, 59, 20, 8, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
-        # Signal peptide threading into ER lumen
+        # Signal peptide threading through Sec61 into ER lumen
         els.append(path("M 64 56 L 64 102 C 64 108 74 108 78 102", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
-        for lx in (24, 36, 92, 104):
-            els.append(line(lx, 74, lx, 88, stroke=p["base"], sw=0.95, role="detail"))
     elif mode == "nmd":
         # Ribosome arrested at premature stop codon upstream of EJC
         els.append(line(16, 72, 112, 72, stroke=p["stroke"], sw=1.5, role="contour"))
@@ -1252,17 +1390,33 @@ def render_trna_charging(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     mode = cfg.get("mode", "cloverleaf")
 
     if mode == "cloverleaf":
-        # Classic 2D cloverleaf tRNA (acceptor stem + D-loop + anticodon loop + T-loop)
-        els.append(path("M 58 22 L 58 46 C 46 46 34 38 30 50 C 26 62 42 66 56 62 L 56 84 C 56 96 72 96 72 84 L 72 62 C 86 66 102 62 98 50 C 94 38 82 46 70 46 L 70 22",
-                        fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
-        for y in (28, 34, 40):
-            els.append(line(58, y, 70, y, stroke=p["stroke"], sw=1.0, role="detail"))
-        for y in (68, 74, 80):
-            els.append(line(56, y, 72, y, stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(circle(36, 52, 3.0, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
-        els.append(circle(92, 52, 3.0, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
+        # Canonical 2D tRNA cloverleaf: acceptor stem with unpaired 3'-CCA overhang, D-arm (left),
+        # anticodon stem-loop (bottom), variable loop (lower-right bulge), and TpsiC arm (right)
+        els.append(path(
+            "M 58 26 L 58 46 L 46 46 C 32 42 26 52 30 60 C 34 68 44 64 46 60 L 56 60 "
+            "L 56 84 C 56 96 72 96 72 84 L 72 68 "
+            "C 77 75 84 74 82 66 C 80 63 77 61 75 60 "
+            "L 82 60 C 86 66 98 66 100 56 C 102 46 88 42 82 46 L 70 46 L 70 18",
+            fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour",
+        ))
+        # Base-pair rungs in acceptor stem, D-stem, anticodon stem, and TpsiC stem (batched)
+        rungs = [
+            "M 58 30 L 70 30", "M 58 36 L 70 36", "M 58 42 L 70 42",
+            "M 46 46 L 46 60", "M 51 46 L 51 60",
+            "M 77 46 L 77 60", "M 82 46 L 82 60",
+            "M 56 68 L 72 68", "M 56 74 L 72 74", "M 56 80 L 72 80",
+        ]
+        els.append(path(" ".join(rungs), fill="none", stroke=p["base"], sw=0.95, role="detail"))
+        # 3'-CCA unpaired overhang ticks on upper right acceptor end
+        els.append(path("M 70 20 L 74 20 M 70 23 L 74 23", fill="none", stroke=p["stroke"], sw=1.0, role="detail"))
+        # D-loop and TpsiC-loop signature modified-base markers + 3 anticodon triplet ticks at bottom loop
+        els.append(circle(36, 54, 2.8, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
+        els.append(circle(93, 54, 2.8, fill=p["base"], stroke=p["stroke"], sw=0.95, role="detail"))
+        for ax in (59, 64, 69):
+            els.append(line(ax, 93, ax, 97, stroke=p["shade"], sw=1.05, role="detail"))
         if cfg.get("charged"):
-            els.append(circle(70, 20, 5.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+            # Amino acid covalently esterified to 3'-CCA terminus
+            els.append(circle(70, 17, 5.2, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
         if cfg.get("codon"):
             els.append(line(24, 104, 104, 104, stroke=p["stroke"], sw=1.5, role="contour"))
             for cx in (58, 64, 70):
@@ -1300,37 +1454,73 @@ def render_crispr_nuclease(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     mode = cfg.get("mode", "cas12a")
 
     if mode == "cas12a":
-        # Cas12a bilobe with single crRNA hairpin + staggered 5' overhang cleavage wedges
+        # Cas12a (Cpf1): bilobed REC/NUC with single RuvC nuclease producing STAGGERED 5' overhang cuts distal to 5' T-rich PAM
         els.append(path("M 30 56 C 30 30 50 22 68 24 C 86 26 98 38 96 56 C 84 52 44 52 30 56 Z",
                         fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(path("M 34 74 C 46 78 82 78 94 74 C 94 94 80 104 64 104 C 48 104 34 94 34 74 Z",
                         fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.extend(_dna_duplex_segment(16, 112, 65, 8, p, n_rungs=8))
-        # Staggered cut wedges (offset horizontally!)
-        els.append(polygon([(74, 52), (70, 60), (78, 60)], fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(polygon([(86, 78), (82, 70), (90, 70)], fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(path("M 40 62 L 72 62 C 78 62 80 42 80 34 C 80 29 88 29 88 34 L 88 46",
+        # Flanking B-DNA duplexes + internal R-loop
+        els.extend(_dna_duplex_segment(16, 40, 65, 8, p, n_rungs=3))
+        els.extend(_dna_duplex_segment(88, 112, 65, 8, p, n_rungs=3))
+        # 5' T-rich PAM recognition block upstream (left) of target
+        els.append(rect(34, 60, 9, 10, rx=1.5, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        # R-loop strands
+        els.append(path("M 40 61 C 52 54 76 54 88 61", fill="none", stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(path("M 40 69 C 52 72 76 72 88 69", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
+        # Single crRNA 5' pseudoknot hairpin + spacer paired to target strand
+        els.append(path("M 46 65 L 78 65 L 78 36 C 78 30 86 30 86 36 L 86 48",
                         fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+        # Single RuvC active pocket + staggered 5' overhang cleavage wedges distal (right) to PAM
+        els.append(polygon([(74, 50), (70, 58), (78, 58)], fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(polygon([(86, 80), (82, 72), (90, 72)], fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
     elif mode == "cas13":
-        # Cas13 RNA-targeting nuclease + ssRNA target + collateral RNA fragments
-        els.append(ellipse(64, 58, 30, 24, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(ellipse(64, 58, 16, 12, fill=p["base"], stroke=p["stroke"], sw=1.1, role="detail"))
-        # Target ssRNA
-        els.append(path("M 18 60 C 34 52 94 52 110 60", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+        # Cas13: targets SINGLE-STRANDED RNA (ssRNA) — NEVER dsDNA — via crRNA guide + collateral ssRNA cleavage
+        els.append(ellipse(64, 56, 30, 24, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(ellipse(64, 56, 16, 12, fill=p["base"], stroke=p["stroke"], sw=1.1, role="detail"))
+        # Single-stranded target RNA (ssRNA)
+        els.append(path("M 18 62 C 34 56 94 56 110 62", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
+        # crRNA guide hairpin pairing to ssRNA target inside Cas13
+        els.append(path("M 46 53 L 78 53 L 78 34 C 78 29 85 29 85 34 L 85 43",
+                        fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+        els.append(path("M 50 53 L 50 59 M 58 53 L 58 58 M 66 53 L 66 58 M 74 53 L 74 59",
+                        fill="none", stroke=p["stroke"], sw=0.95, role="detail"))
         # Collateral cleaved ssRNA pieces below
-        els.append(path("M 26 96 Q 38 90 50 96", fill="none", stroke=p["shade"], sw=1.4, role="contour"))
-        els.append(path("M 58 98 Q 70 92 82 98", fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+        els.append(path("M 24 96 Q 36 90 48 96", fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+        els.append(path("M 56 98 Q 68 92 80 98", fill="none", stroke=p["shade"], sw=1.4, role="contour"))
         els.append(path("M 88 94 Q 98 88 108 94", fill="none", stroke=p["shade"], sw=1.4, role="contour"))
-        els.append(line(52, 56, 52, 64, stroke=p["stroke"], sw=0.95, role="detail"))
-        els.append(line(64, 54, 64, 64, stroke=p["stroke"], sw=0.95, role="detail"))
-        els.append(line(76, 56, 76, 64, stroke=p["stroke"], sw=0.95, role="detail"))
+    elif mode == "prime_editor":
+        # Prime Editor: Cas9 nickase (nCas9) + fused Reverse Transcriptase (RT) + extended pegRNA (PBS + RT template looping to nicked strand)
+        # nCas9 bilobed core
+        els.append(path("M 22 56 C 22 36 38 26 56 26 C 72 26 82 36 82 54 C 72 50 38 50 22 56 Z",
+                        fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(path("M 26 74 C 38 78 68 78 78 74 C 78 92 68 100 52 100 C 36 100 26 92 26 74 Z",
+                        fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
+        # Fused Reverse Transcriptase (RT) domain tethered on right
+        els.append(ellipse(96, 46, 13, 15, fill=p["shade"], stroke=p["stroke"], sw=1.35, role="contour"))
+        els.append(path("M 78 40 C 82 36 86 36 88 38", fill="none", stroke=p["stroke"], sw=1.15, role="detail", dash="2 2"))
+        # B-DNA flanking duplexes + R-loop with nicked non-target strand
+        els.extend(_dna_duplex_segment(16, 36, 65, 7.5, p, n_rungs=3))
+        els.extend(_dna_duplex_segment(78, 112, 65, 7.5, p, n_rungs=4))
+        # Nicked upper non-target strand (nick at x=62) + intact lower target strand
+        els.append(path("M 36 61.2 C 44 55 54 55 60 59", fill="none", stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(path("M 66 59 C 70 57 74 59 78 61.2", fill="none", stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(path("M 36 68.8 C 48 71.5 66 71.5 78 68.8", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
+        # Extended pegRNA: spacer on target strand -> scaffold hairpin -> 3' extension (RT template + PBS) looping to nicked 3' flap
+        els.append(path("M 40 65 L 68 65 L 68 38 C 68 33 75 33 75 38 L 75 48 C 82 54 92 58 88 64 C 82 68 68 62 60 60",
+                        fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+        els.append(circle(60, 60, 2.4, fill=p["tint"], stroke=p["stroke"], sw=0.95, role="detail"))
     elif mode == "compact_cas":
-        # Ultra-compact CasMini / CasX / CasPhi streamlined oval
+        # Ultra-compact CasMini / CasX / CasPhi streamlined bilobe with R-loop & blunt DSB 3 bp upstream of PAM
         els.append(ellipse(64, 64, 22, 20, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(ellipse(64, 56, 15, 9, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
-        els.extend(_dna_duplex_segment(16, 112, 66, 7, p, n_rungs=8))
-        els.append(path("M 50 64 L 78 64 L 78 36 C 78 31 85 31 85 36 L 85 48",
+        els.extend(_dna_duplex_segment(16, 44, 66, 7, p, n_rungs=3))
+        els.extend(_dna_duplex_segment(84, 112, 66, 7, p, n_rungs=3))
+        els.append(path("M 44 62.5 C 54 56 74 56 84 62.5", fill="none", stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(path("M 44 69.5 C 54 72 74 72 84 69.5", fill="none", stroke=p["stroke"], sw=1.45, role="contour"))
+        els.append(path("M 50 65 L 78 65 L 78 36 C 78 31 85 31 85 36 L 85 48",
                         fill="none", stroke=p["shade"], sw=1.4, role="contour"))
+        # Blunt DSB cleavage ticks 3 bp upstream of PAM
+        els.append(line(70, 56, 70, 74, stroke=p["shade"], sw=1.15, role="detail", dash="2 2"))
     elif mode == "cascade_cas3":
         # Type I-E Cascade seahorse (5 stacked Cas7 subunits + Cas3 helicase-nuclease)
         els.extend(_dna_duplex_segment(16, 112, 82, 7, p, n_rungs=8))
@@ -1649,8 +1839,8 @@ def render_sequencing_library(p: Dict[str, str], cfg: Dict[str, Any]) -> List[st
         els.append(path("M 48 32 C 58 24 70 24 80 32", fill="none", stroke=p["shade"], sw=1.3, role="contour"))
         els.append(_arrow_head(82, 33, 35, 4.8, p["shade"], p["stroke"]))
     elif mode == "protein_pore":
-        # Membrane bilayer + transmembrane protein pore channel + motor helicase threading ssDNA
-        els.append(rect(16, 62, 96, 14, rx=3, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+        # Authentic phospholipid bilayer + transmembrane protein pore channel + motor helicase threading ssDNA
+        els.extend(lipid_bilayer(16, 112, 69, 6.5, p, head_r=1.8, gap_ranges=[(53, 75)], max_heads_per_leaflet=14))
         # Hourglass protein pore embedded in membrane
         els.append(path("M 46 46 L 82 46 L 74 62 L 74 88 L 54 88 L 54 62 Z",
                         fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
@@ -1660,8 +1850,6 @@ def render_sequencing_library(p: Dict[str, str], cfg: Dict[str, Any]) -> List[st
         # ssDNA threading vertically through pore
         els.append(path("M 64 18 L 64 106", fill="none", stroke=p["stroke"], sw=1.5, role="contour"))
         els.append(_arrow_head(64, 108, 90, 5.0, p["shade"], p["stroke"]))
-        for lx in (24, 36, 92, 104):
-            els.append(line(lx, 62, lx, 76, stroke=p["base"], sw=0.95, role="detail"))
     else:
         # ChIP / CUT&RUN antibody + magnetic bead pulling down crosslinked chromatin
         els.extend(_dna_duplex_segment(18, 110, 84, 7, p, n_rungs=8))
@@ -1691,12 +1879,24 @@ def render_viral_transposon_vector(p: Dict[str, str], cfg: Dict[str, Any]) -> Li
         els.append(line(24, 54, 24, 74, stroke=p["tint"], sw=1.0, role="detail"))
         els.append(line(104, 54, 104, 74, stroke=p["tint"], sw=1.0, role="detail"))
     elif mode == "aav_itr":
-        # Iconic T-shaped 5' and 3' AAV ITR hairpins flanking expression cassette
-        els.append(line(32, 64, 96, 64, stroke=p["stroke"], sw=1.5, role="contour"))
-        # Left T-hairpin ITR
-        els.append(path("M 32 64 L 24 64 L 24 44 L 18 44 L 18 84 L 24 84 L 24 64", fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
-        # Right T-hairpin ITR
-        els.append(path("M 96 64 L 104 64 L 104 44 L 110 44 L 110 84 L 104 84 L 104 64", fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
+        # Authentic T-shaped palindromic 5' and 3' AAV ITR hairpins (A-stem + B/B' and C/C' cross-arm loops) flanking ssDNA genome
+        els.append(line(36, 64, 92, 64, stroke=p["stroke"], sw=1.5, role="contour"))
+        # Left 5' T-shaped hairpin ITR
+        els.append(path(
+            "M 36 60 L 26 60 L 26 48 C 26 42 18 42 18 48 L 18 80 C 18 86 26 86 26 80 L 26 68 L 36 68",
+            fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour",
+        ))
+        # Right 3' T-shaped hairpin ITR
+        els.append(path(
+            "M 92 60 L 102 60 L 102 48 C 102 42 110 42 110 48 L 110 80 C 110 86 102 86 102 80 L 102 68 L 92 68",
+            fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour",
+        ))
+        # Base-pair rungs inside both ITR A-stems & cross-arms
+        els.append(path(
+            "M 30 60 L 30 68 M 34 60 L 34 68 M 19 54 L 25 54 M 19 74 L 25 74 "
+            "M 94 60 L 94 68 M 98 60 L 98 68 M 103 54 L 109 54 M 103 74 L 109 74",
+            fill="none", stroke=p["base"], sw=0.95, role="detail",
+        ))
         els.append(rect(42, 53, 44, 22, rx=4, fill=p["base"], stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(polyline([(46, 53), (46, 40), (60, 40)], fill="none", stroke=p["stroke"], sw=1.3, role="contour"))
         els.append(_arrow_head(62, 40, 0, 4.5, p["shade"], p["stroke"]))
@@ -2167,7 +2367,7 @@ BATCHES_SPEC: List[Tuple[str, str, List[Dict[str, Any]]]] = [
             _mk("g4_helicase_unwinding", "G-quadruplex unwinding by helicase", "dna-rna-crispr", "sage_teal", "dna_topology", {"mode": "g_quadruplex"}, "act_arrow"),
             _mk("i_motif_cytosine_tetraplex", "Cytosine-rich i-motif DNA tetraplex", "dna-rna-crispr", "dusty_plum", "dna_topology", {"mode": "i_motif"}),
             _mk("z_dna_left_handed_helix", "Left-handed Z-DNA zigzag helix", "dna-rna-crispr", "terracotta", "dna_topology", {"mode": "z_dna"}),
-            _mk("a_dna_compact_duplex", "Compact A-form nucleic acid helix", "dna-rna-crispr", "sage_teal", "dna_topology", {"mode": "z_dna"}, "box_locus"),
+            _mk("a_dna_compact_duplex", "Compact A-form nucleic acid helix", "dna-rna-crispr", "sage_teal", "dna_topology", {"mode": "a_dna"}),
             _mk("dna_cruciform_palindrome", "Inverted-repeat DNA cruciform", "dna-rna-crispr", "slate_blue", "dna_topology", {"mode": "cruciform"}),
             _mk("h_dna_intramolecular_triplex", "H-DNA intramolecular triple helix", "dna-rna-crispr", "dusty_plum", "dna_topology", {"mode": "h_dna"}),
             _mk("r_loop_rna_dna_hybrid", "Co-transcriptional R-loop RNA:DNA hybrid", "dna-rna-crispr", "terracotta", "dna_topology", {"mode": "r_loop"}),
@@ -2452,7 +2652,7 @@ BATCHES_SPEC.extend([
             _mk("hiti_homology_independent", "HITI homology-independent targeted insertion", "dna-rna-crispr", "muted_ochre", "crispr_nuclease", {"mode": "hdr_donor"}, "box_locus"),
             _mk("cast_crispr_transposase", "CRISPR-associated transposase (CAST) insertion", "dna-rna-crispr", "muted_ochre", "crispr_nuclease", {"mode": "cast_transposase"}),
             _mk("paste_serine_integrase", "PASTE programmable serine-integrase knock-in", "dna-rna-crispr", "sage_teal", "crispr_nuclease", {"mode": "cast_transposase"}, "act_arrow"),
-            _mk("twin_prime_editing_pe", "Twin prime editing (twinPE) flap replacement", "dna-rna-crispr", "slate_blue", "crispr_nuclease", {"mode": "dual_sgrna"}, "act_arrow"),
+            _mk("twin_prime_editing_pe", "Twin prime editing (twinPE) flap replacement", "dna-rna-crispr", "slate_blue", "crispr_nuclease", {"mode": "prime_editor"}, "act_arrow"),
             _mk("bridge_rna_is110_recombinase", "IS110 bridge RNA programmable recombinase", "dna-rna-crispr", "dusty_plum", "crispr_nuclease", {"mode": "bridge_rna"}),
             _mk("bridge_rna_insertion", "Bridge RNA targeted DNA insertion", "dna-rna-crispr", "sage_teal", "crispr_nuclease", {"mode": "bridge_rna"}, "arrow_right"),
             _mk("bridge_rna_inversion", "Bridge RNA targeted DNA inversion", "dna-rna-crispr", "terracotta", "crispr_nuclease", {"mode": "bridge_rna"}, "arrow_bi"),

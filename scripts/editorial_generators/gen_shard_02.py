@@ -19,6 +19,7 @@ from svg_kit import (
     ellipse,
     fmt,
     line,
+    lipid_bilayer,
     palette_colors,
     path,
     polygon,
@@ -35,54 +36,6 @@ Palette = Dict[str, str]
 # ---------------------------------------------------------------------------
 # Shared geometric helpers (all coordinates stay cleanly inside [16, 112])
 # ---------------------------------------------------------------------------
-
-def _bilayer_band(
-    p: Palette,
-    y_mid: float,
-    x1: float = 18.0,
-    x2: float = 110.0,
-    thickness: float = 10.0,
-    curve: float = 0.0,
-    n_heads: int = 11,
-) -> List[str]:
-    """Render a clean matte lipid bilayer ribbon with head beads and hydrophobic core."""
-    els: List[str] = []
-    half = thickness / 2.0
-    ym_t = y_mid - half
-    ym_b = y_mid + half
-    xc = (x1 + x2) / 2.0
-    # Hydrophobic core band
-    d_band = (
-        f"M {fmt(x1)} {fmt(ym_t)} Q {fmt(xc)} {fmt(ym_t + curve)} {fmt(x2)} {fmt(ym_t)} "
-        f"L {fmt(x2)} {fmt(ym_b)} Q {fmt(xc)} {fmt(ym_b + curve)} {fmt(x1)} {fmt(ym_b)} Z"
-    )
-    els.append(path(d_band, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
-    # Top and bottom leaflet contour lines
-    els.append(
-        path(
-            f"M {fmt(x1)} {fmt(ym_t)} Q {fmt(xc)} {fmt(ym_t + curve)} {fmt(x2)} {fmt(ym_t)}",
-            stroke=p["stroke"],
-            sw=1.3,
-            role="contour",
-        )
-    )
-    els.append(
-        path(
-            f"M {fmt(x1)} {fmt(ym_b)} Q {fmt(xc)} {fmt(ym_b + curve)} {fmt(x2)} {fmt(ym_b)}",
-            stroke=p["stroke"],
-            sw=1.3,
-            role="contour",
-        )
-    )
-    # Phospholipid head beads along leaflets
-    step = (x2 - x1) / max(1, n_heads - 1)
-    for i in range(n_heads):
-        t = i / max(1, n_heads - 1)
-        x = x1 + i * step
-        dy = 2.0 * (1.0 - t) * t * curve
-        els.append(circle(x, ym_t + dy, 2.0, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
-        els.append(circle(x, ym_b + dy, 2.0, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
-    return els
 
 
 def _x_chromosome(
@@ -288,36 +241,39 @@ def render_mitochondrion(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[
             els.append(circle(tx, ty, 5.0, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
             els.append(circle(tx, ty, 1.8, fill=p["shade"], stroke="none"))
     else:
-        # Alternating lamellar cristae invaginations
+        # Alternating lamellar cristae invaginations (open at IMS neck, rounded tip into matrix)
         for i in range(n_cristae):
             cx_i = 64 - rx3 * 0.72 + i * (rx3 * 1.44 / max(1, n_cristae - 1))
             from_top = (i % 2 == 0)
-            y_start = 63 - ry3 + 1.0 if from_top else 63 + ry3 - 1.0
-            y_end = 63 + ry3 * 0.35 if from_top else 63 - ry3 * 0.35
+            y_start = 63 - ry3 + 0.5 if from_top else 63 + ry3 - 0.5
+            y_end = 63 + ry3 * 0.32 if from_top else 63 - ry3 * 0.32
             w_c = float(cfg.get("crista_w", 5.2))
-            els.append(
-                rect(
-                    cx_i - w_c / 2,
-                    min(y_start, y_end),
-                    w_c,
-                    abs(y_end - y_start),
-                    rx=w_c / 2,
-                    fill=p["tint"],
-                    stroke=p["stroke"],
-                    sw=1.1,
-                    role="detail",
+            hw = w_c / 2.0
+            if from_top:
+                d_cr = (
+                    f"M {fmt(cx_i - hw)} {fmt(y_start)} L {fmt(cx_i - hw)} {fmt(y_end - hw)} "
+                    f"A {fmt(hw)} {fmt(hw)} 0 0 0 {fmt(cx_i + hw)} {fmt(y_end - hw)} "
+                    f"L {fmt(cx_i + hw)} {fmt(y_start)}"
                 )
-            )
+            else:
+                d_cr = (
+                    f"M {fmt(cx_i - hw)} {fmt(y_start)} L {fmt(cx_i - hw)} {fmt(y_end + hw)} "
+                    f"A {fmt(hw)} {fmt(hw)} 0 0 1 {fmt(cx_i + hw)} {fmt(y_end + hw)} "
+                    f"L {fmt(cx_i + hw)} {fmt(y_start)}"
+                )
+            els.append(path(d_cr, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
             if mode == "junction":
                 # MICOS cristae junction collar dots at neck
-                els.append(circle(cx_i - w_c / 2, y_start, 1.6, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
-                els.append(circle(cx_i + w_c / 2, y_start, 1.6, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+                els.append(circle(cx_i - hw, y_start, 1.6, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+                els.append(circle(cx_i + hw, y_start, 1.6, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
 
-    # Matrix granules / mtDNA / cyt c release
+    # Circular mtDNA plasmid ring + matrix granules inside mitochondrial matrix
+    els.append(circle(64, 63, 4.2, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
+    els.append(circle(64, 63, 1.8, fill=p["base"], stroke="none"))
     for j in range(n_dots):
         dx = 64 - 16 + j * (32.0 / max(1, n_dots - 1))
         dy = 63 + (8.0 if j % 2 == 0 else -8.0)
-        els.append(circle(dx, dy, 2.2, fill=p["tint"] if j % 2 == 0 else p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+        els.append(circle(dx, dy, 2.0, fill=p["tint"] if j % 2 == 0 else p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
 
     if mode == "cyt_c":
         # Outer membrane pore + releasing cytochrome c spheres above
@@ -343,32 +299,79 @@ def render_mitochondrion(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[
 
 
 def render_membrane_complex(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[str]:
-    """Archetype 2: Transmembrane protein complexes in lipid bilayer (OXPHOS I-V, V-ATPase, TIM/TOM, UPR, Sec61)."""
+    """Archetype 2: Transmembrane protein complexes in lipid bilayer (OXPHOS I-V, V-ATPase, TIM/TOM, UPR, Sec61).
+
+    Convention for mitochondrial inner membrane: TOP (y < y_mem) = intermembrane space (IMS),
+    BOTTOM (y > y_mem) = mitochondrial matrix (so Complex I peripheral arm & Complex V F1 crown face DOWN into matrix).
+    Convention for lysosomal V-ATPase: TOP = cytosol (V1 head), BOTTOM = acidic lumen (H+ pumped downward into lumen).
+    """
     els: List[str] = []
     y_mem = float(cfg.get("y_mem", 68.0))
-    n_heads = int(cfg.get("heads", 10))
-    els.extend(_bilayer_band(p, y_mem, x1=18, x2=110, thickness=11.0, curve=float(cfg.get("curve", 0.0)), n_heads=n_heads))
+    curve = float(cfg.get("curve", 0.0))
+
+    # Determine exact transmembrane exclusion gap_ranges so bilayer carves clean pockets around complexes
+    if variant == "complex_i":
+        gaps = [(34.0, 90.0)]
+    elif variant == "atp_synthase":
+        gaps = [(48.0, 76.0)]
+    elif variant == "v_atpase":
+        gaps = [(46.0, 82.0)]
+    elif variant == "dimer":
+        gaps = [(44.0, 84.0)]
+    elif variant == "channel_pore":
+        w_lobe = float(cfg.get("w_lobe", 14.0))
+        gaps = [(64.0 - w_lobe - 5.0, 64.0 + w_lobe + 5.0)]
+    elif variant == "supercomplex":
+        gaps = [(24.0, 102.0)]
+    else:
+        n_tm = int(cfg.get("tm", 3))
+        if n_tm == 2:
+            gaps = [(35.5, 46.5), (81.5, 92.5)]
+        else:
+            gaps = [(35.5, 92.5)]
+
+    els.extend(
+        lipid_bilayer(
+            18.0,
+            110.0,
+            y_mem,
+            5.5,
+            p,
+            curve=curve,
+            head_r=2.0,
+            pitch_factor=1.18,
+            draw_tails=True,
+            gap_ranges=gaps,
+            max_heads_per_leaflet=14,
+        )
+    )
 
     if variant == "complex_i":
-        # L-shaped NADH dehydrogenase (membrane arm + matrix peripheral arm)
+        # L-shaped NADH dehydrogenase: membrane arm + matrix-facing peripheral NADH/Fe-S arm (downward into matrix)
         els.append(rect(34, y_mem - 10, 56, 20, rx=7, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(rect(36, 24, 20, y_mem - 20, rx=8, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(rect(36, y_mem - 4, 20, 58, rx=8, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
         for i in range(4):
-            els.append(circle(46, 33 + i * 9, 2.5, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
-        # Proton pumping channels
+            els.append(circle(46, y_mem + 10 + i * 11, 2.5, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+        # Proton pumping channels (matrix -> IMS, upward)
         for px in (62, 74, 83):
-            els.append(line(px, y_mem + 15, px, y_mem - 16, stroke=p["stroke"], sw=1.1, role="detail", dash="2 2"))
+            els.append(line(px, y_mem + 16, px, y_mem - 18, stroke=p["stroke"], sw=1.1, role="detail", dash="2 2"))
+            els.append(polyline([(px - 2.5, y_mem - 14), (px, y_mem - 19), (px + 2.5, y_mem - 14)], stroke=p["stroke"], sw=1.0, role="detail"))
     elif variant == "atp_synthase":
-        # F0 membrane rotor + central gamma stalk + peripheral b-stalk + F1 hexameric crown
+        # F0 membrane rotor + central gamma stalk + peripheral b-stalk + F1 hexameric crown FACING DOWN INTO MATRIX
         els.append(rect(48, y_mem - 10, 28, 20, rx=5, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(rect(59, 44, 6, y_mem - 48, rx=2.5, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="detail"))
-        # Peripheral stator arm
-        els.append(path(f"M 76 {fmt(y_mem - 8)} C 88 {fmt(y_mem - 18)} 88 30 74 26", stroke=p["stroke"], sw=1.4, role="contour"))
-        # F1 alpha/beta crown lobes
-        for dx, dy, fl in [(-11, 34, p["base"]), (11, 34, p["base"]), (0, 31, p["tint"]), (-6, 40, p["shade"]), (6, 40, p["shade"])]:
+        # H+ flow downward from IMS (top) through F0 into matrix (bottom)
+        els.append(line(62, y_mem - 22, 62, y_mem - 11, stroke=p["stroke"], sw=1.2, role="detail"))
+        els.append(polyline([(59, y_mem - 15), (62, y_mem - 10), (65, y_mem - 15)], stroke=p["stroke"], sw=1.1, role="detail"))
+        # Central gamma rotor stalk descending into matrix
+        els.append(rect(59, y_mem + 10, 6, 22, rx=2.5, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="detail"))
+        # Peripheral b/OSCP stator arm curving down to F1 crown
+        els.append(path(f"M 76 {fmt(y_mem + 8)} C 88 {fmt(y_mem + 18)} 88 {fmt(y_mem + 48)} 74 {fmt(y_mem + 52)}", stroke=p["stroke"], sw=1.4, role="contour"))
+        # F1 alpha3/beta3 catalytic mushroom crown facing DOWN into mitochondrial matrix
+        cy_f1 = y_mem + 44
+        for dx, dy, fl in [(-11, cy_f1, p["base"]), (11, cy_f1, p["base"]), (0, cy_f1 + 3, p["tint"]), (-6, cy_f1 - 6, p["shade"]), (6, cy_f1 - 6, p["shade"])]:
             els.append(ellipse(62 + dx, dy, 8.5, 11, fill=fl, stroke=p["stroke"], sw=1.3, role="contour"))
     elif variant == "v_atpase":
-        # V0 transmembrane ring + V1 cytosolic catalytic head with dual peripheral stalks
+        # V0 transmembrane ring + V1 cytosolic catalytic head (top) pumping H+ DOWN into acidic lysosomal lumen
         els.append(rect(46, y_mem - 9, 36, 18, rx=6, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(line(48, y_mem - 8, 44, 38, stroke=p["stroke"], sw=1.3, role="contour"))
         els.append(line(80, y_mem - 8, 84, 38, stroke=p["stroke"], sw=1.3, role="contour"))
@@ -376,6 +379,10 @@ def render_membrane_complex(p: Palette, variant: str, cfg: Dict[str, Any]) -> Li
         els.append(ellipse(64, 32, 22, 12, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         for dx in (-10, 0, 10):
             els.append(ellipse(64 + dx, 32, 5.5, 9.5, fill=p["tint"] if dx == 0 else p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        # Downward H+ pumping arrow into lysosomal lumen
+        els.append(line(64, y_mem + 10, 64, y_mem + 28, stroke=p["stroke"], sw=1.3, role="detail"))
+        els.append(polyline([(60, y_mem + 23), (64, y_mem + 29), (68, y_mem + 23)], stroke=p["stroke"], sw=1.2, role="detail"))
+        els.append(circle(64, y_mem + 33, 2.4, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
     elif variant == "dimer":
         # Symmetric transmembrane dimer (Complex III / IV / IRE1 / PERK)
         h_top = float(cfg.get("h_top", 26.0))
@@ -407,12 +414,12 @@ def render_membrane_complex(p: Palette, variant: str, cfg: Dict[str, Any]) -> Li
             for iy in (32, 46, y_mem, y_mem + 20, y_mem + 32):
                 els.append(circle(64, iy, 2.8, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
     elif variant == "supercomplex":
-        # Respirasome I + III2 + IV assembly in inner membrane
+        # Respirasome I + III2 + IV assembly in inner membrane: Complex I matrix arm DOWN into matrix, Cyt c UP in IMS
         els.append(rect(24, y_mem - 9, 34, 18, rx=5, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(rect(26, 28, 14, y_mem - 26, rx=6, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(rect(26, y_mem - 2, 14, 48, rx=6, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(61, y_mem - 18, 20, 36, rx=7, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(84, y_mem - 14, 18, 28, rx=6, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
-        # Ubiquinone / Cyt c shuttle dots
+        # Ubiquinone in membrane core + Cytochrome c shuttle on IMS face (top)
         els.append(circle(59, y_mem, 3.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
         els.append(circle(82, y_mem - 22, 3.5, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
     else:
@@ -456,12 +463,14 @@ def render_er_network(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[str
                 bx = 34 if i % 2 == 0 else 88
                 els.append(rect(bx, yi + step * 0.45, 8, step * 0.62, rx=2, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
             if ribosomes:
+                # Ribosomes studded STRICTLY on outer cytosolic face (never inside ER lumen)
                 for rx_i in range(5):
                     rx = 28 + x_off + rx_i * 14
-                    els.append(circle(rx, yi - 2.2, 2.2, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+                    els.append(circle(rx, yi - 2.3, 2.2, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
             else:
+                # Fenestration pores through ribosome-free ER sheets
                 for fx in (38, 64, 88):
-                    els.append(circle(fx, yi + step * 0.26, 2.6, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+                    els.append(circle(fx, yi + step * 0.26, 2.6, fill="#FFFFFF", stroke=p["stroke"], sw=0.9, role="detail", data_role="lumen"))
         return els
 
     if variant == "smooth_tubules":
@@ -492,11 +501,15 @@ def render_er_network(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[str
                 role="contour",
             )
         )
-        # Budding COPII dome + coat beads
+        # Budding COPII dome + geometric Sec13/31 polyhedral coat cage
         els.append(circle(64, 46, 11, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
-        for ang_d in range(-150, 0, 30):
-            a = math.radians(ang_d)
-            els.append(circle(64 + 14.5 * math.cos(a), 46 + 14.5 * math.sin(a), 2.3, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+        cage_pts = [
+            (64 + 14.5 * math.cos(math.radians(ang_d)), 46 + 14.5 * math.sin(math.radians(ang_d)))
+            for ang_d in range(-150, 0, 30)
+        ]
+        els.append(polyline(cage_pts, stroke=p["stroke"], sw=1.1, role="detail"))
+        for cx_b, cy_b in cage_pts:
+            els.append(circle(cx_b, cy_b, 2.3, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
         # Released COPII vesicles ascending
         for vx, vy, vr in [(42, 26, 5.5), (84, 24, 6.0), (64, 20, 4.5)]:
             els.append(circle(vx, vy, vr, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="contour"))
@@ -563,7 +576,7 @@ def render_golgi_stack(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[st
             els.append(circle(vx, vy, 4.2, fill=p["shade"], stroke=p["stroke"], sw=1.1, role="detail"))
         return els
 
-    # Bowed stack of cisternae
+    # Bowed stack of cisternae: convex cis (top, ER-facing) -> medial -> concave trans (bottom, secretory-vesicle face)
     for i in range(n_cis):
         t = i / max(1, n_cis - 1)
         yi = y_top + t * span_y
@@ -574,9 +587,9 @@ def render_golgi_stack(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[st
         fl = p["shade"] if i == n_cis - 1 else (p["tint"] if i % 2 == 0 else p["base"])
         d = (
             f"M {fmt(x1)} {fmt(yi)} "
-            f"Q 64 {fmt(yi + bow)} {fmt(x2)} {fmt(yi)} "
+            f"Q 64 {fmt(yi - bow)} {fmt(x2)} {fmt(yi)} "
             f"C {fmt(x2 + 5)} {fmt(yi)} {fmt(x2 + 5)} {fmt(yi + h)} {fmt(x2)} {fmt(yi + h)} "
-            f"Q 64 {fmt(yi + h + bow)} {fmt(x1)} {fmt(yi + h)} "
+            f"Q 64 {fmt(yi + h - bow)} {fmt(x1)} {fmt(yi + h)} "
             f"C {fmt(x1 - 5)} {fmt(yi + h)} {fmt(x1 - 5)} {fmt(yi)} {fmt(x1)} {fmt(yi)} Z"
         )
         els.append(path(d, fill=fl, stroke=p["stroke"], sw=1.4, role="contour"))
@@ -743,12 +756,20 @@ def render_vesicle_compartment(p: Palette, variant: str, cfg: Dict[str, Any]) ->
     core_r = float(cfg.get("core_r", r * 0.62))
     els.append(circle(64, 64, core_r, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
     n_coat = int(cfg.get("coat", 10))
+    coat_style = cfg.get("coat_style", "beads")
     if n_coat > 0:
-        for i in range(n_coat):
-            ang = math.radians(i * 360.0 / n_coat)
-            cx_i = 64 + (r + 4.0) * math.cos(ang)
-            cy_i = 64 + (r + 4.0) * math.sin(ang)
-            els.append(circle(cx_i, cy_i, 2.4, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+        if coat_style == "cage":
+            # Polyhedral COPII Sec13/31 geometric outer coat cage
+            cage_pts = regular_polygon_pts(64, 64, r + 5.5, n_coat, rot_deg=-90.0)
+            els.append(polygon(cage_pts, fill="none", stroke=p["stroke"], sw=1.2, role="contour"))
+            for cx_i, cy_i in cage_pts:
+                els.append(circle(cx_i, cy_i, 2.2, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+        else:
+            for i in range(n_coat):
+                ang = math.radians(i * 360.0 / n_coat)
+                cx_i = 64 + (r + 4.0) * math.cos(ang)
+                cy_i = 64 + (r + 4.0) * math.sin(ang)
+                els.append(circle(cx_i, cy_i, 2.4, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
     else:
         for i in range(6):
             ang = math.radians(i * 60.0)
@@ -760,23 +781,34 @@ def render_autophagy_cup(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[
     """Archetype 6: Autophagy — phagophore crescent, autophagosome, autolysosome, omegasome, selective cargo."""
     els: List[str] = []
     if variant == "phagophore":
-        # Open double-membrane C-shaped isolation membrane engulfing cargo
+        # Open double-membrane C-shaped isolation cup engulfing cargo (distinct outer + inner membrane walls)
         els.append(
             path(
                 "M 84 32 A 36 36 0 1 0 84 96 C 88 94 86 86 80 86 "
                 "A 26 26 0 1 1 80 42 C 86 42 88 34 84 32 Z",
-                fill=p["base"],
+                fill=p["tint"],
                 stroke=p["stroke"],
                 sw=1.5,
                 role="contour",
             )
         )
-        # LC3-II lipidated dots along inner/outer membrane
+        # Mid-wall double-membrane intermembrane seam arc
+        els.append(
+            path(
+                "M 81 37 A 31 31 0 1 0 81 91",
+                fill="none",
+                stroke=p["base"],
+                sw=1.3,
+                role="detail",
+                dash="3 2",
+            )
+        )
+        # LC3-II lipidated dots along outer/inner isolation membrane
         for ang_d in range(110, 260, 30):
             a = math.radians(ang_d)
-            els.append(circle(64 + 31 * math.cos(a), 64 + 31 * math.sin(a), 2.5, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+            els.append(circle(64 + 31 * math.cos(a), 64 + 31 * math.sin(a), 2.5, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
         # Cargo being engulfed
-        els.append(ellipse(70, 64, 14, 10, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+        els.append(ellipse(70, 64, 14, 10, fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
         els.append(circle(70, 64, 4.0, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
         return els
 
@@ -884,9 +916,12 @@ def render_nuclear_pore_top(p: Palette, variant: str, cfg: Dict[str, Any]) -> Li
     """Archetype 8: Nuclear Pore Complex — 8-fold octagonal top-view or cross-section with basket/transport."""
     els: List[str] = []
     if variant == "cross_section":
-        # Double nuclear envelope left & right with central NPC channel & nuclear basket
+        # Double nuclear envelope (ONM + INM with perinuclear lumen) left & right with central NPC channel & nuclear basket
         els.append(rect(18, 48, 28, 18, rx=7, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(82, 48, 28, 18, rx=7, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        # Inner perinuclear space double-membrane detail (ONM above, INM below)
+        els.append(rect(22, 53, 20, 8, rx=3.5, fill="#FFFFFF", stroke=p["stroke"], sw=0.9, role="detail", data_role="lumen"))
+        els.append(rect(86, 53, 20, 8, rx=3.5, fill="#FFFFFF", stroke=p["stroke"], sw=0.9, role="detail", data_role="lumen"))
         # Outer & inner ring scaffolds
         els.append(rect(44, 42, 10, 30, rx=4, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(rect(74, 42, 10, 30, rx=4, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
@@ -1012,29 +1047,53 @@ def render_filament_network(p: Palette, variant: str, cfg: Dict[str, Any]) -> Li
     """Archetype 10: Cytoskeletal Filaments — F-actin, Arp2/3 branched, filopodia, stress fibers, IFs, septins."""
     els: List[str] = []
     if variant == "f_actin":
-        # Helical double-stranded F-actin polymer of G-actin globular monomers
+        # Right-handed two-stranded helical F-actin polymer of G-actin globular monomers (depth-sorted back-to-front)
         n_sub = int(cfg.get("subunits", 9))
+        monomers: List[Tuple[float, float, float, str]] = []
         for i in range(n_sub):
-            x = 22 + i * (84.0 / max(1, n_sub - 1))
-            y1 = 64 + 7.5 * math.sin(i * 0.9)
-            y2 = 64 - 7.5 * math.sin(i * 0.9)
-            els.append(circle(x, y1, 5.4, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
-            els.append(circle(x, y2, 5.4, fill=p["tint"], stroke=p["stroke"], sw=1.2, role="contour"))
+            x = 22.0 + i * (84.0 / max(1, n_sub - 1))
+            phi = i * 0.85
+            # Right-handed helix along +x: y = +A*sin(phi), z = -cos(phi) so ascending (+y -> -y) strand is in front (+z)
+            y1 = 64.0 + 7.5 * math.sin(phi)
+            z1 = -math.cos(phi)
+            y2 = 64.0 - 7.5 * math.sin(phi)
+            z2 = math.cos(phi)
+            monomers.append((z1, x, y1, p["base"]))
+            monomers.append((z2, x, y2, p["tint"]))
+        monomers.sort(key=lambda m: m[0])
+        for _, mx, my, mfill in monomers:
+            els.append(circle(mx, my, 5.4, fill=mfill, stroke=p["stroke"], sw=1.2, role="contour"))
         return els
 
     if variant == "arp23_branch":
-        # 70-degree Y-branched Arp2/3 dendritic actin network
-        els.append(line(22, 96, 102, 48, stroke=p["stroke"], sw=1.6, role="contour"))
-        els.append(line(52, 78, 42, 24, stroke=p["stroke"], sw=1.6, role="contour"))
-        els.append(line(76, 64, 90, 22, stroke=p["stroke"], sw=1.6, role="contour"))
-        els.append(line(47, 50, 74, 34, stroke=p["stroke"], sw=1.4, role="contour"))
-        # Arp2/3 complexes at branch junctions
-        for jx, jy in [(52, 78), (76, 64), (47, 50)]:
-            els.append(circle(jx, jy, 6.2, fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(circle(jx, jy, 2.4, fill=p["tint"], stroke="none"))
+        # Strict 70-degree Y-branched Arp2/3 dendritic actin network (exact trigonometry)
+        ang0 = math.radians(-25.0)
+        ang_b = math.radians(70.0)
+        m_x0, m_y0, m_len = 20.0, 96.0, 88.0
+        m_x1, m_y1 = m_x0 + m_len * math.cos(ang0), m_y0 + m_len * math.sin(ang0)
+        # Junction 1 at 35% along mother -> daughter at ang0 - 70 deg (-95 deg)
+        j1x, j1y = m_x0 + 0.35 * m_len * math.cos(ang0), m_y0 + 0.35 * m_len * math.sin(ang0)
+        ang1 = ang0 - ang_b
+        b1x, b1y = j1x + 58.0 * math.cos(ang1), j1y + 58.0 * math.sin(ang1)
+        # Junction 2 at 68% along mother -> daughter at ang0 - 70 deg (-95 deg)
+        j2x, j2y = m_x0 + 0.68 * m_len * math.cos(ang0), m_y0 + 0.68 * m_len * math.sin(ang0)
+        b2x, b2y = j2x + 48.0 * math.cos(ang1), j2y + 48.0 * math.sin(ang1)
+        # Junction 3 at 50% along branch 1 -> daughter at ang1 + 70 deg (-25 deg)
+        j3x, j3y = j1x + 29.0 * math.cos(ang1), j1y + 29.0 * math.sin(ang1)
+        ang3 = ang1 + ang_b
+        b3x, b3y = j3x + 44.0 * math.cos(ang3), j3y + 44.0 * math.sin(ang3)
+
+        els.append(line(m_x0, m_y0, m_x1, m_y1, stroke=p["stroke"], sw=1.6, role="contour"))
+        els.append(line(j1x, j1y, b1x, b1y, stroke=p["stroke"], sw=1.6, role="contour"))
+        els.append(line(j2x, j2y, b2x, b2y, stroke=p["stroke"], sw=1.6, role="contour"))
+        els.append(line(j3x, j3y, b3x, b3y, stroke=p["stroke"], sw=1.4, role="contour"))
+        # Arp2/3 complexes at each 70-degree branch junction
+        for jx, jy in [(j1x, j1y), (j2x, j2y), (j3x, j3y)]:
+            els.append(circle(jx, jy, 6.0, fill=p["shade"], stroke=p["stroke"], sw=1.3, role="contour"))
+            els.append(circle(jx, jy, 2.3, fill=p["tint"], stroke="none"))
         # Barbed-end capping beads
-        for ex, ey in [(102, 48), (42, 24), (90, 22), (74, 34)]:
-            els.append(circle(ex, ey, 3.5, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
+        for ex, ey in [(m_x1, m_y1), (b1x, b1y), (b2x, b2y), (b3x, b3y)]:
+            els.append(circle(ex, ey, 3.4, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
         return els
 
     if variant == "filopodium":
@@ -1146,14 +1205,19 @@ def render_microtubule_motor(p: Palette, variant: str, cfg: Dict[str, Any]) -> L
             els.append(circle(mx + (-4 if mx < 64 else 4), 90, 4.2, fill=p["base"], stroke=p["stroke"], sw=1.1, role="detail"))
         return els
 
-    # Default: Microtubule 13-protofilament cylinder with alpha/beta tubulin dimers
+    # Default: Hollow 13-protofilament microtubule cylinder with alpha/beta tubulin dimers & minus(-)/plus(+) polarity
     els.append(rect(22, 46, 84, 36, rx=8, fill=p["tint"], stroke=p["stroke"], sw=1.5, role="contour"))
     els.append(ellipse(24, 64, 6, 18, fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
+    els.append(ellipse(24, 64, 3.0, 11.5, fill="#FFFFFF", stroke=p["stroke"], sw=1.0, role="detail", data_role="lumen"))
     for row in range(3):
         y = 54 + row * 10
         for col in range(6):
             x = 36 + col * 12
             els.append(circle(x, y, 4.2, fill=p["base"] if (row + col) % 2 == 0 else p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+    # Minus (-) polarity marker at left end and Plus (+) polarity marker at right end
+    els.append(line(20, 36, 28, 36, stroke=p["stroke"], sw=1.4, role="contour"))
+    els.append(line(98, 36, 106, 36, stroke=p["stroke"], sw=1.4, role="contour"))
+    els.append(line(102, 32, 102, 40, stroke=p["stroke"], sw=1.4, role="contour"))
     return els
 
 
@@ -1218,6 +1282,7 @@ def render_cilium_axoneme(p: Palette, variant: str, cfg: Dict[str, Any]) -> List
     els: List[str] = []
     if variant in ("axoneme_9_2", "axoneme_9_0"):
         els.append(circle(64, 64, 38, fill=p["tint"], stroke=p["stroke"], sw=1.5, role="contour"))
+        dynein_cmds: List[str] = []
         for i in range(9):
             a = math.radians(i * 40.0 - 90)
             cx1 = 64 + 26 * math.cos(a)
@@ -1227,11 +1292,20 @@ def render_cilium_axoneme(p: Palette, variant: str, cfg: Dict[str, Any]) -> List
             els.append(circle(cx1, cy1, 3.8, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
             els.append(circle(cx2, cy2, 3.2, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
             if variant == "axoneme_9_2":
-                # Radial spoke to central pair
-                els.append(line(64 + 10 * math.cos(a), 64 + 10 * math.sin(a), 64 + 21 * math.cos(a), 64 + 21 * math.sin(a), stroke=p["stroke"], sw=1.0, role="detail"))
+                # Radial spoke to central pair sheath
+                els.append(line(64 + 11 * math.cos(a), 64 + 11 * math.sin(a), 64 + 21 * math.cos(a), 64 + 21 * math.sin(a), stroke=p["stroke"], sw=1.0, role="detail"))
+                # Outer & inner dynein arms projecting from A-tubule toward previous/adjacent doublet
+                a_arm = a - 0.20
+                ox0, oy0 = 64 + 29.0 * math.cos(a - 0.04), 64 + 29.0 * math.sin(a - 0.04)
+                ox1, oy1 = 64 + 31.5 * math.cos(a_arm), 64 + 31.5 * math.sin(a_arm)
+                ix0, iy0 = 64 + 23.0 * math.cos(a - 0.04), 64 + 23.0 * math.sin(a - 0.04)
+                ix1, iy1 = 64 + 22.0 * math.cos(a_arm), 64 + 22.0 * math.sin(a_arm)
+                dynein_cmds.append(f"M {fmt(ox0)} {fmt(oy0)} L {fmt(ox1)} {fmt(oy1)} M {fmt(ix0)} {fmt(iy0)} L {fmt(ix1)} {fmt(iy1)}")
         if variant == "axoneme_9_2":
-            els.append(circle(59, 64, 4.2, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-            els.append(circle(69, 64, 4.2, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+            els.append(path(" ".join(dynein_cmds), fill="none", stroke=p["stroke"], sw=1.1, role="detail"))
+            els.append(ellipse(64, 64, 11.0, 7.2, fill="none", stroke=p["base"], sw=1.0, role="detail"))
+            els.append(circle(59, 64, 4.0, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+            els.append(circle(69, 64, 4.0, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
         return els
 
     if variant == "stereocilia":
@@ -1321,8 +1395,20 @@ def render_endocytosis_pit(p: Palette, variant: str, cfg: Dict[str, Any]) -> Lis
     els: List[str] = []
     if variant == "lipid_raft":
         # Thickened cholesterol/sphingolipid microdomain embedded in thinner fluid bilayer
-        els.extend(_bilayer_band(p, 64, x1=18, x2=42, thickness=10, n_heads=4))
-        els.extend(_bilayer_band(p, 64, x1=86, x2=110, thickness=10, n_heads=4))
+        els.extend(
+            lipid_bilayer(
+                18.0,
+                110.0,
+                64.0,
+                5.0,
+                p,
+                head_r=2.0,
+                pitch_factor=1.18,
+                draw_tails=True,
+                gap_ranges=[(42.0, 86.0)],
+                max_heads_per_leaflet=14,
+            )
+        )
         # Thickened ordered raft domain
         els.append(rect(42, 54, 44, 20, rx=4, fill=p["base"], stroke=p["stroke"], sw=1.5, role="contour"))
         for rx in (49, 59, 69, 79):
@@ -1403,19 +1489,27 @@ def render_cell_junction(p: Palette, variant: str, cfg: Dict[str, Any]) -> List[
     els.append(rect(88, 20, 14, 88, rx=5, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
 
     if variant == "tight":
-        # Kissing-point claudin/occludin sealing strands pinching intercellular space
-        for ky in (34, 54, 74, 94):
+        # Apicalmost kissing-point claudin/occludin sealing strands pinching paracellular space at top
+        for ky in (26, 38, 50, 62):
             els.append(path(f"M 40 {fmt(ky)} Q 64 {fmt(ky - 4)} 88 {fmt(ky)}", stroke=p["stroke"], sw=1.4, role="contour"))
             els.append(circle(64, ky - 2, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
             els.append(circle(40, ky, 3.0, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
             els.append(circle(88, ky, 3.0, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
     elif variant == "gap":
-        # Docked connexon hemichannels forming open aqueous pores
-        for gy in (38, 64, 90):
-            els.append(rect(36, gy - 7, 26, 14, rx=4, fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(rect(66, gy - 7, 26, 14, rx=4, fill=p["base"], stroke=p["stroke"], sw=1.3, role="contour"))
-            els.append(line(32, gy, 96, gy, stroke=p["tint"], sw=1.6, role="detail"))
-            els.append(circle(64, gy, 2.4, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+        # Two docked hexameric connexon hemichannel pairs (6 connexin subunits per connexon) across adjacent plasma membranes
+        for gy in (44, 84):
+            # Left & right connexon barrels spanning each membrane into intercellular cleft
+            els.append(rect(36, gy - 8, 25, 16, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+            els.append(rect(67, gy - 8, 25, 16, rx=4, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+            # Open continuous aqueous pore through docked connexons
+            els.append(line(32, gy, 96, gy, stroke=p["stroke"], sw=1.3, role="detail", dash="3 2"))
+            # 6 connexin subunits arranged in hexameric ring on each docked connexon hemichannel
+            for cx_h in (55.5, 72.5):
+                for k in range(6):
+                    ang = math.radians(k * 60.0 + 30.0)
+                    sx = cx_h + 3.6 * math.cos(ang)
+                    sy = gy + 7.2 * math.sin(ang)
+                    els.append(circle(sx, sy, 2.2, fill=p["base"] if k % 2 == 0 else p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
     elif variant == "desmosome":
         # Thick electron-dense cytoplasmic plaques + desmoglein midline + keratin IF loops
         els.append(rect(38, 36, 9, 56, rx=3, fill=p["shade"], stroke=p["stroke"], sw=1.4, role="contour"))
@@ -1596,9 +1690,25 @@ def render_lipid_droplet_proteasome(p: Palette, variant: str, cfg: Dict[str, Any
 
     if variant == "ld_budding":
         # Neutral lipid lens budding out of ER bilayer leaflet
-        els.extend(_bilayer_band(p, 82, x1=18, x2=110, thickness=10, n_heads=10))
+        els.extend(
+            lipid_bilayer(
+                18.0,
+                110.0,
+                82.0,
+                5.0,
+                p,
+                head_r=2.0,
+                pitch_factor=1.18,
+                draw_tails=True,
+                gap_ranges=[(50.0, 78.0)],
+                max_heads_per_leaflet=14,
+            )
+        )
         els.append(circle(64, 52, 26, fill=p["base"], stroke=p["stroke"], sw=1.5, role="contour"))
         els.append(circle(64, 52, 18, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="detail"))
+        # Neutral lipid (TAG/CE) core inclusions inside budding droplet
+        for cx, cy, cr in [(57, 47, 4.5), (71, 49, 4.0), (63, 59, 4.2)]:
+            els.append(circle(cx, cy, cr, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
         # Seipin collar at ER-LD neck
         els.append(rect(52, 73, 24, 7, rx=3, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
         return els
@@ -1804,14 +1914,14 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, str, str, Dict[
             ("mito_mtdna_plasmid", "Mitochondrial DNA nucleoid", "organelles", "dusty_plum", "mitochondrion", "mtdna_nucleoid", {"r": 34, "beads": 8}, ["mtdna", "nucleoid", "tfam"], "Circular double-stranded mtDNA ring with D-loop and TFAM beads."),
             ("mito_mtdna_polg_repl", "mtDNA replication Pol-gamma", "proteins-molecules", "slate_blue", "mitochondrion", "mtdna_nucleoid", {"r": 32, "beads": 6, "pol": True}, ["mtdna", "polg", "replication"], "Circular mtDNA nucleoid with central polymerase-gamma replication complex."),
             ("mito_mtdna_tfam_compact", "TFAM-compacted mtDNA nucleoid", "organelles", "sage_teal", "mitochondrion", "mtdna_nucleoid", {"r": 29, "beads": 10, "tilt": 18}, ["tfam", "mtdna", "packaging"], "Tightly packaged mtDNA ring studded with ten TFAM beads."),
-            ("mito_oxphos_complex_i", "OXPHOS Complex I NADH dehydrogenase", "proteins-molecules", "slate_blue", "membrane_complex", "complex_i", {"y_mem": 72}, ["oxphos", "complex-i", "etc"], "L-shaped Complex I embedded in inner mitochondrial membrane with Fe-S centers."),
+            ("mito_oxphos_complex_i", "OXPHOS Complex I NADH dehydrogenase", "proteins-molecules", "slate_blue", "membrane_complex", "complex_i", {"y_mem": 46}, ["oxphos", "complex-i", "etc"], "L-shaped Complex I embedded in inner mitochondrial membrane with matrix-facing Fe-S arm."),
             ("mito_oxphos_complex_ii", "OXPHOS Complex II succinate dehydrogenase", "proteins-molecules", "sage_teal", "membrane_complex", "generic", {"y_mem": 70, "tm": 2}, ["oxphos", "complex-ii", "tca"], "Membrane-anchored Complex II with matrix catalytic head."),
             ("mito_oxphos_complex_iii", "OXPHOS Complex III bc1 dimer", "proteins-molecules", "terracotta", "membrane_complex", "dimer", {"y_mem": 66, "h_top": 28, "h_bot": 24}, ["oxphos", "complex-iii", "bc1"], "Symmetric Complex III cytochrome bc1 homodimer spanning inner membrane."),
             ("mito_oxphos_complex_iv", "OXPHOS Complex IV cytochrome oxidase", "proteins-molecules", "dusty_plum", "membrane_complex", "dimer", {"y_mem": 68, "h_top": 22, "h_bot": 18, "badge": "arrow_up"}, ["oxphos", "complex-iv", "cox"], "Cytochrome c oxidase dimer pumping protons across inner membrane."),
-            ("mito_oxphos_complex_v", "OXPHOS Complex V ATP synthase", "proteins-molecules", "muted_ochre", "membrane_complex", "atp_synthase", {"y_mem": 78}, ["atp-synthase", "complex-v", "oxphos"], "F0F1 ATP synthase with membrane rotor, central stalk, stator, and F1 crown."),
-            ("mito_atp_synthase_atp", "ATP synthase active synthesis", "proteins-molecules", "muted_ochre", "membrane_complex", "atp_synthase", {"y_mem": 78, "badge": "atp_burst"}, ["atp", "complex-v", "bioenergetics"], "Active F0F1 ATP synthase generating ATP burst above F1 head."),
-            ("mito_respirasome_super", "OXPHOS respirasome supercomplex", "proteins-molecules", "slate_blue", "membrane_complex", "supercomplex", {"y_mem": 72}, ["respirasome", "supercomplex", "oxphos"], "Assembled I-III2-IV respirasome supercomplex with ubiquinone shuttle."),
-            ("mito_proton_gradient", "Inner membrane proton motive force", "receptors-membranes", "terracotta", "membrane_complex", "supercomplex", {"y_mem": 72, "badge": "arrow_up"}, ["proton-gradient", "oxphos", "bioenergetics"], "Electron transport chain supercomplex driving proton gradient."),
+            ("mito_oxphos_complex_v", "OXPHOS Complex V ATP synthase", "proteins-molecules", "muted_ochre", "membrane_complex", "atp_synthase", {"y_mem": 44}, ["atp-synthase", "complex-v", "oxphos"], "F0F1 ATP synthase with membrane rotor, central stalk, stator, and matrix-facing F1 crown."),
+            ("mito_atp_synthase_atp", "ATP synthase active synthesis", "proteins-molecules", "muted_ochre", "membrane_complex", "atp_synthase", {"y_mem": 44, "badge": "atp_burst"}, ["atp", "complex-v", "bioenergetics"], "Active F0F1 ATP synthase with matrix-facing F1 head generating ATP."),
+            ("mito_respirasome_super", "OXPHOS respirasome supercomplex", "proteins-molecules", "slate_blue", "membrane_complex", "supercomplex", {"y_mem": 52}, ["respirasome", "supercomplex", "oxphos"], "Assembled I-III2-IV respirasome supercomplex with matrix-facing Complex I arm and IMS cyt c."),
+            ("mito_proton_gradient", "Inner membrane proton motive force", "receptors-membranes", "terracotta", "membrane_complex", "supercomplex", {"y_mem": 52, "badge": "arrow_up"}, ["proton-gradient", "oxphos", "bioenergetics"], "Electron transport chain supercomplex driving proton gradient into intermembrane space."),
             ("mito_uncoupling_ucp1", "UCP1 thermogenic uncoupling protein", "receptors-membranes", "terracotta", "membrane_complex", "channel_pore", {"y_mem": 64, "w_lobe": 13, "badge": "arrow_down"}, ["ucp1", "thermogenesis", "brown-fat"], "Inner membrane UCP1 proton leak channel dissipating gradient as heat."),
             ("mito_tom_complex", "TOM outer membrane translocase", "receptors-membranes", "slate_blue", "membrane_complex", "channel_pore", {"y_mem": 64, "w_lobe": 14, "peptide": True}, ["tom", "protein-import", "mitochondria"], "TOM translocon threading an unfolded preprotein across outer membrane."),
             ("mito_tim23_complex", "TIM23 inner membrane translocase", "receptors-membranes", "sage_teal", "membrane_complex", "channel_pore", {"y_mem": 68, "w_lobe": 12, "peptide": True, "badge": "arrow_down"}, ["tim23", "protein-import", "mitochondria"], "TIM23 inner membrane channel importing matrix-targeted polypeptide."),
@@ -1859,7 +1969,7 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, str, str, Dict[
             ("er_serca_pump", "SERCA ER calcium ATPase", "receptors-membranes", "muted_ochre", "membrane_complex", "generic", {"y_mem": 68, "tm": 3, "badge": "ca_flux"}, ["serca", "calcium", "er"], "SERCA pump importing cytosolic Ca2+ into the ER lumen."),
             ("er_ip3r_channel", "IP3 receptor calcium release channel", "receptors-membranes", "terracotta", "membrane_complex", "channel_pore", {"y_mem": 64, "w_lobe": 15, "badge": "ca_flux"}, ["ip3r", "calcium", "er"], "Tetrameric IP3R channel releasing ER calcium stores."),
             ("er_ergic_intermediate", "ERGIC vesicular-tubular cluster", "organelles", "sage_teal", "vesicle_compartment", "early_endosome", {"badge": "arrow_up"}, ["ergic", "ergolgi", "trafficking"], "ER-Golgi intermediate compartment sorting anterograde cargo."),
-            ("er_copii_vesicle", "COPII anterograde transport vesicle", "organelles", "slate_blue", "vesicle_compartment", "dense_core", {"r": 28, "core_r": 16, "coat": 10}, ["copii", "vesicle", "anterograde"], "Cage-coated COPII vesicle carrying folded secretory cargo."),
+            ("er_copii_vesicle", "COPII anterograde transport vesicle", "organelles", "slate_blue", "vesicle_compartment", "dense_core", {"r": 27, "core_r": 16, "coat": 10, "coat_style": "cage"}, ["copii", "vesicle", "anterograde"], "Polyhedral Sec13/31 cage-coated COPII vesicle carrying folded secretory cargo."),
             ("er_copi_vesicle", "COPI retrograde retrieval vesicle", "organelles", "terracotta", "vesicle_compartment", "dense_core", {"r": 27, "core_r": 15, "coat": 12, "badge": "arrow_down"}, ["copi", "retrograde", "kdel"], "COPI-coated vesicle retrieving KDEL ER-resident proteins from Golgi."),
             ("er_kdel_receptor", "KDEL retrieval receptor", "receptors-membranes", "terracotta", "membrane_complex", "generic", {"y_mem": 64, "tm": 4, "badge": "arrow_down"}, ["kdel", "retrieval", "golgi"], "Seven-pass KDEL receptor capturing escaped ER chaperones in Golgi."),
             ("golgi_cis_medial_trans", "Golgi apparatus cis-medial-trans stack", "organelles", "sage_teal", "golgi_stack", "balanced", {"cisternae": 5, "bow": 7}, ["golgi", "cisternae", "secretory"], "Classic five-cisternae bowed Golgi stack with incoming and outgoing vesicles."),
@@ -1869,7 +1979,7 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, str, str, Dict[
             ("golgi_retrograde_copi", "Golgi COPI retrograde transport", "organelles", "terracotta", "golgi_stack", "retrograde", {"cisternae": 5, "bow": 6}, ["copi", "golgi", "retrograde"], "Golgi stack flanked by lateral COPI retrograde retrieval vesicles."),
             ("golgi_ribbon_linked", "Interconnected Golgi ribbon", "organelles", "sage_teal", "golgi_stack", "ribbon", {}, ["golgi-ribbon", "cisternae", "perinuclear"], "Two laterally linked Golgi mini-stacks joined by tubular bridges."),
             ("golgi_fragmented_mitosis", "Mitotic Golgi haze fragmentation", "organelles", "dusty_plum", "mitochondrion", "fragmented", {"centers": [(38, 46, 12), (66, 38, 11), (90, 56, 12), (48, 82, 13), (80, 86, 11)]}, ["golgi-fragmentation", "mitosis", "vesicles"], "Dispersed Golgi vesicle clusters during mitotic breakdown."),
-            ("golgi_cisternal_maturation", "Cisternal maturation progression", "organelles", "muted_ochre", "golgi_stack", "balanced", {"cisternae": 6, "bow": 5, "y_top": 22, "span_y": 64, "badge": "arrow_down"}, ["cisternal-maturation", "golgi", "secretory"], "Six-cisterna Golgi stack illustrating cis-to-trans progression."),
+            ("golgi_cisternal_maturation", "Cisternal maturation progression", "organelles", "muted_ochre", "golgi_stack", "balanced", {"cisternae": 6, "bow": 5, "y_top": 26, "span_y": 62, "badge": "arrow_down"}, ["cisternal-maturation", "golgi", "secretory"], "Six-cisterna Golgi stack illustrating cis-to-trans progression."),
             ("golgi_tethering_golgin", "Golgin coiled-coil vesicle tether", "proteins-molecules", "sage_teal", "contact_site", "er_pm", {"tethers": 4, "x_l": 32, "x_r": 62}, ["golgin", "tethering", "golgi"], "Long coiled-coil golgin tethers capturing incoming transport vesicles."),
             ("golgi_snare_zippering", "SNARE four-helix fusion complex", "proteins-molecules", "terracotta", "contact_site", "generic", {"tethers": 4, "x_l": 56, "x_r": 72}, ["snare", "v-snare", "t-snare", "fusion"], "Four-helix SNARE bundle zippering vesicle and target membranes."),
             ("golgi_clathrin_tgn_bud", "TGN clathrin-AP1 budding", "organelles", "slate_blue", "endocytosis_pit", "clathrin", {"dynamin": True, "badge": "cargo_dots"}, ["clathrin", "ap1", "tgn"], "Clathrin-AP1 coated vesicle budding from trans-Golgi network."),

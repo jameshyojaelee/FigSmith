@@ -124,37 +124,6 @@ def _wave_pts(
     return pts
 
 
-def _bilayer_strip(
-    p: Dict[str, str],
-    y_top: float,
-    y_bot: float,
-    x0: float = 18.0,
-    x1: float = 110.0,
-    gap: Tuple[float, float] | None = None,
-) -> List[str]:
-    els: List[str] = []
-    segs = [(x0, x1)] if gap is None else [(x0, gap[0]), (gap[1], x1)]
-    for sx, ex in segs:
-        if ex - sx < 4:
-            continue
-        els.append(
-            rect(
-                sx,
-                y_top,
-                ex - sx,
-                y_bot - y_top,
-                rx=2.0,
-                fill=p["tint"],
-                stroke=p["stroke"],
-                sw=1.2,
-                role="contour",
-            )
-        )
-        mid = (y_top + y_bot) * 0.5
-        els.append(line(sx + 2, mid, ex - 2, mid, stroke=p["shade"], sw=0.9, role="detail", dash="3 2.5"))
-    return els
-
-
 def _pal(palette: str, category: str) -> Dict[str, str]:
     p = dict(PALETTES[palette])
     p["tissue"] = TISSUE_HEXES[0] if category == "animals-anatomy" else p["tint"]
@@ -173,9 +142,20 @@ def render_cortical_layers(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     highlight = int(cfg.get("highlight", 4))
     cell_style = cfg.get("cell_style", "pyramidal")
     curved = bool(cfg.get("curved", False))
+    agranular = bool(cfg.get("agranular", False))
     x0, x1 = 22.0, 106.0
     y0, y1 = 18.0, 110.0
-    layer_h = (y1 - y0) / n_layers
+
+    # Compute layer boundaries (agranular M1 has compressed L4 and expanded L5)
+    if n_layers == 6 and agranular:
+        weights = [0.85, 1.0, 1.05, 0.55, 1.45, 1.1]
+        wsum = sum(weights)
+        bounds = [y0]
+        for w in weights:
+            bounds.append(bounds[-1] + (y1 - y0) * w / wsum)
+    else:
+        layer_h = (y1 - y0) / n_layers
+        bounds = [y0 + i * layer_h for i in range(n_layers + 1)]
 
     # Outer cortical column frame
     if curved:
@@ -196,14 +176,14 @@ def render_cortical_layers(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
 
     # Highlight band + laminar dividers
     for i in range(n_layers):
-        ly = y0 + i * layer_h
+        ly0, ly1 = bounds[i], bounds[i + 1]
         if i == highlight:
             els.append(
                 rect(
                     x0 + 1.5,
-                    ly + 0.8,
+                    ly0 + 0.8,
                     (x1 - x0) - 3.0,
-                    layer_h - 1.6,
+                    (ly1 - ly0) - 1.6,
                     rx=2.0,
                     fill=p["base"],
                     stroke="none",
@@ -213,7 +193,7 @@ def render_cortical_layers(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             if curved:
                 els.append(
                     path(
-                        f"M{fmt(x0+1)} {fmt(ly+2)} Q64 {fmt(ly-5)} {fmt(x1-1)} {fmt(ly+2)}",
+                        f"M{fmt(x0+1)} {fmt(ly0+2)} Q64 {fmt(ly0-5)} {fmt(x1-1)} {fmt(ly0+2)}",
                         fill="none",
                         stroke=p["stroke"],
                         sw=0.95,
@@ -223,55 +203,124 @@ def render_cortical_layers(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 )
             else:
                 els.append(
-                    line(x0 + 2, ly, x1 - 2, ly, stroke=p["stroke"], sw=0.95, role="detail", dash="3 2.5")
+                    line(x0 + 2, ly0, x1 - 2, ly0, stroke=p["stroke"], sw=0.95, role="detail", dash="3 2.5")
                 )
 
-    # Cytoarchitectural cells
-    cols = [38.0, 64.0, 90.0] if cfg.get("density", 3) == 3 else [44.0, 84.0]
-    for ci, cx in enumerate(cols):
-        cy = y0 + (highlight + 0.55) * layer_h
-        if cell_style == "pyramidal":
-            # Apical dendrite up to layer 1
-            els.append(line(cx, cy - 5, cx, y0 + 6, stroke=p["stroke"], sw=1.1, role="detail"))
-            els.append(line(cx, y0 + 10, cx - 5, y0 + 5, stroke=p["stroke"], sw=0.95, role="detail"))
-            els.append(line(cx, y0 + 10, cx + 5, y0 + 5, stroke=p["stroke"], sw=0.95, role="detail"))
+    # Textbook 6-layer neocortex cytoarchitecture (L1 sparse -> L2/3 small pyr -> L4 granular -> L5 large pyr -> L6 fusiform)
+    if n_layers == 6:
+        y_l1 = 0.5 * (bounds[0] + bounds[1])
+        y_l23 = 0.5 * (bounds[1] + bounds[3])
+        y_l4 = 0.5 * (bounds[3] + bounds[4])
+        y_l5 = 0.5 * (bounds[4] + bounds[5])
+        y_l6 = 0.5 * (bounds[5] + bounds[6])
+
+        # L1 sparse molecular layer: horizontal Cajal-Retzius / tuft fibers
+        els.append(
+            path(
+                f"M{fmt(x0+10)} {fmt(y_l1)} L{fmt(x0+24)} {fmt(y_l1)} "
+                f"M{fmt(x1-24)} {fmt(y_l1)} L{fmt(x1-10)} {fmt(y_l1)}",
+                fill="none",
+                stroke=p["shade"],
+                sw=0.95,
+                role="detail",
+            )
+        )
+        # L2/3 small pyramidal cells with short apical dendrites to L1
+        for sx in (36.0, 92.0):
+            els.append(line(sx, y_l23 - 4.0, sx, y_l1 + 2.0, stroke=p["stroke"], sw=0.95, role="detail"))
             els.append(
                 polygon(
-                    [(cx, cy - 6.5), (cx - 5.5, cy + 4.5), (cx + 5.5, cy + 4.5)],
+                    [(sx, y_l23 - 4.2), (sx - 3.6, y_l23 + 3.2), (sx + 3.6, y_l23 + 3.2)],
+                    fill=p["shade"],
+                    stroke=p["stroke"],
+                    sw=1.0,
+                    role="detail",
+                )
+            )
+        # L4 granular stellate input layer (dense unless agranular M1)
+        l4_xs = (64.0,) if agranular else (38.0, 55.0, 73.0, 90.0)
+        for gx in l4_xs:
+            els.append(circle(gx, y_l4, 2.7, fill=p["shade"], stroke=p["stroke"], sw=0.95, role="detail"))
+        # L5 large pyramidal cells (giant Betz in agranular M1) with apical dendrites reaching L1 + tufts
+        pyr_r = 6.2 if agranular else 5.2
+        for px in (48.0, 80.0):
+            els.append(
+                path(
+                    f"M{fmt(px)} {fmt(y_l5 - pyr_r)} L{fmt(px)} {fmt(y_l1 + 1.5)} "
+                    f"M{fmt(px)} {fmt(y_l1 + 5.5)} L{fmt(px - 6.0)} {fmt(y_l1 - 1.0)} "
+                    f"M{fmt(px)} {fmt(y_l1 + 5.5)} L{fmt(px + 6.0)} {fmt(y_l1 - 1.0)}",
+                    fill="none",
+                    stroke=p["stroke"],
+                    sw=1.1,
+                    role="detail",
+                )
+            )
+            els.append(
+                polygon(
+                    [(px, y_l5 - pyr_r - 1.0), (px - pyr_r, y_l5 + pyr_r * 0.8), (px + pyr_r, y_l5 + pyr_r * 0.8)],
                     fill=p["shade"],
                     stroke=p["stroke"],
                     sw=1.2,
                     role="contour",
                 )
             )
-        elif cell_style == "purkinje":
-            els.append(ellipse(cx, cy, 5.2, 6.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
-            els.append(
-                path(
-                    f"M{fmt(cx)} {fmt(cy-6.5)} L{fmt(cx)} {fmt(y0+16)} "
-                    f"M{fmt(cx)} {fmt(cy-14)} L{fmt(cx-8)} {fmt(y0+10)} "
-                    f"M{fmt(cx)} {fmt(cy-14)} L{fmt(cx+8)} {fmt(y0+10)}",
-                    fill="none",
-                    stroke=p["stroke"],
-                    sw=1.05,
-                    role="detail",
-                )
-            )
-        elif cell_style == "granule":
-            for dy in (-3.0, 3.0):
+        # L6 corticothalamic fusiform/multiform cells with descending axons
+        for fx in (38.0, 64.0, 90.0):
+            els.append(ellipse(fx, y_l6 - 1.0, 2.8, 4.4, fill=p["shade"], stroke=p["stroke"], sw=0.95, role="detail"))
+    else:
+        # Non-6-layer laminar tissues (cerebellar folium, 3-layer allocortex, CA1 strata, tectum, meninges)
+        cols = [38.0, 64.0, 90.0] if cfg.get("density", 3) == 3 else [44.0, 84.0]
+        cy = 0.5 * (bounds[highlight] + bounds[highlight + 1])
+        for cx in cols:
+            if cell_style == "pyramidal":
                 els.append(
-                    circle(cx + (dy * 0.8), cy + dy, 3.4, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail")
+                    path(
+                        f"M{fmt(cx)} {fmt(cy - 5)} L{fmt(cx)} {fmt(y0 + 6)} "
+                        f"M{fmt(cx)} {fmt(y0 + 10)} L{fmt(cx - 5)} {fmt(y0 + 5)} "
+                        f"M{fmt(cx)} {fmt(y0 + 10)} L{fmt(cx + 5)} {fmt(y0 + 5)}",
+                        fill="none",
+                        stroke=p["stroke"],
+                        sw=1.05,
+                        role="detail",
+                    )
                 )
-        else:  # stellate / interneuron
-            els.append(circle(cx, cy, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.15, role="contour"))
-            for ang in (30, 150, 210, 330):
-                px, py = _rot(cx + 9.0, cy, cx, cy, ang)
-                els.append(line(cx, cy, px, py, stroke=p["stroke"], sw=0.95, role="detail"))
+                els.append(
+                    polygon(
+                        [(cx, cy - 6.5), (cx - 5.5, cy + 4.5), (cx + 5.5, cy + 4.5)],
+                        fill=p["shade"],
+                        stroke=p["stroke"],
+                        sw=1.2,
+                        role="contour",
+                    )
+                )
+            elif cell_style == "purkinje":
+                els.append(ellipse(cx, cy, 5.2, 6.5, fill=p["shade"], stroke=p["stroke"], sw=1.2, role="contour"))
+                els.append(
+                    path(
+                        f"M{fmt(cx)} {fmt(cy-6.5)} L{fmt(cx)} {fmt(y0+16)} "
+                        f"M{fmt(cx)} {fmt(cy-14)} L{fmt(cx-8)} {fmt(y0+10)} "
+                        f"M{fmt(cx)} {fmt(cy-14)} L{fmt(cx+8)} {fmt(y0+10)}",
+                        fill="none",
+                        stroke=p["stroke"],
+                        sw=1.05,
+                        role="detail",
+                    )
+                )
+            elif cell_style == "granule":
+                for dy in (-3.0, 3.0):
+                    els.append(
+                        circle(cx + (dy * 0.8), cy + dy, 3.4, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail")
+                    )
+            else:  # stellate / interneuron
+                els.append(circle(cx, cy, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.15, role="contour"))
+                for ang in (30, 150, 210, 330):
+                    px, py = _rot(cx + 9.0, cy, cx, cy, ang)
+                    els.append(line(cx, cy, px, py, stroke=p["stroke"], sw=0.95, role="detail"))
 
-    # Optional white matter fiber tract at bottom
+    # Optional subcortical white matter fiber tract at bottom
     if cfg.get("fiber_tract", True):
         els.append(
-            line(x0 + 8, y1 - 5, x1 - 8, y1 - 5, stroke=p["shade"], sw=1.2, role="detail")
+            line(x0 + 8, y1 - 3.5, x1 - 8, y1 - 3.5, stroke=p["shade"], sw=1.2, role="detail")
         )
     return els
 
@@ -481,32 +530,50 @@ def render_circuit_loop(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     inhib_edges = set(cfg.get("inhib", []))
 
     if layout == "trisynaptic":
-        # Hippocampal C-shape enclosing DG -> CA3 -> CA1 -> Subiculum
+        # Interlocking hippocampal formation: Cornu Ammonis (CA3-CA1) C-arch + Dentate Gyrus (DG) blade
+        focus = cfg.get("focus")
         els.append(
             path(
-                "M24 64 C24 30 56 20 84 28 C106 34 110 66 96 88 C84 106 52 108 36 92",
+                "M36 74 C22 46 42 20 74 22 C102 24 112 52 102 78 C95 96 74 106 54 102",
                 fill="none",
                 stroke=p["tint"],
-                sw=1.8,
+                sw=1.6,
+                role="detail",
+            )
+        )
+        # Dentate Gyrus V/C-shaped granule blade cradling CA3 hilus
+        els.append(
+            path(
+                "M56 54 C42 56 36 68 44 78 C52 86 68 84 74 74",
+                fill="none",
+                stroke=p["base"],
+                sw=1.55,
                 role="contour",
             )
         )
-        nodes = [(34, 72, 10), (48, 36, 10), (88, 42, 10), (86, 84, 10)]
+        # Nodes: 0=EC (bottom-left), 1=DG (inner blade), 2=CA3 (upper-left arch), 3=CA1 (upper-right arch)
+        nodes = [(34, 96, 9.5), (56, 70, 9.0), (48, 34, 9.5), (92, 46, 9.5)]
+        # Directional trisynaptic loop: EC -> DG (perforant), DG -> CA3 (mossy), CA3 -> CA1 (Schaffer), CA1 -> EC (return)
         edges = [(0, 1), (1, 2), (2, 3), (3, 0)]
+        focus_idx = 1 if focus == "mossy" else (2 if focus == "schaffer" else -1)
     elif layout == "basal_ganglia":
-        # Cortex -> Striatum -> GPi/GPe -> Thalamus -> Cortex
+        # 0=Cortex -> 1=Striatum -> 2=GPe/STN -> 3=GPi/SNr -> 4=Thalamus -> 0=Cortex, plus 1->3 direct pathway
         nodes = [(64, 26, 10), (32, 52, 10), (50, 92, 9), (82, 92, 9), (96, 52, 10)]
-        edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (1, 4)]
+        edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (1, 3)]
+        focus_idx = -1
     elif layout == "feedforward":
         nodes = [(26, 64, 9), (64, 34, 9), (64, 94, 9), (102, 64, 9)]
         edges = [(0, 1), (0, 2), (1, 3), (2, 3), (1, 2)]
+        focus_idx = -1
     elif layout == "recurrent":
         nodes = [(64, 26, 10), (30, 88, 10), (98, 88, 10)]
         edges = [(0, 1), (1, 2), (2, 0), (1, 0)]
+        focus_idx = -1
     else:  # reflex_arc / 5-node ring
         pts = regular_polygon_pts(64, 64, 36, 5, -90)
         nodes = [(x, y, 9.5) for x, y in pts]
         edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]
+        focus_idx = -1
 
     # Draw edges first
     for idx, (a, b) in enumerate(edges):
@@ -516,14 +583,17 @@ def render_circuit_loop(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         sx, sy = x1 + (r1 + 2) * math.cos(ang), y1 + (r1 + 2) * math.sin(ang)
         ex, ey = x2 - (r2 + 3) * math.cos(ang), y2 - (r2 + 3) * math.sin(ang)
         is_inh = idx in inhib_edges
+        is_focus = idx == focus_idx
+        edge_col = p["shade"] if (is_inh or is_focus) else p["stroke"]
+        edge_sw = 1.6 if is_focus else 1.35
         els.append(
             line(
                 sx,
                 sy,
                 ex,
                 ey,
-                stroke=p["shade"] if is_inh else p["stroke"],
-                sw=1.35,
+                stroke=edge_col,
+                sw=edge_sw,
                 role="contour",
                 dash="3.5 2.5" if is_inh else None,
             )
@@ -532,7 +602,7 @@ def render_circuit_loop(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             bx1, by1, bx2, by2 = _inhib_bar(sx, sy, ex, ey, 4.5)
             els.append(line(bx1, by1, bx2, by2, stroke=p["shade"], sw=1.4, role="contour"))
         else:
-            els.append(polygon(_arrow_head(sx, sy, ex, ey, 5.2), fill=p["stroke"], stroke="none"))
+            els.append(polygon(_arrow_head(sx, sy, ex, ey, 5.4 if is_focus else 5.0), fill=edge_col, stroke="none"))
 
     # Draw region nodes
     for i, (nx, ny, nr) in enumerate(nodes):
@@ -552,8 +622,8 @@ def render_spinal_cross_section(p: Dict[str, str], cfg: Dict[str, Any]) -> List[
 
     # Outer white matter oval
     els.append(ellipse(64, 64, rx, ry, fill=p["tissue"], stroke=p["stroke"], sw=1.4, role="contour"))
-    # Ventral median fissure & dorsal median sulcus
-    els.append(line(64, 64 - ry, 64, 54, stroke=p["stroke"], sw=1.0, role="detail"))
+    # Dorsal median sulcus (top) & ventral median fissure (bottom)
+    els.append(line(64, 64 - ry, 64, 56, stroke=p["stroke"], sw=1.0, role="detail"))
     els.append(
         path(
             f"M62 {fmt(64+ry)} L64 {fmt(64+ry-11)} L66 {fmt(64+ry)}",
@@ -564,43 +634,45 @@ def render_spinal_cross_section(p: Dict[str, str], cfg: Dict[str, Any]) -> List[
             data_role="cutout",
         )
     )
-    # Butterfly gray matter H-shape
+    # Textbook butterfly/H-shaped gray matter: narrower tapered dorsal horns, broader rounded ventral motor horns
     els.append(
         path(
-            "M44 43 C48 42 54 50 58 58 L70 58 C74 50 80 42 84 43 C87 46 83 56 80 63 "
-            "C85 70 88 80 82 84 C76 87 71 78 69 70 L59 70 C57 78 52 87 46 84 "
-            "C40 80 43 70 48 63 C45 56 41 46 44 43 Z",
+            "M45 39 C48 38 52 46 56 57 L72 57 C76 46 80 38 83 39 C85 42 81 53 78 62 "
+            "C86 68 90 80 83 86 C76 90 71 80 70 70 L58 70 C57 80 52 90 45 86 "
+            "C38 80 42 68 50 62 C47 53 43 42 45 39 Z",
             fill=p["base"],
             stroke=p["stroke"],
             sw=1.35,
             role="contour",
         )
     )
-    # Central canal & commissural fibers
+    # Central canal & gray commissure
     els.append(
         circle(64, 64, 2.8, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.0, role="detail", data_role="lumen")
     )
-    els.append(line(56, 61, 72, 61, stroke=p["tint"], sw=0.95, role="detail"))
-    els.append(line(56, 67, 72, 67, stroke=p["tint"], sw=0.95, role="detail"))
+    els.append(line(56, 60.5, 72, 60.5, stroke=p["tint"], sw=0.95, role="detail"))
+    els.append(line(56, 67.5, 72, 67.5, stroke=p["tint"], sw=0.95, role="detail"))
 
     # Highlighted tract
     if tract == "dorsal_column":
-        els.append(ellipse(57, 42, 4.5, 6.0, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(ellipse(71, 42, 4.5, 6.0, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(ellipse(57, 42, 4.2, 5.8, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(ellipse(71, 42, 4.2, 5.8, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
     elif tract == "corticospinal":
-        els.append(ellipse(36, 58, 5.5, 7.0, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(ellipse(92, 58, 5.5, 7.0, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(ellipse(35, 58, 5.2, 6.8, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(ellipse(93, 58, 5.2, 6.8, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
     elif tract == "spinothalamic":
-        els.append(ellipse(38, 78, 6.0, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(ellipse(90, 78, 6.0, 4.5, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(ellipse(36, 78, 5.8, 4.2, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(ellipse(92, 78, 5.8, 4.2, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
     elif tract == "ventral_horn":
-        els.append(circle(49, 77, 4.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(circle(79, 77, 4.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(circle(48, 79, 4.4, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(circle(80, 79, 4.4, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
 
     if roots:
+        # Bilateral dorsal roots (with symmetric DRG swellings) and ventral motor roots
         els.append(path("M24 44 L38 48 M104 44 L90 48", fill="none", stroke=p["stroke"], sw=1.2, role="contour"))
         els.append(path("M24 84 L38 80 M104 84 L90 80", fill="none", stroke=p["stroke"], sw=1.2, role="contour"))
         els.append(ellipse(22, 43, 5.0, 3.2, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="contour"))
+        els.append(ellipse(106, 43, 5.0, 3.2, fill=p["tint"], stroke=p["stroke"], sw=1.1, role="contour"))
     return els
 
 
@@ -633,27 +705,45 @@ def render_neuron_morphology(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
         els.append(circle(64, 68, 5.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
         els.append(circle(64, 68, 1.8, fill=p["shade"], stroke="none"))
     elif kind == "purkinje":
-        # Dense planar fan dendritic arbor
-        els.append(line(64, 76, 64, 20, stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(path("M64 60 C50 52 38 42 26 24", fill="none", stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(path("M64 60 C78 52 90 42 102 24", fill="none", stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(line(50, 48, 36, 22, stroke=p["stroke"], sw=1.05, role="detail"))
-        els.append(line(50, 48, 54, 20, stroke=p["stroke"], sw=1.05, role="detail"))
-        els.append(line(78, 48, 92, 22, stroke=p["stroke"], sw=1.05, role="detail"))
-        els.append(line(78, 48, 74, 20, stroke=p["stroke"], sw=1.05, role="detail"))
-        els.append(line(38, 38, 22, 34, stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(90, 38, 106, 34, stroke=p["stroke"], sw=1.0, role="detail"))
+        # Massive planar fan-like dendritic arbor rising from flask-shaped soma + single downward axon
+        els.append(line(64, 72, 64, 18, stroke=p["stroke"], sw=1.25, role="contour"))
+        els.append(path("M64 64 C50 56 36 44 22 24", fill="none", stroke=p["stroke"], sw=1.2, role="contour"))
+        els.append(path("M64 64 C78 56 92 44 106 24", fill="none", stroke=p["stroke"], sw=1.2, role="contour"))
+        # Dense secondary & tertiary fan twigs batched cleanly
         els.append(
             path(
-                "M64 74 C74 74 78 86 73 95 C69 101 59 101 55 95 C50 86 54 74 64 74 Z",
+                "M52 54 L36 22 M52 54 L54 18 M76 54 L92 22 M76 54 L74 18 "
+                "M40 44 L20 38 M88 44 L108 38 M44 36 L30 28 M84 36 L98 28 "
+                "M58 42 L46 20 M70 42 L82 20 M64 34 L56 20 M64 34 L72 20",
+                fill="none",
+                stroke=p["stroke"],
+                sw=1.0,
+                role="detail",
+            )
+        )
+        # Fine outer fan branchlets
+        els.append(
+            path(
+                "M28 32 L18 26 M100 32 L110 26 M40 28 L38 18 M88 28 L90 18 "
+                "M50 28 L44 18 M78 28 L84 18",
+                fill="none",
+                stroke=p["shade"],
+                sw=0.9,
+                role="detail",
+            )
+        )
+        # Flask-shaped soma + nucleus + single downward axon
+        els.append(
+            path(
+                "M64 70 C73 70 77 82 72 91 C68 97 60 97 56 91 C51 82 55 70 64 70 Z",
                 fill=p["base"],
                 stroke=p["stroke"],
                 sw=1.4,
                 role="contour",
             )
         )
-        els.append(circle(64, 88, 5.2, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(line(64, 100, 64, 112, stroke=p["stroke"], sw=1.3, role="contour"))
+        els.append(circle(64, 84, 5.0, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(line(64, 96, 64, 112, stroke=p["stroke"], sw=1.35, role="contour"))
     elif kind == "interneuron_basket":
         # Multipolar soma with dense pericellular axon baskets
         for ang in range(0, 360, 45):
@@ -673,16 +763,21 @@ def render_neuron_morphology(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
             for cy in (74, 84, 94, 102):
                 els.append(circle(cx, cy, 2.4, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
     elif kind == "pseudounipolar":
-        # DRG T-stem neuron with peripheral & central terminal arbors
-        els.append(line(22, 86, 106, 86, stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(line(64, 86, 64, 54, stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(circle(64, 40, 16.0, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
-        els.append(circle(64, 40, 6.5, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
-        els.append(circle(64, 40, 2.2, fill=p["shade"], stroke="none"))
-        els.append(line(22, 86, 16, 78, stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(line(22, 86, 16, 94, stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(line(106, 86, 112, 78, stroke=p["stroke"], sw=1.15, role="detail"))
-        els.append(line(106, 86, 112, 94, stroke=p["stroke"], sw=1.15, role="detail"))
+        # True pseudounipolar DRG T-junction: single stem from round soma bifurcating into peripheral & central branches
+        els.append(line(22, 84, 106, 84, stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(line(64, 84, 64, 54, stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(circle(64, 84, 2.6, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
+        els.append(circle(64, 38, 16.0, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
+        els.append(circle(64, 38, 6.5, fill=p["tint"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(circle(64, 38, 2.2, fill=p["shade"], stroke="none"))
+        # Left: peripheral sensory receptive endings
+        els.append(line(22, 84, 16, 76, stroke=p["stroke"], sw=1.15, role="detail"))
+        els.append(line(22, 84, 16, 92, stroke=p["stroke"], sw=1.15, role="detail"))
+        # Right: central axonal terminal arbor with synaptic boutons
+        els.append(line(106, 84, 111, 76, stroke=p["stroke"], sw=1.15, role="detail"))
+        els.append(line(106, 84, 111, 92, stroke=p["stroke"], sw=1.15, role="detail"))
+        els.append(circle(111, 76, 2.2, fill=p["shade"], stroke="none"))
+        els.append(circle(111, 92, 2.2, fill=p["shade"], stroke="none"))
     elif kind == "bipolar":
         els.append(line(64, 20, 64, 108, stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(line(64, 28, 48, 18, stroke=p["stroke"], sw=1.1, role="detail"))
@@ -798,7 +893,7 @@ def render_glia_cell(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(circle(75, 56, 1.5, fill=p["shade"], stroke="none"))
         els.append(circle(72, 72, 1.5, fill=p["shade"], stroke="none"))
     elif kind == "oligodendrocyte":
-        # Central soma extending processes to wrap 2 parallel axons
+        # CNS oligodendrocyte: central soma extending processes to wrap MULTIPLE parallel axons
         els.append(line(18, 92, 110, 92, stroke=p["stroke"], sw=1.35, role="contour"))
         els.append(line(18, 36, 110, 36, stroke=p["stroke"], sw=1.35, role="contour"))
         for bx in (26, 72):
@@ -810,6 +905,42 @@ def render_glia_cell(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(line(72, 56, 87, 43, stroke=p["stroke"], sw=1.2, role="detail"))
         els.append(circle(64, 60, 10.5, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(circle(64, 60, 4.8, fill=p["shade"], stroke="none"))
+    elif kind == "schwann_cell":
+        # PNS Schwann cell: wraps a SINGLE axonal internode with outer neurilemma & eccentric oval nucleus
+        els.append(rect(16, 60, 96, 12, rx=3.0, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
+        # Single thick compact myelin internode sheath around the single axon
+        els.append(rect(28, 46, 72, 40, rx=10.0, fill=p["base"], stroke=p["stroke"], sw=1.4, role="contour"))
+        # Concentric myelin lamellar lines above and below axon
+        els.append(line(34, 52, 94, 52, stroke=p["tint"], sw=0.95, role="detail"))
+        els.append(line(34, 57, 94, 57, stroke=p["tint"], sw=0.95, role="detail"))
+        els.append(line(34, 75, 94, 75, stroke=p["tint"], sw=0.95, role="detail"))
+        els.append(line(34, 80, 94, 80, stroke=p["tint"], sw=0.95, role="detail"))
+        # Outer Schwann cell cytoplasmic bulge + flattened eccentric nucleus
+        els.append(
+            path(
+                "M42 46 C44 30 84 30 86 46 Z",
+                fill=p["tint"],
+                stroke=p["stroke"],
+                sw=1.35,
+                role="contour",
+            )
+        )
+        els.append(ellipse(64, 39, 10.5, 4.8, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+    elif kind == "remak_schwann":
+        # Non-myelinating PNS Remak Schwann cell ensheathing multiple unmyelinated C-fiber axons
+        els.append(
+            path(
+                _rounded_blob_path(64, 64, 38, 34, lobes=6, amp=0.1, phase=0.4),
+                fill=p["tint"],
+                stroke=p["stroke"],
+                sw=1.4,
+                role="contour",
+            )
+        )
+        els.append(ellipse(64, 64, 11.0, 8.0, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
+        for ax, ay in ((42, 48), (86, 48), (38, 72), (90, 72), (54, 86), (76, 86), (64, 38)):
+            els.append(circle(ax, ay, 4.2, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.05, role="detail", data_role="cutout"))
+            els.append(circle(ax, ay, 1.5, fill=p["shade"], stroke="none"))
     elif kind == "node_ranvier":
         # Horizontal axon with two thick myelin internodes and exposed Nav channel node
         els.append(rect(16, 58, 96, 12, rx=3.0, fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour"))
@@ -862,26 +993,82 @@ def render_neurovascular_bbb(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str
     mode = cfg.get("mode", "cross_section")
     tight_junction = bool(cfg.get("tight_junction", True))
     flow = bool(cfg.get("flow", False))
+    nvu = bool(cfg.get("nvu", True))
 
     if mode == "cross_section":
-        # Outer astrocytic endfeet ring segments
-        for ang0 in (15, 105, 195, 285):
-            ax, ay = _rot(64 + 41, 64, 64, 64, ang0)
-            els.append(circle(ax, ay, 8.5, fill=p["base"], stroke=p["stroke"], sw=1.25, role="contour"))
-        # Basal lamina dashed circle
-        els.append(circle(64, 64, 34.0, fill="none", stroke=p["shade"], sw=1.1, role="detail"))
-        # Endothelial ring
-        els.append(circle(64, 64, 28.0, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
+        if nvu:
+            # Outer astrocyte endfeet sheathing the abluminal capillary wall (4 curved endfoot plates + stalks)
+            for a_start, a_end in ((-165, -100), (-75, -10), (15, 80), (105, 170)):
+                r_in, r_out = 35.0, 42.5
+                x1i, y1i = _rot(64 + r_in, 64, 64, 64, a_start)
+                x2i, y2i = _rot(64 + r_in, 64, 64, 64, a_end)
+                x2o, y2o = _rot(64 + r_out, 64, 64, 64, a_end)
+                x1o, y1o = _rot(64 + r_out, 64, 64, 64, a_start)
+                els.append(
+                    path(
+                        f"M{fmt(x1i)} {fmt(y1i)} A{fmt(r_in)} {fmt(r_in)} 0 0 1 {fmt(x2i)} {fmt(y2i)} "
+                        f"L{fmt(x2o)} {fmt(y2o)} A{fmt(r_out)} {fmt(r_out)} 0 0 0 {fmt(x1o)} {fmt(y1o)} Z",
+                        fill=p["base"],
+                        stroke=p["stroke"],
+                        sw=1.15,
+                        role="contour",
+                    )
+                )
+                # Radiating astrocytic stalk
+                am = 0.5 * (a_start + a_end)
+                sx, sy = _rot(64 + r_out, 64, 64, 64, am)
+                ex, ey = _rot(64 + 49.0, 64, 64, 64, am)
+                els.append(line(sx, sy, ex, ey, stroke=p["stroke"], sw=1.15, role="detail"))
+            # Basement membrane (basal lamina) dashed ring
+            els.append(
+                path(
+                    "M32 64 A32 32 0 1 0 96 64 A32 32 0 1 0 32 64",
+                    fill="none",
+                    stroke=p["shade"],
+                    sw=1.1,
+                    role="detail",
+                    dash="3.5 2",
+                )
+            )
+            # Pericyte embedded within the basement membrane (crescent body + nucleus at lower-right)
+            els.append(
+                path(
+                    "M84 42 C96 52 98 72 86 84 C91 72 90 54 81 45 Z",
+                    fill=p["shade"],
+                    stroke=p["stroke"],
+                    sw=1.1,
+                    role="contour",
+                )
+            )
+            els.append(ellipse(91, 63, 2.8, 5.0, fill=p["tint"], stroke=p["stroke"], sw=0.9, role="detail"))
+        else:
+            # Non-BBB peripheral glial / vascular cross-section (satellite glia or carotid glomus)
+            els.append(
+                path(
+                    "M30 64 A34 34 0 1 0 98 64 A34 34 0 1 0 30 64",
+                    fill="none",
+                    stroke=p["shade"],
+                    sw=1.1,
+                    role="detail",
+                    dash="3.5 2.5",
+                )
+            )
+        # Capillary endothelial cell ring
+        els.append(circle(64, 64, 26.0, fill=p["tint"], stroke=p["stroke"], sw=1.4, role="contour"))
         # Capillary lumen (white)
-        els.append(circle(64, 64, 16.0, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.3, role="contour", data_role="lumen"))
-        # Endothelial nuclei
-        els.append(ellipse(46, 52, 5.0, 2.8, fill=p["shade"], stroke="none"))
-        els.append(ellipse(82, 76, 5.0, 2.8, fill=p["shade"], stroke="none"))
+        els.append(circle(64, 64, 15.0, fill=WHITE_LUMEN, stroke=p["stroke"], sw=1.3, role="contour", data_role="lumen"))
+        # Flattened endothelial nuclei
+        els.append(ellipse(48, 53, 4.8, 2.6, fill=p["shade"], stroke="none"))
+        els.append(ellipse(78, 76, 4.8, 2.6, fill=p["shade"], stroke="none"))
         if tight_junction:
-            els.append(line(78, 54, 88, 48, stroke=p["stroke"], sw=1.35, role="contour"))
-            els.append(line(50, 74, 40, 80, stroke=p["stroke"], sw=1.35, role="contour"))
-            els.append(circle(83, 51, 2.2, fill=p["shade"], stroke="none"))
-            els.append(circle(45, 77, 2.2, fill=p["shade"], stroke="none"))
+            # Interlocking claudin/occludin tight-junction seals between endothelial cells
+            els.append(path("M75 54 L79 52 L80 48 L84 46", fill="none", stroke=p["stroke"], sw=1.35, role="contour"))
+            els.append(path("M53 74 L49 76 L48 80 L44 82", fill="none", stroke=p["stroke"], sw=1.35, role="contour"))
+            els.append(circle(80, 50, 2.0, fill=p["shade"], stroke="none"))
+            els.append(circle(48, 78, 2.0, fill=p["shade"], stroke="none"))
+        else:
+            # Compromised / fenestrated junctional gap
+            els.append(line(75, 53, 85, 45, stroke=WHITE_LUMEN, sw=1.6, role="detail"))
     else:  # longitudinal_glymphatic
         # Perivascular outer sleeve
         els.append(rect(18, 32, 92, 64, rx=10.0, fill=p["tint"], stroke=p["stroke"], sw=1.35, role="contour"))
@@ -929,14 +1116,25 @@ def render_synapse_cleft(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
             role="contour",
         )
     )
-    # Synaptic vesicles
-    vpos = [(52, 42), (64, 38), (76, 42), (56, 52), (72, 52), (64, 54)][:vesicles]
+    # Synaptic vesicles packed in presynaptic bouton
+    vpos = [(52, 40), (64, 36), (76, 40), (55, 51), (73, 51), (64, 53)][:vesicles]
     for vx, vy in vpos:
-        els.append(circle(vx, vy, 4.2, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
+        els.append(circle(vx, vy, 4.0, fill=p["base"], stroke=p["stroke"], sw=1.0, role="detail"))
+    # Active zone cytomatrix & SNARE docking tethers at presynaptic membrane
+    els.append(
+        path(
+            "M44 61 L84 61 M53 55 Q56 58 53 61 M57 55 Q54 58 57 61 "
+            "M71 55 Q74 58 71 61 M75 55 Q72 58 75 61",
+            fill="none",
+            stroke=p["shade"],
+            sw=1.1,
+            role="detail",
+        )
+    )
 
     # Postsynaptic compartment
     if kind == "nmj":
-        # Motor endplate with deep junctional folds
+        # Motor endplate with deep junctional folds & docked nAChRs on fold crests
         els.append(
             path(
                 "M22 76 L38 76 L42 94 L48 76 L58 76 L62 94 L68 76 L78 76 L82 94 L88 76 L106 76 L106 110 L22 110 Z",
@@ -946,6 +1144,8 @@ def render_synapse_cleft(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
                 role="contour",
             )
         )
+        for rx in (32, 53, 73, 94):
+            els.append(rect(rx - 2.2, 72.5, 4.4, 5.5, rx=1.0, fill=p["shade"], stroke=p["stroke"], sw=0.9, role="detail"))
     else:
         els.append(
             path(
@@ -959,6 +1159,9 @@ def render_synapse_cleft(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         # PSD thickness distinguishes asymmetric excitatory vs symmetric inhibitory
         psd_h = 6.5 if kind in ("asymmetric", "tripartite") else 2.8
         els.append(rect(42, 74, 44, psd_h, rx=2.0, fill=p["shade"], stroke=p["stroke"], sw=1.0, role="detail"))
+        # Docked postsynaptic neurotransmitter receptors spanning membrane into PSD
+        for rx in (49, 59, 69, 79):
+            els.append(rect(rx - 2.0, 70.5, 4.0, 6.0, rx=1.0, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
 
     # Neurotransmitter dots in cleft
     for dx in (52, 60, 68, 76):
@@ -1096,7 +1299,7 @@ def render_dendritic_spine(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     return els
 
 
-# 10. Opsin / Chemogenetic Receptor in Lipid Bilayer
+# 10. Opsin / Chemogenetic Receptor in Curvature-Consistent Lipid Bilayer
 def render_opsin_membrane(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     els: List[str] = []
     helices = int(cfg.get("helices", 7))
@@ -1104,25 +1307,57 @@ def render_opsin_membrane(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     ion_dir = cfg.get("ion_dir", "in")    # in, out, bidirectional
     effector = cfg.get("effector", "none")
 
-    # Lipid bilayer with central gap for receptor
-    els.extend(_bilayer_strip(p, 52, 76, 16, 112, gap=(40, 88)))
-
-    # Transmembrane helices
-    span = 42.0
+    # Compute transmembrane helix bundle span & clean gap exclusion
+    span = 42.0 if helices >= 7 else (36.0 if helices == 6 else (30.0 if helices == 5 else 24.0))
     start_x = 64.0 - span / 2.0
+    end_x = 64.0 + span / 2.0
+    gap_l, gap_r = start_x - 3.6, end_x + 3.6
+
+    # Curvature-consistent lipid bilayer with polar heads, hydrophobic acyl tails, and clean gap exclusion
+    els.extend(
+        sk.lipid_bilayer(
+            16.0,
+            112.0,
+            64.0,
+            11.5,
+            p,
+            curve=-4.0,
+            head_r=1.85,
+            pitch_factor=1.18,
+            draw_tails=True,
+            gap_ranges=[(gap_l, gap_r)],
+            max_heads_per_leaflet=14,
+        )
+    )
+
+    # Transmembrane helices (exact 7-TM for opsins & DREADDs) + alternating serpentine loops
     step = span / max(1, helices - 1) if helices > 1 else 0.0
-    for i in range(helices):
-        hx = start_x + i * step
+    h_xs = [start_x + i * step for i in range(helices)]
+    if helices >= 4:
+        loop_cmds: List[str] = []
+        for i in range(helices - 1):
+            x_a, x_b = h_xs[i], h_xs[i + 1]
+            xm = 0.5 * (x_a + x_b)
+            if i % 2 == 0:
+                # Extracellular loop (top)
+                loop_cmds.append(f"M{fmt(x_a)} 44 Q{fmt(xm)} 37 {fmt(x_b)} 44")
+            else:
+                # Intracellular loop (bottom)
+                loop_cmds.append(f"M{fmt(x_a)} 84 Q{fmt(xm)} 91 {fmt(x_b)} 84")
+        els.append(path(" ".join(loop_cmds), fill="none", stroke=p["stroke"], sw=1.1, role="detail"))
+
+    hw = 5.2 if helices >= 7 else 5.8
+    for i, hx in enumerate(h_xs):
         els.append(
             rect(
-                hx - 2.8,
+                hx - hw * 0.5,
                 44,
-                5.6,
+                hw,
                 40,
-                rx=2.5,
+                rx=2.4,
                 fill=p["base"] if i % 2 == 0 else p["shade"],
                 stroke=p["stroke"],
-                sw=1.1,
+                sw=1.05,
                 role="contour",
             )
         )
@@ -1131,21 +1366,21 @@ def render_opsin_membrane(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     if beam == "light_cone":
         els.append(
             polygon(
-                [(48, 16), (80, 16), (70, 42), (58, 42)],
+                [(48, 16), (80, 16), (70, 39), (58, 39)],
                 fill=p["tint"],
                 stroke=p["stroke"],
                 sw=1.15,
                 role="detail",
             )
         )
-        els.append(line(64, 18, 64, 38, stroke=p["shade"], sw=1.2, role="detail", dash="3 2"))
+        els.append(line(64, 18, 64, 36, stroke=p["shade"], sw=1.2, role="detail", dash="3 2"))
     elif beam == "ligand":
         els.append(
-            polygon(regular_polygon_pts(64, 28, 10.5, 6, 0), fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour")
+            polygon(regular_polygon_pts(64, 27, 9.5, 6, 0), fill=p["tint"], stroke=p["stroke"], sw=1.3, role="contour")
         )
-        els.append(circle(64, 28, 3.5, fill=p["shade"], stroke="none"))
+        els.append(circle(64, 27, 3.2, fill=p["shade"], stroke="none"))
 
-    # Ion flux arrow through pore
+    # Physiological ion flux arrow through central channel pore
     if ion_dir == "in":
         els.append(line(64, 46, 64, 104, stroke=p["stroke"], sw=1.4, role="contour"))
         els.append(polygon(_arrow_head(64, 96, 64, 108, 5.5), fill=p["stroke"], stroke="none"))
@@ -1159,8 +1394,8 @@ def render_opsin_membrane(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(polygon(_arrow_head(68, 54, 68, 42, 4.5), fill=p["shade"], stroke="none"))
 
     if effector == "gprotein":
-        els.append(ellipse(44, 94, 10.0, 6.5, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(circle(84, 94, 6.5, fill=p["tint"], stroke=p["stroke"], sw=1.15, role="contour"))
+        els.append(ellipse(42, 97, 10.0, 6.0, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
+        els.append(circle(86, 97, 6.0, fill=p["tint"], stroke=p["stroke"], sw=1.15, role="contour"))
     return els
 
 
@@ -1403,7 +1638,8 @@ def render_ephys_trace(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         cycles = float(cfg.get("cycles", 3.0))
         amp = float(cfg.get("amp", 22.0))
         harm = float(cfg.get("harm", 0.0))
-        pts = _wave_pts(22, 108, 62, amp, cycles, 0.0, 44, harm)
+        n_pts = max(48, int(round(cycles * 14)))
+        pts = _wave_pts(22, 108, 62, amp, cycles, 0.0, n_pts, harm)
         els.append(polyline(pts, stroke=p["stroke"], sw=1.45, role="contour"))
         # Envelope band
         els.append(line(22, 62 - amp, 108, 62 - amp, stroke=p["tint"], sw=0.95, role="detail", dash="3 3"))
@@ -1700,23 +1936,30 @@ def render_sensory_organ(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
         els.append(line(94, 64, 110, 64, stroke=p["tint"], sw=1.0, role="detail"))
         els.append(circle(92, 58, 2.5, fill=p["shade"], stroke="none"))
     elif organ == "retina_layers":
-        # Vertical laminated retina: RPE -> Rods/Cones -> Bipolar -> Ganglion
-        els.append(rect(18, 22, 92, 12, rx=2.5, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
-        for rx in (28, 42, 56, 70, 84, 98):
-            if rx in (42, 84):
-                # Cone photoreceptor
-                els.append(polygon([(rx, 35), (rx - 5, 56), (rx + 5, 56)], fill=p["base"], stroke=p["stroke"], sw=1.15, role="contour"))
+        # Inverted vertebrate retina: light enters from ganglion side (bottom) up to rods & cones abutting RPE (top)
+        els.append(rect(24, 22, 86, 12, rx=2.5, fill=p["shade"], stroke=p["stroke"], sw=1.25, role="contour"))
+        rod_striations: List[str] = []
+        for rx in (32, 46, 60, 74, 88, 102):
+            if rx in (46, 88):
+                # Tapered conical cone photoreceptor outer segment
+                els.append(polygon([(rx, 35), (rx - 5.2, 56), (rx + 5.2, 56)], fill=p["base"], stroke=p["stroke"], sw=1.15, role="contour"))
             else:
-                # Rod photoreceptor
-                els.append(rect(rx - 3, 35, 6, 21, rx=2.0, fill=p["tint"], stroke=p["stroke"], sw=1.15, role="contour"))
-            # Bipolar cell
-            els.append(circle(rx, 72, 4.5, fill=p["tint"], stroke=p["stroke"], sw=1.05, role="contour"))
-            els.append(line(rx, 56, rx, 67, stroke=p["stroke"], sw=0.95, role="detail"))
-            els.append(line(rx, 77, rx, 90, stroke=p["stroke"], sw=0.95, role="detail"))
-        # Ganglion cells + nerve fiber layer
-        for gx in (35, 64, 93):
-            els.append(circle(gx, 94, 6.0, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
-        els.append(line(18, 106, 110, 106, stroke=p["stroke"], sw=1.35, role="contour"))
+                # Cylindrical rod photoreceptor outer segment with stacked disc striations
+                els.append(rect(rx - 3.0, 35, 6.0, 21, rx=2.0, fill=p["tint"], stroke=p["stroke"], sw=1.15, role="contour"))
+                rod_striations.append(f"M{fmt(rx-2.2)} 41 L{fmt(rx+2.2)} 41 M{fmt(rx-2.2)} 46 L{fmt(rx+2.2)} 46 M{fmt(rx-2.2)} 51 L{fmt(rx+2.2)} 51")
+            # Bipolar cell & synaptic connections
+            els.append(circle(rx, 72, 4.3, fill=p["tint"], stroke=p["stroke"], sw=1.05, role="contour"))
+            els.append(line(rx, 56, rx, 67.5, stroke=p["stroke"], sw=0.95, role="detail"))
+            els.append(line(rx, 76.5, rx, 90, stroke=p["stroke"], sw=0.95, role="detail"))
+        if rod_striations:
+            els.append(path(" ".join(rod_striations), fill="none", stroke=p["shade"], sw=0.9, role="detail"))
+        # Ganglion cells + optic nerve fiber layer at inner (front) surface
+        for gx in (39, 67, 95):
+            els.append(circle(gx, 94, 5.8, fill=p["base"], stroke=p["stroke"], sw=1.2, role="contour"))
+        els.append(line(24, 106, 110, 106, stroke=p["stroke"], sw=1.35, role="contour"))
+        # Upward light-path arrow on left margin (light passes through ganglion/bipolar layers to reach photoreceptors)
+        els.append(line(18, 104, 18, 42, stroke=p["shade"], sw=1.25, role="contour", dash="3.5 2"))
+        els.append(polygon(_arrow_head(18, 48, 18, 37, 4.8), fill=p["shade"], stroke="none"))
     elif organ == "cochlea":
         # Spiral cochlea shell + vestibular arcs + auditory nerve fibers
         els.append(
@@ -2184,24 +2427,26 @@ def render_sleep_hypnogram(p: Dict[str, str], cfg: Dict[str, Any]) -> List[str]:
     els.append(line(20, 20, 20, 104, stroke=p["stroke"], sw=1.25, role="contour"))
 
     if mode == "hypnogram":
-        # Stage reference lines (Wake/REM/N1/N2/N3) + stair-step sleep stages
+        # Stage reference lines (Wake=28, REM=44, N1=60, N2=76, N3=92) + 3 ~90-min ultradian cycles
         for sy in (28, 44, 60, 76, 92):
             els.append(line(22, sy, 108, sy, stroke=p["tint"], sw=0.9, role="detail", dash="3 3"))
         els.append(
             polyline(
                 [
-                    (22, 28), (30, 28), (30, 60), (36, 60), (36, 92), (48, 92),
-                    (48, 76), (54, 76), (54, 44), (62, 44), (62, 76), (72, 76),
-                    (72, 92), (80, 92), (80, 44), (92, 44), (92, 76), (100, 76), (100, 28), (108, 28),
+                    (22, 28), (27, 28), (27, 60), (31, 60), (31, 76), (34, 76), (34, 92), (45, 92),
+                    (45, 76), (48, 76), (48, 44), (53, 44), (53, 76), (59, 76),
+                    (59, 92), (66, 92), (66, 76), (69, 76), (69, 44), (77, 44),
+                    (77, 76), (86, 76), (86, 44), (98, 44), (98, 60), (102, 60), (102, 28), (108, 28),
                 ],
                 stroke=p["stroke"],
                 sw=1.45,
                 role="contour",
             )
         )
-        # Highlighted REM bars
-        els.append(rect(54, 41, 8, 6, rx=1.5, fill=p["base"], stroke="none"))
-        els.append(rect(80, 41, 12, 6, rx=1.5, fill=p["base"], stroke="none"))
+        # Highlighted REM episodes progressively lengthening across ultradian cycles
+        els.append(rect(48, 41, 5, 6, rx=1.5, fill=p["base"], stroke="none"))
+        els.append(rect(69, 41, 8, 6, rx=1.5, fill=p["base"], stroke="none"))
+        els.append(rect(86, 41, 12, 6, rx=1.5, fill=p["base"], stroke="none"))
     else:  # actogram
         # Double-plotted circadian activity bars across 6 days
         for row in range(6):
@@ -2309,7 +2554,7 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, List[str], str,
         "Brain Regions & Neural Circuits",
         [
             ("six_layer_neocortex", "Six-layer neocortex", "animals-anatomy", "slate_blue", ["neocortex", "layers", "pyramidal", "cytoarchitecture"], "Six-layer cortical column with highlighted layer V pyramidal cells.", "cortical_layers", {"layers": 6, "highlight": 4, "cell_style": "pyramidal"}),
-            ("motor_cortex_betz_layer", "Primary motor cortex Betz layer", "animals-anatomy", "terracotta", ["M1", "Betz", "motor cortex", "layer V"], "Agranular motor cortex column highlighting giant layer V output neurons.", "cortical_layers", {"layers": 5, "highlight": 3, "cell_style": "pyramidal", "sig": "excit_badge"}),
+            ("motor_cortex_betz_layer", "Primary motor cortex Betz layer", "animals-anatomy", "terracotta", ["M1", "Betz", "motor cortex", "layer V"], "Agranular six-layer motor cortex column highlighting giant layer V Betz neurons.", "cortical_layers", {"layers": 6, "highlight": 4, "cell_style": "pyramidal", "agranular": True, "sig": "excit_badge"}),
             ("somatosensory_barrel_cortex", "Somatosensory barrel cortex", "animals-anatomy", "sage_teal", ["S1", "barrel cortex", "layer IV", "thalamocortical"], "Granular cortical column emphasizing dense layer IV stellate barrels.", "cortical_layers", {"layers": 6, "highlight": 3, "cell_style": "stellate", "density": 3}),
             ("visual_cortex_stria_gennari", "Primary visual cortex striate layer", "animals-anatomy", "dusty_plum", ["V1", "striate cortex", "layer IV", "visual"], "Curved occipital cortical column with prominent layer IV input band.", "cortical_layers", {"layers": 6, "highlight": 3, "cell_style": "granule", "curved": True}),
             ("prefrontal_cortex_column", "Prefrontal cortex associative column", "animals-anatomy", "slate_blue", ["PFC", "executive", "association", "cortex"], "Prefrontal cortical column with layer II/III associative pyramidal cells.", "cortical_layers", {"layers": 6, "highlight": 2, "cell_style": "pyramidal", "sig": "axon_collateral"}),
@@ -2320,12 +2565,12 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, List[str], str,
             ("superior_colliculus_laminae", "Superior colliculus multisensory layers", "animals-anatomy", "muted_ochre", ["superior colliculus", "tectum", "visuomotor", "layers"], "Five-layer tectal column separating superficial visual and deep motor zones.", "cortical_layers", {"layers": 5, "highlight": 2, "cell_style": "stellate", "curved": True}),
             ("hippocampus_sagittal_region", "Hippocampal formation in brain", "animals-anatomy", "slate_blue", ["hippocampus", "medial temporal", "memory", "limbic"], "Sagittal brain profile highlighting the curved C-shaped hippocampus.", "brain_region", {"view": "sagittal", "region": "hippocampus"}),
             ("hippocampus_trisynaptic_circuit", "Hippocampus trisynaptic circuit", "signaling-arrows", "slate_blue", ["trisynaptic", "DG", "CA3", "CA1", "hippocampus"], "C-shaped hippocampal loop linking entorhinal cortex, DG, CA3, and CA1.", "circuit_loop", {"layout": "trisynaptic"}),
-            ("hippocampus_mossy_fiber_pathway", "Dentate mossy fiber pathway", "signaling-arrows", "muted_ochre", ["mossy fibers", "dentate gyrus", "CA3", "hippocampus"], "Directional trisynaptic circuit highlighting excitatory DG-to-CA3 output.", "circuit_loop", {"layout": "trisynaptic", "sig": "excit_badge"}),
-            ("hippocampus_schaffer_collateral", "Schaffer collateral pathway", "signaling-arrows", "sage_teal", ["Schaffer collateral", "CA3", "CA1", "LTP"], "Hippocampal trisynaptic loop emphasizing CA3-to-CA1 Schaffer projection.", "circuit_loop", {"layout": "trisynaptic", "sig": "flow_arrows"}),
+            ("hippocampus_mossy_fiber_pathway", "Dentate mossy fiber pathway", "signaling-arrows", "muted_ochre", ["mossy fibers", "dentate gyrus", "CA3", "hippocampus"], "Directional trisynaptic circuit highlighting excitatory DG-to-CA3 output.", "circuit_loop", {"layout": "trisynaptic", "focus": "mossy", "sig": "excit_badge"}),
+            ("hippocampus_schaffer_collateral", "Schaffer collateral pathway", "signaling-arrows", "sage_teal", ["Schaffer collateral", "CA3", "CA1", "LTP"], "Hippocampal trisynaptic loop emphasizing CA3-to-CA1 Schaffer projection.", "circuit_loop", {"layout": "trisynaptic", "focus": "schaffer", "sig": "flow_arrows"}),
             ("cerebellum_sagittal_anatomy", "Cerebellum sagittal anatomy", "animals-anatomy", "sage_teal", ["cerebellum", "hindbrain", "motor coordination", "folia"], "Sagittal brain view highlighting striated cerebellar hemisphere.", "brain_region", {"view": "sagittal", "region": "cerebellum"}),
             ("cerebellar_deep_nuclei_loop", "Cerebellar cortex to deep nuclei loop", "signaling-arrows", "sage_teal", ["cerebellum", "Purkinje", "deep nuclei", "inhibitory"], "Recurrent circuit showing inhibitory Purkinje projection to deep nuclei.", "circuit_loop", {"layout": "recurrent", "inhib": [1]}),
             ("basal_ganglia_coronal_nuclei", "Basal ganglia coronal nuclei", "animals-anatomy", "dusty_plum", ["basal ganglia", "striatum", "globus pallidus", "coronal"], "Coronal brain section highlighting bilateral striatum and pallidum.", "brain_region", {"view": "coronal", "region": "basal_ganglia"}),
-            ("basal_ganglia_direct_pathway", "Basal ganglia direct pathway", "signaling-arrows", "sage_teal", ["direct pathway", "D1", "striatum", "thalamus"], "Five-node cortico-striato-pallido-thalamic direct disinhibition loop.", "circuit_loop", {"layout": "basal_ganglia", "inhib": [1, 3]}),
+            ("basal_ganglia_direct_pathway", "Basal ganglia direct pathway", "signaling-arrows", "sage_teal", ["direct pathway", "D1", "striatum", "thalamus"], "Five-node cortico-striato-pallido-thalamic direct disinhibition loop.", "circuit_loop", {"layout": "basal_ganglia", "inhib": [3, 5]}),
             ("basal_ganglia_indirect_pathway", "Basal ganglia indirect pathway", "signaling-arrows", "terracotta", ["indirect pathway", "D2", "STN", "GPe"], "Basal ganglia loop highlighting inhibitory GPe and excitatory STN relay.", "circuit_loop", {"layout": "basal_ganglia", "inhib": [1, 2, 3]}),
             ("basal_ganglia_hyperdirect_pathway", "Basal ganglia hyperdirect pathway", "signaling-arrows", "muted_ochre", ["hyperdirect", "subthalamic nucleus", "cortex", "stop"], "Rapid cortico-subthalamic excitatory bypass into basal ganglia output.", "circuit_loop", {"layout": "basal_ganglia", "inhib": [3], "sig": "excit_badge"}),
             ("amygdala_limbic_complex", "Amygdala basolateral and central nuclei", "animals-anatomy", "terracotta", ["amygdala", "BLA", "CeA", "fear", "limbic"], "Sagittal brain view highlighting almond-shaped amygdala anterior to hippocampus.", "brain_region", {"view": "sagittal", "region": "amygdala"}),
@@ -2439,8 +2684,8 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, List[str], str,
             ("white_matter_associated_microglia", "White-matter associated microglia", "cells-immune", "slate_blue", ["WAM", "microglia", "myelin debris", "aging"], "Phagocytic white-matter microglia clearing degenerating myelin.", "glia_cell", {"kind": "microglia_amoeboid", "sig": "axon_collateral"}),
             ("oligodendrocyte_myelin_sheath", "Myelinating CNS oligodendrocyte", "cells-immune", "slate_blue", ["oligodendrocyte", "myelin", "CNS", "internode"], "Central oligodendrocyte wrapping multiple myelin internodes on parallel axons.", "glia_cell", {"kind": "oligodendrocyte"}),
             ("oligodendrocyte_precursor_opc", "Oligodendrocyte precursor cell", "cells-immune", "sage_teal", ["OPC", "NG2", "progenitor", "remyelination"], "Polydendrocyte NG2 precursor cell with radiating exploratory processes.", "glia_cell", {"kind": "microglia_ramified", "sig": "excit_badge"}),
-            ("schwann_cell_myelinating", "Myelinating peripheral Schwann cell", "cells-immune", "muted_ochre", ["Schwann cell", "PNS", "myelin", "internode"], "Peripheral Schwann cell forming thick compact myelin around single axon.", "glia_cell", {"kind": "node_ranvier", "sig": "bilateral_dots"}),
-            ("non_myelinating_remak_schwann", "Non-myelinating Remak Schwann cell", "cells-immune", "sage_teal", ["Remak bundle", "Schwann", "C-fiber", "PNS"], "Peripheral glial sleeve ensheathing multiple unmyelinated C-fibers.", "neurovascular_bbb", {"mode": "cross_section", "tight_junction": False, "sig": "bilateral_dots"}),
+            ("schwann_cell_myelinating", "Myelinating peripheral Schwann cell", "cells-immune", "muted_ochre", ["Schwann cell", "PNS", "myelin", "internode"], "Peripheral Schwann cell forming thick compact myelin around single axon.", "glia_cell", {"kind": "schwann_cell"}),
+            ("non_myelinating_remak_schwann", "Non-myelinating Remak Schwann cell", "cells-immune", "sage_teal", ["Remak bundle", "Schwann", "C-fiber", "PNS"], "Peripheral glial sleeve ensheathing multiple unmyelinated C-fibers.", "glia_cell", {"kind": "remak_schwann"}),
             ("node_of_ranvier_saltatory", "Node of Ranvier saltatory conduction", "organelles", "slate_blue", ["Node of Ranvier", "Nav1.6", "saltatory", "myelin"], "Exposed nodal gap with clustered sodium channels and saltatory jump arc.", "glia_cell", {"kind": "node_ranvier"}),
             ("paranodal_septate_junction", "Paranodal axoglial junction", "receptors-membranes", "dusty_plum", ["paranode", "Caspr", "NF155", "myelin"], "Myelin paranodal loops tightly anchored to axonal membrane flanking node.", "glia_cell", {"kind": "node_ranvier", "sig": "receptor_pair"}),
             ("juxtaparanodal_kv_channels", "Juxtaparanodal potassium channel domain", "receptors-membranes", "sage_teal", ["juxtaparanode", "Kv1", "axon", "myelin"], "Nodal-paranodal architecture highlighting juxtaparanodal Kv1 domain.", "glia_cell", {"kind": "node_ranvier", "sig": "dual_channel"}),
@@ -2450,7 +2695,7 @@ BATCH_SPECS: List[Tuple[str, str, List[Tuple[str, str, str, str, List[str], str,
             ("radial_glia_cortical_scaffold", "Developmental radial glia scaffold", "cells-immune", "dusty_plum", ["radial glia", "neurogenesis", "migration", "cortex"], "Bipolar radial glia guiding a migrating neuroblast toward pial surface.", "glia_cell", {"kind": "radial_glia"}),
             ("outer_radial_glia_org", "Outer subventricular radial glia", "cells-immune", "terracotta", ["oRG", "outer radial glia", "gyrification", "development"], "Basal radial glial progenitor supporting cortical expansion.", "glia_cell", {"kind": "radial_glia", "sig": "excit_badge"}),
             ("perivascular_macrophage_pvm", "CNS perivascular macrophage", "cells-immune", "terracotta", ["perivascular macrophage", "BAM", "CD206", "vessel"], "Border-associated macrophage patrolling the perivascular space.", "glia_cell", {"kind": "microglia_amoeboid", "sig": "flow_arrows"}),
-            ("satellite_glial_cell_drg", "Ganglionic satellite glial cell", "cells-immune", "muted_ochre", ["satellite glia", "DRG", "sensory ganglion", "PNS"], "Flattened glial envelope tightly encircling a sensory ganglion soma.", "neurovascular_bbb", {"mode": "cross_section", "tight_junction": False, "sig": "ring_target"}),
+            ("satellite_glial_cell_drg", "Ganglionic satellite glial cell", "cells-immune", "muted_ochre", ["satellite glia", "DRG", "sensory ganglion", "PNS"], "Flattened glial envelope tightly encircling a sensory ganglion soma.", "neurovascular_bbb", {"mode": "cross_section", "tight_junction": False, "nvu": False, "sig": "ring_target"}),
             ("olfactory_ensheathing_cell", "Olfactory ensheathing glial cell", "cells-immune", "sage_teal", ["OEC", "olfactory", "axon guidance", "glia"], "Elongated ensheathing glia bundling olfactory receptor axons.", "glia_cell", {"kind": "oligodendrocyte", "sig": "flow_arrows"}),
             ("enteric_glial_cell", "Enteric mucosal glial cell", "cells-immune", "muted_ochre", ["enteric glia", "GFAP", "gut", "autonomic"], "Branched enteric glial cell supporting myenteric neurons.", "glia_cell", {"kind": "microglia_ramified", "sig": "vesicle_cluster"}),
             ("neurovascular_unit_cross_section", "Neurovascular unit cross-section", "animals-anatomy", "sage_teal", ["NVU", "BBB", "pericyte", "endfeet", "capillary"], "Capillary lumen encircled by endothelium, basal lamina, and astrocyte endfeet.", "neurovascular_bbb", {"mode": "cross_section", "tight_junction": True}),
@@ -2763,7 +3008,7 @@ BATCH_SPECS.extend([
             ("muscle_spindle_proprioceptor", "Muscle spindle intrafusal proprioceptor", "animals-anatomy", "slate_blue", ["muscle spindle", "intrafusal", "Ia afferent", "stretch"], "Fusiform capsule wrapping intrafusal muscle fibers with annulospiral coils.", "mechanoreceptor_hair", {"kind": "muscle_spindle"}),
             ("golgi_tendon_organ_force", "Golgi tendon organ tension sensor", "animals-anatomy", "sage_teal", ["Golgi tendon organ", "Ib afferent", "force", "proprioception"], "Encapsulated tendon collagen bundle entwined by Ib force-sensing afferents.", "mechanoreceptor_hair", {"kind": "muscle_spindle", "sig": "scale_bar"}),
             ("baroreceptor_carotid_stretch", "Arterial baroreceptor stretch ending", "animals-anatomy", "terracotta", ["baroreceptor", "blood pressure", "interoception", "vagus"], "Vascular-wall mechanoreceptor terminals monitoring arterial blood pressure.", "mechanoreceptor_hair", {"kind": "nociceptor", "sig": "wave_tag"}),
-            ("chemoreceptor_carotid_body", "Carotid body hypoxia chemoreceptor", "animals-anatomy", "muted_ochre", ["carotid body", "glomus cell", "O2 sensing", "chemoreceptor"], "Vascular chemosensory cluster sensing arterial oxygen and CO2 tension.", "neurovascular_bbb", {"mode": "cross_section", "tight_junction": False, "sig": "ca_sparks"}),
+            ("chemoreceptor_carotid_body", "Carotid body hypoxia chemoreceptor", "animals-anatomy", "muted_ochre", ["carotid body", "glomus cell", "O2 sensing", "chemoreceptor"], "Vascular chemosensory cluster sensing arterial oxygen and CO2 tension.", "neurovascular_bbb", {"mode": "cross_section", "tight_junction": False, "nvu": False, "sig": "ca_sparks"}),
             ("whisker_follicle_vibrissa_sensor", "Rodent vibrissa whisker mechanosensor", "animals-anatomy", "lab_graphite", ["vibrissa", "whisker", "follicle", "trigeminal"], "Specialized tactile follicle housing dense circumferential mechanoreceptors.", "mechanoreceptor_hair", {"kind": "meissner", "sig": "ring_target"}),
             ("visual_pathway_lgn_v1", "Retinogeniculate visual pathway", "signaling-arrows", "slate_blue", ["optic tract", "LGN", "V1", "visual pathway"], "Feedforward visual circuit from retina through LGN to primary visual cortex.", "circuit_loop", {"layout": "feedforward", "sig": "ring_target"}),
             ("auditory_brainstem_pathway", "Ascending auditory brainstem pathway", "signaling-arrows", "muted_ochre", ["auditory pathway", "superior olive", "IC", "A1"], "Binaural auditory relay from cochlear nucleus through inferior colliculus.", "circuit_loop", {"layout": "feedforward", "sig": "wave_tag"}),

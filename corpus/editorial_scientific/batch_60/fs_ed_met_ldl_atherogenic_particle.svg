@@ -1,24 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- LDL low-density lipoprotein (fs_ed_met_ldl_atherogenic_particle) -->
-  <circle cx="64" cy="64" r="30" fill="#F3DDD7" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="64" r="23.5" fill="#C86D58" stroke="#783526" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="90.8" cy="64" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="87.73" cy="76.45" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="79.22" cy="86.06" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="67.23" cy="90.6" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="54.5" cy="89.06" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="43.94" cy="81.77" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="37.98" cy="70.41" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="37.98" cy="57.59" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="43.94" cy="46.23" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="54.5" cy="38.94" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="67.23" cy="37.4" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="79.22" cy="41.94" r="2" fill="#A14D3A" stroke="none" />
-  <circle cx="87.73" cy="51.55" r="2" fill="#A14D3A" stroke="none" />
-  <polygon points="78.35,67.69 76.25,71.33 72.05,71.33 69.95,67.69 72.05,64.06 76.25,64.06" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <polygon points="67.82,74.79 65.72,78.43 61.52,78.43 59.42,74.79 61.52,71.16 65.72,71.16" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <polygon points="57.82,66.98 55.72,70.61 51.52,70.61 49.42,66.98 51.52,63.34 55.72,63.34" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <polygon points="62.16,55.05 60.06,58.68 55.86,58.68 53.76,55.05 55.86,51.41 60.06,51.41" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <polygon points="74.85,55.49 72.75,59.13 68.55,59.13 66.45,55.49 68.55,51.85 72.75,51.85" fill="#F3DDD7" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 39.1 43.11 A 32.5 32.5 0 0 1 88.9 84.89" fill="none" stroke="#A14D3A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="23.3" fill="#F3DDD7" stroke="none" />
+  <path d="M 85.5 64 L 81.3 64 M 85 68.62 L 80.9 67.72 M 83.51 73.03 L 79.7 71.26 M 81.12 77.01 L 77.77 74.47 M 77.92 80.39 L 75.2 77.19 M 74.07 83 L 72.1 79.28 M 69.75 84.72 L 68.63 80.67 M 65.16 85.47 L 64.94 81.27 M 60.52 85.22 L 61.2 81.07 M 56.04 83.97 L 57.6 80.07 M 51.93 81.8 L 54.29 78.32 M 48.39 78.79 L 51.44 75.9 M 45.58 75.08 L 49.18 72.92 M 43.63 70.86 L 47.61 69.52 M 42.63 66.32 L 46.8 65.87 M 42.63 61.68 L 46.8 62.13 M 43.63 57.14 L 47.61 58.48 M 45.58 52.92 L 49.18 55.08 M 48.39 49.21 L 51.44 52.1 M 51.93 46.2 L 54.29 49.68 M 56.04 44.03 L 57.6 47.93 M 60.52 42.78 L 61.2 46.93 M 65.16 42.53 L 64.94 46.73 M 69.75 43.28 L 68.63 47.33 M 74.07 45 L 72.1 48.72 M 77.92 47.61 L 75.2 50.81 M 81.12 50.99 L 77.77 53.53 M 83.51 54.97 L 79.7 56.74 M 85 59.38 L 80.9 60.28" fill="none" stroke="#A14D3A" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 85.5 64 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 84.95 69.05 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 83.33 73.87 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 80.71 78.22 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 77.21 81.91 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 73.01 84.76 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 68.29 86.64 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 63.27 87.47 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 58.2 87.19 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 53.3 85.83 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 48.81 83.45 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 44.94 80.16 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 41.86 76.12 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 39.73 71.5 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 38.64 66.54 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 38.64 61.46 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 39.73 56.5 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 41.86 51.88 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 44.94 47.84 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 48.81 44.55 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 53.3 42.17 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 58.2 40.81 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 63.27 40.53 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 68.29 41.36 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 73.01 43.24 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 77.21 46.09 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 80.71 49.78 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 83.33 54.13 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 M 84.95 58.95 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="75.75,66.97 73.95,70.08 70.35,70.08 68.55,66.97 70.35,63.85 73.95,63.85" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="67.3,72.66 65.5,75.78 61.9,75.78 60.1,72.66 61.9,69.55 65.5,69.55" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="59.27,66.39 57.47,69.51 53.87,69.51 52.07,66.39 53.87,63.27 57.47,63.27" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="62.75,56.81 60.95,59.93 57.35,59.93 55.55,56.81 57.35,53.69 60.95,53.69" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="72.94,57.17 71.14,60.29 67.54,60.29 65.74,57.17 67.54,54.05 71.14,54.05" fill="#C86D58" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 42.63 46.07 A 27.9 27.9 0 0 1 85.37 81.93" fill="none" stroke="#A14D3A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
 </svg>

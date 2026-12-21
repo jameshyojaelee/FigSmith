@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Covalently closed linear hairpin DNA vector (fs_ed_epi_linear_doggybone_dna) | Palette: slate_blue -->
-  <line x1="44" y1="58" x2="44" y2="70" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="52" y1="58" x2="52" y2="70" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="60" y1="58" x2="60" y2="70" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="68" y1="58" x2="68" y2="70" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="76" y1="58" x2="76" y2="70" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="84" y1="58" x2="84" y2="70" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="36" y1="58" x2="92" y2="58" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="36" y1="70" x2="92" y2="70" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 54.67 70 L 56 69.23 L 57.33 68.19 L 58.67 66.95 L 60 65.55 L 61.33 64.08 L 62.67 62.61 L 64 61.2 L 65.33 59.94 L 66.67 58.88 L 68 58.07 L 69.33 57.56 L 70.67 57.38 L 72 57.53 L 73.33 58 M 36 70 L 37.33 70.47 L 38.67 70.62 L 40 70.44 L 41.33 69.93 L 42.67 69.12 L 44 68.06 L 45.33 66.8 L 46.67 65.39 L 48 63.92 L 49.33 62.45 L 50.67 61.05 L 52 59.81 L 53.33 58.77 L 54.67 58 M 73.33 70 L 74.67 70.47 L 76 70.62 L 77.33 70.44 L 78.67 69.93 L 80 69.12 L 81.33 68.06 L 82.67 66.8 L 84 65.39 L 85.33 63.92 L 86.67 62.45 L 88 61.05 L 89.33 59.81 L 90.67 58.77 L 92 58" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 40.67 61.74 L 40.67 70.22 M 50 70.22 L 50 61.74 M 59.33 66.26 L 59.33 57.78 M 68.67 57.78 L 68.67 66.26 M 78 61.74 L 78 70.22 M 87.33 70.22 L 87.33 61.74" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 54.67 58 L 56 57.53 L 57.33 57.38 L 58.67 57.56 L 60 58.07 L 61.33 58.88 L 62.67 59.94 L 64 61.2 L 65.33 62.61 L 66.67 64.08 L 68 65.55 L 69.33 66.95 L 70.67 68.19 L 72 69.23 L 73.33 70" fill="none" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 58 L 37.33 58.77 L 38.67 59.81 L 40 61.05 L 41.33 62.45 L 42.67 63.92 L 44 65.39 L 45.33 66.8 L 46.67 68.06 L 48 69.12 L 49.33 69.93 L 50.67 70.44 L 52 70.62 L 53.33 70.47 L 54.67 70 M 73.33 58 L 74.67 58.77 L 76 59.81 L 77.33 61.05 L 78.67 62.45 L 80 63.92 L 81.33 65.39 L 82.67 66.8 L 84 68.06 L 85.33 69.12 L 86.67 69.93 L 88 70.44 L 89.33 70.62 L 90.67 70.47 L 92 70" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 36 58 C 18 46 18 82 36 70" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 92 58 C 110 46 110 82 92 70" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="48" r="9" fill="#5B84B1" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

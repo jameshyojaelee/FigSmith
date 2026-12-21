@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_cv_endo_osteocalcin_bone_endocrine: Bone osteocalcin endocrine signal -->
   <path d="M 18 54 L 38 54 C 46 72, 72 72, 80 54 L 110 54 L 110 104 L 18 104 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 42 52 C 42 32, 76 32, 76 52 L 70 58 L 65 52 L 59 58 L 53 52 L 47 58 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 42 54 C 42 32, 76 32, 76 54 L 70 63 L 65 56 L 59 64 L 53 56 L 47 63 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="52" cy="44" r="3" fill="#9E742B" stroke="none" />
   <circle cx="60" cy="40" r="3" fill="#9E742B" stroke="none" />
   <circle cx="68" cy="44" r="3" fill="#9E742B" stroke="none" />

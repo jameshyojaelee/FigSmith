@@ -52,7 +52,7 @@ pub struct DnaParams {
     pub ribbon_width: f64,
     /// Base pairs per turn (rung spacing `P / bp_per_turn`).
     pub bp_per_turn: f64,
-    /// Optional 5'->3' strand-1 sequence; strand 2 is its complement.
+    /// Optional 5'->3' strand-1 sequence; strand 2 runs 3'->5' in increasing s.
     pub sequence: Option<String>,
     pub rung_palette: RungPalette,
     /// Background-colored knockout halo under front ribbons.

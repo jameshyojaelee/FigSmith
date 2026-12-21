@@ -3,13 +3,15 @@
   <path d="M 18 64 C 18 30 110 30 110 64 C 110 92 87 95 64 88.4 C 41 95 18 92 18 64 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 24 64 C 24 37.3 104 37.3 104 64 C 104 86.5 84 88.3 64 83.5 C 44 88.3 24 86.5 24 64 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <ellipse cx="64" cy="63" rx="35" ry="18" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="37" y="46" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="45.4" y="56.7" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="53.8" y="46" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="62.2" y="56.7" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="70.6" y="46" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="79" y="56.7" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="87.4" y="46" width="3.6" height="23.3" rx="1.8" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="48" cy="71" r="2.2" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="80" cy="55" r="2.2" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 37 45.5 L 37 66.96 A 1.8 1.8 0 0 0 40.6 66.96 L 40.6 45.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 45.4 80.5 L 45.4 59.04 A 1.8 1.8 0 0 1 49 59.04 L 49 80.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 53.8 45.5 L 53.8 66.96 A 1.8 1.8 0 0 0 57.4 66.96 L 57.4 45.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 62.2 80.5 L 62.2 59.04 A 1.8 1.8 0 0 1 65.8 59.04 L 65.8 80.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 70.6 45.5 L 70.6 66.96 A 1.8 1.8 0 0 0 74.2 66.96 L 74.2 45.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 79 80.5 L 79 59.04 A 1.8 1.8 0 0 1 82.6 59.04 L 82.6 80.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 87.4 45.5 L 87.4 66.96 A 1.8 1.8 0 0 0 91 66.96 L 91 45.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="4.2" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="63" r="1.8" fill="#C99A49" stroke="none" />
+  <circle cx="48" cy="71" r="2" fill="#F4EAD2" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="80" cy="55" r="2" fill="#9E742B" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_org_mito_mitophagy_cup: Mitophagy phagophore initiation -->
-  <path d="M 84 32 A 36 36 0 1 0 84 96 C 88 94 86 86 80 86 A 26 26 0 1 1 80 42 C 86 42 88 34 84 32 Z" fill="#C86D58" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="53.4" cy="93.13" r="2.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="40.25" cy="83.93" r="2.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="33.47" cy="69.38" r="2.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="34.87" cy="53.4" r="2.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="44.07" cy="40.25" r="2.5" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <ellipse cx="70" cy="64" rx="14" ry="10" fill="#F3DDD7" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 84 32 A 36 36 0 1 0 84 96 C 88 94 86 86 80 86 A 26 26 0 1 1 80 42 C 86 42 88 34 84 32 Z" fill="#F3DDD7" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 81 37 A 31 31 0 1 0 81 91" fill="none" stroke="#C86D58" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <circle cx="53.4" cy="93.13" r="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40.25" cy="83.93" r="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="33.47" cy="69.38" r="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="34.87" cy="53.4" r="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="44.07" cy="40.25" r="2.5" fill="#C86D58" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="70" cy="64" rx="14" ry="10" fill="#C86D58" stroke="#783526" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="70" cy="64" r="4" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="100" cy="22" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="100" cy="29" r="2.6" fill="#A14D3A" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

@@ -7,6 +7,7 @@
   <rect x="44" y="39" width="40" height="6" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="44" y="61" width="40" height="6" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="44" y="83" width="40" height="6" rx="2.5" fill="#C86D58" stroke="#783526" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 48 39 L 48 35.5 M 48 45 L 48 48.5 M 54 39 L 54 35.5 M 54 45 L 54 48.5 M 74 39 L 74 35.5 M 74 45 L 74 48.5 M 80 39 L 80 35.5 M 80 45 L 80 48.5 M 48 61 L 48 57.5 M 48 67 L 48 70.5 M 54 61 L 54 57.5 M 54 67 L 54 70.5 M 74 61 L 74 57.5 M 74 67 L 74 70.5 M 80 61 L 80 57.5 M 80 67 L 80 70.5 M 48 83 L 48 79.5 M 48 89 L 48 92.5 M 54 83 L 54 79.5 M 54 89 L 54 92.5 M 74 83 L 74 79.5 M 74 89 L 74 92.5 M 80 83 L 80 79.5 M 80 89 L 80 92.5" fill="none" stroke="#783526" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <line x1="24.5" y1="34" x2="51" y2="34" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="77" y1="34" x2="103.5" y2="34" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="24.5" y1="53" x2="51" y2="53" stroke="#783526" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />

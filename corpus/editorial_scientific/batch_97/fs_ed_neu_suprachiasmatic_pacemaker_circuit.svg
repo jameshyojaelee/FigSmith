@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Suprachiasmatic circadian circuit (fs_ed_neu_suprachiasmatic_pacemaker_circuit) -->
   <line x1="73.3" y1="34.76" x2="88.13" y2="45.53" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="83.01,44.61 88.13,45.53 85.67,40.95" fill="#73531D" stroke="none" />
+  <polygon points="83.2,44.64 88.13,45.53 85.76,41.12" fill="#73531D" stroke="none" />
   <line x1="94.68" y1="63.81" x2="89.02" y2="81.24" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="88.32,76.08 89.02,81.24 92.62,77.48" fill="#73531D" stroke="none" />
+  <polygon points="88.35,76.28 89.02,81.24 92.48,77.63" fill="#73531D" stroke="none" />
   <line x1="73.66" y1="93.12" x2="55.34" y2="93.12" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="60.02,90.86 55.34,93.12 60.02,95.39" fill="#73531D" stroke="none" />
+  <polygon points="59.84,90.95 55.34,93.12 59.84,95.3" fill="#73531D" stroke="none" />
   <line x1="39.29" y1="82.19" x2="33.62" y2="64.76" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="37.22,68.52 33.62,64.76 32.92,69.92" fill="#73531D" stroke="none" />
+  <polygon points="37.08,68.37 33.62,64.76 32.95,69.72" fill="#73531D" stroke="none" />
   <line x1="39.07" y1="46.12" x2="53.89" y2="35.35" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="51.43,39.93 53.89,35.35 48.77,36.27" fill="#73531D" stroke="none" />
+  <polygon points="51.52,39.75 53.89,35.35 48.97,36.23" fill="#73531D" stroke="none" />
   <circle cx="64" cy="28" r="9.5" fill="#C99A49" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="28" r="3.42" fill="#73531D" stroke="none" />
   <circle cx="98.24" cy="52.88" r="9.5" fill="#F4EAD2" stroke="#73531D" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

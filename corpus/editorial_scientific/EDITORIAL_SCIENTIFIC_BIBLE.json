@@ -14784,7 +14784,7 @@
             "complex-i",
             "etc"
           ],
-          "brief": "L-shaped Complex I embedded in inner mitochondrial membrane with Fe-S centers."
+          "brief": "L-shaped Complex I embedded in inner mitochondrial membrane with matrix-facing Fe-S arm."
         },
         {
           "id": "fs_ed_org_mito_oxphos_complex_ii",
@@ -14864,7 +14864,7 @@
             "complex-v",
             "oxphos"
           ],
-          "brief": "F0F1 ATP synthase with membrane rotor, central stalk, stator, and F1 crown."
+          "brief": "F0F1 ATP synthase with membrane rotor, central stalk, stator, and matrix-facing F1 crown."
         },
         {
           "id": "fs_ed_org_mito_atp_synthase_atp",
@@ -14884,7 +14884,7 @@
             "complex-v",
             "bioenergetics"
           ],
-          "brief": "Active F0F1 ATP synthase generating ATP burst above F1 head."
+          "brief": "Active F0F1 ATP synthase with matrix-facing F1 head generating ATP."
         },
         {
           "id": "fs_ed_org_mito_respirasome_super",
@@ -14904,7 +14904,7 @@
             "supercomplex",
             "oxphos"
           ],
-          "brief": "Assembled I-III2-IV respirasome supercomplex with ubiquinone shuttle."
+          "brief": "Assembled I-III2-IV respirasome supercomplex with matrix-facing Complex I arm and IMS cyt c."
         },
         {
           "id": "fs_ed_org_mito_proton_gradient",
@@ -14924,7 +14924,7 @@
             "oxphos",
             "bioenergetics"
           ],
-          "brief": "Electron transport chain supercomplex driving proton gradient."
+          "brief": "Electron transport chain supercomplex driving proton gradient into intermembrane space."
         },
         {
           "id": "fs_ed_org_mito_uncoupling_ucp1",
@@ -15773,7 +15773,7 @@
             "vesicle",
             "anterograde"
           ],
-          "brief": "Cage-coated COPII vesicle carrying folded secretory cargo."
+          "brief": "Polyhedral Sec13/31 cage-coated COPII vesicle carrying folded secretory cargo."
         },
         {
           "id": "fs_ed_org_er_copi_vesicle",
@@ -16307,7 +16307,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "er-sheets",
@@ -17522,7 +17523,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "npc",
@@ -17542,7 +17544,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "importin",
@@ -17562,7 +17565,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "exportin",
@@ -17582,7 +17586,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "mrna-export",
@@ -18304,7 +18309,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "ribosome-biogenesis",
@@ -18324,7 +18330,8 @@
             "#94A3B8",
             "#E2E8F0",
             "#64748B",
-            "#334155"
+            "#334155",
+            "#FFFFFF"
           ],
           "tags": [
             "tpr",
@@ -18611,7 +18618,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "microtubule",
@@ -18631,7 +18639,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "microtubule",
@@ -19194,7 +19203,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "eb1",
@@ -19214,7 +19224,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "tau",
@@ -20186,7 +20197,8 @@
             "#846B9E",
             "#E6DFEE",
             "#634C7C",
-            "#47355B"
+            "#47355B",
+            "#FFFFFF"
           ],
           "tags": [
             "axon-initial-segment",
@@ -22373,7 +22385,8 @@
             "#94A3B8",
             "#E2E8F0",
             "#64748B",
-            "#334155"
+            "#334155",
+            "#FFFFFF"
           ],
           "tags": [
             "spb",
@@ -22413,7 +22426,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "mitotic-er",
@@ -46224,8 +46238,7 @@
             "#846B9E",
             "#E6DFEE",
             "#634C7C",
-            "#47355B",
-            "#FFFFFF"
+            "#47355B"
           ],
           "tags": [
             "cirrhosis",
@@ -47168,7 +47181,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "tca-cycle",
@@ -47272,7 +47286,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "cataplerosis",
@@ -51204,7 +51219,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "villus",
@@ -51246,7 +51262,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "mucus",
@@ -51310,7 +51327,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "l-cell",
@@ -51331,7 +51349,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "k-cell",
@@ -51925,7 +51944,8 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D"
+            "#73531D",
+            "#FFFFFF"
           ],
           "tags": [
             "chylomicron",
@@ -52114,7 +52134,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "ileum",
@@ -52176,7 +52197,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "sibo",
@@ -54253,8 +54275,7 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526",
-            "#FFFFFF"
+            "#783526"
           ],
           "tags": [
             "organoid",
@@ -58424,7 +58445,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "erythroblastic-island",
@@ -60806,7 +60828,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#EFE8DF"
           ],
           "tags": [
             "islet",
@@ -60848,7 +60871,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "T1D",
@@ -60956,7 +60980,8 @@
             "#846B9E",
             "#E6DFEE",
             "#634C7C",
-            "#47355B"
+            "#47355B",
+            "#FFFFFF"
           ],
           "tags": [
             "somatostatin",
@@ -60999,7 +61024,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "alpha-cell",
@@ -61020,7 +61046,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "beta-cell",
@@ -61041,7 +61068,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "PP-cell",
@@ -61334,7 +61362,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "encapsulation",
@@ -61544,7 +61573,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "insulin-hexamer",
@@ -61693,7 +61723,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "connexin-36",
@@ -61777,7 +61808,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#EFE8DF"
           ],
           "tags": [
             "gestational",
@@ -63248,7 +63280,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "morula",
@@ -64591,7 +64624,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "type-I-fiber",
@@ -77865,15 +77899,14 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663",
-            "#FFFFFF"
+            "#2B4663"
           ],
           "tags": [
             "helicase",
             "hexamer",
             "DNA unwinding"
           ],
-          "brief": "Six-subunit helicase ring translocating along a central nucleic acid strand."
+          "brief": "Six-subunit helicase ring encircling a central B-DNA double helix."
         },
         {
           "id": "fs_ed_str_aaa_atpase_hexamer",
@@ -77886,8 +77919,7 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D",
-            "#FFFFFF"
+            "#73531D"
           ],
           "tags": [
             "AAA+ ATPase",
@@ -77907,15 +77939,14 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C",
-            "#FFFFFF"
+            "#24534C"
           ],
           "tags": [
             "PCNA",
             "sliding clamp",
             "replication"
           ],
-          "brief": "Trimeric ring-shaped sliding clamp encircling duplex DNA."
+          "brief": "Trimeric ring-shaped sliding clamp encircling duplex B-DNA."
         },
         {
           "id": "fs_ed_str_clamp_loader_pentamer",
@@ -78697,8 +78728,7 @@
             "#94A3B8",
             "#E2E8F0",
             "#64748B",
-            "#334155",
-            "#FFFFFF"
+            "#334155"
           ],
           "tags": [
             "RNA exosome",
@@ -85832,7 +85862,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "liposome",
@@ -85852,7 +85883,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "PEGylated liposome",
@@ -85872,7 +85904,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "immunoliposome",
@@ -85892,7 +85925,8 @@
             "#94A3B8",
             "#E2E8F0",
             "#64748B",
-            "#334155"
+            "#334155",
+            "#FFFFFF"
           ],
           "tags": [
             "liposome",
@@ -86132,7 +86166,8 @@
             "#846B9E",
             "#E6DFEE",
             "#634C7C",
-            "#47355B"
+            "#47355B",
+            "#FFFFFF"
           ],
           "tags": [
             "polymersome",
@@ -86874,7 +86909,7 @@
             "motor cortex",
             "layer V"
           ],
-          "brief": "Agranular motor cortex column highlighting giant layer V output neurons."
+          "brief": "Agranular six-layer motor cortex column highlighting giant layer V Betz neurons."
         },
         {
           "id": "fs_ed_neu_somatosensory_barrel_cortex",

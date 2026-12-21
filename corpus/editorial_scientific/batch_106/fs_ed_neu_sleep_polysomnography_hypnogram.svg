@@ -7,7 +7,8 @@
   <line x1="22" y1="60" x2="108" y2="60" stroke="#DCE7F3" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
   <line x1="22" y1="76" x2="108" y2="76" stroke="#DCE7F3" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
   <line x1="22" y1="92" x2="108" y2="92" stroke="#DCE7F3" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 3" />
-  <polyline points="22,28 30,28 30,60 36,60 36,92 48,92 48,76 54,76 54,44 62,44 62,76 72,76 72,92 80,92 80,44 92,44 92,76 100,76 100,28 108,28" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="54" y="41" width="8" height="6" rx="1.5" fill="#5B84B1" stroke="none" />
-  <rect x="80" y="41" width="12" height="6" rx="1.5" fill="#5B84B1" stroke="none" />
+  <polyline points="22,28 27,28 27,60 31,60 31,76 34,76 34,92 45,92 45,76 48,76 48,44 53,44 53,76 59,76 59,92 66,92 66,76 69,76 69,44 77,44 77,76 86,76 86,44 98,44 98,60 102,60 102,28 108,28" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="48" y="41" width="5" height="6" rx="1.5" fill="#5B84B1" stroke="none" />
+  <rect x="69" y="41" width="8" height="6" rx="1.5" fill="#5B84B1" stroke="none" />
+  <rect x="86" y="41" width="12" height="6" rx="1.5" fill="#5B84B1" stroke="none" />
 </svg>

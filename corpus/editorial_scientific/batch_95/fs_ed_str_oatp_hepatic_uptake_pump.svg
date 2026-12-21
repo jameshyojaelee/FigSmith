@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_str_oatp_hepatic_uptake_pump: OATP hepatic uptake transporter -->
-  <rect x="16" y="46" width="96" height="36" rx="4" fill="#D6ECE8" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 18.63 50.62 L 18.63 63.12 M 20.23 50.62 L 20.23 63.12 M 25.49 50.62 L 25.49 63.12 M 27.08 50.62 L 27.08 63.12 M 100.92 50.62 L 100.92 63.12 M 102.51 50.62 L 102.51 63.12 M 107.77 50.62 L 107.77 63.12 M 109.37 50.62 L 109.37 63.12 M 18.63 77.39 L 18.63 64.89 M 20.23 77.39 L 20.23 64.89 M 25.49 77.39 L 25.49 64.89 M 27.08 77.39 L 27.08 64.89 M 100.92 77.39 L 100.92 64.89 M 102.51 77.39 L 102.51 64.89 M 107.77 77.39 L 107.77 64.89 M 109.37 77.39 L 109.37 64.89" fill="none" stroke="#36766D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 16 49 L 19 49 L 22 49 L 25 49 L 28 49 L 31 49 M 97 49 L 100 49 L 103 49 L 106 49 L 109 49 L 112 49" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 16 79 L 19 79 L 22 79 L 25 79 L 28 79 L 31 79 M 97 79 L 100 79 L 103 79 L 106 79 L 109 79 L 112 79" fill="none" stroke="#24534C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="19.43" cy="49" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26.29" cy="49" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="101.71" cy="49" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108.57" cy="49" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="19.43" cy="79" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="26.29" cy="79" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="101.71" cy="79" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="108.57" cy="79" r="1.9" fill="#4E9A8F" stroke="#24534C" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <rect x="36" y="24" width="16" height="80" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="76" y="24" width="16" height="80" rx="5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="52" y="26" width="24" height="76" rx="3" fill="#FFFFFF" stroke="#24534C" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />

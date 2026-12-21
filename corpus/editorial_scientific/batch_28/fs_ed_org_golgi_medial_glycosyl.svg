@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_org_golgi_medial_glycosyl: Medial-Golgi glycosylation stack -->
-  <path d="M 29.83 30 Q 64 39 98.17 30 C 103.17 30 103.17 37.5 98.17 37.5 Q 64 46.5 29.83 37.5 C 24.83 37.5 24.83 30 29.83 30 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 21.2 48 Q 64 57 106.8 48 C 111.8 48 111.8 55.5 106.8 55.5 Q 64 64.5 21.2 55.5 C 16.2 55.5 16.2 48 21.2 48 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 21.2 66 Q 64 75 106.8 66 C 111.8 66 111.8 73.5 106.8 73.5 Q 64 82.5 21.2 73.5 C 16.2 73.5 16.2 66 21.2 66 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 29.83 84 Q 64 93 98.17 84 C 103.17 84 103.17 91.5 98.17 91.5 Q 64 100.5 29.83 91.5 C 24.83 91.5 24.83 84 29.83 84 Z" fill="#36766D" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 29.83 30 Q 64 21 98.17 30 C 103.17 30 103.17 37.5 98.17 37.5 Q 64 28.5 29.83 37.5 C 24.83 37.5 24.83 30 29.83 30 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 21.2 48 Q 64 39 106.8 48 C 111.8 48 111.8 55.5 106.8 55.5 Q 64 46.5 21.2 55.5 C 16.2 55.5 16.2 48 21.2 48 Z" fill="#4E9A8F" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 21.2 66 Q 64 57 106.8 66 C 111.8 66 111.8 73.5 106.8 73.5 Q 64 64.5 21.2 73.5 C 16.2 73.5 16.2 66 21.2 66 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 29.83 84 Q 64 75 98.17 84 C 103.17 84 103.17 91.5 98.17 91.5 Q 64 82.5 29.83 91.5 C 24.83 91.5 24.83 84 29.83 84 Z" fill="#36766D" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="52" cy="18" r="3.6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="76" cy="18" r="3.6" fill="#D6ECE8" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="22" cy="84" r="4.2" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

@@ -1203,15 +1203,14 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663",
-            "#FFFFFF"
+            "#2B4663"
           ],
           "tags": [
             "helicase",
             "hexamer",
             "DNA unwinding"
           ],
-          "brief": "Six-subunit helicase ring translocating along a central nucleic acid strand."
+          "brief": "Six-subunit helicase ring encircling a central B-DNA double helix."
         },
         {
           "id": "fs_ed_str_aaa_atpase_hexamer",
@@ -1224,8 +1223,7 @@
             "#C99A49",
             "#F4EAD2",
             "#9E742B",
-            "#73531D",
-            "#FFFFFF"
+            "#73531D"
           ],
           "tags": [
             "AAA+ ATPase",
@@ -1245,15 +1243,14 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C",
-            "#FFFFFF"
+            "#24534C"
           ],
           "tags": [
             "PCNA",
             "sliding clamp",
             "replication"
           ],
-          "brief": "Trimeric ring-shaped sliding clamp encircling duplex DNA."
+          "brief": "Trimeric ring-shaped sliding clamp encircling duplex B-DNA."
         },
         {
           "id": "fs_ed_str_clamp_loader_pentamer",
@@ -2035,8 +2032,7 @@
             "#94A3B8",
             "#E2E8F0",
             "#64748B",
-            "#334155",
-            "#FFFFFF"
+            "#334155"
           ],
           "tags": [
             "RNA exosome",
@@ -9170,7 +9166,8 @@
             "#5B84B1",
             "#DCE7F3",
             "#3F648C",
-            "#2B4663"
+            "#2B4663",
+            "#FFFFFF"
           ],
           "tags": [
             "liposome",
@@ -9190,7 +9187,8 @@
             "#4E9A8F",
             "#D6ECE8",
             "#36766D",
-            "#24534C"
+            "#24534C",
+            "#FFFFFF"
           ],
           "tags": [
             "PEGylated liposome",
@@ -9210,7 +9208,8 @@
             "#C86D58",
             "#F3DDD7",
             "#A14D3A",
-            "#783526"
+            "#783526",
+            "#FFFFFF"
           ],
           "tags": [
             "immunoliposome",
@@ -9230,7 +9229,8 @@
             "#94A3B8",
             "#E2E8F0",
             "#64748B",
-            "#334155"
+            "#334155",
+            "#FFFFFF"
           ],
           "tags": [
             "liposome",
@@ -9470,7 +9470,8 @@
             "#846B9E",
             "#E6DFEE",
             "#634C7C",
-            "#47355B"
+            "#47355B",
+            "#FFFFFF"
           ],
           "tags": [
             "polymersome",

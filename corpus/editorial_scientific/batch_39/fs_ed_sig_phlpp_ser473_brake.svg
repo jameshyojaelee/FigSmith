@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- PHLPP hydrophobic-motif phosphatase (fs_ed_sig_phlpp_ser473_brake) -->
-  <rect x="31" y="53" width="34" height="22" rx="5" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="36.44" y1="64" x2="59.56" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 35.2 53 L 60.8 53 Q 65 53 65 57.2 L 65 61.18 L 59.56 62.68 L 65 64.48 L 65 70.8 Q 65 75 60.8 75 L 35.2 75 Q 31 75 31 70.8 L 31 64.48 L 41.88 62.68 L 31 61.18 L 31 57.2 Q 31 53 35.2 53 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="43.88" y1="62.68" x2="57.52" y2="62.68" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <polygon points="105,46 98.5,57.26 85.5,57.26 79,46 85.5,34.74 98.5,34.74" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="80" y1="52" x2="68" y2="58" stroke="#334155" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
   <line x1="69.09" y1="62.49" x2="64.91" y2="53.51" stroke="#334155" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />

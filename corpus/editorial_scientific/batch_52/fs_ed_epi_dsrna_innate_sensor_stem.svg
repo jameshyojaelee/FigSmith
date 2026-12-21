@@ -1,17 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Long dsRNA duplex hairpin motif (fs_ed_epi_dsrna_innate_sensor_stem) | Palette: slate_blue -->
-  <line x1="24" y1="60" x2="24" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="30" y1="60" x2="30" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="36" y1="60" x2="36" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="42" y1="60" x2="42" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="18" y1="60" x2="48" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="18" y1="68" x2="48" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="86" y1="60" x2="86" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="92" y1="60" x2="92" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="98" y1="60" x2="98" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="104" y1="60" x2="104" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="80" y1="60" x2="110" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="80" y1="68" x2="110" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 33 68 L 34.07 67.48 L 35.14 66.79 L 36.21 65.96 L 37.29 65.04 L 38.36 64.06 L 39.43 63.07 L 40.5 62.13 L 41.57 61.29 L 42.64 60.58 L 43.71 60.05 L 44.79 59.71 L 45.86 59.59 L 46.93 59.69 L 48 60 M 18 68 L 19.07 68.31 L 20.14 68.41 L 21.21 68.29 L 22.29 67.95 L 23.36 67.42 L 24.43 66.71 L 25.5 65.87 L 26.57 64.93 L 27.64 63.94 L 28.71 62.96 L 29.79 62.04 L 30.86 61.21 L 31.93 60.52 L 33 60" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 21.75 62.49 L 21.75 68.15 M 29.25 68.15 L 29.25 62.49 M 36.75 65.51 L 36.75 59.85 M 44.25 59.85 L 44.25 65.51" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 33 60 L 34.07 59.69 L 35.14 59.59 L 36.21 59.71 L 37.29 60.05 L 38.36 60.58 L 39.43 61.29 L 40.5 62.13 L 41.57 63.07 L 42.64 64.06 L 43.71 65.04 L 44.79 65.96 L 45.86 66.79 L 46.93 67.48 L 48 68" fill="none" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 18 60 L 19.07 60.52 L 20.14 61.21 L 21.21 62.04 L 22.29 62.96 L 23.36 63.94 L 24.43 64.93 L 25.5 65.87 L 26.57 66.71 L 27.64 67.42 L 28.71 67.95 L 29.79 68.29 L 30.86 68.41 L 31.93 68.31 L 33 68" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 95 68 L 96.07 67.48 L 97.14 66.79 L 98.21 65.96 L 99.29 65.04 L 100.36 64.06 L 101.43 63.07 L 102.5 62.13 L 103.57 61.29 L 104.64 60.58 L 105.71 60.05 L 106.79 59.71 L 107.86 59.59 L 108.93 59.69 L 110 60 M 80 68 L 81.07 68.31 L 82.14 68.41 L 83.21 68.29 L 84.29 67.95 L 85.36 67.42 L 86.43 66.71 L 87.5 65.87 L 88.57 64.93 L 89.64 63.94 L 90.71 62.96 L 91.79 62.04 L 92.86 61.21 L 93.93 60.52 L 95 60" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 83.75 62.49 L 83.75 68.15 M 91.25 68.15 L 91.25 62.49 M 98.75 65.51 L 98.75 59.85 M 106.25 59.85 L 106.25 65.51" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 95 60 L 96.07 59.69 L 97.14 59.59 L 98.21 59.71 L 99.29 60.05 L 100.36 60.58 L 101.43 61.29 L 102.5 62.13 L 103.57 63.07 L 104.64 64.06 L 105.71 65.04 L 106.79 65.96 L 107.86 66.79 L 108.93 67.48 L 110 68" fill="none" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 80 60 L 81.07 60.52 L 82.14 61.21 L 83.21 62.04 L 84.29 62.96 L 85.36 63.94 L 86.43 64.93 L 87.5 65.87 L 88.57 66.71 L 89.64 67.42 L 90.71 67.95 L 91.79 68.29 L 92.86 68.41 L 93.93 68.31 L 95 68" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 48 60 C 56 48 72 48 80 60" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 48 68 C 56 80 72 80 80 68" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <ellipse cx="54" cy="42" rx="13" ry="10" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

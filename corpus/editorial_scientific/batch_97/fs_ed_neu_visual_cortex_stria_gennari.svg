@@ -7,11 +7,21 @@
   <path d="M23 66 Q64 59 105 66" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
   <path d="M23 81.33 Q64 74.33 105 81.33" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
   <path d="M23 96.67 Q64 89.67 105 96.67" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
-  <circle cx="35.6" cy="69.43" r="3.4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="40.4" cy="75.43" r="3.4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="61.6" cy="69.43" r="3.4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="66.4" cy="75.43" r="3.4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="87.6" cy="69.43" r="3.4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="92.4" cy="75.43" r="3.4" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="30" y1="105" x2="98" y2="105" stroke="#634C7C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M32 25.67 L46 25.67 M82 25.67 L96 25.67" fill="none" stroke="#634C7C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="36" y1="44.67" x2="36" y2="27.67" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="36,44.47 32.4,51.87 39.6,51.87" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="92" y1="44.67" x2="92" y2="27.67" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="92,44.47 88.4,51.87 95.6,51.87" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="38" cy="71.67" r="2.7" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="55" cy="71.67" r="2.7" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="73" cy="71.67" r="2.7" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="90" cy="71.67" r="2.7" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M48 81.8 L48 27.17 M48 31.17 L42 24.67 M48 31.17 L54 24.67" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="48,80.8 42.8,91.16 53.2,91.16" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M80 81.8 L80 27.17 M80 31.17 L74 24.67 M80 31.17 L86 24.67" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="80,80.8 74.8,91.16 85.2,91.16" fill="#634C7C" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="38" cy="101.33" rx="2.8" ry="4.4" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="64" cy="101.33" rx="2.8" ry="4.4" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="90" cy="101.33" rx="2.8" ry="4.4" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="30" y1="106.5" x2="98" y2="106.5" stroke="#634C7C" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
 </svg>

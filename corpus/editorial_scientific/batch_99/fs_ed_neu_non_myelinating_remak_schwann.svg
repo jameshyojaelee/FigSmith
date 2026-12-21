@@ -1,14 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Non-myelinating Remak Schwann cell (fs_ed_neu_non_myelinating_remak_schwann) -->
-  <circle cx="103.6" cy="74.61" r="8.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="53.39" cy="103.6" r="8.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="24.4" cy="53.39" r="8.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="74.61" cy="24.4" r="8.5" fill="#4E9A8F" stroke="#24534C" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="64" r="34" fill="none" stroke="#36766D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="28" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="64" r="16" fill="#FFFFFF" stroke="#24534C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
-  <ellipse cx="46" cy="52" rx="5" ry="2.8" fill="#36766D" stroke="none" />
-  <ellipse cx="82" cy="76" rx="5" ry="2.8" fill="#36766D" stroke="none" />
-  <circle cx="24" cy="24" r="3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="104" cy="24" r="3" fill="#4E9A8F" stroke="#24534C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M103.48 64 Q103.48 64 103.78 68.81 Q104.09 73.61 99.86 76.97 Q95.63 80.34 92.01 83.08 Q88.4 85.83 86.07 90.21 Q83.74 94.59 79.24 97.23 Q74.74 99.87 69.37 98.27 Q64 96.68 59.54 95.25 Q55.07 93.82 49.67 94.2 Q44.26 94.59 39.46 92.42 Q34.66 90.26 33.51 85.3 Q32.37 80.34 31.52 76.16 Q30.68 71.99 27.6 67.99 Q24.52 64 24.22 59.19 Q23.91 54.39 28.14 51.03 Q32.37 47.66 35.99 44.92 Q39.6 42.17 41.93 37.79 Q44.26 33.41 48.76 30.77 Q53.26 28.13 58.63 29.73 Q64 31.32 68.46 32.75 Q72.93 34.18 78.33 33.8 Q83.74 33.41 88.54 35.58 Q93.34 37.74 94.49 42.7 Q95.63 47.66 96.48 51.84 Q97.32 56.01 100.4 60.01 Z" fill="#D6ECE8" stroke="#24534C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="64" rx="11" ry="8" fill="#4E9A8F" stroke="#24534C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="42" cy="48" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="42" cy="48" r="1.5" fill="#36766D" stroke="none" />
+  <circle cx="86" cy="48" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="86" cy="48" r="1.5" fill="#36766D" stroke="none" />
+  <circle cx="38" cy="72" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="38" cy="72" r="1.5" fill="#36766D" stroke="none" />
+  <circle cx="90" cy="72" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="90" cy="72" r="1.5" fill="#36766D" stroke="none" />
+  <circle cx="54" cy="86" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="54" cy="86" r="1.5" fill="#36766D" stroke="none" />
+  <circle cx="76" cy="86" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="76" cy="86" r="1.5" fill="#36766D" stroke="none" />
+  <circle cx="64" cy="38" r="4.2" fill="#FFFFFF" stroke="#24534C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="cutout" />
+  <circle cx="64" cy="38" r="1.5" fill="#36766D" stroke="none" />
 </svg>

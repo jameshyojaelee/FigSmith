@@ -4,12 +4,14 @@
   <line x1="24" y1="102" x2="106" y2="102" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
   <path d="M 25.75 27.03 L 24 24 L 22.25 27.03" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 102.97 103.75 L 106 102 L 102.97 100.25" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="28" y1="98" x2="72" y2="28" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
-  <path d="M 28 98 C 56 96, 82 91, 102 74" fill="none" stroke="#9E742B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
-  <path d="M 46 88 L 46 46 L 74 46 L 74 88 Z" fill="none" stroke="#9E742B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
-  <path d="M 46 88 L 46 44 C 60 36, 80 38, 94 46 L 94 86 C 78 92, 60 92, 46 88 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="76" y1="66" x2="90" y2="66" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="30" y1="98" x2="55" y2="24" stroke="#9E742B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <path d="M 30 98 C 56 96, 82 91, 102 74" fill="none" stroke="#9E742B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <path d="M 48 92 L 48 45 L 78 48 L 78 88 Z" fill="none" stroke="#9E742B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
+  <path d="M 48 92 L 48 44 C 62 36, 82 39, 94 48 L 94 82 C 80 88, 62 92, 48 92 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 95.5 66.6 L 94 64 L 92.5 66.6" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 72.6 39.5 L 70 41 L 72.6 42.5" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="78" y1="66" x2="90" y2="66" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" data-stroke-role="detail" />
   <path d="M 87.23 67.6 L 90 66 L 87.23 64.4" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="66" cy="58" r="2.3" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="96" cy="84" r="2.3" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="66" cy="59" r="2.3" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="96" cy="81" r="2.3" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

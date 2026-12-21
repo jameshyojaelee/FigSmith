@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Nigrostriatal dopamine pathway (fs_ed_neu_nigrostriatal_motor_pathway) -->
   <line x1="58.23" y1="36.52" x2="36.25" y2="76.6" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="36.52,71.41 36.25,76.6 40.49,73.58" fill="#47355B" stroke="none" />
+  <polygon points="36.51,71.61 36.25,76.6 40.32,73.7" fill="#47355B" stroke="none" />
   <line x1="42" y1="88" x2="85" y2="88" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="80.32,90.26 85,88 80.32,85.74" fill="#47355B" stroke="none" />
+  <polygon points="80.5,90.17 85,88 80.5,85.83" fill="#47355B" stroke="none" />
   <line x1="92.23" y1="77.48" x2="70.25" y2="37.4" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="74.49,40.42 70.25,37.4 70.52,42.59" fill="#47355B" stroke="none" />
+  <polygon points="74.32,40.3 70.25,37.4 70.51,42.39" fill="#47355B" stroke="none" />
   <line x1="35.77" y1="77.48" x2="57.75" y2="37.4" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="57.48,42.59 57.75,37.4 53.51,40.42" fill="#47355B" stroke="none" />
+  <polygon points="57.49,42.39 57.75,37.4 53.68,40.3" fill="#47355B" stroke="none" />
   <circle cx="64" cy="26" r="10" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="26" r="3.6" fill="#47355B" stroke="none" />
   <circle cx="30" cy="88" r="10" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

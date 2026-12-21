@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Terminal hepatic central vein (fs_ed_met_central_vein_terminal) -->
-  <polygon points="100.37,43 100.37,85 64,106 27.63,85 27.63,43 64,22" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="73.91" y1="62.69" x2="99.69" y2="59.3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="71.93" y1="70.09" x2="92.56" y2="85.92" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="65.31" y1="73.91" x2="68.7" y2="99.69" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="57.91" y1="71.93" x2="42.08" y2="92.56" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="54.09" y1="65.31" x2="28.31" y2="68.7" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="56.07" y1="57.91" x2="35.44" y2="42.08" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="62.69" y1="54.09" x2="59.3" y2="28.31" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="70.09" y1="56.07" x2="85.92" y2="35.44" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <polygon points="98.64,44 98.64,84 64,104 29.36,84 29.36,44 64,24" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="73.91" y1="62.69" x2="97.71" y2="59.56" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="71.93" y1="70.09" x2="90.97" y2="84.7" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="65.31" y1="73.91" x2="68.44" y2="97.71" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="57.91" y1="71.93" x2="43.3" y2="90.97" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="54.09" y1="65.31" x2="30.29" y2="68.44" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="56.07" y1="57.91" x2="37.03" y2="43.3" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="62.69" y1="54.09" x2="59.56" y2="30.29" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="70.09" y1="56.07" x2="84.7" y2="37.03" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
   <circle cx="64" cy="64" r="13" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" data-role="lumen" />
   <path d="M 47.5 64 A 16.5 16.5 0 1 0 80.5 64 A 16.5 16.5 0 1 0 47.5 64 Z" fill="none" stroke="#3F648C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="2.5 2" />
 </svg>

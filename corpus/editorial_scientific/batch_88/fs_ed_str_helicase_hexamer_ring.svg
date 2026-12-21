@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_str_helicase_hexamer_ring: Helicase hexameric ring -->
-  <line x1="64" y1="16" x2="64" y2="112" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="60" y1="20" x2="60" y2="108" stroke="#2B4663" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
-  <circle cx="64" cy="35" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="35" r="4.68" fill="#3F648C" stroke="none" />
-  <circle cx="89.11" cy="49.5" r="13" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="89.11" cy="49.5" r="4.68" fill="#3F648C" stroke="none" />
-  <circle cx="89.11" cy="78.5" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="89.11" cy="78.5" r="4.68" fill="#3F648C" stroke="none" />
-  <circle cx="64" cy="93" r="13" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="93" r="4.68" fill="#3F648C" stroke="none" />
-  <circle cx="38.89" cy="78.5" r="13" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="38.89" cy="78.5" r="4.68" fill="#3F648C" stroke="none" />
-  <circle cx="38.89" cy="49.5" r="13" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="38.89" cy="49.5" r="4.68" fill="#3F648C" stroke="none" />
-  <circle cx="64" cy="64" r="10.5" fill="#FFFFFF" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="lumen" />
+  <circle cx="64" cy="47" r="11.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="47" r="3.91" fill="#3F648C" stroke="none" />
+  <circle cx="91.71" cy="55.5" r="11.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="91.71" cy="55.5" r="3.91" fill="#3F648C" stroke="none" />
+  <circle cx="36.29" cy="55.5" r="11.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36.29" cy="55.5" r="3.91" fill="#3F648C" stroke="none" />
+  <path d="M 59.52 26.31 L 60.13 27.56 L 60.93 28.82 L 61.89 30.08 L 62.96 31.33 L 64.08 32.59 L 65.2 33.85 L 66.25 35.1 L 67.19 36.36 L 67.97 37.62 L 68.55 38.87 L 68.9 40.13 L 69 41.38 L 68.84 42.64 L 68.45 43.9 M 59.59 61.49 L 60.23 62.74 L 61.06 64 L 62.04 65.26 L 63.12 66.51 L 64.24 67.77 L 65.35 69.03 L 66.39 70.28 L 67.32 71.54 L 68.07 72.79 L 68.62 74.05 L 68.93 75.31 L 68.99 76.56 L 68.8 77.82 L 68.37 79.08 M 59.67 96.67 L 60.34 97.92 L 61.19 99.18 L 62.19 100.44 L 63.28 101.69 L 64.4 102.95 L 65.51 104.21 L 66.53 105.46 L 67.43 106.72 L 68.16 107.97 L 68.68 109.23 L 68.95 110.49 L 68.98 111.74 L 68.76 113 M 60.17 15 L 60.99 16.26 L 61.95 17.51 L 63.03 18.77 L 64.15 20.03 L 65.26 21.28 L 66.31 22.54 L 67.24 23.79 L 68.01 25.05 L 68.58 26.31 M 59.39 43.9 L 59.07 45.15 L 59.01 46.41 L 59.19 47.67 L 59.62 48.92 L 60.28 50.18 L 61.12 51.44 L 62.1 52.69 L 63.18 53.95 L 64.31 55.21 L 65.42 56.46 L 66.45 57.72 L 67.37 58.97 L 68.11 60.23 L 68.64 61.49 M 59.33 79.08 L 59.05 80.33 L 59.02 81.59 L 59.24 82.85 L 59.7 84.1 L 60.38 85.36 L 61.25 86.62 L 62.25 87.87 L 63.34 89.13 L 64.47 90.38 L 65.57 91.64 L 66.59 92.9 L 67.48 94.15 L 68.2 95.41 L 68.7 96.67" fill="none" stroke="#5B84B1" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 60.65 19.08 L 63.3 19.08 M 59.95 27.25 L 68.85 27.25 M 68.57 43.58 L 59.51 43.58 M 59.11 59.92 L 67.94 59.92 M 64.52 68.08 L 67.47 68.08 M 69 76.25 L 60.79 76.25 M 64.52 84.42 L 59.85 84.42 M 59.11 92.58 L 66.35 92.58 M 62.45 100.75 L 68.64 100.75 M 68.57 108.92 L 62.62 108.92" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68.58 26.31 L 68.91 27.56 L 69 28.82 L 68.83 30.08 L 68.41 31.33 L 67.78 32.59 L 66.95 33.85 L 65.97 35.1 L 64.89 36.36 L 63.77 37.62 L 62.66 38.87 L 61.62 40.13 L 60.69 41.38 L 59.94 42.64 L 59.39 43.9 M 68.64 61.49 L 68.94 62.74 L 68.99 64 L 68.78 65.26 L 68.34 66.51 L 67.67 67.77 L 66.82 69.03 L 65.82 70.28 L 64.74 71.54 L 63.61 72.79 L 62.51 74.05 L 61.48 75.31 L 60.58 76.56 L 59.85 77.82 L 59.33 79.08 M 68.7 96.67 L 68.96 97.92 L 68.97 99.18 L 68.73 100.44 L 68.25 101.69 L 67.56 102.95 L 66.68 104.21 L 65.67 105.46 L 64.58 106.72 L 63.45 107.97 L 62.35 109.23 L 61.34 110.49 L 60.46 111.74 L 59.76 113" fill="none" stroke="#3F648C" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 15 L 62.88 16.26 L 61.82 17.51 L 60.87 18.77 L 60.08 20.03 L 59.48 21.28 L 59.12 22.54 L 59 23.79 L 59.14 25.05 L 59.52 26.31 M 68.45 43.9 L 67.82 45.15 L 67 46.41 L 66.03 47.67 L 64.96 48.92 L 63.84 50.18 L 62.73 51.44 L 61.68 52.69 L 60.75 53.95 L 59.98 55.21 L 59.42 56.46 L 59.09 57.72 L 59 58.97 L 59.18 60.23 L 59.59 61.49 M 68.37 79.08 L 67.72 80.33 L 66.87 81.59 L 65.89 82.85 L 64.8 84.1 L 63.68 85.36 L 62.57 86.62 L 61.53 87.87 L 60.62 89.13 L 59.89 90.38 L 59.35 91.64 L 59.06 92.9 L 59.01 94.15 L 59.22 95.41 L 59.67 96.67" fill="none" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="91.71" cy="72.5" r="11.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="91.71" cy="72.5" r="3.91" fill="#3F648C" stroke="none" />
+  <circle cx="64" cy="81" r="11.5" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="81" r="3.91" fill="#3F648C" stroke="none" />
+  <circle cx="36.29" cy="72.5" r="11.5" fill="#5B84B1" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="36.29" cy="72.5" r="3.91" fill="#3F648C" stroke="none" />
 </svg>

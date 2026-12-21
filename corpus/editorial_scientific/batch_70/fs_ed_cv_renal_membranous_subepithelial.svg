@@ -7,13 +7,17 @@
   <rect x="77" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
   <rect x="93" y="76" width="6" height="18" fill="#FFFFFF" stroke="none" data-role="lumen" />
   <rect x="18" y="62" width="92" height="12" rx="2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 26 62 L 29 42 L 37 42 L 40 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 42 62 L 45 42 L 53 42 L 56 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 58 62 L 61 42 L 69 42 L 72 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 74 62 L 77 42 L 85 42 L 88 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 90 62 L 93 42 L 101 42 L 104 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <ellipse cx="64" cy="30" rx="26" ry="11" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <ellipse cx="64" cy="30" rx="10" ry="5" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 22 62 L 24 44 L 31 44 L 33 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 36 62 L 38 44 L 45 44 L 47 62 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 50 62 L 52 44 L 59 44 L 61 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 64 62 L 66 44 L 73 44 L 75 62 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 78 62 L 80 44 L 87 44 L 89 62 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 92 62 L 94 44 L 101 44 L 103 62 Z" fill="#E6DFEE" stroke="#47355B" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 32.5 56 L 36.5 56 M 46.5 56 L 50.5 56 M 60.5 56 L 64.5 56 M 74.5 56 L 78.5 56 M 88.5 56 L 92.5 56" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="42" cy="30" rx="18" ry="9.5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="86" cy="30" rx="18" ry="9.5" fill="#E6DFEE" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="42" cy="30" rx="7" ry="4" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <ellipse cx="86" cy="30" rx="7" ry="4" fill="#634C7C" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="33" cy="60" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="49" cy="60" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <circle cx="65" cy="60" r="2.8" fill="#634C7C" stroke="#47355B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

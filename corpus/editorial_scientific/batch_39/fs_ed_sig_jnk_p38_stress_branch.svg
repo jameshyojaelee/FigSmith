@@ -4,16 +4,16 @@
   <circle cx="64" cy="24" r="2.7" fill="#E6DFEE" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <line x1="58" y1="32" x2="38" y2="48" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
   <line x1="70" y1="32" x2="90" y2="48" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
-  <rect x="25" y="52" width="26" height="16" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="29.16" y1="60" x2="46.84" y2="60" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="77" y="52" width="26" height="16" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="81.16" y1="60" x2="98.84" y2="60" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 29.2 52 L 46.8 52 Q 51 52 51 56.2 L 51 57.54 L 46.84 59.04 L 51 60.84 L 51 63.8 Q 51 68 46.8 68 L 29.2 68 Q 25 68 25 63.8 L 25 60.84 L 33.32 59.04 L 25 57.54 L 25 56.2 Q 25 52 29.2 52 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="35.32" y1="59.04" x2="45.28" y2="59.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 81.2 52 L 98.8 52 Q 103 52 103 56.2 L 103 57.54 L 98.84 59.04 L 103 60.84 L 103 63.8 Q 103 68 98.8 68 L 81.2 68 Q 77 68 77 63.8 L 77 60.84 L 85.32 59.04 L 77 57.54 L 77 56.2 Q 77 52 81.2 52 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="87.32" y1="59.04" x2="97.28" y2="59.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="38" y1="70" x2="38" y2="84" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
   <line x1="90" y1="70" x2="90" y2="84" stroke="#47355B" stroke-width="1.3" stroke-linecap="round" data-stroke-role="contour" />
   <polygon points="38,85 34.75,79.5 38,80.9 41.25,79.5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="90,85 86.75,79.5 90,80.9 93.25,79.5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="25" y="88.5" width="26" height="15" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="29.16" y1="96" x2="46.84" y2="96" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="77" y="88.5" width="26" height="15" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="81.16" y1="96" x2="98.84" y2="96" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 29.2 88.5 L 46.8 88.5 Q 51 88.5 51 92.7 L 51 93.6 L 46.84 95.1 L 51 96.9 L 51 99.3 Q 51 103.5 46.8 103.5 L 29.2 103.5 Q 25 103.5 25 99.3 L 25 96.9 L 33.32 95.1 L 25 93.6 L 25 92.7 Q 25 88.5 29.2 88.5 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="35.32" y1="95.1" x2="45.28" y2="95.1" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 81.2 88.5 L 98.8 88.5 Q 103 88.5 103 92.7 L 103 93.6 L 98.84 95.1 L 103 96.9 L 103 99.3 Q 103 103.5 98.8 103.5 L 81.2 103.5 Q 77 103.5 77 99.3 L 77 96.9 L 85.32 95.1 L 77 93.6 L 77 92.7 Q 77 88.5 81.2 88.5 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="87.32" y1="95.1" x2="97.28" y2="95.1" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
 </svg>

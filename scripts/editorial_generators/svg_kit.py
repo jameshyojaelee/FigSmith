@@ -294,6 +294,269 @@ def regular_polygon_pts(
     return pts
 
 
+def bdna_helix(
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    amp: float,
+    turns: float,
+    p: Dict[str, str],
+    *,
+    phase0_deg: float = 0.0,
+    groove_deg: float = 130.0,
+    left_handed: bool = False,
+    zigzag: float = 0.0,
+    n_rungs: int | None = None,
+    sw: float = 1.45,
+) -> List[str]:
+    """Mathematically accurate B-DNA (right-handed, 130 deg major/minor groove) or Z-DNA (left-handed).
+
+    Default `groove_deg=130.0` yields the textbook 22 A major groove (230 deg) and
+    12 A minor groove (130 deg) with exact front/back strand depth ordering.
+    Rungs are batched into one clean `<path>` to preserve a lean primitive count.
+    """
+    dx, dy = x2 - x1, y2 - y1
+    length = math.hypot(dx, dy)
+    if length < 1e-6:
+        return []
+    tx, ty = dx / length, dy / length
+    # Right-handed screen normal: (0, 1) for +x axis, (1, 0) for -y (upward) axis.
+    nx, ny = -ty, tx
+    sign = -1.0 if left_handed else 1.0
+    dphi = math.radians(groove_deg)
+    phi0 = math.radians(phase0_deg)
+
+    def strand_pt(u: float, strand: int) -> Tuple[float, float, float]:
+        phi = sign * (2.0 * math.pi * turns * u) + phi0
+        ang = phi if strand == 1 else (phi + sign * dphi)
+        off = amp * math.sin(ang)
+        if zigzag > 0.0:
+            off += zigzag * amp * math.sin(6.0 * ang)
+        z = math.cos(ang)
+        px = x1 + u * dx + off * nx
+        py = y1 + u * dy + off * ny
+        return px, py, z
+
+    # Split into fine samples and group contiguous front/back runs per strand
+    n_steps = max(24, int(turns * 28))
+    back_cmds: List[str] = []
+    front_cmds_s1: List[str] = []
+    front_cmds_s2: List[str] = []
+
+    for strand in (1, 2):
+        pts = [strand_pt(i / n_steps, strand) for i in range(n_steps + 1)]
+        other = [strand_pt(i / n_steps, 3 - strand) for i in range(n_steps + 1)]
+        run: List[Tuple[float, float]] = []
+        run_front: bool | None = None
+
+        def flush_run(rpts: List[Tuple[float, float]], is_front: bool) -> None:
+            if len(rpts) < 2:
+                return
+            seg = f"M {fmt(rpts[0][0])} {fmt(rpts[0][1])} " + " ".join(
+                f"L {fmt(x)} {fmt(y)}" for x, y in rpts[1:]
+            )
+            if not is_front:
+                back_cmds.append(seg)
+            elif strand == 1:
+                front_cmds_s1.append(seg)
+            else:
+                front_cmds_s2.append(seg)
+
+        for i in range(n_steps):
+            mid_z = 0.5 * (pts[i][2] + pts[i + 1][2])
+            mid_oz = 0.5 * (other[i][2] + other[i + 1][2])
+            is_front = mid_z >= mid_oz
+            if run_front is None:
+                run_front = is_front
+                run = [(pts[i][0], pts[i][1]), (pts[i + 1][0], pts[i + 1][1])]
+            elif is_front == run_front:
+                run.append((pts[i + 1][0], pts[i + 1][1]))
+            else:
+                flush_run(run, run_front)
+                run_front = is_front
+                run = [(pts[i][0], pts[i][1]), (pts[i + 1][0], pts[i + 1][1])]
+        if run_front is not None:
+            flush_run(run, run_front)
+
+    # Perpendicular Watson-Crick base-pair rungs (~10.5 bp/turn default, clamped for icon clarity)
+    rungs_count = n_rungs if n_rungs is not None else max(5, min(18, int(round(turns * 9.5))))
+    rung_cmds: List[str] = []
+    for k in range(rungs_count):
+        u = (k + 0.5) / rungs_count
+        p1x, p1y, _ = strand_pt(u, 1)
+        p2x, p2y, _ = strand_pt(u, 2)
+        if math.hypot(p2x - p1x, p2y - p1y) >= 1.8:
+            rung_cmds.append(f"M {fmt(p1x)} {fmt(p1y)} L {fmt(p2x)} {fmt(p2y)}")
+
+    els: List[str] = []
+    if back_cmds:
+        els.append(path(" ".join(back_cmds), fill="none", stroke=p["base"], sw=sw * 0.9, role="detail"))
+    if rung_cmds:
+        els.append(path(" ".join(rung_cmds), fill="none", stroke=p["shade"], sw=0.95, role="detail"))
+    if front_cmds_s2:
+        els.append(path(" ".join(front_cmds_s2), fill="none", stroke=p["shade"], sw=sw, role="contour"))
+    if front_cmds_s1:
+        els.append(path(" ".join(front_cmds_s1), fill="none", stroke=p["stroke"], sw=sw, role="contour"))
+    return els
+
+
+def lipid_bilayer(
+    x1: float,
+    x2: float,
+    y_mid: float,
+    half_thickness: float,
+    p: Dict[str, str],
+    *,
+    curve: float = 0.0,
+    head_r: float = 2.1,
+    pitch_factor: float = 1.15,
+    draw_tails: bool = True,
+    gap_ranges: Sequence[Tuple[float, float]] = (),
+    max_heads_per_leaflet: int = 16,
+) -> List[str]:
+    """Curvature-consistent lipid bilayer with normal-vector offset and independent leaflet pitch.
+
+    Matches `crates/figsmith-bio/src/membrane.rs`:
+      - Outer and inner leaflets offset along the exact curve unit normal N(t)
+      - Continuous curvature guard h_eff = min(h, 0.78/|kappa|) prevents concave self-intersection
+      - Independent arc-length integration per leaflet ensures uniform head spacing without crowding
+      - Paired inward-facing hydrophobic acyl tails batched into a single clean `<path>`
+      - `gap_ranges`: list of `(x_start, x_end)` receptor exclusion spans
+    """
+    xc = 0.5 * (x1 + x2)
+    yc = y_mid + curve
+    n_samp = 64
+
+    def quad_pos(t: float) -> Tuple[float, float]:
+        mt = 1.0 - t
+        qx = mt * mt * x1 + 2.0 * mt * t * xc + t * t * x2
+        qy = mt * mt * y_mid + 2.0 * mt * t * yc + t * t * y_mid
+        return qx, qy
+
+    def quad_frame(t: float) -> Tuple[float, float, float, float, float]:
+        # First & second derivatives of quadratic Bezier
+        dx = 2.0 * (1.0 - t) * (xc - x1) + 2.0 * t * (x2 - xc)
+        dy = 2.0 * (1.0 - t) * (yc - y_mid) + 2.0 * t * (y_mid - yc)
+        ddx = 2.0 * (x2 - 2.0 * xc + x1)
+        ddy = 2.0 * (y_mid - 2.0 * yc + y_mid)
+        sp = math.hypot(dx, dy)
+        if sp < 1e-6:
+            return x1, y_mid, 0.0, 1.0, 0.0
+        tx, ty = dx / sp, dy / sp
+        nx, ny = -ty, tx  # points down for +x
+        kappa = (dx * ddy - dy * ddx) / (sp ** 3)
+        px, py = quad_pos(t)
+        return px, py, nx, ny, kappa
+
+    # Build exact normal-offset top (sigma=-1) and bottom (sigma=+1) leaflet curves
+    top_pts: List[Tuple[float, float]] = []
+    bot_pts: List[Tuple[float, float]] = []
+    frames: List[Tuple[float, float, float, float, float]] = []
+    for i in range(n_samp + 1):
+        t = i / n_samp
+        px, py, nx, ny, kappa = quad_frame(t)
+        frames.append((px, py, nx, ny, kappa))
+        h_top = min(half_thickness, 0.78 / abs(kappa)) if kappa < -1e-6 else half_thickness
+        h_bot = min(half_thickness, 0.78 / abs(kappa)) if kappa > 1e-6 else half_thickness
+        top_pts.append((px - h_top * nx, py - h_top * ny))
+        bot_pts.append((px + h_bot * nx, py + h_bot * ny))
+
+    def in_gap(x: float) -> bool:
+        return any((g0 - head_r) <= x <= (g1 + head_r) for g0, g1 in gap_ranges)
+
+    els: List[str] = []
+    # Hydrophobic core band (only if no gaps split it, otherwise draw per non-gap segment)
+    if not gap_ranges:
+        band_d = (
+            f"M {fmt(top_pts[0][0])} {fmt(top_pts[0][1])} "
+            + " ".join(f"L {fmt(x)} {fmt(y)}" for x, y in top_pts[1::4])
+            + f" L {fmt(top_pts[-1][0])} {fmt(top_pts[-1][1])} "
+            + f"L {fmt(bot_pts[-1][0])} {fmt(bot_pts[-1][1])} "
+            + " ".join(f"L {fmt(x)} {fmt(y)}" for x, y in reversed(bot_pts[1::4]))
+            + f" L {fmt(bot_pts[0][0])} {fmt(bot_pts[0][1])} Z"
+        )
+        els.append(path(band_d, fill=p["tint"], stroke="none"))
+
+    # Independent arc-length sampling per leaflet so inner/concave leaflet never bunches
+    pitch = max(2.0 * head_r * pitch_factor, 4.2)
+    tail_cmds: List[str] = []
+    head_circles: List[Tuple[float, float]] = []
+
+    for leaflet_pts, sign in ((top_pts, -1.0), (bot_pts, 1.0)):
+        arc = [0.0]
+        for i in range(1, len(leaflet_pts)):
+            arc.append(arc[-1] + math.hypot(
+                leaflet_pts[i][0] - leaflet_pts[i - 1][0],
+                leaflet_pts[i][1] - leaflet_pts[i - 1][1],
+            ))
+        total_len = arc[-1]
+        n_heads = max(3, min(max_heads_per_leaflet, int(total_len / pitch) + 1))
+        for k in range(n_heads):
+            target = (k + 0.5) * total_len / n_heads
+            # Binary/linear lookup in arc
+            idx = 0
+            while idx + 1 < len(arc) and arc[idx + 1] < target:
+                idx += 1
+            seg_len = max(1e-6, arc[idx + 1] - arc[idx])
+            frac = (target - arc[idx]) / seg_len
+            hx = leaflet_pts[idx][0] + frac * (leaflet_pts[idx + 1][0] - leaflet_pts[idx][0])
+            hy = leaflet_pts[idx][1] + frac * (leaflet_pts[idx + 1][1] - leaflet_pts[idx][1])
+            if in_gap(hx):
+                continue
+            head_circles.append((hx, hy))
+            if draw_tails:
+                px, py, nx, ny, _ = frames[min(idx, len(frames) - 1)]
+                tx, ty = ny, -nx  # unit tangent along curve
+                # Paired inward-facing hydrophobic acyl tails pointing toward spine
+                tail_len = max(1.6, half_thickness - head_r - 0.6)
+                for side in (-0.42, 0.42):
+                    sx = hx + side * head_r * tx - sign * head_r * 0.85 * nx
+                    sy = hy + side * head_r * ty - sign * head_r * 0.85 * ny
+                    ex = sx - sign * tail_len * nx
+                    ey = sy - sign * tail_len * ny
+                    tail_cmds.append(f"M {fmt(sx)} {fmt(sy)} L {fmt(ex)} {fmt(ey)}")
+
+    if tail_cmds:
+        els.append(path(" ".join(tail_cmds), fill="none", stroke=p["shade"], sw=0.9, role="detail"))
+
+    # Leaflet contour rails (skip gaps cleanly)
+    for leaflet_pts in (top_pts, bot_pts):
+        run: List[Tuple[float, float]] = []
+        rail_cmds: List[str] = []
+        for x, y in leaflet_pts[::2]:
+            if in_gap(x):
+                if len(run) >= 2:
+                    rail_cmds.append(
+                        f"M {fmt(run[0][0])} {fmt(run[0][1])} "
+                        + " ".join(f"L {fmt(rx)} {fmt(ry)}" for rx, ry in run[1:])
+                    )
+                run = []
+            else:
+                run.append((x, y))
+        if len(run) >= 2:
+            rail_cmds.append(
+                f"M {fmt(run[0][0])} {fmt(run[0][1])} "
+                + " ".join(f"L {fmt(rx)} {fmt(ry)}" for rx, ry in run[1:])
+            )
+        if rail_cmds:
+            els.append(path(" ".join(rail_cmds), fill="none", stroke=p["stroke"], sw=1.15, role="contour"))
+
+    # Batch polar head circles as clean sub-paths when many heads exist to stay well within primitive cap
+    if len(head_circles) <= 18:
+        for hx, hy in head_circles:
+            els.append(circle(hx, hy, head_r, fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+    else:
+        r_s = fmt(head_r)
+        r2_s = fmt(2.0 * head_r)
+        cmds = [
+            f"M {fmt(hx - head_r)} {fmt(hy)} a {r_s} {r_s} 0 1 0 {r2_s} 0 a {r_s} {r_s} 0 1 0 -{r2_s} 0"
+            for hx, hy in head_circles
+        ]
+        els.append(path(" ".join(cmds), fill=p["base"], stroke=p["stroke"], sw=0.9, role="detail"))
+    return els
+
+
 def svg_doc(comment: str, elements: Sequence[str]) -> str:
     safe_comment = comment.replace("--", "-")
     lines = [

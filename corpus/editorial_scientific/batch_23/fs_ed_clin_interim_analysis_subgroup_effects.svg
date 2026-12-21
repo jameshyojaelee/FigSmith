@@ -2,14 +2,12 @@
   <!-- Interim analysis (subgroup effects) (fs_ed_clin_interim_analysis_subgroup_effects) | Palette: muted_ochre -->
   <rect x="22" y="21" width="83" height="63" rx="6" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="28" y="27" width="71" height="50" rx="3" fill="#FFFFFF" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 52 33 V 69" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 35 38 H 55" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 43 46 H 63" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 49 54 H 69" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="40" y="36" width="4" height="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="51" y="44" width="4" height="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <rect x="57" y="52" width="4" height="4" fill="#F4EAD2" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 42 63 L 50 60 L 58 63 L 50 66 Z" fill="#9E742B" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="56" y1="33" x2="56" y2="69" stroke="#73531D" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2" />
+  <path d="M 36 38 H 52 M 36 36.6 V 39.4 M 52 36.6 V 39.4 M 41 46 H 55 M 41 44.6 V 47.4 M 55 44.6 V 47.4 M 38 54 H 50 M 38 52.6 V 55.4 M 50 52.6 V 55.4" fill="none" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42" y="36" width="4" height="4" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="45.5" y="43.5" width="5" height="5" fill="#C99A49" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="42" y="52" width="4" height="4" fill="#F4EAD2" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="41,64 46,61 51,64 46,67" fill="#9E742B" stroke="#73531D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <rect x="75" y="30" width="19" height="7" rx="1" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 76 45 H 94" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 76 51 H 87" fill="none" stroke="#73531D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

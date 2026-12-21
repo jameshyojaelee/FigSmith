@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_org_sec_golgi_outpost_dendrite: Dendritic Golgi outpost -->
-  <path d="M 29.83 38 Q 64 46 98.17 38 C 103.17 38 103.17 45.5 98.17 45.5 Q 64 53.5 29.83 45.5 C 24.83 45.5 24.83 38 29.83 38 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 20 55 Q 64 63 108 55 C 113 55 113 62.5 108 62.5 Q 64 70.5 20 62.5 C 15 62.5 15 55 20 55 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 29.83 72 Q 64 80 98.17 72 C 103.17 72 103.17 79.5 98.17 79.5 Q 64 87.5 29.83 79.5 C 24.83 79.5 24.83 72 29.83 72 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 29.83 38 Q 64 30 98.17 38 C 103.17 38 103.17 45.5 98.17 45.5 Q 64 37.5 29.83 45.5 C 24.83 45.5 24.83 38 29.83 38 Z" fill="#F4EAD2" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 20 55 Q 64 47 108 55 C 113 55 113 62.5 108 62.5 Q 64 54.5 20 62.5 C 15 62.5 15 55 20 55 Z" fill="#C99A49" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 29.83 72 Q 64 64 98.17 72 C 103.17 72 103.17 79.5 98.17 79.5 Q 64 71.5 29.83 79.5 C 24.83 79.5 24.83 72 29.83 72 Z" fill="#9E742B" stroke="#73531D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="52" cy="18" r="3.6" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="76" cy="18" r="3.6" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="22" cy="84" r="4.2" fill="#C99A49" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

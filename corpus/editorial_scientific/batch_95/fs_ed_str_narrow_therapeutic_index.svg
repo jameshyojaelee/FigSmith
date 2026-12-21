@@ -4,7 +4,7 @@
   <line x1="22" y1="42" x2="108" y2="42" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
   <line x1="22" y1="78" x2="108" y2="78" stroke="#783526" stroke-width="1.05" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3,2.5" />
   <polyline points="22,20 22,104 108,104" fill="none" stroke="#783526" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polyline points="22,102 32,66 42,82 52,52 62,68 72,48 82,64 92,48 104,64" fill="none" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 104 Q 26 70 32 66 Q 36 78 42 82 Q 46 56 52 52 Q 56 64 62 68 Q 66 50 72 48 Q 76 60 82 64 Q 86 50 92 48 Q 98 60 105 65" fill="none" stroke="#A14D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="42" y1="104" x2="42" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="62" y1="104" x2="62" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="82" y1="104" x2="82" y2="108" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />

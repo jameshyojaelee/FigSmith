@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Displacement D-loop triplex structure (fs_ed_epi_d_loop_displacement_strand) | Palette: slate_blue -->
-  <line x1="22" y1="58" x2="22" y2="66" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="28" y1="58" x2="28" y2="66" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="34" y1="58" x2="34" y2="66" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="16" y1="58" x2="40" y2="58" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="16" y1="66" x2="40" y2="66" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="94" y1="58" x2="94" y2="66" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="100" y1="58" x2="100" y2="66" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="106" y1="58" x2="106" y2="66" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="88" y1="58" x2="112" y2="58" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="88" y1="66" x2="112" y2="66" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 16 66 L 17 66.21 L 18 66.35 L 19 66.41 L 20 66.4 L 21 66.31 L 22 66.15 L 23 65.91 L 24 65.62 L 25 65.25 L 26 64.84 L 27 64.37 L 28 63.87 L 29 63.33 L 30 62.77 L 31 62.19 L 32 61.62 L 33 61.04 L 34 60.49 L 35 59.96 L 36 59.47 L 37 59.02 L 38 58.62 L 39 58.28 L 40 58" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 20 59.47 L 20 66.4 M 36 66.4 L 36 59.47" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 16 58 L 17 58.28 L 18 58.62 L 19 59.02 L 20 59.47 L 21 59.96 L 22 60.49 L 23 61.04 L 24 61.62 L 25 62.19 L 26 62.77 L 27 63.33 L 28 63.87 L 29 64.37 L 30 64.84 L 31 65.25 L 32 65.62 L 33 65.91 L 34 66.15 L 35 66.31 L 36 66.4 L 37 66.41 L 38 66.35 L 39 66.21 L 40 66" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 88 66 L 89 66.21 L 90 66.35 L 91 66.41 L 92 66.4 L 93 66.31 L 94 66.15 L 95 65.91 L 96 65.62 L 97 65.25 L 98 64.84 L 99 64.37 L 100 63.87 L 101 63.33 L 102 62.77 L 103 62.19 L 104 61.62 L 105 61.04 L 106 60.49 L 107 59.96 L 108 59.47 L 109 59.02 L 110 58.62 L 111 58.28 L 112 58" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 92 59.47 L 92 66.4 M 108 66.4 L 108 59.47" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 88 58 L 89 58.28 L 90 58.62 L 91 59.02 L 92 59.47 L 93 59.96 L 94 60.49 L 95 61.04 L 96 61.62 L 97 62.19 L 98 62.77 L 99 63.33 L 100 63.87 L 101 64.37 L 102 64.84 L 103 65.25 L 104 65.62 L 105 65.91 L 106 66.15 L 107 66.31 L 108 66.4 L 109 66.41 L 110 66.35 L 111 66.21 L 112 66" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 40 58 C 50 32 78 32 88 58" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 40 66 C 54 70 74 70 88 66" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 20 92 L 42 92 C 48 92 48 64 56 64 L 78 64" fill="none" stroke="#3F648C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />

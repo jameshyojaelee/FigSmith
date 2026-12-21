@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- CYLD K63/M1 deubiquitinase brake (fs_ed_sig_cyld_deubiquitinase) -->
   <rect x="24" y="34" width="80" height="14" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="31" y="54" width="26" height="20" rx="5" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="35.16" y1="64" x2="52.84" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="71" y="54" width="26" height="20" rx="5" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="75.16" y1="64" x2="92.84" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 35.2 54 L 52.8 54 Q 57 54 57 58.2 L 57 61.3 L 52.84 62.8 L 57 64.6 L 57 69.8 Q 57 74 52.8 74 L 35.2 74 Q 31 74 31 69.8 L 31 64.6 L 39.32 62.8 L 31 61.3 L 31 58.2 Q 31 54 35.2 54 Z" fill="#94A3B8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="41.32" y1="62.8" x2="51.28" y2="62.8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 75.2 54 L 92.8 54 Q 97 54 97 58.2 L 97 61.3 L 92.84 62.8 L 97 64.6 L 97 69.8 Q 97 74 92.8 74 L 75.2 74 Q 71 74 71 69.8 L 71 64.6 L 79.32 62.8 L 71 61.3 L 71 58.2 Q 71 54 75.2 54 Z" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="81.32" y1="62.8" x2="91.28" y2="62.8" stroke="#334155" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="64" y1="76" x2="64" y2="92" stroke="#334155" stroke-width="1.35" stroke-linecap="round" data-stroke-role="contour" />
   <polygon points="64,93 60.42,86.95 64,88.49 67.58,86.95" fill="#64748B" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="44" cy="102" r="3.5" fill="#E2E8F0" stroke="#334155" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />

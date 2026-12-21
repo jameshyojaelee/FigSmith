@@ -1,12 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_str_tetrazole_acid_isostere: Tetrazole carboxylic bioisostere -->
-  <polygon points="64,36 90.63,55.35 80.46,86.65 47.54,86.65 37.37,55.35" fill="#E6DFEE" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 48.32 64 A 15.68 15.68 0 1 0 79.68 64 A 15.68 15.68 0 1 0 48.32 64 Z" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3.5,2.5" />
-  <circle cx="64" cy="36" r="5.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="90.63" cy="55.35" r="5.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="80.46" cy="86.65" r="5.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="47.54" cy="86.65" r="5.2" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="37.37" cy="55.35" r="2.5" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="7.84" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="64" y1="36" x2="80.46" y2="86.65" stroke="#47355B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2,2.5" />
+  <polygon points="64,36 90.63,55.35 80.46,86.65 47.54,86.65 37.37,55.35" fill="#E6DFEE" stroke="none" />
+  <line x1="64" y1="36" x2="90.63" y2="55.35" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="90.63" y1="55.35" x2="80.46" y2="86.65" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="80.46" y1="86.65" x2="47.54" y2="86.65" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="47.54" y1="86.65" x2="37.37" y2="55.35" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="37.37" y1="55.35" x2="64" y2="36" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 50 64 A 14 14 0 1 0 78 64 A 14 14 0 1 0 50 64 Z" fill="none" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" stroke-dasharray="3.2,2.2" />
+  <circle cx="64" cy="36" r="5" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="36" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="90.63" cy="55.35" r="5" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="90.63" cy="55.35" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="80.46" cy="86.65" r="5" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="80.46" cy="86.65" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="47.54" cy="86.65" r="5" fill="#634C7C" stroke="#47355B" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="47.54" cy="86.65" r="1.8" fill="#E6DFEE" stroke="none" />
+  <circle cx="37.37" cy="55.35" r="2.4" fill="#846B9E" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

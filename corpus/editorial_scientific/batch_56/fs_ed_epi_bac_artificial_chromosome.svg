@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Bacterial artificial chromosome (BAC) vector (fs_ed_epi_bac_artificial_chromosome) | Palette: lab_graphite -->
-  <circle cx="50" cy="64" r="24" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="50" cy="64" r="19" fill="none" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="78" cy="64" r="24" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="78" cy="64" r="19" fill="none" stroke="#334155" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="52" r="4.5" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="76" r="4.5" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="28" y1="64" x2="33" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="95" y1="64" x2="100" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <circle cx="50" cy="64" r="23" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="50" cy="64" r="18.5" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 68 43 A 23 23 0 1 1 58 46" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 68 48 A 18.5 18.5 0 1 1 61 50" fill="none" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 59 79 A 23 23 0 0 0 70 86" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 59 79 A 23 23 0 0 0 70 86" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="27" y1="64" x2="32" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="96" y1="64" x2="101" y2="64" stroke="#334155" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
   <rect x="20" y="102" width="88" height="6" rx="2" fill="#E2E8F0" stroke="#334155" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

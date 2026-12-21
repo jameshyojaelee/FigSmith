@@ -7,7 +7,7 @@
   <line x1="42" y1="26" x2="42" y2="102" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
   <line x1="64" y1="26" x2="64" y2="102" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
   <line x1="86" y1="26" x2="86" y2="102" stroke="#C86D58" stroke-width="0.85" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="2.5 2.5" />
-  <polyline points="22,74 28,36 34,86 41,35 48,86 55,36 62,86 69,35 76,86 83,36 90,86 97,36 104,82" fill="none" stroke="#783526" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 22 72 C 25 34, 31 34, 34 72 C 36 86, 38 86, 40 72 C 43 34, 49 34, 52 72 C 54 86, 56 86, 58 72 C 61 34, 67 34, 70 72 C 72 86, 74 86, 76 72 C 79 34, 85 34, 88 72 C 90 86, 92 86, 94 72 C 97 34, 102 34, 105 72" fill="none" stroke="#783526" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="26" y1="30" x2="102" y2="30" stroke="#783526" stroke-width="1.15" stroke-linecap="round" data-stroke-role="detail" />
   <path d="M 99.14 31.65 L 102 30 L 99.14 28.35" fill="none" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

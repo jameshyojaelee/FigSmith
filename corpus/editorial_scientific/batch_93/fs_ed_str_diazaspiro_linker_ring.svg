@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- fs_ed_str_diazaspiro_linker_ring: Diazaspiro rigid linker -->
-  <polygon points="64,64 54,81.32 34,81.32 24,64 34,46.68 54,46.68" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="64,64 84,44 104,64 84,84" fill="#5B84B1" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="64" cy="64" r="5.5" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="44" cy="64" r="5" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="84" cy="64" r="5" fill="none" stroke="#2B4663" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="2.4" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="24" cy="64" r="2.4" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="2.4" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <circle cx="104" cy="64" r="2.4" fill="#3F648C" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="64,64 54,81.32 34,81.32 24,64 34,46.68 54,46.68" fill="#DCE7F3" stroke="none" />
+  <polygon points="64,64 84,44 104,64 84,84" fill="#5B84B1" stroke="none" />
+  <line x1="64" y1="64" x2="54" y2="81.32" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="54" y1="81.32" x2="34" y2="81.32" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="34" y1="81.32" x2="24" y2="64" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="24" y1="64" x2="34" y2="46.68" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="34" y1="46.68" x2="54" y2="46.68" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="54" y1="46.68" x2="64" y2="64" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="64" y1="64" x2="84" y2="44" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="44" x2="104" y2="64" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="104" y1="64" x2="84" y2="84" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <line x1="84" y1="84" x2="64" y2="64" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="5.2" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="64" cy="64" r="1.8" fill="#DCE7F3" stroke="none" />
 </svg>

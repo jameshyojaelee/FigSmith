@@ -2,18 +2,18 @@
   <!-- JIP scaffolded JNK stress relay (fs_ed_sig_jip_jnk_scaffold) -->
   <rect x="28" y="22" width="14" height="84" rx="6" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="42" y1="34" x2="52" y2="34" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="56" y="26" width="36" height="16" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="61.76" y1="34" x2="86.24" y2="34" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 60.2 26 L 87.8 26 Q 92 26 92 30.2 L 92 31.54 L 86.24 33.04 L 92 34.84 L 92 37.8 Q 92 42 87.8 42 L 60.2 42 Q 56 42 56 37.8 L 56 34.84 L 67.52 33.04 L 56 31.54 L 56 30.2 Q 56 26 60.2 26 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="69.52" y1="33.04" x2="84.08" y2="33.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="74" y1="43" x2="74" y2="54" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
   <polygon points="74,55 71.08,50.05 74,51.31 76.92,50.05" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="42" y1="64" x2="52" y2="64" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="56" y="56" width="36" height="16" rx="5" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="61.76" y1="64" x2="86.24" y2="64" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 60.2 56 L 87.8 56 Q 92 56 92 60.2 L 92 61.54 L 86.24 63.04 L 92 64.84 L 92 67.8 Q 92 72 87.8 72 L 60.2 72 Q 56 72 56 67.8 L 56 64.84 L 67.52 63.04 L 56 61.54 L 56 60.2 Q 56 56 60.2 56 Z" fill="#846B9E" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="69.52" y1="63.04" x2="84.08" y2="63.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <line x1="74" y1="73" x2="74" y2="84" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
   <polygon points="74,85 71.08,80.05 74,81.31 76.92,80.05" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <line x1="42" y1="94" x2="52" y2="94" stroke="#47355B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" />
-  <rect x="56" y="86" width="36" height="16" rx="5" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="61.76" y1="94" x2="86.24" y2="94" stroke="#47355B" stroke-width="1" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 60.2 86 L 87.8 86 Q 92 86 92 90.2 L 92 91.54 L 86.24 93.04 L 92 94.84 L 92 97.8 Q 92 102 87.8 102 L 60.2 102 Q 56 102 56 97.8 L 56 94.84 L 67.52 93.04 L 56 91.54 L 56 90.2 Q 56 86 60.2 86 Z" fill="#634C7C" stroke="#47355B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <line x1="69.52" y1="93.04" x2="84.08" y2="93.04" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <circle cx="98" cy="64" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
   <circle cx="98" cy="94" r="3" fill="#E6DFEE" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" data-role="phospho" />
   <polygon points="29.5,24 26.75,28.76 21.25,28.76 18.5,24 21.25,19.24 26.75,19.24" fill="#846B9E" stroke="#47355B" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

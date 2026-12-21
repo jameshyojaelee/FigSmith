@@ -1,23 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- DNA replication fork (fs_ed_epi_replication_fork_standard) | Palette: slate_blue -->
-  <line x1="23.67" y1="60" x2="23.67" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="29.33" y1="60" x2="29.33" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="35" y1="60" x2="35" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="40.67" y1="60" x2="40.67" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="46.33" y1="60" x2="46.33" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="18" y1="60" x2="52" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="18" y1="68" x2="52" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 35 68 L 36.21 67.48 L 37.43 66.79 L 38.64 65.96 L 39.86 65.04 L 41.07 64.06 L 42.29 63.07 L 43.5 62.13 L 44.71 61.29 L 45.93 60.58 L 47.14 60.05 L 48.36 59.71 L 49.57 59.59 L 50.79 59.69 L 52 60 M 18 68 L 19.21 68.31 L 20.43 68.41 L 21.64 68.29 L 22.86 67.95 L 24.07 67.42 L 25.29 66.71 L 26.5 65.87 L 27.71 64.93 L 28.93 63.94 L 30.14 62.96 L 31.36 62.04 L 32.57 61.21 L 33.79 60.52 L 35 60" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 21.4 61.86 L 21.4 68.33 M 28.2 67.01 L 28.2 64.54 M 35 68 L 35 60 M 41.8 63.46 L 41.8 60.99 M 48.6 59.67 L 48.6 66.14" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 35 60 L 36.21 59.69 L 37.43 59.59 L 38.64 59.71 L 39.86 60.05 L 41.07 60.58 L 42.29 61.29 L 43.5 62.13 L 44.71 63.07 L 45.93 64.06 L 47.14 65.04 L 48.36 65.96 L 49.57 66.79 L 50.79 67.48 L 52 68" fill="none" stroke="#3F648C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 18 60 L 19.21 60.52 L 20.43 61.21 L 21.64 62.04 L 22.86 62.96 L 24.07 63.94 L 25.29 64.93 L 26.5 65.87 L 27.71 66.71 L 28.93 67.42 L 30.14 67.95 L 31.36 68.29 L 32.57 68.41 L 33.79 68.31 L 35 68" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 52 60 C 66 58 76 34 110 34" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 52 68 C 66 70 76 94 110 94" fill="none" stroke="#2B4663" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 108 42 L 76 42 C 70 42 64 52 60 56" fill="none" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="58,58 64.03,56.25 59.75,51.97" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="66" y1="86" x2="80" y2="86" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="66" y1="86" x2="70" y2="86" stroke="#5B84B1" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="81,86 76.8,83.69 76.8,88.31" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="84" y1="86" x2="96" y2="86" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="84" y1="86" x2="88" y2="86" stroke="#5B84B1" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="97,86 92.8,83.69 92.8,88.31" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="100" y1="86" x2="110" y2="86" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="100" y1="86" x2="104" y2="86" stroke="#5B84B1" stroke-width="1.5" stroke-linecap="round" data-stroke-role="contour" />
-  <polygon points="111,86 106.8,83.69 106.8,88.31" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 78 34 L 78 42 M 88 34 L 88 42 M 98 34 L 98 42" fill="none" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="66" y1="86" x2="79" y2="86" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="66" cy="86" r="2.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="80,86 76,83.8 76,88.2" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="83" y1="86" x2="95" y2="86" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="83" cy="86" r="2.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="96,86 92,83.8 92,88.2" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="99" y1="86" x2="109" y2="86" stroke="#3F648C" stroke-width="1.45" stroke-linecap="round" data-stroke-role="contour" />
+  <circle cx="99" cy="86" r="2.2" fill="#5B84B1" stroke="#2B4663" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <polygon points="110,86 106,83.8 106,88.2" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 72 86 L 72 94 M 89 86 L 89 94 M 104 86 L 104 94" fill="none" stroke="#5B84B1" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

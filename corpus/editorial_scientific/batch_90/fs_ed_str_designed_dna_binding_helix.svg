@@ -3,17 +3,17 @@
   <path d="M 46.34 36.51 Q 51.74 17.66 57.13 28.66" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 69.34 91.49 Q 74.74 110.34 80.13 99.34" fill="none" stroke="#2B4663" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 40.26 35.33 L 28.04 98.16 A 6.2 6.2 0 0 1 40.22 100.52 L 52.43 37.7 A 6.2 6.2 0 0 1 40.26 35.33 Z" fill="#5B84B1" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="48.04" y1="51.94" x2="38.54" y2="52.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="44.98" y1="67.65" x2="35.49" y2="68.2" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="41.93" y1="83.36" x2="32.44" y2="83.91" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="38.54" y1="53.1" x2="48.04" y2="51.34" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="35.49" y1="68.8" x2="44.98" y2="67.05" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="32.44" y1="84.51" x2="41.93" y2="82.76" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <path d="M 51.04 29.84 L 63.26 92.67 A 6.2 6.2 0 0 1 75.43 90.3 L 63.22 27.48 A 6.2 6.2 0 0 1 51.04 29.84 Z" fill="#DCE7F3" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="64.93" y1="42.24" x2="55.44" y2="46.49" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="67.98" y1="57.95" x2="58.49" y2="62.2" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="71.04" y1="73.66" x2="61.54" y2="77.9" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="55.44" y1="47.09" x2="64.93" y2="41.64" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="58.49" y1="62.8" x2="67.98" y2="57.35" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="61.54" y1="78.5" x2="71.04" y2="73.06" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <path d="M 86.26 35.33 L 74.04 98.16 A 6.2 6.2 0 0 1 86.22 100.52 L 98.43 37.7 A 6.2 6.2 0 0 1 86.26 35.33 Z" fill="#3F648C" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="94.04" y1="51.94" x2="84.54" y2="52.5" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="90.98" y1="67.65" x2="81.49" y2="68.2" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="87.93" y1="83.36" x2="78.44" y2="83.91" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="84.54" y1="53.1" x2="94.04" y2="51.34" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="81.49" y1="68.8" x2="90.98" y2="67.05" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <line x1="78.44" y1="84.51" x2="87.93" y2="82.76" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
   <polygon points="72.23,68.75 64,73.5 55.77,68.75 55.77,59.25 64,54.5 72.23,59.25" fill="#3F648C" stroke="#2B4663" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <circle cx="64" cy="64" r="2.8" fill="#DCE7F3" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

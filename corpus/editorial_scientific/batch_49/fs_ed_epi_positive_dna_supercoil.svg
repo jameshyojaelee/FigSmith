@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Positively supercoiled plectonemic DNA (fs_ed_epi_positive_dna_supercoil) | Palette: terracotta -->
-  <path d="M 22 64 C 22 40 44 40 50 64 C 56 88 72 88 78 64 C 84 40 106 40 106 64" fill="none" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 22 64 C 22 88 44 88 50 64 C 56 40 72 40 78 64 C 84 88 106 88 106 64" fill="none" stroke="#C86D58" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <circle cx="36" cy="64" r="4" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="36" y1="54" x2="36" y2="74" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <circle cx="64" cy="64" r="4" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="64" y1="54" x2="64" y2="74" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <circle cx="92" cy="64" r="4" fill="#F3DDD7" stroke="#783526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="92" y1="54" x2="92" y2="74" stroke="#783526" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
+  <path d="M 34 50 C 16 42 16 86 34 78" fill="none" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 94 50 C 112 42 112 86 94 78" fill="none" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 78 C 42 74 44 54 53 50 M 53 78 C 62 78 66 50 75 50 M 75 78 C 84 78 86 54 94 50" fill="none" stroke="#783526" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 34 50 C 38 52 40 56 41 60 M 45 69 C 47 74 50 78 53 78 M 53 50 C 57 50 60 55 62 60 M 66 69 C 68 74 71 78 75 78 M 75 50 C 79 50 82 55 84 60 M 88 69 C 90 74 92 76 94 78" fill="none" stroke="#C86D58" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 24 58 L 28 60 M 24 70 L 28 68 M 104 58 L 100 60 M 104 70 L 100 68" fill="none" stroke="#A14D3A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="43" cy="64" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="64" cy="64" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="85" cy="64" r="2.2" fill="#F3DDD7" stroke="#783526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <path d="M 54 26 C 60 20 68 20 74 26" fill="none" stroke="#A14D3A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
   <polygon points="76,27 73.58,22.08 70.55,26.41" fill="#A14D3A" stroke="#783526" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
 </svg>

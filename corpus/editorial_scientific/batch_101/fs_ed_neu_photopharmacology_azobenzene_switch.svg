@@ -1,15 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Photopharmacological tethered ligand switch (fs_ed_neu_photopharmacology_azobenzene_switch) -->
-  <rect x="16" y="52" width="24" height="24" rx="2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="18" y1="64" x2="38" y2="64" stroke="#9E742B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
-  <rect x="88" y="52" width="24" height="24" rx="2" fill="#F4EAD2" stroke="#73531D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="90" y1="64" x2="110" y2="64" stroke="#9E742B" stroke-width="0.9" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2.5" />
-  <rect x="40.2" y="44" width="5.6" height="40" rx="2.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="54.2" y="44" width="5.6" height="40" rx="2.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="68.2" y="44" width="5.6" height="40" rx="2.5" fill="#C99A49" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <rect x="82.2" y="44" width="5.6" height="40" rx="2.5" fill="#9E742B" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <polygon points="48,16 80,16 70,42 58,42" fill="#F4EAD2" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <line x1="64" y1="18" x2="64" y2="38" stroke="#9E742B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
+  <path d="M 17.88 53.89 L 18.59 62.91 M 19.43 53.77 L 20.14 62.79 M 24.85 53.38 L 25.46 62.41 M 26.4 53.28 L 27.01 62.31 M 31.82 52.96 L 32.31 61.99 M 33.37 52.87 L 33.86 61.91 M 38.79 52.62 L 39.19 61.66 M 40.35 52.55 L 40.75 61.59 M 45.77 52.36 L 46.05 61.4 M 47.32 52.31 L 47.61 61.35 M 80.68 52.31 L 80.42 61.36 M 82.23 52.36 L 81.97 61.4 M 87.66 52.55 L 87.28 61.59 M 89.21 52.61 L 88.83 61.66 M 94.63 52.87 L 94.16 61.91 M 96.19 52.96 L 95.72 61.99 M 101.6 53.28 L 101.02 62.31 M 103.15 53.38 L 102.57 62.41 M 108.57 53.77 L 107.89 62.79 M 110.12 53.89 L 109.44 62.91 M 19.41 73.68 L 18.71 64.66 M 20.96 73.56 L 20.26 64.54 M 26.14 73.2 L 25.53 64.17 M 27.69 73.09 L 27.08 64.06 M 32.87 72.78 L 32.38 63.75 M 34.43 72.7 L 33.93 63.66 M 39.61 72.45 L 39.21 63.41 M 41.16 72.39 L 40.76 63.34 M 86.83 72.39 L 87.21 63.35 M 88.38 72.45 L 88.76 63.41 M 93.57 72.7 L 94.04 63.66 M 95.12 72.78 L 95.59 63.74 M 100.31 73.09 L 100.89 64.06 M 101.86 73.19 L 102.45 64.16 M 107.04 73.56 L 107.72 64.54 M 108.58 73.68 L 109.27 64.66" fill="none" stroke="#9E742B" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 15.04 52.54 L 18.1 52.29 L 21.16 52.06 L 24.22 51.85 L 27.28 51.65 L 30.34 51.46 L 33.4 51.3 L 36.46 51.15 L 39.52 51.01 L 42.58 50.89 L 45.64 50.79 M 82.36 50.79 L 85.42 50.89 L 88.48 51.01 L 91.54 51.15 L 94.6 51.3 L 97.66 51.46 L 100.72 51.65 L 103.78 51.85 L 106.84 52.06 L 109.9 52.29 L 112.96 52.54" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 16.96 75.46 L 19.9 75.22 L 22.84 75 L 25.78 74.79 L 28.72 74.6 L 31.66 74.43 L 34.6 74.27 L 37.54 74.12 L 40.48 73.99 L 43.42 73.88 L 46.36 73.78 M 81.64 73.78 L 84.58 73.88 L 87.52 73.99 L 90.46 74.12 L 93.4 74.27 L 96.34 74.43 L 99.28 74.6 L 102.22 74.79 L 105.16 75 L 108.1 75.22 L 111.04 75.46" fill="none" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <circle cx="18.53" cy="52.26" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="25.52" cy="51.76" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="32.51" cy="51.34" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="39.5" cy="51.01" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="46.5" cy="50.76" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="81.5" cy="50.76" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="88.5" cy="51.01" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="95.49" cy="51.34" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="102.48" cy="51.76" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="109.47" cy="52.26" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="20.31" cy="75.19" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="27.02" cy="74.71" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="33.74" cy="74.31" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="40.46" cy="73.99" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="87.54" cy="73.99" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="94.26" cy="74.31" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="100.98" cy="74.71" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <circle cx="107.69" cy="75.19" r="1.85" fill="#C99A49" stroke="#73531D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M52 44 Q56 37 60 44 M60 84 Q64 91 68 84 M68 44 Q72 37 76 44" fill="none" stroke="#73531D" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <rect x="49.1" y="44" width="5.8" height="40" rx="2.4" fill="#C99A49" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="57.1" y="44" width="5.8" height="40" rx="2.4" fill="#9E742B" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="65.1" y="44" width="5.8" height="40" rx="2.4" fill="#C99A49" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <rect x="73.1" y="44" width="5.8" height="40" rx="2.4" fill="#9E742B" stroke="#73531D" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <polygon points="48,16 80,16 70,39 58,39" fill="#F4EAD2" stroke="#73531D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <line x1="64" y1="18" x2="64" y2="36" stroke="#9E742B" stroke-width="1.2" stroke-linecap="round" data-stroke-role="detail" stroke-dasharray="3 2" />
   <line x1="60" y1="46" x2="60" y2="102" stroke="#73531D" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />
   <polygon points="58.04,101.95 60,106 61.96,101.95" fill="#73531D" stroke="none" />
   <line x1="68" y1="102" x2="68" y2="46" stroke="#9E742B" stroke-width="1.25" stroke-linecap="round" data-stroke-role="contour" />

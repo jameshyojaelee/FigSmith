@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Nucleotide excision repair (NER) bubble (fs_ed_epi_ner_excision_bubble) | Palette: slate_blue -->
-  <line x1="21" y1="60" x2="21" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="26" y1="60" x2="26" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="31" y1="60" x2="31" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="16" y1="60" x2="36" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="16" y1="68" x2="36" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="97" y1="60" x2="97" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="102" y1="60" x2="102" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="107" y1="60" x2="107" y2="68" stroke="#2B4663" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="92" y1="60" x2="112" y2="60" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
-  <line x1="92" y1="68" x2="112" y2="68" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" data-stroke-role="contour" />
+  <path d="M 16 68 L 16.83 68.21 L 17.67 68.35 L 18.5 68.41 L 19.33 68.4 L 20.17 68.31 L 21 68.15 L 21.83 67.91 L 22.67 67.62 L 23.5 67.25 L 24.33 66.84 L 25.17 66.37 L 26 65.87 L 26.83 65.33 L 27.67 64.77 L 28.5 64.19 L 29.33 63.62 L 30.17 63.04 L 31 62.49 L 31.83 61.96 L 32.67 61.47 L 33.5 61.02 L 34.33 60.62 L 35.17 60.28 L 36 60" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 19.33 61.47 L 19.33 68.4 M 32.67 68.4 L 32.67 61.47" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 16 60 L 16.83 60.28 L 17.67 60.62 L 18.5 61.02 L 19.33 61.47 L 20.17 61.96 L 21 62.49 L 21.83 63.04 L 22.67 63.62 L 23.5 64.19 L 24.33 64.77 L 25.17 65.33 L 26 65.87 L 26.83 66.37 L 27.67 66.84 L 28.5 67.25 L 29.33 67.62 L 30.17 67.91 L 31 68.15 L 31.83 68.31 L 32.67 68.4 L 33.5 68.41 L 34.33 68.35 L 35.17 68.21 L 36 68" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 92 68 L 92.83 68.21 L 93.67 68.35 L 94.5 68.41 L 95.33 68.4 L 96.17 68.31 L 97 68.15 L 97.83 67.91 L 98.67 67.62 L 99.5 67.25 L 100.33 66.84 L 101.17 66.37 L 102 65.87 L 102.83 65.33 L 103.67 64.77 L 104.5 64.19 L 105.33 63.62 L 106.17 63.04 L 107 62.49 L 107.83 61.96 L 108.67 61.47 L 109.5 61.02 L 110.33 60.62 L 111.17 60.28 L 112 60" fill="none" stroke="#5B84B1" stroke-width="1.26" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 95.33 61.47 L 95.33 68.4 M 108.67 68.4 L 108.67 61.47" fill="none" stroke="#3F648C" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 92 60 L 92.83 60.28 L 93.67 60.62 L 94.5 61.02 L 95.33 61.47 L 96.17 61.96 L 97 62.49 L 97.83 63.04 L 98.67 63.62 L 99.5 64.19 L 100.33 64.77 L 101.17 65.33 L 102 65.87 L 102.83 66.37 L 103.67 66.84 L 104.5 67.25 L 105.33 67.62 L 106.17 67.91 L 107 68.15 L 107.83 68.31 L 108.67 68.4 L 109.5 68.41 L 110.33 68.35 L 111.17 68.21 L 112 68" fill="none" stroke="#2B4663" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 36 60 C 48 40 80 40 92 60" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 36 68 C 48 86 80 86 92 68" fill="none" stroke="#2B4663" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <polygon points="64,40 58,30 70,30" fill="#3F648C" stroke="#2B4663" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />

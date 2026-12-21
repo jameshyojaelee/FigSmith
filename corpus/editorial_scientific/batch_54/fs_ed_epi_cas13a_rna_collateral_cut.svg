@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <!-- Cas13a RNA-guided collateral ribonuclease (fs_ed_epi_cas13a_rna_collateral_cut) | Palette: dusty_plum -->
-  <ellipse cx="64" cy="58" rx="30" ry="24" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <ellipse cx="64" cy="58" rx="16" ry="12" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
-  <path d="M 18 60 C 34 52 94 52 110 60" fill="none" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 26 96 Q 38 90 50 96" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <path d="M 58 98 Q 70 92 82 98" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="56" rx="30" ry="24" fill="#E6DFEE" stroke="#47355B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <ellipse cx="64" cy="56" rx="16" ry="12" fill="#846B9E" stroke="#47355B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 18 62 C 34 56 94 56 110 62" fill="none" stroke="#47355B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 46 53 L 78 53 L 78 34 C 78 29 85 29 85 34 L 85 43" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 50 53 L 50 59 M 58 53 L 58 58 M 66 53 L 66 58 M 74 53 L 74 59" fill="none" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="detail" />
+  <path d="M 24 96 Q 36 90 48 96" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
+  <path d="M 56 98 Q 68 92 80 98" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
   <path d="M 88 94 Q 98 88 108 94" fill="none" stroke="#634C7C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-stroke-role="contour" />
-  <line x1="52" y1="56" x2="52" y2="64" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="64" y1="54" x2="64" y2="64" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
-  <line x1="76" y1="56" x2="76" y2="64" stroke="#47355B" stroke-width="0.95" stroke-linecap="round" data-stroke-role="detail" />
 </svg>

@@ -703,7 +703,7 @@ mod windows_pasteboard {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::tempdir;
+    use tempfile::tempdir_in;
 
     #[test]
     fn macos_utis_never_emit_plain_text_and_respect_copy_modes() {
@@ -774,11 +774,15 @@ mod tests {
         );
         assert!(LinuxClipDir::from_xdg_runtime_dir(None).unwrap().is_none());
 
-        // Test with a non-/tmp directory (avoiding macOS /var/folders or /tmp by creating under home or custom dir).
-        let dir = tempdir().unwrap();
+        // Test with a non-/tmp directory on every OS (on Linux, tempdir() lives under /tmp,
+        // so create the TempDir inside CARGO_MANIFEST_DIR / current_dir instead).
+        let base_root = std::env::var_os("CARGO_TARGET_TMPDIR")
+            .map(PathBuf::from)
+            .filter(|p| !p.starts_with("/tmp") && !p.starts_with("/var/tmp"))
+            .unwrap_or_else(|| std::env::current_dir().unwrap());
+        let dir = tempdir_in(&base_root).unwrap();
         let xdg = dir.path().join("xdg-runtime-1000");
         fs::create_dir_all(&xdg).unwrap();
-        // On macOS tempdir() lives under /var/folders/... (NOT /tmp), so this exercises the full Unix path!
         let written_path;
         {
             let mut clip = LinuxClipDir::from_xdg_runtime_dir(Some(&xdg))

@@ -30,8 +30,8 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ccBy3Banner, creditsInUse, gateLabel, isZeroAttributionSpdx } from "../audit/presentation";
-import { copyText, modKey } from "../bridge/platform";
+import { buildAttributionMarkdown, ccBy3Banner, creditsInUse, gateLabel, isZeroAttributionSpdx } from "../audit/presentation";
+import { copyText, downloadBlob, modKey } from "../bridge/platform";
 import { JOURNAL_SPECS, PRESET_LABEL } from "../scene/registry";
 import type { FigSmithDocV1, Report } from "../scene/types";
 
@@ -67,7 +67,7 @@ export interface ExportHubDialogProps {
   report: Report;
   isDesktop: boolean;
   detectedApps: DetectedVectorApp[];
-  onExport: (req: ExportRequest) => void | Promise<void>;
+  onExport: (req: ExportRequest) => void | Promise<boolean | void>;
   onCopyIllustrator: () => void | Promise<boolean | void>;
   onOpenExternal: (app: ExternalVectorAppId) => void | Promise<void>;
   onOpenMotionExport: () => void;
@@ -262,8 +262,7 @@ export function ExportHubDialog({
     setBusyKey(key);
     setFeedback(null);
     try {
-      await fn();
-      setFeedback({ kind: "ok", text: label });
+      if ((await fn()) !== false) setFeedback({ kind: "ok", text: label });
     } catch (err) {
       const msg = (err as Error)?.message || String(err);
       setFeedback({ kind: "error", text: msg });
@@ -573,7 +572,7 @@ export function ExportHubDialog({
                           <span className="tag amber">CC-BY-3.0 Strict ({ccBy3.count})</span>
                         )}
                         <small className="muted">
-                          Companion <code className="mono">.ATTRIBUTION.md</code> bundled automatically with exports.
+                          {isDesktop ? "Credits saved alongside the figure." : "Credits download separately."}
                         </small>
                       </>
                     )}
@@ -1465,8 +1464,22 @@ export function ExportHubDialog({
           <small className="muted">
             {attributedCredits.length === 0
               ? "100% local export · Zero telemetry"
-              : "100% local export · Companion .ATTRIBUTION.md auto-generated"}
+              : isDesktop ? "Companion .ATTRIBUTION.md saved with figure exports" : "Check Downloads for .ATTRIBUTION.md"}
           </small>
+          {!isDesktop && attributedCredits.length > 0 && (
+            <button
+              type="button"
+              className="secondary sm"
+              disabled={isBusy}
+              onClick={() => {
+                const name = doc.title || "figure";
+                const md = buildAttributionMarkdown(doc, name);
+                if (md) downloadBlob(new Blob([md], { type: "text/markdown" }), `${name}.ATTRIBUTION.md`);
+              }}
+            >
+              <Download size={13} /> Download credits
+            </button>
+          )}
           <button
             type="button"
             className="secondary sm"

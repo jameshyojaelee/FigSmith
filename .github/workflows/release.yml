@@ -478,12 +478,12 @@ jobs:
             cp "$f" release-artifacts/
           done
 
-      - name: Enforce installer size ceiling (<= 45 MiB native, <= 140 MiB AppImage)
+      - name: Enforce installer size ceiling (<= 80 MiB native, <= 180 MiB AppImage)
         shell: bash
         run: |
           set -euo pipefail
-          MAX_NATIVE_BYTES=47185920   # 45 MiB for native installers (.dmg, .exe, .msi, .deb, .rpm)
-          MAX_APPIMAGE_BYTES=146800640 # 140 MiB for self-contained Linux AppImage (bundles WebKit2GTK/GTK3)
+          MAX_NATIVE_BYTES=83886080    # 80 MiB for native installers (.dmg, .exe, .msi, .deb, .rpm) incl. 57,020-icon pack
+          MAX_APPIMAGE_BYTES=188743680 # 180 MiB for self-contained Linux AppImage (bundles WebKit2GTK/GTK3 + 57,020-icon pack)
           FOUND=0
           for f in release-artifacts/*; do
             if [ -f "$f" ]; then
@@ -602,8 +602,8 @@ jobs:
           shopt -s globstar nullglob
           mkdir -p dist-flat
 
-          MAX_NATIVE_BYTES=47185920    # 45 MiB for native installers & HPC tarballs
-          MAX_APPIMAGE_BYTES=146800640 # 140 MiB for self-contained Linux AppImage
+          MAX_NATIVE_BYTES=83886080    # 80 MiB for native installers & HPC tarballs (incl. 57,020-icon pack)
+          MAX_APPIMAGE_BYTES=188743680 # 180 MiB for self-contained Linux AppImage
           for f in dist-artifacts/**/*; do
             if [ -f "$f" ]; then
               SIZE=$(wc -c < "$f")

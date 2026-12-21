@@ -15,7 +15,7 @@ exclude = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT"
@@ -23,11 +23,11 @@ repository = "https://github.com/jameshyojaelee/FigSmith"
 
 [workspace.dependencies]
 # Internal workspace crates
-figsmith-svg = { version = "0.1.0", path = "crates/figsmith-svg" }
-figsmith-bio = { version = "0.1.0", path = "crates/figsmith-bio" }
-figsmith-core = { version = "0.1.0", path = "crates/figsmith-core" }
-figsmith-pdf = { version = "0.1.0", path = "crates/figsmith-pdf" }
-figsmith-export = { version = "0.1.0", path = "crates/figsmith-export" }
+figsmith-svg = { version = "0.2.0", path = "crates/figsmith-svg" }
+figsmith-bio = { version = "0.2.0", path = "crates/figsmith-bio" }
+figsmith-core = { version = "0.2.0", path = "crates/figsmith-core" }
+figsmith-pdf = { version = "0.2.0", path = "crates/figsmith-pdf" }
+figsmith-export = { version = "0.2.0", path = "crates/figsmith-export" }
 
 # Serialization & errors
 serde = { version = "1.0", features = ["derive"] }

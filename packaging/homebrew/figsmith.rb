@@ -1,7 +1,7 @@
 cask "figsmith" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.1.0"
+  version "0.2.0"
 
   on_arm do
     # Verify download checksums against SHA256SUMS.txt attached to each tagged GitHub Release.

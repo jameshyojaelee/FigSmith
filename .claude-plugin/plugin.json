@@ -1,6 +1,6 @@
 {
   "name": "figsmith",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local-first MIT scientific figure, multi-panel manuscript plate & Motion Studio harness for FigSmith: bundles the figsmith-figure-harness skill, 34 vetted-vector MCP tools (28 static + 6 Motion), and 7 prompts with Reviewer #2 preflight and 3-tier Privacy Shield.",
   "author": {
     "name": "Bio for Humanity",

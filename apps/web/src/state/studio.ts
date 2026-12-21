@@ -433,16 +433,18 @@ export function openDocInNewTab(
     renderStyle?: RenderStyle;
     iconStyle?: IconStyleFilter;
     reuseIfSameDocId?: boolean;
+    openMotionDock?: boolean;
   } = {},
 ): string {
   const savedTabs = captureActiveTabInList(state.tabs);
+  const openMotionDock = Boolean(opts.openMotionDock);
 
   // If re-opening a document that is already open in a tab, switch straight to it.
   if (opts.reuseIfSameDocId) {
     const existing = savedTabs.find((t) => t.snapshot.doc.documentId === doc.documentId);
     if (existing) {
       state = { ...state, tabs: savedTabs };
-      switchTab(existing.tabId);
+      switchTab(existing.tabId, { openMotionDock });
       return existing.tabId;
     }
   }
@@ -488,6 +490,7 @@ export function openDocInNewTab(
     started: true,
     reviewerOpen: false,
     editingText: null,
+    motionDockOpen: openMotionDock,
     motionSelectedBeatId: null,
     motionSelectedTrackNodeId: null,
   };
@@ -500,8 +503,14 @@ export function openDocInNewTab(
 }
 
 /** Switch to an already-open document tab, preserving outgoing edits, selection, undo stack & camera. */
-export function switchTab(tabId: string) {
-  if (tabId === state.activeTabId && state.view === "studio") return;
+export function switchTab(tabId: string, opts: { openMotionDock?: boolean } = {}) {
+  const openMotionDock = Boolean(opts.openMotionDock);
+  if (tabId === state.activeTabId && state.view === "studio") {
+    if (state.motionDockOpen !== openMotionDock) {
+      studio.set({ motionDockOpen: openMotionDock });
+    }
+    return;
+  }
   const savedTabs = captureActiveTabInList(state.tabs);
   const target = savedTabs.find((t) => t.tabId === tabId);
   if (!target) return;
@@ -524,6 +533,7 @@ export function switchTab(tabId: string) {
     saveState: target.saveState,
     reviewerOpen: false,
     editingText: null,
+    motionDockOpen: openMotionDock,
     motionSelectedBeatId: null,
     motionSelectedTrackNodeId: null,
   });
@@ -558,6 +568,7 @@ export function closeTab(tabId: string) {
       selection: [],
       reviewerOpen: false,
       editingText: null,
+      motionDockOpen: false,
       motionSelectedBeatId: null,
       motionSelectedTrackNodeId: null,
     });
@@ -583,6 +594,7 @@ export function closeTab(tabId: string) {
       fileHandle: nextTab.fileHandle,
       saveState: nextTab.saveState,
       editingText: null,
+      motionDockOpen: false,
       motionSelectedBeatId: null,
       motionSelectedTrackNodeId: null,
     });
@@ -619,6 +631,7 @@ export function reopenClosedTab() {
     fileHandle: tab.fileHandle,
     saveState: tab.saveState,
     editingText: null,
+    motionDockOpen: false,
     motionSelectedBeatId: null,
     motionSelectedTrackNodeId: null,
   });
@@ -642,7 +655,14 @@ export function goHome() {
   playbackStore.pause();
   const savedTabs = captureActiveTabInList(state.tabs);
   if (state.hasActiveDoc) recordRecentDoc(docStore.doc);
-  studio.set({ view: "home", tabs: savedTabs, reviewerOpen: false });
+  studio.set({
+    view: "home",
+    tabs: savedTabs,
+    reviewerOpen: false,
+    motionDockOpen: false,
+    motionSelectedBeatId: null,
+    motionSelectedTrackNodeId: null,
+  });
 }
 
 export function toggleMotionDock(force?: boolean) {
@@ -666,11 +686,11 @@ export function openAnimateCopilot(prefill?: string | null) {
 export function resumeDocument() {
   if (!state.hasActiveDoc) return;
   if (state.activeTabId) {
-    switchTab(state.activeTabId);
+    switchTab(state.activeTabId, { openMotionDock: false });
   } else if (state.tabs[0]) {
-    switchTab(state.tabs[0].tabId);
+    switchTab(state.tabs[0].tabId, { openMotionDock: false });
   } else {
-    studio.set({ view: "studio" });
+    studio.set({ view: "studio", motionDockOpen: false });
   }
 }
 
@@ -788,6 +808,7 @@ export async function openStudioMotionFigure(
   title: string,
   filePath: string,
   mode: StudioMode = "pathway",
+  opts: { openMotionDock?: boolean } = {},
 ) {
   try {
     const base = import.meta.env?.BASE_URL ?? "./";
@@ -805,10 +826,8 @@ export async function openStudioMotionFigure(
       mode,
       renderStyle: "editorial",
       iconStyle: "editorial",
+      openMotionDock: Boolean(opts.openMotionDock && forked.motion),
     });
-    if (forked.motion) {
-      studio.set({ motionDockOpen: true });
-    }
   } catch (e) {
     toast(`Could not load motion showcase figure: ${(e as Error).message}`, "error");
   }
@@ -924,10 +943,8 @@ export async function openCuratedTemplate(entry: CuratedTemplateEntry) {
       mode: curatedModeToStudioMode(entry.mode),
       renderStyle: isEditorial ? "editorial" : "studio",
       iconStyle: isEditorial ? "editorial" : undefined,
+      openMotionDock: false,
     });
-    if (entry.hasMotion && nextDoc.motion) {
-      studio.set({ motionDockOpen: true });
-    }
     toast(`Loaded curated template: ${entry.title}`);
   } catch (e) {
     toast(`Could not load template: ${(e as Error).message}`, "error");

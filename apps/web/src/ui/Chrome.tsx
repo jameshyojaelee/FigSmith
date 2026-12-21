@@ -75,6 +75,7 @@ import {
   docStore,
   goHome,
   newBlankDocument,
+  resumeDocument,
   runUpdateCheck,
   selectStudioMode,
   studio,
@@ -239,7 +240,7 @@ export function Header({ layout }: { layout: StudioLayout }) {
             className={`icon ${view === "home" ? "active" : ""}`}
             aria-label="Home"
             data-testid="header-home-btn"
-            onClick={() => (view === "home" && hasActiveDoc ? studio.set({ view: "studio" }) : goHome())}
+            onClick={() => (view === "home" && hasActiveDoc ? resumeDocument() : goHome())}
           >
             <House size={16} />
           </button>

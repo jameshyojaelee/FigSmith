@@ -50,6 +50,17 @@ export const ILLUSTRATOR_FONT_STACK = "Arimo, Arial, Helvetica, sans-serif";
 export const ROUNDTRIP_METADATA_ID = "figsmith-roundtrip";
 export const ROUNDTRIP_DATA_FORMAT = "figsmith.v1";
 
+// Security & DoS guardrails
+export const MAX_AI_INPUT_BYTES = 64 * 1024 * 1024; // 64 MiB raw .ai input cap
+export const MAX_FLATE_STREAM_BYTES = 32 * 1024 * 1024; // 32 MiB per FlateDecode stream
+export const MAX_TOTAL_DECOMPRESSED_BYTES = 64 * 1024 * 1024; // 64 MiB total across all streams
+export const MAX_PDF_TOKENS = 1_000_000;
+export const MAX_XML_DEPTH = 64;
+const MAX_CSS_VAR_EXPANDED_BYTES = 8 * 1024 * 1024;
+const MAX_CSS_TOKEN_VALUE_LEN = 4096;
+const MAX_CSS_TOKEN_COUNT = 2048;
+const MAX_ARTBOARD_MM = 50_000;
+
 /** Convert millimetres to exact Adobe Illustrator 72-dpi PostScript points. */
 export function mmToIllustratorPt(mm: number): number {
   return mm * MM_TO_PT;
@@ -201,6 +212,7 @@ function roundMm(v: number): number {
 
 function xmlEscape(s: string): string {
   return s
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -337,7 +349,7 @@ function normalizeColor(raw: string | undefined | null, currentColor = "#1A1917"
       return `#${hex.slice(0, 6)}`.toUpperCase();
     }
   }
-  const rgbMatch = /^rgba?\(\s*([0-9.]+%?)\s*[,\s]\s*([0-9.]+%?)\s*[,\s]\s*([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(s);
+  const rgbMatch = /^rgba?\(\s*([0-9.]+%?)(?:\s*,\s*|\s+)([0-9.]+%?)(?:\s*,\s*|\s+)([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(s);
   if (rgbMatch) {
     const parseCh = (ch: string) => (ch.endsWith("%") ? (parseFloat(ch) / 100) * 255 : parseFloat(ch));
     const alpha = rgbMatch[4] !== undefined ? (rgbMatch[4].endsWith("%") ? parseFloat(rgbMatch[4]) / 100 : parseFloat(rgbMatch[4])) : 1;
@@ -448,11 +460,92 @@ type XmlChild = XmlElement | XmlText;
 const BLOCKED_TAGS = new Set([
   "script",
   "foreignobject",
+  "animate",
+  "set",
+  "animatetransform",
+  "animatemotion",
+  "animatecolor",
+  "handler",
   "iframe",
   "object",
   "embed",
   "applet",
 ]);
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isEventHandlerAttr(key: string): boolean {
+  const lk = key.toLowerCase();
+  const local = lk.includes(":") ? lk.slice(lk.lastIndexOf(":") + 1) : lk;
+  return /^on[a-z]/i.test(lk) || /^on[a-z]/i.test(local);
+}
+
+function isUrlAttr(key: string): boolean {
+  const lk = key.toLowerCase();
+  const local = lk.includes(":") ? lk.slice(lk.lastIndexOf(":") + 1) : lk;
+  return local === "href" || local === "src" || local === "action" || local === "formaction";
+}
+
+function isSafeSvgUrl(rawVal: string): boolean {
+  const compact = rawVal.replace(/[\x00-\x20]+/g, "").trim();
+  if (!compact) return false;
+  if (compact.startsWith("#")) {
+    return !/[<>]/.test(rawVal);
+  }
+  return /^data:image\/(?:png|jpeg)(?:;charset=[^;,]+)?;base64,[A-Za-z0-9+/=]+$/i.test(compact);
+}
+
+function hasUnsafeCssUrl(val: string): boolean {
+  const compact = val.replace(/[\x00-\x20]+/g, "").toLowerCase();
+  if (compact.includes("javascript:") || compact.includes("vbscript:") || compact.includes("data:text/html")) {
+    return true;
+  }
+  const urlRe = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi;
+  let m: RegExpExecArray | null;
+  while ((m = urlRe.exec(val)) !== null) {
+    const target = (m[1] ?? m[2] ?? m[3] ?? "").trim();
+    if (!target.startsWith("#")) return true;
+  }
+  return false;
+}
+
+function skipBlockedTagSubtree(src: string, startPos: number, localTag: string): number {
+  const len = src.length;
+  const tagRe = new RegExp(`<(\\/?)(?:[A-Za-z_][\\w.-]*:)?${escapeRegExp(localTag)}(?=[\\s/>])`, "gi");
+  tagRe.lastIndex = startPos;
+  let depth = 1;
+  let m: RegExpExecArray | null;
+  while ((m = tagRe.exec(src)) !== null) {
+    const isClose = m[1] === "/";
+    // Scan to closing '>' respecting quotes
+    let cursor = tagRe.lastIndex;
+    let inQuote: string | null = null;
+    while (cursor < len) {
+      const ch = src[cursor];
+      if (inQuote) {
+        if (ch === inQuote) inQuote = null;
+      } else {
+        if (ch === '"' || ch === "'") inQuote = ch;
+        else if (ch === ">") break;
+      }
+      cursor++;
+    }
+    if (cursor >= len) return len;
+    if (isClose) {
+      depth--;
+      if (depth === 0) return cursor + 1;
+    } else {
+      const tagInner = src.slice(m.index + 1, cursor).trim();
+      if (!tagInner.endsWith("/")) {
+        depth++;
+      }
+    }
+    tagRe.lastIndex = cursor + 1;
+  }
+  return len;
+}
 
 function parseXmlDocument(raw: string): { root: XmlElement; comments: string[] } {
   const comments: string[] = [];
@@ -471,12 +564,13 @@ function parseXmlDocument(raw: string): { root: XmlElement; comments: string[] }
   src = src.replace(/<!ENTITY\b[^>]*>/gi, "");
 
   const stack: XmlElement[] = [];
+  let ignoredDepth = 0;
   let root: XmlElement | null = null;
   let pos = 0;
   const len = src.length;
 
   const appendText = (text: string) => {
-    if (!text || stack.length === 0) return;
+    if (!text || ignoredDepth > 0 || stack.length === 0) return;
     stack[stack.length - 1].children.push({ kind: "text", text });
   };
 
@@ -506,6 +600,11 @@ function parseXmlDocument(raw: string): { root: XmlElement; comments: string[] }
     if (src[lt + 1] === "/") {
       const gt = src.indexOf(">", lt + 2);
       if (gt < 0) break;
+      if (ignoredDepth > 0) {
+        ignoredDepth--;
+        pos = gt + 1;
+        continue;
+      }
       const closeName = src.slice(lt + 2, gt).trim().toLowerCase();
       const localClose = closeName.includes(":") ? closeName.split(":").pop()! : closeName;
       for (let i = stack.length - 1; i >= 0; i--) {
@@ -537,6 +636,12 @@ function parseXmlDocument(raw: string): { root: XmlElement; comments: string[] }
     const selfClosing = inner.endsWith("/");
     if (selfClosing) inner = inner.slice(0, -1).trim();
 
+    if (ignoredDepth > 0) {
+      if (!selfClosing) ignoredDepth++;
+      pos = cursor + 1;
+      continue;
+    }
+
     const nameMatch = /^([A-Za-z_][\w:.-]*)/.exec(inner);
     if (!nameMatch) {
       pos = cursor + 1;
@@ -546,26 +651,28 @@ function parseXmlDocument(raw: string): { root: XmlElement; comments: string[] }
     const localTag = (rawTag.includes(":") ? rawTag.split(":").pop()! : rawTag).toLowerCase();
     const attrStr = inner.slice(rawTag.length);
 
+    // Skip dangerous tags and their subtrees completely (with escaped regex & nested-tag depth tracking)
+    if (BLOCKED_TAGS.has(localTag)) {
+      pos = selfClosing ? cursor + 1 : skipBlockedTagSubtree(src, cursor + 1, localTag);
+      continue;
+    }
+
+    // Enforce XML recursion depth cap (depth > 64 skipped safely without stack overflow)
+    if (stack.length > MAX_XML_DEPTH) {
+      if (!selfClosing) ignoredDepth = 1;
+      pos = cursor + 1;
+      continue;
+    }
+
     const attrs: Record<string, string> = {};
     const attrRe = /([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
     let am: RegExpExecArray | null;
     while ((am = attrRe.exec(attrStr)) !== null) {
       const key = am[1];
-      if (/^on[a-z]+$/i.test(key)) continue; // strip inline JS event handlers
+      if (isEventHandlerAttr(key)) continue; // strip inline JS event handlers case-insensitively
       const val = xmlUnescape(am[2] ?? am[3] ?? am[4] ?? "");
+      if (isUrlAttr(key) && !isSafeSvgUrl(val)) continue; // allow only #fragment or data:image/(png|jpeg)
       attrs[key] = val;
-    }
-
-    // Skip dangerous tags and their subtrees completely
-    if (BLOCKED_TAGS.has(localTag)) {
-      if (!selfClosing) {
-        const closeRe = new RegExp(`<\\/${rawTag}\\s*>`, "i");
-        const cm = closeRe.exec(src.slice(cursor + 1));
-        pos = cm ? cursor + 1 + cm.index + cm[0].length : len;
-      } else {
-        pos = cursor + 1;
-      }
-      continue;
     }
 
     const el: XmlElement = {
@@ -594,11 +701,12 @@ function parseXmlDocument(raw: string): { root: XmlElement; comments: string[] }
   return { root, comments };
 }
 
-function elementTextContent(el: XmlElement): string {
+function elementTextContent(el: XmlElement, depth = 0): string {
+  if (depth > MAX_XML_DEPTH) return "";
   let out = "";
   for (const child of el.children) {
     if (child.kind === "text") out += child.text;
-    else out += elementTextContent(child);
+    else out += elementTextContent(child, depth + 1);
   }
   return out;
 }
@@ -612,29 +720,65 @@ interface CssRule {
   declarations: Array<[string, string]>;
 }
 
-function collectDeclaredCssTokens(raw: string): Record<string, string> {
-  const tokens: Record<string, string> = { ...DEFAULT_CSS_TOKENS };
+function collectDeclaredCssTokensFromText(raw: string, tokens: Record<string, string>, countRef: { count: number }): void {
   const re = /(?:^|[{;"'])\s*--([A-Za-z0-9_-]+)\s*:\s*([^;}"']+)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(raw)) !== null) {
+    if (countRef.count >= MAX_CSS_TOKEN_COUNT) break;
     const name = m[1].trim();
     const val = m[2].trim();
-    if (name && val) tokens[name] = val;
+    if (!name || !val) continue;
+    // Reject HTML/XML delimiters or oversized token values to prevent XML injection / DoS
+    if (val.length > MAX_CSS_TOKEN_VALUE_LEN || /[<>]/.test(val)) continue;
+    if (!(name in tokens)) countRef.count++;
+    tokens[name] = val;
   }
+}
+
+function collectDeclaredCssTokensFromRoot(root: XmlElement): Record<string, string> {
+  const tokens: Record<string, string> = { ...DEFAULT_CSS_TOKENS };
+  const countRef = { count: 0 };
+  const visit = (el: XmlElement, depth: number) => {
+    if (depth > MAX_XML_DEPTH || countRef.count >= MAX_CSS_TOKEN_COUNT) return;
+    if (el.tag === "style") {
+      const css = elementTextContent(el, depth).replace(/\/\*[\s\S]*?\*\//g, "");
+      collectDeclaredCssTokensFromText(css, tokens, countRef);
+      return;
+    }
+    if (el.attrs.style) {
+      collectDeclaredCssTokensFromText(el.attrs.style, tokens, countRef);
+    }
+    for (const c of el.children) {
+      if (c.kind === "element") visit(c, depth + 1);
+    }
+  };
+  visit(root, 0);
   return tokens;
 }
 
 function flattenCssVars(raw: string, tokens: Record<string, string>): string {
+  const maxExpandedLen = Math.min(MAX_CSS_VAR_EXPANDED_BYTES, Math.max(raw.length * 4, 65_536));
   let s = raw;
   for (let pass = 0; pass < 16; pass++) {
     if (!s.includes("var(")) break;
     let out = "";
     let rest = s;
     let changed = false;
+    let budgetExceeded = false;
     while (true) {
       const pos = rest.indexOf("var(");
       if (pos < 0) {
-        out += rest;
+        if (out.length + rest.length > maxExpandedLen) {
+          out += rest.slice(0, Math.max(0, maxExpandedLen - out.length));
+          budgetExceeded = true;
+        } else {
+          out += rest;
+        }
+        break;
+      }
+      if (out.length + pos > maxExpandedLen) {
+        out += rest.slice(0, Math.max(0, maxExpandedLen - out.length));
+        budgetExceeded = true;
         break;
       }
       out += rest.slice(0, pos);
@@ -652,27 +796,39 @@ function flattenCssVars(raw: string, tokens: Record<string, string>): string {
         }
       }
       if (end < 0) {
-        out += "var(" + after;
+        const tail = "var(" + after;
+        out += tail.slice(0, Math.max(0, maxExpandedLen - out.length));
+        if (out.length >= maxExpandedLen) budgetExceeded = true;
         break;
       }
       const inner = after.slice(0, end);
       const comma = inner.indexOf(",");
       const name = (comma >= 0 ? inner.slice(0, comma) : inner).trim().replace(/^--/, "");
       const fallback = comma >= 0 ? inner.slice(comma + 1).trim() : undefined;
+      let replacement: string;
       if (name in tokens) {
-        out += tokens[name];
+        replacement = tokens[name];
         changed = true;
       } else if (fallback !== undefined) {
-        out += fallback;
+        replacement = /[<>]/.test(fallback) ? "#1A1917" : fallback;
         changed = true;
       } else {
-        out += "#1A1917";
+        replacement = "#1A1917";
         changed = true;
       }
+      if (/[<>]/.test(replacement)) {
+        replacement = "#1A1917";
+      }
+      if (out.length + replacement.length > maxExpandedLen) {
+        out += replacement.slice(0, Math.max(0, maxExpandedLen - out.length));
+        budgetExceeded = true;
+        break;
+      }
+      out += replacement;
       rest = after.slice(end + 1);
     }
     s = out;
-    if (!changed) break;
+    if (budgetExceeded || !changed) break;
   }
   return s;
 }
@@ -698,15 +854,28 @@ function parseStyleDeclarations(body: string): Array<[string, string]> {
 
 function collectStyleRules(root: XmlElement): CssRule[] {
   const rules: CssRule[] = [];
-  const visit = (el: XmlElement) => {
+  const visit = (el: XmlElement, depth: number) => {
+    if (depth > MAX_XML_DEPTH) return;
     if (el.tag === "style") {
-      const css = elementTextContent(el).replace(/\/\*[\s\S]*?\*\//g, "");
-      const blockRe = /([^{}@]+)\{([^}]*)\}/g;
-      let m: RegExpExecArray | null;
-      while ((m = blockRe.exec(css)) !== null) {
-        const decls = parseStyleDeclarations(m[2]);
+      const css = elementTextContent(el, depth).replace(/\/\*[\s\S]*?\*\//g, "");
+      // Linear indexOf('{') / indexOf('}') scan (zero ReDoS backtracking)
+      let pos = 0;
+      const len = css.length;
+      while (pos < len) {
+        const open = css.indexOf("{", pos);
+        if (open < 0) break;
+        const close = css.indexOf("}", open + 1);
+        if (close < 0) break;
+        let rawSel = css.slice(pos, open);
+        const body = css.slice(open + 1, close);
+        pos = close + 1;
+        // Skip @-rule blocks; if a preceding statement like `@charset "...";` ended with `;`, take only the selector after `;`
+        const lastSemi = rawSel.lastIndexOf(";");
+        if (lastSemi >= 0) rawSel = rawSel.slice(lastSemi + 1);
+        if (rawSel.includes("@")) continue;
+        const decls = parseStyleDeclarations(body);
         if (decls.length === 0) continue;
-        for (const sel of m[1].split(",")) {
+        for (const sel of rawSel.split(",")) {
           const clean = sel.trim();
           if (clean) rules.push({ selector: clean, declarations: decls });
         }
@@ -714,10 +883,10 @@ function collectStyleRules(root: XmlElement): CssRule[] {
       return;
     }
     for (const c of el.children) {
-      if (c.kind === "element") visit(c);
+      if (c.kind === "element") visit(c, depth + 1);
     }
   };
-  visit(root);
+  visit(root, 0);
   return rules;
 }
 
@@ -947,14 +1116,19 @@ function serializeIllustratorElement(
   tokens: Record<string, string>,
   preserveEditableText: boolean,
   inText: boolean,
+  depth = 0,
 ): string {
-  if (el.tag === "style" || el.tag === "script" || el.tag === "foreignobject") return "";
+  if (depth > MAX_XML_DEPTH) return "";
+  if (el.tag === "style" || BLOCKED_TAGS.has(el.tag)) return "";
 
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries(el.attrs)) {
     const lk = k.toLowerCase();
     if (lk === "class" || lk === "style" || UNSUPPORTED_ILLUSTRATOR_PROPS.has(lk)) continue;
+    if (isEventHandlerAttr(k)) continue;
     const flat = flattenCssVars(v, tokens).trim();
+    if (isUrlAttr(k) && !isSafeSvgUrl(flat)) continue;
+    if (hasUnsafeCssUrl(flat)) continue;
     attrs[k] = flat.toLowerCase() === "currentcolor" ? "#1A1917" : flat;
   }
 
@@ -971,12 +1145,14 @@ function serializeIllustratorElement(
     for (const [prop, val] of m.rule.declarations) {
       if (UNSUPPORTED_ILLUSTRATOR_PROPS.has(prop) || !SVG_PRESENTATION_PROPS.has(prop)) continue;
       const flat = flattenCssVars(val, tokens).trim();
+      if (hasUnsafeCssUrl(flat)) continue;
       attrs[prop] = flat.toLowerCase() === "currentcolor" ? "#1A1917" : flat;
     }
   }
   if (el.attrs.style) {
     for (const [prop, val] of parseStyleDeclarations(flattenCssVars(el.attrs.style, tokens))) {
       if (UNSUPPORTED_ILLUSTRATOR_PROPS.has(prop) || !SVG_PRESENTATION_PROPS.has(prop)) continue;
+      if (hasUnsafeCssUrl(val)) continue;
       attrs[prop] = val.toLowerCase() === "currentcolor" ? "#1A1917" : val;
     }
   }
@@ -998,7 +1174,7 @@ function serializeIllustratorElement(
         const trimmed = child.text.trim();
         return trimmed ? xmlEscape(trimmed) : "";
       }
-      return serializeIllustratorElement(child, rules, tokens, preserveEditableText, isTextEl);
+      return serializeIllustratorElement(child, rules, tokens, preserveEditableText, isTextEl, depth + 1);
     })
     .join("");
 
@@ -1019,16 +1195,23 @@ export function buildIllustratorSvg(
 ): string {
   const widthMm = opts.widthMm ?? doc.artboard.widthMm;
   const heightMm = opts.heightMm ?? doc.artboard.heightMm;
-  if (!Number.isFinite(widthMm) || !Number.isFinite(heightMm) || widthMm <= 0 || heightMm <= 0) {
+  if (
+    !Number.isFinite(widthMm) ||
+    !Number.isFinite(heightMm) ||
+    widthMm <= 0 ||
+    heightMm <= 0 ||
+    widthMm > MAX_ARTBOARD_MM ||
+    heightMm > MAX_ARTBOARD_MM
+  ) {
     throw new Error(`Invalid artboard dimensions: ${widthMm} x ${heightMm} mm`);
   }
   if (!rawSvg || !rawSvg.trim()) {
     throw new Error("Empty SVG input.");
   }
 
-  const tokens = collectDeclaredCssTokens(rawSvg);
-  const flatSvg = flattenCssVars(rawSvg, tokens);
-  const { root } = parseXmlDocument(flatSvg);
+  // Parse XML FIRST so CSS custom properties can never inject raw XML markup
+  const { root } = parseXmlDocument(rawSvg);
+  const tokens = collectDeclaredCssTokensFromRoot(root);
   const styleRules = collectStyleRules(root);
 
   const title = opts.title ?? doc.title ?? "FigSmith Figure";
@@ -1124,7 +1307,9 @@ export function buildIllustratorSvg(
 
   const drawable = root.children.filter(
     (c): c is XmlElement =>
-      c.kind === "element" && !["defs", "style", "title", "desc", "metadata", "script", "foreignobject"].includes(c.tag),
+      c.kind === "element" &&
+      !["defs", "style", "title", "desc", "metadata"].includes(c.tag) &&
+      !BLOCKED_TAGS.has(c.tag),
   );
   const hasTopLevelGroup = drawable.some((el) => el.tag === "g");
   const usedLayerIds = new Set<string>();
@@ -1394,12 +1579,15 @@ function parseSvgPathData(d: string): RawSubpath[] {
     while (i < n && (d[i] === " " || d[i] === "\t" || d[i] === "\n" || d[i] === "\r" || d[i] === ",")) i++;
   };
 
+  const numRe = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y;
+
   const readNum = (): number | null => {
     skipSep();
     if (i >= n) return null;
-    const m = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/.exec(d.slice(i));
+    numRe.lastIndex = i;
+    const m = numRe.exec(d);
     if (!m) return null;
-    i += m[0].length;
+    i = numRe.lastIndex;
     return Number(m[0]);
   };
 
@@ -1724,11 +1912,12 @@ function finalizeSubpathToVectorNode(
 export function extractRoundtripMetadata(svgText: string): FigSmithRoundtripMetadata | null {
   try {
     const { root } = parseXmlDocument(svgText);
-    const findMeta = (el: XmlElement): XmlElement | null => {
+    const findMeta = (el: XmlElement, depth = 0): XmlElement | null => {
+      if (depth > MAX_XML_DEPTH) return null;
       if (el.tag === "metadata" && el.attrs.id === ROUNDTRIP_METADATA_ID) return el;
       for (const c of el.children) {
         if (c.kind === "element") {
-          const hit = findMeta(c);
+          const hit = findMeta(c, depth + 1);
           if (hit) return hit;
         }
       }
@@ -1846,8 +2035,8 @@ export function parseIllustratorSvgToNodes(
   }
 
   const warnings: string[] = [];
-  const tokens = collectDeclaredCssTokens(svgText);
   const { root, comments } = parseXmlDocument(svgText);
+  const tokens = collectDeclaredCssTokensFromRoot(root);
   const styleRules = collectStyleRules(root);
   const roundtripMetadata = extractRoundtripMetadata(svgText);
   const { app: detectedSourceApp, defaultDpi } = detectSourceAppAndDpi(svgText, root, comments, roundtripMetadata);
@@ -1962,7 +2151,11 @@ export function parseIllustratorSvgToNodes(
     parentCtm: Mat2D,
     inheritedStyles: Record<string, string>,
     parentOpacity: number,
+    depth = 0,
   ): Id[] => {
+    if (depth > MAX_XML_DEPTH || BLOCKED_TAGS.has(el.tag)) {
+      return [];
+    }
     if (["defs", "style", "title", "desc", "metadata", "clippath", "mask", "filter", "lineargradient", "radialgradient", "pattern", "marker", "symbol"].includes(el.tag)) {
       return [];
     }
@@ -1980,7 +2173,7 @@ export function parseIllustratorSvgToNodes(
       const ids: Id[] = [];
       for (const child of el.children) {
         if (child.kind === "element") {
-          ids.push(...convertElement(child, ctm, resolved, accOpacity));
+          ids.push(...convertElement(child, ctm, resolved, accOpacity, depth + 1));
         }
       }
       return ids;
@@ -1990,7 +2183,7 @@ export function parseIllustratorSvgToNodes(
       const childIds: Id[] = [];
       for (const child of el.children) {
         if (child.kind === "element") {
-          childIds.push(...convertElement(child, ctm, resolved, accOpacity));
+          childIds.push(...convertElement(child, ctm, resolved, accOpacity, depth + 1));
         }
       }
       if (childIds.length === 0) return [];
@@ -2254,7 +2447,8 @@ export function parseIllustratorSvgToNodes(
         anchorAttr === "middle" ? "center" : anchorAttr === "end" ? "right" : "left";
 
       const runs: Run[] = [];
-      const collectRuns = (node: XmlElement, curStyles: Record<string, string>) => {
+      const collectRuns = (node: XmlElement, curStyles: Record<string, string>, tDepth = 0) => {
+        if (tDepth > MAX_XML_DEPTH) return;
         for (const child of node.children) {
           if (child.kind === "text") {
             const text = child.text;
@@ -2268,7 +2462,7 @@ export function parseIllustratorSvgToNodes(
             runs.push({ text, bold, italic, baseline, ink });
           } else if (child.tag === "tspan") {
             const tsResolved = resolveElementStyles(child, styleRules, curStyles, tokens);
-            collectRuns(child, tsResolved);
+            collectRuns(child, tsResolved, tDepth + 1);
           }
         }
       };
@@ -2372,27 +2566,52 @@ function findBytesIndex(haystack: Uint8Array, needle: Uint8Array, fromIndex = 0)
   return -1;
 }
 
-async function decompressFlate(data: Uint8Array): Promise<Uint8Array> {
+class FlateBudgetExceededError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FlateBudgetExceededError";
+  }
+}
+
+async function decompressFlate(data: Uint8Array, maxBytes = MAX_FLATE_STREAM_BYTES): Promise<Uint8Array> {
   if (typeof DecompressionStream === "undefined") {
     throw new Error("DecompressionStream API unavailable for FlateDecode decompression.");
   }
+  const budget = Math.max(0, Math.min(maxBytes, MAX_FLATE_STREAM_BYTES));
   const tryFormat = async (fmt: "deflate" | "deflate-raw"): Promise<Uint8Array> => {
     const ds = new DecompressionStream(fmt);
     const writer = ds.writable.getWriter();
     const copy = new Uint8Array(data.byteLength);
     copy.set(data);
-    void writer.write(copy).then(() => writer.close());
+    // Attach rejection handler so aborting mid-stream never leaks an unhandled rejection
+    const writePromise = writer.write(copy).then(() => writer.close()).catch(() => {});
     const reader = ds.readable.getReader();
     const chunks: Uint8Array[] = [];
     let total = 0;
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (value) {
-        chunks.push(value);
-        total += value.byteLength;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) {
+          if (total + value.byteLength > budget) {
+            await reader.cancel().catch(() => {});
+            await writer.abort().catch(() => {});
+            await writePromise;
+            throw new FlateBudgetExceededError(
+              `FlateDecode stream exceeded maximum decompressed size budget (${budget} bytes).`,
+            );
+          }
+          chunks.push(value);
+          total += value.byteLength;
+        }
       }
+    } catch (err) {
+      await reader.cancel().catch(() => {});
+      await writer.abort().catch(() => {});
+      await writePromise;
+      throw err;
     }
+    await writePromise;
     const merged = new Uint8Array(total);
     let offset = 0;
     for (const c of chunks) {
@@ -2404,7 +2623,8 @@ async function decompressFlate(data: Uint8Array): Promise<Uint8Array> {
 
   try {
     return await tryFormat("deflate");
-  } catch {
+  } catch (err) {
+    if (err instanceof FlateBudgetExceededError) throw err;
     return await tryFormat("deflate-raw");
   }
 }
@@ -2431,7 +2651,7 @@ function tokenizePdfContentStream(text: string): string[] {
   let i = 0;
   const n = text.length;
 
-  while (i < n) {
+  while (i < n && tokens.length < MAX_PDF_TOKENS) {
     const ch = text[i];
     // Whitespace
     if (ch === " " || ch === "\t" || ch === "\r" || ch === "\n" || ch === "\f" || ch === "\0") {
@@ -2473,9 +2693,19 @@ function tokenizePdfContentStream(text: string): string[] {
       }
       continue;
     }
-    if (ch === ">" && text[i + 1] === ">") {
-      tokens.push(">>");
-      i += 2;
+    if (ch === ">") {
+      if (text[i + 1] === ">") {
+        tokens.push(">>");
+        i += 2;
+      } else {
+        // Consume stray single '>' delimiter so tokenizer never stalls
+        i++;
+      }
+      continue;
+    }
+    // Explicitly consume stray delimiter chars ')', '{', '}' so tokenizer never stalls
+    if (ch === ")" || ch === "{" || ch === "}") {
+      i++;
       continue;
     }
     if (ch === "[" || ch === "]") {
@@ -2493,6 +2723,10 @@ function tokenizePdfContentStream(text: string): string[] {
     // Number or operator keyword
     const start = i;
     while (i < n && !/[\s()<>[\]{}/%]/.test(text[i])) i++;
+    if (i === start) {
+      i++;
+      continue;
+    }
     tokens.push(text.slice(start, i));
   }
   return tokens;
@@ -2860,6 +3094,22 @@ export async function extractAdobeAiVectorStream(bytes: Uint8Array): Promise<Ado
     };
   }
 
+  if (bytes.byteLength > MAX_AI_INPUT_BYTES) {
+    return {
+      ok: false,
+      format: "unknown",
+      isPdfCompatible: false,
+      pdfVersion: null,
+      mediaBoxPt: null,
+      mediaBoxMm: null,
+      nodes: [],
+      streamsParsed: 0,
+      flateStreamsDecompressed: 0,
+      warnings: [],
+      error: `Adobe Illustrator (.ai) file exceeds maximum allowed size (${Math.round(MAX_AI_INPUT_BYTES / (1024 * 1024))} MiB).`,
+    };
+  }
+
   const headText = bytesToLatin1(bytes, 0, Math.min(bytes.byteLength, 2048));
   const pdfMatch = /%PDF-(\d+\.\d+)/.exec(headText);
 
@@ -2883,14 +3133,19 @@ export async function extractAdobeAiVectorStream(bytes: Uint8Array): Promise<Ado
   }
 
   const pdfVersion = pdfMatch[1];
-  const fullLatin1 = bytesToLatin1(bytes);
   const warnings: string[] = [];
 
-  // Extract MediaBox (fallback CropBox / ArtBox)
-  const boxMatch =
-    /\/(?:MediaBox|CropBox|ArtBox)\s*\[\s*([-+]?[0-9.]+)\s+([-+]?[0-9.]+)\s+([-+]?[0-9.]+)\s+([-+]?[0-9.]+)\s*\]/.exec(
-      fullLatin1,
-    );
+  // Decode ONLY header + trailer slices (first & last 256 KiB) for /MediaBox instead of full-buffer Latin-1 stringification
+  const SLICE_BYTES = 256 * 1024;
+  const mediaBoxRe =
+    /\/(?:MediaBox|CropBox|ArtBox)\s*\[\s*([-+]?[0-9.]+)\s+([-+]?[0-9.]+)\s+([-+]?[0-9.]+)\s+([-+]?[0-9.]+)\s*\]/;
+  const headSlice = bytesToLatin1(bytes, 0, Math.min(bytes.byteLength, SLICE_BYTES));
+  let boxMatch = mediaBoxRe.exec(headSlice);
+  if (!boxMatch && bytes.byteLength > SLICE_BYTES) {
+    const tailStart = Math.max(SLICE_BYTES, bytes.byteLength - SLICE_BYTES);
+    const tailSlice = bytesToLatin1(bytes, tailStart, bytes.byteLength);
+    boxMatch = mediaBoxRe.exec(tailSlice);
+  }
   const mediaBoxPt: [number, number, number, number] = boxMatch
     ? [Number(boxMatch[1]), Number(boxMatch[2]), Number(boxMatch[3]), Number(boxMatch[4])]
     : [0, 0, mmToIllustratorPt(183), mmToIllustratorPt(120)];
@@ -2910,6 +3165,7 @@ export async function extractAdobeAiVectorStream(bytes: Uint8Array): Promise<Ado
   const nodes: VectorPathNodeSpec[] = [];
   let streamsParsed = 0;
   let flateStreamsDecompressed = 0;
+  let totalDecompressedBytes = 0;
   let searchPos = 0;
   let sawNoPdfStub = false;
 
@@ -2972,9 +3228,17 @@ export async function extractAdobeAiVectorStream(bytes: Uint8Array): Promise<Ado
     const isFlate = /\/Filter\s*(?:\[\s*)?\/FlateDecode\b/.test(dictText);
     let decodedText: string;
 
+    const remainingBudget = MAX_TOTAL_DECOMPRESSED_BYTES - totalDecompressedBytes;
+    if (remainingBudget <= 0) {
+      warnings.push("Reached maximum total decompressed byte budget; skipped remaining streams.");
+      break;
+    }
+
     if (isFlate) {
       try {
-        const inflated = await decompressFlate(rawSlice);
+        const streamCap = Math.min(MAX_FLATE_STREAM_BYTES, remainingBudget);
+        const inflated = await decompressFlate(rawSlice, streamCap);
+        totalDecompressedBytes += inflated.byteLength;
         flateStreamsDecompressed += 1;
         decodedText = bytesToLatin1(inflated);
       } catch (err) {
@@ -2985,6 +3249,11 @@ export async function extractAdobeAiVectorStream(bytes: Uint8Array): Promise<Ado
       warnings.push("Skipped stream with unsupported PDF filter.");
       continue;
     } else {
+      if (rawSlice.byteLength > Math.min(MAX_FLATE_STREAM_BYTES, remainingBudget)) {
+        warnings.push("Skipped oversized raw PDF stream exceeding safety byte budget.");
+        continue;
+      }
+      totalDecompressedBytes += rawSlice.byteLength;
       decodedText = bytesToLatin1(rawSlice);
     }
 

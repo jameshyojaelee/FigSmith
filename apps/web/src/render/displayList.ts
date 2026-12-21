@@ -1115,7 +1115,7 @@ function drawConnector(
             cy: by,
             r: beadR,
             stops: [
-              { offset: 0, color: "#34D399", opacity: 0.95 },
+              { offset: 0, color: "#DE7454", opacity: 0.95 },
               { offset: 0.45, color: "#38BDF8", opacity: 0.55 },
               { offset: 1, color: "#38BDF8", opacity: 0 },
             ],

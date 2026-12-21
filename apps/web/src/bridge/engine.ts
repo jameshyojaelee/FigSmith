@@ -1,5 +1,5 @@
 // Unified engine bridge: Dedicated Web Worker hosting pure-Rust figsmith-wasm
-// (all 13 §5 WorkerOps + 900-icon ruzstd .fspack + krilla Type-42 PDF + PLOS LZW TIFF
+// (all 13 §5 WorkerOps + 2,020-icon ruzstd .fspack + krilla Type-42 PDF + PLOS LZW TIFF
 // + Arimo/STIX-shaped FIG-001..015) with graceful fallback to TypeScriptEngine in
 // Node/Vitest or environments where WASM Workers are unavailable.
 import { useSyncExternalStore } from "react";

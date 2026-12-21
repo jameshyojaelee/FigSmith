@@ -509,3 +509,133 @@ describe("Modern PDF-compatible Adobe .ai binary extraction & legacy .ai diagnos
     expect(result.error).toMatch(/saved without PDF Content/i);
   });
 });
+
+describe("Security & DoS regressions (illustratorBridge)", () => {
+  it("CRIT #1: aborts FlateDecode zip-bomb streams at the byte budget without OOM or unhandled rejection", async () => {
+    // 33 MiB of zeros compresses to ~33 KiB via deflate, exceeding MAX_FLATE_STREAM_BYTES (32 MiB)
+    const rawBomb = new Uint8Array(33 * 1024 * 1024);
+    const deflatedBomb = await deflateBytes(rawBomb);
+    expect(deflatedBomb.byteLength).toBeLessThan(200_000);
+
+    const enc = new TextEncoder();
+    const prefix = enc.encode(
+      `%PDF-1.6\n1 0 obj\n<< /Type /Page /MediaBox [0 0 283.4646 141.7323] >>\nendobj\n` +
+        `2 0 obj\n<< /Length ${deflatedBomb.byteLength} /Filter /FlateDecode >>\nstream\n`,
+    );
+    const suffix = enc.encode(`\nendstream\nendobj\n%%EOF\n`);
+    const aiBytes = new Uint8Array(prefix.byteLength + deflatedBomb.byteLength + suffix.byteLength);
+    aiBytes.set(prefix, 0);
+    aiBytes.set(deflatedBomb, prefix.byteLength);
+    aiBytes.set(suffix, prefix.byteLength + deflatedBomb.byteLength);
+
+    const res = await extractAdobeAiVectorStream(aiBytes);
+    expect(res.ok).toBe(true);
+    expect(res.flateStreamsDecompressed).toBe(0);
+    expect(res.warnings.some((w) => /budget/i.test(w))).toBe(true);
+  });
+
+  it("CRIT #2: PDF tokenizer terminates cleanly on stray ')', single '>', '{', and '}' delimiters", async () => {
+    const malformedStream = ") > { } )) >> > {{{ }}} 0.5 0.2 0.1 rg 28.3465 28.3465 56.6929 28.3465 re f";
+    const aiBytes = await buildMockPdfAi({
+      mediaBox: [0, 0, 283.4646, 141.7323],
+      streamBody: malformedStream,
+      compress: false,
+    });
+
+    const t0 = performance.now();
+    const res = await extractAdobeAiVectorStream(aiBytes);
+    expect(performance.now() - t0).toBeLessThan(500);
+    expect(res.ok).toBe(true);
+    expect(res.nodes).toHaveLength(1);
+    expect(res.nodes[0].closed).toBe(true);
+  });
+
+  it("HIGH #1: strips <script>, nested <script>, <animate*>, <set>, <handler>, <foreignObject>, <iframe>, on*, and unsafe href/src", () => {
+    const doc = makeSampleDoc();
+    const hostileSvg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 183 120">
+      <defs><linearGradient id="safeGrad"><stop offset="0" stop-color="#DE7454"/></linearGradient></defs>
+      <script>alert(1)</script>
+      <script><script></script>alert(2)</script>
+      <foreignObject width="50" height="50"><div>evil</div></foreignObject>
+      <iframe src="https://evil.test"/>
+      <object data="https://evil.test"/>
+      <embed src="https://evil.test"/>
+      <handler>evil()</handler>
+      <rect id="r1" x="10" y="10" width="20" height="20" fill="#DE7454" OnLoad="alert(1)" ONCLICK="alert(2)">
+        <animate attributeName="x" from="0" to="10" dur="1s"/>
+        <set attributeName="fill" to="red"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360"/>
+        <animateMotion path="M0,0 L10,10"/>
+      </rect>
+      <a href="javascript:alert(1)" xlink:href="vbscript:msgbox(1)"><circle cx="40" cy="40" r="5" fill="#3E6B8E"/></a>
+      <image id="img-bad1" href="https://evil.test/track.png" x="0" y="0" width="10" height="10"/>
+      <image id="img-bad2" xlink:href="data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;" x="0" y="0" width="10" height="10"/>
+      <image id="img-bad3" href="data:image/svg+xml;base64,PHN2Zy8+" x="0" y="0" width="10" height="10"/>
+      <image id="img-ok" href="data:image/png;base64,iVBORw0KGgo=" x="0" y="0" width="10" height="10"/>
+      <use id="use-ok" href="#safeGrad"/>
+    </svg>`;
+
+    const out = buildIllustratorSvg(doc, hostileSvg);
+    expect(out).not.toMatch(/<script/i);
+    expect(out).not.toMatch(/alert\(/i);
+    expect(out).not.toMatch(/<foreignObject/i);
+    expect(out).not.toMatch(/<animate/i);
+    expect(out).not.toMatch(/<set\b/i);
+    expect(out).not.toMatch(/<handler/i);
+    expect(out).not.toMatch(/<iframe|<object|<embed/i);
+    expect(out).not.toMatch(/onload|onclick/i);
+    expect(out).not.toMatch(/javascript:|vbscript:|evil\.test|data:text\/html|data:image\/svg\+xml/i);
+    // Safe fragment and safe PNG data URL preserved
+    expect(out).toContain('href="#safeGrad"');
+    expect(out).toContain('href="data:image/png;base64,iVBORw0KGgo="');
+  });
+
+  it("HIGH #2: caps CSS var() Billion Laughs expansion and prevents XML injection via CSS tokens", () => {
+    const doc = makeSampleDoc();
+    const defs: string[] = [];
+    for (let k = 0; k < 15; k++) {
+      defs.push(`--v${k}: var(--v${k + 1}) var(--v${k + 1}) var(--v${k + 1}) var(--v${k + 1});`);
+    }
+    defs.push(`--v15: #DE7454;`);
+    defs.push(`--inj: </g><script>alert(1)</script><g>;`);
+
+    const bombSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 183 120">
+      <style>:root { ${defs.join(" ")} }</style>
+      <rect x="0" y="0" width="10" height="10" fill="var(--v0)" stroke="var(--inj)"/>
+    </svg>`;
+
+    const t0 = performance.now();
+    const out = buildIllustratorSvg(doc, bombSvg);
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(out.length).toBeLessThan(200_000);
+    expect(out).not.toMatch(/<script/i);
+  });
+
+  it("HIGH #5: avoids ReDoS on pathological rgb(), <style>, and large SVG path strings", () => {
+    const longSpaces = " ".repeat(20_000);
+    const longCssNoBrace = "a".repeat(50_000);
+    const bigPath = "M 0 0 " + Array.from({ length: 3000 }, (_, i) => `L ${i} ${i % 50}`).join(" ");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <style>${longCssNoBrace} .st0 { fill: rgb(10${longSpaces}x); }</style>
+      <path class="st0" d="${bigPath}"/>
+    </svg>`;
+
+    const t0 = performance.now();
+    const parsed = parseIllustratorSvgToNodes(svg);
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(Object.keys(parsed.nodes).length).toBeGreaterThan(0);
+  });
+
+  it("MED #3: enforces XML recursion depth cap (> 64) without stack overflow", () => {
+    const doc = makeSampleDoc();
+    const depth = 500;
+    const nested = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+      "<g>".repeat(depth) +
+      `<rect x="1" y="1" width="10" height="10" fill="#DE7454"/>` +
+      "</g>".repeat(depth) +
+      `</svg>`;
+
+    expect(() => buildIllustratorSvg(doc, nested)).not.toThrow();
+    expect(() => parseIllustratorSvgToNodes(nested)).not.toThrow();
+  });
+});

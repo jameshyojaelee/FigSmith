@@ -1,5 +1,5 @@
 // Six museum-grade, live-editable publication showcase figures (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §4)
-// + 30 curated V1.0 starter `.figsmith` templates loaded from `public/templates/index.json`.
+// + 51 curated V1.0 starter `.figsmith` templates loaded from `public/templates/index.json`.
 // Every showcase uses ONLY verified shaded Servier Medical Art & NIH NIAID BioArt (`style: "original"`),
 // upgraded 3D parametric primitives, crisp vector data plots, explicit "Synthetic" tags, and 0 Reviewer #2 errors.
 import { hexToOklab, oklabToHex } from "../color/color";

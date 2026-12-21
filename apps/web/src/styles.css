@@ -1511,12 +1511,31 @@ body.resizing-row * {
   overflow: hidden;
   padding: 0;
   min-width: 0;
+  cursor: pointer;
   transition: border-color 120ms, background-color 120ms;
 }
 .showcase-motion-card:hover,
-.showcase-motion-card:focus-visible {
+.showcase-motion-card:focus-within {
   border-color: var(--accent);
   background: var(--lift);
+}
+.showcase-motion-open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 0;
+}
+.showcase-motion-open:hover {
+  background: transparent;
 }
 .showcase-motion-cover {
   aspect-ratio: 183 / 116;
@@ -1528,20 +1547,21 @@ body.resizing-row * {
   place-items: center;
   overflow: hidden;
 }
-.showcase-motion-body {
-  padding: 9px 11px 10px;
+.showcase-motion-head {
+  padding: 9px 11px 4px;
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
 }
-.showcase-motion-body strong {
+.showcase-motion-head strong {
   font-size: 13px;
   line-height: 1.35;
   letter-spacing: -0.12px;
   color: var(--text);
 }
 .showcase-motion-meta {
+  padding: 0 11px 9px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1571,11 +1591,21 @@ body.resizing-row * {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
   font-size: 11px;
   font-weight: 600;
   color: var(--accent-text);
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
+}
+.showcase-featured-cta:hover,
+.showcase-featured-cta:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 /* 3×2 Live Rendered Showcase Gallery */
@@ -1987,6 +2017,8 @@ body.resizing-row * {
    7. CLEAN UNOBSTRUCTED CANVAS WELL STAGE + COLLAPSIBLE MOTION DOCK COLUMN
    ========================================================================= */
 .stage-column {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;

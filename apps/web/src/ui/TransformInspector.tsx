@@ -310,6 +310,14 @@ export function TransformInspectorView({
   const setSwatchTarget = onSelectSwatchTarget;
 
   const hasSelection = selectionCount > 0 && !disabled;
+  const canEditDash = hasSelection && Boolean(onChangeDash);
+  const canEditStrokePt = hasSelection && Boolean(onChangeStrokePt);
+  const canEditLineCap = hasSelection && Boolean(onChangeLineCap);
+  const canEditLineJoin = hasSelection && Boolean(onChangeLineJoin);
+  const canEditMarkerStart = hasSelection && Boolean(onChangeMarkerStart);
+  const canEditMarkerEnd = hasSelection && Boolean(onChangeMarkerEnd);
+  const canEditCornerRadius = hasSelection && Boolean(onChangeCornerRadius);
+  const canEditActiveSwatch = hasSelection && Boolean(swatchTarget === "fill" ? onChangeFill : onChangeStroke);
   const pathfinderEnabled = !disabled && (canPathfinder ?? selectionCount >= 2);
   const distributeEnabled = !disabled && (alignRef === "artboard" ? selectionCount >= 1 : selectionCount >= 3);
   const alignEnabled = !disabled && (alignRef === "artboard" ? selectionCount >= 1 : selectionCount >= 2);
@@ -509,7 +517,7 @@ export function TransformInspectorView({
               type="button"
               data-testid={`dash-preset-${preset.id}`}
               aria-pressed={activeDashPreset === preset.id}
-              disabled={!hasSelection}
+              disabled={!canEditDash}
               title={`Stroke: ${preset.label}`}
               style={{
                 ...(activeDashPreset === preset.id ? btnActive : btnBase),
@@ -536,7 +544,7 @@ export function TransformInspectorView({
             max={8}
             step={0.25}
             value={strokePt}
-            disabled={!hasSelection}
+            disabled={!canEditStrokePt}
             style={{ flex: 1, accentColor: "var(--accent)" }}
             onChange={(e) => onChangeStrokePt?.(Number(e.target.value))}
           />
@@ -556,7 +564,7 @@ export function TransformInspectorView({
                   type="button"
                   data-testid={`line-cap-${cap}`}
                   aria-pressed={lineCap === cap}
-                  disabled={!hasSelection}
+                  disabled={!canEditLineCap}
                   title={`Line cap: ${cap}`}
                   style={{ ...(lineCap === cap ? btnActive : btnBase), padding: "4px 2px", fontSize: 10 }}
                   onClick={() => onChangeLineCap?.(cap)}
@@ -575,7 +583,7 @@ export function TransformInspectorView({
                   type="button"
                   data-testid={`line-join-${join}`}
                   aria-pressed={lineJoin === join}
-                  disabled={!hasSelection}
+                  disabled={!canEditLineJoin}
                   title={`Line join: ${join}`}
                   style={{ ...(lineJoin === join ? btnActive : btnBase), padding: "4px 2px", fontSize: 10 }}
                   onClick={() => onChangeLineJoin?.(join)}
@@ -595,7 +603,7 @@ export function TransformInspectorView({
               data-testid="marker-start-select"
               aria-label="Start marker"
               value={markerStart}
-              disabled={!hasSelection}
+              disabled={!canEditMarkerStart}
               style={{
                 background: "var(--lift)",
                 color: "var(--text)",
@@ -619,7 +627,7 @@ export function TransformInspectorView({
               data-testid="marker-end-select"
               aria-label="End marker"
               value={markerEnd}
-              disabled={!hasSelection}
+              disabled={!canEditMarkerEnd}
               style={{
                 background: "var(--lift)",
                 color: "var(--text)",
@@ -650,7 +658,7 @@ export function TransformInspectorView({
             max={maxCornerRadiusMm}
             step={0.25}
             value={cornerRadiusMm}
-            disabled={!hasSelection}
+            disabled={!canEditCornerRadius}
             style={{ flex: 1, accentColor: "var(--accent)" }}
             onChange={(e) => onChangeCornerRadius?.(Number(e.target.value))}
           />
@@ -705,7 +713,7 @@ export function TransformInspectorView({
           <button
             type="button"
             data-testid="swatch-none"
-            disabled={!hasSelection}
+            disabled={!canEditActiveSwatch}
             title={`Clear ${swatchTarget}`}
             style={{ ...(activeSwatchHex === null ? btnActive : btnBase), padding: "1px 6px", fontSize: 10 }}
             onClick={() => applySwatch(null)}
@@ -721,7 +729,7 @@ export function TransformInspectorView({
                 key={sw.hex}
                 type="button"
                 data-testid={`swatch-editorial-${sw.hex.slice(1)}`}
-                disabled={!hasSelection}
+                disabled={!canEditActiveSwatch}
                 title={`${sw.name} (${sw.hex})`}
                 aria-label={`${sw.name} ${sw.hex}`}
                 style={{
@@ -729,7 +737,7 @@ export function TransformInspectorView({
                   borderRadius: 4,
                   background: sw.hex,
                   border: isActive ? "2px solid var(--accent)" : "1px solid var(--rim)",
-                  cursor: hasSelection ? "pointer" : "default",
+                  cursor: canEditActiveSwatch ? "pointer" : "default",
                   padding: 0,
                 }}
                 onClick={() => applySwatch(sw.hex)}
@@ -747,7 +755,7 @@ export function TransformInspectorView({
                 key={sw.hex}
                 type="button"
                 data-testid={`swatch-okabe-${sw.hex.slice(1)}`}
-                disabled={!hasSelection}
+                disabled={!canEditActiveSwatch}
                 title={`${sw.name} (${sw.hex})`}
                 aria-label={`${sw.name} ${sw.hex}`}
                 style={{
@@ -755,7 +763,7 @@ export function TransformInspectorView({
                   borderRadius: 4,
                   background: sw.hex,
                   border: isActive ? "2px solid var(--accent)" : "1px solid var(--rim)",
-                  cursor: hasSelection ? "pointer" : "default",
+                  cursor: canEditActiveSwatch ? "pointer" : "default",
                   padding: 0,
                 }}
                 onClick={() => applySwatch(sw.hex)}

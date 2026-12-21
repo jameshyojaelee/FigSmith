@@ -799,3 +799,255 @@ describe("buildPptxBytes, injectJfifDpi, and publishing snippets", () => {
     expect(entries.has("ATTRIBUTION.md")).toBe(true);
   });
 });
+
+// ---- 7. Security & DoS Regressions ----
+
+describe("Security & DoS regressions (universalImport & universalExport)", () => {
+  /** Build a minimal TIFF header with arbitrary raw tag values (for malicious header tests). */
+  function buildMalformedTiff(tags: Array<{ tag: number; type: number; count: number; val: number }>): Uint8Array {
+    const sorted = [...tags].sort((a, b) => a.tag - b.tag);
+    const buf = new Uint8Array(8 + 2 + sorted.length * 12 + 4 + 16);
+    const v = new DataView(buf.buffer);
+    buf[0] = 0x49;
+    buf[1] = 0x49;
+    v.setUint16(2, 42, true);
+    v.setUint32(4, 8, true);
+    v.setUint16(8, sorted.length, true);
+    let pos = 10;
+    for (const t of sorted) {
+      v.setUint16(pos, t.tag, true);
+      v.setUint16(pos + 2, t.type, true);
+      v.setUint32(pos + 4, t.count, true);
+      if (t.type === 3 && t.count === 1) v.setUint16(pos + 8, t.val, true);
+      else v.setUint32(pos + 8, t.val, true);
+      pos += 12;
+    }
+    v.setUint32(pos, 0, true);
+    return buf;
+  }
+
+  it("CRIT #3: rejects giant TIFF dimensions, pixel-budget overflow, invalid SamplesPerPixel, rowsPerStrip=0, and huge tag count", () => {
+    const giantDim = buildMalformedTiff([
+      { tag: 256, type: 4, count: 1, val: 100_000 },
+      { tag: 257, type: 4, count: 1, val: 100_000 },
+      { tag: 273, type: 4, count: 1, val: 64 },
+    ]);
+    expect(() => decodeTiff(giantDim)).toThrow(/Invalid TIFF dimensions/i);
+
+    const giantPixels = buildMalformedTiff([
+      { tag: 256, type: 4, count: 1, val: 10_000 },
+      { tag: 257, type: 4, count: 1, val: 10_000 }, // 100M > 64M cap
+      { tag: 273, type: 4, count: 1, val: 64 },
+    ]);
+    expect(() => decodeTiff(giantPixels)).toThrow(/pixel count/i);
+
+    const badSamples = buildMalformedTiff([
+      { tag: 256, type: 4, count: 1, val: 4 },
+      { tag: 257, type: 4, count: 1, val: 4 },
+      { tag: 273, type: 4, count: 1, val: 64 },
+      { tag: 277, type: 3, count: 1, val: 65_535 },
+    ]);
+    expect(() => decodeTiff(badSamples)).toThrow(/SamplesPerPixel/i);
+
+    const zeroRowsPerStrip = buildMalformedTiff([
+      { tag: 256, type: 4, count: 1, val: 4 },
+      { tag: 257, type: 4, count: 1, val: 4 },
+      { tag: 273, type: 4, count: 1, val: 64 },
+      { tag: 278, type: 4, count: 1, val: 0 },
+    ]);
+    expect(() => decodeTiff(zeroRowsPerStrip)).toThrow(/RowsPerStrip/i);
+
+    const hugeTagCount = buildMalformedTiff([
+      { tag: 256, type: 4, count: 1, val: 4 },
+      { tag: 257, type: 4, count: 1, val: 4 },
+      { tag: 270, type: 2, count: 5_000_000, val: 0 }, // ImageDescription with absurd count
+    ]);
+    expect(() => decodeTiff(hugeTagCount)).toThrow(/safety cap/i);
+  });
+
+  it("HIGH #3: rejects corrupt TIFF LZW streams (invalid code after CLEAR_CODE and out-of-range code > nextCode)", () => {
+    // Pack two 9-bit MSB-first codes: CLEAR(256) then 258 (>=256 invalid first code)
+    // 256 = 0b100000000, 258 = 0b100000010 -> 18 bits: 10000000 01000000 10000000 -> 0x80, 0x40, 0x80
+    const packCodes9 = (codes: number[]): Uint8Array => {
+      const out: number[] = [];
+      let buf = 0;
+      let bits = 0;
+      for (const c of codes) {
+        buf = (buf << 9) | (c & 0x1ff);
+        bits += 9;
+        while (bits >= 8) {
+          bits -= 8;
+          out.push((buf >>> bits) & 0xff);
+          buf &= (1 << bits) - 1;
+        }
+      }
+      if (bits > 0) out.push((buf << (8 - bits)) & 0xff);
+      return new Uint8Array(out);
+    };
+
+    const buildRawLzwTiff = (lzwBytes: Uint8Array): Uint8Array => {
+      const base = buildTestTiff({
+        width: 2,
+        height: 2,
+        samplesPerPixel: 1,
+        bitsPerSample: 8,
+        photometric: 1,
+        compression: 1,
+        pixelBytes: new Uint8Array(lzwBytes.length),
+      });
+      // Patch compression tag (259) to 5 and overwrite strip bytes with raw LZW bytes
+      const v = new DataView(base.buffer);
+      const count = v.getUint16(8, true);
+      let stripOff = 0;
+      for (let i = 0; i < count; i++) {
+        const pos = 10 + i * 12;
+        const tag = v.getUint16(pos, true);
+        if (tag === 259) v.setUint16(pos + 8, 5, true);
+        if (tag === 273) stripOff = v.getUint32(pos + 8, true);
+      }
+      base.set(lzwBytes, stripOff);
+      return base;
+    };
+
+    const badFirst = buildRawLzwTiff(packCodes9([256, 256, 258, 257]));
+    expect(() => decodeTiff(badFirst)).toThrow(/Corrupt TIFF LZW/i);
+
+    const outOfRange = buildRawLzwTiff(packCodes9([256, 65, 400, 257]));
+    expect(() => decodeTiff(outOfRange)).toThrow(/out-of-range code/i);
+  });
+
+  it("CRIT #4: EPS huge arc angles (1e15 0 arc / 0 1e9 arc) and deep gsave nesting do not hang or OOM", () => {
+    const hostileEps = [
+      "%!PS-Adobe-3.0 EPSF-3.0",
+      "%%BoundingBox: 0 0 200 200",
+      "newpath 50 50 20 1e15 0 arc stroke",
+      "newpath 50 50 20 0 1e9 arc stroke",
+      "newpath 50 50 20 -1e15 0 arcn stroke",
+      "gsave ".repeat(300),
+      "newpath 0 0 moveto 10 10 lineto stroke",
+      "grestore ".repeat(300),
+      "%%EOF",
+    ].join("\n");
+
+    const t0 = performance.now();
+    const res = parseEpsToNodes(hostileEps);
+    expect(performance.now() - t0).toBeLessThan(500);
+    expect(res.nodes.length).toBe(4);
+    for (const n of res.nodes) {
+      expect(n.anchors.length).toBeLessThanOrEqual(5);
+      assertNoNaN(n, n.id);
+    }
+    expect(res.warnings.some((w) => /stack cap/i.test(w))).toBe(true);
+  });
+
+  it("HIGH #4: CSV/JSON tabular parser blocks __proto__/constructor pollution and safely handles large scatter plots", () => {
+    const csv = "__proto__,constructor,prototype,val\npolluted,bad,bad2,42\n";
+    const tCsv = parseTabularData(csv);
+    expect(tCsv.headers).toEqual(["col___proto__", "col_constructor", "col_prototype", "val"]);
+    expect(Object.getPrototypeOf(tCsv.rows[0])).toBeNull();
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    const json = '[{"__proto__":{"polluted":true},"constructor":"bad","val":7}]';
+    const tJson = parseTabularData(json);
+    expect(Object.getPrototypeOf(tJson.rows[0])).toBeNull();
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    // 10,000 rows would risk stack overflow with Math.min(...arr) spreads & emit 10k DOM nodes without cap
+    const bigLines = ["x,y"];
+    for (let i = 0; i < 10_000; i++) bigLines.push(`${i},${(i * 17) % 100}`);
+    const bigTable = parseTabularData(bigLines.join("\n"));
+    const plot = buildEditablePlotNodes(bigTable, "scatter_volcano", [0, 0], [90, 60]);
+    expect(plot.warnings.some((w) => /Downsampled/i.test(w))).toBe(true);
+    const dots = plot.nodes.filter((n) => n.type === "shape" && n.kind === "ellipse");
+    expect(dots.length).toBeLessThanOrEqual(5_000);
+  });
+
+  it("CRIT #5: EPS exporter blocks PostScript DSC newline injection and enforces Clean7Bit string escaping", () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="50mm" viewBox="0 0 80 50">
+      <text x="10" y="20">Label\n(break)\r\u00E9</text>
+    </svg>`;
+    const eps = buildEpsFromSvg(svg, 80, 50, {
+      creator: "FigSmith\n(evil) = showpage",
+      title: "Fig1\r\n/pwn { quit } def\u2603",
+    });
+
+    const lines = eps.split("\n");
+    const creatorLine = lines.find((l) => l.startsWith("%%Creator:"));
+    const titleLine = lines.find((l) => l.startsWith("%%Title:"));
+    expect(creatorLine).toBeDefined();
+    expect(titleLine).toBeDefined();
+    // Injected PostScript operators must NOT appear on their own lines
+    expect(lines.some((l) => l.trim().startsWith("(evil)"))).toBe(false);
+    expect(lines.some((l) => l.trim().startsWith("/pwn"))).toBe(false);
+    // Clean7Bit: zero non-ASCII characters anywhere in the EPS output
+    expect(/[^\x09\x0a\x20-\x7e]/.test(eps)).toBe(false);
+    // Octal-escaped control & UTF-8 bytes in PostScript string literal
+    expect(eps).toContain("\\012\\(break\\)\\015\\303\\251");
+  });
+
+  it("HIGH #8: LaTeX and BibTeX exporters block path traversal, brace/command injection, and comment newline breakouts", () => {
+    const tex = buildLatexSnippet({
+      fileName: "../../evil}{\\write18{id}}.eps",
+      widthMm: 1e300,
+      caption: "Safe caption",
+      label: "fig:ok}\\input{/etc/passwd",
+      journalPreset: "nature-1col\n\\write18{pwn}" as unknown as "nature-1col",
+    });
+    expect(tex).not.toContain("..");
+    expect(tex).not.toContain("\\write18");
+    expect(tex).not.toContain("\\input{");
+    // Ensure comment line did not break into a new LaTeX command line
+    const texLines = tex.split("\n");
+    expect(texLines[0].startsWith("% Generated by FigSmith")).toBe(true);
+    expect(texLines[1]).toBe("\\begin{figure}[t]");
+    expect(texLines[3].trim()).toMatch(/^\\includegraphics\[width=[^\]]+\]\{[A-Za-z0-9._/-]+\}$/);
+    expect(texLines[5].trim()).toMatch(/^\\label\{[A-Za-z0-9._:/-]+\}$/);
+
+    const bib = buildAttributionBibtex({
+      title: "Fig}\n@misc{injected",
+      year: 2026,
+      credits: [
+        {
+          id: "c1",
+          title: "Icon",
+          author: "Auth%1",
+          source: "Src",
+          source_url: "https://example.org/a}\n@misc{pwn%comment",
+          spdx: "CC-BY-4.0}\n%bad" as unknown as "CC-BY-4.0",
+          zero_attribution_eligible: false,
+        },
+      ],
+    });
+    expect(bib).not.toContain("\n@misc{injected");
+    expect(bib).not.toContain("\n@misc{pwn");
+    expect(bib).toContain("\\}");
+    expect(bib).toContain("\\%");
+  });
+
+  it("MED #1 & LOW #1: strips XML 1.0 control chars, sanitizes PPTX-embedded SVG, and clamps extreme artboard dimensions", () => {
+    const hostileSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="50mm" viewBox="0 0 80 50">\x00<script>alert(1)</script><animate attributeName="x"/><rect onclick="evil()" href="javascript:alert(1)" width="10" height="10" fill="#DE7454"/></svg>`;
+    const pptx = buildPptxBytes({
+      svgText: hostileSvg,
+      pngBytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+      widthMm: 1e300,
+      heightMm: 1e300,
+      title: "Fig\x00\x0B\x1FTitle",
+    });
+    const entries = readZipEntries(pptx);
+    const dec = new TextDecoder();
+    const coreXml = dec.decode(entries.get("docProps/core.xml")!);
+    expect(/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(coreXml)).toBe(false);
+    expect(coreXml).toContain("FigTitle");
+
+    const embeddedSvg = dec.decode(entries.get("ppt/media/image1.svg")!);
+    expect(embeddedSvg).not.toMatch(/<script/i);
+    expect(embeddedSvg).not.toMatch(/<animate/i);
+    expect(embeddedSvg).not.toMatch(/onclick/i);
+    expect(embeddedSvg).not.toMatch(/javascript:/i);
+    expect(/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(embeddedSvg)).toBe(false);
+
+    const eps = buildEpsFromSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>', 1e300, 1e300);
+    const hires = /%%HiResBoundingBox: [^\n]+/.exec(eps)?.[0] ?? "";
+    expect(hires.length).toBeLessThan(80);
+  });
+});

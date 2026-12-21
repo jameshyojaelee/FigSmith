@@ -10,14 +10,50 @@ import type { Credit, Preset } from "../scene/types";
 
 const MM_TO_PT = 72 / 25.4;
 const MM_TO_EMU = 36000; // 914400 EMU/in ÷ 25.4 mm/in = 36000 EMU/mm exactly
+const MAX_ARTBOARD_MM = 50_000;
+const MAX_CANVAS_SIDE_PX = 16_384;
 
 function escXml(s: string): string {
   return s
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+/**
+ * Strip active script/animation elements, inline `on*` event handlers, unsafe URL schemes,
+ * and illegal XML 1.0 control chars from SVG before embedding into `.pptx`.
+ */
+function sanitizeEmbeddedSvg(svgText: string): string {
+  let out = svgText.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "");
+  const blocked = "script|foreignobject|animate|set|animatetransform|animatemotion|animatecolor|handler|iframe|object|embed|applet";
+  // Strip paired blocked elements (loop until fixed point to neutralize nested tags)
+  const pairedRe = new RegExp(`<\\s*(?:[A-Za-z_][\\w.-]*:)?(?:${blocked})(?=[\\s/>])[^>]*>[\\s\\S]*?<\\s*\\/\\s*(?:[A-Za-z_][\\w.-]*:)?(?:${blocked})\\s*>`, "gi");
+  let prev = "";
+  while (out !== prev) {
+    prev = out;
+    out = out.replace(pairedRe, "");
+  }
+  // Strip self-closing or unclosed blocked tags
+  const singleRe = new RegExp(`<\\s*\\/?\\s*(?:[A-Za-z_][\\w.-]*:)?(?:${blocked})(?=[\\s/>])[^>]*>`, "gi");
+  out = out.replace(singleRe, "");
+  // Strip inline on* event handler attributes (case-insensitive)
+  out = out.replace(/\s+(?:[A-Za-z_][\w.-]*:)?on[a-z][a-z0-9_-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi, "");
+  // Allow ONLY #fragment or safe raster data:image/(png|jpeg) in href/xlink:href/src attributes
+  out = out.replace(
+    /\s+(?:[A-Za-z_][\w.-]*:)?(?:href|src|action|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
+    (full, q1: string | undefined, q2: string | undefined, q3: string | undefined) => {
+      const val = (q1 ?? q2 ?? q3 ?? "").replace(/[\x00-\x20]+/g, "").toLowerCase();
+      if (val.startsWith("#") || /^data:image\/(?:png|jpeg)(?:;charset=[^;,]+)?;base64,[a-z0-9+/=]+$/i.test(val)) {
+        return full;
+      }
+      return "";
+    },
+  );
+  return out;
 }
 
 function fmt(v: number, digits = 4): string {
@@ -73,7 +109,7 @@ export function parseCssColorToRgb(raw: string | null | undefined): [number, num
     return null;
   }
 
-  const rgbMatch = /^rgba?\(\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)/.exec(s);
+  const rgbMatch = /^rgba?\(\s*([\d.]+%?)(?:\s*,\s*|\s+)([\d.]+%?)(?:\s*,\s*|\s+)([\d.]+%?)/.exec(s);
   if (rgbMatch) {
     const parseCh = (tok: string) =>
       tok.endsWith("%") ? clamp(parseFloat(tok) / 100, 0, 1) : clamp(parseFloat(tok) / 255, 0, 1);
@@ -116,8 +152,8 @@ export function buildPptxBytes(opts: PptxExportOptions): Uint8Array {
   const slideW = aspect === "4:3" ? 9144000 : 12192000; // 10 in or 13.333 in
   const slideH = 6858000; // 7.5 in
   const title = (opts.title ?? "FigSmith Figure").trim();
-  const figWmm = Math.max(1, Number.isFinite(opts.widthMm) ? opts.widthMm : 183);
-  const figHmm = Math.max(1, Number.isFinite(opts.heightMm) ? opts.heightMm : 120);
+  const figWmm = clamp(Number.isFinite(opts.widthMm) ? opts.widthMm : 183, 1, MAX_ARTBOARD_MM);
+  const figHmm = clamp(Number.isFinite(opts.heightMm) ? opts.heightMm : 120, 1, MAX_ARTBOARD_MM);
 
   // Fit figure cleanly inside slide safe margins while preserving exact aspect ratio
   const marginX = 457200; // 0.5 in
@@ -365,7 +401,7 @@ export function buildPptxBytes(opts: PptxExportOptions): Uint8Array {
     { name: "ppt/notesSlides/notesSlide1.xml", data: notesSlide1Xml },
     { name: "ppt/notesSlides/_rels/notesSlide1.xml.rels", data: notesSlide1RelsXml },
     { name: "ppt/media/image1.png", data: opts.pngBytes },
-    { name: "ppt/media/image1.svg", data: opts.svgText },
+    { name: "ppt/media/image1.svg", data: sanitizeEmbeddedSvg(opts.svgText) },
   ]);
 }
 
@@ -750,8 +786,40 @@ function rectToPath(x: number, y: number, w: number, h: number, rxRaw: number, r
   ];
 }
 
+const psUtf8Encoder = new TextEncoder();
+
+/** Sanitize a string for PostScript DSC header comments (single-line printable 7-bit ASCII). */
+function sanitizeDsc(s: string): string {
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code === 0x0d || code === 0x0a) {
+      out += " ";
+    } else if (code >= 0x20 && code <= 0x7e) {
+      out += s[i];
+    } else {
+      out += "?";
+    }
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+/** Escape a PostScript literal string strictly for `%%DocumentData: Clean7Bit` safety. */
 function escapePsString(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const bytes = psUtf8Encoder.encode(s);
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) {
+    const b = bytes[i];
+    if (b === 0x5c) out += "\\\\"; // \
+    else if (b === 0x28) out += "\\("; // (
+    else if (b === 0x29) out += "\\)"; // )
+    else if (b < 0x20 || b >= 0x7f) {
+      out += `\\${b.toString(8).padStart(3, "0")}`;
+    } else {
+      out += String.fromCharCode(b);
+    }
+  }
+  return out;
 }
 
 /**
@@ -765,8 +833,8 @@ export function buildEpsFromSvg(
   opts: EpsExportOptions = {},
 ): string {
   const colorSpace = opts.colorSpace ?? "rgb";
-  const wMm = Math.max(1, Number.isFinite(widthMm) ? widthMm : 100);
-  const hMm = Math.max(1, Number.isFinite(heightMm) ? heightMm : 100);
+  const wMm = clamp(Number.isFinite(widthMm) ? widthMm : 100, 1, MAX_ARTBOARD_MM);
+  const hMm = clamp(Number.isFinite(heightMm) ? heightMm : 100, 1, MAX_ARTBOARD_MM);
   const wPt = wMm * MM_TO_PT;
   const hPt = hMm * MM_TO_PT;
 
@@ -802,8 +870,8 @@ export function buildEpsFromSvg(
 
   const lines: string[] = [
     "%!PS-Adobe-3.0 EPSF-3.0",
-    `%%Creator: ${opts.creator ?? "FigSmith Web Studio"}`,
-    `%%Title: ${opts.title ?? "FigSmith Figure"}`,
+    `%%Creator: ${sanitizeDsc(opts.creator ?? "FigSmith Web Studio") || "FigSmith Web Studio"}`,
+    `%%Title: ${sanitizeDsc(opts.title ?? "FigSmith Figure") || "FigSmith Figure"}`,
     `%%BoundingBox: 0 0 ${Math.ceil(wPt)} ${Math.ceil(hPt)}`,
     `%%HiResBoundingBox: 0.0000 0.0000 ${fmt(wPt, 4)} ${fmt(hPt, 4)}`,
     "%%LanguageLevel: 2",
@@ -1095,6 +1163,9 @@ async function rasterizeSvgToCanvas(
   }
   const pxW = Math.max(1, Math.round((widthMm * dpi) / 25.4));
   const pxH = Math.max(1, Math.round((heightMm * dpi) / 25.4));
+  if (!Number.isFinite(pxW) || !Number.isFinite(pxH) || pxW > MAX_CANVAS_SIDE_PX || pxH > MAX_CANVAS_SIDE_PX) {
+    throw new Error(`Raster canvas dimensions ${pxW}x${pxH} exceed maximum allowed ${MAX_CANVAS_SIDE_PX}x${MAX_CANVAS_SIDE_PX} px.`);
+  }
   const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
   try {
     const img = new Image();
@@ -1192,17 +1263,39 @@ function slugify(s: string): string {
   );
 }
 
+function sanitizeLatexFileName(raw: string): string {
+  const cleaned = raw
+    .replace(/[\r\n]/g, "")
+    .replace(/[^A-Za-z0-9._/-]/g, "")
+    .replace(/\.{2,}/g, ".")
+    .replace(/^\/+/, "");
+  return cleaned || "figure.eps";
+}
+
+function sanitizeLatexLabel(raw: string): string {
+  const cleaned = raw
+    .replace(/[\r\n]/g, "")
+    .replace(/[^A-Za-z0-9._:/-]/g, "")
+    .replace(/\.{2,}/g, ".");
+  return cleaned || "fig:figure";
+}
+
 /** Generate a publication-ready LaTeX figure snippet with exact physical width in mm. */
 export function buildLatexSnippet(opts: LatexSnippetOptions): string {
   const isTwoCol = opts.twoColumn ?? (opts.journalPreset ? TWO_COL_PRESETS.has(opts.journalPreset) : opts.widthMm > 110);
   const env = isTwoCol ? "figure*" : "figure";
-  const label = opts.label ?? `fig:${slugify(opts.fileName.replace(/\.[^.]+$/, ""))}`;
-  const widthStr = `${fmt(Math.max(10, opts.widthMm), 1)}mm`;
+  const safeFile = sanitizeLatexFileName(opts.fileName);
+  const label = sanitizeLatexLabel(opts.label ?? `fig:${slugify(safeFile.replace(/\.[^.]+$/, ""))}`);
+  const safePreset = String(opts.journalPreset ?? "custom")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[^A-Za-z0-9._ -]/g, "")
+    .trim() || "custom";
+  const widthStr = `${fmt(clamp(Number.isFinite(opts.widthMm) ? opts.widthMm : 89, 10, MAX_ARTBOARD_MM), 1)}mm`;
   const lines = [
-    `% Generated by FigSmith (${opts.journalPreset ?? "custom"} · ${widthStr})`,
+    `% Generated by FigSmith (${safePreset} · ${widthStr})`,
     `\\begin{${env}}[t]`,
     "  \\centering",
-    `  \\includegraphics[width=${widthStr}]{${opts.fileName}}`,
+    `  \\includegraphics[width=${widthStr}]{${safeFile}}`,
     `  \\caption{${escapeLatex(opts.caption)}}`,
     `  \\label{${label}}`,
     `\\end{${env}}`,
@@ -1243,7 +1336,10 @@ export interface BibtexOptions {
 }
 
 function escapeBibtex(s: string): string {
-  return s.replace(/([{}])/g, "\\$1");
+  return s
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/([{}%])/g, "\\$1");
 }
 
 /** Generate BibTeX attribution entries for FigSmith and all non-CC0 / attributed icons in a figure. */
@@ -1277,9 +1373,9 @@ export function buildAttributionBibtex(opts: BibtexOptions = {}): string {
         `@misc{${key},`,
         `  author       = {${escapeBibtex(credit.author || credit.source || "Unknown")}},`,
         `  title        = {{${escapeBibtex(credit.title)}}},`,
-        `  howpublished = {${escapeBibtex(credit.source)}${credit.source_url ? `, \\url{${credit.source_url}}` : ""}},`,
+        `  howpublished = {${escapeBibtex(credit.source)}${credit.source_url ? `, \\url{${escapeBibtex(credit.source_url)}}` : ""}},`,
         `  year         = {${year}},`,
-        `  note         = {License: ${credit.spdx}},`,
+        `  note         = {License: ${escapeBibtex(credit.spdx)}},`,
         `}`,
       ].join("\n"),
     );

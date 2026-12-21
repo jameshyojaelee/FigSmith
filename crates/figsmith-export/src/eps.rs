@@ -21,6 +21,9 @@ use usvg::{FillRule, LineCap, LineJoin, Node, Paint, PaintOrder};
 use crate::units::mm_to_pt;
 use crate::ExportError;
 
+/// Physical artboard dimension ceiling in millimetres (`50 m`), preventing extreme bounding boxes.
+pub const MAX_EPS_ARTBOARD_MM: f64 = 50_000.0;
+
 /// Output color space for EPS Level 2 paint operators.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -89,8 +92,16 @@ pub fn eps_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<Vec<u8>, Ex
 /// Convert a parsed `usvg::Tree` into a standards-compliant EPS Level 2 ASCII/UTF-8 string.
 pub fn eps_string_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<String, ExportError> {
     let (w_mm, h_mm) = (opts.width_mm, opts.height_mm);
-    if !(w_mm.is_finite() && h_mm.is_finite() && w_mm > 0.0 && h_mm > 0.0) {
-        return Err(ExportError::InvalidSize(format!("{w_mm} x {h_mm} mm")));
+    if !(w_mm.is_finite()
+        && h_mm.is_finite()
+        && w_mm > 0.0
+        && h_mm > 0.0
+        && w_mm <= MAX_EPS_ARTBOARD_MM
+        && h_mm <= MAX_EPS_ARTBOARD_MM)
+    {
+        return Err(ExportError::InvalidSize(format!(
+            "{w_mm} x {h_mm} mm (must be finite, > 0, and <= {MAX_EPS_ARTBOARD_MM} mm)"
+        )));
     }
 
     let tree_w = tree.size().width() as f64;
@@ -775,6 +786,8 @@ mod tests {
             (0.0, 50.0),
             (50.0, -10.0),
             (f64::NEG_INFINITY, 50.0),
+            (1e300, 50.0),
+            (MAX_EPS_ARTBOARD_MM + 1.0, 50.0),
         ] {
             let err = eps_from_tree(&tree, &EpsOptions::new(w, h)).unwrap_err();
             assert!(matches!(err, ExportError::InvalidSize(_)), "got {err:?}");

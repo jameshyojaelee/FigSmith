@@ -439,43 +439,61 @@ function MotionShowcaseCard({ item }: { item: FeaturedMotionShowcaseItem }) {
   }, [cacheKey, catalogVer, item.file, wasm.status]);
 
   return (
-    <button
-      type="button"
+    <div
       className="showcase-motion-card"
       data-testid={`showcase-card-${item.id}`}
-      onClick={() => void openStudioMotionFigure(item.id, item.title, item.file, item.mode)}
+      onClick={() => void openStudioMotionFigure(item.id, item.title, item.file, item.mode, { openMotionDock: false })}
       title={`${item.title} — ${item.subtitle}`}
     >
-      <div className="showcase-motion-cover">
-        {svgUrl ? (
-          <img
-            src={svgUrl}
-            alt={item.title}
-            className="showcase-img"
-            draggable={false}
-          />
-        ) : (
-          <div className="asset-shimmer" aria-hidden="true" />
-        )}
-      </div>
-      <div className="showcase-motion-body">
-        <div className="showcase-featured-badges">
-          <span className="motion-ready-pill">
-            <Play size={9.5} fill="currentColor" strokeWidth={1.8} />
-            {item.motionBadge}
-          </span>
+      <button
+        type="button"
+        className="showcase-motion-open"
+        aria-label={`Open ${item.title} in editor`}
+        onClick={(e) => {
+          e.stopPropagation();
+          void openStudioMotionFigure(item.id, item.title, item.file, item.mode, { openMotionDock: false });
+        }}
+      >
+        <div className="showcase-motion-cover">
+          {svgUrl ? (
+            <img
+              src={svgUrl}
+              alt={item.title}
+              className="showcase-img"
+              draggable={false}
+            />
+          ) : (
+            <div className="asset-shimmer" aria-hidden="true" />
+          )}
         </div>
-        <strong className="truncate">{item.title}</strong>
-        <div className="showcase-motion-meta">
-          <small className="mono truncate">
-            {item.presetLabel} · {item.sizeLabel}
-          </small>
-          <span className="showcase-featured-cta">
-            Animate <ArrowRight size={11} />
-          </span>
+        <div className="showcase-motion-head">
+          <div className="showcase-featured-badges">
+            <span className="motion-ready-pill">
+              <Play size={9.5} fill="currentColor" strokeWidth={1.8} />
+              {item.motionBadge}
+            </span>
+          </div>
+          <strong className="truncate">{item.title}</strong>
         </div>
+      </button>
+      <div className="showcase-motion-meta">
+        <small className="mono truncate">
+          {item.presetLabel} · {item.sizeLabel}
+        </small>
+        <button
+          type="button"
+          className="showcase-featured-cta"
+          data-testid={`showcase-animate-${item.id}`}
+          aria-label={`Animate ${item.title}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            void openStudioMotionFigure(item.id, item.title, item.file, item.mode, { openMotionDock: true });
+          }}
+        >
+          Animate <ArrowRight size={11} />
+        </button>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -628,7 +646,7 @@ export function HomeView() {
       if (!studio.get().hasActiveDoc || studio.get().view === "home") {
         newBlankDocument("pathway");
       } else {
-        studio.set({ view: "studio" });
+        studio.set({ view: "studio", motionDockOpen: false });
       }
     };
     switch (actionId) {
@@ -643,6 +661,7 @@ export function HomeView() {
           "In vivo LNP–CRISPR base editing",
           "templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
           "pathway",
+          { openMotionDock: true },
         );
         return;
       case "activate-pen":

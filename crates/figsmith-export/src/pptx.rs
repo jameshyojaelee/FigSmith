@@ -32,6 +32,8 @@ pub const SLIDE_16X9_HEIGHT_EMU: u64 = 6_858_000;
 pub const EMU_PER_INCH: f64 = 914_400.0;
 /// Default safe slide margin (`0.5 in = 457200 EMU`).
 pub const DEFAULT_MARGIN_EMU: u64 = 457_200;
+/// Maximum allowed `.pptx` ZIP archive size (512 MiB; strictly below 4 GiB ZIP32 `u32` ceiling).
+pub const MAX_PPTX_ARCHIVE_BYTES: usize = 512 * 1024 * 1024;
 
 /// Aspect-ratio-preserving picture placement on a slide in OOXML EMUs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -221,54 +223,54 @@ pub fn pptx_from_assets(
 
     let mut zip = ZipStoreWriter::new();
 
-    zip.add_file("[Content_Types].xml", content_types_xml().as_bytes());
-    zip.add_file("_rels/.rels", root_rels_xml().as_bytes());
-    zip.add_file("docProps/core.xml", core_props_xml(&opts.metadata).as_bytes());
-    zip.add_file("docProps/app.xml", app_props_xml(&opts.metadata).as_bytes());
+    zip.add_file("[Content_Types].xml", content_types_xml().as_bytes())?;
+    zip.add_file("_rels/.rels", root_rels_xml().as_bytes())?;
+    zip.add_file("docProps/core.xml", core_props_xml(&opts.metadata).as_bytes())?;
+    zip.add_file("docProps/app.xml", app_props_xml(&opts.metadata).as_bytes())?;
 
     zip.add_file(
         "ppt/presentation.xml",
         presentation_xml(opts.slide_width_emu, opts.slide_height_emu).as_bytes(),
-    );
+    )?;
     zip.add_file(
         "ppt/_rels/presentation.xml.rels",
         presentation_rels_xml().as_bytes(),
-    );
+    )?;
 
-    zip.add_file("ppt/slideMasters/slideMaster1.xml", slide_master_xml().as_bytes());
+    zip.add_file("ppt/slideMasters/slideMaster1.xml", slide_master_xml().as_bytes())?;
     zip.add_file(
         "ppt/slideMasters/_rels/slideMaster1.xml.rels",
         slide_master_rels_xml().as_bytes(),
-    );
+    )?;
 
-    zip.add_file("ppt/slideLayouts/slideLayout1.xml", slide_layout_xml().as_bytes());
+    zip.add_file("ppt/slideLayouts/slideLayout1.xml", slide_layout_xml().as_bytes())?;
     zip.add_file(
         "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
         slide_layout_rels_xml().as_bytes(),
-    );
+    )?;
 
-    zip.add_file("ppt/theme/theme1.xml", theme_xml().as_bytes());
+    zip.add_file("ppt/theme/theme1.xml", theme_xml().as_bytes())?;
 
     zip.add_file(
         "ppt/slides/slide1.xml",
         slide_xml(placement, opts.background, &opts.metadata).as_bytes(),
-    );
-    zip.add_file("ppt/slides/_rels/slide1.xml.rels", slide_rels_xml().as_bytes());
+    )?;
+    zip.add_file("ppt/slides/_rels/slide1.xml.rels", slide_rels_xml().as_bytes())?;
 
     zip.add_file(
         "ppt/notesSlides/notesSlide1.xml",
         notes_slide_xml(opts).as_bytes(),
-    );
+    )?;
     zip.add_file(
         "ppt/notesSlides/_rels/notesSlide1.xml.rels",
         notes_slide_rels_xml().as_bytes(),
-    );
+    )?;
 
-    zip.add_file("ppt/media/image1.png", png_bytes);
-    zip.add_file("ppt/media/image1.svg", svg_bytes);
+    zip.add_file("ppt/media/image1.png", png_bytes)?;
+    zip.add_file("ppt/media/image1.svg", svg_bytes)?;
 
     Ok(PptxOutput {
-        bytes: zip.finish(),
+        bytes: zip.finish()?,
         placement,
         png_width_px: 0,
         png_height_px: 0,
@@ -288,8 +290,9 @@ fn xml_escape(s: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&apos;"),
-            // Strip illegal XML 1.0 control chars other than tab/LF/CR
-            c if (c as u32) < 0x20 && !matches!(c, '\t' | '\n' | '\r') => {}
+            // Strip illegal XML 1.0 control chars other than tab/LF/CR and non-characters
+            c if ((c as u32) < 0x20 && !matches!(c, '\t' | '\n' | '\r'))
+                || matches!(c, '\u{FFFE}' | '\u{FFFF}') => {}
             c => out.push(c),
         }
     }
@@ -645,6 +648,7 @@ struct ZipEntryMeta {
 struct ZipStoreWriter {
     buf: Vec<u8>,
     entries: Vec<ZipEntryMeta>,
+    projected_cd_bytes: usize,
 }
 
 impl ZipStoreWriter {
@@ -652,14 +656,47 @@ impl ZipStoreWriter {
         Self {
             buf: Vec::with_capacity(32 * 1024),
             entries: Vec::new(),
+            projected_cd_bytes: 22, // EOCD record size
         }
     }
 
-    fn add_file(&mut self, name: &str, data: &[u8]) {
-        let local_offset = self.buf.len() as u32;
-        let crc = crc32_ieee(data);
-        let size = data.len() as u32;
+    fn check_archive_budget(&self, additional_local: usize, additional_cd: usize) -> Result<(), ExportError> {
+        let projected = self
+            .buf
+            .len()
+            .checked_add(additional_local)
+            .and_then(|n| n.checked_add(self.projected_cd_bytes))
+            .and_then(|n| n.checked_add(additional_cd));
+        match projected {
+            Some(total) if total <= MAX_PPTX_ARCHIVE_BYTES && total <= u32::MAX as usize => Ok(()),
+            _ => Err(ExportError::InvalidSize(format!(
+                "PPTX archive exceeds maximum allowed size of {} bytes",
+                MAX_PPTX_ARCHIVE_BYTES
+            ))),
+        }
+    }
+
+    fn add_file(&mut self, name: &str, data: &[u8]) -> Result<(), ExportError> {
         let name_bytes = name.as_bytes();
+        let name_len = u16::try_from(name_bytes.len())
+            .map_err(|_| ExportError::InvalidSize("PPTX entry filename exceeds u16 limit".into()))?;
+        if self.entries.len() >= u16::MAX as usize {
+            return Err(ExportError::InvalidSize("PPTX entry count exceeds u16 limit".into()));
+        }
+        let local_bytes = 30usize
+            .checked_add(name_bytes.len())
+            .and_then(|n| n.checked_add(data.len()))
+            .ok_or_else(|| ExportError::InvalidSize("PPTX entry size overflow".into()))?;
+        let cd_bytes = 46usize
+            .checked_add(name_bytes.len())
+            .ok_or_else(|| ExportError::InvalidSize("PPTX central directory overflow".into()))?;
+        self.check_archive_budget(local_bytes, cd_bytes)?;
+
+        let local_offset = u32::try_from(self.buf.len())
+            .map_err(|_| ExportError::InvalidSize("PPTX archive offset exceeds u32 limit".into()))?;
+        let size = u32::try_from(data.len())
+            .map_err(|_| ExportError::InvalidSize("PPTX entry size exceeds u32 limit".into()))?;
+        let crc = crc32_ieee(data);
 
         // Local file header (30 bytes + filename)
         self.buf.extend_from_slice(&0x0403_4b50u32.to_le_bytes()); // signature
@@ -671,24 +708,29 @@ impl ZipStoreWriter {
         self.buf.extend_from_slice(&crc.to_le_bytes());
         self.buf.extend_from_slice(&size.to_le_bytes()); // compressed size
         self.buf.extend_from_slice(&size.to_le_bytes()); // uncompressed size
-        self.buf
-            .extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
+        self.buf.extend_from_slice(&name_len.to_le_bytes());
         self.buf.extend_from_slice(&0u16.to_le_bytes()); // extra len
         self.buf.extend_from_slice(name_bytes);
         self.buf.extend_from_slice(data);
 
+        self.projected_cd_bytes = self.projected_cd_bytes.saturating_add(cd_bytes);
         self.entries.push(ZipEntryMeta {
             name: name.to_string(),
             crc32: crc,
             size,
             local_offset,
         });
+        Ok(())
     }
 
-    fn finish(mut self) -> Vec<u8> {
-        let cd_offset = self.buf.len() as u32;
+    fn finish(mut self) -> Result<Vec<u8>, ExportError> {
+        self.check_archive_budget(0, 0)?;
+        let cd_offset = u32::try_from(self.buf.len())
+            .map_err(|_| ExportError::InvalidSize("PPTX central directory offset exceeds u32 limit".into()))?;
         for e in &self.entries {
             let name_bytes = e.name.as_bytes();
+            let name_len = u16::try_from(name_bytes.len())
+                .map_err(|_| ExportError::InvalidSize("PPTX entry filename exceeds u16 limit".into()))?;
             // Central directory file header (46 bytes + filename)
             self.buf.extend_from_slice(&0x0201_4b50u32.to_le_bytes()); // signature
             self.buf.extend_from_slice(&20u16.to_le_bytes()); // version made by
@@ -700,8 +742,7 @@ impl ZipStoreWriter {
             self.buf.extend_from_slice(&e.crc32.to_le_bytes());
             self.buf.extend_from_slice(&e.size.to_le_bytes());
             self.buf.extend_from_slice(&e.size.to_le_bytes());
-            self.buf
-                .extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
+            self.buf.extend_from_slice(&name_len.to_le_bytes());
             self.buf.extend_from_slice(&0u16.to_le_bytes()); // extra len
             self.buf.extend_from_slice(&0u16.to_le_bytes()); // comment len
             self.buf.extend_from_slice(&0u16.to_le_bytes()); // disk number start
@@ -710,8 +751,11 @@ impl ZipStoreWriter {
             self.buf.extend_from_slice(&e.local_offset.to_le_bytes());
             self.buf.extend_from_slice(name_bytes);
         }
-        let cd_size = (self.buf.len() as u32) - cd_offset;
-        let count = self.entries.len() as u16;
+        let cd_end = u32::try_from(self.buf.len())
+            .map_err(|_| ExportError::InvalidSize("PPTX central directory exceeds u32 limit".into()))?;
+        let cd_size = cd_end.saturating_sub(cd_offset);
+        let count = u16::try_from(self.entries.len())
+            .map_err(|_| ExportError::InvalidSize("PPTX entry count exceeds u16 limit".into()))?;
 
         // End of central directory record (22 bytes)
         self.buf.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
@@ -723,7 +767,7 @@ impl ZipStoreWriter {
         self.buf.extend_from_slice(&cd_offset.to_le_bytes());
         self.buf.extend_from_slice(&0u16.to_le_bytes()); // comment len
 
-        self.buf
+        Ok(self.buf)
     }
 }
 
@@ -913,5 +957,14 @@ mod tests {
         assert!(notes_xml.contains("Ribosome"));
         assert!(notes_xml.contains("Ada Lovelace"));
         assert!(notes_xml.contains("CC-BY-4.0"));
+    }
+
+    #[test]
+    fn zip_store_writer_rejects_archives_exceeding_512_mib_budget() {
+        let zip = ZipStoreWriter::new();
+        let err = zip
+            .check_archive_budget(MAX_PPTX_ARCHIVE_BYTES + 1, 64)
+            .unwrap_err();
+        assert!(matches!(err, ExportError::InvalidSize(_)));
     }
 }

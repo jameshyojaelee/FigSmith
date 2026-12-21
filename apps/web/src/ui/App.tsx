@@ -50,7 +50,7 @@ import { CommandPalette, ShortcutsSheet, Toast } from "./Overlays";
 import { PersonalAiDrawer } from "./PersonalAiDrawer";
 import { PlateBuilderDialog } from "./PlateBuilderDialog";
 import { ReviewerSheet, useReportState } from "./ReviewerSheet";
-import { RichTooltipProvider } from "./RichTooltip";
+import { richTooltipCoordinator, RichTooltipProvider } from "./RichTooltip";
 import { isTyping, Stage } from "./Stage";
 import { UpdateDialog } from "./UpdateDialog";
 
@@ -196,7 +196,7 @@ export function App() {
       if (!studio.get().hasActiveDoc || studio.get().view === "home") {
         newBlankDocument("pathway");
       } else {
-        studio.set({ view: "studio" });
+        studio.set({ view: "studio", motionDockOpen: false });
       }
     };
     switch (actionId) {
@@ -211,6 +211,7 @@ export function App() {
           "In vivo LNP–CRISPR base editing",
           "templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
           "pathway",
+          { openMotionDock: true },
         );
         return;
       case "activate-pen":
@@ -284,8 +285,12 @@ export function App() {
       guidebookOpen ||
       exportHubOpen;
     el.inert = isModal;
-    if (isModal) el.setAttribute("aria-hidden", "true");
-    else el.removeAttribute("aria-hidden");
+    if (isModal) {
+      el.setAttribute("aria-hidden", "true");
+      richTooltipCoordinator.closeNow();
+    } else {
+      el.removeAttribute("aria-hidden");
+    }
   }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen, motionExportOpen, guidebookOpen, exportHubOpen]);
 
   useEffect(() => {
@@ -516,12 +521,22 @@ export function App() {
           closeTab(st.activeTabId);
           return;
         }
-        if (e.shiftKey && (e.key === "]" || e.key === "}")) {
+        if (
+          e.shiftKey &&
+          (e.key === "]" || e.key === "}") &&
+          st.tabs.length >= 2 &&
+          (st.view === "home" || st.selection.length === 0)
+        ) {
           e.preventDefault();
           cycleTab(1);
           return;
         }
-        if (e.shiftKey && (e.key === "[" || e.key === "{")) {
+        if (
+          e.shiftKey &&
+          (e.key === "[" || e.key === "{") &&
+          st.tabs.length >= 2 &&
+          (st.view === "home" || st.selection.length === 0)
+        ) {
           e.preventDefault();
           cycleTab(-1);
           return;

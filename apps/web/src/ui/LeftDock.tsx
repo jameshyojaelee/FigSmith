@@ -111,6 +111,11 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
                 if (e.key === "Enter" && results[0]) {
                   e.preventDefault();
                   A.placeIcon(results[0]);
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (q) studio.set({ iconQuery: "" });
+                  else (e.currentTarget as HTMLInputElement).blur();
                 }
               }}
             />

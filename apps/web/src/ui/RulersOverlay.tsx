@@ -279,7 +279,7 @@ export function RulersOverlay({
         position: "absolute",
         inset: 0,
         pointerEvents: dragging ? "auto" : "none",
-        zIndex: 18,
+        zIndex: 5,
         userSelect: "none",
         overflow: "hidden",
       }}

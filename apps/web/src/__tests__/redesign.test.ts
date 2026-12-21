@@ -18,7 +18,19 @@ import { BASE_PX_PER_MM } from "../render/CanvasRenderer";
 import { emptyDoc, insertEdits, makeConnector, makeShape, makeText } from "../scene/factory";
 import { applyEdits } from "../scene/store";
 import * as A from "../state/actions";
-import { docStore, studio } from "../state/studio";
+import {
+  closeTab,
+  docStore,
+  goHome,
+  newBlankDocument,
+  openRecentDoc,
+  openShowcase,
+  openTemplate,
+  reopenClosedTab,
+  resumeDocument,
+  studio,
+  switchTab,
+} from "../state/studio";
 import { viewport } from "../state/viewport";
 import { computeLayoutBoxes, PLATE_LAYOUTS } from "../templates/plateGenerator";
 import { formatJournalBadge } from "../ui/PlateBuilderDialog";
@@ -199,5 +211,73 @@ describe("FigSmith V2 Bio for Humanity Craft Unit Contracts", () => {
     expect(formatJournalBadge("nature-2col")).toBe("a,b,c 8 pt");
     expect(formatJournalBadge("cell-2col")).toBe("A,B,C 12 pt");
     expect(formatJournalBadge("science-2col")).toBe("A,B,C 9 pt");
+  });
+
+  it("Animate (motionDockOpen) is strictly false by default and resets to false across every workspace/document open & tab-switch path", () => {
+    expect(studio.get().motionDockOpen).toBe(false);
+
+    // 1. Open blank figure after Animate was toggled on -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    newBlankDocument("pathway");
+    expect(studio.get().view).toBe("studio");
+    expect(studio.get().motionDockOpen).toBe(false);
+    const blankTabId = studio.get().activeTabId!;
+
+    // 2. Open Showcase starter -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    openShowcase("cart-synapse");
+    expect(studio.get().motionDockOpen).toBe(false);
+    const showcaseTabId = studio.get().activeTabId!;
+
+    // 3. Switch tabs -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    switchTab(blankTabId);
+    expect(studio.get().activeTabId).toBe(blankTabId);
+    expect(studio.get().motionDockOpen).toBe(false);
+
+    // 4. Open template -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    openTemplate("drug-mechanism");
+    expect(studio.get().motionDockOpen).toBe(false);
+
+    // 5. Go Home & Resume -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    goHome();
+    expect(studio.get().view).toBe("home");
+    expect(studio.get().motionDockOpen).toBe(false);
+    studio.set({ motionDockOpen: true });
+    resumeDocument();
+    expect(studio.get().view).toBe("studio");
+    expect(studio.get().motionDockOpen).toBe(false);
+
+    // 6. Open recent doc -> MUST reset motionDockOpen to false
+    const recent = studio.get().recentDocs[0];
+    expect(recent).toBeDefined();
+    studio.set({ motionDockOpen: true });
+    openRecentDoc(recent);
+    expect(studio.get().motionDockOpen).toBe(false);
+
+    // 7. Close active tab & Reopen closed tab -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    closeTab(studio.get().activeTabId!);
+    expect(studio.get().motionDockOpen).toBe(false);
+    studio.set({ motionDockOpen: true });
+    reopenClosedTab();
+    expect(studio.get().motionDockOpen).toBe(false);
+    // Keep showcaseTabId referenced to verify switching back also resets motionDockOpen
+    studio.set({ motionDockOpen: true });
+    switchTab(showcaseTabId);
+    expect(studio.get().motionDockOpen).toBe(false);
+
+    // 8. Generate journal plate -> MUST reset motionDockOpen to false
+    studio.set({ motionDockOpen: true });
+    const ok = A.generateAndApplyPlate({
+      preset: "nature-2col",
+      layout: "grid-2x2",
+      populated: false,
+      palette: "editorial",
+    });
+    expect(ok).toBe(true);
+    expect(studio.get().motionDockOpen).toBe(false);
   });
 });

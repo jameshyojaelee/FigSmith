@@ -230,14 +230,19 @@ pub fn encode_jpeg_rgb8(
     quality: u8,
 ) -> Result<Vec<u8>, ExportError> {
     validate_jpeg_dims_and_dpi(width_px, height_px, dpi)?;
-    if rgb.len() != width_px as usize * height_px as usize * 3 {
+    crate::raster::check_raster_budget(width_px, height_px)?;
+    let expected_len = (width_px as usize)
+        .checked_mul(height_px as usize)
+        .and_then(|px| px.checked_mul(3))
+        .ok_or_else(|| ExportError::InvalidSize("RGB buffer size overflow".into()))?;
+    if rgb.len() != expected_len {
         return Err(ExportError::InvalidSize("RGB buffer length mismatch".into()));
     }
     let q = quality.clamp(1, 100);
     let luma_q = scale_qtable(&STD_LUMA_QTABLE, q);
     let chroma_q = scale_qtable(&STD_CHROMA_QTABLE, q);
 
-    let mut out = Vec::with_capacity((width_px as usize * height_px as usize) / 2 + 1024);
+    let mut out = Vec::with_capacity((expected_len / 6).saturating_add(1024));
     // SOI
     out.extend_from_slice(&[0xFF, 0xD8]);
     // APP0 JFIF 1.01 with exact DPI
@@ -308,13 +313,18 @@ pub fn encode_jpeg_cmyk8(
     gcr: GcrParams,
 ) -> Result<Vec<u8>, ExportError> {
     validate_jpeg_dims_and_dpi(width_px, height_px, dpi)?;
-    if rgb.len() != width_px as usize * height_px as usize * 3 {
+    crate::raster::check_raster_budget(width_px, height_px)?;
+    let expected_len = (width_px as usize)
+        .checked_mul(height_px as usize)
+        .and_then(|px| px.checked_mul(3))
+        .ok_or_else(|| ExportError::InvalidSize("RGB buffer size overflow".into()))?;
+    if rgb.len() != expected_len {
         return Err(ExportError::InvalidSize("RGB buffer length mismatch".into()));
     }
     let q = quality.clamp(1, 100);
     let luma_q = scale_qtable(&STD_LUMA_QTABLE, q);
 
-    let mut out = Vec::with_capacity((width_px as usize * height_px as usize) / 2 + 1024);
+    let mut out = Vec::with_capacity((expected_len / 6).saturating_add(1024));
     out.extend_from_slice(&[0xFF, 0xD8]);
     write_jfif_app0(&mut out, dpi as u16);
     write_adobe_app14_cmyk(&mut out);
@@ -448,6 +458,9 @@ pub fn read_jfif_dpi(jpeg: &[u8]) -> Option<(u16, u16)> {
         pos += 1;
         if marker == 0xDA || marker == 0xD9 {
             break;
+        }
+        if (0xD0..=0xD8).contains(&marker) || marker == 0x01 {
+            continue;
         }
         if pos + 2 > jpeg.len() {
             break;
@@ -873,9 +886,15 @@ pub fn encode_webp_lossless(
             "WebP VP8L dimensions {width_px}x{height_px} outside 1..=16384"
         )));
     }
-    let pixel_count = width_px as usize * height_px as usize;
+    crate::raster::check_raster_budget(width_px, height_px)?;
+    let pixel_count = (width_px as usize)
+        .checked_mul(height_px as usize)
+        .ok_or_else(|| ExportError::InvalidSize("WebP pixel count overflow".into()))?;
     let stride = channels as usize;
-    if data.len() != pixel_count * stride {
+    let expected_len = pixel_count
+        .checked_mul(stride)
+        .ok_or_else(|| ExportError::InvalidSize("WebP buffer size overflow".into()))?;
+    if data.len() != expected_len {
         return Err(ExportError::InvalidSize("WebP pixel buffer length mismatch".into()));
     }
 
@@ -1161,7 +1180,7 @@ pub fn latex_figure_snippet(
     });
 
     let label = sanitize_latex_label(filename);
-    let safe_filename = filename.replace(['\r', '\n'], "");
+    let safe_filename = sanitize_latex_filename(filename);
     let escaped_caption = escape_latex(caption);
 
     let mut out = String::with_capacity(256 + escaped_caption.len());
@@ -1169,8 +1188,8 @@ pub fn latex_figure_snippet(
         let _ = writeln!(
             out,
             "% FigSmith LaTeX snippet | Preset: {} ({}, max height {}mm)",
-            p.id,
-            p.publisher,
+            p.id.replace(['\r', '\n'], " "),
+            p.publisher.replace(['\r', '\n'], " "),
             format_mm(p.max_height_mm)
         );
     }
@@ -1223,6 +1242,22 @@ fn format_mm(mm: f64) -> String {
             s.pop();
         }
         s
+    }
+}
+
+fn sanitize_latex_filename(filename: &str) -> String {
+    let mut clean: String = filename
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'))
+        .collect();
+    while clean.contains("..") {
+        clean = clean.replace("..", "");
+    }
+    let trimmed = clean.trim_matches('/');
+    if trimmed.is_empty() {
+        "figure.pdf".to_string()
+    } else {
+        trimmed.to_string()
     }
 }
 
@@ -1448,5 +1483,36 @@ mod tests {
         assert!(tex1.contains("\\begin{figure}[t]"));
         assert!(tex1.contains("\\includegraphics[width=89mm]{fig2.eps}"));
         assert!(tex1.contains("\\end{figure}"));
+    }
+
+    #[test]
+    fn latex_figure_snippet_blocks_filename_command_injection_and_traversal() {
+        let tex = latex_figure_snippet(
+            "../../fig.pdf}\\write18{id}%#\n{",
+            "Caption",
+            89.0,
+            None,
+        );
+        assert!(tex.contains("\\includegraphics[width=89mm]{fig.pdfwrite18id}"));
+        assert!(!tex.contains(".."));
+        assert!(!tex.contains("\\write18"));
+        assert!(!tex.contains('%'));
+        assert!(!tex.contains('#'));
+    }
+
+    #[test]
+    fn jpeg_encoders_enforce_raster_budget_and_read_jfif_skips_standalone_markers() {
+        // Huge dimensions exceed raster budget before integer multiplication
+        let err_rgb = encode_jpeg_rgb8(&[], 40_000, 40_000, 300, 90).unwrap_err();
+        assert!(matches!(err_rgb, ExportError::RasterTooLarge { .. }));
+        let err_cmyk =
+            encode_jpeg_cmyk8(&[], 40_000, 40_000, 300, 90, GcrParams::standard()).unwrap_err();
+        assert!(matches!(err_cmyk, ExportError::RasterTooLarge { .. }));
+
+        // Standalone TEM (0xFF 0x01) + RST0 (0xFF 0xD0) markers before APP0
+        let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0x01, 0xFF, 0xD0];
+        write_jfif_app0(&mut jpeg, 600);
+        jpeg.extend_from_slice(&[0xFF, 0xD9]);
+        assert_eq!(read_jfif_dpi(&jpeg), Some((600, 600)));
     }
 }

@@ -169,7 +169,7 @@ export const MOTION_RECIPES: readonly MotionRecipeSpec[] = [
   {
     id: "spotlight",
     label: "Zoom Spotlight Tour",
-    description: "Highlights key visual hubs with emerald focus rings and dimmed surroundings",
+    description: "Highlights key visual hubs with terracotta focus rings and dimmed surroundings",
   },
   {
     id: "loop",

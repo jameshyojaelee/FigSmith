@@ -546,7 +546,7 @@ function buildPanelsRecipe(
   };
 }
 
-/** 3. Zoom Spotlight Tour (spatial clustering into 2..4 hubs with emerald/cyan focus rings). */
+/** 3. Zoom Spotlight Tour (spatial clustering into 2..4 hubs with terracotta/cyan focus rings). */
 function buildSpotlightRecipe(
   doc: FigSmithDocV1,
   preset: MotionPreset,

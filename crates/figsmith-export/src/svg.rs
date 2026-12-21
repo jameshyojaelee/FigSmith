@@ -26,6 +26,7 @@ pub struct SvgExportOptions {
 }
 
 const MAX_TOKEN_DEPTH: usize = 16;
+const MAX_VAR_EXPAND_FLOOR_BYTES: usize = 8 * 1024 * 1024;
 
 /// Collect `--name: value` custom-property declarations found anywhere in the document text
 /// (`<style>` blocks and `style=""` attributes).
@@ -78,23 +79,48 @@ pub fn flatten_css_tokens(
     for (k, v) in tokens {
         all.insert(k.trim_start_matches("--").to_string(), v.clone());
     }
+    for (k, v) in &all {
+        if v.contains('<') || v.contains('>') {
+            return Err(ExportError::Svg(format!(
+                "CSS custom property '--{k}' contains forbidden XML angle bracket"
+            )));
+        }
+    }
+    let max_expanded_len = svg
+        .len()
+        .saturating_mul(4)
+        .max(MAX_VAR_EXPAND_FLOOR_BYTES);
     let mut s = svg.to_string();
     for _ in 0..MAX_TOKEN_DEPTH {
         if !s.contains("var(") {
             return Ok(s);
         }
-        s = replace_vars_once(&s, &all)?;
+        s = replace_vars_once(&s, &all, max_expanded_len)?;
     }
     Err(ExportError::UnresolvedToken(
         "token reference cycle or nesting > 16".into(),
     ))
 }
 
-fn replace_vars_once(s: &str, tokens: &BTreeMap<String, String>) -> Result<String, ExportError> {
-    let mut out = String::with_capacity(s.len());
+fn push_checked(out: &mut String, piece: &str, max_len: usize) -> Result<(), ExportError> {
+    if out.len().saturating_add(piece.len()) > max_len {
+        return Err(ExportError::Svg(format!(
+            "CSS var() expansion exceeded maximum size budget of {max_len} bytes"
+        )));
+    }
+    out.push_str(piece);
+    Ok(())
+}
+
+fn replace_vars_once(
+    s: &str,
+    tokens: &BTreeMap<String, String>,
+    max_len: usize,
+) -> Result<String, ExportError> {
+    let mut out = String::with_capacity(s.len().min(max_len));
     let mut rest = s;
     while let Some(pos) = rest.find("var(") {
-        out.push_str(&rest[..pos]);
+        push_checked(&mut out, &rest[..pos], max_len)?;
         let after = &rest[pos + 4..];
         // find matching ')'
         let mut depth = 1;
@@ -120,13 +146,27 @@ fn replace_vars_once(s: &str, tokens: &BTreeMap<String, String>) -> Result<Strin
         };
         let key = name.trim_start_matches("--");
         match (tokens.get(key), fallback) {
-            (Some(v), _) => out.push_str(v),
-            (None, Some(f)) => out.push_str(f),
+            (Some(v), _) => {
+                if v.contains('<') || v.contains('>') {
+                    return Err(ExportError::Svg(format!(
+                        "CSS custom property '--{key}' contains forbidden XML angle bracket"
+                    )));
+                }
+                push_checked(&mut out, v, max_len)?;
+            }
+            (None, Some(f)) => {
+                if f.contains('<') || f.contains('>') {
+                    return Err(ExportError::Svg(format!(
+                        "CSS var() fallback for '{name}' contains forbidden XML angle bracket"
+                    )));
+                }
+                push_checked(&mut out, f, max_len)?;
+            }
             (None, None) => return Err(ExportError::UnresolvedToken(name.to_string())),
         }
         rest = &after[end + 1..];
     }
-    out.push_str(rest);
+    push_checked(&mut out, rest, max_len)?;
     Ok(out)
 }
 
@@ -139,6 +179,12 @@ fn xml_escape(s: &str) -> String {
             '>' => o.push_str("&gt;"),
             '"' => o.push_str("&quot;"),
             '\'' => o.push_str("&apos;"),
+            '\u{0000}'..='\u{0008}'
+            | '\u{000B}'
+            | '\u{000C}'
+            | '\u{000E}'..='\u{001F}'
+            | '\u{FFFE}'
+            | '\u{FFFF}' => {}
             c => o.push(c),
         }
     }
@@ -249,4 +295,37 @@ pub fn clean_svg_from_tree(
     out.push_str(inner.trim());
     out.push_str("\n</g>\n</svg>\n");
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn flatten_css_tokens_blocks_exponential_expansion_bomb_and_angle_brackets() {
+        let mut bomb = String::from(r#"<svg xmlns="http://www.w3.org/2000/svg"><style>:root {"#);
+        bomb.push_str("--a0: #111111; ");
+        for i in 1..=15 {
+            let p = i - 1;
+            bomb.push_str(&format!(
+                "--a{i}: var(--a{p}) var(--a{p}) var(--a{p}) var(--a{p}); "
+            ));
+        }
+        bomb.push_str(r#"}</style><rect fill="var(--a15)"/></svg>"#);
+        let err = flatten_css_tokens(&bomb, &BTreeMap::new()).unwrap_err();
+        assert!(matches!(err, ExportError::Svg(_) | ExportError::UnresolvedToken(_)));
+
+        let mut bad_tokens = BTreeMap::new();
+        bad_tokens.insert("ink".to_string(), "<script>alert(1)</script>".to_string());
+        let inject_err = flatten_css_tokens(r#"<svg><rect fill="var(--ink)"/></svg>"#, &bad_tokens)
+            .unwrap_err();
+        assert!(matches!(inject_err, ExportError::Svg(_)));
+
+        let fallback_err = flatten_css_tokens(
+            r#"<svg><rect fill="var(--missing, <script>)"/></svg>"#,
+            &BTreeMap::new(),
+        )
+        .unwrap_err();
+        assert!(matches!(fallback_err, ExportError::Svg(_)));
+    }
 }

@@ -428,6 +428,7 @@ export function GuidebookModal({ open, initialChapter, onClose, onAction }: Guid
       setActiveTab(initialChapter ?? "quickstart");
       setQuery("");
       setAiCategory("all");
+      requestAnimationFrame(() => searchRef.current?.focus({ preventScroll: true }));
     }
   }, [open, initialChapter]);
 

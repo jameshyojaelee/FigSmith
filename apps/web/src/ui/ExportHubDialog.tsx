@@ -195,6 +195,7 @@ export function ExportHubDialog({
   const [copiedLatex, setCopiedLatex] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
+  const prevFocusRef = useRef<HTMLElement | null>(null);
   const tabButtonRefs = useRef<Record<ExportHubTab, HTMLButtonElement | null>>({
     journal: null,
     illustrator: null,
@@ -202,13 +203,15 @@ export function ExportHubDialog({
     archive: null,
   });
 
-  // Reset transient feedback whenever the modal opens
+  // Reset transient feedback & move keyboard focus into the dialog whenever the modal opens
   useEffect(() => {
     if (!open) return;
+    prevFocusRef.current = document.activeElement as HTMLElement | null;
     setActiveTab(initialTab);
     setFeedback(null);
     setCopiedIllustrator(false);
     setCopiedLatex(false);
+    requestAnimationFrame(() => tabButtonRefs.current[initialTab]?.focus({ preventScroll: true }));
   }, [open, initialTab]);
 
   // Escape closes cleanly when no action is actively running
@@ -219,6 +222,7 @@ export function ExportHubDialog({
         e.preventDefault();
         e.stopPropagation();
         onClose();
+        requestAnimationFrame(() => prevFocusRef.current?.focus?.({ preventScroll: true }));
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -338,7 +342,10 @@ export function ExportHubDialog({
   });
 
   const handleClose = () => {
-    if (!isBusy) onClose();
+    if (!isBusy) {
+      onClose();
+      requestAnimationFrame(() => prevFocusRef.current?.focus?.({ preventScroll: true }));
+    }
   };
 
   return (

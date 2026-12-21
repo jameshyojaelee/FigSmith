@@ -37,6 +37,10 @@ pub const ROUNDTRIP_METADATA_ID: &str = "figsmith-roundtrip";
 pub const ROUNDTRIP_DATA_FORMAT: &str = "figsmith.v1";
 
 const MAX_TOKEN_DEPTH: usize = 16;
+const MAX_XML_DEPTH: usize = 64;
+const MAX_VAR_EXPAND_FLOOR_BYTES: usize = 8 * 1024 * 1024;
+/// Physical artboard dimension ceiling in millimetres (`50 m`).
+pub const MAX_ARTBOARD_MM: f64 = 50_000.0;
 const INKSCAPE_NS: &str = "http://www.inkscape.org/namespaces/inkscape";
 const XLINK_NS: &str = "http://www.w3.org/1999/xlink";
 const XML_NS: &str = "http://www.w3.org/XML/1998/namespace";
@@ -94,11 +98,13 @@ pub fn export_illustrator_svg(
     if !(opts.width_mm.is_finite()
         && opts.height_mm.is_finite()
         && opts.width_mm > 0.0
-        && opts.height_mm > 0.0)
+        && opts.height_mm > 0.0
+        && opts.width_mm <= MAX_ARTBOARD_MM
+        && opts.height_mm <= MAX_ARTBOARD_MM)
     {
         return Err(format!(
-            "invalid artboard dimensions: {} x {} mm (must be finite and > 0)",
-            opts.width_mm, opts.height_mm
+            "invalid artboard dimensions: {} x {} mm (must be finite, > 0, and <= {} mm)",
+            opts.width_mm, opts.height_mm, MAX_ARTBOARD_MM
         ));
     }
     let trimmed = raw_svg.trim();
@@ -128,6 +134,20 @@ pub fn export_illustrator_svg(
     let vb_h_pt = mm_to_illustrator_pt(opts.height_mm);
     let sx = vb_w_pt / src_w;
     let sy = vb_h_pt / src_h;
+    if !(vb_w_pt.is_finite()
+        && vb_h_pt.is_finite()
+        && vb_w_pt > 0.0
+        && vb_h_pt > 0.0
+        && sx.is_finite()
+        && sy.is_finite()
+        && sx > 0.0
+        && sy > 0.0)
+    {
+        return Err(format!(
+            "invalid computed PostScript artboard dimensions: {} x {} pt",
+            vb_w_pt, vb_h_pt
+        ));
+    }
 
     let mut out = String::with_capacity(resolved_svg.len() + 2048);
     out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -169,16 +189,16 @@ pub fn export_illustrator_svg(
         ));
     }
 
-    // 6. Hoist `<defs>` cleanly (stripping `<style>` children since CSS rules are inlined).
+    // 6. Hoist `<defs>` cleanly (stripping `<style>` and blocked active children).
     let mut defs_buf = String::new();
     for child in root.children().filter(|n| n.is_element()) {
         if child.tag_name().name() == "defs" {
             for def_child in child.children().filter(|n| n.is_element()) {
                 let tag = def_child.tag_name().name();
-                if tag == "style" || tag == "script" {
+                if is_blocked_element_tag(tag) {
                     continue;
                 }
-                serialize_node(def_child, &style_rules, opts, &mut defs_buf, false);
+                serialize_node(def_child, &style_rules, opts, &mut defs_buf, false, 2)?;
             }
         }
     }
@@ -201,8 +221,9 @@ pub fn export_illustrator_svg(
             n.is_element()
                 && !matches!(
                     n.tag_name().name(),
-                    "defs" | "style" | "title" | "desc" | "metadata" | "script" | "foreignObject"
+                    "defs" | "title" | "desc" | "metadata"
                 )
+                && !is_blocked_element_tag(n.tag_name().name())
         })
         .collect();
 
@@ -224,9 +245,10 @@ pub fn export_illustrator_svg(
                     &style_rules,
                     opts,
                     &mut out,
-                );
+                    1,
+                )?;
             } else {
-                serialize_node(child, &style_rules, opts, &mut out, false);
+                serialize_node(child, &style_rules, opts, &mut out, false, 1)?;
             }
         }
     } else if !drawable_children.is_empty() {
@@ -237,7 +259,7 @@ pub fn export_illustrator_svg(
         }
         out.push_str(">\n");
         for child in drawable_children {
-            serialize_node(child, &style_rules, opts, &mut out, false);
+            serialize_node(child, &style_rules, opts, &mut out, false, 1)?;
         }
         out.push_str("</g>\n");
     }
@@ -574,6 +596,39 @@ fn sanitize_layer_id(raw_name: &str, used: &mut BTreeSet<String>) -> String {
     }
 }
 
+fn is_blocked_element_tag(tag: &str) -> bool {
+    matches!(
+        tag.to_ascii_lowercase().as_str(),
+        "script"
+            | "foreignobject"
+            | "style"
+            | "animate"
+            | "animatetransform"
+            | "animatemotion"
+            | "animatecolor"
+            | "set"
+            | "handler"
+            | "iframe"
+            | "object"
+            | "embed"
+    )
+}
+
+fn is_safe_href_value(val: &str) -> bool {
+    let trimmed = val.trim();
+    if trimmed.is_empty() || trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return false;
+    }
+    if trimmed.starts_with('#') {
+        return true;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    lower.starts_with("data:image/png;")
+        || lower.starts_with("data:image/png,")
+        || lower.starts_with("data:image/jpeg;")
+        || lower.starts_with("data:image/jpeg,")
+}
+
 fn serialize_top_level_layer(
     node: Node<'_, '_>,
     index: usize,
@@ -581,7 +636,11 @@ fn serialize_top_level_layer(
     style_rules: &[CssRule],
     opts: &IllustratorSvgOptions,
     out: &mut String,
-) {
+    depth: usize,
+) -> Result<(), String> {
+    if depth > MAX_XML_DEPTH {
+        return Err(format!("SVG XML nesting depth exceeded {MAX_XML_DEPTH}"));
+    }
     let label = node
         .attribute("data-name")
         .or_else(|| node.attribute((INKSCAPE_NS, "label")))
@@ -621,9 +680,10 @@ fn serialize_top_level_layer(
     }
     out.push_str(">\n");
     for child in node.children() {
-        serialize_node(child, style_rules, opts, out, false);
+        serialize_node(child, style_rules, opts, out, false, depth + 1)?;
     }
     out.push_str("</g>\n");
+    Ok(())
 }
 
 fn build_resolved_attributes(
@@ -642,14 +702,28 @@ fn build_resolved_attributes(
 
     // 1. Copy non-style, non-class attributes from the element.
     for attr in node.attributes() {
-        let name = qualified_attr_name(attr.namespace(), attr.name());
-        if name == "class" || name == "style" || is_unsupported_illustrator_prop(&name) {
+        let Some(name) = qualified_attr_name(attr.namespace(), attr.name()) else {
+            // Drop unknown-namespace attributes instead of promoting e.g. `x:href` to `href`.
+            continue;
+        };
+        let name_lower = name.to_ascii_lowercase();
+        let local_lower = attr.name().to_ascii_lowercase();
+        if name_lower == "class"
+            || name_lower == "style"
+            || is_unsupported_illustrator_prop(&name_lower)
+        {
             continue;
         }
-        if name.starts_with("on") {
+        if name_lower.starts_with("on") || local_lower.starts_with("on") {
             continue;
         }
-        attrs.insert(name.clone(), sanitize_prop_value(&name, attr.value()));
+        if (matches!(name_lower.as_str(), "href" | "xlink:href" | "src")
+            || matches!(local_lower.as_str(), "href" | "src"))
+            && !is_safe_href_value(attr.value())
+        {
+            continue;
+        }
+        attrs.insert(name.clone(), sanitize_prop_value(&name_lower, attr.value()));
     }
 
     // 2. Apply matching CSS rules from `<style>` ordered by specificity.
@@ -694,12 +768,13 @@ fn build_resolved_attributes(
     attrs
 }
 
-fn qualified_attr_name(ns: Option<&str>, local: &str) -> String {
+fn qualified_attr_name(ns: Option<&str>, local: &str) -> Option<String> {
     match ns {
-        Some(INKSCAPE_NS) => format!("inkscape:{local}"),
-        Some(XLINK_NS) => format!("xlink:{local}"),
-        Some(XML_NS) => format!("xml:{local}"),
-        _ => local.to_string(),
+        None => Some(local.to_string()),
+        Some(INKSCAPE_NS) => Some(format!("inkscape:{local}")),
+        Some(XLINK_NS) => Some(format!("xlink:{local}")),
+        Some(XML_NS) => Some(format!("xml:{local}")),
+        Some(_) => None,
     }
 }
 
@@ -709,7 +784,11 @@ fn serialize_node(
     opts: &IllustratorSvgOptions,
     out: &mut String,
     in_text: bool,
-) {
+    depth: usize,
+) -> Result<(), String> {
+    if depth > MAX_XML_DEPTH {
+        return Err(format!("SVG XML nesting depth exceeded {MAX_XML_DEPTH}"));
+    }
     match node.node_type() {
         NodeType::Text => {
             if let Some(t) = node.text() {
@@ -722,8 +801,8 @@ fn serialize_node(
         }
         NodeType::Element => {
             let tag = node.tag_name().name();
-            if matches!(tag, "script" | "foreignObject" | "style") {
-                return;
+            if is_blocked_element_tag(tag) {
+                return Ok(());
             }
             let attrs = build_resolved_attributes(node, style_rules, opts);
             let is_text_el = in_text || tag == "text" || tag == "tspan";
@@ -733,9 +812,7 @@ fn serialize_node(
                 out.push_str(&format!(" {k}=\"{}\"", xml_escape(&v)));
             }
             let has_children = node.children().any(|c| match c.node_type() {
-                NodeType::Element => {
-                    !matches!(c.tag_name().name(), "script" | "foreignObject" | "style")
-                }
+                NodeType::Element => !is_blocked_element_tag(c.tag_name().name()),
                 NodeType::Text => c
                     .text()
                     .map(|t| if is_text_el { !t.is_empty() } else { !t.trim().is_empty() })
@@ -747,11 +824,11 @@ fn serialize_node(
                 if !in_text {
                     out.push('\n');
                 }
-                return;
+                return Ok(());
             }
             out.push('>');
             for child in node.children() {
-                serialize_node(child, style_rules, opts, out, is_text_el);
+                serialize_node(child, style_rules, opts, out, is_text_el, depth + 1)?;
             }
             out.push_str("</");
             out.push_str(tag);
@@ -762,6 +839,7 @@ fn serialize_node(
         }
         _ => {}
     }
+    Ok(())
 }
 
 /// Collect `--name: value` declarations anywhere in `<style>` or `style=""` attributes.
@@ -823,21 +901,47 @@ fn flatten_css_vars(svg: &str) -> Result<String, String> {
         tokens.entry(k.to_string()).or_insert_with(|| v.to_string());
     }
 
+    for (name, val) in &tokens {
+        if val.contains('<') || val.contains('>') {
+            return Err(format!(
+                "CSS custom property '--{name}' contains forbidden XML angle bracket"
+            ));
+        }
+    }
+
+    let max_expanded_len = svg
+        .len()
+        .saturating_mul(4)
+        .max(MAX_VAR_EXPAND_FLOOR_BYTES);
     let mut s = svg.to_string();
     for _ in 0..MAX_TOKEN_DEPTH {
         if !s.contains("var(") {
             return Ok(s);
         }
-        s = replace_vars_once(&s, &tokens)?;
+        s = replace_vars_once(&s, &tokens, max_expanded_len)?;
     }
     Err("CSS var() token cycle or nesting depth exceeded 16".to_string())
 }
 
-fn replace_vars_once(s: &str, tokens: &BTreeMap<String, String>) -> Result<String, String> {
-    let mut out = String::with_capacity(s.len());
+fn push_checked(out: &mut String, piece: &str, max_len: usize) -> Result<(), String> {
+    if out.len().saturating_add(piece.len()) > max_len {
+        return Err(format!(
+            "CSS var() expansion exceeded maximum size budget of {max_len} bytes"
+        ));
+    }
+    out.push_str(piece);
+    Ok(())
+}
+
+fn replace_vars_once(
+    s: &str,
+    tokens: &BTreeMap<String, String>,
+    max_len: usize,
+) -> Result<String, String> {
+    let mut out = String::with_capacity(s.len().min(max_len));
     let mut rest = s;
     while let Some(pos) = rest.find("var(") {
-        out.push_str(&rest[..pos]);
+        push_checked(&mut out, &rest[..pos], max_len)?;
         let after = &rest[pos + 4..];
         let mut depth = 1usize;
         let mut end = None;
@@ -862,13 +966,27 @@ fn replace_vars_once(s: &str, tokens: &BTreeMap<String, String>) -> Result<Strin
         };
         let key = name.trim_start_matches("--");
         match (tokens.get(key), fallback) {
-            (Some(v), _) => out.push_str(v),
-            (None, Some(f)) => out.push_str(f),
+            (Some(v), _) => {
+                if v.contains('<') || v.contains('>') {
+                    return Err(format!(
+                        "CSS custom property '--{key}' contains forbidden XML angle bracket"
+                    ));
+                }
+                push_checked(&mut out, v, max_len)?;
+            }
+            (None, Some(f)) => {
+                if f.contains('<') || f.contains('>') {
+                    return Err(format!(
+                        "CSS var() fallback for '{name}' contains forbidden XML angle bracket"
+                    ));
+                }
+                push_checked(&mut out, f, max_len)?;
+            }
             (None, None) => return Err(format!("unresolved CSS custom property: {name}")),
         }
         rest = &after[end + 1..];
     }
-    out.push_str(rest);
+    push_checked(&mut out, rest, max_len)?;
     Ok(out)
 }
 
@@ -895,6 +1013,12 @@ fn xml_escape(s: &str) -> String {
             '>' => o.push_str("&gt;"),
             '"' => o.push_str("&quot;"),
             '\'' => o.push_str("&apos;"),
+            '\u{0000}'..='\u{0008}'
+            | '\u{000B}'
+            | '\u{000C}'
+            | '\u{000E}'..='\u{001F}'
+            | '\u{FFFE}'
+            | '\u{FFFF}' => {}
             c => o.push(c),
         }
     }
@@ -1078,5 +1202,106 @@ mod tests {
         };
         assert!(export_illustrator_svg(&sample_figsmith_svg(), &bad).is_err());
         assert!(export_illustrator_svg("   ", &IllustratorSvgOptions::default()).is_err());
+
+        let huge = IllustratorSvgOptions {
+            width_mm: 1e300,
+            height_mm: 100.0,
+            ..Default::default()
+        };
+        assert!(export_illustrator_svg(&sample_figsmith_svg(), &huge).is_err());
+        let above_ceiling = IllustratorSvgOptions {
+            width_mm: MAX_ARTBOARD_MM + 1.0,
+            height_mm: 100.0,
+            ..Default::default()
+        };
+        assert!(export_illustrator_svg(&sample_figsmith_svg(), &above_ceiling).is_err());
+    }
+
+    #[test]
+    fn strips_active_elements_case_insensitive_handlers_unsafe_hrefs_and_unknown_ns() {
+        let hostile = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:x="http://evil.example/x" viewBox="0 0 100 100">
+            <g id="Layer_1" OnLoad="alert(1)" ONCLICK="alert(2)">
+                <rect width="10" height="10" x:href="javascript:alert(3)"/>
+                <a href="javascript:alert(4)" xlink:href="https://evil.example/leak" src="data:text/html,&lt;script&gt;alert(5)&lt;/script&gt;">
+                    <circle cx="5" cy="5" r="3"/>
+                </a>
+                <image href="data:image/png;base64,iVBORw0KGgo=" width="5" height="5"/>
+                <use href="#ok-ref"/>
+                <animate attributeName="x" to="50"/>
+                <animateTransform attributeName="transform" type="rotate" from="0" to="360"/>
+                <animateMotion path="M0 0 L10 10"/>
+                <set attributeName="fill" to="red"/>
+                <handler>alert(6)</handler>
+                <iframe src="https://evil.example"/>
+                <object data="https://evil.example"/>
+                <embed src="https://evil.example"/>
+            </g>
+        </svg>"##;
+        let out = export_illustrator_svg(hostile, &IllustratorSvgOptions::default())
+            .expect("sanitized export succeeds");
+        for forbidden in [
+            "OnLoad",
+            "ONCLICK",
+            "javascript:",
+            "https://evil.example",
+            "data:text/html",
+            "<animate",
+            "<animateTransform",
+            "<animateMotion",
+            "<set",
+            "<handler",
+            "<iframe",
+            "<object",
+            "<embed",
+        ] {
+            assert!(
+                !out.contains(forbidden),
+                "forbidden payload '{forbidden}' survived in output:\n{out}"
+            );
+        }
+        assert!(out.contains("data:image/png;base64,iVBORw0KGgo="));
+        assert!(out.contains("href=\"#ok-ref\""));
+    }
+
+    #[test]
+    fn blocks_css_var_expansion_bomb_xml_injection_control_chars_and_deep_nesting() {
+        // Exponential var() expansion bomb (4^15 > 8 MiB)
+        let mut bomb = String::from(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>:root {"#);
+        bomb.push_str("--v0: #111111; ");
+        for i in 1..=15 {
+            let p = i - 1;
+            bomb.push_str(&format!(
+                "--v{i}: var(--v{p}) var(--v{p}) var(--v{p}) var(--v{p}); "
+            ));
+        }
+        bomb.push_str(r#"}</style><rect fill="var(--v15)" width="10" height="10"/></svg>"#);
+        let err = export_illustrator_svg(&bomb, &IllustratorSvgOptions::default()).unwrap_err();
+        assert!(err.contains("budget") || err.contains("depth"), "got {err}");
+
+        // Angle-bracket XML injection in CSS var token value
+        let inject = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>:root { --x: #000"/></g><script>alert(1)</script><g a="; }</style><rect fill="var(--x)" width="10" height="10"/></svg>"#;
+        assert!(export_illustrator_svg(inject, &IllustratorSvgOptions::default()).is_err());
+
+        // Illegal XML 1.0 control chars stripped in title/roundtrip metadata
+        let opts_ctrl = IllustratorSvgOptions {
+            title: "Fig\u{0000}1\u{0007}\u{000B}\u{000C}\u{001F}\u{FFFE}\u{FFFF}OK".to_string(),
+            ..Default::default()
+        };
+        let out = export_illustrator_svg(&sample_figsmith_svg(), &opts_ctrl).unwrap();
+        assert!(out.contains("<title>Fig1OK</title>"));
+        Document::parse(&out).expect("cleaned output must be valid XML 1.0");
+
+        // Deep XML nesting (> 64) rejected cleanly without stack overflow
+        let mut deep = String::from(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">"#);
+        for _ in 0..70 {
+            deep.push_str("<g>");
+        }
+        deep.push_str(r#"<rect width="1" height="1"/>"#);
+        for _ in 0..70 {
+            deep.push_str("</g>");
+        }
+        deep.push_str("</svg>");
+        let deep_err = export_illustrator_svg(&deep, &IllustratorSvgOptions::default()).unwrap_err();
+        assert!(deep_err.contains("depth"), "got {deep_err}");
     }
 }

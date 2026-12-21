@@ -4,12 +4,12 @@ cask "figsmith" do
   version "0.1.0"
 
   on_arm do
-    # Updated automatically from SHA256SUMS.txt on each tagged GitHub Release.
+    # Verify download checksums against SHA256SUMS.txt attached to each tagged GitHub Release.
     sha256 :no_check
   end
 
   on_intel do
-    # Updated automatically from SHA256SUMS.txt on each tagged GitHub Release.
+    # Verify download checksums against SHA256SUMS.txt attached to each tagged GitHub Release.
     sha256 :no_check
   end
 
@@ -23,7 +23,7 @@ cask "figsmith" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :monterey"
+  depends_on macos: ">= :ventura"
 
   app "FigSmith.app"
 

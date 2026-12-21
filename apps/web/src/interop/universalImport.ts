@@ -12,6 +12,33 @@ import type { GroupNode, Hex, Paint, Point, Run, SceneNode, ShapeNode, TextNode 
 export const PT_TO_MM = 25.4 / 72;
 export const MM_TO_PT = 72 / 25.4;
 
+// Security & DoS guardrails
+export const MAX_TIFF_SIDE = 16_384;
+export const MAX_TIFF_PIXELS = 64_000_000; // <= 256 MiB RGBA
+const MAX_TIFF_TAG_COUNT = 65_536;
+const MAX_TIFF_STRIP_ARRAY_COUNT = 1_048_576;
+const MAX_TIFF_PAGES = 1024;
+export const MAX_EPS_INPUT_BYTES = 32 * 1024 * 1024;
+export const MAX_EPS_GSTACK_DEPTH = 128;
+export const MAX_EPS_NODES = 50_000;
+export const MAX_TABULAR_INPUT_BYTES = 20 * 1024 * 1024;
+export const MAX_TABULAR_ROWS = 50_000;
+export const MAX_TABULAR_COLS = 500;
+const MAX_PLOT_POINTS = 5_000;
+const MAX_HEATMAP_CELLS = 4_000;
+
+const DANGEROUS_TABULAR_KEYS = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+  "toString",
+  "valueOf",
+  "__defineGetter__",
+  "__defineSetter__",
+  "__lookupGetter__",
+  "__lookupSetter__",
+]);
+
 // ---- VectorPath AST (matches PRO_EXPANSION_CONTRACT.md §2) ----
 
 export interface PathAnchor {
@@ -319,11 +346,23 @@ const TIFF_TYPE_SIZES: Record<number, number> = {
   12: 8, // DOUBLE
 };
 
-function readTiffValues(view: DataView, bytes: Uint8Array, little: boolean, type: number, count: number, valueOffsetPos: number): number[] {
+function readTiffValues(
+  view: DataView,
+  bytes: Uint8Array,
+  little: boolean,
+  type: number,
+  count: number,
+  valueOffsetPos: number,
+  maxCount = MAX_TIFF_TAG_COUNT,
+): number[] {
+  if (count > maxCount) {
+    throw new Error(`Invalid TIFF tag value count ${count} (exceeds safety cap ${maxCount})`);
+  }
   const unitSize = TIFF_TYPE_SIZES[type] ?? 1;
   const totalBytes = unitSize * count;
+  if (!Number.isFinite(totalBytes) || totalBytes > bytes.length) return [];
   const dataOffset = totalBytes <= 4 ? valueOffsetPos : view.getUint32(valueOffsetPos, little);
-  if (dataOffset + totalBytes > bytes.length) return [];
+  if (dataOffset < 0 || dataOffset > bytes.length - totalBytes) return [];
   const out: number[] = [];
   for (let i = 0; i < count; i++) {
     const pos = dataOffset + i * unitSize;
@@ -437,8 +476,8 @@ function decodeTiffLzw(src: Uint8Array, expectedBytes: number): Uint8Array {
   let firstChar = 0;
 
   const resetTable = () => {
+    prefix.fill(-1);
     for (let i = 0; i < 256; i++) {
-      prefix[i] = -1;
       suffix[i] = i;
     }
     codeSize = 9;
@@ -453,9 +492,15 @@ function decodeTiffLzw(src: Uint8Array, expectedBytes: number): Uint8Array {
     if (code === EOI_CODE) break;
     if (code === CLEAR_CODE) {
       resetTable();
-      const first = readCode(codeSize);
+      let first = readCode(codeSize);
+      while (first === CLEAR_CODE) {
+        first = readCode(codeSize);
+      }
       if (first === EOI_CODE) break;
-      if (first < 256 && di < expectedBytes) {
+      if (first >= 256) {
+        throw new Error(`Corrupt TIFF LZW stream: invalid code ${first} after CLEAR_CODE`);
+      }
+      if (di < expectedBytes) {
         out[di++] = first;
       }
       oldCode = first;
@@ -463,17 +508,29 @@ function decodeTiffLzw(src: Uint8Array, expectedBytes: number): Uint8Array {
       continue;
     }
 
+    if (code > nextCode) {
+      throw new Error(`Corrupt TIFF LZW stream: out-of-range code ${code} > ${nextCode}`);
+    }
+
     let inCode = code;
     let sp = 0;
-    if (code >= nextCode) {
-      if (oldCode < 0) break;
+    if (code === nextCode) {
+      if (oldCode < 0) {
+        throw new Error("Corrupt TIFF LZW stream: KwKwK code before first literal");
+      }
       stack[sp++] = firstChar;
       inCode = oldCode;
     }
 
-    while (inCode >= 256 && sp < MAX_DICT) {
+    while (inCode >= 256) {
+      if (sp >= MAX_DICT - 1) {
+        throw new Error("Corrupt TIFF LZW stream: dictionary stack overflow");
+      }
       stack[sp++] = suffix[inCode];
       inCode = prefix[inCode];
+      if (inCode < 0) {
+        throw new Error("Corrupt TIFF LZW stream: broken dictionary chain");
+      }
     }
     firstChar = inCode & 0xff;
     stack[sp++] = firstChar;
@@ -551,11 +608,11 @@ export function decodeTiff(input: Uint8Array | ArrayBuffer, opts: DecodeTiffOpti
     throw new Error("Invalid TIFF: missing first IFD");
   }
 
-  // Count pages by walking IFD chain (guarded against cycles)
+  // Count pages by walking IFD chain (guarded against cycles & excessive depth)
   let pageCount = 0;
   let curIfd = firstIfdOffset;
   const visited = new Set<number>();
-  while (curIfd > 0 && curIfd + 2 <= bytes.length && !visited.has(curIfd)) {
+  while (curIfd > 0 && curIfd + 2 <= bytes.length && !visited.has(curIfd) && pageCount < MAX_TIFF_PAGES) {
     visited.add(curIfd);
     pageCount++;
     const numEntries = view.getUint16(curIfd, little);
@@ -573,13 +630,18 @@ export function decodeTiff(input: Uint8Array | ArrayBuffer, opts: DecodeTiffOpti
     const tag = view.getUint16(off, little);
     const type = view.getUint16(off + 2, little);
     const count = view.getUint32(off + 4, little);
-    tags.set(tag, readTiffValues(view, bytes, little, type, count, off + 8));
+    const maxCount = tag === 273 || tag === 279 ? MAX_TIFF_STRIP_ARRAY_COUNT : MAX_TIFF_TAG_COUNT;
+    tags.set(tag, readTiffValues(view, bytes, little, type, count, off + 8, maxCount));
   }
 
   const width = tags.get(256)?.[0] ?? 0;
   const height = tags.get(257)?.[0] ?? 0;
-  if (width <= 0 || height <= 0) {
-    throw new Error(`Invalid TIFF dimensions: ${width}x${height}`);
+  if (width <= 0 || height <= 0 || width > MAX_TIFF_SIDE || height > MAX_TIFF_SIDE) {
+    throw new Error(`Invalid TIFF dimensions: ${width}x${height} (max allowed ${MAX_TIFF_SIDE}x${MAX_TIFF_SIDE})`);
+  }
+  const totalPixels = width * height;
+  if (!Number.isSafeInteger(totalPixels) || totalPixels > MAX_TIFF_PIXELS) {
+    throw new Error(`TIFF image pixel count (${totalPixels}) exceeds maximum allowed (${MAX_TIFF_PIXELS})`);
   }
 
   const bpsList = tags.get(258) ?? [8];
@@ -592,7 +654,13 @@ export function decodeTiff(input: Uint8Array | ArrayBuffer, opts: DecodeTiffOpti
   const photometric = tags.get(262)?.[0] ?? 1;
   const stripOffsets = tags.get(273) ?? [];
   const samplesPerPixel = tags.get(277)?.[0] ?? (photometric === 2 ? 3 : 1);
+  if (!Number.isInteger(samplesPerPixel) || samplesPerPixel < 1 || samplesPerPixel > 4) {
+    throw new Error(`Unsupported TIFF SamplesPerPixel: ${samplesPerPixel} (expected 1..4)`);
+  }
   const rowsPerStrip = tags.get(278)?.[0] ?? height;
+  if (!Number.isFinite(rowsPerStrip) || rowsPerStrip < 1) {
+    throw new Error(`Invalid TIFF RowsPerStrip: ${rowsPerStrip} (must be >= 1)`);
+  }
   const stripByteCounts = tags.get(279) ?? [];
   const planarConfig = tags.get(284)?.[0] ?? 1;
   const predictor = tags.get(317)?.[0] ?? 1;
@@ -618,13 +686,21 @@ export function decodeTiff(input: Uint8Array | ArrayBuffer, opts: DecodeTiffOpti
   }
 
   const bytesPerSample = bitsPerSample / 8;
+  const maxRawBytes = MAX_TIFF_PIXELS * 8;
+  if (totalPixels * samplesPerPixel * bytesPerSample > maxRawBytes) {
+    throw new Error("TIFF decoded buffer exceeds maximum safety memory budget.");
+  }
   const stripsPerPlane = Math.ceil(height / rowsPerStrip);
-  const totalPixels = width * height;
   const rawSamples = bitsPerSample === 16 ? new Uint16Array(totalPixels * samplesPerPixel) : new Uint8Array(totalPixels * samplesPerPixel);
 
   const decompressStrip = (offset: number, byteCount: number, expectedBytes: number): Uint8Array => {
-    const end = Math.min(bytes.length, offset + byteCount);
-    const slice = bytes.subarray(offset, end);
+    if (!Number.isFinite(expectedBytes) || expectedBytes < 0 || expectedBytes > maxRawBytes) {
+      throw new Error(`Invalid TIFF strip expected byte size: ${expectedBytes}`);
+    }
+    const safeOff = Math.max(0, Math.min(bytes.length, offset));
+    const safeCount = Math.max(0, byteCount);
+    const end = Math.min(bytes.length, safeOff + safeCount);
+    const slice = bytes.subarray(safeOff, end);
     if (compression === 1) {
       const out = new Uint8Array(expectedBytes);
       out.set(slice.subarray(0, Math.min(slice.length, expectedBytes)));
@@ -995,15 +1071,38 @@ function approxArcAnchors(
   endDeg: number,
   clockwise: boolean,
 ): EpsAnchorAbs[] {
-  const startRad = (startDeg * Math.PI) / 180;
-  let endRad = (endDeg * Math.PI) / 180;
-  if (!clockwise) {
-    while (endRad < startRad) endRad += Math.PI * 2;
-  } else {
-    while (endRad > startRad) endRad -= Math.PI * 2;
+  if (
+    !Number.isFinite(cx) ||
+    !Number.isFinite(cy) ||
+    !Number.isFinite(r) ||
+    !Number.isFinite(startDeg) ||
+    !Number.isFinite(endDeg)
+  ) {
+    return [];
   }
-  const totalSweep = endRad - startRad;
-  const segments = Math.max(1, Math.ceil(Math.abs(totalSweep) / (Math.PI / 2)));
+  // Normalize angles modulo 360 in O(1) (zero while loops) so sweep is strictly in [0, 360] (<= 4 cubic segments)
+  const normStartDeg = ((startDeg % 360) + 360) % 360;
+  const normEndDeg = ((endDeg % 360) + 360) % 360;
+  let sweepDeg: number;
+  if (!clockwise) {
+    if (endDeg >= startDeg + 360) {
+      sweepDeg = 360;
+    } else {
+      sweepDeg = normEndDeg - normStartDeg;
+      if (sweepDeg < 0) sweepDeg += 360;
+    }
+  } else {
+    if (endDeg <= startDeg - 360) {
+      sweepDeg = -360;
+    } else {
+      sweepDeg = normEndDeg - normStartDeg;
+      if (sweepDeg > 0) sweepDeg -= 360;
+    }
+  }
+
+  const startRad = (normStartDeg * Math.PI) / 180;
+  const totalSweep = (sweepDeg * Math.PI) / 180;
+  const segments = Math.min(4, Math.max(1, Math.ceil(Math.abs(totalSweep) / (Math.PI / 2))));
   const segSweep = totalSweep / segments;
   const k = (4 / 3) * Math.tan(segSweep / 4);
 
@@ -1030,8 +1129,13 @@ function approxArcAnchors(
 
 /** Parse PostScript / EPS vector artwork into editable FigSmith `vector_path` nodes. */
 export function parseEpsToNodes(epsText: string, opts: { idPrefix?: string } = {}): EpsImportResult {
+  if (epsText.length > MAX_EPS_INPUT_BYTES) {
+    throw new Error(`EPS input exceeds maximum allowed size (${Math.round(MAX_EPS_INPUT_BYTES / (1024 * 1024))} MiB).`);
+  }
   const warnings: string[] = [];
   const idPrefix = opts.idPrefix ?? "eps-path";
+  let warnedGstackCap = false;
+  let warnedNodeCap = false;
 
   // Extract HiResBoundingBox (preferred) or BoundingBox
   const hiResMatch = /%%HiResBoundingBox:\s*([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)/.exec(epsText);
@@ -1214,6 +1318,14 @@ export function parseEpsToNodes(epsText: string, opts: { idPrefix?: string } = {
         continue;
       }
 
+      if (nodes.length >= MAX_EPS_NODES) {
+        if (!warnedNodeCap) {
+          warnings.push(`EPS node cap (${MAX_EPS_NODES}) reached; remaining paths omitted.`);
+          warnedNodeCap = true;
+        }
+        break;
+      }
+
       nodeCounter++;
       const id = `${idPrefix}-${nodeCounter}`;
       const node: VectorPathNodeSpec = {
@@ -1247,6 +1359,7 @@ export function parseEpsToNodes(epsText: string, opts: { idPrefix?: string } = {
   let arrayBuf: number[] = [];
 
   for (let i = 0; i < tokens.length; i++) {
+    if (nodes.length >= MAX_EPS_NODES) break;
     const tok = tokens[i];
     if (tok === "[") {
       inArray = true;
@@ -1277,7 +1390,14 @@ export function parseEpsToNodes(epsText: string, opts: { idPrefix?: string } = {
     switch (tok) {
       case "gsave":
       case "q":
-        gstack.push(cloneGState(gs));
+        if (gstack.length >= MAX_EPS_GSTACK_DEPTH) {
+          if (!warnedGstackCap) {
+            warnings.push(`EPS graphics state stack cap (${MAX_EPS_GSTACK_DEPTH}) reached; ignoring deeper gsave.`);
+            warnedGstackCap = true;
+          }
+        } else {
+          gstack.push(cloneGState(gs));
+        }
         break;
       case "grestore":
       case "Q": {
@@ -1593,22 +1713,23 @@ function parseDelimitedMatrix(text: string, delimiter: string): string[][] {
     if (ch === '"' && field.length === 0) {
       inQuotes = true;
     } else if (ch === delimiter) {
-      row.push(field);
+      if (row.length < MAX_TABULAR_COLS) row.push(field);
       field = "";
     } else if (ch === "\r" || ch === "\n") {
       if (ch === "\r" && i + 1 < cleaned.length && cleaned[i + 1] === "\n") i++;
-      row.push(field);
+      if (row.length < MAX_TABULAR_COLS) row.push(field);
       field = "";
       if (row.some((c) => c.trim().length > 0)) {
         rows.push(row);
+        if (rows.length >= MAX_TABULAR_ROWS + 1) break;
       }
       row = [];
     } else {
       field += ch;
     }
   }
-  if (field.length > 0 || row.length > 0) {
-    row.push(field);
+  if ((field.length > 0 || row.length > 0) && rows.length < MAX_TABULAR_ROWS + 1) {
+    if (row.length < MAX_TABULAR_COLS) row.push(field);
     if (row.some((c) => c.trim().length > 0)) {
       rows.push(row);
     }
@@ -1634,14 +1755,20 @@ function detectDelimiter(text: string): { delimiter: string; format: "csv" | "ts
   return { delimiter: ",", format: "csv" };
 }
 
+function sanitizeTabularHeader(raw: unknown, idx: number): string {
+  const trimmed = String(raw ?? "").trim();
+  if (trimmed.length === 0) return `col_${idx + 1}`;
+  if (DANGEROUS_TABULAR_KEYS.has(trimmed)) return `col_${trimmed}`;
+  return trimmed;
+}
+
 function finalizeTabular(format: "csv" | "tsv" | "json", headers: string[], rawRows: Array<Array<unknown>>): TabularData {
-  const cleanHeaders = headers.map((h, idx) => {
-    const trimmed = String(h ?? "").trim();
-    return trimmed.length > 0 ? trimmed : `col_${idx + 1}`;
-  });
+  const cappedHeaders = headers.slice(0, MAX_TABULAR_COLS);
+  const cappedRows = rawRows.slice(0, MAX_TABULAR_ROWS);
+  const cleanHeaders = cappedHeaders.map((h, idx) => sanitizeTabularHeader(h, idx));
 
   const colCount = cleanHeaders.length;
-  const rowCount = rawRows.length;
+  const rowCount = cappedRows.length;
   const columns: TabularColumn[] = cleanHeaders.map((name) => ({
     name,
     kind: "categorical",
@@ -1657,8 +1784,9 @@ function finalizeTabular(format: "csv" | "tsv" | "json", headers: string[], rawR
   const numericCounts = new Array<number>(colCount).fill(0);
 
   for (let r = 0; r < rowCount; r++) {
-    const rec: Record<string, string | number | null> = {};
-    const src = rawRows[r] ?? [];
+    // Null-prototype record prevents prototype pollution even for exotic keys
+    const rec = Object.create(null) as Record<string, string | number | null>;
+    const src = cappedRows[r] ?? [];
     for (let c = 0; c < colCount; c++) {
       const parsed = parseScalarCell(src[c]);
       const col = columns[c];
@@ -1693,6 +1821,9 @@ export function parseTabularData(
   text: string,
   opts: { delimiter?: string; format?: "csv" | "tsv" | "json" | "auto" } = {},
 ): TabularData {
+  if (text.length > MAX_TABULAR_INPUT_BYTES) {
+    throw new Error(`Tabular input exceeds maximum allowed size (${Math.round(MAX_TABULAR_INPUT_BYTES / (1024 * 1024))} MiB).`);
+  }
   const trimmed = text.replace(/^\uFEFF/, "").trim();
   if (!trimmed) {
     return { format: opts.format === "tsv" || opts.format === "json" ? opts.format : "csv", headers: [], rows: [], columns: [], rowCount: 0, colCount: 0 };
@@ -1706,18 +1837,21 @@ export function parseTabularData(
         if (parsed.length === 0) return finalizeTabular("json", [], []);
         if (Array.isArray(parsed[0])) {
           const [hdr, ...rest] = parsed as Array<Array<unknown>>;
-          return finalizeTabular("json", hdr.map(String), rest);
+          return finalizeTabular("json", hdr.slice(0, MAX_TABULAR_COLS).map(String), rest.slice(0, MAX_TABULAR_ROWS));
         }
+        const cappedParsed = parsed.slice(0, MAX_TABULAR_ROWS);
         const keySet = new Set<string>();
-        for (const item of parsed) {
+        for (const item of cappedParsed) {
           if (item && typeof item === "object" && !Array.isArray(item)) {
-            for (const k of Object.keys(item as Record<string, unknown>)) keySet.add(k);
+            for (const k of Object.keys(item as Record<string, unknown>)) {
+              if (keySet.size < MAX_TABULAR_COLS) keySet.add(k);
+            }
           }
         }
         const headers = Array.from(keySet);
-        const rawRows = parsed.map((item) => {
+        const rawRows = cappedParsed.map((item) => {
           const rec = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
-          return headers.map((h) => rec[h]);
+          return headers.map((h) => (Object.prototype.hasOwnProperty.call(rec, h) ? rec[h] : undefined));
         });
         return finalizeTabular("json", headers, rawRows);
       }
@@ -1726,10 +1860,16 @@ export function parseTabularData(
         const hdrs = (obj.headers ?? obj.columns) as string[] | undefined;
         const data = (obj.rows ?? obj.data) as Array<unknown> | undefined;
         if (Array.isArray(hdrs) && Array.isArray(data)) {
-          const rawRows = data.map((row) =>
-            Array.isArray(row) ? row : hdrs.map((h) => (row as Record<string, unknown>)[h]),
+          const cappedHdrs = hdrs.slice(0, MAX_TABULAR_COLS);
+          const rawRows = data.slice(0, MAX_TABULAR_ROWS).map((row) =>
+            Array.isArray(row)
+              ? row.slice(0, MAX_TABULAR_COLS)
+              : cappedHdrs.map((h) => {
+                  const r = row as Record<string, unknown>;
+                  return r && Object.prototype.hasOwnProperty.call(r, h) ? r[h] : undefined;
+                }),
           );
-          return finalizeTabular("json", hdrs, rawRows);
+          return finalizeTabular("json", cappedHdrs, rawRows);
         }
       }
     } catch {
@@ -2192,8 +2332,13 @@ export function buildEditablePlotNodes(
       let yMax = 0;
       for (const e of entries) {
         const { mean, sd } = meanAndSd(e.values);
-        yMin = Math.min(yMin, mean - sd, ...e.values);
-        yMax = Math.max(yMax, mean + sd, ...e.values);
+        if (mean - sd < yMin) yMin = mean - sd;
+        if (mean + sd > yMax) yMax = mean + sd;
+        for (let vi = 0; vi < e.values.length; vi++) {
+          const v = e.values[vi];
+          if (v < yMin) yMin = v;
+          if (v > yMax) yMax = v;
+        }
       }
       const yScale = niceTicks(yMin, yMax * 1.08, 5);
       const mapY = (v: number) => plotY + plotH - ((v - yScale.min) / (yScale.max - yScale.min)) * plotH;
@@ -2246,10 +2391,15 @@ export function buildEditablePlotNodes(
             b.line(`SD Cap Bot ${cat} ${grp}`, cx - cap, errBot, cx + cap, errBot, INK_DARK, 0.55);
           }
 
-          // Overlaid individual data points with deterministic jitter
+          // Overlaid individual data points with deterministic jitter (bounded for huge tables)
           const jitterAmp = Math.min(barW * 0.28, 1.5);
           const ptR = Math.min(0.85, Math.max(0.45, barW * 0.14));
-          for (let pi = 0; pi < entry.values.length; pi++) {
+          const maxDotsPerBar = Math.max(10, Math.floor(MAX_PLOT_POINTS / Math.max(1, entries.length)));
+          const dotStep = entry.values.length > maxDotsPerBar ? Math.ceil(entry.values.length / maxDotsPerBar) : 1;
+          if (dotStep > 1 && !warnings.some((w) => w.includes("downsampled"))) {
+            warnings.push(`Downsampled overlaid bar_sd data points to <= ${MAX_PLOT_POINTS} nodes for smooth canvas rendering.`);
+          }
+          for (let pi = 0; pi < entry.values.length; pi += dotStep) {
             const px = cx + seededJitter(ci * 97 + gi * 31 + pi * 13) * jitterAmp;
             const py = clamp(mapY(entry.values[pi]), plotY, plotY + plotH);
             b.ellipse(`Point ${cat} ${grp} #${pi + 1}`, px, py, ptR, "#FFFFFF", INK_DARK, 0.4, 0.95);
@@ -2337,10 +2487,17 @@ export function buildEditablePlotNodes(
       if (pts.length === 0) {
         warnings.push("No finite XY pairs found for scatter_volcano plot.");
       } else {
-        let minX = Math.min(...pts.map((p) => p.x));
-        let maxX = Math.max(...pts.map((p) => p.x));
-        let minY = Math.min(...pts.map((p) => p.y));
-        let maxY = Math.max(...pts.map((p) => p.y));
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
         if (isVolcano) {
           const sym = Math.max(Math.abs(minX), Math.abs(maxX), fcCut * 1.25);
           minX = -sym;
@@ -2384,10 +2541,22 @@ export function buildEditablePlotNodes(
           }
         }
 
-        // Points
-        const ptR = pts.length > 80 ? 0.65 : 1.05;
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
+        // Points (cap & deterministically downsample for giant datasets)
+        let drawPts = pts;
+        if (pts.length > MAX_PLOT_POINTS) {
+          const sigPts = pts.filter((p) => p.significant).slice(0, Math.floor(MAX_PLOT_POINTS / 2));
+          const restPts = pts.filter((p) => !p.significant);
+          const remBudget = Math.max(1, MAX_PLOT_POINTS - sigPts.length);
+          const stride = Math.max(1, Math.ceil(restPts.length / remBudget));
+          drawPts = [...sigPts];
+          for (let i = 0; i < restPts.length && drawPts.length < MAX_PLOT_POINTS; i += stride) {
+            drawPts.push(restPts[i]);
+          }
+          warnings.push(`Downsampled ${pts.length} scatter points to ${drawPts.length} nodes (cap ${MAX_PLOT_POINTS}).`);
+        }
+        const ptR = drawPts.length > 80 ? 0.65 : 1.05;
+        for (let i = 0; i < drawPts.length; i++) {
+          const p = drawPts[i];
           const px = clamp(mapX(p.x), plotX, plotX + plotW);
           const py = clamp(mapY(p.y), plotY, plotY + plotH);
           b.ellipse(
@@ -2488,12 +2657,19 @@ export function buildEditablePlotNodes(
       warnings.push("Need at least two numeric columns (x and response) for line_dose chart.");
     } else {
       const allPts = seriesList.flatMap((s) => s.points);
-      const xScale = niceTicks(Math.min(...allPts.map((p) => p.x)), Math.max(...allPts.map((p) => p.x)), 5);
-      const yScale = niceTicks(
-        Math.min(...allPts.map((p) => p.mean - p.sd)),
-        Math.max(...allPts.map((p) => p.mean + p.sd)),
-        5,
-      );
+      let xMin = Infinity;
+      let xMax = -Infinity;
+      let yMin = Infinity;
+      let yMax = -Infinity;
+      for (let i = 0; i < allPts.length; i++) {
+        const p = allPts[i];
+        if (p.x < xMin) xMin = p.x;
+        if (p.x > xMax) xMax = p.x;
+        if (p.mean - p.sd < yMin) yMin = p.mean - p.sd;
+        if (p.mean + p.sd > yMax) yMax = p.mean + p.sd;
+      }
+      const xScale = niceTicks(xMin, xMax, 5);
+      const yScale = niceTicks(yMin, yMax, 5);
       const mapX = (v: number) => plotX + ((v - xScale.min) / (xScale.max - xScale.min)) * plotW;
       const mapY = (v: number) => plotY + plotH - ((v - yScale.min) / (yScale.max - yScale.min)) * plotH;
 
@@ -2568,12 +2744,20 @@ export function buildEditablePlotNodes(
     if (matrixCols.length === 0 || table.rowCount === 0) {
       warnings.push("No numeric matrix columns found for heatmap.");
     } else {
-      const nRows = table.rowCount;
-      const nCols = matrixCols.length;
+      const totalRows = table.rowCount;
+      const totalCols = matrixCols.length;
+      const nCols = Math.min(totalCols, MAX_HEATMAP_CELLS);
+      const maxRowsForCols = Math.max(1, Math.floor(MAX_HEATMAP_CELLS / Math.max(1, nCols)));
+      const nRows = Math.min(totalRows, maxRowsForCols);
+      if (nRows < totalRows || nCols < totalCols) {
+        warnings.push(`Heatmap truncated from ${totalRows}×${totalCols} to ${nRows}×${nCols} cells (safety cap ${MAX_HEATMAP_CELLS} cells).`);
+      }
       let minV = Infinity;
       let maxV = -Infinity;
-      for (const col of matrixCols) {
-        for (const v of col.numericValues) {
+      for (let c = 0; c < nCols; c++) {
+        const vals = matrixCols[c].numericValues;
+        for (let r = 0; r < nRows; r++) {
+          const v = vals[r];
           if (v !== null && Number.isFinite(v)) {
             if (v < minV) minV = v;
             if (v > maxV) maxV = v;

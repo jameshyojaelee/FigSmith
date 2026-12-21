@@ -46,7 +46,7 @@ export function CommandPalette() {
             hint: `${icon.source} · ${icon.spdx}`,
             disabled: null,
             run: () => {
-              studio.set({ view: "studio", hasActiveDoc: true });
+              studio.set({ view: "studio", hasActiveDoc: true, motionDockOpen: false });
               A.placeIcon(icon);
             },
           }))

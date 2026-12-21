@@ -103,7 +103,7 @@ jobs:
       - name: Test @figsmith/cli npm wrapper & <15 KB size gate (R-07)
         run: node --test packages/cli/test/*.test.mjs
 
-      - name: Validate all 48 curated .figsmith templates against schema & core pack
+      - name: Validate all 51 curated .figsmith templates against schema & core pack
         shell: bash
         run: |
           set -euo pipefail

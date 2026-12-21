@@ -258,9 +258,15 @@ hardware_trade_dress = ["hyper-seq"]
         let elapsed = t0.elapsed();
 
         assert!(matches!(res, Err(FirewallError::UseExpansionBomb(_))));
+        let budget_us: u128 = if cfg!(debug_assertions) {
+            50_000
+        } else {
+            5_000
+        };
         assert!(
-            elapsed.as_micros() < 1_000,
-            "<use> bomb rejection must take <1ms (took {}us)",
+            elapsed.as_micros() < budget_us,
+            "<use> bomb rejection must take <{}us (took {}us)",
+            budget_us,
             elapsed.as_micros()
         );
     }

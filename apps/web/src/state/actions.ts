@@ -554,6 +554,9 @@ export function generateAndApplyPlate(cfg: PlateGeneratorConfig): boolean {
     fileName: `${nextDoc.title}.figsmith`,
     started: true,
     reviewerOpen: false,
+    motionDockOpen: false,
+    motionSelectedBeatId: null,
+    motionSelectedTrackNodeId: null,
   });
   viewport.fit(nextDoc.artboard.widthMm, nextDoc.artboard.heightMm);
   recordRecentDoc(nextDoc);

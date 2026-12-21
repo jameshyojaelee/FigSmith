@@ -515,7 +515,7 @@ pub mod commands {
     }
 
     #[tauri::command]
-    pub fn export_eps_bytes(
+    pub async fn export_eps_bytes(
         svg: String,
         width_mm: f64,
         height_mm: f64,
@@ -527,21 +527,30 @@ pub mod commands {
                 "SVG payload exceeds 64 MiB limit".to_string(),
             ));
         }
-        let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
-        let mut opts = figsmith_export::EpsOptions::new(width_mm, height_mm);
-        opts.color_space = if cmyk.unwrap_or(false) {
-            figsmith_export::EpsColorSpace::Cmyk
-        } else {
-            figsmith_export::EpsColorSpace::Rgb
-        };
-        opts.title = title;
-        exporter
-            .export_eps(&svg, &opts)
-            .map_err(|e| DesktopError::BadRequest(format!("EPS export failed: {e}")))
+        tauri::async_runtime::spawn_blocking(move || {
+            let sanitized = figsmith_core::figsmith_svg::firewall::sanitize_and_validate(
+                &svg,
+                &interop_handoff::handoff_svg_firewall_config(),
+            )
+            .map_err(|e| DesktopError::BadRequest(format!("SVG security firewall rejected input: {e}")))?;
+            let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
+            let mut opts = figsmith_export::EpsOptions::new(width_mm, height_mm);
+            opts.color_space = if cmyk.unwrap_or(false) {
+                figsmith_export::EpsColorSpace::Cmyk
+            } else {
+                figsmith_export::EpsColorSpace::Rgb
+            };
+            opts.title = title;
+            exporter
+                .export_eps(&sanitized.clean_xml, &opts)
+                .map_err(|e| DesktopError::BadRequest(format!("EPS export failed: {e}")))
+        })
+        .await
+        .map_err(|e| DesktopError::ToolError(format!("EPS export worker failed: {e}")))?
     }
 
     #[tauri::command]
-    pub fn export_pptx_bytes(
+    pub async fn export_pptx_bytes(
         svg: String,
         width_mm: f64,
         height_mm: f64,
@@ -554,21 +563,30 @@ pub mod commands {
                 "SVG payload exceeds 64 MiB limit".to_string(),
             ));
         }
-        let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
-        let mut opts = figsmith_export::PptxOptions::new(width_mm, height_mm);
-        if let Some(dpi) = png_dpi {
-            opts.png_dpi = dpi;
-        }
-        opts.metadata.title = title;
-        opts.notes = notes;
-        exporter
-            .export_pptx(&svg, &opts)
-            .map(|o| o.bytes)
-            .map_err(|e| DesktopError::BadRequest(format!("PPTX export failed: {e}")))
+        tauri::async_runtime::spawn_blocking(move || {
+            let sanitized = figsmith_core::figsmith_svg::firewall::sanitize_and_validate(
+                &svg,
+                &interop_handoff::handoff_svg_firewall_config(),
+            )
+            .map_err(|e| DesktopError::BadRequest(format!("SVG security firewall rejected input: {e}")))?;
+            let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
+            let mut opts = figsmith_export::PptxOptions::new(width_mm, height_mm);
+            if let Some(dpi) = png_dpi {
+                opts.png_dpi = dpi;
+            }
+            opts.metadata.title = title;
+            opts.notes = notes;
+            exporter
+                .export_pptx(&sanitized.clean_xml, &opts)
+                .map(|o| o.bytes)
+                .map_err(|e| DesktopError::BadRequest(format!("PPTX export failed: {e}")))
+        })
+        .await
+        .map_err(|e| DesktopError::ToolError(format!("PPTX export worker failed: {e}")))?
     }
 
     #[tauri::command]
-    pub fn export_illustrator_svg(
+    pub async fn export_illustrator_svg(
         svg: String,
         width_mm: f64,
         height_mm: f64,
@@ -581,19 +599,28 @@ pub mod commands {
                 "SVG payload exceeds 64 MiB limit".to_string(),
             ));
         }
-        let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
-        let opts = figsmith_export::IllustratorSvgOptions {
-            width_mm,
-            height_mm,
-            title: title.unwrap_or_else(|| "FigSmith Figure".to_string()),
-            journal_preset,
-            preserve_editable_text: true,
-            embed_figsmith_roundtrip_json: roundtrip_json,
-            include_inkscape_layer_attrs: true,
-        };
-        exporter
-            .export_illustrator_svg(&svg, &opts)
-            .map_err(|e| DesktopError::BadRequest(format!("Illustrator SVG export failed: {e}")))
+        tauri::async_runtime::spawn_blocking(move || {
+            let sanitized = figsmith_core::figsmith_svg::firewall::sanitize_and_validate(
+                &svg,
+                &interop_handoff::handoff_svg_firewall_config(),
+            )
+            .map_err(|e| DesktopError::BadRequest(format!("SVG security firewall rejected input: {e}")))?;
+            let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
+            let opts = figsmith_export::IllustratorSvgOptions {
+                width_mm,
+                height_mm,
+                title: title.unwrap_or_else(|| "FigSmith Figure".to_string()),
+                journal_preset,
+                preserve_editable_text: true,
+                embed_figsmith_roundtrip_json: roundtrip_json,
+                include_inkscape_layer_attrs: true,
+            };
+            exporter
+                .export_illustrator_svg(&sanitized.clean_xml, &opts)
+                .map_err(|e| DesktopError::BadRequest(format!("Illustrator SVG export failed: {e}")))
+        })
+        .await
+        .map_err(|e| DesktopError::ToolError(format!("Illustrator export worker failed: {e}")))?
     }
 
     #[tauri::command]
@@ -748,6 +775,7 @@ pub fn run() {
             app_handle
                 .state::<DesktopClipboardManager>()
                 .flush_and_cleanup_on_exit();
+            interop_handoff::cleanup_handoff_dir();
             if let Ok(mut guard) = app_handle.state::<ManagedRuntimeBridge>().0.lock() {
                 if let Some(mut handle) = guard.take() {
                     handle.shutdown_and_cleanup();
@@ -823,32 +851,67 @@ mod tests {
     fn desktop_expanded_export_commands_produce_valid_eps_pptx_and_ai_svg() {
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 89 60"><rect width="89" height="60" fill="#FFFFFF"/><circle cx="44.5" cy="30" r="12" fill="#DE7454"/></svg>"##;
 
-        let eps = commands::export_eps_bytes(svg.to_string(), 89.0, 60.0, Some(true), Some("Fig 1".into()))
-            .expect("export_eps_bytes");
+        let eps = tauri::async_runtime::block_on(commands::export_eps_bytes(
+            svg.to_string(),
+            89.0,
+            60.0,
+            Some(true),
+            Some("Fig 1".into()),
+        ))
+        .expect("export_eps_bytes");
         assert!(eps.starts_with(b"%!PS-Adobe-3.0 EPSF-3.0\n"));
         assert!(String::from_utf8_lossy(&eps).contains("setcmykcolor"));
 
-        let pptx = commands::export_pptx_bytes(
+        let pptx = tauri::async_runtime::block_on(commands::export_pptx_bytes(
             svg.to_string(),
             89.0,
             60.0,
             Some(150),
             Some("Fig 1".into()),
             Some("Slide notes".into()),
-        )
+        ))
         .expect("export_pptx_bytes");
         assert_eq!(&pptx[..4], b"PK\x03\x04");
 
-        let ai_svg = commands::export_illustrator_svg(
+        let ai_svg = tauri::async_runtime::block_on(commands::export_illustrator_svg(
             svg.to_string(),
             89.0,
             60.0,
             Some("Fig 1".into()),
             Some("nature-1col".into()),
             Some(r#"{"v":1}"#.into()),
-        )
+        ))
         .expect("export_illustrator_svg");
         assert!(ai_svg.contains("width=\"89mm\" height=\"60mm\""));
         assert!(ai_svg.contains("figsmith-roundtrip"));
+
+        // Hostile SVG with <script> must be rejected by firewall before reaching exporters
+        let hostile = r#"<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 89 60"><script>alert(1)</script></svg>"#;
+        assert!(tauri::async_runtime::block_on(commands::export_eps_bytes(
+            hostile.to_string(),
+            89.0,
+            60.0,
+            None,
+            None,
+        ))
+        .is_err());
+        assert!(tauri::async_runtime::block_on(commands::export_pptx_bytes(
+            hostile.to_string(),
+            89.0,
+            60.0,
+            None,
+            None,
+            None,
+        ))
+        .is_err());
+        assert!(tauri::async_runtime::block_on(commands::export_illustrator_svg(
+            hostile.to_string(),
+            89.0,
+            60.0,
+            None,
+            None,
+            None,
+        ))
+        .is_err());
     }
 }

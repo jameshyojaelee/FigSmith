@@ -541,6 +541,13 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       }
       if (studio.get().motionDockOpen) return;
       if (e.code === "Space") {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          target.closest('button, a, summary, [role="button"], [role="tab"], [role="switch"], [role="menuitem"]')
+        ) {
+          return;
+        }
         setSpace(true);
         e.preventDefault();
       }

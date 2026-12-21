@@ -142,7 +142,7 @@ jobs:
           done
           cargo check --target wasm32-unknown-unknown -p figsmith-svg -p figsmith-bio -p figsmith-core -p figsmith-pdf -p figsmith-export -p figsmith-wasm
 
-      - name: Run Clippy, tests & template validation (workspace, desktop, @figsmith/cli & 48 templates)
+      - name: Run Clippy, tests & template validation (workspace, desktop, @figsmith/cli & 51 templates)
         shell: bash
         run: |
           set -euo pipefail
@@ -512,6 +512,36 @@ jobs:
         with:
           name: web-dist
           path: apps/web/dist
+
+      - name: Setup Node.js for optional analytics injection
+        if: ${{ vars.CF_WEB_ANALYTICS_TOKEN != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Inject Cloudflare Web Analytics (GitHub Pages only)
+        if: ${{ vars.CF_WEB_ANALYTICS_TOKEN != '' }}
+        env:
+          CF_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from "node:fs";
+          const token = (process.env.CF_TOKEN || "").trim();
+          if (!/^[a-f0-9]{16,64}$/i.test(token)) {
+            throw new Error("CF_WEB_ANALYTICS_TOKEN must be a 16-64 character hex token");
+          }
+          const beacon = `    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`;
+          for (const file of ["apps/web/dist/index.html", "apps/web/dist/download/index.html"]) {
+            if (!fs.existsSync(file)) continue;
+            const html = fs.readFileSync(file, "utf8");
+            if (html.includes("static.cloudflareinsights.com/beacon.min.js")) continue;
+            if (!html.includes("</head>")) {
+              throw new Error(`Missing </head> tag in ${file}`);
+            }
+            fs.writeFileSync(file, html.replace("</head>", beacon), "utf8");
+            console.log(`Injected Cloudflare Web Analytics into ${file}`);
+          }
+          EOF
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

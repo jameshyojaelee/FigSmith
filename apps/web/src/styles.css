@@ -3201,19 +3201,27 @@ body.resizing-row * {
   min-width: 0;
 }
 .motion-toolbar.compact {
-  gap: 4px;
-  padding: 0 7px;
+  gap: 3px;
+  padding: 0 6px;
+}
+.motion-toolbar.compact .motion-cluster {
+  gap: 3px;
 }
 .motion-toolbar.compact .motion-format-picker {
-  min-width: 82px;
-  max-width: 124px;
+  min-width: 76px;
+  max-width: 112px;
+  padding: 0 5px;
 }
 .motion-toolbar.compact .motion-timecode {
   padding: 0 5px;
   font-size: 10.5px;
 }
+.motion-toolbar.compact .motion-cluster-right > button,
+.motion-toolbar.compact .motion-cluster-right > span > button {
+  padding-inline: 6px;
+}
 .motion-toolbar.compact .divider {
-  margin: 0 2px;
+  margin: 0 1px;
 }
 
 .motion-cluster {

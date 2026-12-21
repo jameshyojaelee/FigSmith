@@ -166,7 +166,7 @@ pub fn spawn_new_document_window(
         .map(|n| format!("{n} — FigSmith"))
         .unwrap_or_else(|| "Untitled Figure — FigSmith".to_string());
 
-    let mut builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
+    let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
         .title(&title)
         .inner_size(1440.0, 900.0)
         .min_inner_size(1200.0, 720.0)
@@ -176,11 +176,9 @@ pub fn spawn_new_document_window(
         .zoom_hotkeys_enabled(false);
 
     #[cfg(target_os = "macos")]
-    {
-        builder = builder
-            .title_bar_style(tauri::TitleBarStyle::Overlay)
-            .hidden_title(true);
-    }
+    let builder = builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true);
 
     let window = builder
         .build()

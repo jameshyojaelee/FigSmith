@@ -352,7 +352,7 @@ export function MotionDock({ height }: { height: number }) {
   const durationS = motion?.durationS ?? presetSpec.defaultDurationS;
   const fps = presetSpec.fps;
 
-  const compactToolbar = dockWidth < 830;
+  const compactToolbar = dockWidth < 960;
   const baseLanePx = Math.max(220, scrollViewportW - GUTTER_W - LANE_RIGHT_PAD);
   const laneWidthPx = Math.round(baseLanePx * timelineZoom);
 

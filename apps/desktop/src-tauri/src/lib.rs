@@ -50,9 +50,10 @@ use crate::protocol::{handle_figasset_request, AssetProtocolStore, FIGASSET_SCHE
 use crate::updater::{
     check_for_update, download_and_install_update, AppUpdateInfo, PendingUpdateState,
 };
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+use crate::windows::handle_opened_file_paths;
 use crate::windows::{
-    handle_opened_file_paths, spawn_new_document_window, FigSmithFileFormat, OpenWindowRecord,
-    WindowRegistry,
+    spawn_new_document_window, FigSmithFileFormat, OpenWindowRecord, WindowRegistry,
 };
 use base64::Engine as _;
 use serde::Serialize;

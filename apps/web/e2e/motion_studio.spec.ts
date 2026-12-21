@@ -425,9 +425,14 @@ for (const chrome of ["dark", "light"] as const) {
         .toEqual({ docOk: true, ribbonOk: true, inspVisible: true });
     }
     await page.setViewportSize({ width: 1240, height: 800 });
-    const expBtnBox = (await page.getByTestId("motion-export-btn").boundingBox())!;
-    const dockNarrowBox = (await page.getByTestId("motion-dock").boundingBox())!;
-    expect(expBtnBox.x + expBtnBox.width).toBeLessThanOrEqual(dockNarrowBox.x + dockNarrowBox.width + 1);
+    await expect
+      .poll(async () => {
+        const expBtnBox = await page.getByTestId("motion-export-btn").boundingBox();
+        const dockNarrowBox = await page.getByTestId("motion-dock").boundingBox();
+        if (!expBtnBox || !dockNarrowBox) return false;
+        return expBtnBox.x + expBtnBox.width <= dockNarrowBox.x + dockNarrowBox.width + 1;
+      })
+      .toBe(true);
 
     // Restore 1440×900, close dock, and verify exact 860×776 unobstructed stage is restored
     await page.setViewportSize({ width: 1440, height: 900 });

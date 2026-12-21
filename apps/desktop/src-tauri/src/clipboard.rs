@@ -17,7 +17,9 @@ use serde::{Deserialize, Serialize};
 use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+#[cfg(target_os = "macos")]
+use std::sync::Arc;
+use std::sync::Mutex;
 
 pub const FIGSMITH_SELECTION_UTI: &str = "org.figsmith.selection+json";
 pub const MACOS_PDF_UTI: &str = "com.adobe.pdf";

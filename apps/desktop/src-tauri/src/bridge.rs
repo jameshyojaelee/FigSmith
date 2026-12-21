@@ -1309,6 +1309,11 @@ fn handle_connection(
     animate_rw: &Arc<std::sync::RwLock<()>>,
     active_ws: &Arc<AtomicUsize>,
 ) {
+    // BSD/macOS inherits O_NONBLOCK from the nonblocking TcpListener onto accepted sockets;
+    // switch the worker stream back to blocking mode with explicit read/write timeouts so
+    // large MCP responses (> SO_SNDBUF ~327 KB) and chunked reads never hit WouldBlock.
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_write_timeout(Some(HTTP_TOTAL_DEADLINE));
     let deadline = Instant::now() + HTTP_TOTAL_DEADLINE;
     let parsed = match read_http_headers(&mut stream, deadline) {
         Ok(p) => p,

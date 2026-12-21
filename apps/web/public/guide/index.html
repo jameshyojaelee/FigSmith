@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FigSmith Guide Book — Biological Figures, Mathematical Bio-Primitives &amp; AI Handbook</title>
+    <meta
+      name="description"
+      content="Complete offline handbook for FigSmith: mathematical bio-primitives (curvature-consistent lipid bilayers &amp; 130° B-DNA), 57,020 curated biology &amp; exact 2D chemistry icons, 16 journal presets, Reviewer #2 preflight (FIG-001–FIG-015), BioSuite interop, Motion Studio, BYO AI &amp; 34 MCP tools, and a 1-page printable cheat sheet."
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/figsmith-icon.svg" />
+    <script src="./assets/theme-init.js"></script>
+    <link rel="stylesheet" href="./assets/guide.css" />
+  </head>
+  <body id="top">
+    <!-- Sticky Top Header -->
+    <header class="bs-header" role="banner">
+      <div class="bs-header-inner">
+        <div class="bs-header-left">
+          <button
+            type="button"
+            id="mobile-nav-btn"
+            class="bs-btn bs-mobile-nav-btn"
+            aria-expanded="false"
+            aria-controls="guide-sidebar"
+          >
+            Chapters ▾
+          </button>
+          <a class="bs-brand" href="#top" aria-label="FigSmith Guide Book home">
+            <img src="./assets/figsmith-icon.svg" alt="FigSmith" width="26" height="26" />
+            <span>FigSmith</span>
+            <span class="bs-brand-badge">Guide Book</span>
+          </a>
+        </div>
+
+        <div class="bs-search-wrap" id="guide-search-wrap">
+          <span class="bs-search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="guide-search"
+            class="bs-search"
+            aria-label="Search FigSmith Guide Book"
+            placeholder="Search shortcuts, bilayer, B-DNA, FIG-001, MCP tools…"
+            autocomplete="off"
+          />
+          <span class="bs-search-kbd" aria-hidden="true">/</span>
+          <button type="button" id="guide-search-clear" class="bs-search-clear" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="bs-header-actions">
+          <button
+            type="button"
+            class="bs-btn"
+            data-action="print-cheatsheet"
+            title="Print only the compact 1-page desk shortcut cheat sheet"
+          >
+            1-Page Sheet
+          </button>
+          <button
+            type="button"
+            class="bs-btn"
+            data-action="print-full"
+            title="Print or save the full 8-chapter handbook as PDF"
+          >
+            <span class="bs-btn-label-desktop">Print / PDF</span>
+            <span aria-hidden="true">⎙</span>
+          </button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="bs-btn"
+            aria-label="Toggle Light Paper and Obsidian Dark theme"
+          >
+            Obsidian Dark
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="bs-backdrop" id="guide-backdrop" aria-hidden="true"></div>
+
+    <!-- 3-Column Editorial Shell -->
+    <div class="bs-shell">
+      <!-- Left Sticky Sidebar TOC -->
+      <aside class="bs-sidebar" id="guide-sidebar" aria-label="Guide chapters">
+        <div class="bs-sidebar-label">Handbook Chapters</div>
+        <nav>
+          <ul class="bs-toc-list">
+            <li>
+              <a class="bs-toc-link active" href="#ch-quickstart">
+                <span class="bs-toc-num">01</span>
+                <span>Getting Started &amp; Workspace Tour</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-bioprimitives">
+                <span class="bs-toc-num">02</span>
+                <span>Mathematical Bio-Primitives &amp; 57,020 Icons</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-journals">
+                <span class="bs-toc-num">03</span>
+                <span>Journal Plates, Vector Craft &amp; CVD Safety</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-reviewer">
+                <span class="bs-toc-num">04</span>
+                <span>Reviewer #2 Preflight (FIG-001–FIG-015)</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-interop">
+                <span class="bs-toc-num">05</span>
+                <span>BioSuite Links, Illustrator &amp; Print Export</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-motion">
+                <span class="bs-toc-num">06</span>
+                <span>Motion Studio &amp; Video Abstracts</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-ai-mcp">
+                <span class="bs-toc-num">07</span>
+                <span>BYO AI Copilot, 34 MCP Tools &amp; Privacy</span>
+              </a>
+            </li>
+            <li>
+              <a class="bs-toc-link" href="#ch-reference">
+                <span class="bs-toc-num">08</span>
+                <span>Shortcuts, 1-Page Cheat Sheet &amp; Validation FAQ</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="bs-sidebar-card">
+          <div class="bs-sidebar-card-title">Keep Beside Your Desk</div>
+          <p>Print the single-page US Letter / A4 shortcut reference card with drawing brushes, Reviewer #2, Illustrator copy, and CLI commands.</p>
+          <button type="button" class="bs-btn primary" data-action="print-cheatsheet">
+            Print 1-Page Cheat Sheet
+          </button>
+        </div>
+
+        <div class="bs-sidebar-foot">
+          <span>FigSmith v0.2.0 · MIT Open Source</span>
+          <span>100% Local-First · Zero Telemetry</span>
+          <span>
+            <a href="../">Web Studio</a>
+            ·
+            <a href="../download/">Download</a>
+            ·
+            <a href="https://github.com/jameshyojaelee/FigSmith" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </span>
+        </div>
+      </aside>
+
+      <!-- Main Content Column -->
+      <main class="bs-main" id="guide-main">
+        <!-- Cover Hero -->
+        <section class="bs-hero" aria-label="Guide Book overview">
+          <div class="bs-eyebrow">Open Science Infra · Official Reference Handbook (v0.2.0)</div>
+          <h1>FigSmith Guide Book<span style="color: var(--accent)">.</span></h1>
+          <p class="bs-hero-lead">
+            A practical, bench-ready manual for assembling publication-grade biological schematics, multi-panel journal plates,
+            and scientific animations. Master equation-driven lipid bilayers and 130° B-DNA, search 57,020 curated biology and
+            exact 2D chemistry illustrations, pass all 15 deterministic Reviewer&nbsp;#2 checks, and pair your own AI subscription
+            over 34 grounded local MCP tools — 100% offline in one pure-Rust engine.
+          </p>
+          <div class="bs-hero-meta">
+            <span class="bs-pill"><strong>57,020</strong> Audited Icons</span>
+            <span class="bs-pill"><strong>16</strong> Journal Presets</span>
+            <span class="bs-pill"><strong>15</strong> Reviewer #2 Rules</span>
+            <span class="bs-pill"><strong>34</strong> Grounded MCP Tools</span>
+            <span class="bs-pill">Press <kbd>/</kbd> to Search</span>
+          </div>
+          <div class="bs-hero-actions">
+            <a class="bs-btn primary" href="#ch-quickstart">Start Chapter 01 →</a>
+            <a class="bs-btn" href="#sec-cheatsheet">Jump to 1-Page Cheat Sheet</a>
+            <a class="bs-btn" href="../">Launch Web Studio</a>
+            <button type="button" class="bs-btn" data-action="print-full">Save Full Guide as PDF</button>
+          </div>
+        </section>
+
+        <!-- Live Search Results Banner -->
+        <div class="bs-search-bar" id="guide-search-bar" role="status" aria-live="polite">
+          <div class="bs-search-bar-top">
+            <strong id="guide-search-summary"></strong>
+            <button type="button" id="guide-search-reset" class="bs-btn">Reset Filter</button>
+          </div>
+          <div class="bs-search-chips" id="guide-search-chips"></div>
+        </div>
+
+        <!-- ================================================================
+             CHAPTER 01: GETTING STARTED & WORKSPACE TOUR
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-quickstart" data-chapter-num="01">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 01 · Foundations</span>
+              <span class="bs-read-time">4 min read</span>
+            </div>
+            <h2>Getting Started &amp; Workspace Tour</h2>
+            <p class="bs-chapter-lead">
+              Run FigSmith natively on macOS, Windows, Linux, or directly in your browser via Rust WASM, understand the open
+              Git-diffable <code>.figsmith</code> format, and build your first publication figure in under five minutes.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-install">
+            <h3>Installing Desktop, Web Studio &amp; HPC CLI</h3>
+            <p>
+              Every FigSmith release runs the exact same pure-Rust geometry, typography, preflight, and export engine across
+              four surfaces: Desktop (Tauri&nbsp;v2), zero-install Browser Web Studio (WASM), static Linux HPC CLI, and local
+              MCP server (<code>:47861/mcp</code>). Zero cloud accounts, zero license walls, and zero telemetry.
+            </p>
+            <div class="bs-grid-3">
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">macOS (Apple Silicon &amp; Intel)</span>
+                  <span class="bs-card-tag">.dmg</span>
+                </div>
+                <p>
+                  Download <code>FigSmith-macOS-arm64.dmg</code> (M1–M4) or <code>-x64.dmg</code> (Intel) from the
+                  <a href="../download/">Download Portal</a> and drag <strong>FigSmith.app</strong> into
+                  <strong>Applications</strong>. On unsigned MIT releases, clear quarantine once or use
+                  <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.
+                </p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">Windows &amp; Linux</span>
+                  <span class="bs-card-tag">.exe · .deb · AppImage</span>
+                </div>
+                <p>
+                  Windows ships native <code>x64</code> &amp; <code>ARM64</code> NSIS (<code>.exe</code>) and WiX (<code>.msi</code>)
+                  installers. Linux ships <code>.deb</code>, <code>.rpm</code>, and portable <code>.AppImage</code> packages plus
+                  zero-GUI static <code>musl</code> HPC binaries.
+                </p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">Browser Web Studio</span>
+                  <span class="bs-card-tag">WASM · 0 Install</span>
+                </div>
+                <p>
+                  Open <a href="../">Web Studio</a> in Chrome, Safari, Firefox, or Edge. The 57,020-icon pack caches locally in
+                  browser OPFS / IndexedDB after the first load so figures stay 100% private on your machine.
+                </p>
+              </div>
+            </div>
+
+            <div class="bs-code-box">
+              <div class="bs-code-head">
+                <span class="bs-code-lang">macOS Gatekeeper &amp; CLI / MCP Quick Start</span>
+                <button type="button" class="bs-copy-btn">Copy</button>
+              </div>
+              <pre class="bs-code-pre"># Unsigned macOS first-launch unblock (optional if using System Settings)
+xattr -cr /Applications/FigSmith.app
+
+# Auto-configure local MCP (34 tools + live :47861 canvas sync) for Claude, Codex, Gemini, Cursor &amp; Ollama
+npx @figsmith/cli install-agent --host all --dry-run &amp;&amp; npx @figsmith/cli install-agent --host all
+
+# Headless preflight audit (exit code 4 on blocking issues) &amp; publication PDF export
+figsmith audit figure1.figsmith --json
+figsmith export figure1.figsmith --format pdf --out figure1.pdf</pre>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-formats">
+            <h3>Open File Formats: <code>.figsmith</code> vs. <code>.figsmithz</code></h3>
+            <p>
+              FigSmith never traps your manuscript figures in opaque binary blobs. Every scene is stored in canonical sorted-key
+              UTF-8 JSON with physical millimeter coordinates (<code>unit: "mm"</code>) so teams can version figures in Git and
+              review exact diffs in pull requests.
+            </p>
+            <div class="bs-grid-2">
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title"><code>.figsmith</code> (Canonical Git JSON)</span>
+                  <span class="bs-card-tag">Diffable</span>
+                </div>
+                <p>
+                  Plain UTF-8 JSON with deterministic sorted keys, 0.001&nbsp;mm precision, explicit attribution ledger, linked
+                  BioSuite provenance digests, and optional non-destructive <code>motion</code> animation timeline. Ideal for
+                  manuscript repositories and reproducible HPC pipelines.
+                </p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title"><code>.figsmithz</code> (Portable Bundle)</span>
+                  <span class="bs-card-tag">Self-Contained</span>
+                </div>
+                <p>
+                  Single portable archive bundling the canonical scene JSON together with verified snapshots of all linked
+                  microscopy PNGs, plots, and custom SVGs. Email or archive it with confidence that every linked panel opens
+                  identically years later.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-four-step-workflow">
+            <h3>The 4-Step Publication Workflow</h3>
+            <figure class="bs-figure">
+              <img src="./assets/figsmith-studio-hero.png" alt="FigSmith Desktop and Web Studio workspace showing biological schematics, 57,020-icon library, journal presets, and Reviewer #2 preflight" loading="lazy" />
+              <figcaption>
+                <strong>FigSmith Studio workspace:</strong> physical-millimeter journal artboard, 57,020-icon dual-style browser
+                (Editorial Flat + Studio 3D), live mathematical bio-primitives, and Reviewer&nbsp;#2 pre-submission panel.
+              </figcaption>
+            </figure>
+            <ol>
+              <li><strong>Lock real journal dimensions (<kbd>⌘N</kbd>):</strong> Pick a target preset (<em>Nature</em> 89/183&nbsp;mm, <em>Cell</em> 85/174&nbsp;mm, <em>Science</em> 57/121/184&nbsp;mm, <em>PNAS</em>, <em>eLife</em>, <em>PLOS PACE</em>, or <em>NIH R01</em>) so typography and stroke weights are true print scale from minute one.</li>
+              <li><strong>Scaffold multi-panel grids (<kbd>F</kbd> or <kbd>⌘K</kbd>):</strong> Auto-grid rows and columns with uniform gutters and journal-matched panel letters (bold lowercase <code>a, b, c</code> for <em>Nature</em>; uppercase <code>A, B, C</code> for <em>Science</em> and <em>Cell</em>).</li>
+              <li><strong>Compose with bio-primitives &amp; vetted icons (<kbd>⌘I</kbd>, <kbd>M</kbd>, <kbd>D</kbd>):</strong> Sketch curvature-consistent bilayers and 130° B-DNA, insert from 57,020 icons, or drop live data panels from BioSuite, CSV plates, TIFFs, and SVGs.</li>
+              <li><strong>Run Reviewer&nbsp;#2 &amp; Export (<kbd>⌘⇧R</kbd>, <kbd>⌘⇧E</kbd>):</strong> Clear all 15 preflight rules with one-click fixes, check colorblind legibility, and export Type-42 PDF, clean named-layer SVG, 600&nbsp;DPI PNG (white or transparent), or PLOS-PACE TIFF.</li>
+            </ol>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 02: MATHEMATICAL BIO-PRIMITIVES & 57,020-ICON LIBRARY
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-bioprimitives" data-chapter-num="02">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 02 · Scientific Accuracy</span>
+              <span class="bs-read-time">6 min read</span>
+            </div>
+            <h2>Mathematical Bio-Primitives &amp; 57,020-Icon Library</h2>
+            <p class="bs-chapter-lead">
+              Why FigSmith avoids the warped bilayers, symmetric fake DNA, and mutated organelles of diffusion generators:
+              deformable structures are computed from geometry equations in Rust, and discrete biological and chemical elements
+              come from an audited, SHA-256-pinned vector catalog.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-bio-primitives">
+            <h3>Equation-Driven Mathematical Bio-Primitives (<code>figsmith-bio</code>)</h3>
+            <p>
+              Instead of stretching static clip-art or asking an LLM to guess curves, FigSmith computes deformable biological
+              structures procedurally from exact parametric math in <code>crates/figsmith-bio</code> (backed by 55 Rust geometry
+              regression tests):
+            </p>
+            <div class="bs-grid-2">
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">Curvature-Consistent Lipid Bilayers (<kbd>M</kbd>)</span>
+                  <span class="bs-card-tag">membrane.rs</span>
+                </div>
+                <p>
+                  Given any open curve, S-bend, budding neck, or closed vesicle loop, FigSmith offsets the outer and inner leaflets
+                  strictly along the unit normal (<code>P(t) ± h·N(t)</code>) with a continuous curvature cusp cap so inner bends
+                  never crush or invert. Polar headgroups space evenly along each leaflet's own arc length, paired hydrophobic tails
+                  always face inward, and docking a transmembrane receptor automatically carves clean lipid exclusion gaps across
+                  both open runs and closed-loop seams.
+                </p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">Right-Handed 130° B-DNA Helices (<kbd>D</kbd>)</span>
+                  <span class="bs-card-tag">nucleic.rs</span>
+                </div>
+                <p>
+                  Computed from right-handed helical equations with a <strong>130° strand phase offset</strong> (producing the
+                  canonical 230° major vs. 130° minor groove asymmetry), <strong>10.5 base pairs per turn</strong>, antiparallel
+                  complementary base-pair rungs, and depth-ordered front/back strand crossings — even when curved along a nucleosome
+                  or plasmid spine. Also supports ssRNA, hairpins, and left-handed zigzag Z-DNA.
+                </p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">ANSI/SLAS Microplates &amp; Labware</span>
+                  <span class="bs-card-tag">microplate.rs</span>
+                </div>
+                <p>
+                  Exact centered, non-overlapping well grids for 6-, 12-, 24-, 48-, 96-, and 384-well plates bound directly to CSV
+                  or SigCurve matrices with Okabe-Ito categorical or Viridis perceptual heatmaps and automatic colorbars — zero
+                  manual redrawing of experimental measurements.
+                </p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head">
+                  <span class="bs-card-title">SBGN Pathway Connectors (<kbd>L</kbd>)</span>
+                  <span class="bs-card-tag">connectors.rs</span>
+                </div>
+                <p>
+                  Magnetic port-snapping orthogonal and cubic routes with textbook SBGN semantics: activation (<code>→</code>),
+                  perpendicular inhibition T-bar (<code>⊣</code> with 2&nbsp;px clearance), catalysis (<code>○</code>), dashed
+                  transport, binding, bidirectional arrows, and explicit <code>+P</code> phosphorylation badges.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-icon-library">
+            <h3>The 57,020-Icon Dual-Style Scientific &amp; Chemical Library (<kbd>⌘I</kbd>)</h3>
+            <p>
+              Bundled directly inside a single <code>42.5&nbsp;MB</code> <code>ruzstd</code>-verified archive
+              (<code>pack-core-hero.fspack</code>) with <code>70,656</code> searchable ontology, wet-lab synonym, and
+              chemical-formula terms — zero network calls required after initial cache.
+            </p>
+            <div class="bs-table-wrap">
+              <table class="bs-table">
+                <thead>
+                  <tr>
+                    <th>Collection</th>
+                    <th>Icons</th>
+                    <th>Style &amp; Accuracy Scope</th>
+                    <th>License</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>FigSmith Editorial Flat — Biology, Anatomy &amp; Biophysics</strong></td>
+                    <td><code>15,128</code></td>
+                    <td>Matte <em>Nature</em>/<em>Science</em> flat-vector style across immunology, organelles, signaling, epigenetics/CRISPR, liver/MASLD, cardio/renal, spatial omics, neuroscience, developmental bio, biophysics/optics, hematology, GI/microbiome, MSK/derm, repro/eye/ENT, parasitology/AMR, ecology, biomaterials, labware &amp; biostatistics.</td>
+                    <td><span class="bs-badge ok">CC0-1.0</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>FigSmith Editorial Flat — Exact 2D Chemistry</strong></td>
+                    <td><code>40,000</code></td>
+                    <td>Generated by our valence-verified 2D SMILES &amp; skeletal bond-graph engine: central metabolism, peptides, nucleotides, lipids/sterols, Haworth/chair glycans, pharmacology/SAR scaffolds, natural products, heterocycles/click handles, fluorophores/PROTACs, bioinorganic coordination complexes &amp; polymers. Searchable by name or Hill formula (e.g. <code>C8H10N4O2</code>).</td>
+                    <td><span class="bs-badge ok">CC0-1.0</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>FigSmith Studio 3D Bespoke</strong></td>
+                    <td><code>192</code></td>
+                    <td>Depth-shaded 3D biomedical flagship icons (Cas9 R-loop, prime editor, CAR-T, ADC, PROTAC, LNP, AAV9, mitochondrion, inflammasome, proteasome, organoids).</td>
+                    <td><span class="bs-badge ok">CC0-1.0</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>NIH NIAID BioArt</strong></td>
+                    <td><code>586</code></td>
+                    <td>Curated shaded anatomical, immunological, and microbial art (Collection 1 <code>US-Gov-PD</code> strictly separated from Human Reference Atlas <code>CC-BY-4.0</code>).</td>
+                    <td><span class="bs-badge ok">US-Gov-PD</span> / <span class="bs-badge">CC-BY-4.0</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Servier Medical Art</strong></td>
+                    <td><code>1,114</code></td>
+                    <td>Classic medical/anatomical shaded vector artwork with automatic CC-BY-3.0 credit tracking and non-dismissible attribution reminder banner.</td>
+                    <td><span class="bs-badge warn">CC-BY-3.0</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bs-grid-2">
+              <figure class="bs-figure">
+                <img src="./assets/bio-library-sample.png" alt="24-icon sample of FigSmith Editorial Flat biology, anatomy, biophysics, and labware icons" loading="lazy" />
+                <figcaption>
+                  <strong>Biology, Biophysics &amp; Labware (15,128 Editorial Flat icons):</strong> CAR-T receptor &amp; synaptic
+                  bilayers with clean lipid exclusions, dual-beam optical tweezers with 130° B-DNA, cortical osteon, superconducting
+                  NMR cryostat, and exact statistical plots.
+                </figcaption>
+              </figure>
+              <figure class="bs-figure">
+                <img src="./assets/chem-library-sample.png" alt="24-icon sample of FigSmith Editorial Flat exact 2D chemical structures" loading="lazy" />
+                <figcaption>
+                  <strong>Exact 2D Chemistry &amp; Biochemistry (40,000 icons):</strong> Valence-verified skeletal formulas with
+                  vertex-to-vertex fused rings, Haworth &amp; 4C1 chair sugars, hairpin phospholipids, DBCO/PROTAC probes,
+                  square-planar Cisplatin, and bracketed polymer repeat units.
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="bs-callout tip">
+              <div class="bs-callout-title">1-Click Zero-Attribution Mode (55,902 CC0 / Public-Domain Assets)</div>
+              <p>
+                Working on a patent filing, commercial pitch deck, or strict press kit? Toggle <strong>Zero-Attribution Mode</strong>
+                in the Icons browser (or via <kbd>⌘K</kbd>) to restrict search, templates, and AI copilot placements exclusively to
+                <code>CC0-1.0</code>, <code>PDM-1.0</code>, and verified <code>US-Gov-PD</code> assets (<code>55,902</code> icons
+                in the core pack with zero attribution obligations).
+              </p>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-break-apart">
+            <h3>Non-Destructive Break Apart / Expand (<kbd>⌘⇧B</kbd>)</h3>
+            <p>
+              Need to recolor a single subunit of an antibody, hide one organelle lobe, or customize a lipid bilayer headgroup?
+              Select any icon, lipid bilayer, B-DNA helix, microplate, labware, or group and press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>B</kbd>
+              (<strong>Break Apart / Expand</strong>) to decompose it into individual movable, recolorable vector paths — and undo
+              cleanly in a single <kbd>⌘</kbd><kbd>Z</kbd> step.
+            </p>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 03: JOURNAL PLATES, VECTOR CRAFT & CVD SAFETY
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-journals" data-chapter-num="03">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 03 · Publication Layout</span>
+              <span class="bs-read-time">5 min read</span>
+            </div>
+            <h2>Journal Plates, Vector Craft &amp; Color-Vision Safety</h2>
+            <p class="bs-chapter-lead">
+              Design directly at final print millimeters with 16 immutable journal specifications, Illustrator-grade Bézier vector
+              tools, and real-time Okabe-Ito colorblind simulation.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-journal-presets">
+            <h3>16 Physical-Millimeter Journal Presets</h3>
+            <p>
+              Every preset locks the artboard width, maximum safe height, minimum effective print font floor, panel letter case &amp;
+              weight, and minimum raster DPI. Press <kbd>⌘</kbd><kbd>1</kbd> at any time to inspect your figure at exact 100% physical
+              print scale.
+            </p>
+            <div class="bs-table-wrap">
+              <table class="bs-table">
+                <thead>
+                  <tr>
+                    <th>Journal Preset</th>
+                    <th>Width (mm)</th>
+                    <th>Max Height (mm)</th>
+                    <th>Panel Labels</th>
+                    <th>Min Font / DPI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Nature</strong> (1-col / 2-col)</td>
+                    <td><code>89</code> / <code>183</code> mm</td>
+                    <td><code>247</code> mm</td>
+                    <td>Bold lowercase <code>a, b, c</code> · <code>8 pt</code></td>
+                    <td><code>5 pt</code> · <code>300 DPI</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Science</strong> (1-col / 2-col / 3-col)</td>
+                    <td><code>57</code> / <code>121</code> / <code>184</code> mm</td>
+                    <td><code>230</code> mm</td>
+                    <td>Bold uppercase <code>A, B, C</code> · <code>9 pt</code></td>
+                    <td><code>5 pt</code> · <code>300 DPI</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cell</strong> (1-col / 2-col)</td>
+                    <td><code>85</code> / <code>174</code> mm</td>
+                    <td><code>230</code> mm</td>
+                    <td>Bold uppercase <code>A, B, C</code> · <code>12 pt</code></td>
+                    <td><code>6 pt</code> · <code>300 DPI</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>PNAS / eLife / bioRxiv</strong></td>
+                    <td><code>87–180</code> mm</td>
+                    <td><code>230–247</code> mm</td>
+                    <td>Bold uppercase <code>A, B, C</code></td>
+                    <td><code>6 pt</code> · <code>300 DPI</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>PLOS PACE</strong></td>
+                    <td><code>190.5</code> mm</td>
+                    <td><code>222.25</code> mm</td>
+                    <td>Bold uppercase <code>A, B, C</code></td>
+                    <td><code>6 pt</code> · Lossless white TIFF <code>300–600 DPI</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>NIH R01 / Graphical Abstracts / Poster</strong></td>
+                    <td><code>165</code> mm · <code>1200×1200 px</code> · <code>48×36 in</code></td>
+                    <td>Preset-exact</td>
+                    <td>Configurable</td>
+                    <td><code>6–8 pt</code> · <code>300 DPI</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-vector-craft">
+            <h3>Vector Drawing, Alignment &amp; Typography</h3>
+            <ul>
+              <li><strong>Pen (<kbd>P</kbd>), Direct Selection (<kbd>A</kbd>) &amp; Freehand Brush (<kbd>B</kbd>):</strong> Click for crisp corners, drag for smooth Bézier handles, hold <kbd>Shift</kbd> to constrain 45° increments, and hold <kbd>Alt</kbd>/<kbd>Option</kbd> to break handle symmetry for sharp cusps.</li>
+              <li><strong>Eyedropper (<kbd>I</kbd>) &amp; Millimeter Rulers (<kbd>⌘R</kbd>):</strong> Sample fill, stroke, dash, and stroke weight from any object onto your selection, or drag horizontal/vertical alignment guides straight off the millimeter ruler bar.</li>
+              <li><strong>Precision Nudging:</strong> Arrow keys nudge by <code>0.1 mm</code>, <kbd>Shift</kbd>+Arrow nudges by <code>1.0 mm</code>, and <kbd>Alt</kbd>+Arrow micro-nudges by <code>0.01 mm</code>.</li>
+              <li><strong>Portable Scientific Typography:</strong> Bundled <code>Arimo</code> (metric-compatible with Arial/Helvetica, Apache-2.0) paired with automatic <code>STIX Two Math</code> fallback (OFL-1.1) so Greek symbols (<code>α, β, µ, Δ, ±, ≥, →</code>) never render as missing tofu boxes in Type-42 PDFs.</li>
+            </ul>
+          </section>
+
+          <section class="bs-section" id="sec-cvd">
+            <h3>Color-Vision Safety &amp; Oklab Theme Harmony</h3>
+            <p>
+              Switch the entire figure non-destructively between 7 publication palettes (<em>Editorial</em>, <em>Classic</em>,
+              <em>Nature Pastel</em>, <em>Cell Vibrant</em>, <em>Okabe-Ito</em>, <em>Monochrome</em>, and <em>Dark Presentation</em>)
+              using perceptually uniform Oklab harmonization. Real-time Viénot/Brettel simulation previews Protanopia, Deuteranopia,
+              Tritanopia, and Grayscale while preserving scientific colormaps and linked microscopy panels untouched.
+            </p>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 04: REVIEWER #2 PRE-SUBMISSION PREFLIGHT
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-reviewer" data-chapter-num="04">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 04 · Preflight Engine</span>
+              <span class="bs-read-time">5 min read</span>
+            </div>
+            <h2>Reviewer #2 Pre-Submission Preflight (<code>FIG-001</code>–<code>FIG-015</code>)</h2>
+            <p class="bs-chapter-lead">
+              A deterministic, zero-network, zero-LLM auditor built into Desktop, Web Studio (<kbd>⌘⇧R</kbd>), CLI, and MCP.
+              Catch fatal print, readability, integrity, and attribution defects before peer review — and gate automated manuscript
+              CI pipelines with exit code <code>4</code>.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-reviewer-rules">
+            <h3>All 15 Deterministic Audit Rules</h3>
+            <div class="bs-table-wrap">
+              <table class="bs-table">
+                <thead>
+                  <tr>
+                    <th>Rule</th>
+                    <th>Check</th>
+                    <th>What It Verifies</th>
+                    <th>Auto-Fix</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>FIG-001</code></td><td><strong>Effective type size</strong></td><td>True scaled print font size (<code>fontPt × worldScale</code>) against journal floor (5–6 pt), including text inside linked SVGs.</td><td><code>font_floor</code></td></tr>
+                  <tr><td><code>FIG-002</code></td><td><strong>Glyph coverage</strong></td><td>Verifies every character against bundled <code>Arimo</code> + <code>STIX Two Math</code> via pure-Rust <code>harfrust</code> shaping.</td><td>Manual</td></tr>
+                  <tr><td><code>FIG-003</code></td><td><strong>Raster resolution</strong></td><td>Effective print DPI of every linked microscopy/gel PNG (300–600 DPI floor) and aspect-ratio stretching.</td><td><code>isotropic</code></td></tr>
+                  <tr><td><code>FIG-004</code></td><td><strong>Color-vision safety</strong></td><td>CIEDE2000 ΔE separation under Protanopia/Deuteranopia/Tritanopia simulation + independent red/green adjacency warning.</td><td>Theme swap</td></tr>
+                  <tr><td><code>FIG-005</code></td><td><strong>Label overlap &amp; clipping</strong></td><td>Shaped text bounding-box collisions, obscured labels, and clipped text near panel edges.</td><td>Move advice</td></tr>
+                  <tr><td><code>FIG-006</code></td><td><strong>Journal page geometry</strong></td><td>Artboard width, max height ceiling, bleed compliance, and out-of-page geometry.</td><td>Manual</td></tr>
+                  <tr><td><code>FIG-007</code></td><td><strong>Panel letters &amp; grid</strong></td><td>Row-major panel sequence (<code>a,b,c</code> vs. <code>A,B,C</code>), journal badge pt, and sub-millimeter row/column alignment jitter.</td><td><code>resequence</code></td></tr>
+                  <tr><td><code>FIG-008</code></td><td><strong>Line weight &amp; contrast</strong></td><td>Flags sub-<code>0.5 pt</code> hairline strokes that disappear in print and low-contrast text on shaded backgrounds.</td><td><code>stroke_floor</code></td></tr>
+                  <tr><td><code>FIG-009</code></td><td><strong>Microscopy scale bars</strong></td><td>Ensures fluorescence/histology/EM panels carry calibrated µm/px scale bars (print DPI alone cannot invent calibration).</td><td>Manual</td></tr>
+                  <tr><td><code>FIG-010</code></td><td><strong>Licenses &amp; credits</strong></td><td>Full credit ledger audit across visible and hidden placements; enforces CC-BY-3.0 strict attribution notices.</td><td>Auto ledger</td></tr>
+                  <tr><td><code>FIG-011</code></td><td><strong>Linked media integrity</strong></td><td>SHA-256 verification and staleness detection for every linked BioSuite or local evidence file.</td><td>Refresh link</td></tr>
+                  <tr><td><code>FIG-012</code></td><td><strong>Upstream audit</strong></td><td>Rolls up audit verdicts from upstream BioSuite tools (pStash, FlowCyto, SigCurve, Pixelogy).</td><td>Source sync</td></tr>
+                  <tr><td><code>FIG-013</code></td><td><strong>Image integrity scan</strong></td><td>Pixelogy-compatible duplication and splice-seam screening across raster panels in the figure.</td><td>Review</td></tr>
+                  <tr><td><code>FIG-014</code></td><td><strong>Target format</strong></td><td>Format-specific compliance (lossless white PLOS TIFF, file-size ceiling, editable Type-42 text, zero <code>foreignObject</code>).</td><td>Target step</td></tr>
+                  <tr><td><code>FIG-015</code></td><td><strong>Distortion, crossings &amp; caption</strong></td><td>Plot aspect distortion (&gt;3%), excessive connector crossings (&gt;4/panel), and figure-caption panel-letter completeness.</td><td>Route / edit</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bs-callout info">
+              <div class="bs-callout-title">Honest Incomplete Reporting — Never Fake Passes</div>
+              <p>
+                Whenever a rule requires an engine not available in the current environment (for example, native glyph shaping or
+                local filesystem source hashing inside a sandboxed browser), Reviewer&nbsp;#2 explicitly marks that rule
+                <code>incomplete</code> with a clear reason — never <code>pass</code>. Run <code>figsmith audit figure.figsmith --json</code>
+                via CLI or Desktop for full native verification before submission.
+              </p>
+            </div>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 05: BIOSUITE INTEROP, ILLUSTRATOR & PRINT EXPORT
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-interop" data-chapter-num="05">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 05 · Interoperability &amp; Export</span>
+              <span class="bs-read-time">4 min read</span>
+            </div>
+            <h2>BioSuite Live Links, Illustrator Round-Trip &amp; Print Export</h2>
+            <p class="bs-chapter-lead">
+              Keep quantitative plots, flow-cytometry gates, microscopy panels, and plasmid maps cryptographically linked to their
+              upstream analysis tools — and hand off clean named-layer vectors to Adobe Illustrator, Artcraft, Inkscape, or Keynote.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-biosuite">
+            <h3>Open BioSuite Live Panel Links</h3>
+            <p>
+              FigSmith runs on loopback port <code>:47861</code> and pairs natively with the rest of Open Science Infra so you
+              never manually copy-paste stale screenshots when a P-value or microscopy channel updates:
+            </p>
+            <div class="bs-grid-2">
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">pStash (<code>:47821</code>) &amp; FlowCyto (<code>:47831</code>)</span><span class="bs-card-tag">Vector SVG</span></div>
+                <p>Link publication-grade plasmid/construct maps and flow-cytometry gating hierarchies directly as crisp vector panels with full provenance digests.</p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">SigCurve (<code>:47841</code>) &amp; Pixelogy (<code>:47851</code>)</span><span class="bs-card-tag">Plots · Plates · Microscopy</span></div>
+                <p>Bind dose-response plots, 96/384-well assay plates, and calibrated fluorescence/histology microscopy panels with verified µm/px scale bars and duplication scans.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-illustrator">
+            <h3>Adobe Illustrator, Artcraft, Inkscape &amp; Keynote Handoff</h3>
+            <ul>
+              <li><strong>Copy as Editable SVG (<kbd>⌘⇧C</kbd>):</strong> Places clean named-layer SVG onto the native clipboard for direct paste into Adobe Illustrator, Artcraft, or Inkscape — never dumps raw XML text.</li>
+              <li><strong>Native macOS Vector Copy (<kbd>⌘C</kbd>):</strong> Uses lazy NSPasteboard vector PDF + high-DPI PNG so pasting into Keynote, Pages, or PowerPoint stays razor-sharp at any slide zoom.</li>
+              <li><strong>Universal Import:</strong> Drag <code>.svg</code>, <code>.ai</code> (PDF-compatible), <code>.pdf</code>, <code>.png</code>, <code>.tiff</code>, or CSV microplate files straight onto the canvas. Every imported SVG passes through FigSmith's OWASP SVG security firewall.</li>
+            </ul>
+          </section>
+
+          <section class="bs-section" id="sec-export">
+            <h3>Publication Export Formats (<kbd>⌘⇧E</kbd>)</h3>
+            <div class="bs-table-wrap">
+              <table class="bs-table">
+                <thead>
+                  <tr>
+                    <th>Format</th>
+                    <th>Key Guarantees</th>
+                    <th>Best For</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Type-42 PDF</strong></td><td>Editable searchable text, embedded <code>Arimo</code> + <code>STIX Two Math</code> subsets, exact physical mm page box, embedded XMP credits.</td><td><em>Nature</em>, <em>Science</em>, <em>Cell</em>, <em>PNAS</em> camera-ready submission</td></tr>
+                  <tr><td><strong>Named-Layer SVG</strong></td><td>Clean Inkscape/Illustrator layer hierarchy, exact mm <code>viewBox</code>, embedded FigSmith metadata &amp; attribution ledger.</td><td>Collaborative vector editing &amp; web publishing</td></tr>
+                  <tr><td><strong>PNG (300 / 600 DPI)</strong></td><td>Exact physical pixel grid with PNG <code>pHYs</code> DPI chunk + toggleable <strong>White or Transparent background</strong> (preserving white artwork intact).</td><td>Keynote/PowerPoint slides, dark-background talks, bioRxiv previews</td></tr>
+                  <tr><td><strong>PLOS-PACE TIFF &amp; EPS / PPTX</strong></td><td>Lossless white-background 300–600 DPI TIFF, CMYK JPEG/EPS, and native editable PowerPoint slide export.</td><td>PLOS PACE validator, print houses, and lab meetings</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 06: MOTION STUDIO & VIDEO ABSTRACTS
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-motion" data-chapter-num="06">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 06 · Motion Studio</span>
+              <span class="bs-read-time">3 min read</span>
+            </div>
+            <h2>Motion Studio — Scientific Animations &amp; Video Abstracts</h2>
+            <p class="bs-chapter-lead">
+              Turn any static manuscript figure into a paper-launch animation, graphical video abstract, or conference talk movie
+              without ever altering the underlying print artwork.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-motion-basics">
+            <h3>Non-Destructive Narrative Timelines</h3>
+            <p>
+              Motion Studio stores a declarative top-level <code>motion</code> timeline inside your <code>.figsmith</code> file:
+              the static figure stays 100% print-identical while beats, camera pans/zooms, spotlight dimming, connector draw-ons,
+              and kinetic reveals bring mechanisms to life.
+            </p>
+            <div class="bs-grid-2">
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">4 Zero-AI Offline Auto-Animate Recipes</span><span class="bs-card-tag">1-Click</span></div>
+                <p>Instantly animate multi-panel plates (panel-by-panel spotlight tour), signaling pathways (upstream-to-downstream cascade draw), experimental timelines (sequential step reveal), or hero overview pans — zero AI required.</p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">Video &amp; Social Export Presets</span><span class="bs-card-tag">MP4 · WebP · GIF · WebM</span></div>
+                <p>Export crisp 30–60&nbsp;fps renders sized for <code>journal-abstract-16x9</code>, <code>talk-slide-16x9</code>, <code>tweet-16x9</code>, <code>social-square-1x1</code>, and <code>reel-9x16</code> with optional seamless loop and citation lower-thirds.</p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 07: BYO AI COPILOT & 34 GROUNDED MCP TOOLS
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-ai-mcp" data-chapter-num="07">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 07 · AI &amp; MCP Harness</span>
+              <span class="bs-read-time">5 min read</span>
+            </div>
+            <h2>Bring-Your-Own AI Copilot, 34 MCP Tools &amp; Privacy Shield</h2>
+            <p class="bs-chapter-lead">
+              Connect your existing Claude Code, Codex CLI, Gemini CLI, Cursor, or completely offline Ollama model over loopback
+              MCP — with $0 AI markup, zero freehand pixel hallucination, and strict three-tier data protection.
+            </p>
+          </header>
+
+          <section class="bs-section" id="sec-mcp-setup">
+            <h3>1-Command Local MCP Setup</h3>
+            <div class="bs-code-box">
+              <div class="bs-code-head">
+                <span class="bs-code-lang">Install FigSmith MCP across Claude, Codex, Gemini, Cursor &amp; Ollama</span>
+                <button type="button" class="bs-copy-btn">Copy</button>
+              </div>
+              <pre class="bs-code-pre"># Preview what will be configured (non-destructive dry run)
+npx @figsmith/cli install-agent --host all --dry-run
+
+# Apply MCP server registration (backs up existing configs safely)
+npx @figsmith/cli install-agent --host all
+
+# Or start stdio MCP server directly
+figsmith mcp stdio</pre>
+            </div>
+            <p>
+              When FigSmith Desktop is open, agents automatically sync live over loopback HTTP (<code>http://127.0.0.1:47861/mcp</code>)
+              with host/origin verification and bearer-token auth. Every AI edit lands on a <strong>private proposal branch</strong>
+              that you can inspect, diff, Accept, Reject, or Undo in one click — the model can never silently overwrite your saved file.
+            </p>
+          </section>
+
+          <section class="bs-section" id="sec-mcp-tools">
+            <h3>34 Grounded Vector &amp; Motion Tools + 7 Bundled Prompts</h3>
+            <p>
+              The AI copilot operates inside a closed, schema-validated tool surface (28 static vector tools + 6 Motion Studio tools):
+              it searches vetted catalog IDs (<code>search_icons</code>), places mathematical bilayers and B-DNA
+              (<code>draw_membrane</code>, <code>dock_receptor</code>, <code>draw_dna</code>), builds journal plates and SBGN connectors,
+              runs <code>run_reviewer_audit</code> and <code>apply_audit_fixes</code>, previews CVD legibility
+              (<code>simulate_cvd_preview</code>), and directs animations (<code>configure_motion</code>, <code>add_motion_beat</code>,
+              <code>animate_nodes</code>, <code>validate_motion</code>). It is explicitly blocked from inventing raw SVG paths or
+              redrawing experimental measurements.
+            </p>
+            <p>
+              Bundled MCP workflow prompts: <code>draft_pathway</code> · <code>assemble_manuscript_plate</code> ·
+              <code>draft_workflow</code> · <code>polish_for_journal</code> · <code>recolor_for_cvd</code> ·
+              <code>audit_and_fix</code> · <code>animate_figure</code>.
+            </p>
+          </section>
+
+          <section class="bs-section" id="sec-privacy-shield">
+            <h3>3-Tier Air-Gapped Privacy Shield (Ruling R-18)</h3>
+            <div class="bs-grid-3">
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">Tier 1: Open Local Default</span><span class="bs-card-tag">Default</span></div>
+                <p>Full local MCP tools and rendered PNG previews for fast layout review with your chosen CLI or local model.</p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">Tier 2: Metrics-Only Redaction</span><span class="bs-card-tag">Pre-Publication</span></div>
+                <p>Hard-blocks pixel previews and redacts sensitive labels/linked evidence so cloud models see only opaque node IDs and numeric bounding-box diagnostics.</p>
+              </div>
+              <div class="bs-card">
+                <div class="bs-card-head"><span class="bs-card-title">Tier 3: Air-Gapped Local Only</span><span class="bs-card-tag">HIPAA / Embargo</span></div>
+                <p>Blocks all cloud CLIs (<code>claude</code>, <code>codex</code>, <code>gemini</code>) at the Rust boundary and permits only isolated local <code>ollama</code> inference with zero external network routes.</p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ================================================================
+             CHAPTER 08: SHORTCUTS, 1-PAGE CHEAT SHEET & VALIDATION FAQ
+             ================================================================ -->
+        <article class="bs-chapter" id="ch-reference" data-chapter-num="08">
+          <header class="bs-chapter-head">
+            <div class="bs-chapter-eyebrow">
+              <span class="bs-chapter-num">Chapter 08 · Quick Reference</span>
+              <span class="bs-read-time">4 min read</span>
+            </div>
+            <h2>Keyboard Shortcuts, 1-Page Cheat Sheet &amp; Validation FAQ</h2>
+            <p class="bs-chapter-lead">
+              Every essential FigSmith shortcut on one printable desk card, plus transparent answers on how FigSmith validates
+              scientific accuracy and prevents AI figure drift.
+            </p>
+          </header>
+
+          <!-- 1-PAGE PRINTABLE CHEAT SHEET -->
+          <section class="bs-section" id="sec-cheatsheet">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px" class="no-print">
+              <h3 style="margin:0">1-Page Printable Desk Cheat Sheet</h3>
+              <button type="button" class="bs-btn primary" data-action="print-cheatsheet">
+                Print 1-Page Cheat Sheet ⎙
+              </button>
+            </div>
+            <p class="no-print">
+              Designed to print cleanly onto a single US Letter or A4 sheet. Click <strong>Print 1-Page Cheat Sheet</strong> to
+              print only the compact reference card below.
+            </p>
+
+            <div class="bs-cheatsheet" id="lab-cheat-sheet">
+              <div class="bs-cheatsheet-head">
+                <div class="bs-cheatsheet-title">
+                  <img src="./assets/figsmith-icon.svg" alt="FigSmith" width="24" height="24" />
+                  <div>
+                    <h4>FigSmith Desk Cheat Sheet (v0.2.0)</h4>
+                    <div class="bs-cheatsheet-sub">Mod = ⌘ (macOS) / Ctrl (Win·Linux) · MIT Open Source · 57,020 Icons</div>
+                  </div>
+                </div>
+                <div class="bs-cheatsheet-sub">
+                  Palette <kbd>⌘K</kbd> · Icons <kbd>⌘I</kbd> · Reviewer #2 <kbd>⌘⇧R</kbd> · Export <kbd>⌘⇧E</kbd>
+                </div>
+              </div>
+
+              <div class="bs-cheat-grid">
+                <div class="bs-cheat-box">
+                  <h5>Bio-Primitives &amp; Library</h5>
+                  <ul class="bs-cheat-list">
+                    <li><span>Search 57,020 Icons (Name / Formula)</span><span><kbd>⌘I</kbd></span></li>
+                    <li><span>Expand 6-Column Full Library</span><span><kbd>⌘⇧I</kbd></span></li>
+                    <li><span>Lipid Bilayer Membrane Brush</span><span><kbd>M</kbd></span></li>
+                    <li><span>Right-Handed 130° B-DNA Brush</span><span><kbd>D</kbd></span></li>
+                    <li><span>SBGN Pathway Connector</span><span><kbd>L</kbd></span></li>
+                    <li><span>Panel Frame / Multi-Panel Grid</span><span><kbd>F</kbd> / <kbd>⌘K</kbd></span></li>
+                  </ul>
+                </div>
+
+                <div class="bs-cheat-box">
+                  <h5>Vector &amp; Selection Tools</h5>
+                  <ul class="bs-cheat-list">
+                    <li><span>Select / Direct Select (Anchors)</span><span><kbd>V</kbd> / <kbd>A</kbd></span></li>
+                    <li><span>Pen / Freehand Brush</span><span><kbd>P</kbd> / <kbd>B</kbd></span></li>
+                    <li><span>Rectangle / Ellipse / Text</span><span><kbd>R</kbd> / <kbd>O</kbd> / <kbd>T</kbd></span></li>
+                    <li><span>Style Eyedropper</span><span><kbd>I</kbd></span></li>
+                    <li><span>Break Apart / Expand to Vectors</span><span><kbd>⌘⇧B</kbd></span></li>
+                    <li><span>Group / Ungroup / Duplicate</span><span><kbd>⌘G</kbd><kbd>⌘⇧G</kbd><kbd>⌘D</kbd></span></li>
+                  </ul>
+                </div>
+
+                <div class="bs-cheat-box">
+                  <h5>Precision &amp; Canvas View</h5>
+                  <ul class="bs-cheat-list">
+                    <li><span>True 100% Physical Print Scale</span><span><kbd>⌘1</kbd></span></li>
+                    <li><span>Zoom to Fit Artboard</span><span><kbd>⌘0</kbd></span></li>
+                    <li><span>Toggle Millimeter Rulers &amp; Guides</span><span><kbd>⌘R</kbd></span></li>
+                    <li><span>Nudge 0.1 / 1.0 / 0.01 mm</span><span><kbd>↑↓</kbd> / <kbd>⇧↑</kbd> / <kbd>⌥↑</kbd></span></li>
+                    <li><span>Constrain 45° / Break Handle</span><span><kbd>⇧</kbd> / <kbd>⌥</kbd>-drag</span></li>
+                    <li><span>Atomic Undo / Redo</span><span><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></span></li>
+                  </ul>
+                </div>
+
+                <div class="bs-cheat-box">
+                  <h5>Preflight, Copy &amp; Export</h5>
+                  <ul class="bs-cheat-list">
+                    <li><span>Run Reviewer #2 (FIG-001–015)</span><span><kbd>⌘⇧R</kbd></span></li>
+                    <li><span>Open Export Hub (PDF/SVG/PNG/TIFF)</span><span><kbd>⌘⇧E</kbd></span></li>
+                    <li><span>Copy Editable SVG (Illustrator)</span><span><kbd>⌘⇧C</kbd></span></li>
+                    <li><span>Copy Vector PDF/PNG (Keynote)</span><span><kbd>⌘C</kbd></span></li>
+                    <li><span>New Figure / Command Palette</span><span><kbd>⌘N</kbd> / <kbd>⌘K</kbd></span></li>
+                    <li><span>Zero-Attribution CC0/PD Filter</span><span>Icons Bar / <kbd>⌘K</kbd></span></li>
+                  </ul>
+                </div>
+
+                <div class="bs-cheat-box">
+                  <h5>Journal Widths (Physical mm)</h5>
+                  <ul class="bs-cheat-list">
+                    <li><span>Nature 1-col / 2-col (8 pt a,b,c)</span><span><code>89 / 183 mm</code></span></li>
+                    <li><span>Science 1 / 2 / 3-col (9 pt A,B,C)</span><span><code>57 / 121 / 184</code></span></li>
+                    <li><span>Cell 1-col / 2-col (12 pt A,B,C)</span><span><code>85 / 174 mm</code></span></li>
+                    <li><span>PLOS PACE (Lossless white TIFF)</span><span><code>190.5 mm</code></span></li>
+                    <li><span>Min Print Type / Stroke Floor</span><span><code>5–6 pt / 0.5 pt</code></span></li>
+                    <li><span>BioSuite Ports (pS/FC/SC/Px/FS)</span><span><code>:47821–:47861</code></span></li>
+                  </ul>
+                </div>
+
+                <div class="bs-cheat-box">
+                  <h5>CLI &amp; Local MCP Commands</h5>
+                  <ul class="bs-cheat-list">
+                    <li><span>Auto-Install MCP for All Agents</span><span><code>install-agent</code></span></li>
+                    <li><span>Headless Preflight (Exit 4 Gate)</span><span><code>figsmith audit</code></span></li>
+                    <li><span>Headless Type-42 PDF Export</span><span><code>figsmith export</code></span></li>
+                    <li><span>Start STDIO MCP Server</span><span><code>figsmith mcp stdio</code></span></li>
+                    <li><span>Live Desktop Loopback MCP</span><span><code>127.0.0.1:47861</code></span></li>
+                    <li><span>macOS Unsigned Unblock</span><span><code>xattr -cr</code></span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bs-section" id="sec-validation-faq">
+            <h3>Scientific Accuracy Validation &amp; Troubleshooting FAQ</h3>
+            <figure class="bs-figure">
+              <img src="./assets/scientific-accuracy-sheet.png" alt="24-icon textbook scientific accuracy spot-check sheet verifying B-DNA major/minor grooves, ATP synthase F1 orientation, 7-TM GPCR topology, 9+2 axoneme, and clinical curves" loading="lazy" />
+              <figcaption>
+                <strong>Scientific Accuracy Spot-Check Sheet:</strong> verifying right-handed 130° major/minor-groove B-DNA,
+                left-handed Z-DNA, matrix-facing ATP synthase F1, cis/trans Golgi polarity, 7-TM GPCR serpentine loops, 9+2
+                axoneme dynein arms, 3× LV myocardial thickness, and monotonic Kaplan–Meier curves.
+              </figcaption>
+            </figure>
+
+            <div class="bs-faq">
+              <details open>
+                <summary><span>How does FigSmith prevent AI-hallucinated organelles and panel-to-panel drift?</span><span>▾</span></summary>
+                <p>
+                  Unlike diffusion/pixel generators (ChatGPT image gen, Midjourney, Nano Banana), FigSmith's AI copilot
+                  <strong>never draws pixels or freehand SVG paths</strong>. It composes inside a deterministic Rust vector engine
+                  using <strong>mathematical bio-primitives</strong> (equation-driven lipid bilayers, 130° major/minor-groove B-DNA,
+                  and ANSI/SLAS microplates verified by 55 Rust geometry tests) alongside our <strong>curated, audited 57,020-icon
+                  vector library</strong>. Reusing the same organelle or receptor across Panel A and Panel C instantiates the exact
+                  same SHA-256-pinned vector asset under one shared theme and journal preset, and every AI edit stages on a review
+                  branch for scientist-in-the-loop approval before export.
+                </p>
+              </details>
+              <details>
+                <summary><span>How are the 40,000 chemical structures validated for accuracy?</span><span>▾</span></summary>
+                <p>
+                  Every molecule in the 40,000-icon chemistry expansion is parsed from real SMILES or exact textbook builders
+                  (Haworth/4C1 chair pyranoses, cis-kinked hairpin phospholipids, octahedral/square-planar/porphyrin/Fe-S
+                  coordination complexes, and bracketed polymer repeat units), validated for chemical valence, annotated with exact
+                  Hill-system molecular formulas and molecular weights, and laid out with exact regular-polygon ring angles and
+                  vertex-to-vertex fusion. Zero <code>&lt;text&gt;</code> tags are emitted (heteroatoms use clean pure-vector glyphs
+                  and harmonic CPK badges) so every molecule scales losslessly in any PDF or Illustrator workflow.
+                </p>
+              </details>
+              <details>
+                <summary><span>macOS blocks first launch on an unsigned open-source DMG</span><span>▾</span></summary>
+                <p>
+                  After dragging <code>FigSmith.app</code> to <code>/Applications</code>, open <strong>System Settings → Privacy &amp;
+                  Security → Open Anyway</strong>, or run <code>xattr -cr /Applications/FigSmith.app</code> once in Terminal. All
+                  macOS builds are verified free of unsigned <code>.appex</code> plugins (Ruling R-08) and match the release
+                  <code>SHA256SUMS.txt</code>.
+                </p>
+              </details>
+              <details>
+                <summary><span>Transparent PNG export for dark keynote/conference slides</span><span>▾</span></summary>
+                <p>
+                  Open the Export Hub (<kbd>⌘</kbd><kbd>⇧</kbd><kbd>E</kbd>), select <strong>PNG</strong>, choose <code>300</code>
+                  or <code>600 DPI</code>, and set Background to <strong>Transparent</strong>. FigSmith omits only the artboard paper
+                  backdrop while keeping all white (<code>#FFFFFF</code>) biological lumens, labels, and fills 100% opaque.
+                </p>
+              </details>
+              <details>
+                <summary><span>Can I use FigSmith figures commercially or in patents without attribution?</span><span>▾</span></summary>
+                <p>
+                  Yes — FigSmith itself is MIT-licensed (<code>0%</code> GPL/LGPL/AGPL/NC/SA in core crates), and
+                  <code>55,902</code> of the <code>57,020</code> bundled icons are <code>CC0-1.0</code> or <code>US-Gov-PD</code>.
+                  Enable <strong>Zero-Attribution Mode</strong> to ensure your figure uses exclusively zero-obligation assets. When
+                  <code>CC-BY-3.0</code> Servier Medical Art icons are included, Reviewer&nbsp;#2 automatically generates the exact
+                  copy-paste figure-legend credit line and sidecar notice.
+                </p>
+              </details>
+            </div>
+          </section>
+        </article>
+      </main>
+
+      <!-- Right Sticky "On This Page" Outline -->
+      <aside class="bs-outline" aria-label="On this page">
+        <div class="bs-outline-title">On This Page</div>
+        <nav id="guide-outline-links"></nav>
+      </aside>
+    </div>
+
+    <footer class="bs-footer">
+      <span>FigSmith Guide Book (v0.2.0) · MIT Open Source · Works 100% Offline</span>
+      <span>
+        <a href="../">Web Studio</a> ·
+        <a href="../download/">Download Portal</a> ·
+        <a href="https://github.com/jameshyojaelee/FigSmith" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+        <a href="https://openscienceinfra.com" target="_blank" rel="noopener noreferrer">Open Science Infra</a>
+      </span>
+    </footer>
+
+    <script defer src="./assets/guide.js"></script>
+  </body>
+</html>

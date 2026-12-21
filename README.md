@@ -9,6 +9,9 @@
     <a href="https://jameshyojaelee.github.io/FigSmith/"><img src="assets/btn-web.svg" alt="Launch Web Studio" height="40" /></a>&nbsp;&nbsp;
     <a href="#quick-start"><img src="assets/btn-cli.svg" alt="CLI &amp; MCP Setup" height="40" /></a>
   </p>
+  <p>
+    <sub><a href="https://jameshyojaelee.github.io/FigSmith/guide/"><strong>Read the Offline Guide Book →</strong></a> (8 Chapters · Mathematical Bio-Primitives · Reviewer #2 · 34 MCP Tools · 1-Page Printable Cheat Sheet)</sub>
+  </p>
 
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/figsmith-commercial-poster.png" />
@@ -74,7 +77,7 @@ npm ci && npm run build && npm run typecheck && node --test packages/cli/test/*.
 
 ## Documentation
 
-- [Field Guide](docs/FIELD_GUIDE.md) · [User Guide](docs/USER_GUIDE.md) · [Agent &amp; MCP Integration](docs/AGENT_INTEGRATION.md) · [BioSuite Interop](docs/BIOSUITE_INTEROP.md) · [Illustrator / Artcraft / Inkscape Interop](docs/INTEROP_ILLUSTRATOR_ARTCRAFT.md)
+- **[Interactive Offline Guide Book](https://jameshyojaelee.github.io/FigSmith/guide/)** · [Field Guide](docs/FIELD_GUIDE.md) · [User Guide](docs/USER_GUIDE.md) · [Agent &amp; MCP Integration](docs/AGENT_INTEGRATION.md) · [BioSuite Interop](docs/BIOSUITE_INTEROP.md) · [Illustrator / Artcraft / Inkscape Interop](docs/INTEROP_ILLUSTRATOR_ARTCRAFT.md)
 - [Scene Schema v1](docs/SCENE_SCHEMA_V1.md) · [SVG Style Contract](docs/SVG_STYLE_CONTRACT.md) · [AI Figure Harness](docs/AI_FIGURE_HARNESS.md) · [Public Data Validation Report](docs/PUBLIC_DATA_VALIDATION_REPORT.md)
 - [Third-Party Notices](THIRD_PARTY_NOTICES.md) · [`llms.txt`](llms.txt)
 

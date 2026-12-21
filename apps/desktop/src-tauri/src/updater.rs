@@ -20,6 +20,8 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 
 pub const UPDATE_PROGRESS_EVENT: &str = "figsmith:update-progress";
 pub const UPDATE_ENDPOINT_URL: &str =
+    "https://openscienceinfra.com/api/updates/figsmith/latest.json?v={{current_version}}&os={{target}}&arch={{arch}}";
+pub const UPDATE_FALLBACK_ENDPOINT_URL: &str =
     "https://github.com/jameshyojaelee/FigSmith/releases/latest/download/latest.json";
 
 #[derive(Default)]
@@ -323,6 +325,10 @@ mod tests {
         assert_eq!(
             endpoints[0].as_str().unwrap(),
             UPDATE_ENDPOINT_URL
+        );
+        assert_eq!(
+            endpoints[1].as_str().unwrap(),
+            UPDATE_FALLBACK_ENDPOINT_URL
         );
     }
 }

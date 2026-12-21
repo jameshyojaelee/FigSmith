@@ -1,4 +1,11 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+
+// Compare the UI and the loaded WASM pack to the shipped catalog, including new batches.
+const catalog = JSON.parse(readFileSync("public/packs/core-web-catalog.json", "utf8"));
+const total = catalog.total_icons.toLocaleString("en-US");
+const editorial = catalog.source_counts.figsmith_editorial.toLocaleString("en-US");
+const shaded = (catalog.total_icons - catalog.source_counts.figsmith_editorial).toLocaleString("en-US");
 
 const SCRATCH_DIR = process.env.FIGSMITH_E2E_SCREENSHOTS_DIR ?? "";
 
@@ -35,7 +42,7 @@ async function bootWithSaveStub(page: Page, url = "/?view=studio", opts: { chrom
   }
 }
 
-test("Rust WASM hydrates curated 1,700 shaded-art pack, splits Cells/Immunity, decodes real SVGs & rejects silhouettes", async ({
+test("Rust WASM hydrates the shipped illustration pack, splits Cells/Immunity, decodes real SVGs & rejects silhouettes", async ({
   page,
 }) => {
   await bootWithSaveStub(page, "/?view=studio");
@@ -44,21 +51,22 @@ test("Rust WASM hydrates curated 1,700 shaded-art pack, splits Cells/Immunity, d
   const state = await page.evaluate(() => (window as any).__figsmith.wasm.getState());
   expect(state.status).toBe("ready");
   expect(state.loadedIcons).toBeGreaterThanOrEqual(2000);
+  expect(state.loadedIcons).toBe(catalog.total_icons);
   expect(state.loadedPacks).toBe(1);
   expect(state.hasFonts).toBe(true);
 
-  await expect(page.getByTestId("wasm-status-pill")).toContainText(/Rust WASM · 2,\d{3} medical illustrations/);
+  await expect(page.getByTestId("wasm-status-pill")).toContainText(`Rust WASM · ${total} medical illustrations`);
 
-  // Aesthetic style filter: All (2,020), Editorial (128 matte), Studio 3D (1,892 shaded)
+  // Aesthetic style filter: All, Editorial Flat and Studio 3D
   await expect(page.getByTestId("cat-chip-all")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByTestId("icon-catalog-count")).toContainText(/2,\d{3} icons/);
+  await expect(page.getByTestId("icon-catalog-count")).toContainText(`${total} icons`);
 
   await page.getByTestId("style-chip-editorial").click();
-  await expect(page.getByTestId("icon-catalog-count")).toContainText(/128 editorial/);
+  await expect(page.getByTestId("icon-catalog-count")).toContainText(`${editorial} editorial`);
   await page.getByTestId("style-chip-studio").click();
-  await expect(page.getByTestId("icon-catalog-count")).toContainText(/1,\d{3} shaded/);
+  await expect(page.getByTestId("icon-catalog-count")).toContainText(`${shaded} shaded`);
   await page.getByTestId("style-chip-all").click();
-  await expect(page.getByTestId("icon-catalog-count")).toContainText(/2,\d{3} icons/);
+  await expect(page.getByTestId("icon-catalog-count")).toContainText(`${total} icons`);
 
   // Scroll deep into 2-column grid and verify real decoded SVGs (zero placeholder text)
   const scroller = page.getByTestId("sidebar-icon-grid");
@@ -113,7 +121,7 @@ test("Expanded 6-column LibraryDialog shares state, places once on click, and re
   await expandBtn.click();
   const dialog = page.getByTestId("library-dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByTestId("library-dialog-count")).toContainText(/Showing 2,\d{3} illustrations/);
+  await expect(dialog.getByTestId("library-dialog-count")).toContainText(`Showing ${total} illustrations`);
 
   await expect
     .poll(async () => {
@@ -273,7 +281,7 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
   // 1) Home Dark 1440×900 with all 6 live rendered Nature/Cell showcase figures + live WASM engine
   await bootWithSaveStub(page, "/", { chrome: "dark", w: 1440, h: 900 });
   await expect(page.getByTestId("home-view")).toBeVisible();
-  await expect(page.getByTestId("wasm-status-pill")).toContainText(/Rust WASM · 2,\d{3} medical illustrations/, {
+  await expect(page.getByTestId("wasm-status-pill")).toContainText(`Rust WASM · ${total} medical illustrations`, {
     timeout: 45_000,
   });
   await expect
@@ -302,7 +310,7 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
 
   // Open an Editorial Flat Nature figure directly into Studio and capture Editorial Studio view
   await page.getByTestId("showcase-card-ed01_nature_in_vivo_crispr_lnp").click();
-  await expect(page.getByTestId("icon-catalog-count")).toContainText(/128 editorial/, { timeout: 15_000 });
+  await expect(page.getByTestId("icon-catalog-count")).toContainText(`${editorial} editorial`, { timeout: 15_000 });
   await expect
     .poll(async () => {
       return await page.evaluate(() => {

@@ -1288,7 +1288,7 @@ export async function openDocument() {
   await openFilePayload(picked.file, picked.handle);
 }
 
-export async function exportFigure(format: "svg" | "png" | "pdf" | "tiff", dpi = 300) {
+export async function exportFigure(format: "svg" | "png" | "pdf" | "tiff", dpi = 300, transparent = false) {
   const d = doc();
   const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
   const credits = creditText(d);
@@ -1337,7 +1337,7 @@ export async function exportFigure(format: "svg" | "png" | "pdf" | "tiff", dpi =
       if (outcome.kind !== "cancelled") toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
     } else {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
-      const png = await exportPng(d, list, dpi);
+      const png = await exportPng(d, list, dpi, transparent);
       outcome = await saveFile(png, `${base}.png`, "png", null, { attributionMarkdown });
       if (outcome.kind !== "cancelled") toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
     }
@@ -2488,7 +2488,7 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
       markOnboardingDone("export-or-copy");
       return;
     case "png":
-      await exportFigure("png", req.dpi);
+      await exportFigure("png", req.dpi, req.transparent);
       markOnboardingDone("export-or-copy");
       return;
     case "tiff":

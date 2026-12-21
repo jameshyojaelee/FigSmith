@@ -74,7 +74,7 @@ function textSvg(d: TextDraw): string {
   return `<text transform="${tf}" font-family="Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif" text-anchor="${anchor}" xml:space="preserve">${lines}</text>`;
 }
 
-export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { embedFonts?: string } = {}): Promise<string> {
+export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { embedFonts?: string; transparent?: boolean } = {}): Promise<string> {
   const ab = doc.artboard;
   const defs: string[] = [];
   const body: string[] = [];
@@ -212,7 +212,8 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
   const credits = creditText(doc);
   const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${doc.journalPreset}" title="${esc(doc.title)}"/>${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
   const style = opts.embedFonts ? `<style>${opts.embedFonts}</style>` : "";
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(ab.widthMm)}mm" height="${n(ab.heightMm)}mm" viewBox="0 0 ${n(ab.widthMm)} ${n(ab.heightMm)}"><title>${esc(doc.title)}</title>${meta}<defs>${style}${defs.join("")}</defs><rect x="0" y="0" width="${n(ab.widthMm)}" height="${n(ab.heightMm)}" fill="${ab.backgroundHex}"/>${body.join("")}</svg>\n`;
+  const background = opts.transparent ? "" : `<rect x="0" y="0" width="${n(ab.widthMm)}" height="${n(ab.heightMm)}" fill="${ab.backgroundHex}"/>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(ab.widthMm)}mm" height="${n(ab.heightMm)}mm" viewBox="0 0 ${n(ab.widthMm)} ${n(ab.heightMm)}"><title>${esc(doc.title)}</title>${meta}<defs>${style}${defs.join("")}</defs>${background}${body.join("")}</svg>\n`;
 }
 
 /** Pixel grid for a raster target: pixel presets are exact, others round mm × DPI / 25.4. */
@@ -246,10 +247,10 @@ function embeddedFontCss(): Promise<string> {
   return fontCss;
 }
 
-export async function exportPng(doc: FigSmithDocV1, list: LocalDraw[], dpi: number): Promise<Blob> {
+export async function exportPng(doc: FigSmithDocV1, list: LocalDraw[], dpi: number, transparent = false): Promise<Blob> {
   const [w, h] = rasterSize(doc, dpi);
   const needsMath = list.some((d) => d.op === "text" && d.lines.some((l) => l.some((r) => r.math)));
-  const svg = await exportSvg(doc, list, { embedFonts: (await embeddedFontCss()) + (needsMath ? await stixFontCss() : "") });
+  const svg = await exportSvg(doc, list, { transparent, embedFonts: (await embeddedFontCss()) + (needsMath ? await stixFontCss() : "") });
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {
     const img = new Image();
@@ -259,8 +260,10 @@ export async function exportPng(doc: FigSmithDocV1, list: LocalDraw[], dpi: numb
     c.width = w;
     c.height = h;
     const ctx = c.getContext("2d")!;
-    ctx.fillStyle = doc.artboard.backgroundHex;
-    ctx.fillRect(0, 0, w, h);
+    if (!transparent) {
+      ctx.fillStyle = doc.artboard.backgroundHex;
+      ctx.fillRect(0, 0, w, h);
+    }
     ctx.drawImage(img, 0, 0, w, h);
     const png = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("PNG encode failed"))), "image/png"));
     return withPhys(png, dpi);

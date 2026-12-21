@@ -18,6 +18,7 @@ async function boot(page: Page, url = "/?view=studio") {
                 ? new TextDecoder().decode(buf)
                 : null,
             size: buf.length,
+            png: b.type === "image/png" ? b : null,
           });
         },
         close: async () => undefined,
@@ -72,6 +73,39 @@ test("Export SVG (physical mm + credits) and PNG (exact pixels + pHYs) via Ribbo
   const height = (png.bytes[20] << 24) | (png.bytes[21] << 16) | (png.bytes[22] << 8) | png.bytes[23];
   expect([width, height]).toEqual([Math.round((183 * 300) / 25.4), Math.round((100 * 300) / 25.4)]);
   expect(String.fromCharCode(...png.bytes.slice(37, 41))).toBe("pHYs");
+});
+
+test("Export Hub PNG transparency preserves white artwork and clears only the background", async ({ page }) => {
+  await boot(page);
+  await page.getByTestId("header-new-tab-btn").click();
+  await page.getByTestId("tool-shapes").click();
+  await page.getByTestId("shapes-popover").getByRole("menuitem", { name: /Rectangle/ }).click();
+  await page.evaluate(() => {
+    const f = (window as any).__figsmith;
+    const rect = f.doc().nodes[f.sel()[0]];
+    f.docStore.commit([{ op: "put", node: { ...rect, fill: "#FFFFFF" } }], "White rectangle");
+  });
+  await page.getByTestId("ribbon-export-btn").click();
+  await page.getByTestId("export-png-dpi").getByRole("radio", { name: "300" }).click();
+
+  for (const background of ["White", "Transparent"]) {
+    await page.getByTestId("export-png-bg").getByRole("radio", { name: background }).click();
+    await page.getByTestId("export-btn-png").click();
+    await page.waitForFunction(() => (window as any).__saved.some((s: any) => s.png));
+    const pixels = await page.evaluate(async () => {
+      const saved = (window as any).__saved.splice(0).find((s: any) => s.png);
+      const image = await createImageBitmap(saved.png);
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.canvas.width = image.width;
+      ctx.canvas.height = image.height;
+      ctx.drawImage(image, 0, 0);
+      image.close();
+      const sample = (x: number, y: number) => Array.from(ctx.getImageData(x, y, 1, 1).data);
+      return { corner: sample(0, 0), center: sample(ctx.canvas.width / 2, ctx.canvas.height / 2) };
+    });
+    expect(pixels.center).toEqual([255, 255, 255, 255]);
+    expect(pixels.corner[3]).toBe(background === "Transparent" ? 0 : 255);
+  }
 });
 
 test("Header Search commands / ⌘K applies Okabe-Ito color harmony as one undoable step", async ({ page }) => {

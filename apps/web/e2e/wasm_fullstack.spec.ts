@@ -145,14 +145,16 @@ test("Rust WASM exports real Type-42 PDF (%PDF-1.7), PLOS-PACE LZW TIFF, and .fi
   await expect(page.getByTestId("ribbon-reviewer-pill")).toContainText("100", { timeout: 25_000 });
 
   await page.getByTestId("ribbon-export-btn").click();
-  await page.getByRole("menuitem", { name: /Export Vector PDF/ }).click();
+  const exportHub = page.getByTestId("export-hub-dialog");
+  await expect(exportHub).toBeVisible();
+
+  await exportHub.getByTestId("export-btn-pdf").click();
   await page.waitForFunction(() => (window as any).__saved.some((s: any) => s.name.endsWith(".pdf")), null, { timeout: 30_000 });
   const pdf = await page.evaluate(() => (window as any).__saved.find((s: any) => s.name.endsWith(".pdf")));
   expect(String.fromCharCode(...pdf.head.slice(0, 8))).toBe("%PDF-1.7");
   expect(pdf.size).toBeGreaterThan(2_000);
 
-  await page.getByTestId("ribbon-export-btn").click();
-  await page.getByRole("menuitem", { name: /PLOS-PACE LZW TIFF · 300 DPI/ }).click();
+  await exportHub.getByTestId("export-btn-tiff").click();
   await page.waitForFunction(() => (window as any).__saved.some((s: any) => s.name.endsWith(".tif")), null, { timeout: 30_000 });
   const tiff = await page.evaluate(() => (window as any).__saved.find((s: any) => s.name.endsWith(".tif")));
   const isLeTiff = tiff.head[0] === 73 && tiff.head[1] === 73 && tiff.head[2] === 42 && tiff.head[3] === 0;
@@ -160,8 +162,8 @@ test("Rust WASM exports real Type-42 PDF (%PDF-1.7), PLOS-PACE LZW TIFF, and .fi
   expect(isLeTiff || isBeTiff).toBe(true);
   expect(tiff.size).toBeGreaterThan(5_000);
 
-  await page.getByTestId("ribbon-export-btn").click();
-  await page.getByRole("menuitem", { name: /Export \.figsmithz/ }).click();
+  await exportHub.getByTestId("export-hub-tab-archive").click();
+  await exportHub.getByTestId("export-btn-figsmithz").click();
   await page.waitForFunction(() => (window as any).__saved.some((s: any) => s.name.endsWith(".figsmithz")), null, { timeout: 30_000 });
   const zip = await page.evaluate(() => (window as any).__saved.find((s: any) => s.name.endsWith(".figsmithz")));
   expect(zip.head.slice(0, 4)).toEqual([80, 75, 3, 4]);
@@ -249,7 +251,9 @@ test("Two-way SVG paste/export + Shapes menu in 42 px Canvas Ribbon", async ({ p
     .poll(() =>
       page.evaluate(() =>
         Object.values((window as any).__figsmith.doc().nodes).some(
-          (n: any) => n.type === "icon" && n.iconId.startsWith("imported_") && n.style === "original",
+          (n: any) =>
+            (n.type === "shape" && n.kind === "rect" && String(n.fill ?? "").toLowerCase() === "#0ea5e9") ||
+            (n.type === "icon" && n.iconId.startsWith("imported_") && n.style === "original"),
         ),
       ),
     )

@@ -6,7 +6,7 @@ import { iconHeight, parentMap } from "./geometry";
 import { JOURNAL_SPECS, artboardFor, themeFor } from "./registry";
 import type {
   ColorEncoding, ColorRamp, ConnectorKind, ConnectorNode, Edit, FigSmithDocV1, GroupNode, IconNode, Id, LabwareKind, LabwareNode, MicroplateNode,
-  Paint, ParametricDnaNode, ParametricMembraneNode, PlateFormat, Point, Preset, Run, SceneNode, ShapeNode, Spine, TextNode, Well,
+  Paint, ParametricDnaNode, ParametricMembraneNode, PathAnchor, PathLineCap, PathLineJoin, PlateFormat, Point, Preset, Run, SceneNode, ShapeNode, Spine, StrokeMarker, TextNode, VectorPathNode, Well,
 } from "./types";
 import type { CatalogIcon } from "../catalog/catalog";
 
@@ -102,9 +102,90 @@ export function makeText(doc: FigSmithDocV1, origin: Point, runs: Run[] | string
   const r: Run[] = typeof runs === "string" ? [{ text: runs, bold: false, italic: false, baseline: "normal", ink: "#000000" }] : runs;
   return { ...base(id), ...pose(origin), type: "text", runs: r, fontPt: fontPt ?? JOURNAL_SPECS[doc.journalPreset].bodyPt, align };
 }
-export function makeShape(doc: FigSmithDocV1, origin: Point, kind: ShapeNode["kind"], w: number, h: number): ShapeNode {
+export function makeShape(
+  doc: FigSmithDocV1,
+  origin: Point,
+  kind: ShapeNode["kind"],
+  w: number,
+  h: number,
+  opts?: { sides?: number; innerRadiusRatio?: number; cornerRadiusMm?: number; fill?: Paint | null; stroke?: Paint | null; strokePt?: number; dash?: number[] },
+): ShapeNode {
   const id = uniqueId(doc, kind);
-  return { ...base(id), ...pose(origin), type: "shape", kind, widthMm: w, heightMm: h, radiusMm: kind === "rect" ? Math.min(1.5, w / 2, h / 2) : 0, fill: kind === "line" ? null : "#F1F5F9", stroke: "stroke", strokePt: 0.75 };
+  const defaultFill = kind === "line" || kind === "bracket" ? null : "#F1F5F9";
+  const node: ShapeNode = {
+    ...base(id),
+    ...pose(origin),
+    type: "shape",
+    kind,
+    widthMm: mm3(w),
+    heightMm: mm3(h),
+    radiusMm: kind === "rect" ? mm3(Math.min(opts?.cornerRadiusMm ?? 1.5, w / 2, h / 2)) : 0,
+    fill: opts?.fill !== undefined ? opts.fill : defaultFill,
+    stroke: opts?.stroke !== undefined ? opts.stroke : "stroke",
+    strokePt: opts?.strokePt ?? 0.75,
+  };
+  if (kind === "polygon") node.sides = Math.max(3, Math.round(opts?.sides ?? 6));
+  if (kind === "star") {
+    node.sides = Math.max(3, Math.round(opts?.sides ?? 5));
+    node.innerRadiusRatio = opts?.innerRadiusRatio ?? 0.45;
+  }
+  if (opts?.cornerRadiusMm !== undefined && opts.cornerRadiusMm > 0) node.cornerRadiusMm = mm3(opts.cornerRadiusMm);
+  if (opts?.dash && opts.dash.length > 0) node.dash = opts.dash;
+  return node;
+}
+
+export function makeVectorPath(
+  doc: FigSmithDocV1,
+  origin: Point,
+  anchors: PathAnchor[],
+  opts?: {
+    name?: string;
+    closed?: boolean;
+    fill?: Paint | null;
+    stroke?: Paint | null;
+    strokePt?: number;
+    dash?: number[];
+    lineCap?: PathLineCap;
+    lineJoin?: PathLineJoin;
+    markerStart?: StrokeMarker;
+    markerEnd?: StrokeMarker;
+  },
+): VectorPathNode {
+  const id = uniqueId(doc, "path");
+  const normAnchor = (a: PathAnchor): PathAnchor => {
+    const out: PathAnchor = { x: mm3(a.x), y: mm3(a.y) };
+    if (a.inX !== undefined && a.inY !== undefined) {
+      out.inX = mm3(a.inX);
+      out.inY = mm3(a.inY);
+    }
+    if (a.outX !== undefined && a.outY !== undefined) {
+      out.outX = mm3(a.outX);
+      out.outY = mm3(a.outY);
+    }
+    if (a.smooth !== undefined) out.smooth = a.smooth;
+    return out;
+  };
+  const normPaint = (p: Paint | null | undefined): Paint | null => {
+    if (p === null || p === undefined) return null;
+    return p.startsWith("#") ? p.toUpperCase() : p;
+  };
+  const node: VectorPathNode = {
+    ...base(id),
+    name: opts?.name ?? id,
+    ...pose(origin),
+    type: "vector_path",
+    anchors: anchors.map(normAnchor),
+    closed: opts?.closed ?? false,
+    fill: opts?.fill !== undefined ? normPaint(opts.fill) : null,
+    stroke: opts?.stroke !== undefined ? normPaint(opts.stroke) : "stroke",
+    strokePt: opts?.strokePt ?? 1.0,
+  };
+  if (opts?.dash && opts.dash.length > 0) node.dash = opts.dash.map((d) => mm3(d));
+  if (opts?.lineCap) node.lineCap = opts.lineCap;
+  if (opts?.lineJoin) node.lineJoin = opts.lineJoin;
+  if (opts?.markerStart && opts.markerStart !== "none") node.markerStart = opts.markerStart;
+  if (opts?.markerEnd && opts.markerEnd !== "none") node.markerEnd = opts.markerEnd;
+  return node;
 }
 export function makeConnector(
   doc: FigSmithDocV1,

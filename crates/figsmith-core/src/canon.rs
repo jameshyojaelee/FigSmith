@@ -247,6 +247,36 @@ pub fn has_max_dp(v: f64, dp: u32) -> bool {
     v.is_finite() && !(v == 0.0 && v.is_sign_negative()) && round_dp(v, dp) == v
 }
 
+/// Canonical edit-boundary rounding for millimeter coordinates (3 decimal places, no `-0.0`).
+pub fn round_mm(v: f64) -> f64 {
+    round_dp(v, 3)
+}
+
+/// Canonical edit-boundary rounding for point widths/sizes (3 decimal places, no `-0.0`).
+pub fn round_pt(v: f64) -> f64 {
+    round_dp(v, 3)
+}
+
+/// Canonical edit-boundary rounding for unitless ratios / opacities (6 decimal places, no `-0.0`).
+pub fn round_unit(v: f64) -> f64 {
+    round_dp(v, 6)
+}
+
+/// Round all coordinates and optional handles of a [`crate::schema::PathAnchor`] to 3 dp.
+pub fn canonicalize_path_anchor(a: &mut crate::schema::PathAnchor) {
+    a.x = round_mm(a.x);
+    a.y = round_mm(a.y);
+    a.in_x = a.in_x.map(round_mm);
+    a.in_y = a.in_y.map(round_mm);
+    a.out_x = a.out_x.map(round_mm);
+    a.out_y = a.out_y.map(round_mm);
+}
+
+/// Round an [`crate::schema::ArtboardGuide`] position to 3 dp.
+pub fn canonicalize_artboard_guide(g: &mut crate::schema::ArtboardGuide) {
+    g.pos_mm = round_mm(g.pos_mm);
+}
+
 fn write_string(out: &mut String, s: &str) {
     out.push('"');
     for ch in s.chars() {

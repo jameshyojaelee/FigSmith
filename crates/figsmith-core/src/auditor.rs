@@ -968,8 +968,15 @@ fn fig004(cx: &mut Ctx<'_>) {
         let theme = &cx.doc.theme;
         let mut node_fills: Vec<HexColor> = Vec::new();
         match &cx.doc.nodes[&nid] {
-            SceneNode::Shape(s) if s.kind != ShapeKind::Line => {
+            SceneNode::Shape(s) if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) => {
                 if let Some(f) = &s.fill {
+                    let h = theme.resolve(f);
+                    record("categorical", h.clone(), &nid);
+                    node_fills.push(h);
+                }
+            }
+            SceneNode::VectorPath(vp) => {
+                if let Some(f) = &vp.fill {
                     let h = theme.resolve(f);
                     record("categorical", h.clone(), &nid);
                     node_fills.push(h);
@@ -1245,10 +1252,14 @@ fn fig005(cx: &mut Ctx<'_>) {
             }
         }
         for (k, other) in order.iter().enumerate().skip(idx + 1) {
-            let SceneNode::Shape(s) = &cx.doc.nodes[other] else {
-                continue;
+            let has_opaque_fill = match &cx.doc.nodes[other] {
+                SceneNode::Shape(s) => {
+                    !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) && s.fill.is_some()
+                }
+                SceneNode::VectorPath(vp) => vp.closed && vp.fill.is_some(),
+                _ => false,
             };
-            if s.fill.is_none()
+            if !has_opaque_fill
                 || !cx.visible(other)
                 || cx.tree.effective_opacity(cx.doc, other) < 1.0
             {
@@ -1509,8 +1520,16 @@ fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<HexColor> {
             continue;
         }
         match &cx.doc.nodes[nid] {
-            SceneNode::Shape(s) if s.kind != ShapeKind::Line => {
+            SceneNode::Shape(s) if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) => {
                 if let Some(f) = &s.fill {
+                    if cx.tree.effective_opacity(cx.doc, nid) >= 1.0 {
+                        return Some(cx.resolve(f));
+                    }
+                    return None;
+                }
+            }
+            SceneNode::VectorPath(vp) if vp.closed => {
+                if let Some(f) = &vp.fill {
                     if cx.tree.effective_opacity(cx.doc, nid) >= 1.0 {
                         return Some(cx.resolve(f));
                     }
@@ -1539,6 +1558,9 @@ fn fig008(cx: &mut Ctx<'_>) {
         let stroke = match &cx.doc.nodes[nid] {
             SceneNode::Shape(s) if s.stroke.is_some() && s.stroke_pt > 0.0 => {
                 Some(s.stroke_pt * cx.scale(nid))
+            }
+            SceneNode::VectorPath(vp) if vp.stroke.is_some() && vp.stroke_pt > 0.0 => {
+                Some(vp.stroke_pt * cx.scale(nid))
             }
             SceneNode::Connector(c) => {
                 let s = match cx.tree.parent.get(nid) {
@@ -2305,6 +2327,9 @@ pub fn apply_fixes(
                     match &mut n {
                         SceneNode::Shape(s) => {
                             s.stroke_pt = round_dp((0.5 / scale(nid) * 1000.0).ceil() / 1000.0, 3)
+                        }
+                        SceneNode::VectorPath(vp) => {
+                            vp.stroke_pt = round_dp((0.5 / scale(nid) * 1000.0).ceil() / 1000.0, 3)
                         }
                         SceneNode::Connector(c) => {
                             c.stroke_pt = round_dp((0.5 / parent_scale * 1000.0).ceil() / 1000.0, 3)

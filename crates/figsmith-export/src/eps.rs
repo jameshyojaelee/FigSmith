@@ -1,0 +1,793 @@
+//! Pure-Rust Vector Encapsulated PostScript Level 2 (`*.eps`) exporter.
+//!
+//! Converts a parsed `usvg 0.51` tree and physical artboard size (`width_mm × height_mm`)
+//! directly into standards-compliant EPSF-3.0 / PostScript LanguageLevel 2 output with:
+//! - Exact `%%BoundingBox` and `%%HiResBoundingBox` in PostScript points (`mm * 72 / 25.4`)
+//! - `%%Creator: FigSmith`, `%%LanguageLevel: 2`, deterministic clean 7-bit ASCII output
+//! - Full `usvg::Tree` hierarchy traversal (groups, affine transforms, vector paths,
+//!   outlined text glyphs via `Text::flattened()`, nested SVG images, clip paths)
+//! - Exact PostScript Y-flip (`0 H translate 1 -1 scale`) from SVG top-down coordinates
+//! - Both `DeviceRGB` (`setrgbcolor`) and press-ready `DeviceCMYK` (`setcmykcolor`) modes
+//! - Safe rejection of non-finite / non-positive artboard or tree dimensions
+
+use std::fmt::Write as _;
+
+use figsmith_pdf::metadata::normalized_ledger;
+use figsmith_pdf::AttributionEntry;
+use serde::{Deserialize, Serialize};
+use usvg::tiny_skia_path::{PathSegment, Point, Transform};
+use usvg::{FillRule, LineCap, LineJoin, Node, Paint, PaintOrder};
+
+use crate::units::mm_to_pt;
+use crate::ExportError;
+
+/// Output color space for EPS Level 2 paint operators.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EpsColorSpace {
+    /// Standard PostScript `DeviceRGB` (`r g b setrgbcolor`).
+    #[default]
+    Rgb,
+    /// Print-journal `DeviceCMYK` (`c m y k setcmykcolor`) via exact GCR RGB→CMYK conversion.
+    Cmyk,
+}
+
+/// Configuration for [`eps_from_tree`] and [`eps_string_from_tree`].
+#[derive(Debug, Clone)]
+pub struct EpsOptions {
+    /// Physical figure width in millimetres (must be finite and > 0).
+    pub width_mm: f64,
+    /// Physical figure height in millimetres (must be finite and > 0).
+    pub height_mm: f64,
+    /// Output color space (`DeviceRGB` or `DeviceCMYK`).
+    pub color_space: EpsColorSpace,
+    /// Optional DSC `%%Title` comment.
+    pub title: Option<String>,
+    /// DSC `%%Creator` comment (defaults to `"FigSmith"`).
+    pub creator: String,
+    /// Clip artwork strictly to the `[0, W] × [0, H]` artboard bounding box (default `true`).
+    pub clip_to_artboard: bool,
+    /// Optional opaque page background color painted behind the artwork (`None` = transparent).
+    /// Also used as the compositing backdrop when flattening SVG opacity for EPS Level 2
+    /// (falls back to paper white `[255, 255, 255]` when `None`).
+    pub background: Option<[u8; 3]>,
+    /// Optional third-party attribution ledger recorded as deterministic DSC comments.
+    pub attribution: Vec<AttributionEntry>,
+}
+
+impl Default for EpsOptions {
+    fn default() -> Self {
+        Self {
+            width_mm: 89.0,
+            height_mm: 60.0,
+            color_space: EpsColorSpace::Rgb,
+            title: None,
+            creator: "FigSmith".to_string(),
+            clip_to_artboard: true,
+            background: None,
+            attribution: Vec::new(),
+        }
+    }
+}
+
+impl EpsOptions {
+    /// Convenience constructor with physical artboard dimensions in millimetres.
+    pub fn new(width_mm: f64, height_mm: f64) -> Self {
+        Self {
+            width_mm,
+            height_mm,
+            ..Self::default()
+        }
+    }
+}
+
+/// Convert a parsed `usvg::Tree` into a standards-compliant EPS Level 2 byte buffer.
+pub fn eps_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<Vec<u8>, ExportError> {
+    Ok(eps_string_from_tree(tree, opts)?.into_bytes())
+}
+
+/// Convert a parsed `usvg::Tree` into a standards-compliant EPS Level 2 ASCII/UTF-8 string.
+pub fn eps_string_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<String, ExportError> {
+    let (w_mm, h_mm) = (opts.width_mm, opts.height_mm);
+    if !(w_mm.is_finite() && h_mm.is_finite() && w_mm > 0.0 && h_mm > 0.0) {
+        return Err(ExportError::InvalidSize(format!("{w_mm} x {h_mm} mm")));
+    }
+
+    let tree_w = tree.size().width() as f64;
+    let tree_h = tree.size().height() as f64;
+    if !(tree_w.is_finite() && tree_h.is_finite() && tree_w > 0.0 && tree_h > 0.0) {
+        return Err(ExportError::InvalidSize(format!(
+            "SVG tree size {tree_w} x {tree_h} is invalid"
+        )));
+    }
+
+    let w_pt = mm_to_pt(w_mm);
+    let h_pt = mm_to_pt(h_mm);
+    if !(w_pt.is_finite() && h_pt.is_finite() && w_pt > 0.0 && h_pt > 0.0) {
+        return Err(ExportError::InvalidSize(format!("{w_pt} x {h_pt} pt")));
+    }
+
+    let bbox_w = w_pt.ceil() as i64;
+    let bbox_h = h_pt.ceil() as i64;
+    let sx = w_pt / tree_w;
+    let sy = h_pt / tree_h;
+
+    let mut out = String::with_capacity(8192);
+
+    // DSC Header (EPSF-3.0 / PostScript LanguageLevel 2)
+    out.push_str("%!PS-Adobe-3.0 EPSF-3.0\n");
+    let _ = writeln!(out, "%%Creator: {}", sanitize_dsc(&opts.creator));
+    if let Some(title) = &opts.title {
+        let clean = sanitize_dsc(title);
+        if !clean.is_empty() {
+            let _ = writeln!(out, "%%Title: {clean}");
+        }
+    }
+    let _ = writeln!(out, "%%BoundingBox: 0 0 {bbox_w} {bbox_h}");
+    let _ = writeln!(out, "%%HiResBoundingBox: 0.0000 0.0000 {w_pt:.4} {h_pt:.4}");
+    out.push_str("%%LanguageLevel: 2\n");
+    out.push_str("%%DocumentData: Clean7Bit\n");
+    out.push_str("%%Pages: 1\n");
+    match opts.color_space {
+        EpsColorSpace::Rgb => out.push_str("%%DocumentProcessColors: \n"),
+        EpsColorSpace::Cmyk => out.push_str("%%DocumentProcessColors: Cyan Magenta Yellow Black\n"),
+    }
+    out.push_str("%%EndComments\n");
+
+    // Optional deterministic attribution ledger comments
+    for entry in normalized_ledger(&opts.attribution) {
+        let _ = writeln!(
+            out,
+            "% FigSmith-Attribution: {}",
+            sanitize_dsc(&entry.credit_line())
+        );
+    }
+
+    out.push_str("%%BeginProlog\n");
+    out.push_str("%%EndProlog\n");
+    out.push_str("%%Page: 1 1\n");
+    out.push_str("gsave\n");
+
+    // Clip to exact physical artboard bounds
+    if opts.clip_to_artboard {
+        let _ = writeln!(
+            out,
+            "newpath 0 0 moveto {} 0 lineto {} {} lineto 0 {} lineto closepath clip newpath",
+            fmt_ps(w_pt),
+            fmt_ps(w_pt),
+            fmt_ps(h_pt),
+            fmt_ps(h_pt)
+        );
+    }
+
+    // Optional opaque background fill in PostScript page space
+    if let Some(bg) = opts.background {
+        emit_color(&mut out, bg, opts.color_space);
+        let _ = writeln!(
+            out,
+            "newpath 0 0 moveto {} 0 lineto {} {} lineto 0 {} lineto closepath fill",
+            fmt_ps(w_pt),
+            fmt_ps(w_pt),
+            fmt_ps(h_pt),
+            fmt_ps(h_pt)
+        );
+    }
+
+    // PostScript Y-flip into SVG top-down coordinates, then scale tree units -> PostScript points
+    let _ = writeln!(out, "0 {} translate 1 -1 scale", fmt_ps(h_pt));
+    let _ = writeln!(out, "{} {} scale", fmt_ps_precise(sx), fmt_ps_precise(sy));
+
+    let mut ctx = EpsContext {
+        color_space: opts.color_space,
+        backdrop: opts.background.unwrap_or([255, 255, 255]),
+    };
+    emit_group(tree.root(), 1.0, &mut ctx, &mut out);
+
+    out.push_str("grestore\n");
+    out.push_str("showpage\n");
+    out.push_str("%%Trailer\n");
+    out.push_str("%%EOF\n");
+
+    Ok(out)
+}
+
+struct EpsContext {
+    color_space: EpsColorSpace,
+    backdrop: [u8; 3],
+}
+
+fn emit_group(group: &usvg::Group, parent_opacity: f32, ctx: &mut EpsContext, out: &mut String) {
+    let eff_opacity = (parent_opacity * group.opacity().get()).clamp(0.0, 1.0);
+    if eff_opacity <= 0.0 {
+        return;
+    }
+
+    let has_transform = !group.transform().is_identity();
+    let has_clip = group.clip_path().is_some();
+    let needs_save = has_transform || has_clip;
+
+    if needs_save {
+        out.push_str("gsave\n");
+    }
+
+    if has_transform {
+        emit_concat(out, group.transform());
+    }
+
+    if let Some(cp) = group.clip_path() {
+        emit_clip_path(cp, out);
+    }
+
+    for child in group.children() {
+        emit_node(child, eff_opacity, ctx, out);
+    }
+
+    if needs_save {
+        out.push_str("grestore\n");
+    }
+}
+
+fn emit_node(node: &Node, opacity: f32, ctx: &mut EpsContext, out: &mut String) {
+    match node {
+        Node::Group(g) => emit_group(g, opacity, ctx, out),
+        Node::Path(p) => emit_path(p, opacity, ctx, out),
+        Node::Text(t) => {
+            // usvg 0.51 pre-computes exact outlined glyph geometry in `flattened()`.
+            emit_group(t.flattened(), opacity, ctx, out);
+        }
+        Node::Image(img) => {
+            if !img.is_visible() {
+                return;
+            }
+            if let usvg::ImageKind::SVG(sub_tree) = img.kind() {
+                let sw = sub_tree.size().width() as f64;
+                let sh = sub_tree.size().height() as f64;
+                if sw.is_finite() && sh.is_finite() && sw > 0.0 && sh > 0.0 {
+                    out.push_str("gsave\n");
+                    let _ = writeln!(
+                        out,
+                        "newpath 0 0 moveto {} 0 lineto {} {} lineto 0 {} lineto closepath clip newpath",
+                        fmt_ps(sw),
+                        fmt_ps(sw),
+                        fmt_ps(sh),
+                        fmt_ps(sh)
+                    );
+                    emit_group(sub_tree.root(), opacity, ctx, out);
+                    out.push_str("grestore\n");
+                }
+            }
+        }
+    }
+}
+
+fn emit_clip_path(cp: &usvg::ClipPath, out: &mut String) {
+    // Nested clip paths intersect sequentially in PostScript.
+    if let Some(inner) = cp.clip_path() {
+        emit_clip_path(inner, out);
+    }
+
+    out.push_str("newpath\n");
+    let base = cp.transform();
+    let count = emit_clip_group_segments(cp.root(), &base, out);
+    if count == 0 {
+        // Empty or hidden clip path clips everything.
+        out.push_str("0 0 moveto 0 0 lineto closepath\n");
+    }
+
+    let use_evenodd = clip_uses_evenodd(cp.root());
+    if use_evenodd {
+        out.push_str("eoclip newpath\n");
+    } else {
+        out.push_str("clip newpath\n");
+    }
+}
+
+fn emit_clip_group_segments(group: &usvg::Group, xform: &Transform, out: &mut String) -> usize {
+    let mut emitted = 0;
+    for child in group.children() {
+        match child {
+            Node::Path(p) => {
+                if !p.is_visible() {
+                    continue;
+                }
+                emitted += emit_path_geometry(p.data(), Some(xform), out);
+            }
+            Node::Group(g) => {
+                let t = xform.pre_concat(g.transform());
+                emitted += emit_clip_group_segments(g, &t, out);
+            }
+            Node::Text(t) => {
+                emitted += emit_clip_group_segments(t.flattened(), xform, out);
+            }
+            Node::Image(_) => {}
+        }
+    }
+    emitted
+}
+
+fn clip_uses_evenodd(group: &usvg::Group) -> bool {
+    let mut rules = Vec::new();
+    collect_clip_rules(group, &mut rules);
+    rules.len() == 1 && rules[0] == FillRule::EvenOdd
+}
+
+fn collect_clip_rules(group: &usvg::Group, out: &mut Vec<FillRule>) {
+    for child in group.children() {
+        match child {
+            Node::Path(p) => {
+                if let Some(f) = p.fill() {
+                    out.push(f.rule());
+                }
+            }
+            Node::Group(g) => collect_clip_rules(g, out),
+            Node::Text(t) => collect_clip_rules(t.flattened(), out),
+            Node::Image(_) => {}
+        }
+    }
+}
+
+fn emit_path(path: &usvg::Path, group_opacity: f32, ctx: &EpsContext, out: &mut String) {
+    if !path.is_visible() {
+        return;
+    }
+
+    let fill_rgb = path.fill().and_then(|f| {
+        let a = (group_opacity * f.opacity().get()).clamp(0.0, 1.0);
+        if a <= 0.0 {
+            return None;
+        }
+        paint_to_rgb(f.paint()).map(|rgb| (blend_rgb(rgb, a, ctx.backdrop), f.rule()))
+    });
+
+    let stroke_info = path.stroke().and_then(|s| {
+        let a = (group_opacity * s.opacity().get()).clamp(0.0, 1.0);
+        if a <= 0.0 {
+            return None;
+        }
+        let width = s.width().get() as f64;
+        if !(width.is_finite() && width > 0.0) {
+            return None;
+        }
+        paint_to_rgb(s.paint()).map(|rgb| (blend_rgb(rgb, a, ctx.backdrop), s))
+    });
+
+    if fill_rgb.is_none() && stroke_info.is_none() {
+        return;
+    }
+
+    out.push_str("newpath\n");
+    let seg_count = emit_path_geometry(path.data(), None, out);
+    if seg_count == 0 {
+        return;
+    }
+
+    match (path.paint_order(), fill_rgb, stroke_info) {
+        (PaintOrder::FillAndStroke, Some((f_rgb, rule)), Some((s_rgb, stroke))) => {
+            out.push_str("gsave\n");
+            emit_color(out, f_rgb, ctx.color_space);
+            out.push_str(match rule {
+                FillRule::NonZero => "fill\n",
+                FillRule::EvenOdd => "eofill\n",
+            });
+            out.push_str("grestore\n");
+            emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
+        }
+        (PaintOrder::StrokeAndFill, Some((f_rgb, rule)), Some((s_rgb, stroke))) => {
+            out.push_str("gsave\n");
+            emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
+            out.push_str("grestore\n");
+            emit_color(out, f_rgb, ctx.color_space);
+            out.push_str(match rule {
+                FillRule::NonZero => "fill\n",
+                FillRule::EvenOdd => "eofill\n",
+            });
+        }
+        (_, Some((f_rgb, rule)), None) => {
+            emit_color(out, f_rgb, ctx.color_space);
+            out.push_str(match rule {
+                FillRule::NonZero => "fill\n",
+                FillRule::EvenOdd => "eofill\n",
+            });
+        }
+        (_, None, Some((s_rgb, stroke))) => {
+            emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
+        }
+        (_, None, None) => {}
+    }
+}
+
+fn emit_stroke_paint(
+    out: &mut String,
+    rgb: [u8; 3],
+    stroke: &usvg::Stroke,
+    color_space: EpsColorSpace,
+) {
+    emit_color(out, rgb, color_space);
+    let width = stroke.width().get() as f64;
+    let _ = writeln!(out, "{} setlinewidth", fmt_ps(width));
+
+    let cap = match stroke.linecap() {
+        LineCap::Butt => 0,
+        LineCap::Round => 1,
+        LineCap::Square => 2,
+    };
+    let _ = writeln!(out, "{cap} setlinecap");
+
+    let join = match stroke.linejoin() {
+        LineJoin::Miter | LineJoin::MiterClip => 0,
+        LineJoin::Round => 1,
+        LineJoin::Bevel => 2,
+    };
+    let _ = writeln!(out, "{join} setlinejoin");
+
+    let miter = (stroke.miterlimit().get() as f64).max(1.0);
+    let _ = writeln!(out, "{} setmiterlimit", fmt_ps(miter));
+
+    match stroke.dasharray() {
+        Some(arr) if !arr.is_empty() && arr.iter().all(|&v| v.is_finite() && v >= 0.0) => {
+            let sum: f32 = arr.iter().sum();
+            if sum > 0.0 {
+                out.push('[');
+                for (i, &d) in arr.iter().enumerate() {
+                    if i > 0 {
+                        out.push(' ');
+                    }
+                    out.push_str(&fmt_ps(d as f64));
+                }
+                let offset = stroke.dashoffset() as f64;
+                let offset = if offset.is_finite() { offset } else { 0.0 };
+                let _ = writeln!(out, "] {} setdash", fmt_ps(offset));
+            } else {
+                out.push_str("[] 0 setdash\n");
+            }
+        }
+        _ => out.push_str("[] 0 setdash\n"),
+    }
+
+    out.push_str("stroke\n");
+}
+
+/// Emit PostScript path construction operators (`moveto`, `lineto`, `curveto`, `closepath`).
+/// Quadratic Béziers are elevated exactly to cubic Béziers.
+fn emit_path_geometry(
+    path: &usvg::tiny_skia_path::Path,
+    xform: Option<&Transform>,
+    out: &mut String,
+) -> usize {
+    let map = |mut p: Point| -> (f64, f64) {
+        if let Some(t) = xform {
+            t.map_point(&mut p);
+        }
+        (p.x as f64, p.y as f64)
+    };
+
+    let mut cur = (0.0_f64, 0.0_f64);
+    let mut sub_start = (0.0_f64, 0.0_f64);
+    let mut count = 0usize;
+
+    for seg in path.segments() {
+        match seg {
+            PathSegment::MoveTo(p) => {
+                let (x, y) = map(p);
+                if x.is_finite() && y.is_finite() {
+                    let _ = writeln!(out, "{} {} moveto", fmt_ps(x), fmt_ps(y));
+                    cur = (x, y);
+                    sub_start = (x, y);
+                    count += 1;
+                }
+            }
+            PathSegment::LineTo(p) => {
+                let (x, y) = map(p);
+                if x.is_finite() && y.is_finite() {
+                    let _ = writeln!(out, "{} {} lineto", fmt_ps(x), fmt_ps(y));
+                    cur = (x, y);
+                    count += 1;
+                }
+            }
+            PathSegment::QuadTo(p1, p2) => {
+                let (x1, y1) = map(p1);
+                let (x2, y2) = map(p2);
+                if x1.is_finite() && y1.is_finite() && x2.is_finite() && y2.is_finite() {
+                    // Exact quadratic -> cubic degree elevation:
+                    // C1 = P0 + 2/3 (P1 - P0), C2 = P2 + 2/3 (P1 - P2)
+                    let c1x = cur.0 + (2.0 / 3.0) * (x1 - cur.0);
+                    let c1y = cur.1 + (2.0 / 3.0) * (y1 - cur.1);
+                    let c2x = x2 + (2.0 / 3.0) * (x1 - x2);
+                    let c2y = y2 + (2.0 / 3.0) * (y1 - y2);
+                    let _ = writeln!(
+                        out,
+                        "{} {} {} {} {} {} curveto",
+                        fmt_ps(c1x),
+                        fmt_ps(c1y),
+                        fmt_ps(c2x),
+                        fmt_ps(c2y),
+                        fmt_ps(x2),
+                        fmt_ps(y2)
+                    );
+                    cur = (x2, y2);
+                    count += 1;
+                }
+            }
+            PathSegment::CubicTo(p1, p2, p3) => {
+                let (x1, y1) = map(p1);
+                let (x2, y2) = map(p2);
+                let (x3, y3) = map(p3);
+                if x1.is_finite()
+                    && y1.is_finite()
+                    && x2.is_finite()
+                    && y2.is_finite()
+                    && x3.is_finite()
+                    && y3.is_finite()
+                {
+                    let _ = writeln!(
+                        out,
+                        "{} {} {} {} {} {} curveto",
+                        fmt_ps(x1),
+                        fmt_ps(y1),
+                        fmt_ps(x2),
+                        fmt_ps(y2),
+                        fmt_ps(x3),
+                        fmt_ps(y3)
+                    );
+                    cur = (x3, y3);
+                    count += 1;
+                }
+            }
+            PathSegment::Close => {
+                out.push_str("closepath\n");
+                cur = sub_start;
+                count += 1;
+            }
+        }
+    }
+    count
+}
+
+fn emit_concat(out: &mut String, t: Transform) {
+    // PostScript `[a b c d e f] concat` computes:
+    //   x' = a*x + c*y + e,  y' = b*x + d*y + f
+    // which maps 1:1 to tiny-skia's `(sx, ky, kx, sy, tx, ty)`.
+    let _ = writeln!(
+        out,
+        "[{} {} {} {} {} {}] concat",
+        fmt_ps_precise(t.sx as f64),
+        fmt_ps_precise(t.ky as f64),
+        fmt_ps_precise(t.kx as f64),
+        fmt_ps_precise(t.sy as f64),
+        fmt_ps_precise(t.tx as f64),
+        fmt_ps_precise(t.ty as f64),
+    );
+}
+
+fn paint_to_rgb(paint: &Paint) -> Option<[u8; 3]> {
+    match paint {
+        Paint::Color(c) => Some([c.red, c.green, c.blue]),
+        Paint::LinearGradient(lg) => gradient_fallback_rgb(lg.stops()),
+        Paint::RadialGradient(rg) => gradient_fallback_rgb(rg.stops()),
+        Paint::Pattern(_) => None,
+    }
+}
+
+fn gradient_fallback_rgb(stops: &[usvg::Stop]) -> Option<[u8; 3]> {
+    if stops.is_empty() {
+        return None;
+    }
+    let mid = &stops[stops.len() / 2];
+    let c = mid.color();
+    Some([c.red, c.green, c.blue])
+}
+
+fn blend_rgb(fg: [u8; 3], alpha: f32, bg: [u8; 3]) -> [u8; 3] {
+    if alpha >= 1.0 {
+        return fg;
+    }
+    let a = alpha.clamp(0.0, 1.0);
+    let inv = 1.0 - a;
+    [
+        (fg[0] as f32 * a + bg[0] as f32 * inv).round().clamp(0.0, 255.0) as u8,
+        (fg[1] as f32 * a + bg[1] as f32 * inv).round().clamp(0.0, 255.0) as u8,
+        (fg[2] as f32 * a + bg[2] as f32 * inv).round().clamp(0.0, 255.0) as u8,
+    ]
+}
+
+fn emit_color(out: &mut String, rgb: [u8; 3], color_space: EpsColorSpace) {
+    match color_space {
+        EpsColorSpace::Rgb => {
+            let r = rgb[0] as f64 / 255.0;
+            let g = rgb[1] as f64 / 255.0;
+            let b = rgb[2] as f64 / 255.0;
+            let _ = writeln!(out, "{r:.4} {g:.4} {b:.4} setrgbcolor");
+        }
+        EpsColorSpace::Cmyk => {
+            let (c, m, y, k) = rgb_to_device_cmyk(rgb[0], rgb[1], rgb[2]);
+            let _ = writeln!(out, "{c:.4} {m:.4} {y:.4} {k:.4} setcmykcolor");
+        }
+    }
+}
+
+/// Exact GCR DeviceRGB -> DeviceCMYK conversion (all channels in `0.0..=1.0`).
+fn rgb_to_device_cmyk(r: u8, g: u8, b: u8) -> (f64, f64, f64, f64) {
+    let rf = r as f64 / 255.0;
+    let gf = g as f64 / 255.0;
+    let bf = b as f64 / 255.0;
+    let k = 1.0 - rf.max(gf).max(bf);
+    if k >= 1.0 - 1e-12 {
+        return (0.0, 0.0, 0.0, 1.0);
+    }
+    let denom = 1.0 - k;
+    let c = ((1.0 - rf - k) / denom).clamp(0.0, 1.0);
+    let m = ((1.0 - gf - k) / denom).clamp(0.0, 1.0);
+    let y = ((1.0 - bf - k) / denom).clamp(0.0, 1.0);
+    (c, m, y, k.clamp(0.0, 1.0))
+}
+
+fn sanitize_dsc(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            '\r' | '\n' => ' ',
+            c if c.is_ascii() && !c.is_ascii_control() => c,
+            _ => '?',
+        })
+        .collect::<String>()
+        .trim()
+        .to_string()
+}
+
+fn fmt_ps(v: f64) -> String {
+    let v = if !v.is_finite() || v.abs() < 1e-9 {
+        0.0
+    } else {
+        v
+    };
+    trim_zeros(format!("{v:.4}"))
+}
+
+fn fmt_ps_precise(v: f64) -> String {
+    let v = if !v.is_finite() || v.abs() < 1e-12 {
+        0.0
+    } else {
+        v
+    };
+    trim_zeros(format!("{v:.6}"))
+}
+
+fn trim_zeros(mut s: String) -> String {
+    if s.contains('.') {
+        while s.ends_with('0') {
+            s.pop();
+        }
+        if s.ends_with('.') {
+            s.pop();
+        }
+    }
+    if s == "-0" {
+        return "0".to_string();
+    }
+    s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse_svg(svg: &str) -> usvg::Tree {
+        let opt = usvg::Options {
+            resources_dir: None,
+            ..Default::default()
+        };
+        usvg::Tree::from_str(svg, &opt, &usvg::Resolvers::default()).expect("valid SVG")
+    }
+
+    #[test]
+    fn emits_valid_epsf3_header_and_exact_bounding_box() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50">
+            <rect x="0" y="0" width="100" height="50" fill="#DE7454"/>
+        </svg>"##;
+        let tree = parse_svg(svg);
+        let mut opts = EpsOptions::new(183.0, 91.5);
+        opts.title = Some("Figure 1: Dose-Response".into());
+
+        let eps = eps_string_from_tree(&tree, &opts).unwrap();
+        assert!(eps.starts_with("%!PS-Adobe-3.0 EPSF-3.0\n"));
+        assert!(eps.contains("%%Creator: FigSmith\n"));
+        assert!(eps.contains("%%Title: Figure 1: Dose-Response\n"));
+        assert!(eps.contains("%%LanguageLevel: 2\n"));
+
+        let expected_w: f64 = 183.0 * 72.0 / 25.4;
+        let expected_h: f64 = 91.5 * 72.0 / 25.4;
+        assert!(eps.contains(&format!(
+            "%%BoundingBox: 0 0 {} {}\n",
+            expected_w.ceil() as i64,
+            expected_h.ceil() as i64
+        )));
+        assert!(eps.contains(&format!(
+            "%%HiResBoundingBox: 0.0000 0.0000 {expected_w:.4} {expected_h:.4}\n"
+        )));
+        // Exact Y-flip present
+        assert!(eps.contains("translate 1 -1 scale\n"));
+        assert!(eps.contains("setrgbcolor\n"));
+        assert!(eps.contains("moveto\n"));
+        assert!(eps.contains("lineto\n"));
+        assert!(eps.contains("closepath\n"));
+        assert!(eps.contains("fill\n"));
+        assert!(eps.ends_with("%%EOF\n"));
+    }
+
+    #[test]
+    fn emits_device_cmyk_mode_and_stroke_styles() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">
+            <path d="M 10 10 Q 60 70 110 10" fill="none" stroke="#FF0000" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="bevel" stroke-dasharray="4 2" stroke-dashoffset="1"/>
+            <path d="M 10 40 C 30 10, 90 10, 110 40 Z" fill="#000000" fill-rule="evenodd"/>
+        </svg>"##;
+        let tree = parse_svg(svg);
+        let mut opts = EpsOptions::new(89.0, 59.333);
+        opts.color_space = EpsColorSpace::Cmyk;
+
+        let eps = eps_string_from_tree(&tree, &opts).unwrap();
+        assert!(eps.contains("%%DocumentProcessColors: Cyan Magenta Yellow Black\n"));
+        // Pure red (#FF0000) => CMYK (0, 1, 1, 0)
+        assert!(eps.contains("0.0000 1.0000 1.0000 0.0000 setcmykcolor\n"));
+        // Pure black (#000000) => CMYK (0, 0, 0, 1)
+        assert!(eps.contains("0.0000 0.0000 0.0000 1.0000 setcmykcolor\n"));
+        assert!(!eps.contains("setrgbcolor"));
+        // Quadratic curve elevated to curveto
+        assert!(eps.contains("curveto\n"));
+        assert!(eps.contains("2.5 setlinewidth\n"));
+        assert!(eps.contains("1 setlinecap\n"));
+        assert!(eps.contains("2 setlinejoin\n"));
+        assert!(eps.contains("[4 2] 1 setdash\n"));
+        assert!(eps.contains("stroke\n"));
+        assert!(eps.contains("eofill\n"));
+    }
+
+    #[test]
+    fn handles_clip_paths_and_nested_transforms() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+            <defs>
+                <clipPath id="c1">
+                    <rect x="10" y="10" width="80" height="80"/>
+                </clipPath>
+            </defs>
+            <g transform="translate(5, 10)" clip-path="url(#c1)">
+                <rect x="0" y="0" width="100" height="100" fill="#6794B8"/>
+            </g>
+        </svg>"##;
+        let tree = parse_svg(svg);
+        let opts = EpsOptions::new(80.0, 80.0);
+        let eps = eps_string_from_tree(&tree, &opts).unwrap();
+        assert!(eps.contains("gsave\n"));
+        assert!(eps.contains("clip newpath\n"));
+        assert!(eps.contains("grestore\n"));
+        // Balanced gsave / grestore count
+        let gsaves = eps.lines().filter(|l| *l == "gsave").count();
+        let grestores = eps.lines().filter(|l| *l == "grestore").count();
+        assert_eq!(gsaves, grestores);
+    }
+
+    #[test]
+    fn rejects_nan_infinite_and_non_positive_dimensions() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#000"/></svg>"##;
+        let tree = parse_svg(svg);
+        for (w, h) in [
+            (f64::NAN, 50.0),
+            (50.0, f64::INFINITY),
+            (0.0, 50.0),
+            (50.0, -10.0),
+            (f64::NEG_INFINITY, 50.0),
+        ] {
+            let err = eps_from_tree(&tree, &EpsOptions::new(w, h)).unwrap_err();
+            assert!(matches!(err, ExportError::InvalidSize(_)), "got {err:?}");
+        }
+    }
+
+    #[test]
+    fn deterministic_bytes_across_runs() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><circle cx="50" cy="30" r="20" fill="#52A386" stroke="#1A1917" stroke-width="1.5"/></svg>"##;
+        let tree = parse_svg(svg);
+        let opts = EpsOptions::new(100.0, 60.0);
+        let a = eps_from_tree(&tree, &opts).unwrap();
+        let b = eps_from_tree(&tree, &opts).unwrap();
+        assert_eq!(a, b);
+    }
+}

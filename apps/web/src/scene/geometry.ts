@@ -1,5 +1,6 @@
 // World transforms, bounds and ports (§3). Coordinates in mm, y down, clockwise degrees.
 import type { Box, ConnectorNode, Credit, FigSmithDocV1, Id, Point, PosedNode, SceneNode, Spine } from "./types";
+import { pathBoundsMm } from "./vectorMath";
 
 export type Mat = [number, number, number, number, number, number]; // a b c d e f
 export const IDENTITY: Mat = [1, 0, 0, 1, 0, 0];
@@ -174,6 +175,10 @@ export function localBox(doc: FigSmithDocV1, n: PosedNode): Box {
     case "shape":
     case "linked_panel":
       return { x: 0, y: 0, w: n.widthMm, h: n.heightMm };
+    case "vector_path": {
+      const b = pathBoundsMm(n.anchors, n.closed);
+      return { x: b.x, y: b.y, w: b.w, h: b.h };
+    }
     case "text":
       return textLocalBox(n);
     case "parametric_membrane":

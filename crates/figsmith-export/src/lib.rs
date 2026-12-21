@@ -10,8 +10,12 @@
 
 pub use figsmith_pdf;
 
+pub mod cmyk_jpeg;
+pub mod eps;
 pub mod icc;
+pub mod illustrator;
 pub mod journals;
+pub mod pptx;
 pub mod raster;
 pub mod svg;
 pub mod units;
@@ -22,14 +26,18 @@ use figsmith_pdf::{FontBundle, PdfMetadata, PdfOptions};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+pub use cmyk_jpeg::{Cmyk, GcrParams};
+pub use eps::{EpsColorSpace, EpsOptions};
+pub use illustrator::IllustratorSvgOptions;
 pub use journals::{JournalSpec, LabelCase};
+pub use pptx::{PptxOptions, PptxOutput, SlidePlacement};
 pub use raster::{ArtboardMm, RasterOptions, RasterOutput, RasterTarget, StepDownResult};
 pub use svg::SvgExportOptions;
 
 /// The two unmodified `SIL OFL-1.1` bundled font families (`Ruling R-04`).
 pub const BUNDLED_FONT_FAMILIES: [&str; 2] = ["Arimo", "STIX Two Math"];
 
-/// Supported V1.0 publication export formats.
+/// Supported publication export formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExportFormat {
@@ -37,6 +45,11 @@ pub enum ExportFormat {
     Pdf,
     Png,
     TiffPlosPace,
+    IllustratorSvg,
+    Eps,
+    Pptx,
+    Jpeg,
+    Webp,
 }
 
 /// Export pipeline errors.
@@ -155,6 +168,34 @@ impl Exporter {
         svg::clean_svg_from_tree(&tree, opts)
     }
 
+    /// Adobe Illustrator-exact 72-dpi PostScript-pt SVG (prevents 96→72 DPI shrink).
+    pub fn export_illustrator_svg(
+        &self,
+        svg: &str,
+        opts: &IllustratorSvgOptions,
+    ) -> Result<String, ExportError> {
+        let flat = if self.tokens.is_empty() {
+            svg.to_string()
+        } else {
+            svg::flatten_css_tokens(svg, &self.tokens)?
+        };
+        illustrator::export_illustrator_svg(&flat, opts).map_err(ExportError::Svg)
+    }
+
+    /// Pure-Rust Vector Encapsulated PostScript Level 2 (`*.eps`, DeviceRGB or DeviceCMYK).
+    pub fn export_eps(&self, svg: &str, opts: &EpsOptions) -> Result<Vec<u8>, ExportError> {
+        let tree = self.parse(svg)?;
+        check_aspect(tree_wh(&tree), (opts.width_mm, opts.height_mm))?;
+        eps::eps_from_tree(&tree, opts)
+    }
+
+    /// Pure-Rust PowerPoint OOXML (`*.pptx`) embedding dual SVG + high-DPI PNG fallback.
+    pub fn export_pptx(&self, svg: &str, opts: &PptxOptions) -> Result<PptxOutput, ExportError> {
+        let tree = self.parse(svg)?;
+        check_aspect(tree_wh(&tree), (opts.width_mm, opts.height_mm))?;
+        pptx::pptx_from_tree(&tree, opts)
+    }
+
     /// Vector PDF (editable Type-42 text unless `opts.outline_text`).
     pub fn export_pdf(&self, svg: &str, opts: &PdfOptions) -> Result<Vec<u8>, ExportError> {
         let tree = self.parse(svg)?;
@@ -167,6 +208,42 @@ impl Exporter {
         let tree = self.parse(svg)?;
         Self::check_raster_aspect(&tree, opts)?;
         raster::png_from_tree(&tree, opts)
+    }
+
+    /// High-DPI baseline print JPEG (4:4:4 YCbCr) with exact JFIF APP0 DPI metadata.
+    pub fn export_jpeg(
+        &self,
+        svg: &str,
+        opts: &RasterOptions,
+        quality: u8,
+    ) -> Result<RasterOutput, ExportError> {
+        let tree = self.parse(svg)?;
+        Self::check_raster_aspect(&tree, opts)?;
+        cmyk_jpeg::jpeg_from_tree(&tree, opts, quality)
+    }
+
+    /// Press-ready 4-channel Adobe CMYK JPEG (`APP14 transform = 0`) with GCR/UCR & TAC limiting.
+    pub fn export_cmyk_jpeg(
+        &self,
+        svg: &str,
+        opts: &RasterOptions,
+        quality: u8,
+        gcr: GcrParams,
+    ) -> Result<RasterOutput, ExportError> {
+        let tree = self.parse(svg)?;
+        Self::check_raster_aspect(&tree, opts)?;
+        cmyk_jpeg::cmyk_jpeg_from_tree(&tree, opts, quality, gcr)
+    }
+
+    /// Lossless static WebP (`VP8L`) with exact pixel dimensions.
+    pub fn export_webp(
+        &self,
+        svg: &str,
+        opts: &RasterOptions,
+    ) -> Result<RasterOutput, ExportError> {
+        let tree = self.parse(svg)?;
+        Self::check_raster_aspect(&tree, opts)?;
+        cmyk_jpeg::webp_from_tree(&tree, opts)
     }
 
     /// Flattened RGB8 LZW+Predictor=2 TIFF with sRGB ICC.

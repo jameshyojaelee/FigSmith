@@ -301,7 +301,35 @@ literal_enum!(
 );
 literal_enum!(Route { Straight = "straight", Orthogonal = "orthogonal", Curve = "curve" });
 literal_enum!(TextAlign { Left = "left", Center = "center", Right = "right" });
-literal_enum!(ShapeKind { Rect = "rect", Ellipse = "ellipse", Line = "line" });
+literal_enum!(ShapeKind {
+    Rect = "rect",
+    Ellipse = "ellipse",
+    Line = "line",
+    Polygon = "polygon",
+    Star = "star",
+    Callout = "callout",
+    Bracket = "bracket",
+});
+/// Alias matching the Pro Vector expansion contract (`BrushKind` == `ShapeKind`).
+pub type BrushKind = ShapeKind;
+literal_enum!(ArtboardGuideAxis { X = "x", Y = "y" });
+literal_enum!(StrokeMarker {
+    None = "none",
+    Arrow = "arrow",
+    Tbar = "tbar",
+    Circle = "circle",
+    Diamond = "diamond",
+});
+literal_enum!(PathLineCap {
+    Butt = "butt",
+    Round = "round",
+    Square = "square",
+});
+literal_enum!(PathLineJoin {
+    Miter = "miter",
+    Round = "round",
+    Bevel = "bevel",
+});
 literal_enum!(StrokeDash { Solid = "solid", Dashed = "dashed", Dotted = "dotted" });
 literal_enum!(ScaleUnit { Nm = "nm", Um = "\u{b5}m", Mm = "mm" });
 literal_enum!(Corner { Tl = "tl", Tr = "tr", Bl = "bl", Br = "br" });
@@ -518,6 +546,7 @@ impl Preset {
             height_mm: s.max_height_mm,
             bleed_mm: 0.0,
             background_hex: Background::White,
+            guides: Vec::new(),
         }
     }
 }
@@ -584,12 +613,22 @@ impl PaletteId {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArtboardGuide {
+    pub id: Id,
+    pub axis: ArtboardGuideAxis,
+    pub pos_mm: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Artboard {
     pub unit: ArtboardUnit,
     pub width_mm: f64,
     pub height_mm: f64,
     pub bleed_mm: f64,
     pub background_hex: Background,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guides: Vec<ArtboardGuide>,
 }
 
 impl Background {
@@ -953,8 +992,26 @@ node_struct!(
         align: TextAlign,
     }
 );
+/// Single cubic Bézier anchor on a [`VectorPathNode`] (coordinates in mm relative to `origin_mm`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PathAnchor {
+    pub x: f64,
+    pub y: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub in_x: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub in_y: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub out_x: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub out_y: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub smooth: Option<bool>,
+}
+
 node_struct!(
-    /// Closed primitive shape.
+    /// Closed primitive shape (rect, ellipse, line, polygon, star, callout, bracket).
     ShapeNode, pose {
         kind: ShapeKind,
         width_mm: f64,
@@ -967,8 +1024,109 @@ node_struct!(
         stroke_pt: f64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         stroke_dash: Option<StrokeDash>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        corner_radius_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dash: Option<Vec<f64>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sides: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        inner_radius_ratio: Option<f64>,
     }
 );
+/// Alias matching the Pro Vector expansion contract (`BrushNode` == `ShapeNode`).
+pub type BrushNode = ShapeNode;
+
+node_struct!(
+    /// Editable cubic Bézier vector path (Pen / Pencil / Pathfinder / Illustrator round-trip).
+    VectorPathNode, pose {
+        anchors: Vec<PathAnchor>,
+        closed: bool,
+        #[serde(deserialize_with = "nullable")]
+        fill: Option<Paint>,
+        #[serde(deserialize_with = "nullable")]
+        stroke: Option<Paint>,
+        stroke_pt: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dash: Option<Vec<f64>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        line_cap: Option<PathLineCap>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        line_join: Option<PathLineJoin>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        marker_start: Option<StrokeMarker>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        marker_end: Option<StrokeMarker>,
+    }
+);
+/// Alias matching the Pro Vector expansion contract.
+pub type VectorPath = VectorPathNode;
+
+impl VectorPathNode {
+    /// Exact tight local bounding box (mm) of this cubic Bézier path, solving `B'(t) = 0` per axis.
+    pub fn local_bounds(&self) -> Option<BoxMm> {
+        if self.anchors.is_empty() {
+            return None;
+        }
+        let mut min_x = f64::INFINITY;
+        let mut min_y = f64::INFINITY;
+        let mut max_x = f64::NEG_INFINITY;
+        let mut max_y = f64::NEG_INFINITY;
+        let mut include = |x: f64, y: f64| {
+            min_x = min_x.min(x);
+            min_y = min_y.min(y);
+            max_x = max_x.max(x);
+            max_y = max_y.max(y);
+        };
+        for a in &self.anchors {
+            include(a.x, a.y);
+        }
+        let n = self.anchors.len();
+        let seg_count = if self.closed && n >= 2 { n } else { n.saturating_sub(1) };
+        for i in 0..seg_count {
+            let a = &self.anchors[i];
+            let b = &self.anchors[(i + 1) % n];
+            let p0 = [a.x, a.y];
+            let c1 = [a.out_x.unwrap_or(a.x), a.out_y.unwrap_or(a.y)];
+            let c2 = [b.in_x.unwrap_or(b.x), b.in_y.unwrap_or(b.y)];
+            let p3 = [b.x, b.y];
+            for axis in 0..2 {
+                // Derivative of cubic Bézier: 3 * (at^2 + 2bt + c) = 0
+                let qa = -p0[axis] + 3.0 * c1[axis] - 3.0 * c2[axis] + p3[axis];
+                let qb = 2.0 * (p0[axis] - 2.0 * c1[axis] + c2[axis]);
+                let qc = c1[axis] - p0[axis];
+                let mut roots = [f64::NAN; 2];
+                let mut rcount = 0usize;
+                if qa.abs() < 1e-12 {
+                    if qb.abs() > 1e-12 {
+                        roots[0] = -qc / qb;
+                        rcount = 1;
+                    }
+                } else {
+                    let disc = qb * qb - 4.0 * qa * qc;
+                    if disc >= 0.0 {
+                        let s = disc.sqrt();
+                        roots[0] = (-qb - s) / (2.0 * qa);
+                        roots[1] = (-qb + s) / (2.0 * qa);
+                        rcount = 2;
+                    }
+                }
+                for &t in &roots[..rcount] {
+                    if t > 0.0 && t < 1.0 {
+                        let pt = cubic_point(p0, c1, c2, p3, t);
+                        include(pt[0], pt[1]);
+                    }
+                }
+            }
+        }
+        Some(BoxMm {
+            x: min_x,
+            y: min_y,
+            w: (max_x - min_x).max(0.0),
+            h: (max_y - min_y).max(0.0),
+        })
+    }
+}
 node_struct!(
     /// BioSuite (or local raster) linked panel.
     LinkedPanelNode,
@@ -1001,7 +1159,7 @@ node_struct!(
     }
 );
 
-/// Exactly eleven node variants (§3), internally tagged by `type`.
+/// Canonical scene node variants (§3 + Pro Vector `vector_path`), internally tagged by `type`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum SceneNode {
@@ -1021,6 +1179,8 @@ pub enum SceneNode {
     Text(TextNode),
     #[serde(rename = "shape")]
     Shape(ShapeNode),
+    #[serde(rename = "vector_path")]
+    VectorPath(VectorPathNode),
     #[serde(rename = "linked_panel")]
     LinkedPanel(LinkedPanelNode),
     #[serde(rename = "group")]
@@ -1040,6 +1200,7 @@ macro_rules! each_node {
             SceneNode::Connector($n) => $e,
             SceneNode::Text($n) => $e,
             SceneNode::Shape($n) => $e,
+            SceneNode::VectorPath($n) => $e,
             SceneNode::LinkedPanel($n) => $e,
             SceneNode::Group($n) => $e,
             SceneNode::ScaleBar($n) => $e,
@@ -1057,6 +1218,7 @@ macro_rules! each_posed {
             SceneNode::Labware($n) => $e,
             SceneNode::Text($n) => $e,
             SceneNode::Shape($n) => $e,
+            SceneNode::VectorPath($n) => $e,
             SceneNode::LinkedPanel($n) => $e,
             SceneNode::Group($n) => $e,
             SceneNode::Connector(_) | SceneNode::ScaleBar(_) => $none,
@@ -1111,6 +1273,7 @@ impl SceneNode {
             SceneNode::Connector(_) => "connector",
             SceneNode::Text(_) => "text",
             SceneNode::Shape(_) => "shape",
+            SceneNode::VectorPath(_) => "vector_path",
             SceneNode::LinkedPanel(_) => "linked_panel",
             SceneNode::Group(_) => "group",
             SceneNode::ScaleBar(_) => "scale_bar",
@@ -1824,10 +1987,45 @@ impl<'a> V<'a> {
                     }
                 }
                 if x.radius_mm > 0.0
-                    && (x.kind != ShapeKind::Rect
+                    && (!matches!(x.kind, ShapeKind::Rect | ShapeKind::Callout)
                         || x.radius_mm > x.width_mm.min(x.height_mm) / 2.0)
                 {
                     return Err(fail(format!("{p}/radiusMm")));
+                }
+                if let Some(cr) = x.corner_radius_mm {
+                    self.mm(&format!("{p}/cornerRadiusMm"), cr, 0.0, MAX_ABS_MM, false)?;
+                    if x.width_mm > 0.0
+                        && x.height_mm > 0.0
+                        && cr > x.width_mm.min(x.height_mm) / 2.0
+                    {
+                        return Err(fail(format!("{p}/cornerRadiusMm")));
+                    }
+                }
+                if let Some(dash) = &x.dash {
+                    if dash.is_empty() || dash.len() > 64 {
+                        return Err(fail(format!("{p}/dash")));
+                    }
+                    let mut any_pos = false;
+                    for (i, &dv) in dash.iter().enumerate() {
+                        self.mm(&format!("{p}/dash/{i}"), dv, 0.0, MAX_ABS_MM, false)?;
+                        if dv > 0.0 {
+                            any_pos = true;
+                        }
+                    }
+                    if !any_pos {
+                        return Err(fail(format!("{p}/dash")));
+                    }
+                }
+                if let Some(sides) = x.sides {
+                    if !(3..=64).contains(&sides) {
+                        return Err(fail(format!("{p}/sides")));
+                    }
+                }
+                if let Some(ratio) = x.inner_radius_ratio {
+                    self.other(&format!("{p}/innerRadiusRatio"), ratio)?;
+                    if ratio <= 0.0 || ratio >= 1.0 {
+                        return Err(fail(format!("{p}/innerRadiusRatio")));
+                    }
                 }
                 let visible_stroke = x.stroke.is_some() && x.stroke_pt > 0.0;
                 let ok = match x.kind {
@@ -1835,6 +2033,51 @@ impl<'a> V<'a> {
                     _ => x.fill.is_some() || visible_stroke,
                 };
                 if !ok {
+                    return Err(fail(format!("{p}/stroke")));
+                }
+            }
+            SceneNode::VectorPath(x) => {
+                if x.anchors.len() < 2 || x.anchors.len() > 4096 {
+                    return Err(fail(format!("{p}/anchors")));
+                }
+                for (i, a) in x.anchors.iter().enumerate() {
+                    let ap = format!("{p}/anchors/{i}");
+                    self.coord(&format!("{ap}/x"), a.x)?;
+                    self.coord(&format!("{ap}/y"), a.y)?;
+                    if let Some(v) = a.in_x {
+                        self.coord(&format!("{ap}/inX"), v)?;
+                    }
+                    if let Some(v) = a.in_y {
+                        self.coord(&format!("{ap}/inY"), v)?;
+                    }
+                    if let Some(v) = a.out_x {
+                        self.coord(&format!("{ap}/outX"), v)?;
+                    }
+                    if let Some(v) = a.out_y {
+                        self.coord(&format!("{ap}/outY"), v)?;
+                    }
+                }
+                self.finite(&format!("{p}/strokePt"), x.stroke_pt)?;
+                if !(0.0..=10_000.0).contains(&x.stroke_pt) || !has_max_dp(x.stroke_pt, 3) {
+                    return Err(fail(format!("{p}/strokePt")));
+                }
+                if let Some(dash) = &x.dash {
+                    if dash.is_empty() || dash.len() > 64 {
+                        return Err(fail(format!("{p}/dash")));
+                    }
+                    let mut any_pos = false;
+                    for (i, &dv) in dash.iter().enumerate() {
+                        self.mm(&format!("{p}/dash/{i}"), dv, 0.0, MAX_ABS_MM, false)?;
+                        if dv > 0.0 {
+                            any_pos = true;
+                        }
+                    }
+                    if !any_pos {
+                        return Err(fail(format!("{p}/dash")));
+                    }
+                }
+                let visible_stroke = x.stroke.is_some() && x.stroke_pt > 0.0;
+                if x.fill.is_none() && !visible_stroke {
                     return Err(fail(format!("{p}/stroke")));
                 }
             }
@@ -2083,6 +2326,16 @@ pub fn validate_without_motion(doc: &FigSmithDocV1) -> Result<SceneTree, Failure
     v.mm("/artboard/widthMm", a.width_mm, 0.0, MAX_ABS_MM, true)?;
     v.mm("/artboard/heightMm", a.height_mm, 0.0, MAX_ABS_MM, true)?;
     v.mm("/artboard/bleedMm", a.bleed_mm, 0.0, MAX_ABS_MM, false)?;
+    if a.guides.len() > 256 {
+        return Err(fail("/artboard/guides"));
+    }
+    let mut guide_ids = BTreeSet::new();
+    for (i, g) in a.guides.iter().enumerate() {
+        if !guide_ids.insert(g.id.clone()) {
+            return Err(fail(format!("/artboard/guides/{i}/id")));
+        }
+        v.coord(&format!("/artboard/guides/{i}/posMm"), g.pos_mm)?;
+    }
     if doc.title.chars().count() > 4096 {
         return Err(fail("/title"));
     }

@@ -21,11 +21,11 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/license-MIT-059669?style=flat-square&labelColor=111318" alt="MIT License" />
-    <img src="https://img.shields.io/badge/copyleft-0%25%20GPL%2FLGPL%2FNC%2FSA-272c36?style=flat-square&labelColor=111318" alt="Zero GPL, LGPL, NC, or SA" />
-    <img src="https://img.shields.io/badge/Library-2%2C020%20Icons%20%C2%B7%2051%20Templates-059669?style=flat-square&labelColor=111318" alt="2,020 Icons and 51 Templates" />
-    <img src="https://img.shields.io/badge/AI%20%26%20Motion-34%20MCP%20Tools%20%C2%B7%20Motion%20Studio-272c36?style=flat-square&labelColor=111318" alt="34 MCP Tools and Motion Studio" />
-    <img src="https://img.shields.io/badge/Stack-Rust%20%C2%B7%20Desktop%20%C2%B7%20WASM%20%C2%B7%20CLI-059669?style=flat-square&labelColor=111318" alt="Rust Desktop WASM CLI" />
+    <img src="https://img.shields.io/badge/license-MIT-C85A3A?style=flat-square&labelColor=201E1B" alt="MIT License" />
+    <img src="https://img.shields.io/badge/copyleft-0%25%20GPL%2FLGPL%2FNC%2FSA-3E6B8E?style=flat-square&labelColor=201E1B" alt="Zero GPL, LGPL, NC, or SA" />
+    <img src="https://img.shields.io/badge/Library-2%2C020%20Icons%20%C2%B7%2051%20Templates-C85A3A?style=flat-square&labelColor=201E1B" alt="2,020 Icons and 51 Templates" />
+    <img src="https://img.shields.io/badge/AI%20%26%20Motion-34%20MCP%20Tools%20%C2%B7%20Motion%20Studio-3E6B8E?style=flat-square&labelColor=201E1B" alt="34 MCP Tools and Motion Studio" />
+    <img src="https://img.shields.io/badge/Stack-Rust%20%C2%B7%20Desktop%20%C2%B7%20WASM%20%C2%B7%20CLI-C85A3A?style=flat-square&labelColor=201E1B" alt="Rust Desktop WASM CLI" />
   </p>
 </div>
 
@@ -74,7 +74,7 @@ npm ci && npm run build && npm run typecheck && node --test packages/cli/test/*.
 
 ## Documentation
 
-- [User Guide](docs/USER_GUIDE.md) · [Agent &amp; MCP Integration](docs/AGENT_INTEGRATION.md) · [BioSuite Interop](docs/BIOSUITE_INTEROP.md) · [Illustrator / Artcraft / Inkscape Interop](docs/INTEROP_ILLUSTRATOR_ARTCRAFT.md)
+- [Field Guide](docs/FIELD_GUIDE.md) · [User Guide](docs/USER_GUIDE.md) · [Agent &amp; MCP Integration](docs/AGENT_INTEGRATION.md) · [BioSuite Interop](docs/BIOSUITE_INTEROP.md) · [Illustrator / Artcraft / Inkscape Interop](docs/INTEROP_ILLUSTRATOR_ARTCRAFT.md)
 - [Scene Schema v1](docs/SCENE_SCHEMA_V1.md) · [SVG Style Contract](docs/SVG_STYLE_CONTRACT.md) · [AI Figure Harness](docs/AI_FIGURE_HARNESS.md) · [Public Data Validation Report](docs/PUBLIC_DATA_VALIDATION_REPORT.md)
 - [Third-Party Notices](THIRD_PARTY_NOTICES.md) · [`llms.txt`](llms.txt)
 

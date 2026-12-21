@@ -492,8 +492,9 @@ export function evaluateMotion(
   };
   const activeSpots: ActiveSpot[] = [];
 
-  const ringColorDefault: Hex = isLightSurface ? "#059669" : "#34D399";
-  const ringColorAlt: Hex = isLightSurface ? "#0284C7" : "#38BDF8";
+  const isLightArtboard = doc.artboard.backgroundHex !== "#0F172A";
+  const ringColorDefault: Hex = isLightArtboard ? "#C85A3A" : "#DE7454";
+  const ringColorAlt: Hex = isLightArtboard ? "#3E6B8E" : "#6794B8";
 
   for (const cb of plan.beats) {
     if (!cb.beat.spotlight || cb.spotlightSet.size === 0) continue;

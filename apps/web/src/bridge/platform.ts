@@ -235,6 +235,46 @@ export async function discoverNativeBioSuitePeers(): Promise<VerifiedBioSuitePee
   }
 }
 
+export type ExternalVectorAppId = "illustrator" | "inkscape" | "affinity";
+
+export type DetectedVectorApp = {
+  id: ExternalVectorAppId;
+  displayName: string;
+  version?: string | null;
+  bundlePath?: string | null;
+  installed: boolean;
+};
+
+export type ExternalHandoffResult = {
+  appId: string;
+  displayName: string;
+  svgPath: string;
+  byteLen: number;
+  launched: boolean;
+};
+
+export async function detectExternalVectorApps(): Promise<DetectedVectorApp[]> {
+  if (!(await hasNativeCommands())) return [];
+  try {
+    return await tauriInvoke<DetectedVectorApp[]>("detect_external_vector_apps");
+  } catch {
+    return [];
+  }
+}
+
+export async function handoffSvgToExternalApp(
+  appId: ExternalVectorAppId,
+  svgContent: string,
+  fileStem: string,
+): Promise<ExternalHandoffResult | null> {
+  if (!(await hasNativeCommands())) return null;
+  return await tauriInvoke<ExternalHandoffResult>("interop_handoff_svg_to_external_app", {
+    appId,
+    svgContent,
+    fileStem,
+  });
+}
+
 export async function copyNativeClipboard(
   mode: "standard" | "editable_svg" | "png_300dpi",
   payload: ClipboardSelectionPayload,
@@ -390,7 +430,10 @@ const TYPES: Record<string, { description: string; accept: Record<string, string
   figsmith: { description: "FigSmith scene", accept: { "application/vnd.figsmith.scene+json": [".figsmith"] } },
   figsmithz: { description: "FigSmith portable bundle", accept: { "application/zip": [".figsmithz"] } },
   svg: { description: "SVG figure", accept: { "image/svg+xml": [".svg"] } },
+  eps: { description: "EPS vector figure", accept: { "application/postscript": [".eps"] } },
+  pptx: { description: "PowerPoint slide deck", accept: { "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"] } },
   png: { description: "PNG figure", accept: { "image/png": [".png"] } },
+  jpeg: { description: "High-DPI JPEG figure", accept: { "image/jpeg": [".jpg", ".jpeg"] } },
   pdf: { description: "Vector PDF figure", accept: { "application/pdf": [".pdf"] } },
   tiff: { description: "PLOS-PACE LZW TIFF figure", accept: { "image/tiff": [".tif", ".tiff"] } },
   mp4: { description: "MP4 video", accept: { "video/mp4": [".mp4"] } },

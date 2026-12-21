@@ -43,6 +43,8 @@ import {
   useStudio,
 } from "../state/studio";
 import { SHOWCASE_STARTERS, type ShowcaseStarter, type StudioMode } from "../templates/templates";
+import { type GuideActionId } from "./guidebookContent";
+import { markOnboardingDone, OnboardingChecklist } from "./OnboardingChecklist";
 
 export type EditorialShowcaseItem = {
   id: string;
@@ -157,14 +159,17 @@ function cmdToD(cmds: Cmd[]): string {
     .join("");
 }
 
-/** Subtle live-generated 3D phospholipid bilayer detail rendered from bio/primitives.ts, fading into the panel. */
+/** Subtle live-generated Editorial Terracotta & Slate-Cobalt phospholipid bilayer detail fading into the hero panel. */
 function BilayerHeroGraphic() {
+  const chrome = useStudio((s) => s.chrome);
   const { defs, elements } = useMemo(() => {
     const spine = arcSpine(96, 18);
+    const headHex = chrome === "light" ? "#C85A3A" : "#DE7454";
+    const tailHex = chrome === "light" ? "#3E6B8E" : "#6794B8";
     const ops: LocalOp[] = membraneRenderOps(
       { spine, thicknessMm: 9.5, headRadiusMm: 1.05, spacingMm: 2.35, docks: [] },
-      "#4B93B2",
-      "#8CA9BC",
+      headHex,
+      tailHex,
     );
     const dList: React.ReactNode[] = [];
     const eList: React.ReactNode[] = [];
@@ -227,7 +232,7 @@ function BilayerHeroGraphic() {
       }
     });
     return { defs: dList, elements: eList };
-  }, []);
+  }, [chrome]);
 
   return (
     <div className="hero-art" aria-hidden="true">
@@ -506,11 +511,12 @@ export function HomeNav({ compact = false }: { compact?: boolean }) {
     onClick: () => void,
     active = false,
     after?: React.ReactNode,
+    tooltip?: string,
   ) => (
     <button
       key={key}
       type="button"
-      title={label}
+      title={tooltip ?? label}
       aria-label={label}
       className={active ? "current" : ""}
       onClick={onClick}
@@ -523,13 +529,30 @@ export function HomeNav({ compact = false }: { compact?: boolean }) {
   );
 
   return (
-    <nav className="home-nav" aria-label="Workspace navigation">
+    <nav
+      className={`home-nav ${compact ? "compact" : ""}`}
+      data-testid="home-nav"
+      data-compact={compact ? "true" : "false"}
+      aria-label="Workspace navigation"
+    >
       {item("home", House, "Home", () => studio.set({ homeSection: "home" }), homeSection === "home")}
       {item("recent", Clock3, "Recent files", () => studio.set({ homeSection: "recent" }), homeSection === "recent")}
       {item("ai", Plug, "AI Studio", () => studio.set({ aiDrawerOpen: !aiOpen }), aiOpen)}
       {tabs.length > 0 && (
         <>
-          <h4>{tabs.length === 1 ? "Session" : `Open tabs (${tabs.length})`}</h4>
+          {compact ? (
+            <div
+              className="home-nav-tabs-divider"
+              data-testid="home-nav-tabs-divider"
+              title={tabs.length === 1 ? "1 open tab" : `${tabs.length} open tabs`}
+              aria-label={tabs.length === 1 ? "1 open tab" : `${tabs.length} open tabs`}
+            >
+              <span className="home-nav-hairline" aria-hidden="true" />
+              <span className="home-nav-tab-count mono">{tabs.length}</span>
+            </div>
+          ) : (
+            <h4>{tabs.length === 1 ? "Session" : `Open tabs (${tabs.length})`}</h4>
+          )}
           <div className="home-open-tabs" data-testid="home-open-tabs">
             {tabs.map((tab) => (
               <div key={tab.tabId} className={`home-tab-row ${tab.tabId === activeTabId ? "active" : ""}`}>
@@ -540,9 +563,9 @@ export function HomeNav({ compact = false }: { compact?: boolean }) {
                   className="home-tab-open"
                   onClick={() => switchTab(tab.tabId)}
                 >
-                  <Play size={14} strokeWidth={1.8} />
+                  <Play size={compact ? 15 : 14} strokeWidth={1.8} />
                   {!compact && <span className="truncate">{tab.title}</span>}
-                  {!compact && tab.dirty && <i className="dirty-dot" aria-label="Unsaved changes" />}
+                  {tab.dirty && <i className="dirty-dot" aria-label="Unsaved changes" />}
                 </button>
                 {!compact && (
                   <button
@@ -561,7 +584,15 @@ export function HomeNav({ compact = false }: { compact?: boolean }) {
         </>
       )}
       <div className="grow" />
-      {item("guides", BookOpen, "Shortcuts & help", () => studio.set({ shortcutsOpen: true }), false, <kbd>?</kbd>)}
+      {item(
+        "guides",
+        BookOpen,
+        "Field Guide",
+        () => studio.set({ guidebookOpen: true, guidebookChapter: null }),
+        false,
+        <kbd>?</kbd>,
+        "Field Guide & Shortcuts (?)",
+      )}
       {item("plate", Settings2, "Build Journal Plate", () => studio.set({ plateBuilderOpen: true }))}
     </nav>
   );
@@ -590,6 +621,58 @@ export function HomeView() {
     setDraggingFile(false);
     const file = e.dataTransfer.files?.[0];
     if (file) void A.openFilePayload(file);
+  };
+
+  const handleOnboardingAction = (actionId: GuideActionId) => {
+    const ensureStudio = () => {
+      if (!studio.get().hasActiveDoc || studio.get().view === "home") {
+        newBlankDocument("pathway");
+      } else {
+        studio.set({ view: "studio" });
+      }
+    };
+    switch (actionId) {
+      case "new-blank":
+        newBlankDocument("plate");
+        markOnboardingDone("start-plate");
+        return;
+      case "open-lnp-motion":
+        markOnboardingDone("try-motion");
+        void openStudioMotionFigure(
+          "lnp_crispr_in_vivo_3d_motion",
+          "In vivo LNP–CRISPR base editing",
+          "templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
+          "pathway",
+        );
+        return;
+      case "activate-pen":
+        ensureStudio();
+        studio.set({ tool: "pen" });
+        return;
+      case "activate-membrane":
+        ensureStudio();
+        studio.set({ tool: "membrane" });
+        return;
+      case "open-export-hub":
+        ensureStudio();
+        studio.set({ exportHubOpen: true, exportHubTab: "illustrator" });
+        return;
+      case "open-copilot":
+        studio.set({ aiDrawerOpen: true });
+        return;
+      case "open-reviewer":
+        ensureStudio();
+        markOnboardingDone("run-reviewer");
+        studio.set({ reviewerOpen: true, reviewerTab: "checks" });
+        return;
+      case "toggle-rulers":
+        ensureStudio();
+        studio.set({ showRulers: true });
+        return;
+      case "import-file":
+        void A.openDocument();
+        return;
+    }
   };
 
   return (
@@ -666,14 +749,17 @@ export function HomeView() {
               <div className="hero-copy">
                 <h2>Create a publication figure</h2>
                 <p>
-                  Nature · Science · Cell · PNAS · eLife · PLOS · Drop <code>.figsmith</code> or <code>.svg</code> here
+                  Nature · Science · Cell · PNAS · eLife · PLOS · Drop <code>.figsmith</code>, <code>.svg</code>, <code>.ai</code>, <code>.eps</code>, <code>.tiff</code>, or <code>.csv</code> here
                 </p>
                 <div className="hero-launch">
                   <button
                     type="button"
                     className="primary"
                     data-testid="home-new-blank"
-                    onClick={() => newBlankDocument("pathway")}
+                    onClick={() => {
+                      markOnboardingDone("start-plate");
+                      newBlankDocument("pathway");
+                    }}
                   >
                     <FilePlus2 size={15} />
                     New Blank Figure
@@ -694,7 +780,16 @@ export function HomeView() {
                     onClick={() => void A.openDocument()}
                   >
                     <FolderOpen size={15} />
-                    Import SVG / Open File <kbd>⌘O</kbd>
+                    Import SVG / Data / File <kbd>⌘O</kbd>
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    data-testid="home-field-guide"
+                    onClick={() => studio.set({ guidebookOpen: true, guidebookChapter: null })}
+                  >
+                    <BookOpen size={15} />
+                    Field Guide
                   </button>
                   <button
                     type="button"
@@ -709,6 +804,13 @@ export function HomeView() {
               </div>
               <BilayerHeroGraphic />
             </section>
+
+            <div style={{ marginBottom: 14 }} data-testid="home-onboarding-wrap">
+              <OnboardingChecklist
+                onAction={handleOnboardingAction}
+                onOpenGuide={(chapter) => studio.set({ guidebookOpen: true, guidebookChapter: chapter ?? null })}
+              />
+            </div>
 
             <div className="home-heading">
               <div className="row" style={{ gap: 10 }}>

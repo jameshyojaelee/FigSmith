@@ -14,67 +14,70 @@
         color-scheme: light;
         --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
         --font-mono: 'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-        --bg: #f4f7f5;
-        --panel: #ebf1ee;
+        --bg: #f8f6f1;
+        --panel: #f1ede5;
         --surface: #ffffff;
-        --line: rgba(12, 20, 18, 0.08);
-        --edge: rgba(12, 20, 18, 0.14);
-        --soft: rgba(12, 20, 18, 0.22);
-        --ink: #0b1412;
-        --text: #24312d;
-        --mute: #556660;
+        --line: rgba(26, 25, 23, 0.08);
+        --edge: #e2ddd4;
+        --soft: #cdc5b8;
+        --ink: #1a1917;
+        --text: #34312d;
+        --mute: #656058;
         --inverse: #ffffff;
-        --accent: #059669;
-        --accent-hover: #047857;
-        --accent-soft: rgba(5, 150, 105, 0.09);
-        --accent-line: rgba(5, 150, 105, 0.26);
-        --ok: #15803d;
-        --code-bg: #0c1311;
-        --code-ink: #ecfdf5;
-        --shadow: 0 1px 2px rgba(11, 20, 18, 0.05), 0 14px 36px -18px rgba(11, 20, 18, 0.14);
+        --accent: #c85a3a;
+        --accent-hover: #b24c2e;
+        --accent-soft: rgba(200, 90, 58, 0.09);
+        --accent-line: rgba(200, 90, 58, 0.28);
+        --secondary: #3e6b8e;
+        --ok: #2d7a5f;
+        --code-bg: #1c1a17;
+        --code-ink: #f4f1ea;
+        --shadow: 0 1px 2px rgba(26, 25, 23, 0.05), 0 14px 36px -18px rgba(26, 25, 23, 0.14);
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
           color-scheme: dark;
-          --bg: #0a0d0c;
-          --panel: #101614;
-          --surface: #151d1b;
-          --line: rgba(255, 255, 255, 0.08);
-          --edge: rgba(255, 255, 255, 0.13);
-          --soft: rgba(255, 255, 255, 0.22);
-          --ink: #f1f7f5;
-          --text: #cfddd8;
-          --mute: #8fa39c;
-          --inverse: #031912;
-          --accent: #10b981;
-          --accent-hover: #34d399;
-          --accent-soft: rgba(16, 185, 129, 0.14);
-          --accent-line: rgba(16, 185, 129, 0.34);
-          --ok: #4ade80;
-          --code-bg: #070a09;
-          --code-ink: #ecfdf5;
+          --bg: #161513;
+          --panel: #1b1917;
+          --surface: #201e1b;
+          --line: rgba(244, 241, 234, 0.08);
+          --edge: #302d28;
+          --soft: #433f38;
+          --ink: #f4f1ea;
+          --text: #d7d2c8;
+          --mute: #9b958b;
+          --inverse: #161513;
+          --accent: #de7454;
+          --accent-hover: #e78669;
+          --accent-soft: rgba(222, 116, 84, 0.14);
+          --accent-line: rgba(222, 116, 84, 0.34);
+          --secondary: #6794b8;
+          --ok: #4fa082;
+          --code-bg: #12110f;
+          --code-ink: #f4f1ea;
           --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -20px rgba(0, 0, 0, 0.72);
         }
       }
       :root[data-theme='dark'] {
         color-scheme: dark;
-        --bg: #0a0d0c;
-        --panel: #101614;
-        --surface: #151d1b;
-        --line: rgba(255, 255, 255, 0.08);
-        --edge: rgba(255, 255, 255, 0.13);
-        --soft: rgba(255, 255, 255, 0.22);
-        --ink: #f1f7f5;
-        --text: #cfddd8;
-        --mute: #8fa39c;
-        --inverse: #031912;
-        --accent: #10b981;
-        --accent-hover: #34d399;
-        --accent-soft: rgba(16, 185, 129, 0.14);
-        --accent-line: rgba(16, 185, 129, 0.34);
-        --ok: #4ade80;
-        --code-bg: #070a09;
-        --code-ink: #ecfdf5;
+        --bg: #161513;
+        --panel: #1b1917;
+        --surface: #201e1b;
+        --line: rgba(244, 241, 234, 0.08);
+        --edge: #302d28;
+        --soft: #433f38;
+        --ink: #f4f1ea;
+        --text: #d7d2c8;
+        --mute: #9b958b;
+        --inverse: #161513;
+        --accent: #de7454;
+        --accent-hover: #e78669;
+        --accent-soft: rgba(222, 116, 84, 0.14);
+        --accent-line: rgba(222, 116, 84, 0.34);
+        --secondary: #6794b8;
+        --ok: #4fa082;
+        --code-bg: #12110f;
+        --code-ink: #f4f1ea;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -20px rgba(0, 0, 0, 0.72);
       }
       *,
@@ -125,10 +128,11 @@
         letter-spacing: -0.02em;
         color: var(--ink);
       }
-      .brand img {
-        width: 26px;
-        height: 26px;
+      .brand svg {
+        width: 28px;
+        height: 28px;
         display: block;
+        flex-shrink: 0;
       }
       .top-actions {
         display: inline-flex;
@@ -447,9 +451,9 @@
         font-family: var(--font-mono);
         font-size: 11px;
         font-weight: 600;
-        color: #f1f7f5;
-        background: #1b2824;
-        border: 1px solid #2e453e;
+        color: #f4f1ea;
+        background: #282521;
+        border: 1px solid #3c3831;
         border-radius: 4px;
         padding: 4px 10px;
         cursor: pointer;
@@ -505,9 +509,12 @@
       .file-table a {
         font-family: var(--font-mono);
         font-size: 12px;
-        color: var(--accent);
+        color: var(--secondary);
         text-decoration: underline;
         text-underline-offset: 2px;
+      }
+      .file-table a:hover {
+        color: var(--accent);
       }
       .verify-block {
         margin-top: 12px;
@@ -572,12 +579,23 @@
   <body>
     <header class="topbar">
       <a class="brand" href="../">
-        <img src="../favicon.svg" alt="FigSmith" />
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#1D1B18" stroke="#332F2A" stroke-width="2" />
+          <g fill="none">
+            <path d="M12.5 19.5C18 12.6 24.5 9.6 32 9.6C39.5 9.6 46 12.6 51.5 19.5" stroke="#6794B8" stroke-width="2.7" stroke-linecap="round" />
+            <circle cx="12.5" cy="19.5" r="3.2" fill="#6794B8" />
+            <circle cx="51.5" cy="19.5" r="3.2" fill="#6794B8" />
+            <path d="M32 13.5L47.5 34.5L40.5 48.5H23.5L16.5 34.5Z" fill="#DE7454" fill-opacity="0.2" stroke="#F4F1EA" stroke-width="3.2" stroke-linejoin="round" />
+            <line x1="32" y1="14.6" x2="32" y2="30" stroke="#F4F1EA" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="32" cy="35.5" r="5.8" fill="#DE7454" />
+            <line x1="22" y1="53.5" x2="42" y2="53.5" stroke="#F4F1EA" stroke-width="3.2" stroke-linecap="round" />
+          </g>
+        </svg>
         <span>FigSmith</span>
       </a>
       <div class="top-actions">
         <a class="nav-btn nav-btn-accent" href="../">Launch Web Studio</a>
-        <button type="button" class="nav-btn" id="theme-toggle" aria-label="Toggle Light Paper and Dark Obsidian theme">
+        <button type="button" class="nav-btn" id="theme-toggle" aria-label="Toggle Warm Paper and Dark Studio theme">
           Theme
         </button>
         <a class="nav-btn" href="https://github.com/jameshyojaelee/FigSmith">GitHub →</a>
@@ -594,7 +612,7 @@
           <h1>Download FigSmith<span class="dot">.</span></h1>
           <p class="lead">
             Local-first, MIT-licensed biological schematic, manuscript plate, and scientific animation studio.
-            2,020 license-audited illustrations, 48 templates, Reviewer #2 preflight, and 34 local MCP tools — zero accounts, zero telemetry.
+            2,020 license-audited illustrations, 51 templates, Reviewer #2 preflight, and 34 local MCP tools — zero accounts, zero telemetry.
           </p>
 
           <div class="os-tabs" role="tablist" aria-label="Operating system and architecture">
@@ -926,7 +944,7 @@
             },
             {
               title: 'Launch FigSmith',
-              body: 'Open from the Start Menu. Includes bundled icon packs, 48 templates, Motion Studio, and local <code>:47861/mcp</code>.',
+              body: 'Open from the Start Menu. Includes bundled icon packs, 51 templates, Motion Studio, and local <code>:47861/mcp</code>.',
             },
           ],
           cmdLabel: 'Verify SHA-256 Checksum in PowerShell (Optional)',
@@ -1209,7 +1227,7 @@
           : 'light';
       }
       function updateThemeButton() {
-        themeBtn.textContent = getEffectiveTheme() === 'dark' ? 'Light Paper' : 'Dark Obsidian';
+        themeBtn.textContent = getEffectiveTheme() === 'dark' ? 'Warm Paper' : 'Dark Studio';
       }
       try {
         const saved = localStorage.getItem('figsmith:theme');

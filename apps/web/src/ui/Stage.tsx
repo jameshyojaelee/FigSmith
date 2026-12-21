@@ -16,12 +16,58 @@ import { mm3, roundAway } from "../scene/canonical";
 import { insertEdits, makeConnector, makeDna, makeMembrane, makePanel, makeText } from "../scene/factory";
 import { hasPose, nodePorts, parentMap, setTextMeasurer, union, worldBounds } from "../scene/geometry";
 import { JOURNAL_SPECS } from "../scene/registry";
-import type { Box, Edit, Id, Point, SceneNode } from "../scene/types";
-import { commit, importExternalSvg, mediaFor, placeIcon } from "../state/actions";
-import { docStore, studio, toast, useDoc, useStudio } from "../state/studio";
+import type { Box, Edit, Id, Point, SceneNode, VectorPathNode } from "../scene/types";
+import { fitSmoothCubicPath, nearestPointOnCubic, splitCubicAt } from "../scene/vectorMath";
+import {
+  addArtboardGuide,
+  commit,
+  commitVectorPath,
+  importExternalSvg,
+  mediaFor,
+  openFilePayload,
+  pasteIllustratorSvg,
+  placeIcon,
+  removeArtboardGuide,
+  updateArtboardGuide,
+  updateNode,
+} from "../state/actions";
+import { docStore, studio, toast, useDoc, useStudio, type Tool } from "../state/studio";
 import { useViewport, viewport } from "../state/viewport";
 import { hitTest, movedNode, nearestPort, panelAt, snap, toLocal, worldOutline, type Guide } from "./interaction";
+import { RulersOverlay, RULER_SIZE_PX, snapToGuides } from "./RulersOverlay";
 import { TextEditor } from "./TextEditor";
+import {
+  applyStylePatch,
+  nodeLocalToWorld,
+  VectorToolEngine,
+  type SampleableNode,
+  type VectorPathNodeSpec,
+  type VectorToolAction,
+  type VectorToolId,
+} from "./VectorToolEngine";
+
+function toVectorToolId(tool: Tool): VectorToolId | null {
+  switch (tool) {
+    case "direct-select":
+      return "direct_select";
+    case "pen":
+      return "pen";
+    case "pencil":
+      return "pencil";
+    case "eyedropper":
+      return "eyedropper";
+    case "polygon":
+      return "shape_polygon";
+    case "star":
+      return "shape_star";
+    case "bracket":
+      return "shape_bracket";
+    case "callout":
+      return "shape_callout";
+    default:
+      return null;
+  }
+}
 
 type Drag =
   | { kind: "move"; start: Point; ids: Id[]; moved: boolean }
@@ -43,6 +89,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const tool = useStudio((s) => s.tool);
   const selection = useStudio((s) => s.selection);
   const showGrid = useStudio((s) => s.showGrid);
+  const showRulers = useStudio((s) => s.showRulers);
   const snapEnabled = useStudio((s) => s.snapEnabled);
   const proof = useStudio((s) => s.proof);
   const showOriginal = useStudio((s) => s.showOriginal);
@@ -53,33 +100,69 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const camera = useViewport((v) => v.camera);
   const cssW = useViewport((v) => v.cssW);
   const cssH = useViewport((v) => v.cssH);
+  const pointerMm = useViewport((v) => v.pointerMm);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [hover, setHover] = useState<Id | null>(null);
   const [space, setSpace] = useState(false);
   const [dropPanel, setDropPanel] = useState<Id | null>(null);
   const [frameTick, setFrameTick] = useState(0);
+  const [, setVectorTick] = useState(0);
+  const vectorEngineRef = useRef<VectorToolEngine | null>(null);
+  if (!vectorEngineRef.current) {
+    vectorEngineRef.current = new VectorToolEngine({
+      defaultStroke: "#233044",
+      defaultFill: null,
+      defaultStrokePt: 1.0,
+      math: {
+        simplifyAndFitBezier: (pts, smoothing) => fitSmoothCubicPath(pts, { epsilonMm: 0.15 + smoothing * 0.85 }),
+        splitCubicAt,
+        nearestPointOnCubic,
+      },
+    });
+  }
+  const vectorToolId = toVectorToolId(tool);
   const [motionCam, setMotionCam] = useState<{ cx: number; cy: number; zoom: number } | null>(null);
   const [motionPlaying, setMotionPlaying] = useState(false);
   const [creditSlateVisible, setCreditSlateVisible] = useState(false);
   const motionCamRef = useRef<{ cx: number; cy: number; zoom: number } | null>(null);
   const creditSlateVisibleRef = useRef(false);
   const hasMotionContent = Boolean(doc.motion && (doc.motion.beats.length > 0 || doc.motion.tracks.length > 0));
+  const hasActiveMotion = motionDockOpen && hasMotionContent;
   const effectiveCam = motionDockOpen && hasMotionContent && motionShowFramingGuide && motionCam ? motionCam : camera;
   const k = BASE_PX_PER_MM * effectiveCam.zoom;
 
-  // Clean unobstructed well insets (zero bottom dock occlusion; only proof pill or floating library drawer).
+  // Clean unobstructed well insets (zero bottom dock occlusion; only proof pill, rulers, or floating library drawer).
   useEffect(() => {
+    const rulerInset = showRulers && !hasActiveMotion ? RULER_SIZE_PX : 0;
     viewport.setInsets(
       {
-        left: floatingLibraryInset,
+        left: floatingLibraryInset + rulerInset,
         right: 0,
-        top: proof !== "off" ? 42 : 0,
+        top: (proof !== "off" ? 42 : 0) + rulerInset,
         bottom: 0,
       },
       { widthMm: doc.artboard.widthMm, heightMm: doc.artboard.heightMm },
     );
-  }, [floatingLibraryInset, proof, doc.artboard.widthMm, doc.artboard.heightMm]);
+  }, [floatingLibraryInset, proof, showRulers, hasActiveMotion, doc.artboard.widthMm, doc.artboard.heightMm]);
+
+  // Keep VectorToolEngine synchronized with studio tool & active vector_path target
+  useEffect(() => {
+    const ve = vectorEngineRef.current;
+    if (!ve) return;
+    if (vectorToolId) {
+      ve.setTool(vectorToolId);
+    } else {
+      ve.resetTransient();
+    }
+    const selNode = selection.length === 1 ? doc.nodes[selection[0]] : undefined;
+    if (vectorToolId === "direct_select" && selNode?.type === "vector_path") {
+      ve.setDirectSelectTarget(selNode as unknown as VectorPathNodeSpec);
+    } else if (vectorToolId !== "direct_select") {
+      ve.setDirectSelectTarget(null);
+    }
+    setVectorTick((t) => (t + 1) % 1e9);
+  }, [vectorToolId, selection, doc]);
 
   // --- renderer lifecycle ---
   useEffect(() => {
@@ -136,7 +219,6 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
 
   const activeMotionPreset = doc.motion?.preset ?? "tweet-16x9";
   const motionPresetSpec = MOTION_PRESETS[activeMotionPreset];
-  const hasActiveMotion = motionDockOpen && hasMotionContent;
 
   const compiledMotionPlan = useMemo<CompiledMotionPlan | null>(() => {
     if (!hasActiveMotion) return null;
@@ -439,8 +521,26 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   // Space-pan + SVG clipboard paste (Space guarded when MotionDock is open so Space plays/pauses!)
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (isTyping(e) || document.querySelector('[data-modal-open="true"], [data-picker-open="true"]')) return;
+      const vt = toVectorToolId(studio.get().tool);
+      const ve = vectorEngineRef.current;
+      if (vt && ve && ["Enter", "Escape", "Backspace", "Delete", "ArrowUp", "ArrowDown"].includes(e.key)) {
+        const curK = BASE_PX_PER_MM * viewport.get().camera.zoom;
+        const action = ve.onKeyDown(
+          e.key,
+          { shift: e.shiftKey, alt: e.altKey, meta: e.metaKey, ctrl: e.ctrlKey },
+          { hitToleranceMm: 5 / curK },
+        );
+        if (action.kind !== "none") {
+          e.preventDefault();
+          e.stopPropagation();
+          applyVectorActionRef.current(action);
+          setVectorTick((t) => (t + 1) % 1e9);
+          return;
+        }
+      }
       if (studio.get().motionDockOpen) return;
-      if (e.code === "Space" && !isTyping(e) && !document.querySelector('[data-modal-open="true"], [data-picker-open="true"]')) {
+      if (e.code === "Space") {
         setSpace(true);
         e.preventDefault();
       }
@@ -454,19 +554,19 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       const svgFile = [...dt.files].find((f) => f.type === "image/svg+xml" || /\.svg$/i.test(f.name));
       if (svgFile) {
         e.preventDefault();
-        void svgFile.text().then((txt) => importExternalSvg(txt, svgFile.name));
+        void svgFile.text().then((txt) => pasteIllustratorSvg(txt));
         return;
       }
       const svgMarkup = dt.getData("image/svg+xml");
       if (svgMarkup && /<svg\b/i.test(svgMarkup)) {
         e.preventDefault();
-        void importExternalSvg(svgMarkup, "Pasted Vector SVG");
+        void pasteIllustratorSvg(svgMarkup);
         return;
       }
       const plain = dt.getData("text/plain");
       if (plain && /<svg\b/i.test(plain) && /<\/svg\s*>/i.test(plain)) {
         e.preventDefault();
-        void importExternalSvg(plain, "Pasted Vector SVG");
+        void pasteIllustratorSvg(plain);
       }
     };
     window.addEventListener("keydown", down);
@@ -494,6 +594,76 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     (p[1] - effectiveCam.cy) * k + cssH / 2,
   ];
 
+  const applyVectorActionRef = useRef<(action: VectorToolAction) => void>(() => {});
+  applyVectorActionRef.current = (action: VectorToolAction) => {
+    const d = docStore.doc;
+    if (action.kind === "commit_path") {
+      const parent = panelAt(d, action.node.originMm);
+      const localOrigin = toLocal(d, parent, action.node.originMm);
+      commitVectorPath({ ...action.node, originMm: localOrigin }, parent);
+      return;
+    }
+    if (action.kind === "update_path") {
+      const existing = d.nodes[action.node.id];
+      if (!existing || existing.type !== "vector_path") return;
+      const updated: VectorPathNode = {
+        ...existing,
+        anchors: action.node.anchors.map((a) => ({
+          x: mm3(a.x),
+          y: mm3(a.y),
+          ...(a.inX !== undefined && a.inY !== undefined ? { inX: mm3(a.inX), inY: mm3(a.inY) } : {}),
+          ...(a.outX !== undefined && a.outY !== undefined ? { outX: mm3(a.outX), outY: mm3(a.outY) } : {}),
+          ...(a.smooth !== undefined ? { smooth: a.smooth } : {}),
+        })),
+        closed: action.node.closed,
+      };
+      if (!action.commit) {
+        docStore.preview([{ op: "put", node: updated }]);
+      } else {
+        docStore.preview(null);
+        updateNode(updated, "Edit vector path");
+      }
+      return;
+    }
+    if (action.kind === "eyedropper_sample") {
+      const sel = studio.get().selection;
+      if (sel.length > 0) {
+        const edits: Edit[] = [];
+        for (const id of sel) {
+          const target = d.nodes[id];
+          if (!target || target.locked || target.id === action.patch.sourceNodeId) continue;
+          const patched = applyStylePatch(target as unknown as SampleableNode, action.patch) as unknown as SceneNode;
+          edits.push({ op: "put", node: patched });
+        }
+        if (edits.length > 0 && commit(edits, "Apply sampled style")) {
+          toast(`Applied sampled style from ${action.patch.sourceNodeId}.`);
+          return;
+        }
+      }
+      const color = action.patch.fill ?? action.patch.stroke ?? action.patch.textColor ?? "style";
+      toast(`Sampled ${color} from ${action.patch.sourceNodeId}. Select an object first to apply styles.`);
+      return;
+    }
+    if (action.kind === "cancel") {
+      docStore.preview(null);
+    }
+  };
+
+  const makeVectorCtx = (d: typeof docStore.doc, worldPt: Point) => {
+    const sel = studio.get().selection;
+    const targetNode = sel.length === 1 && d.nodes[sel[0]]?.type === "vector_path"
+      ? (d.nodes[sel[0]] as unknown as VectorPathNodeSpec)
+      : null;
+    const hid = hitTest(d, worldPt, 4 / k);
+    const hoveredNode = hid ? ((d.nodes[hid] as unknown as SampleableNode) ?? null) : null;
+    return {
+      hitToleranceMm: 5 / k,
+      targetPath: targetNode,
+      hoveredNode,
+      theme: d.theme,
+    };
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.button !== 1) return;
     if (playbackStore.getState().playing) {
@@ -505,6 +675,31 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     const p = toWorld(e);
     if (tool === "hand" || space || e.button === 1) return setDrag({ kind: "pan", last: [e.clientX, e.clientY] });
     const d = docStore.doc;
+    if (vectorToolId && vectorEngineRef.current) {
+      const ve = vectorEngineRef.current;
+      if (vectorToolId === "direct_select") {
+        const curSel = studio.get().selection;
+        const curNode = curSel.length === 1 ? d.nodes[curSel[0]] : undefined;
+        if (!curNode || curNode.type !== "vector_path") {
+          const hid = hitTest(d, p, 4 / k);
+          if (hid && d.nodes[hid]?.type === "vector_path") {
+            studio.set({ selection: [hid] });
+            ve.setDirectSelectTarget(d.nodes[hid] as unknown as VectorPathNodeSpec);
+          } else if (hid) {
+            studio.set({ selection: [hid] });
+            return;
+          }
+        }
+      }
+      const action = ve.onPointerDown(
+        p,
+        { shift: e.shiftKey, alt: e.altKey, meta: e.metaKey, ctrl: e.ctrlKey, detail: e.detail },
+        makeVectorCtx(d, p),
+      );
+      applyVectorActionRef.current(action);
+      setVectorTick((t) => (t + 1) % 1e9);
+      return;
+    }
     if (tool === "membrane" || tool === "dna" || tool === "frame") return setDrag({ kind: "draw", tool, start: p, now: p });
     if (tool === "text") {
       const parent = panelAt(d, p);
@@ -534,6 +729,16 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const onPointerMove = (e: React.PointerEvent) => {
     const p = toWorld(e);
     viewport.set({ pointerMm: p });
+    if (vectorToolId && vectorEngineRef.current && !drag) {
+      const action = vectorEngineRef.current.onPointerMove(
+        p,
+        { shift: e.shiftKey, alt: e.altKey, meta: e.metaKey, ctrl: e.ctrlKey },
+        makeVectorCtx(docStore.doc, p),
+      );
+      if (action.kind !== "none") applyVectorActionRef.current(action);
+      setVectorTick((t) => (t + 1) % 1e9);
+      return;
+    }
     if (!drag) {
       if (tool === "select" || tool === "connector") setHover(hitTest(docStore.doc, p, 4 / k));
       return;
@@ -565,9 +770,24 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         }
         let g: Guide[] = [];
         if (box && snapEnabled && !(e.metaKey || e.ctrlKey)) {
-          const s = snap(d, { ...box, x: box.x + dw[0], y: box.y + dw[1] }, new Set(ids), 4 / k, pm);
+          const movedBox = { ...box, x: box.x + dw[0], y: box.y + dw[1] };
+          const s = snap(d, movedBox, new Set(ids), 4 / k, pm);
           dw = [dw[0] + s.dx, dw[1] + s.dy];
           g = s.guides;
+          const artGuides = d.artboard.guides ?? [];
+          if (artGuides.length > 0) {
+            const tol = 4 / k;
+            const gx = snapToGuides(movedBox.x + s.dx, artGuides, tol, "x");
+            if (gx.guide) {
+              dw = [dw[0] + gx.deltaMm, dw[1]];
+              g = [...g, { axis: "x", at: gx.guide.posMm, from: 0, to: d.artboard.heightMm }];
+            }
+            const gy = snapToGuides(movedBox.y + s.dy, artGuides, tol, "y");
+            if (gy.guide) {
+              dw = [dw[0], dw[1] + gy.deltaMm];
+              g = [...g, { axis: "y", at: gy.guide.posMm, from: 0, to: d.artboard.widthMm }];
+            }
+          }
         }
         setGuides(g);
         const edits: Edit[] = ids.map((id) => ({ op: "put", node: movedNode(d, d.nodes[id], dw, pm) }));
@@ -601,6 +821,17 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const onPointerUp = (e: React.PointerEvent) => {
     const d = docStore.doc;
     const v = docStore.view;
+    if (vectorToolId && vectorEngineRef.current && !drag) {
+      const p = toWorld(e);
+      const action = vectorEngineRef.current.onPointerUp(
+        p,
+        { shift: e.shiftKey, alt: e.altKey, meta: e.metaKey, ctrl: e.ctrlKey },
+        makeVectorCtx(d, p),
+      );
+      applyVectorActionRef.current(action);
+      setVectorTick((t) => (t + 1) % 1e9);
+      return;
+    }
     if (!drag) return;
     const p = toWorld(e);
     switch (drag.kind) {
@@ -704,16 +935,22 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       placeIcon(icon, { origin: toLocal(d, parent, [p[0] - w / 2, p[1] - h / 2]), parent });
       return;
     }
-    const svgFiles = [...e.dataTransfer.files].filter((f) => f.type === "image/svg+xml" || /\.svg$/i.test(f.name));
-    if (svgFiles.length > 0) {
+    const droppedFiles = [...e.dataTransfer.files];
+    if (droppedFiles.length > 0) {
       e.preventDefault();
-      svgFiles.forEach((file, idx) => {
-        void file.text().then((txt) =>
-          importExternalSvg(txt, file.name, {
-            origin: toLocal(docStore.doc, parent, [p[0] - 16 + idx * 4, p[1] - 16 + idx * 4]),
-            parent,
-          }),
-        );
+      droppedFiles.forEach((file, idx) => {
+        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
+          void file.text().then((txt) => pasteIllustratorSvg(txt).then((ok) => {
+            if (!ok) {
+              void importExternalSvg(txt, file.name, {
+                origin: toLocal(docStore.doc, parent, [p[0] - 16 + idx * 4, p[1] - 16 + idx * 4]),
+                parent,
+              });
+            }
+          }));
+        } else {
+          void openFilePayload(file);
+        }
       });
     }
   };
@@ -724,7 +961,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const singleBox = single && hasPose(single) ? worldBounds(doc, single.id, pm) : null;
   const resizable =
     single &&
-    ["icon", "shape", "labware", "microplate", "linked_panel", "group"].includes(single.type) &&
+    ["icon", "shape", "vector_path", "labware", "microplate", "linked_panel", "group"].includes(single.type) &&
     !single.locked &&
     !(single.type === "group" && !single.panel);
   const rotatable = single && hasPose(single) && !single.locked && !(single.type === "group" && single.panel);
@@ -823,8 +1060,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         <canvas ref={canvasRef} className="paint" />
         <canvas ref={proofRef} className="proof" aria-hidden="true" />
         <svg className="overlay" aria-hidden="true" style={{ pointerEvents: "none" }}>
-          {/* Edge scale ticks outside paper */}
-          {!hasActiveMotion && (
+          {/* Edge scale ticks outside paper (hidden when full draggable mm rulers are active) */}
+          {!hasActiveMotion && !showRulers && (
             <g className="edge-rulers" data-testid="edge-rulers">
               <path d={edgeTicks.dPath} stroke="var(--muted)" strokeOpacity={0.38} strokeWidth={1} fill="none" />
               {edgeTicks.labels.map((lb, idx) => (
@@ -912,7 +1149,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               return pts ? (
                 <polygon
                   points={poly(pts)}
-                  fill="rgba(56,189,248,0.08)"
+                  fill="var(--accent-soft)"
                   stroke="var(--focus)"
                   strokeWidth={1.5}
                   strokeDasharray="6 4"
@@ -945,7 +1182,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y1={toScreen([g.at, g.from])[1]}
                   x2={toScreen([g.at, g.to])[0]}
                   y2={toScreen([g.at, g.to])[1]}
-                  stroke="#09090B"
+                  stroke="#161513"
                   strokeWidth={2.5}
                 />
                 <line
@@ -964,7 +1201,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y1={toScreen([g.from, g.at])[1]}
                   x2={toScreen([g.to, g.at])[0]}
                   y2={toScreen([g.to, g.at])[1]}
-                  stroke="#09090B"
+                  stroke="#161513"
                   strokeWidth={2.5}
                 />
                 <line
@@ -992,8 +1229,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                     width={7}
                     height={7}
                     rx={mid ? 3.5 : 1.5}
-                    fill={mid ? "#EDB664" : "#38BDF8"}
-                    stroke="#09090B"
+                    fill={mid ? "#D99B43" : "var(--accent)"}
+                    stroke="#161513"
                     strokeWidth={1}
                   />
                 );
@@ -1022,7 +1259,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   y={y}
                   width={b.w * k}
                   height={b.h * k}
-                  fill="rgba(56,189,248,0.08)"
+                  fill="var(--accent-soft)"
                   stroke="var(--focus)"
                   strokeDasharray="4 3"
                 />
@@ -1047,7 +1284,131 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               );
             })()}
 
-          {/* Broadcast Aspect-Ratio Framing Guide (matte + emerald L-brackets + title-safe inner hairline) */}
+          {/* Live Vector Tool Previews (Pen Bézier, Pencil Freehand, Shape Drag, Direct Select Anchors/Handles) */}
+          {!hideCanvasOverlays &&
+            vectorEngineRef.current &&
+            (() => {
+              const ve = vectorEngineRef.current!;
+              const pen = ve.getPenPreview();
+              const pencil = ve.getPencilPreview();
+              const shapePrev = ve.getShapePreview();
+              const dsNode = vectorToolId === "direct_select" && single?.type === "vector_path" ? single : null;
+              const selectedAnchorIdx = new Set(ve.getSelectedAnchorIndices());
+              const cubicD = (seg: { p0: Point; c1: Point; c2: Point; p3: Point }) => {
+                const a = toScreen(seg.p0);
+                const c1 = toScreen(seg.c1);
+                const c2 = toScreen(seg.c2);
+                const b = toScreen(seg.p3);
+                return `M${a[0]} ${a[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b[0]} ${b[1]}`;
+              };
+              return (
+                <g className="vector-tool-overlay" data-testid="vector-tool-overlay">
+                  {pen.active && (
+                    <>
+                      {pen.segments.map((seg, i) => (
+                        <path key={`pseg-${i}`} d={cubicD(seg)} fill="none" stroke="var(--accent)" strokeWidth={1.6} />
+                      ))}
+                      {pen.rubberBand && (
+                        <path
+                          d={cubicD(pen.rubberBand)}
+                          fill="none"
+                          stroke="var(--accent)"
+                          strokeWidth={1.25}
+                          strokeDasharray="4 3"
+                          opacity={0.85}
+                        />
+                      )}
+                      {pen.handles.map((h) => {
+                        const [ax, ay] = toScreen(h.anchor);
+                        const inS = h.inHandle ? toScreen(h.inHandle) : null;
+                        const outS = h.outHandle ? toScreen(h.outHandle) : null;
+                        return (
+                          <g key={`ph-${h.anchorIndex}`}>
+                            {inS && (
+                              <>
+                                <line x1={ax} y1={ay} x2={inS[0]} y2={inS[1]} stroke="var(--secondary-accent)" strokeWidth={1} />
+                                <circle cx={inS[0]} cy={inS[1]} r={3} fill="var(--panel)" stroke="var(--secondary-accent)" strokeWidth={1.2} />
+                              </>
+                            )}
+                            {outS && (
+                              <>
+                                <line x1={ax} y1={ay} x2={outS[0]} y2={outS[1]} stroke="var(--secondary-accent)" strokeWidth={1} />
+                                <circle cx={outS[0]} cy={outS[1]} r={3} fill="var(--panel)" stroke="var(--secondary-accent)" strokeWidth={1.2} />
+                              </>
+                            )}
+                            <rect
+                              x={ax - 3.5}
+                              y={ay - 3.5}
+                              width={7}
+                              height={7}
+                              rx={h.smooth ? 3.5 : 1}
+                              fill={h.anchorIndex === 0 && pen.hoverCloseFirst ? "var(--accent)" : "#FFFFFF"}
+                              stroke="var(--accent)"
+                              strokeWidth={1.5}
+                            />
+                          </g>
+                        );
+                      })}
+                    </>
+                  )}
+                  {pencil.active && pencil.points.length > 1 && (
+                    <polyline
+                      points={pencil.points.map((pt) => toScreen(pt).join(",")).join(" ")}
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeWidth={1.6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )}
+                  {shapePrev && shapePrev.active && shapePrev.anchors.length >= 2 && (
+                    <polygon
+                      points={shapePrev.anchors.map((a) => toScreen([a.x, a.y]).join(",")).join(" ")}
+                      fill="var(--accent-soft)"
+                      stroke="var(--accent)"
+                      strokeWidth={1.5}
+                      strokeDasharray={shapePrev.closed ? undefined : "4 3"}
+                    />
+                  )}
+                  {dsNode &&
+                    dsNode.anchors.map((a, idx) => {
+                      const spec = dsNode as unknown as VectorPathNodeSpec;
+                      const [ax, ay] = toScreen(nodeLocalToWorld(spec, [a.x, a.y]));
+                      const inS = a.inX !== undefined && a.inY !== undefined ? toScreen(nodeLocalToWorld(spec, [a.inX, a.inY])) : null;
+                      const outS = a.outX !== undefined && a.outY !== undefined ? toScreen(nodeLocalToWorld(spec, [a.outX, a.outY])) : null;
+                      const selA = selectedAnchorIdx.has(idx);
+                      return (
+                        <g key={`ds-${idx}`}>
+                          {inS && (
+                            <>
+                              <line x1={ax} y1={ay} x2={inS[0]} y2={inS[1]} stroke="var(--secondary-accent)" strokeWidth={1} />
+                              <circle cx={inS[0]} cy={inS[1]} r={3} fill="#FFFFFF" stroke="var(--secondary-accent)" strokeWidth={1.25} />
+                            </>
+                          )}
+                          {outS && (
+                            <>
+                              <line x1={ax} y1={ay} x2={outS[0]} y2={outS[1]} stroke="var(--secondary-accent)" strokeWidth={1} />
+                              <circle cx={outS[0]} cy={outS[1]} r={3} fill="#FFFFFF" stroke="var(--secondary-accent)" strokeWidth={1.25} />
+                            </>
+                          )}
+                          <rect
+                            x={ax - 3.5}
+                            y={ay - 3.5}
+                            width={7}
+                            height={7}
+                            rx={a.smooth ? 3.5 : 1}
+                            fill={selA ? "var(--accent)" : "#FFFFFF"}
+                            stroke="var(--accent)"
+                            strokeWidth={1.5}
+                          />
+                        </g>
+                      );
+                    })}
+                </g>
+              );
+            })()}
+
+          {/* Broadcast Aspect-Ratio Framing Guide (matte + terracotta L-brackets + title-safe inner hairline) */}
           {framingRect && (
             <g className="motion-framing-guide" data-testid="motion-framing-guide">
               {/* Outer 4-rect matte */}
@@ -1094,7 +1455,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                 strokeDasharray="4 4"
               />
 
-              {/* 4 Emerald L-shaped registration corner brackets */}
+              {/* 4 Terracotta L-shaped registration corner brackets */}
               <path
                 d={[
                   `M${framingRect.x} ${framingRect.y + 12}V${framingRect.y}H${framingRect.x + 12}`,
@@ -1103,7 +1464,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   `M${framingRect.x + framingRect.w - 12} ${framingRect.y + framingRect.h}H${framingRect.x + framingRect.w}V${framingRect.y + framingRect.h - 12}`,
                 ].join(" ")}
                 fill="none"
-                stroke="var(--green)"
+                stroke="var(--accent)"
                 strokeWidth={2}
                 strokeLinecap="square"
               />
@@ -1205,6 +1566,20 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           })()}
 
         {editing?.type === "text" && <TextEditor node={editing} toScreen={toScreen} pxPerMm={k} />}
+
+        {showRulers && !hasActiveMotion && (
+          <RulersOverlay
+            camera={effectiveCam}
+            cssW={cssW}
+            cssH={cssH}
+            artboard={{ widthMm: doc.artboard.widthMm, heightMm: doc.artboard.heightMm }}
+            pointerMm={pointerMm}
+            guides={doc.artboard.guides ?? []}
+            onAddGuide={addArtboardGuide}
+            onUpdateGuide={updateArtboardGuide}
+            onRemoveGuide={removeArtboardGuide}
+          />
+        )}
       </div>
 
       {proof !== "off" && <ProofLabel />}
@@ -1258,6 +1633,17 @@ function resized(n: SceneNode, w: number, h: number, box: Box): SceneNode {
     case "shape":
     case "labware":
       return { ...n, widthMm: mm3(Math.max(0.5, n.widthMm * sx)), heightMm: mm3(Math.max(0.5, n.heightMm * sy)) };
+    case "vector_path":
+      return {
+        ...n,
+        anchors: n.anchors.map((a) => ({
+          ...a,
+          x: mm3(a.x * sx),
+          y: mm3(a.y * sy),
+          ...(a.inX !== undefined && a.inY !== undefined ? { inX: mm3(a.inX * sx), inY: mm3(a.inY * sy) } : {}),
+          ...(a.outX !== undefined && a.outY !== undefined ? { outX: mm3(a.outX * sx), outY: mm3(a.outY * sy) } : {}),
+        })),
+      };
     case "linked_panel": {
       const s = Math.max(sx, sy);
       return { ...n, widthMm: mm3(n.widthMm * s), heightMm: mm3(n.heightMm * s) };

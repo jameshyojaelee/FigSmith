@@ -5,12 +5,14 @@
 import { X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  detectExternalVectorApps,
   env,
   getNativePrivacyTier,
   listenTauriEvent,
   macTauri,
   syncNativeActiveDocument,
   updateNativeDocumentSensitivity,
+  type DetectedVectorApp,
   type McpDocSyncEvent,
   type UpdateProgressPayload,
 } from "../bridge/platform";
@@ -23,6 +25,7 @@ import {
   cycleTab,
   docStore,
   newBlankDocument,
+  openStudioMotionFigure,
   reopenClosedTab,
   runUpdateCheck,
   shouldSuppressUiMcpEcho,
@@ -32,6 +35,9 @@ import {
 } from "../state/studio";
 import { BioSuiteSheet, CanvasRibbon, DocumentTabBar, Footer, Header } from "./Chrome";
 import { COMMANDS, matches } from "./commands";
+import { ExportHubDialog } from "./ExportHubDialog";
+import { type GuideActionId } from "./guidebookContent";
+import { GuidebookModal, type GuidebookTab } from "./GuidebookModal";
 import { HomeNav, HomeView } from "./HomeView";
 import { Inspector } from "./Inspector";
 import { computeLayout, INSPECTOR_MAX_W, INSPECTOR_MIN_W, INSPECTOR_W, LEFT_MAX_W, LEFT_MIN_W, LEFT_W } from "./layout";
@@ -39,10 +45,12 @@ import { LeftDock, Rail } from "./LeftDock";
 import { LibraryDialog } from "./LibraryDialog";
 import { MotionDock } from "./MotionDock";
 import { MotionExportDialog } from "./MotionExportDialog";
+import { markOnboardingDone } from "./OnboardingChecklist";
 import { CommandPalette, ShortcutsSheet, Toast } from "./Overlays";
 import { PersonalAiDrawer } from "./PersonalAiDrawer";
 import { PlateBuilderDialog } from "./PlateBuilderDialog";
-import { ReviewerSheet } from "./ReviewerSheet";
+import { ReviewerSheet, useReportState } from "./ReviewerSheet";
+import { RichTooltipProvider } from "./RichTooltip";
 import { isTyping, Stage } from "./Stage";
 import { UpdateDialog } from "./UpdateDialog";
 
@@ -162,8 +170,78 @@ export function App() {
   const motionDockOpen = useStudio((s) => s.motionDockOpen);
   const motionDockHeight = useStudio((s) => s.motionDockHeight);
   const motionExportOpen = useStudio((s) => s.motionExportOpen);
+  const guidebookOpen = useStudio((s) => s.guidebookOpen);
+  const guidebookChapter = useStudio((s) => s.guidebookChapter);
+  const exportHubOpen = useStudio((s) => s.exportHubOpen);
+  const exportHubTab = useStudio((s) => s.exportHubTab);
   const tabCount = useStudio((s) => s.tabs.length);
   const docSnap = useDoc();
+  const { report } = useReportState();
+  const [detectedApps, setDetectedApps] = useState<DetectedVectorApp[]>([]);
+
+  useEffect(() => {
+    if (!exportHubOpen) return;
+    let cancelled = false;
+    void detectExternalVectorApps().then((apps) => {
+      if (!cancelled) setDetectedApps(apps);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [exportHubOpen]);
+
+  const handleGuideAction = (actionId: GuideActionId) => {
+    studio.set({ guidebookOpen: false });
+    const ensureStudio = () => {
+      if (!studio.get().hasActiveDoc || studio.get().view === "home") {
+        newBlankDocument("pathway");
+      } else {
+        studio.set({ view: "studio" });
+      }
+    };
+    switch (actionId) {
+      case "new-blank":
+        newBlankDocument("plate");
+        markOnboardingDone("start-plate");
+        return;
+      case "open-lnp-motion":
+        markOnboardingDone("try-motion");
+        void openStudioMotionFigure(
+          "lnp_crispr_in_vivo_3d_motion",
+          "In vivo LNP–CRISPR base editing",
+          "templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
+          "pathway",
+        );
+        return;
+      case "activate-pen":
+        ensureStudio();
+        studio.set({ tool: "pen" });
+        return;
+      case "activate-membrane":
+        ensureStudio();
+        studio.set({ tool: "membrane" });
+        return;
+      case "open-export-hub":
+        ensureStudio();
+        studio.set({ exportHubOpen: true, exportHubTab: "illustrator" });
+        return;
+      case "open-copilot":
+        studio.set({ aiDrawerOpen: true });
+        return;
+      case "open-reviewer":
+        ensureStudio();
+        markOnboardingDone("run-reviewer");
+        studio.set({ reviewerOpen: true, reviewerTab: "checks" });
+        return;
+      case "toggle-rulers":
+        ensureStudio();
+        studio.set({ showRulers: true });
+        return;
+      case "import-file":
+        void A.openDocument();
+        return;
+    }
+  };
 
   const layout = computeLayout(w, h, {
     macTauri,
@@ -196,11 +274,19 @@ export function App() {
   useEffect(() => {
     const el = shellRef.current as (HTMLDivElement & { inert?: boolean }) | null;
     if (!el) return;
-    const isModal = libraryOpen || plateBuilderOpen || reviewerOpen || biosuiteOpen || updateDialogOpen || motionExportOpen;
+    const isModal =
+      libraryOpen ||
+      plateBuilderOpen ||
+      reviewerOpen ||
+      biosuiteOpen ||
+      updateDialogOpen ||
+      motionExportOpen ||
+      guidebookOpen ||
+      exportHubOpen;
     el.inert = isModal;
     if (isModal) el.setAttribute("aria-hidden", "true");
     else el.removeAttribute("aria-hidden");
-  }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen, motionExportOpen]);
+  }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen, motionExportOpen, guidebookOpen, exportHubOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.chrome = chrome;
@@ -297,6 +383,8 @@ export function App() {
         st.biosuiteOpen ||
         st.updateDialogOpen ||
         st.motionExportOpen ||
+        st.guidebookOpen ||
+        st.exportHubOpen ||
         st.shortcutsOpen
       )
         return;
@@ -316,7 +404,7 @@ export function App() {
       }
       if (!typing && e.key === "?") {
         e.preventDefault();
-        studio.set({ shortcutsOpen: !st.shortcutsOpen });
+        studio.set({ guidebookOpen: !st.guidebookOpen, guidebookChapter: null });
         return;
       }
       // Motion Studio timeline shortcuts when MotionDock is open and user is not typing
@@ -478,7 +566,9 @@ export function App() {
   const floatingLibraryInset = layout.left.mode === "rail" && browserOpen ? 268 : 0;
 
   return (
-    <>
+    <RichTooltipProvider
+      onOpenGuide={(chapter) => studio.set({ guidebookOpen: true, guidebookChapter: chapter })}
+    >
       <div
         ref={shellRef}
         className={`studio ${chrome === "light" ? "light" : ""}`}
@@ -646,6 +736,32 @@ export function App() {
       <PlateBuilderDialog />
       <UpdateDialog />
       <MotionExportDialog />
-    </>
+      <ExportHubDialog
+        open={exportHubOpen}
+        onClose={() => studio.set({ exportHubOpen: false })}
+        doc={docSnap.doc}
+        report={report}
+        isDesktop={env.isTauri}
+        detectedApps={detectedApps}
+        initialTab={exportHubTab}
+        onExport={(req) => A.runExportRequest(req)}
+        onCopyIllustrator={() => A.copyForIllustratorAction()}
+        onOpenExternal={(app) => A.openInExternalVectorApp(app)}
+        onOpenMotionExport={() => {
+          playbackStore.pause();
+          studio.set({ exportHubOpen: false, view: "studio", motionDockOpen: true, motionExportOpen: true });
+        }}
+        onOpenReviewer={() => {
+          markOnboardingDone("run-reviewer");
+          studio.set({ exportHubOpen: false, reviewerOpen: true, reviewerTab: "checks" });
+        }}
+      />
+      <GuidebookModal
+        open={guidebookOpen}
+        initialChapter={(guidebookChapter as GuidebookTab | null) ?? undefined}
+        onClose={() => studio.set({ guidebookOpen: false })}
+        onAction={handleGuideAction}
+      />
+    </RichTooltipProvider>
   );
 }

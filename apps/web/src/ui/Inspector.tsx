@@ -82,6 +82,7 @@ import type {
   ShapeNode,
   StrokeDash,
   TextNode,
+  VectorPathNode,
   Well,
 } from "../scene/types";
 import * as A from "../state/actions";
@@ -90,6 +91,7 @@ import { PathPreview } from "./PathPreview";
 import { Picker, type PickerOption } from "./Picker";
 import { formatJournalBadge } from "./PlateBuilderDialog";
 import { LicenseTag } from "./ReviewerSheet";
+import { TransformInspector, type AlignReference } from "./TransformInspector";
 
 export { useReport, useReportState } from "./ReviewerSheet";
 
@@ -270,6 +272,9 @@ export function Inspector({ bodyRef }: { bodyRef?: React.RefObject<HTMLDivElemen
 // TAB 1: DESIGN (Contextual to selection)
 // =========================================================================================
 function DesignTab({ nodes }: { nodes: SceneNode[] }) {
+  const tool = useStudio((s) => s.tool);
+  const [alignTo, setAlignTo] = useState<AlignReference>("selection");
+
   if (nodes.length === 0) {
     return (
       <section className="insp-section">
@@ -289,11 +294,140 @@ function DesignTab({ nodes }: { nodes: SceneNode[] }) {
 
   const single = nodes.length === 1 ? nodes[0] : null;
   const hasPosed = nodes.some(hasPose);
+  const posed = nodes.filter(hasPose);
+  const locked = nodes.some((n) => n.locked);
+  const canFlip = posed.length > 0 && posed.every((n) => n.type !== "text");
+  const canConvertToPath = nodes.some((n) => n.type === "shape" && !n.locked);
+  const canPathfinder =
+    nodes.filter((n) => !n.locked && (n.type === "shape" || n.type === "vector_path")).length >= 2;
+  const styleNode = single && (single.type === "vector_path" || single.type === "shape") ? single : null;
+  const vpNode = single?.type === "vector_path" ? single : null;
+  const shapeNode = single?.type === "shape" ? single : null;
+
+  const updateStyleNodes = (mutator: (n: ShapeNode | VectorPathNode) => ShapeNode | VectorPathNode, label: string) => {
+    const edits = nodes
+      .filter((n): n is ShapeNode | VectorPathNode => !n.locked && (n.type === "shape" || n.type === "vector_path"))
+      .map((n) => ({ op: "put" as const, node: mutator(n) }));
+    if (edits.length) A.commit(edits, label);
+  };
 
   return (
     <>
       {hasPosed && <TransformSection nodes={nodes} />}
       {single && <ContextualDesign node={single} />}
+      {hasPosed && (
+        <section className="insp-section" data-testid="design-transform-inspector">
+          <TransformInspector
+            selectionCount={nodes.length}
+            disabled={locked}
+            canFlip={canFlip}
+            canConvertToPath={canConvertToPath}
+            canPathfinder={canPathfinder}
+            flipX={posed.some((n) => Boolean(n.flipX))}
+            flipY={posed.some((n) => Boolean(n.flipY))}
+            alignTo={alignTo}
+            onAlignToChange={setAlignTo}
+            onFlipHorizontal={() => void A.flipSelection("x")}
+            onFlipVertical={() => void A.flipSelection("y")}
+            onRotateBy={(deg) => void A.rotateSelectionBy(deg)}
+            onAlign={(op, ref) => {
+              const map = {
+                left: "left",
+                "center-h": "center-x",
+                right: "right",
+                top: "top",
+                "middle-v": "center-y",
+                bottom: "bottom",
+                "dist-h": "distribute-h",
+                "dist-v": "distribute-v",
+              } as const;
+              void A.alignSelectionTo(map[op], ref);
+            }}
+            onPathfinder={(op) => void A.applyPathfinder(op)}
+            onConvertToPath={() => void A.convertSelectionToPath()}
+            fill={styleNode?.fill ?? null}
+            stroke={styleNode?.stroke ?? null}
+            strokePt={styleNode?.strokePt}
+            dash={styleNode?.dash}
+            lineCap={vpNode?.lineCap}
+            lineJoin={vpNode?.lineJoin}
+            markerStart={vpNode?.markerStart}
+            markerEnd={vpNode?.markerEnd}
+            cornerRadiusMm={shapeNode ? (shapeNode.cornerRadiusMm ?? shapeNode.radiusMm) : undefined}
+            maxCornerRadiusMm={shapeNode ? Math.min(shapeNode.widthMm, shapeNode.heightMm) / 2 : undefined}
+            eyedropperActive={tool === "eyedropper"}
+            onActivateEyedropper={() => studio.set({ tool: tool === "eyedropper" ? "select" : "eyedropper" })}
+            onChangeFill={
+              styleNode
+                ? (hex) =>
+                    updateStyleNodes(
+                      (n) => ({ ...n, fill: hex ? (hex.toUpperCase() as Paint) : null }),
+                      "Fill color",
+                    )
+                : undefined
+            }
+            onChangeStroke={
+              styleNode
+                ? (hex) =>
+                    updateStyleNodes(
+                      (n) => ({ ...n, stroke: hex ? (hex.toUpperCase() as Paint) : null }),
+                      "Stroke color",
+                    )
+                : undefined
+            }
+            onChangeStrokePt={
+              styleNode
+                ? (pt) => updateStyleNodes((n) => ({ ...n, strokePt: mm3(Math.max(0, pt)) }), "Stroke width")
+                : undefined
+            }
+            onChangeDash={
+              styleNode
+                ? (dash, preset) =>
+                    updateStyleNodes(
+                      (n) =>
+                        n.type === "shape"
+                          ? {
+                              ...n,
+                              dash: dash.length ? dash : undefined,
+                              strokeDash: preset === "solid" ? "solid" : preset === "dotted" ? "dotted" : "dashed",
+                            }
+                          : { ...n, dash: dash.length ? dash : undefined },
+                      "Stroke dash",
+                    )
+                : undefined
+            }
+            onChangeLineCap={
+              vpNode
+                ? (lineCap) => A.updateNode({ ...vpNode, lineCap }, "Stroke cap")
+                : undefined
+            }
+            onChangeLineJoin={
+              vpNode
+                ? (lineJoin) => A.updateNode({ ...vpNode, lineJoin }, "Stroke join")
+                : undefined
+            }
+            onChangeMarkerStart={
+              vpNode
+                ? (markerStart) => A.updateNode({ ...vpNode, markerStart }, "Start marker")
+                : undefined
+            }
+            onChangeMarkerEnd={
+              vpNode
+                ? (markerEnd) => A.updateNode({ ...vpNode, markerEnd }, "End marker")
+                : undefined
+            }
+            onChangeCornerRadius={
+              shapeNode && (shapeNode.kind === "rect" || shapeNode.kind === "callout")
+                ? (r) =>
+                    A.updateNode(
+                      { ...shapeNode, radiusMm: mm3(r), cornerRadiusMm: mm3(r) },
+                      "Corner radius",
+                    )
+                : undefined
+            }
+          />
+        </section>
+      )}
       {hasPosed && <ArrangeSection nodes={nodes} />}
     </>
   );
@@ -641,6 +775,8 @@ function ContextualDesign({ node }: { node: SceneNode }) {
       return <IconDesign node={node} />;
     case "shape":
       return <ShapeDesign node={node} />;
+    case "vector_path":
+      return <VectorPathDesign node={node} />;
     case "text":
       return <TypographyDesign node={node} />;
     case "connector":
@@ -906,6 +1042,36 @@ function ShapeDesign({ node }: { node: ShapeNode }) {
           </div>
         </>
       )}
+    </section>
+  );
+}
+
+function VectorPathDesign({ node }: { node: VectorPathNode }) {
+  const tool = useStudio((s) => s.tool);
+  return (
+    <section className="insp-section" data-testid="design-vector-path">
+      <h3>Vector Path</h3>
+      <div className="row" style={{ marginBottom: 8 }}>
+        <small className="mono grow">
+          {node.anchors.length} anchor{node.anchors.length === 1 ? "" : "s"} · {node.closed ? "Closed" : "Open"}
+        </small>
+        <button
+          type="button"
+          className={`secondary xs ${tool === "direct-select" ? "active" : ""}`}
+          onClick={() => studio.set({ tool: tool === "direct-select" ? "select" : "direct-select" })}
+        >
+          {tool === "direct-select" ? "Done editing" : "Edit anchors (A)"}
+        </button>
+      </div>
+      <div className="row" style={{ gap: 6 }}>
+        <button
+          type="button"
+          className={`secondary xs grow ${node.closed ? "active" : ""}`}
+          onClick={() => A.updateNode({ ...node, closed: !node.closed }, node.closed ? "Open path" : "Close path")}
+        >
+          {node.closed ? "Open path" : "Close path"}
+        </button>
+      </div>
     </section>
   );
 }
@@ -1877,7 +2043,7 @@ function CanvasTab() {
             className={d.artboard.backgroundHex === "#0F172A" ? "active" : ""}
             onClick={() => A.setArtboardBackground("#0F172A")}
           >
-            <span className="swatch-mini" style={{ background: "#111214" }} />
+            <span className="swatch-mini" style={{ background: "#161513" }} />
             Dark Slide
           </button>
         </div>

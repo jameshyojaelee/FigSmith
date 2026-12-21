@@ -31,7 +31,23 @@ import {
 } from "../templates/templates";
 import { viewport } from "./viewport";
 
-export type Tool = "select" | "hand" | "text" | "connector" | "membrane" | "dna" | "frame";
+export type Tool =
+  | "select"
+  | "direct-select"
+  | "hand"
+  | "pen"
+  | "pencil"
+  | "eyedropper"
+  | "text"
+  | "connector"
+  | "membrane"
+  | "dna"
+  | "frame"
+  | "polygon"
+  | "star"
+  | "bracket"
+  | "callout";
+export type ExportHubTabId = "journal" | "illustrator" | "slides" | "archive";
 export type LeftTab = "icons" | "brushes" | "biosuite" | "layers" | "templates";
 export type InspectorTab = "design" | "canvas" | "layers";
 export type ReviewerTab = "checks" | "credits";
@@ -100,7 +116,12 @@ export type StudioState = {
   motionSelectedTrackNodeId: string | null;
   privacyTier: PrivacyTier;
   showGrid: boolean;
+  showRulers: boolean;
   snapEnabled: boolean;
+  guidebookOpen: boolean;
+  guidebookChapter: string | null;
+  exportHubOpen: boolean;
+  exportHubTab: ExportHubTabId;
   zeroOnly: boolean;
   proof: Proof;
   showOriginal: boolean;
@@ -230,7 +251,12 @@ let state: StudioState = {
   motionSelectedTrackNodeId: null,
   privacyTier: loadPref<PrivacyTier>("privacyTier", "open_local_default"),
   showGrid: false,
+  showRulers: loadPref<boolean>("showRulers", false),
   snapEnabled: true,
+  guidebookOpen: false,
+  guidebookChapter: null,
+  exportHubOpen: false,
+  exportHubTab: "journal",
   zeroOnly: false,
   proof: "off",
   showOriginal: false,
@@ -350,6 +376,7 @@ export const studio = {
     if ("leftWidth" in patch) savePref("leftWidth", state.leftWidth);
     if ("inspectorWidth" in patch) savePref("inspectorWidth", state.inspectorWidth);
     if ("motionDockHeight" in patch) savePref("motionDockHeight", state.motionDockHeight);
+    if ("showRulers" in patch) savePref("showRulers", state.showRulers);
     if ("recentDocs" in patch) savePref("recentDocs", state.recentDocs);
     notifyStudio();
   },

@@ -953,7 +953,7 @@ fn layout_workflow(
             flip_x: false, flip_y: false, shadow: false,
             kind: ShapeKind::Ellipse, width_mm: r3(diam), height_mm: r3(diam), radius_mm: 0.0,
             fill: Some(Paint::new("#FFFFFF").expect("paint")), stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5,
-            stroke_dash: None,
+            stroke_dash: None, corner_radius_mm: None, dash: None, sides: None, inner_radius_ratio: None,
         })));
         let (asc, _) = vertical_em();
         b.push(text_node(&pid("num", sid), [cx, y0 + PAD + diam / 2.0 + asc * em * 0.5 - 0.1], &(si + 1).to_string(), body, true, TextAlign::Center, &ink));
@@ -1012,6 +1012,7 @@ fn layout_workflow(
             origin_mm: [r3(x0), r3(ay)], rotation_deg: 0.0, scale: 1.0, flip_x: false, flip_y: false, shadow: false, kind: ShapeKind::Line,
             width_mm: r3((x1 - x0).max(0.001)), height_mm: 0.0, radius_mm: 0.0, fill: None,
             stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5, stroke_dash: None,
+            corner_radius_mm: None, dash: None, sides: None, inner_radius_ratio: None,
         })));
         let (tmin, tmax) = (groups[0].0, groups[groups.len() - 1].0);
         let mut lanes: [Vec<BoxMm>; 2] = [Vec::new(), Vec::new()];
@@ -1023,6 +1024,7 @@ fn layout_workflow(
                 origin_mm: [r3(tx), r3(ay)], rotation_deg: 0.0, scale: 1.0, flip_x: false, flip_y: false, shadow: false, kind: ShapeKind::Line,
                 width_mm: 0.0, height_mm: 1.0, radius_mm: 0.0, fill: None,
                 stroke: Some(Paint::new("stroke").expect("paint")), stroke_pt: 0.5, stroke_dash: None,
+                corner_radius_mm: None, dash: None, sides: None, inner_radius_ratio: None,
             })));
             let label = &labels[gi];
             let mut placed = false;

@@ -91,6 +91,8 @@ fn prim(segs: Vec<Seg>, s: &Style) -> PathPrim {
         dash: s.dash.clone(),
         evenodd: s.evenodd,
         round: s.linecap == Some("round") || s.linejoin == Some("round"),
+        line_cap: None,
+        line_join: None,
     }
 }
 

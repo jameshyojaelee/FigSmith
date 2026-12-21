@@ -42,7 +42,8 @@ export type Preset =
   | "science-2col" | "science-3col" | "cell-1col" | "cell-2col" | "cell-graphical-abstract"
   | "elsevier-graphical-abstract" | "pnas" | "elife" | "plos-pace" | "nih-r01" | "biorxiv" | "poster-48x36";
 
-export type Artboard = { unit: "mm"; widthMm: Mm; heightMm: Mm; bleedMm: Mm; backgroundHex: "#FFFFFF" | "#0F172A" };
+export type ArtboardGuide = { id: Id; axis: "x" | "y"; posMm: Mm };
+export type Artboard = { unit: "mm"; widthMm: Mm; heightMm: Mm; bleedMm: Mm; backgroundHex: "#FFFFFF" | "#0F172A"; guides?: ArtboardGuide[] };
 
 export type JournalSpec = {
   id: Preset; widthMm: Mm; maxHeightMm: Mm; safeHeightMm: Mm; targetPx: Size | null;
@@ -109,9 +110,48 @@ export type ConnectorNode = Base & {
   bendMm?: Mm; badge?: string;
 };
 export type TextNode = Base & Pose & { type: "text"; runs: Run[]; fontPt: Pt; align: "left" | "center" | "right" };
+export type PathAnchor = {
+  x: Mm;
+  y: Mm;
+  inX?: Mm;
+  inY?: Mm;
+  outX?: Mm;
+  outY?: Mm;
+  smooth?: boolean;
+};
+export type StrokeMarker = "none" | "arrow" | "tbar" | "circle" | "diamond";
+export type PathLineCap = "butt" | "round" | "square";
+export type PathLineJoin = "miter" | "round" | "bevel";
+
+export type VectorPathNode = Base & Pose & {
+  type: "vector_path";
+  anchors: PathAnchor[];
+  closed: boolean;
+  fill: Paint | null;
+  stroke: Paint | null;
+  strokePt: Pt;
+  dash?: number[];
+  lineCap?: PathLineCap;
+  lineJoin?: PathLineJoin;
+  markerStart?: StrokeMarker;
+  markerEnd?: StrokeMarker;
+};
+
+export type ShapeKind = "rect" | "ellipse" | "line" | "polygon" | "star" | "callout" | "bracket";
 export type ShapeNode = Base & Pose & {
-  type: "shape"; kind: "rect" | "ellipse" | "line"; widthMm: Mm; heightMm: Mm; radiusMm: Mm;
-  fill: Paint | null; stroke: Paint | null; strokePt: Pt; strokeDash?: StrokeDash;
+  type: "shape";
+  kind: ShapeKind;
+  widthMm: Mm;
+  heightMm: Mm;
+  radiusMm: Mm;
+  cornerRadiusMm?: Mm;
+  fill: Paint | null;
+  stroke: Paint | null;
+  strokePt: Pt;
+  strokeDash?: StrokeDash;
+  dash?: number[];
+  sides?: Int;
+  innerRadiusRatio?: Unit;
 };
 export type LinkedPanelNode = Base & Pose & { type: "linked_panel"; sourceId: Id; widthMm: Mm; heightMm: Mm };
 export type Panel = { frame: Box; letter: string; labelPt: Pt; offsetMm: Point };
@@ -122,7 +162,7 @@ export type ScaleBarNode = Base & {
 };
 export type SceneNode =
   | IconNode | ParametricMembraneNode | ParametricDnaNode | MicroplateNode | LabwareNode
-  | ConnectorNode | TextNode | ShapeNode | LinkedPanelNode | GroupNode | ScaleBarNode;
+  | ConnectorNode | TextNode | ShapeNode | VectorPathNode | LinkedPanelNode | GroupNode | ScaleBarNode;
 export type NodeType = SceneNode["type"];
 export type PosedNode = Exclude<SceneNode, ConnectorNode | ScaleBarNode>;
 

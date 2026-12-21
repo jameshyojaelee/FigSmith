@@ -173,7 +173,7 @@ const ANIMATE_PROMPT_CHIPS: { id: string; label: string; recipe: MotionRecipeId;
     label: "Panel-by-Panel Reveal",
     recipe: "panels",
     prompt:
-      "Create a Panel-by-Panel paper walkthrough: open with a 1.6s full-figure establishing shot, smoothly pan and zoom into each panel in reading order with emerald spotlight focus, reveal internal elements cleanly, and finish with a full-plate overview.",
+      "Create a Panel-by-Panel paper walkthrough: open with a 1.6s full-figure establishing shot, smoothly pan and zoom into each panel in reading order with terracotta spotlight focus, reveal internal elements cleanly, and finish with a full-plate overview.",
   },
   {
     id: "loop",
@@ -582,7 +582,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       }}
     >
       <div className="ai-header">
-        {drawerMode === "animate" ? <Clapperboard size={15} className="green" /> : <Terminal size={15} />}
+        {drawerMode === "animate" ? <Clapperboard size={15} className="accent" /> : <Terminal size={15} />}
         <strong className="grow truncate">Copilot &amp; MCP</strong>
         <span className={`tag ${mcpConnected ? "green" : ""}`} data-testid="mcp-bridge-badge">
           {badgeLabel}

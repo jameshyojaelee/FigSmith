@@ -10,13 +10,36 @@ import {
   copyText,
   downloadBlob,
   env,
+  handoffSvgToExternalApp,
   openFile,
   saveFile,
   setNativePrivacyTier,
+  type ExternalVectorAppId,
   type PrivacyTier,
 } from "../bridge/platform";
 import { creditFor, ensureIconSvg, iconById, registerCustomSvgIcon, retainPlacedIconSvg, type CatalogIcon } from "../catalog/catalog";
 import { buildImportedSvgIcon } from "../catalog/importSvg";
+import {
+  buildIllustratorSvg,
+  copyForIllustrator,
+  extractAdobeAiVectorStream,
+  parseIllustratorSvgToNodes,
+} from "../interop/illustratorBridge";
+import {
+  buildEpsFromSvg,
+  buildPptxBytes,
+  exportSvgToHighDpiJpeg,
+  exportSvgToWebp,
+} from "../interop/universalExport";
+import {
+  buildEditablePlotNodes,
+  decodeTiffToPngDataUrl,
+  detectImportKind,
+  inspectPdfMetadata,
+  parseEpsToNodes,
+  parseTabularData,
+  type PlotChartType,
+} from "../interop/universalImport";
 import { exportPng, exportSvg } from "../render/exportFigure";
 import { mm3, roundAway } from "../scene/canonical";
 import {
@@ -31,6 +54,7 @@ import {
   makePlate,
   makeShape,
   makeText,
+  makeVectorPath,
   reseatDockEdits,
   uniqueId,
 } from "../scene/factory";
@@ -39,6 +63,7 @@ import { artboardFor, JOURNAL_SPECS, PT_TO_MM, themeFor } from "../scene/registr
 import { generateJournalPlate, type PlateGeneratorConfig } from "../templates/plateGenerator";
 import { applyEdits } from "../scene/store";
 import type {
+  ArtboardGuide,
   Edit,
   Finding,
   GroupNode,
@@ -46,14 +71,33 @@ import type {
   Id,
   LabwareKind,
   LinkedPanelNode,
+  Paint,
   Palette,
+  PathAnchor,
   PlateFormat,
   Point,
   Preset,
   Report,
   SceneNode,
+  ShapeNode,
   Source,
+  VectorPathNode,
 } from "../scene/types";
+import {
+  booleanPaths,
+  buildBracketPath,
+  buildCalloutPath,
+  buildEllipsePath,
+  buildPolygonPath,
+  buildRectPath,
+  buildRoundedRectPath,
+  buildStarPath,
+  pathBoundsMm,
+  type BooleanOp,
+} from "../scene/vectorMath";
+import type { ExportRequest } from "../ui/ExportHubDialog";
+import { markOnboardingDone } from "../ui/OnboardingChecklist";
+import type { VectorPathNodeSpec } from "../ui/VectorToolEngine";
 import { docStore, openDocInNewTab, recordRecentDoc, studio, toast } from "./studio";
 import { viewport } from "./viewport";
 
@@ -118,12 +162,40 @@ export function placeIcon(icon: CatalogIcon, at?: { origin: Point; parent: Id | 
   return false;
 }
 
-export type BrushKind = "membrane" | "dna" | "plate" | "connector" | "scalebar" | LabwareKind | "panel" | "text" | "rect" | "ellipse" | "line";
+export type BrushKind =
+  | "membrane"
+  | "dna"
+  | "plate"
+  | "connector"
+  | "scalebar"
+  | LabwareKind
+  | "panel"
+  | "text"
+  | "rect"
+  | "ellipse"
+  | "line"
+  | "polygon"
+  | "star"
+  | "bracket"
+  | "callout";
 
 export function addBrush(kind: BrushKind, opts: { format?: PlateFormat } = {}) {
   const d = doc();
   let node: SceneNode;
-  const size: Record<string, [number, number]> = { membrane: [80, 12], dna: [50, 6], plate: [42, 28], panel: [60, 45], text: [20, 4], rect: [20, 12], ellipse: [20, 12], line: [30, 0] };
+  const size: Record<string, [number, number]> = {
+    membrane: [80, 12],
+    dna: [50, 6],
+    plate: [42, 28],
+    panel: [60, 45],
+    text: [20, 4],
+    rect: [20, 12],
+    ellipse: [20, 12],
+    line: [30, 0],
+    polygon: [18, 18],
+    star: [18, 18],
+    bracket: [24, 6],
+    callout: [28, 16],
+  };
   const [w, h] = size[kind] ?? [10, 20];
   const p = placement(w, h);
   switch (kind) {
@@ -149,6 +221,10 @@ export function addBrush(kind: BrushKind, opts: { format?: PlateFormat } = {}) {
     case "rect":
     case "ellipse":
     case "line":
+    case "polygon":
+    case "star":
+    case "bracket":
+    case "callout":
       node = makeShape(d, p.origin, kind, w, h);
       break;
     case "connector": {
@@ -175,7 +251,10 @@ export function addBrush(kind: BrushKind, opts: { format?: PlateFormat } = {}) {
     default:
       node = makeLabware(d, p.origin, kind as LabwareKind);
   }
-  if (commit(insertEdits(d, node, p.parent), `Add ${kind}`)) studio.set({ selection: [node.id], tool: "select" });
+  if (commit(insertEdits(d, node, p.parent), `Add ${kind}`)) {
+    if (kind === "membrane" || kind === "dna") markOnboardingDone("draw-vector-bio");
+    studio.set({ selection: [node.id], tool: "select" });
+  }
 }
 
 export function updateNode(node: SceneNode, label = "Edit") {
@@ -402,6 +481,20 @@ export function setPreset(preset: Preset) {
         const h = mm3(n.kind === "line" ? n.heightMm * sy : Math.max(0.5, n.heightMm * sy));
         const r = n.kind === "rect" ? mm3(Math.min(n.radiusMm * sIso, w / 2, h / 2)) : 0;
         next = { ...n, originMm: scalePt(n.originMm), widthMm: w, heightMm: h, radiusMm: r };
+        break;
+      }
+      case "vector_path": {
+        next = {
+          ...n,
+          originMm: scalePt(n.originMm),
+          anchors: n.anchors.map((a) => ({
+            ...a,
+            x: mm3(a.x * sx),
+            y: mm3(a.y * sy),
+            ...(a.inX !== undefined && a.inY !== undefined ? { inX: mm3(a.inX * sx), inY: mm3(a.inY * sy) } : {}),
+            ...(a.outX !== undefined && a.outY !== undefined ? { outX: mm3(a.outX * sx), outY: mm3(a.outY * sy) } : {}),
+          })),
+        };
         break;
       }
       case "linked_panel": {
@@ -653,47 +746,523 @@ export async function exportPortableBundle() {
   }
 }
 
-export async function openFilePayload(file: File, handle: import("../bridge/platform").FileSystemFileHandleLike | null = null) {
-  if (/\.svg$/i.test(file.name) || file.type === "image/svg+xml") {
-    const text = await file.text();
-    if (studio.get().view === "home") {
-      const blank = emptyDoc(`import-${Date.now().toString(36)}`, "nature-2col", 120, file.name.replace(/\.svg$/i, "") || "Imported SVG");
-      openDocInNewTab(blank, { fileName: `${blank.title}.figsmith`, saveState: "new" });
-    }
-    await importExternalSvg(text, file.name);
-    return;
+function ensureActiveStudioDoc(fallbackTitle: string) {
+  if (studio.get().view === "home" || !studio.get().hasActiveDoc) {
+    const blank = emptyDoc(`import-${Date.now().toString(36)}`, "nature-2col", 120, fallbackTitle || "Imported Figure");
+    openDocInNewTab(blank, { fileName: `${blank.title}.figsmith`, saveState: "new" });
   }
+}
+
+function normalizeImportedPaint(p: string | null | undefined): Paint | null {
+  if (!p) return null;
+  if (p === "stroke" || /^slot[1-6]$/.test(p)) return p as Paint;
+  if (/^#[0-9A-Fa-f]{6}$/.test(p)) return p.toUpperCase();
+  return null;
+}
+
+function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<string, string>, workDoc: typeof docStore.doc): SceneNode | null {
+  const newId = idMap.get(raw.id) ?? raw.id;
+  const baseFields = {
+    id: newId,
+    name: (raw.name || newId).slice(0, 120),
+    visible: raw.visible ?? true,
+    locked: raw.locked ?? false,
+    opacity: Math.max(0, Math.min(1, roundAway(raw.opacity ?? 1, 4))),
+    creditIds: [] as Id[],
+  };
+  if (raw.type === "vector_path") {
+    const vp = raw as VectorPathNodeSpec;
+    if (!vp.anchors || vp.anchors.length === 0) return null;
+    const fill = normalizeImportedPaint(vp.fill);
+    let stroke = normalizeImportedPaint(vp.stroke);
+    let strokePt = Math.max(0, roundAway(vp.strokePt ?? 1, 3));
+    if (fill === null && (stroke === null || strokePt <= 0)) {
+      stroke = "#1A1917";
+      strokePt = 0.75;
+    }
+    const anchors: PathAnchor[] = vp.anchors.slice(0, 4096).map((a) => {
+      const out: PathAnchor = { x: mm3(a.x), y: mm3(a.y) };
+      if (a.inX !== undefined && a.inY !== undefined) {
+        out.inX = mm3(a.inX);
+        out.inY = mm3(a.inY);
+      }
+      if (a.outX !== undefined && a.outY !== undefined) {
+        out.outX = mm3(a.outX);
+        out.outY = mm3(a.outY);
+      }
+      if (a.smooth !== undefined) out.smooth = Boolean(a.smooth);
+      return out;
+    });
+    const node: VectorPathNode = {
+      ...baseFields,
+      originMm: [mm3(vp.originMm[0]), mm3(vp.originMm[1])],
+      rotationDeg: roundAway(((((vp.rotationDeg ?? 0) + 180) % 360) + 360) % 360 - 180, 3),
+      scale: Math.max(0.001, roundAway(vp.scale ?? 1, 6)),
+      type: "vector_path",
+      anchors,
+      closed: Boolean(vp.closed),
+      fill,
+      stroke,
+      strokePt,
+    };
+    if (vp.dash && vp.dash.length > 0) node.dash = vp.dash.filter((v) => v > 0.001).slice(0, 32).map((v) => mm3(v));
+    if (vp.lineCap) node.lineCap = vp.lineCap;
+    if (vp.lineJoin) node.lineJoin = vp.lineJoin;
+    if (vp.markerStart && vp.markerStart !== "none") node.markerStart = vp.markerStart;
+    if (vp.markerEnd && vp.markerEnd !== "none") node.markerEnd = vp.markerEnd;
+    if (vp.flipX) node.flipX = true;
+    if (vp.flipY) node.flipY = true;
+    return node;
+  }
+  if (raw.type === "shape") {
+    const sh = raw as ShapeNode;
+    const fill = normalizeImportedPaint(sh.fill);
+    let stroke = normalizeImportedPaint(sh.stroke);
+    let strokePt = Math.max(0, roundAway(sh.strokePt ?? 0.75, 3));
+    const w = mm3(Math.max(sh.kind === "line" ? 0 : 0.2, Math.abs(sh.widthMm)));
+    const h = mm3(Math.max(sh.kind === "line" ? 0 : 0.2, Math.abs(sh.heightMm)));
+    if (sh.kind === "line") {
+      if (w === 0 && h === 0) return null;
+      if (stroke === null || strokePt <= 0) {
+        stroke = "#1A1917";
+        strokePt = 0.75;
+      }
+    } else if (fill === null && (stroke === null || strokePt <= 0)) {
+      stroke = "#1A1917";
+      strokePt = 0.75;
+    }
+    const maxR = Math.min(w, h) / 2;
+    const r = sh.kind === "rect" || sh.kind === "callout" ? mm3(Math.max(0, Math.min(sh.radiusMm ?? 0, maxR))) : 0;
+    const node: ShapeNode = {
+      ...baseFields,
+      originMm: [mm3(sh.originMm[0]), mm3(sh.originMm[1])],
+      rotationDeg: roundAway(((((sh.rotationDeg ?? 0) + 180) % 360) + 360) % 360 - 180, 3),
+      scale: Math.max(0.001, roundAway(sh.scale ?? 1, 6)),
+      type: "shape",
+      kind: sh.kind,
+      widthMm: w,
+      heightMm: h,
+      radiusMm: r,
+      fill: sh.kind === "line" ? null : fill,
+      stroke,
+      strokePt,
+    };
+    if (sh.strokeDash) node.strokeDash = sh.strokeDash;
+    if (sh.dash && sh.dash.length > 0) node.dash = sh.dash.filter((v) => v > 0.001).slice(0, 32).map((v) => mm3(v));
+    if (sh.cornerRadiusMm && sh.cornerRadiusMm > 0) node.cornerRadiusMm = mm3(Math.min(sh.cornerRadiusMm, maxR));
+    if (sh.sides) node.sides = Math.max(3, Math.min(64, Math.round(sh.sides)));
+    if (sh.innerRadiusRatio) node.innerRadiusRatio = Math.max(0.05, Math.min(0.99, roundAway(sh.innerRadiusRatio, 4)));
+    return node;
+  }
+  if (raw.type === "text") {
+    const tx = raw as Extract<SceneNode, { type: "text" }>;
+    const runs = tx.runs
+      .filter((r) => r.text && r.text.length > 0)
+      .map((r) => ({
+        text: r.text,
+        bold: Boolean(r.bold),
+        italic: Boolean(r.italic),
+        baseline: r.baseline ?? ("normal" as const),
+        ink: normalizeImportedPaint(r.ink) ?? "#1A1917",
+      }));
+    if (runs.length === 0) return null;
+    return {
+      ...baseFields,
+      originMm: [mm3(tx.originMm[0]), mm3(tx.originMm[1])],
+      rotationDeg: roundAway(((((tx.rotationDeg ?? 0) + 180) % 360) + 360) % 360 - 180, 3),
+      scale: Math.max(0.001, roundAway(tx.scale ?? 1, 6)),
+      type: "text",
+      runs,
+      fontPt: Math.max(2, roundAway(tx.fontPt ?? 7, 3)),
+      align: tx.align ?? "left",
+    };
+  }
+  if (raw.type === "group") {
+    const g = raw as GroupNode;
+    return {
+      ...baseFields,
+      originMm: [mm3(g.originMm[0]), mm3(g.originMm[1])],
+      rotationDeg: roundAway(((((g.rotationDeg ?? 0) + 180) % 360) + 360) % 360 - 180, 3),
+      scale: Math.max(0.001, roundAway(g.scale ?? 1, 6)),
+      type: "group",
+      children: g.children.map((cid) => idMap.get(cid) ?? cid),
+      panel: g.panel,
+    };
+  }
+  void workDoc;
+  return null;
+}
+
+function insertImportedNodeTree(
+  nodesMap: Record<Id, SceneNode | VectorPathNodeSpec>,
+  rootIds: Id[],
+  label: string,
+  offsetMm: Point = [0, 0],
+): Id[] {
+  let work = doc();
+  const idMap = new Map<string, string>();
+  for (const rawId of Object.keys(nodesMap)) {
+    const raw = nodesMap[rawId];
+    const prefix = raw.type === "vector_path" ? "path" : raw.type === "group" ? "group" : raw.type;
+    const fresh = uniqueId(work, prefix);
+    idMap.set(rawId, fresh);
+    work = { ...work, nodes: { ...work.nodes, [fresh]: raw as SceneNode } };
+  }
+  const cleanNodes = new Map<Id, SceneNode>();
+  for (const raw of Object.values(nodesMap)) {
+    const sanitized = sanitizeImportedNode(raw, idMap, work);
+    if (sanitized) cleanNodes.set(sanitized.id, sanitized);
+  }
+  // Prune missing children from groups
+  for (const [id, n] of cleanNodes) {
+    if (n.type === "group") {
+      const validChildren = n.children.filter((cid) => cleanNodes.has(cid));
+      cleanNodes.set(id, { ...n, children: validChildren });
+    }
+  }
+  const mappedRoots = rootIds.map((rid) => idMap.get(rid)).filter((id): id is Id => Boolean(id && cleanNodes.has(id)));
+  if (mappedRoots.length === 0) return [];
+  if (offsetMm[0] !== 0 || offsetMm[1] !== 0) {
+    for (const rid of mappedRoots) {
+      const rn = cleanNodes.get(rid);
+      if (rn && hasPose(rn)) {
+        cleanNodes.set(rid, {
+          ...rn,
+          originMm: [mm3(rn.originMm[0] + offsetMm[0]), mm3(rn.originMm[1] + offsetMm[1])],
+        } as SceneNode);
+      }
+    }
+  }
+  const d = doc();
+  const targetLayer = d.layers.find((l) => !l.locked)?.id ?? d.layers[0].id;
+  const edits: Edit[] = [];
+  for (const n of cleanNodes.values()) edits.push({ op: "put", node: n });
+  edits.push({
+    op: "layers",
+    layers: d.layers.map((l) => (l.id === targetLayer ? { ...l, roots: [...l.roots, ...mappedRoots] } : l)),
+  });
+  if (commit(edits, label)) {
+    studio.set({ selection: mappedRoots, tool: "select" });
+    return mappedRoots;
+  }
+  return [];
+}
+
+async function linkRasterBytesAsPanel(pngBytes: Uint8Array, fileName: string, umPerPx: number | null = null): Promise<boolean> {
+  const blob = new Blob([pngBytes as unknown as BlobPart], { type: "image/png" });
+  const bmp = await createImageBitmap(blob);
+  const px: [number, number] = [bmp.width, bmp.height];
+  bmp.close();
+  if (px[0] * px[1] > 64e6) {
+    toast("Image exceeds the 64-megapixel decode limit.", "error");
+    return false;
+  }
+  const sha = await assets.put(blob);
+  const d = doc();
+  const panelId = targetPanel();
+  const frame = panelId ? (d.nodes[panelId] as Extract<SceneNode, { type: "group" }>).panel!.frame : null;
+  const maxW = frame ? frame.w - 4 : 72;
+  const maxH = frame ? frame.h - 8 : 60;
+  const s = Math.min(maxW / px[0], maxH / px[1]);
+  const w = mm3(Math.max(4, px[0] * s));
+  const h = mm3(Math.max(4, px[1] * s));
+  const origin: Point = frame ? [mm3((frame.w - w) / 2), mm3(6 + (frame.h - 6 - h) / 2)] : placement(w, h).origin;
+  const id = uniqueId(d, "image");
+  const node: LinkedPanelNode = {
+    id,
+    name: fileName.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 120) || id,
+    visible: true,
+    locked: false,
+    opacity: 1,
+    creditIds: [],
+    type: "linked_panel",
+    sourceId: id,
+    widthMm: w,
+    heightMm: h,
+    originMm: origin,
+    rotationDeg: 0,
+    scale: 1,
+  };
+  const source: Source = {
+    selector: { app: "local", file: fileName.replace(/[\\/:]/g, "_"), kind: "image", key: id },
+    render: { preset: d.journalPreset, widthMm: w, heightMm: h, dpi: 300, format: "png" },
+    history: [
+      {
+        sourceSha256: sha,
+        rawInputSha256s: [],
+        reproScriptSha256: null,
+        appVersion: "local",
+        modality: umPerPx ? "fluorescence" : "other",
+        audit: null,
+        media: { mime: "image/png", sha256: sha, bytes: pngBytes.byteLength, nativePx: px, umPerPx, embeddedBarVerified: false },
+      },
+    ],
+  };
+  const ins = insertEdits(d, node, panelId);
+  if (commit([{ op: "bind", node, source }, ...ins.slice(1)], `Import ${fileName}`)) {
+    studio.set({ selection: [id], tool: "select" });
+    toast(`Imported ${fileName} (${px[0]}×${px[1]} px raster panel).`);
+    return true;
+  }
+  return false;
+}
+
+async function rasterFileToPngBytes(file: File): Promise<Uint8Array> {
+  if (file.type === "image/png" || /\.png$/i.test(file.name)) {
+    return new Uint8Array(await file.arrayBuffer());
+  }
+  const bmp = await createImageBitmap(file);
+  const c = document.createElement("canvas");
+  c.width = bmp.width;
+  c.height = bmp.height;
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close();
+  const pngBlob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("PNG convert failed"))), "image/png"));
+  return new Uint8Array(await pngBlob.arrayBuffer());
+}
+
+export function importTabularAsEditablePlot(
+  text: string,
+  fileName: string,
+  chartTypeOverride?: PlotChartType,
+): boolean {
+  const fmt = /\.tsv$/i.test(fileName) ? "tsv" : /\.json$/i.test(fileName) ? "json" : "auto";
+  const table = parseTabularData(text, { format: fmt });
+  if (table.rowCount === 0 || table.colCount === 0) {
+    toast(`No tabular rows detected in ${fileName}.`, "warn");
+    return false;
+  }
+  ensureActiveStudioDoc(fileName.replace(/\.[^.]+$/, ""));
+  const headersLower = table.headers.map((h) => h.toLowerCase());
+  const numCols = table.columns.filter((c) => c.kind === "numeric").length;
+  const inferred: PlotChartType =
+    chartTypeOverride ??
+    (headersLower.some((h) => /log2|fold|fc|p_?val|fdr|padj/.test(h))
+      ? "scatter_volcano"
+      : headersLower.some((h) => /dose|conc|time|day|hour|min/.test(h))
+        ? "line_dose"
+        : numCols >= 4
+          ? "heatmap"
+          : "bar_sd");
+  const w = 78;
+  const h = 54;
+  const p = placement(w, h);
+  const res = buildEditablePlotNodes(table, inferred, p.origin, [w, h], {
+    title: fileName.replace(/\.[^.]+$/, ""),
+    badgeText: "Data",
+  });
+  const nodesMap: Record<Id, SceneNode | VectorPathNodeSpec> = {};
+  for (const n of res.nodes) nodesMap[n.id] = n;
+  const inserted = insertImportedNodeTree(nodesMap, [res.group.id], `Import ${fileName} (${inferred})`);
+  if (inserted.length > 0) {
+    toast(`Imported ${fileName} (${table.rowCount} rows) as editable ${inferred.replace(/_/g, " ")} plot.`);
+    return true;
+  }
+  return false;
+}
+
+export async function pasteIllustratorSvg(svgText: string): Promise<boolean> {
+  try {
+    const d = doc();
+    const parsed = parseIllustratorSvgToNodes(svgText, {
+      widthMm: d.artboard.widthMm,
+      heightMm: d.artboard.heightMm,
+      fitMode: "preserve",
+    });
+    if (parsed.rootIds.length === 0) {
+      return Boolean(await importExternalSvg(svgText, "pasted.svg"));
+    }
+    const inserted = insertImportedNodeTree(
+      parsed.nodes as Record<Id, SceneNode | VectorPathNodeSpec>,
+      parsed.rootIds,
+      `Paste ${parsed.detectedSourceApp} SVG`,
+    );
+    if (inserted.length > 0) {
+      const appLabel = parsed.detectedSourceApp === "unknown" ? "SVG" : parsed.detectedSourceApp;
+      const dpiNote = parsed.detectedDpi ? ` (${parsed.detectedDpi} DPI → exact mm)` : "";
+      toast(`Pasted ${inserted.length} editable object${inserted.length === 1 ? "" : "s"} from ${appLabel}${dpiNote}.`);
+      return true;
+    }
+    return false;
+  } catch {
+    return Boolean(await importExternalSvg(svgText, "pasted.svg"));
+  }
+}
+
+export async function openFilePayload(file: File, handle: import("../bridge/platform").FileSystemFileHandleLike | null = null) {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  // Sniff magic bytes before extension: PK\x03\x04 -> portable .figsmithz ZIP via Rust WASM!
-  if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+  const detected = detectImportKind(file.name, bytes);
+
+  if (detected.kind === "figsmithz" || (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04)) {
     try {
       const d = await wasmRuntime.openPortable(bytes);
       openDocInNewTab(d, { fileName: file.name, fileHandle: handle, saveState: "opened", reuseIfSameDocId: true });
+      markOnboardingDone("start-plate");
       toast(`Opened portable bundle ${file.name} via Rust WASM (100% offline verified).`);
     } catch (e) {
       toast(`Could not open portable bundle: ${(e as Error).message}`, "error");
     }
     return;
   }
+
+  if (detected.kind === "figsmith") {
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      const d = engine.open(text);
+      openDocInNewTab(d, { fileName: file.name, fileHandle: handle, saveState: "opened", reuseIfSameDocId: true });
+      markOnboardingDone("start-plate");
+      const shas = Object.values(d.provenance).flatMap((s) => s.history.map((h) => h.media.sha256));
+      const h = await assets.hydrate([...new Set(shas)]);
+      toast(
+        h.missing.length || h.mismatched.length
+          ? `Opened ${file.name}. ${h.missing.length} media missing, ${h.mismatched.length} quarantined (hash mismatch); geometry kept intact.`
+          : `Opened ${file.name}.`,
+        h.missing.length || h.mismatched.length ? "warn" : "info",
+      );
+    } catch (e) {
+      toast(`Could not open: ${(e as Error).message}`, "error");
+    }
+    return;
+  }
+
+  if (detected.kind === "svg") {
+    const text = new TextDecoder("utf-8").decode(bytes);
+    ensureActiveStudioDoc(file.name.replace(/\.svg$/i, "") || "Imported SVG");
+    try {
+      const parsed = parseIllustratorSvgToNodes(text, {
+        widthMm: doc().artboard.widthMm,
+        heightMm: doc().artboard.heightMm,
+        fitMode: "preserve",
+      });
+      if (parsed.rootIds.length > 0) {
+        const inserted = insertImportedNodeTree(
+          parsed.nodes as Record<Id, SceneNode | VectorPathNodeSpec>,
+          parsed.rootIds,
+          `Import ${file.name}`,
+        );
+        if (inserted.length > 0) {
+          toast(`Imported ${file.name} (${inserted.length} editable vector objects · ${parsed.detectedSourceApp}).`);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to sanitized icon SVG importer
+    }
+    await importExternalSvg(text, file.name);
+    return;
+  }
+
+  if (detected.kind === "ai") {
+    ensureActiveStudioDoc(file.name.replace(/\.ai$/i, "") || "Imported Illustrator");
+    const res = await extractAdobeAiVectorStream(bytes);
+    if (res.ok && res.nodes.length > 0) {
+      const nodesMap: Record<Id, VectorPathNodeSpec> = {};
+      const rootIds: Id[] = [];
+      for (const n of res.nodes) {
+        nodesMap[n.id] = n;
+        rootIds.push(n.id);
+      }
+      insertImportedNodeTree(nodesMap, rootIds, `Import ${file.name}`);
+      toast(`Imported ${res.nodes.length} vector paths from Adobe Illustrator file ${file.name}.`);
+    } else {
+      toast(res.error ?? `Could not extract vectors from ${file.name}. Re-save with "Create PDF Compatible File" or SVG.`, "warn");
+    }
+    return;
+  }
+
+  if (detected.kind === "eps") {
+    ensureActiveStudioDoc(file.name.replace(/\.eps$/i, "") || "Imported EPS");
+    const epsText = new TextDecoder("latin1").decode(bytes);
+    const res = parseEpsToNodes(epsText);
+    if (res.nodes.length > 0) {
+      const nodesMap: Record<Id, SceneNode | VectorPathNodeSpec> = {};
+      const rootIds: Id[] = [];
+      for (const n of res.nodes) {
+        nodesMap[n.id] = n;
+        rootIds.push(n.id);
+      }
+      insertImportedNodeTree(nodesMap, rootIds, `Import ${file.name}`);
+      toast(`Imported ${res.nodes.length} vector paths from EPS ${file.name}.`);
+    } else {
+      toast(`No drawable vector paths found in EPS ${file.name}.`, "warn");
+    }
+    return;
+  }
+
+  if (detected.kind === "pdf") {
+    ensureActiveStudioDoc(file.name.replace(/\.pdf$/i, "") || "Imported PDF");
+    const meta = inspectPdfMetadata(bytes);
+    const aiRes = await extractAdobeAiVectorStream(bytes);
+    if (aiRes.ok && aiRes.nodes.length > 0) {
+      const nodesMap: Record<Id, VectorPathNodeSpec> = {};
+      const rootIds: Id[] = [];
+      for (const n of aiRes.nodes) {
+        nodesMap[n.id] = n;
+        rootIds.push(n.id);
+      }
+      insertImportedNodeTree(nodesMap, rootIds, `Import ${file.name}`);
+      toast(`Extracted ${aiRes.nodes.length} editable vector paths from PDF (${meta.pageCount} page${meta.pageCount === 1 ? "" : "s"}).`);
+    } else {
+      toast(`Inspected PDF (${meta.pageCount} page${meta.pageCount === 1 ? "" : "s"}); export to SVG from your PDF tool for full layer fidelity.`, "warn");
+    }
+    return;
+  }
+
+  if (detected.kind === "tiff") {
+    ensureActiveStudioDoc(file.name.replace(/\.tiff?$/i, "") || "Imported TIFF");
+    try {
+      const decoded = decodeTiffToPngDataUrl(bytes);
+      await linkRasterBytesAsPanel(decoded.pngBytes, file.name, null);
+    } catch (e) {
+      toast(`TIFF decode failed: ${(e as Error).message}`, "error");
+    }
+    return;
+  }
+
+  if (detected.kind === "png" || detected.kind === "jpeg" || detected.kind === "webp") {
+    ensureActiveStudioDoc(file.name.replace(/\.[^.]+$/, "") || "Imported Image");
+    try {
+      const pngBytes = await rasterFileToPngBytes(file);
+      await linkRasterBytesAsPanel(pngBytes, file.name, null);
+    } catch (e) {
+      toast(`Image import failed: ${(e as Error).message}`, "error");
+    }
+    return;
+  }
+
+  if (detected.kind === "csv" || detected.kind === "tsv" || detected.kind === "json") {
+    const text = new TextDecoder("utf-8").decode(bytes);
+    // Check if JSON is actually a .figsmith document
+    if (detected.kind === "json" && text.includes('"schemaVersion"') && text.includes("figsmith-v1.0.0")) {
+      try {
+        const d = engine.open(text);
+        openDocInNewTab(d, { fileName: file.name, fileHandle: handle, saveState: "opened", reuseIfSameDocId: true });
+        toast(`Opened ${file.name}.`);
+        return;
+      } catch {
+        // fall through to tabular data import
+      }
+    }
+    importTabularAsEditablePlot(text, file.name);
+    return;
+  }
+
+  // Final fallback: attempt to open as canonical .figsmith JSON
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const d = engine.open(text);
     openDocInNewTab(d, { fileName: file.name, fileHandle: handle, saveState: "opened", reuseIfSameDocId: true });
-    const shas = Object.values(d.provenance).flatMap((s) => s.history.map((h) => h.media.sha256));
-    const h = await assets.hydrate([...new Set(shas)]);
-    toast(
-      h.missing.length || h.mismatched.length
-        ? `Opened ${file.name}. ${h.missing.length} media missing, ${h.mismatched.length} quarantined (hash mismatch); geometry kept intact.`
-        : `Opened ${file.name}.`,
-      h.missing.length || h.mismatched.length ? "warn" : "info",
-    );
+    toast(`Opened ${file.name}.`);
   } catch (e) {
-    toast(`Could not open: ${(e as Error).message}`, "error");
+    toast(`Unsupported or invalid file (${file.name}): ${(e as Error).message}`, "error");
   }
 }
 
 export async function openDocument() {
-  const picked = await openFile(".figsmith,.figsmithz,.svg,application/json,application/zip,image/svg+xml");
+  const picked = await openFile(
+    ".figsmith,.figsmithz,.svg,.ai,.pdf,.eps,.tif,.tiff,.png,.jpg,.jpeg,.webp,.csv,.tsv,.json,application/json,application/zip,image/svg+xml,image/png,image/jpeg,image/webp,image/tiff,text/csv,text/tab-separated-values,application/pdf",
+  );
   if (!picked) return;
   await openFilePayload(picked.file, picked.handle);
 }
@@ -1365,3 +1934,425 @@ export function insertScientificSymbol(nodeId: Id, symbol: string): boolean {
 
 export const dirtyLabel = () => (docStore.dirty ? "Edited" : "Saved");
 export { env };
+
+// ---------------- Millimeter Artboard Guides ----------------
+export function addArtboardGuide(guide: ArtboardGuide): boolean {
+  const d = doc();
+  const nextGuides = [...(d.artboard.guides ?? []).filter((g) => g.id !== guide.id), { ...guide, posMm: mm3(guide.posMm) }];
+  return commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, guides: nextGuides } }], "Add guide");
+}
+
+export function updateArtboardGuide(id: string, posMm: number): boolean {
+  const d = doc();
+  const cur = d.artboard.guides ?? [];
+  const nextGuides = cur.map((g) => (g.id === id ? { ...g, posMm: mm3(posMm) } : g));
+  return commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, guides: nextGuides } }], "Move guide");
+}
+
+export function removeArtboardGuide(id: string): boolean {
+  const d = doc();
+  const nextGuides = (d.artboard.guides ?? []).filter((g) => g.id !== id);
+  const nextAb = { ...d.artboard };
+  if (nextGuides.length > 0) nextAb.guides = nextGuides;
+  else delete nextAb.guides;
+  return commit([{ op: "layout", preset: d.journalPreset, artboard: nextAb }], "Remove guide");
+}
+
+// ---------------- Vector Path Commit, Flip, Rotate, Shape->Path & Pathfinder ----------------
+export function commitVectorPath(spec: VectorPathNodeSpec, parentId: Id | null = null): VectorPathNode | null {
+  const d = doc();
+  const node = makeVectorPath(d, spec.originMm, spec.anchors, {
+    name: spec.name,
+    closed: spec.closed,
+    fill: (spec.fill as Paint | null) ?? null,
+    stroke: (spec.stroke as Paint | null) ?? "stroke",
+    strokePt: spec.strokePt,
+    dash: spec.dash,
+    lineCap: spec.lineCap,
+    lineJoin: spec.lineJoin,
+    markerStart: spec.markerStart,
+    markerEnd: spec.markerEnd,
+  });
+  if (commit(insertEdits(d, node, parentId), `Draw ${node.name}`)) {
+    markOnboardingDone("draw-vector-bio");
+    studio.set({ selection: [node.id] });
+    return node;
+  }
+  return null;
+}
+
+export function flipSelection(axis: "x" | "y"): boolean {
+  const d = doc();
+  const edits: Edit[] = [];
+  for (const id of studio.get().selection) {
+    const n = d.nodes[id];
+    if (!n || !hasPose(n) || n.locked) continue;
+    const next = axis === "x" ? { ...n, flipX: !n.flipX } : { ...n, flipY: !n.flipY };
+    edits.push({ op: "put", node: next as SceneNode });
+  }
+  return commit(edits, axis === "x" ? "Flip Horizontal" : "Flip Vertical");
+}
+
+export function rotateSelectionBy(deltaDeg: -90 | 90): boolean {
+  const d = doc();
+  const edits: Edit[] = [];
+  for (const id of studio.get().selection) {
+    const n = d.nodes[id];
+    if (!n || !hasPose(n) || n.locked || (n.type === "group" && n.panel)) continue;
+    let deg = n.rotationDeg + deltaDeg;
+    deg = roundAway(((((deg + 180) % 360) + 360) % 360) - 180, 3);
+    if (deg >= 180) deg -= 360;
+    edits.push({ op: "put", node: { ...n, rotationDeg: deg } as SceneNode });
+  }
+  return commit(edits, deltaDeg > 0 ? "Rotate +90°" : "Rotate −90°");
+}
+
+export function alignSelectionTo(action: AlignAction, reference: "selection" | "artboard"): boolean {
+  if (reference === "selection") return alignSelection(action);
+  const d = doc();
+  const pm = parentMap(d);
+  const ids = studio.get().selection;
+  const items = ids
+    .map((id) => ({ n: d.nodes[id], b: worldBounds(d, id, pm) }))
+    .filter((x) => x.n && hasPose(x.n) && !x.n.locked && x.b) as {
+    n: Extract<SceneNode, { originMm: unknown }>;
+    b: NonNullable<ReturnType<typeof worldBounds>>;
+  }[];
+  if (!items.length) return false;
+  if (action === "distribute-h" || action === "distribute-v") return alignSelection(action);
+  const u = { x0: 0, y0: 0, x1: d.artboard.widthMm, y1: d.artboard.heightMm };
+  const shift = (x: (typeof items)[0], dx: number, dy: number): Edit => ({
+    op: "put",
+    node: { ...x.n, originMm: [mm3(x.n.originMm[0] + dx), mm3(x.n.originMm[1] + dy)] } as SceneNode,
+  });
+  const edits = items.map((x) => {
+    switch (action) {
+      case "left":
+        return shift(x, u.x0 - x.b.x, 0);
+      case "right":
+        return shift(x, u.x1 - (x.b.x + x.b.w), 0);
+      case "center-x":
+        return shift(x, (u.x0 + u.x1) / 2 - (x.b.x + x.b.w / 2), 0);
+      case "top":
+        return shift(x, 0, u.y0 - x.b.y);
+      case "bottom":
+        return shift(x, 0, u.y1 - (x.b.y + x.b.h));
+      default:
+        return shift(x, 0, (u.y0 + u.y1) / 2 - (x.b.y + x.b.h / 2));
+    }
+  });
+  return commit(edits, `Align ${action} to Artboard`);
+}
+
+function shapeToLocalAnchors(n: ShapeNode): { anchors: PathAnchor[]; closed: boolean } {
+  const r = n.cornerRadiusMm ?? n.radiusMm;
+  switch (n.kind) {
+    case "rect":
+      return { anchors: r > 0 ? buildRoundedRectPath(n.widthMm, n.heightMm, r) : buildRectPath(n.widthMm, n.heightMm), closed: true };
+    case "ellipse":
+      return { anchors: buildEllipsePath(n.widthMm, n.heightMm), closed: true };
+    case "polygon":
+      return { anchors: buildPolygonPath(n.sides ?? 6, n.widthMm, n.heightMm), closed: true };
+    case "star":
+      return { anchors: buildStarPath(n.sides ?? 5, n.innerRadiusRatio ?? 0.45, n.widthMm, n.heightMm), closed: true };
+    case "callout":
+      return { anchors: buildCalloutPath(n.widthMm, n.heightMm, r > 0 ? r : 2.5), closed: true };
+    case "bracket":
+      return { anchors: buildBracketPath("curly", n.widthMm, n.heightMm), closed: false };
+    case "line":
+      return { anchors: [{ x: 0, y: 0, smooth: false }, { x: mm3(n.widthMm), y: mm3(n.heightMm), smooth: false }], closed: false };
+  }
+}
+
+export function convertSelectionToPath(): Id[] {
+  const d = doc();
+  const pm = parentMap(d);
+  const edits: Edit[] = [];
+  const nextSel: Id[] = [];
+  let work = d;
+  for (const id of studio.get().selection) {
+    const n = d.nodes[id];
+    if (!n || n.type !== "shape" || n.locked) continue;
+    const { anchors, closed } = shapeToLocalAnchors(n);
+    const vp = makeVectorPath(work, n.originMm, anchors, {
+      name: `${n.name} path`,
+      closed,
+      fill: n.kind === "line" || n.kind === "bracket" ? null : n.fill,
+      stroke: n.stroke,
+      strokePt: n.strokePt,
+      dash: n.dash,
+    });
+    vp.rotationDeg = n.rotationDeg;
+    vp.scale = n.scale;
+    vp.opacity = n.opacity;
+    if (n.flipX) vp.flipX = true;
+    if (n.flipY) vp.flipY = true;
+    work = { ...work, nodes: { ...work.nodes, [vp.id]: vp } };
+    const meta = pm.get(id);
+    edits.push({ op: "put", node: vp });
+    if (meta?.parent) {
+      const pg = d.nodes[meta.parent] as GroupNode;
+      edits.push({ op: "put", node: { ...pg, children: pg.children.map((c) => (c === id ? vp.id : c)) } });
+    } else if (meta) {
+      edits.push({
+        op: "layers",
+        layers: d.layers.map((l) => (l.id === meta.layer ? { ...l, roots: l.roots.map((r) => (r === id ? vp.id : r)) } : l)),
+      });
+    }
+    edits.push({ op: "remove", nodeId: id });
+    nextSel.push(vp.id);
+  }
+  if (nextSel.length && commit(edits, "Convert to Vector Path")) {
+    studio.set({ selection: nextSel, tool: "direct-select" });
+    toast("Converted shape to editable cubic Bézier path (Direct Select A).");
+  }
+  return nextSel;
+}
+
+export function applyPathfinder(op: BooleanOp): Id | null {
+  const d = doc();
+  const pm = parentMap(d);
+  const selNodes = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is VectorPathNode | ShapeNode => Boolean(n && !n.locked && (n.type === "vector_path" || n.type === "shape")));
+  if (selNodes.length < 2) {
+    toast("Select at least 2 shapes or vector paths for Pathfinder boolean operations.", "warn");
+    return null;
+  }
+  const toWorldAnchors = (n: VectorPathNode | ShapeNode): PathAnchor[] => {
+    const raw = n.type === "vector_path" ? n.anchors : shapeToLocalAnchors(n).anchors;
+    const m = poseMatrix(n);
+    return raw.map((a) => {
+      const p = applyMat(m, [a.x, a.y]);
+      const out: PathAnchor = { x: mm3(p[0]), y: mm3(p[1]), smooth: a.smooth };
+      if (a.inX !== undefined && a.inY !== undefined) {
+        const inp = applyMat(m, [a.inX, a.inY]);
+        out.inX = mm3(inp[0]);
+        out.inY = mm3(inp[1]);
+      }
+      if (a.outX !== undefined && a.outY !== undefined) {
+        const outp = applyMat(m, [a.outX, a.outY]);
+        out.outX = mm3(outp[0]);
+        out.outY = mm3(outp[1]);
+      }
+      return out;
+    });
+  };
+  let acc = toWorldAnchors(selNodes[0]);
+  for (let i = 1; i < selNodes.length; i++) {
+    acc = booleanPaths(acc, toWorldAnchors(selNodes[i]), op);
+    if (acc.length < 2) break;
+  }
+  if (acc.length < 2) {
+    toast(`Pathfinder ${op} produced an empty region.`, "warn");
+    return null;
+  }
+  const b = pathBoundsMm(acc, true);
+  const localAnchors = acc.map((a) => ({
+    x: mm3(a.x - b.x),
+    y: mm3(a.y - b.y),
+    ...(a.inX !== undefined && a.inY !== undefined ? { inX: mm3(a.inX - b.x), inY: mm3(a.inY - b.y) } : {}),
+    ...(a.outX !== undefined && a.outY !== undefined ? { outX: mm3(a.outX - b.x), outY: mm3(a.outY - b.y) } : {}),
+    ...(a.smooth !== undefined ? { smooth: a.smooth } : {}),
+  }));
+  const first = selNodes[0];
+  const resultNode = makeVectorPath(d, [mm3(b.x), mm3(b.y)], localAnchors, {
+    name: `Pathfinder ${op}`,
+    closed: true,
+    fill: first.fill ?? "#DE7454",
+    stroke: first.stroke ?? "stroke",
+    strokePt: first.strokePt || 0.75,
+  });
+  const parentId = pm.get(first.id)?.parent ?? null;
+  const ins = insertEdits(d, resultNode, parentId);
+  const edits: Edit[] = [...ins, ...selNodes.map((n) => ({ op: "remove" as const, nodeId: n.id }))];
+  if (commit(edits, `Pathfinder ${op}`)) {
+    studio.set({ selection: [resultNode.id], tool: "select" });
+    toast(`Pathfinder ${op} complete.`);
+    return resultNode.id;
+  }
+  return null;
+}
+
+// ---------------- Two-Way Adobe Illustrator Clipboard & Universal Export Hub ----------------
+export async function copyForIllustratorAction(): Promise<boolean> {
+  const d = doc();
+  const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+  const rawSvg = await exportSvg(d, list);
+  const res = await copyForIllustrator(d, rawSvg, {
+    widthMm: d.artboard.widthMm,
+    heightMm: d.artboard.heightMm,
+    title: d.title,
+    journalPreset: d.journalPreset,
+    preserveEditableText: true,
+    includeInkscapeLayerAttrs: true,
+    embedRoundtripMetadata: true,
+  });
+  if (res.ok) {
+    markOnboardingDone("export-or-copy");
+    toast(`Copied for Adobe Illustrator at exact 72 pt/in mm scale (${res.formatsWritten.join(" + ")}). Paste with ⌘V in Illustrator!`);
+    return true;
+  }
+  toast(res.error ?? "Clipboard unavailable — download .ai.svg from Export Hub instead.", "warn");
+  return false;
+}
+
+export async function openInExternalVectorApp(appId: ExternalVectorAppId): Promise<void> {
+  const d = doc();
+  const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+  const rawSvg = await exportSvg(d, list);
+  const aiSvg = buildIllustratorSvg(d, rawSvg, {
+    widthMm: d.artboard.widthMm,
+    heightMm: d.artboard.heightMm,
+    title: d.title,
+    journalPreset: d.journalPreset,
+    preserveEditableText: true,
+    includeInkscapeLayerAttrs: true,
+    embedRoundtripMetadata: true,
+  });
+  const stem = (studio.get().fileName || d.title || "figure")
+    .replace(/\.(figsmith|figsmithz|svg)$/i, "")
+    .replace(/[^A-Za-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "figure";
+
+  try {
+    const res = await handoffSvgToExternalApp(appId, aiSvg, stem);
+    if (res) {
+      markOnboardingDone("export-or-copy");
+      toast(`Opened ${stem}.svg in ${res.displayName} at exact mm scale.`);
+      return;
+    }
+  } catch (e) {
+    toast(`Could not launch ${appId}: ${(e as Error).message}`, "error");
+    return;
+  }
+  // Web fallback: save Illustrator-calibrated SVG directly
+  await saveFile(new Blob([aiSvg], { type: "image/svg+xml" }), `${stem}.ai.svg`, "svg");
+  markOnboardingDone("export-or-copy");
+  toast(`Downloaded ${stem}.ai.svg (72 pt/in Illustrator scale) — open directly in ${appId}.`);
+}
+
+export async function runExportRequest(req: ExportRequest): Promise<void> {
+  const d = doc();
+  const base = (studio.get().fileName || d.title || "figure").replace(/\.(figsmith|figsmithz)$/, "");
+  const credits = creditText(d);
+
+  switch (req.format) {
+    case "pdf":
+      await exportFigure("pdf");
+      markOnboardingDone("export-or-copy");
+      return;
+    case "svg":
+      await exportFigure("svg");
+      markOnboardingDone("export-or-copy");
+      return;
+    case "png":
+      await exportFigure("png", req.dpi);
+      markOnboardingDone("export-or-copy");
+      return;
+    case "tiff":
+      await exportFigure("tiff", 300);
+      markOnboardingDone("export-or-copy");
+      return;
+    case "figsmith":
+      await saveDocument(false);
+      markOnboardingDone("export-or-copy");
+      return;
+    case "figsmithz":
+      await exportPortableBundle();
+      markOnboardingDone("export-or-copy");
+      return;
+    case "illustrator-svg": {
+      const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+      const rawSvg = await exportSvg(d, list);
+      const aiSvg = buildIllustratorSvg(d, rawSvg, {
+        widthMm: d.artboard.widthMm,
+        heightMm: d.artboard.heightMm,
+        title: d.title,
+        journalPreset: d.journalPreset,
+        preserveEditableText: true,
+        includeInkscapeLayerAttrs: true,
+        embedRoundtripMetadata: true,
+      });
+      const out = await saveFile(new Blob([aiSvg], { type: "image/svg+xml" }), `${base}.ai.svg`, "svg");
+      if (out.kind !== "cancelled") {
+        markOnboardingDone("export-or-copy");
+        toast(`Exported ${base}.ai.svg at exact 72 pt/in Adobe Illustrator scale.`);
+      }
+      return;
+    }
+    case "eps": {
+      const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+      const rawSvg = await exportSvg(d, list);
+      const eps = buildEpsFromSvg(rawSvg, d.artboard.widthMm, d.artboard.heightMm, {
+        colorSpace: req.cmyk ? "cmyk" : "rgb",
+        title: d.title,
+        creator: "FigSmith Studio",
+      });
+      const out = await saveFile(new Blob([eps], { type: "application/postscript" }), `${base}.eps`, "eps");
+      if (out.kind !== "cancelled") {
+        markOnboardingDone("export-or-copy");
+        toast(`Exported vector EPS (${req.cmyk ? "CMYK" : "RGB"}) at ${d.artboard.widthMm}×${d.artboard.heightMm} mm.`);
+      }
+      return;
+    }
+    case "pptx": {
+      const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+      const rawSvg = await exportSvg(d, list);
+      const pngBlob = await exportPng(d, list, 300);
+      const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+      const pptxBytes = buildPptxBytes({
+        svgText: rawSvg,
+        pngBytes,
+        widthMm: d.artboard.widthMm,
+        heightMm: d.artboard.heightMm,
+        title: d.title,
+        subtitle: `${d.journalPreset} · ${d.artboard.widthMm} × ${d.artboard.heightMm} mm`,
+        creditsText: credits || undefined,
+      });
+      const out = await saveFile(
+        new Blob([pptxBytes as unknown as BlobPart], {
+          type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        }),
+        `${base}.pptx`,
+        "pptx",
+      );
+      if (out.kind !== "cancelled") {
+        markOnboardingDone("export-or-copy");
+        toast(`Exported PowerPoint slide ${base}.pptx with embedded vector SVG + 300 DPI PNG fallback.`);
+      }
+      return;
+    }
+    case "jpeg": {
+      const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+      const rawSvg = await exportSvg(d, list);
+      const jpgBlob = await exportSvgToHighDpiJpeg(rawSvg, d.artboard.widthMm, d.artboard.heightMm, {
+        dpi: req.dpi,
+        quality: req.quality,
+        backgroundHex: d.artboard.backgroundHex,
+      });
+      const out = await saveFile(jpgBlob, `${base}.jpg`, "jpeg");
+      if (out.kind !== "cancelled") {
+        markOnboardingDone("export-or-copy");
+        toast(`Exported ${req.dpi} DPI JPEG with JFIF physical DPI metadata.`);
+      }
+      return;
+    }
+    case "webp": {
+      const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+      const rawSvg = await exportSvg(d, list);
+      const webpBlob = await exportSvgToWebp(rawSvg, d.artboard.widthMm, d.artboard.heightMm, {
+        dpi: req.dpi,
+        quality: req.quality,
+        backgroundHex: d.artboard.backgroundHex,
+      });
+      const out = await saveFile(webpBlob, `${base}.webp`, "webp");
+      if (out.kind !== "cancelled") {
+        markOnboardingDone("export-or-copy");
+        toast(`Exported ${req.dpi} DPI static WebP.`);
+      }
+      return;
+    }
+  }
+}

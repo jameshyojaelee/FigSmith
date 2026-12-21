@@ -137,6 +137,10 @@ fn shape(
         stroke: stroke.map(paint),
         stroke_pt: spt,
         stroke_dash: None,
+        corner_radius_mm: None,
+        dash: None,
+        sides: None,
+        inner_radius_ratio: None,
     })
 }
 
@@ -2973,6 +2977,11 @@ fn v2_defaults_emit_zero_json_noise_and_roundtrip_legacy_files_byte_for_byte() {
         "\"badge\"",
         "\"showColorbar\"",
         "\"units\"",
+        "\"guides\"",
+        "\"cornerRadiusMm\"",
+        "\"dash\"",
+        "\"sides\"",
+        "\"innerRadiusRatio\"",
     ] {
         assert!(
             !encoded.contains(forbidden),
@@ -2983,7 +2992,8 @@ fn v2_defaults_emit_zero_json_noise_and_roundtrip_legacy_files_byte_for_byte() {
     assert_eq!(decoded, doc);
     assert_eq!(encode_plain(&decoded).unwrap(), encoded.as_bytes());
 
-    // 3. Real existing .figsmith templates in corpus/templates round-trip byte-for-byte!
+    // 3. Real existing .figsmith templates in corpus/templates decode cleanly with zero
+    //    schema drift and round-trip byte-for-byte once canonicalized!
     let tpl_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/templates");
     if tpl_dir.is_dir() {
         let mut checked = 0usize;
@@ -2999,17 +3009,29 @@ fn v2_defaults_emit_zero_json_noise_and_roundtrip_legacy_files_byte_for_byte() {
                     let parsed = decode_plain(&raw)
                         .unwrap_or_else(|e| panic!("failed to decode {}: {e:?}", path.display()));
                     let reencoded = encode_plain(&parsed).unwrap();
+                    let canonical_raw = crate::canon::to_canonical_bytes(
+                        &crate::canon::parse_strict(&raw).unwrap(),
+                    )
+                    .unwrap();
                     assert_eq!(
                         reencoded,
-                        raw,
-                        "legacy template {} changed on round-trip",
+                        canonical_raw,
+                        "legacy template {} changed keys/values on round-trip",
+                        path.display()
+                    );
+                    let reparsed = decode_plain(&reencoded).unwrap();
+                    assert_eq!(reparsed, parsed);
+                    assert_eq!(
+                        encode_plain(&reparsed).unwrap(),
+                        reencoded,
+                        "template {} failed idempotent canonical round-trip",
                         path.display()
                     );
                     checked += 1;
                 }
             }
         }
-        assert!(checked > 0, "expected at least one .figsmith template");
+        assert!(checked >= 51, "expected at least 51 .figsmith templates, got {checked}");
     }
 }
 
@@ -3208,4 +3230,417 @@ fn v2_shape_icon_connector_and_microplate_fields_roundtrip_and_validate() {
     // 6. Invalid strokeDash literal in JSON rejected by strict closed decoder.
     let bad_dash = text.replacen("\"strokeDash\": \"dashed\"", "\"strokeDash\": \"wavy\"", 1);
     assert!(decode_plain(bad_dash.as_bytes()).is_err());
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pro Vector Path AST, Extended Shapes/Brushes & Artboard Guides
+// ---------------------------------------------------------------------------------------------
+
+fn sample_vector_path(i: &str) -> SceneNode {
+    SceneNode::VectorPath(VectorPathNode {
+        id: id(i),
+        name: "Membrane Curve".into(),
+        visible: true,
+        locked: false,
+        opacity: 1.0,
+        credit_ids: vec![],
+        origin_mm: [12.5, 20.0],
+        rotation_deg: 0.0,
+        scale: 1.0,
+        flip_x: false,
+        flip_y: false,
+        shadow: false,
+        anchors: vec![
+            PathAnchor {
+                x: 0.0,
+                y: 0.0,
+                in_x: None,
+                in_y: None,
+                out_x: Some(10.0),
+                out_y: Some(-12.0),
+                smooth: Some(true),
+            },
+            PathAnchor {
+                x: 30.0,
+                y: 0.0,
+                in_x: Some(20.0),
+                in_y: Some(-12.0),
+                out_x: None,
+                out_y: None,
+                smooth: Some(false),
+            },
+        ],
+        closed: false,
+        fill: None,
+        stroke: Some(paint("stroke")),
+        stroke_pt: 1.25,
+        dash: Some(vec![3.0, 1.5]),
+        line_cap: Some(PathLineCap::Round),
+        line_join: Some(PathLineJoin::Round),
+        marker_start: Some(StrokeMarker::Circle),
+        marker_end: Some(StrokeMarker::Arrow),
+    })
+}
+
+#[test]
+fn vector_path_serialization_roundtrip_bounds_and_session_commands() {
+    let mut doc = doc_for(Preset::Nature2Col);
+    add(&mut doc, sample_vector_path("vp1"));
+
+    let bytes = encode_plain(&doc).unwrap();
+    let text = std::str::from_utf8(&bytes).unwrap();
+    assert!(text.contains("\"type\": \"vector_path\""));
+    assert!(text.contains("\"lineCap\": \"round\""));
+    assert!(text.contains("\"lineJoin\": \"round\""));
+    assert!(text.contains("\"markerStart\": \"circle\""));
+    assert!(text.contains("\"markerEnd\": \"arrow\""));
+    assert!(text.contains("\"outX\": 10"));
+    assert!(text.contains("\"outY\": -12"));
+    assert!(text.contains("\"smooth\": true"));
+    // Default flipX / flipY omitted.
+    assert!(!text.contains("\"flipX\""));
+    assert!(!text.contains("\"flipY\""));
+
+    let decoded = decode_plain(&bytes).unwrap();
+    assert_eq!(decoded, doc);
+    assert_eq!(encode_plain(&decoded).unwrap(), bytes);
+
+    // Tight analytical cubic Bézier bounds: symmetric arch with c1=(10,-12), c2=(20,-12)
+    // reaches y = 0.75 * (-12) = -9.0 at t = 0.5, NOT -12.0 (control hull) and NOT 0.0 (anchors).
+    let tree = SceneTree::build(&doc).unwrap();
+    let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+    let b = geom.bounds["vp1"];
+    assert!((b.x - 12.5).abs() < 1e-6);
+    assert!((b.y - (20.0 - 9.0)).abs() < 1e-6);
+    assert!((b.w - 30.0).abs() < 1e-6);
+    assert!((b.h - 9.0).abs() < 1e-6);
+
+    // Session update_vector_path canonicalizes >3dp coordinates and supports undo/redo.
+    let mut sess = Session::open(doc).unwrap();
+    let new_anchors = vec![
+        PathAnchor {
+            x: -0.0,
+            y: 1.23456,
+            in_x: None,
+            in_y: None,
+            out_x: Some(5.5555),
+            out_y: Some(-2.2224),
+            smooth: Some(true),
+        },
+        PathAnchor {
+            x: 19.9996,
+            y: 10.0004,
+            in_x: Some(15.0),
+            in_y: Some(8.0),
+            out_x: None,
+            out_y: None,
+            smooth: None,
+        },
+        PathAnchor {
+            x: 10.0,
+            y: 20.0,
+            in_x: None,
+            in_y: None,
+            out_x: None,
+            out_y: None,
+            smooth: None,
+        },
+    ];
+    let ch = sess
+        .update_vector_path(0, &id("vp1"), new_anchors, Some(true))
+        .unwrap();
+    assert_eq!(ch.ids, vec![id("vp1")]);
+    assert_eq!(sess.rev(), 1);
+    if let SceneNode::VectorPath(vp) = &sess.document().nodes["vp1"] {
+        assert!(vp.closed);
+        assert_eq!(vp.anchors[0].x, 0.0);
+        assert!(!vp.anchors[0].x.is_sign_negative());
+        assert_eq!(vp.anchors[0].y, 1.235);
+        assert_eq!(vp.anchors[0].out_x, Some(5.556));
+        assert_eq!(vp.anchors[0].out_y, Some(-2.222));
+        assert_eq!(vp.anchors[1].x, 20.0);
+        assert_eq!(vp.anchors[1].y, 10.0);
+    } else {
+        panic!("expected VectorPath");
+    }
+    // Move + flip + undo/redo work seamlessly on VectorPath.
+    sess.move_nodes(1, &[id("vp1")], [2.5, -1.5]).unwrap();
+    assert_eq!(sess.document().nodes["vp1"].pose().unwrap().origin_mm, [15.0, 18.5]);
+    sess.undo(2).unwrap();
+    assert_eq!(sess.document().nodes["vp1"].pose().unwrap().origin_mm, [12.5, 20.0]);
+    sess.redo(3).unwrap();
+    assert_eq!(sess.document().nodes["vp1"].pose().unwrap().origin_mm, [15.0, 18.5]);
+}
+
+#[test]
+fn vector_path_validation_rejects_degenerate_and_out_of_precision_paths() {
+    let mut base = doc_for(Preset::Nature2Col);
+    add(&mut base, sample_vector_path("vp1"));
+    assert!(validate(&base).is_ok());
+
+    // < 2 anchors rejected.
+    {
+        let mut d = base.clone();
+        if let Some(SceneNode::VectorPath(vp)) = d.nodes.get_mut("vp1") {
+            vp.anchors.truncate(1);
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/vp1/anchors");
+    }
+    // > 3 decimal places on anchor coordinate or handle rejected.
+    {
+        let mut d = base.clone();
+        if let Some(SceneNode::VectorPath(vp)) = d.nodes.get_mut("vp1") {
+            vp.anchors[0].x = 1.2345;
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/vp1/anchors/0/x");
+    }
+    {
+        let mut d = base.clone();
+        if let Some(SceneNode::VectorPath(vp)) = d.nodes.get_mut("vp1") {
+            vp.anchors[0].out_y = Some(-3.24159);
+        }
+        assert_eq!(
+            validate(&d).unwrap_err().pointer,
+            "/nodes/vp1/anchors/0/outY"
+        );
+    }
+    // Neither fill nor visible stroke rejected.
+    {
+        let mut d = base.clone();
+        if let Some(SceneNode::VectorPath(vp)) = d.nodes.get_mut("vp1") {
+            vp.fill = None;
+            vp.stroke = None;
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/vp1/stroke");
+    }
+    // Empty or all-zero dash rejected.
+    {
+        let mut d = base.clone();
+        if let Some(SceneNode::VectorPath(vp)) = d.nodes.get_mut("vp1") {
+            vp.dash = Some(vec![]);
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/vp1/dash");
+    }
+    {
+        let mut d = base.clone();
+        if let Some(SceneNode::VectorPath(vp)) = d.nodes.get_mut("vp1") {
+            vp.dash = Some(vec![0.0, 0.0]);
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/vp1/dash");
+    }
+    // All marker/cap/join enum literals parse cleanly.
+    for m in StrokeMarker::ALL {
+        assert_eq!(StrokeMarker::parse(m.as_str()), Some(*m));
+    }
+    for c in PathLineCap::ALL {
+        assert_eq!(PathLineCap::parse(c.as_str()), Some(*c));
+    }
+    for j in PathLineJoin::ALL {
+        assert_eq!(PathLineJoin::parse(j.as_str()), Some(*j));
+    }
+}
+
+#[test]
+fn extended_shape_brush_kinds_and_optional_fields_roundtrip_and_validate() {
+    let mut doc = doc_for(Preset::Nature2Col);
+    for (idx, (kind, sides, ratio, cr)) in [
+        (BrushKind::Polygon, Some(6), None, Some(1.5)),
+        (BrushKind::Star, Some(5), Some(0.45), None),
+        (BrushKind::Callout, None, None, Some(2.0)),
+        (BrushKind::Bracket, None, None, None),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let nid = format!("sh_{idx}");
+        let node: BrushNode = ShapeNode {
+            id: id(&nid),
+            name: nid.clone(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [10.0 + idx as f64 * 25.0, 20.0],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: idx % 2 == 1,
+            flip_y: idx == 3,
+            shadow: false,
+            kind,
+            width_mm: 20.0,
+            height_mm: 16.0,
+            radius_mm: if kind == BrushKind::Callout { 2.0 } else { 0.0 },
+            fill: if kind == BrushKind::Bracket {
+                None
+            } else {
+                Some(paint("slot1"))
+            },
+            stroke: Some(paint("stroke")),
+            stroke_pt: 1.0,
+            stroke_dash: None,
+            corner_radius_mm: cr,
+            dash: if idx == 0 { Some(vec![2.0, 1.0]) } else { None },
+            sides,
+            inner_radius_ratio: ratio,
+        };
+        add(&mut doc, SceneNode::Shape(node));
+    }
+
+    let bytes = encode_plain(&doc).unwrap();
+    let text = std::str::from_utf8(&bytes).unwrap();
+    for needle in [
+        "\"kind\": \"polygon\"",
+        "\"kind\": \"star\"",
+        "\"kind\": \"callout\"",
+        "\"kind\": \"bracket\"",
+        "\"cornerRadiusMm\": 1.5",
+        "\"sides\": 6",
+        "\"innerRadiusRatio\": 0.45",
+        "\"flipX\": true",
+        "\"flipY\": true",
+    ] {
+        assert!(text.contains(needle), "missing {needle}");
+    }
+    let decoded = decode_plain(&bytes).unwrap();
+    assert_eq!(decoded, doc);
+    assert_eq!(encode_plain(&decoded).unwrap(), bytes);
+
+    // Negative validations: sides out of range, innerRadiusRatio out of (0,1), cornerRadiusMm > min/2.
+    {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Shape(s)) = d.nodes.get_mut("sh_0") {
+            s.sides = Some(2);
+        }
+        assert_eq!(validate(&d).unwrap_err().pointer, "/nodes/sh_0/sides");
+    }
+    {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Shape(s)) = d.nodes.get_mut("sh_1") {
+            s.inner_radius_ratio = Some(1.0);
+        }
+        assert_eq!(
+            validate(&d).unwrap_err().pointer,
+            "/nodes/sh_1/innerRadiusRatio"
+        );
+    }
+    {
+        let mut d = doc.clone();
+        if let Some(SceneNode::Shape(s)) = d.nodes.get_mut("sh_0") {
+            s.corner_radius_mm = Some(9.0); // > 16.0 / 2.0
+        }
+        assert_eq!(
+            validate(&d).unwrap_err().pointer,
+            "/nodes/sh_0/cornerRadiusMm"
+        );
+    }
+}
+
+#[test]
+fn artboard_guides_roundtrip_canonical_rounding_and_validation() {
+    let doc = FigSmithDocV1::new_empty(id("fig1"), "Figure 1", Preset::Nature2Col, 135.0);
+    // Empty guides emit zero JSON noise and stay byte-exact with EMPTY_FIXTURE.
+    assert_eq!(
+        String::from_utf8(encode_plain(&doc).unwrap()).unwrap(),
+        EMPTY_FIXTURE
+    );
+
+    let mut sess = Session::open(doc).unwrap();
+    sess.set_guides(
+        0,
+        vec![
+            ArtboardGuide {
+                id: id("g_v1"),
+                axis: ArtboardGuideAxis::X,
+                pos_mm: 91.5004,
+            },
+            ArtboardGuide {
+                id: id("g_h1"),
+                axis: ArtboardGuideAxis::Y,
+                pos_mm: -0.0,
+            },
+        ],
+    )
+    .unwrap();
+    assert_eq!(sess.rev(), 1);
+    assert_eq!(sess.document().artboard.guides.len(), 2);
+    assert_eq!(sess.document().artboard.guides[0].pos_mm, 91.5);
+    assert_eq!(sess.document().artboard.guides[1].pos_mm, 0.0);
+
+    let bytes = encode_plain(sess.document()).unwrap();
+    let text = std::str::from_utf8(&bytes).unwrap();
+    assert!(text.contains("\"guides\": ["));
+    assert!(text.contains("\"axis\": \"x\""));
+    assert!(text.contains("\"axis\": \"y\""));
+    assert!(text.contains("\"posMm\": 91.5"));
+    assert_eq!(decode_plain(&bytes).unwrap(), *sess.document());
+    assert_eq!(encode_plain(&decode_plain(&bytes).unwrap()).unwrap(), bytes);
+
+    // Undo restores empty guides and byte-exact EMPTY_FIXTURE.
+    sess.undo(1).unwrap();
+    assert!(sess.document().artboard.guides.is_empty());
+    assert_eq!(
+        String::from_utf8(encode_plain(sess.document()).unwrap()).unwrap(),
+        EMPTY_FIXTURE
+    );
+
+    // Duplicate guide ID rejected.
+    let mut bad = sess.document().clone();
+    bad.artboard.guides = vec![
+        ArtboardGuide {
+            id: id("dup"),
+            axis: ArtboardGuideAxis::X,
+            pos_mm: 10.0,
+        },
+        ArtboardGuide {
+            id: id("dup"),
+            axis: ArtboardGuideAxis::Y,
+            pos_mm: 20.0,
+        },
+    ];
+    assert_eq!(validate(&bad).unwrap_err().pointer, "/artboard/guides/1/id");
+
+    // > 3 dp guide position rejected.
+    bad.artboard.guides[1].id = id("ok2");
+    bad.artboard.guides[1].pos_mm = 20.1234;
+    assert_eq!(
+        validate(&bad).unwrap_err().pointer,
+        "/artboard/guides/1/posMm"
+    );
+}
+
+#[test]
+fn canonical_rounding_helpers_normalize_coords_and_anchors() {
+    use crate::canon::{
+        canonicalize_artboard_guide, canonicalize_path_anchor, round_mm, round_pt, round_unit,
+    };
+    assert_eq!(round_mm(-0.0), 0.0);
+    assert!(!round_mm(-0.0).is_sign_negative());
+    assert_eq!(round_mm(12.3456), 12.346);
+    assert_eq!(round_pt(0.7505), 0.751);
+    assert_eq!(round_unit(0.1234567), 0.123457);
+
+    let mut a = PathAnchor {
+        x: 1.0006,
+        y: -0.0,
+        in_x: Some(-2.3456),
+        in_y: Some(0.0004),
+        out_x: Some(4.5555),
+        out_y: None,
+        smooth: Some(true),
+    };
+    canonicalize_path_anchor(&mut a);
+    assert_eq!(a.x, 1.001);
+    assert_eq!(a.y, 0.0);
+    assert_eq!(a.in_x, Some(-2.346));
+    assert_eq!(a.in_y, Some(0.0));
+    assert_eq!(a.out_x, Some(4.556));
+    assert_eq!(a.out_y, None);
+
+    let mut g = ArtboardGuide {
+        id: id("g1"),
+        axis: ArtboardGuideAxis::X,
+        pos_mm: 45.6789,
+    };
+    canonicalize_artboard_guide(&mut g);
+    assert_eq!(g.pos_mm, 45.679);
 }

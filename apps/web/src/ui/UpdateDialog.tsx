@@ -167,7 +167,7 @@ export function UpdateDialog() {
           ) : info?.status === "up_to_date" ? (
             <div className="card" style={{ padding: "12px" }}>
               <div className="row" style={{ gap: 8 }}>
-                <CheckCircle2 size={16} style={{ color: "var(--accent, #34d399)" }} />
+                <CheckCircle2 size={16} className="green" />
                 <strong>FigSmith v{info.currentVersion} is up to date</strong>
               </div>
               <small className="muted" style={{ display: "block", marginTop: 6 }}>

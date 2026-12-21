@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 /**
- * FigSmith Cinema Commercial V3 — 44.000 s at 60 Hz (1920x1080, 2,640 frames, silent).
- * Hybrid 2x Supersampled Canvas2D (3840x2160) + WebGL2 RGBA16F Paper-Safe Selective Bloom.
+ * FigSmith Cinema Commercial V4 — 44.000 s at 60 Hz (1920x1080, 2,640 frames, silent).
+ * Pure 2x Supersampled Flat-Matte Canvas2D (3840x2160 -> 1920x1080).
+ * Editorial Terracotta & Warm Stone palette + Icon C (Drafting Pen Nib + Bezier Arc).
+ * Zero WebGL bloom, zero neon glow, zero glass reflections.
  *
- * 5-Act Calm Cinema Cut:
- *   Act I     (0.0–6.0 s,   f0..360)    Emerald mark, bilayer + GPCR + B-DNA, clean hero poster f120, 3.4s BioRender alternative hold
- *   Act II    (6.0–13.4 s,  f360..804)  2,020 illustrations · 51 templates grid, Flat <-> Studio 3D wipe, 16 presets + caliper + CVD + 3x loupe
- *   Act III-A (13.4–17.0 s, f804..1020) Unmistakable Full-Bleed "Bring Your Own AI Subscription" hero beat + smooth morph into Copilot
- *   Act III-B (17.0–24.2 s, f1020..1452) Build Figure: Editorial Scientific 3-panel LNP–CRISPR in vivo base editing (183x116mm Nature 2-col) + 100 PASS
- *   Act III-C (24.2–35.4 s, f1452..2124) Motion Studio Showstopper: 4-beat 16s high-res vector zoom/pan playback + 5-lane timeline
- *   Act IV    (35.4–40.2 s, f2124..2412) Your figure. Your file. (3-panel Editorial Scientific card + MP4/WebP/GIF) + Free. Local. Open source.
- *   Act V     (40.2–44.0 s, f2412..2640) FigSmith emblem lockup, SDF-cleared optical rings, legal disclosures, exact loop fade to #07090D
+ * 5-Act Editorial Choreography:
+ *   Act I     (0.0–6.0 s,   f0..360)    Warm espresso-graphite hero, Icon C, matte bilayer + GPCR + B-DNA, poster f120, BioRender alternative hold
+ *   Act II    (6.0–13.4 s,  f360..804)  Warm alabaster print precision: 6-figure grid, Flat <-> Studio 3D wipe, 16 presets + terracotta caliper + CVD + flat 3x loupe
+ *   Act III-A (13.4–17.2 s, f804..1032) Sleek tactile "Bring your own AI subscription" beat + crisp architectural morph into Copilot
+ *   Act III-B (17.2–24.6 s, f1032..1476) Warm matte studio Build Figure: pure-SVG matte Nature Reviews 3-panel LNP–CRISPR + terracotta hairline scan + 100 PASS
+ *   Act III-C (24.6–35.6 s, f1476..2136) Warm matte Motion Studio: 4 zoomed vector beats + flat timeline + 1.5 px terracotta playhead
+ *   Act IV    (35.6–40.2 s, f2136..2412) Your figure. Your file. (matte LNP–CRISPR plate) + Free. Local. Open source.
+ *   Act V     (40.2–44.0 s, f2412..2640) Warm matte endcard, 6% organic biological contour lines, Icon C + FigSmith lockup, legal disclosures, exact loop f0 === f2639
  *
  * Usage:
  *   node scripts/render-figsmith-commercial.mjs --proof           # Render 20 QC stills + contact sheet (~15s)
- *   node scripts/render-figsmith-commercial.mjs --proof=14.8,27.6 # Render selected seconds
+ *   node scripts/render-figsmith-commercial.mjs --proof=2,14.8    # Render selected seconds
  *   node scripts/render-figsmith-commercial.mjs                   # Full 44s 1080p60 master + WebP + poster + QC
  *   node scripts/render-figsmith-commercial.mjs --qc              # Re-verify master & rebuild contact sheet
  */
@@ -57,35 +59,35 @@ const checks = [
   31.80, 34.10, 36.80, 42.00,
 ];
 
-// Exact pure-SVG layer manifest for flagship 183x116 mm Studio 3D LNP-CRISPR template
+// Exact pure-SVG layer manifest for flagship 183x116 mm matte LNP-CRISPR template
 // Each crop box [x0, y0, w, h] in mm encloses the group cleanly with generous margin and renders at 20 px/mm!
 const LNP_LAYERS = [
-  ['lnp_a_header',        'panel_a', ['a_title', 'a_subtitle'],            true,  true,  [0, 0, 183, 15]],
-  ['lnp_comp_circ',       'panel_a', ['a_comp_circ', 'a_comp_circ_lbl'],   false, true,  [0, 8, 68, 44]],
-  ['lnp_comp_cyto',       'panel_a', ['a_comp_cyto', 'a_comp_cyto_lbl'],   false, true,  [66, 8, 64, 44]],
-  ['lnp_a_ann_escape',    'panel_a', ['a_ann_escape'],                     false, true,  [86, 18, 26, 14]],
-  ['lnp_grp_nucleus',     'panel_a', ['grp_nucleus'],                      false, true,  [122, 8, 61, 44]],
-  ['lnp_grp_iv_dose',     'panel_a', ['grp_iv_dose'],                      false, true,  [0, 12, 28, 34]],
-  ['lnp_grp_lnp_circ',    'panel_a', ['grp_lnp_circ'],                     false, true,  [20, 12, 28, 34]],
-  ['lnp_grp_liver',       'panel_a', ['grp_liver'],                        false, true,  [40, 12, 28, 34]],
-  ['lnp_grp_membrane',    'panel_a', ['grp_membrane'],                     false, true,  [48, 8, 40, 46]],
-  ['lnp_grp_endosome',    'panel_a', ['grp_endosome'],                     false, true,  [69, 12, 28, 34]],
-  ['lnp_grp_mrna_escape', 'panel_a', ['grp_mrna_escape'],                  false, true,  [94, 12, 38, 34]],
-  ['lnp_grp_base_editor', 'panel_a', ['grp_base_editor'],                  false, true,  [122, 12, 34, 34]],
-  ['lnp_grp_bdna_target', 'panel_a', ['grp_bdna_target'],                  false, false, [147, 18, 36, 24]],
-  ['lnp_grp_edit_locus',  'panel_a', ['grp_edit_locus'],                   false, true,  [148, 20, 34, 26]],
-  ['lnp_conn_iv_lnp',     'panel_a', ['conn_iv_lnp'],                      false, false, [19, 25, 10, 10]],
-  ['lnp_conn_lnp_liver',  'panel_a', ['conn_lnp_liver'],                   false, false, [39, 25, 10, 10]],
-  ['lnp_conn_liver_endo', 'panel_a', ['conn_liver_endo'],                  false, false, [59, 25, 20, 10]],
-  ['lnp_conn_endo_mrna',  'panel_a', ['conn_endo_mrna'],                   false, false, [88, 25, 22, 10]],
-  ['lnp_conn_mrna_editor','panel_a', ['conn_mrna_editor'],                 false, false, [119, 25, 15, 10]],
-  ['lnp_conn_editor_dna', 'panel_a', ['conn_editor_dna'],                  false, false, [144, 25, 10, 10]],
-  ['lnp_panel_b_frame',   'panel_b', ['panel_b_frame'],                    true,  true,  [0, 54, 92, 62]],
-  ['lnp_panel_b_curve',   'panel_b', ['panel_b_curve'],                    false, true,  [16, 64, 72, 40]],
-  ['lnp_panel_b_points',  'panel_b', ['panel_b_points'],                   false, false, [16, 64, 72, 40]],
-  ['lnp_panel_c_frame',   'panel_c', ['panel_c_frame'],                    true,  true,  [90, 54, 93, 62]],
-  ['lnp_panel_c_offtarget','panel_c',['panel_c_offtarget'],                false, false, [106, 66, 70, 36]],
-  ['lnp_panel_c_alt',     'panel_c', ['panel_c_alt'],                      false, false, [106, 66, 70, 36]],
+  ['lnp_a_header',         'panel_a', ['a_title', 'a_subtitle'],            true,  true,  [0, 0, 183, 15]],
+  ['lnp_comp_circ',        'panel_a', ['a_comp_circ', 'a_comp_circ_lbl'],   false, true,  [0, 8, 68, 44]],
+  ['lnp_comp_cyto',        'panel_a', ['a_comp_cyto', 'a_comp_cyto_lbl'],   false, true,  [66, 8, 64, 44]],
+  ['lnp_a_ann_escape',     'panel_a', ['a_ann_escape'],                     false, true,  [86, 18, 26, 14]],
+  ['lnp_grp_nucleus',      'panel_a', ['grp_nucleus'],                      false, true,  [122, 8, 61, 44]],
+  ['lnp_grp_iv_dose',      'panel_a', ['grp_iv_dose'],                      false, true,  [0, 12, 28, 34]],
+  ['lnp_grp_lnp_circ',     'panel_a', ['grp_lnp_circ'],                     false, true,  [20, 12, 28, 34]],
+  ['lnp_grp_liver',        'panel_a', ['grp_liver'],                        false, true,  [40, 12, 28, 34]],
+  ['lnp_grp_membrane',     'panel_a', ['grp_membrane'],                     false, true,  [48, 8, 40, 46]],
+  ['lnp_grp_endosome',     'panel_a', ['grp_endosome'],                     false, true,  [69, 12, 28, 34]],
+  ['lnp_grp_mrna_escape',  'panel_a', ['grp_mrna_escape'],                  false, true,  [94, 12, 38, 34]],
+  ['lnp_grp_base_editor',  'panel_a', ['grp_base_editor'],                  false, true,  [122, 12, 34, 34]],
+  ['lnp_grp_bdna_target',  'panel_a', ['grp_bdna_target'],                  false, false, [147, 18, 36, 24]],
+  ['lnp_grp_edit_locus',   'panel_a', ['grp_edit_locus'],                   false, true,  [148, 20, 34, 26]],
+  ['lnp_conn_iv_lnp',      'panel_a', ['conn_iv_lnp'],                      false, false, [19, 25, 10, 10]],
+  ['lnp_conn_lnp_liver',   'panel_a', ['conn_lnp_liver'],                   false, false, [39, 25, 10, 10]],
+  ['lnp_conn_liver_endo',  'panel_a', ['conn_liver_endo'],                  false, false, [59, 25, 20, 10]],
+  ['lnp_conn_endo_mrna',   'panel_a', ['conn_endo_mrna'],                   false, false, [88, 25, 22, 10]],
+  ['lnp_conn_mrna_editor', 'panel_a', ['conn_mrna_editor'],                 false, false, [119, 25, 15, 10]],
+  ['lnp_conn_editor_dna',  'panel_a', ['conn_editor_dna'],                  false, false, [144, 25, 10, 10]],
+  ['lnp_panel_b_frame',    'panel_b', ['panel_b_frame'],                    true,  true,  [0, 54, 92, 62]],
+  ['lnp_panel_b_curve',    'panel_b', ['panel_b_curve'],                    false, true,  [16, 64, 72, 40]],
+  ['lnp_panel_b_points',   'panel_b', ['panel_b_points'],                   false, false, [16, 64, 72, 40]],
+  ['lnp_panel_c_frame',    'panel_c', ['panel_c_frame'],                    true,  true,  [90, 54, 93, 62]],
+  ['lnp_panel_c_offtarget','panel_c', ['panel_c_offtarget'],                false, false, [106, 66, 70, 36]],
+  ['lnp_panel_c_alt',      'panel_c', ['panel_c_alt'],                      false, false, [106, 66, 70, 36]],
 ];
 
 const LNP_CROPS = Object.fromEntries(LNP_LAYERS.map(([key, , , , , crop]) => [key, crop]));
@@ -182,7 +184,7 @@ function patchSvgForVectorRender(svgText, widthPx, heightPx, styleBlock, customV
 function sources() {
   const cli = findFigSmithCli();
   const pack = join(root, 'corpus/packs/pack-core-hero.fspack');
-  const artDir = join(scratch, 'art_v3');
+  const artDir = join(scratch, 'art_v4');
   mkdirSync(artDir, { recursive: true });
 
   const fullFontStyle = buildFontStyleBlock(true);
@@ -223,11 +225,11 @@ function sources() {
     }
   }
 
-  // 2. UNCONDITIONAL fresh CLI audit, motion validation, pure-SVG export & layer slicing of flagship Studio 3D LNP-CRISPR template
+  // 2. UNCONDITIONAL fresh CLI audit, motion validation, pure-SVG export & layer slicing of flagship matte LNP-CRISPR template
   const lnpDoc = join(root, 'apps/web/public/templates/showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith');
   assert(existsSync(lnpDoc), 'Missing flagship template: ' + lnpDoc);
 
-  const lnpDir = join(artDir, 'lnp_3d_motion');
+  const lnpDir = join(artDir, 'lnp_editorial_motion');
   const lnpLayersDir = join(lnpDir, 'svg_layers');
   mkdirSync(lnpLayersDir, { recursive: true });
 
@@ -268,7 +270,7 @@ function sources() {
     { cwd: root, stdio: 'pipe' },
   );
 
-  // Slice clean per-layer pure SVGs preserving exact <defs>, Studio 3D gradients, clipPaths, and bundled Arimo + STIX fonts
+  // Slice clean per-layer pure SVGs preserving exact <defs>, clipPaths, and bundled Arimo + STIX fonts
   const manifestPath = join(lnpDir, 'layers_manifest.json');
   writeFileSync(manifestPath, JSON.stringify(LNP_LAYERS));
   const pySliceLnp = `
@@ -355,8 +357,18 @@ for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
     expose(`${key}.svg`, outPath);
   }
 
-  // Whitelisted CC0-1.0 + US-Gov-PD standalone icons (Act I, Act II wipe)
-  expose('favicon.svg', join(root, 'apps/web/public/favicon.svg'));
+  // Warm matte dark-stage recolor of US-Gov-PD 7-TM GPCR (niaid_651.svg) for Act I hero on #161513
+  // (Source file untouched; derived editorial ink SVG lives solely in scratch!)
+  const gpcrRaw = readFileSync(join(root, 'corpus/normalized/niaid_651.svg'), 'utf8');
+  const gpcrDark = gpcrRaw
+    .replaceAll('stroke="#233044"', 'stroke="#EFECE5"')
+    .replaceAll('fill="#e6c45a"', 'fill="#C9934E"')
+    .replaceAll('fill="#050f21"', 'fill="#161513"');
+  const gpcrDarkPath = join(artDir, 'gpcr_dark.svg');
+  writeFileSync(gpcrDarkPath, patchSvgForVectorRender(gpcrDark, 384, 384, ''));
+  expose('gpcr_dark.svg', gpcrDarkPath);
+
+  // Whitelisted CC0-1.0 + US-Gov-PD standalone icons (Act II wipe)
   expose('ed_mito.svg', join(root, 'corpus/editorial_scientific/batch_08/fs_ed_mitochondrion_cutaway.svg'));
   expose('st_mito.svg', join(root, 'corpus/bespoke_studio/batch_08/fs_studio_mitochondrion_cutaway.svg'));
   expose('ed_plate.svg', join(root, 'corpus/editorial_scientific/batch_11/fs_ed_plate_96well.svg'));
@@ -375,9 +387,9 @@ for key, target_panel, keep_ids, keep_letter, _needs_fonts, _crop in specs:
 }
 
 // ---------------------------------------------------------------------------
-// Headless Chrome Hybrid 2x Canvas2D + WebGL2 RGBA16F Selective-Bloom Engine
+// Headless Chrome Pure 2x Supersampled Flat-Matte Canvas2D Engine (ZERO WebGL/Bloom!)
 // ---------------------------------------------------------------------------
-async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
+async function studio({ fonts, W, H, FPS, frames, LNP_CROPS }) {
   const fontSpecs = [
     ...fonts.map(([family, weight]) => [family, weight, '/' + family[0] + weight + '.ttf']),
     ['Arimo', 400, '/A400.ttf'],
@@ -405,14 +417,17 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
 
   window.contact = async (times) => {
     const c = makeCanvas(1992, 1600), ctx = c.getContext('2d');
-    ctx.fillStyle = '#0d1016';
+    ctx.fillStyle = '#161513';
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.imageSmoothingQuality = 'high';
     for (const [k, t] of times.entries()) {
       const x = 18 + 492 * (k % 4);
       const y = 18 + 314 * Math.floor(k / 4);
       ctx.drawImage(await loadImg('qc' + k + '.png'), x, y, 480, 270);
-      ctx.fillStyle = '#b5c3d3';
+      ctx.strokeStyle = '#2B2823';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, 479, 269);
+      ctx.fillStyle = '#A8A298';
       ctx.font = '500 16px "Geist Mono"';
       const f = Math.round(t * FPS);
       ctx.fillText(
@@ -424,201 +439,52 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     return c.toDataURL().split(',')[1];
   };
 
-  // --- WebGL2 RGBA16F Selective-Bloom Compositor ---
-  const glCanvas = makeCanvas(W, H);
-  const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
-  if (!gl?.getExtension('EXT_color_buffer_float')) throw Error('Need WebGL2 + EXT_color_buffer_float');
-  console.log(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL));
-
-  const pre = `#version 300 es
-    precision highp float;
-    const vec2 res = vec2(1920., 1080.);
-    const float PI = 3.14159265359;
-    float sat(float x) { return clamp(x, 0., 1.); }
-    float bell(float x) { return exp(-x * x); }
-    float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
-    float boxClear(vec2 p, vec2 c, vec2 halfExt, float feather) {
-      vec2 q = abs(p - c) - halfExt;
-      float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-      return smoothstep(-2.0, feather, d);
-    }
-  `;
-  const fullVS = `
-    out vec2 uv;
-    void main() {
-      uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-      gl_Position = vec4(2. * uv - 1., 0., 1.);
-    }`;
-
-  function compileProgram(vs, fs) {
-    const p = gl.createProgram();
-    for (const [type, code] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, 'out vec4 frag;\n' + fs]]) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, pre + code);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) + code);
-      gl.attachShader(p, s);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-    const loc = {};
-    return (values = {}, textures = []) => {
-      gl.useProgram(p);
-      for (const [k, v] of Object.entries(values)) {
-        const l = (loc[k] ??= gl.getUniformLocation(p, k));
-        if (typeof v === 'number') gl.uniform1f(l, v);
-        else gl['uniform' + v.length + 'fv'](l, v);
-      }
-      textures.forEach((tex, i) => {
-        gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.uniform1i((loc[i] ??= gl.getUniformLocation(p, 'tex' + i)), i);
-      });
-    };
-  }
-
-  function createTex(w, h, halfFloat = false) {
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (halfFloat) {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
-    } else {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    }
-    return tex;
-  }
-
-  function createSurface(w, h) {
-    const tex = createTex(w, h, true);
-    const fb = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw Error('FBO incomplete');
-    return { fb, tex, w, h };
-  }
-
-  const fboBloom1 = createSurface(480, 270);
-  const fboBloom2 = createSurface(240, 135);
-  const fboBloom3 = createSurface(120, 68);
-  const texScene = createTex(W * 2, H * 2, false);
-  const texEmissive = createTex(960, 540, false);
-
-  const blurDown = compileProgram(fullVS, `
-    in vec2 uv;
-    uniform sampler2D tex0;
-    uniform vec2 delta;
-    void main() {
-      vec3 s = vec3(0.);
-      for (int j = -1; j <= 1; j++) {
-        for (int i = -1; i <= 1; i++) {
-          float w = (i == 0 ? 2. : 1.) * (j == 0 ? 2. : 1.);
-          s += texture(tex0, uv + vec2(float(i), float(j)) * delta).rgb * w;
-        }
-      }
-      frag = vec4(s / 16., 1.);
-    }`);
-
-  const finishProg = compileProgram(fullVS, `
-    in vec2 uv;
-    uniform sampler2D tex0, tex1, tex2, tex3;
-    uniform float fade, bloomGain, ringsAmt, t;
-    uniform vec2 ringsCenter;
-    uniform vec4 bloomMask;
-    void main() {
-      vec2 suv = uv;
-      vec2 p = suv * res;
-
-      // Exact 4-tap supersample box resolve from 3840x2160 Canvas2D -> 1920x1080
-      vec2 px = vec2(0.25 / 1920., 0.25 / 1080.);
-      vec3 c = 0.25 * (
-        texture(tex0, suv + vec2(-px.x, -px.y)).rgb +
-        texture(tex0, suv + vec2( px.x, -px.y)).rgb +
-        texture(tex0, suv + vec2(-px.x,  px.y)).rgb +
-        texture(tex0, suv + vec2( px.x,  px.y)).rgb
-      );
-
-      // Act V concentric optical rings (outer r=464 -> strictly clear of all text & footer boxes!)
-      if (ringsAmt > 0.001) {
-        vec2 d = p - ringsCenter;
-        float r = length(d);
-        float ang = atan(d.y, d.x);
-        float rings =
-          bell((r - 290.) / 1.15) * 0.24 +
-          bell((r - 405.) / 1.25) * 0.44 * (0.58 + 0.42 * sin(ang - t * 0.55)) +
-          bell((r - 464.) / 1.15) * 0.22;
-        float tickAng = mod(ang + PI, PI / 24.) - PI / 48.;
-        float ticks = bell(tickAng / 0.0046) * smoothstep(396., 399., r) * (1. - smoothstep(412., 415., r));
-
-        float textClear =
-          boxClear(p, vec2(960., 516.), vec2(270., 74.), 26.) *
-          boxClear(p, vec2(960., 642.), vec2(265., 34.), 22.) *
-          boxClear(p, vec2(960., 715.), vec2(320., 34.), 24.) *
-          boxClear(p, vec2(960., 933.), vec2(570., 60.), 26.);
-        vec3 ringCol = mix(vec3(0.0392, 0.6745, 0.5020), vec3(0.4314, 0.9059, 0.7176), 0.5 + 0.5 * sin(ang + t * 0.4));
-        c += ringsAmt * textClear * ringCol * (rings * 0.36 + ticks * 0.24) * (1. - smoothstep(0.65, 0.92, luma(c)));
-      }
-
-      // 3-tier isolated selective bloom (masked cleanly across shutters & paper-safe)
-      vec3 bloom = vec3(0.);
-      for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.78539816;
-        vec2 dir = vec2(cos(a), sin(a));
-        bloom += 0.056 * texture(tex1, suv + dir * vec2(0.0022, 0.0039)).rgb;
-        bloom += 0.042 * texture(tex2, suv + dir * vec2(0.0075, 0.0133)).rgb;
-        bloom += 0.026 * texture(tex3, suv + dir * vec2(0.0190, 0.0338)).rgb;
-      }
-      float inMask =
-        smoothstep(bloomMask.x - 0.004, bloomMask.x + 0.004, suv.x) *
-        (1.0 - smoothstep(bloomMask.z - 0.004, bloomMask.z + 0.004, suv.x)) *
-        smoothstep(bloomMask.y - 0.004, bloomMask.y + 0.004, suv.y) *
-        (1.0 - smoothstep(bloomMask.w - 0.004, bloomMask.w + 0.004, suv.y));
-      float paperProtect = mix(1.0, 0.14, smoothstep(0.72, 0.96, luma(c)));
-      vec3 bAdd = bloom * bloomGain * paperProtect * inMask;
-
-      vec3 cHdr = c + bAdd;
-      vec3 knee = max(cHdr - 0.88, 0.0);
-      vec3 cSoft = min(cHdr, 0.88) + 0.12 * (1.0 - exp(-knee * 7.5));
-      c = mix(cHdr, cSoft, smoothstep(0.01, 0.14, luma(bAdd)) * (1.0 - smoothstep(0.75, 0.96, luma(c))));
-
-      float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
-      float darkMask = 1.0 - smoothstep(0.25, 0.70, luma(c));
-      c += ign * (0.55 / 255.) * darkMask;
-
-      vec3 obsidian = vec3(7., 9., 13.) / 255.;
-      frag = vec4(clamp(mix(obsidian, c, fade), 0., 1.), 1.);
-    }`);
-
+  // Pure 2x supersampled Canvas2D (3840x2160 -> crisp high-quality downsample to 1920x1080)
   const c2d = makeCanvas(W * 2, H * 2);
   const g = c2d.getContext('2d', { alpha: false });
   g.scale(2, 2);
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
 
-  const cEm = makeCanvas(960, 540);
-  const em = cEm.getContext('2d', { alpha: false });
-  em.scale(0.5, 0.5);
+  const cOut = makeCanvas(W, H);
+  const dst = cOut.getContext('2d', { alpha: false, willReadFrequently: true });
+  dst.imageSmoothingEnabled = true;
+  dst.imageSmoothingQuality = 'high';
 
-  const pixelBuf = new Uint8Array(W * H * 4);
-
+  // Locked Editorial Terracotta & Warm Stone Palette (ZERO neon emerald, ZERO electric cyan, ZERO cold blue-black!)
   const COL = {
-    obsidian: '#07090D',
-    well: '#0C0F15',
-    lift: '#141923',
-    border: '#27303F',
-    ink: '#111820',
-    desk: '#F8F7F3',
-    paper: '#FFFFFF',
-    ice: '#EEF6FF',
-    secondary: '#BECDE0',
-    graphite: '#475569',
-    mint: '#34D399',
-    mintHi: '#6EE7B7',
-    mintDeep: '#0AAC80',
-    accentLight: '#00664E',
-    cyan: '#38BDF8',
-    amber: '#F59E0B',
+    darkBg:      '#161513', // Warm espresso-graphite stage
+    darkSidebar: '#1E1C19', // Studio sidebar / subtle drafting surface
+    darkWell:    '#1A1816', // Recessed studio canvas well
+    darkCard:    '#201E1B', // Elevated solid tactile surface
+    darkCardAct: '#26231F', // Active tactile card surface
+    darkLift:    '#282521', // Prompt input / elevated chip
+    darkRule:    '#302D28', // Crisp neutral hairline border
+    darkRuleHi:  '#3E3932', // Subtle emphasis hairline border
+    darkGrid:    '#1F1D1A', // Refined matte drafting guide
+
+    paper:       '#F8F6F1', // Warm alabaster light stage
+    sheet:       '#FFFFFF', // Crisp publication figure sheet
+    lightTrack:  '#EFECE4', // Warm stone toggle track
+    lightRule:   '#DDD8CE', // Warm stone hairline border
+
+    ivory:       '#F4F1EA', // Primary warm ink on dark
+    ivorySoft:   '#EFECE5', // Hero biological vector ink
+    warmFog:     '#A8A298', // Secondary warm fog on dark
+    mutedDark:   '#78736A', // Tertiary muted stone on dark
+    ink:         '#1A1917', // Primary charcoal ink on light
+    subLight:    '#5C5851', // Secondary charcoal on light
+    mutedLight:  '#857F76', // Tertiary muted stone on light
+
+    terraDark:   '#DE7454', // Primary brand accent on dark (Warm Editorial Terracotta)
+    terraLight:  '#C85A3A', // Primary brand accent on paper
+    cobaltDark:  '#6794B8', // Secondary editorial accent on dark (Slate Cobalt)
+    cobaltLight: '#3E6B8E', // Secondary editorial accent on paper
+    ochreDark:   '#C9934E', // Warm editorial ochre (hero biology + timeline data lane)
+    ochreLight:  '#B07B36',
+
+    sageDark:    '#4FA082', // Semantic PASS / valid ONLY on dark
+    sageLight:   '#2D7A5F', // Semantic PASS / valid ONLY on light
   };
 
   // Pure deterministic easing helpers
@@ -688,13 +554,13 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     return `#${ch(16)}${ch(8)}${ch(0)}`;
   }
 
-  // Typography helpers
+  // Crisp Typography Helpers (editorial tight tracking on display type, open clarity on UI sizes < 28 px)
   function setFont(ctx, family, weight, size) {
     ctx.font = `${weight} ${size}px "${family}"`;
     if (family === 'Plus Jakarta Sans') {
-      const emTrack = size >= 118 ? -0.044 : size >= 64 ? -0.035 : -0.012;
+      const emTrack = size >= 110 ? -0.044 : size >= 60 ? -0.036 : size >= 28 ? -0.014 : 0;
       ctx.letterSpacing = `${(emTrack * size).toFixed(2)}px`;
-      ctx.wordSpacing = size >= 64 ? `${(0.055 * size).toFixed(2)}px` : '0px';
+      ctx.wordSpacing = size >= 60 ? `${(0.05 * size).toFixed(2)}px` : '0px';
     } else if (family === 'Geist Mono') {
       ctx.letterSpacing = `${(0.015 * size).toFixed(2)}px`;
       ctx.wordSpacing = '0px';
@@ -744,176 +610,109 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     return w;
   }
 
-  function emitGlowDot(x, y, radius = 9, color = COL.mint, alpha = 1, haloRadius = 46, coreScale = 2.2) {
+  // -------------------------------------------------------------------------
+  // LOCKED BRAND ICON — Icon C (Drafting Pen Nib + Bezier Arc)
+  // Exact 64x64 architectural coordinates matching assets/brand/figsmith-app-icon.svg.
+  // -------------------------------------------------------------------------
+  function drawIconC(cx, cy, size, opts = {}) {
+    const {
+      alpha = 1,
+      tile = true,
+      tileBg = '#1D1B18',
+      tileBorder = '#332F2A',
+      dark = true,
+      scale = 1,
+    } = opts;
     if (alpha <= 0.001) return;
+
+    const sc = (size / 64) * scale;
+    const inkStroke = dark ? COL.ivory : COL.ink;
+    const terra = dark ? COL.terraDark : COL.terraLight;
+    const cobalt = dark ? COL.cobaltDark : COL.cobaltLight;
+    const nibFill = dark ? 'rgba(222, 116, 84, 0.16)' : 'rgba(200, 90, 58, 0.14)';
+
     g.save();
     g.globalAlpha *= clamp(alpha);
-    const grd = g.createRadialGradient(x, y, 0, x, y, radius * coreScale);
-    grd.addColorStop(0, '#FFFFFF');
-    grd.addColorStop(0.38, color === COL.cyan ? '#BAE6FD' : COL.mintHi);
-    grd.addColorStop(0.7, color);
-    grd.addColorStop(1, 'rgba(52, 211, 153, 0)');
-    g.fillStyle = grd;
-    g.beginPath();
-    g.arc(x, y, radius * coreScale, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#FFFFFF';
-    g.beginPath();
-    g.arc(x, y, radius * 0.45, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
+    g.translate(cx, cy);
+    g.scale(sc, sc);
+    g.translate(-32, -32);
 
-    em.save();
-    em.globalAlpha *= clamp(alpha);
-    const eGrd = em.createRadialGradient(x, y, 0, x, y, haloRadius);
-    eGrd.addColorStop(0, color === COL.cyan ? '#BAE6FD' : '#A7F3D0');
-    eGrd.addColorStop(0.32, color);
-    eGrd.addColorStop(1, 'rgba(0,0,0,0)');
-    em.fillStyle = eGrd;
-    em.beginPath();
-    em.arc(x, y, haloRadius, 0, Math.PI * 2);
-    em.fill();
-    em.restore();
-  }
-
-  function drawPaperFocalPin(x, y, alpha = 1, radiusScale = 1) {
-    if (alpha <= 0.001) return;
-    g.save();
-    g.globalAlpha *= clamp(alpha);
-    g.fillStyle = COL.accentLight;
-    g.beginPath(); g.arc(x, y, 6.8 * radiusScale, 0, Math.PI * 2); g.fill();
-    g.fillStyle = COL.mint;
-    g.beginPath(); g.arc(x, y, 4.3 * radiusScale, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#FFFFFF';
-    g.beginPath(); g.arc(x - 1.0 * radiusScale, y - 1.0 * radiusScale, 1.6 * radiusScale, 0, Math.PI * 2); g.fill();
-    g.restore();
-
-    em.save();
-    em.globalAlpha *= clamp(alpha) * 0.42;
-    const eGrd = em.createRadialGradient(x, y, 0, x, y, 18 * radiusScale);
-    eGrd.addColorStop(0, '#6EE7B7');
-    eGrd.addColorStop(0.45, COL.mint);
-    eGrd.addColorStop(1, 'rgba(0,0,0,0)');
-    em.fillStyle = eGrd;
-    em.beginPath(); em.arc(x, y, 18 * radiusScale, 0, Math.PI * 2); em.fill();
-    em.restore();
-  }
-
-  function emitGlowLine(x1, y1, x2, y2, color, width = 3, alpha = 1, glowW = 18, cap = 'round') {
-    if (alpha <= 0.001) return;
-    g.save();
-    g.globalAlpha *= clamp(alpha);
-    g.strokeStyle = color;
-    g.lineWidth = width;
-    g.lineCap = cap;
-    g.beginPath();
-    g.moveTo(x1, y1);
-    g.lineTo(x2, y2);
-    g.stroke();
-    g.restore();
-
-    em.save();
-    em.globalAlpha *= clamp(alpha);
-    em.strokeStyle = color;
-    em.lineWidth = glowW;
-    em.lineCap = cap;
-    em.beginPath();
-    em.moveTo(x1, y1);
-    em.lineTo(x2, y2);
-    em.stroke();
-    em.restore();
-  }
-
-  function emitLandingRipple(x, y, u, maxR = 42, color = COL.mint) {
-    if (u <= 0 || u >= 1) return;
-    const r = lerp(6, maxR, A(u));
-    const a = (1 - u) * (1 - u) * 0.82;
-    g.save();
-    g.globalAlpha = a;
-    g.strokeStyle = color;
-    g.lineWidth = lerp(2.6, 1.0, u);
-    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
-    g.restore();
-
-    em.save();
-    em.globalAlpha = a * 0.65;
-    em.strokeStyle = color;
-    em.lineWidth = 6;
-    em.beginPath(); em.arc(x, y, r, 0, Math.PI * 2); em.stroke();
-    em.restore();
-  }
-
-  const bladeOuter = new Path2D('M1 16C1 7.7 5.7 2 14 2H22L16.25 7.75H12C6 7.75 3 11 1 16Z');
-  const bladeCut = new Path2D('M1 16Q5 3 22 2L16.25 7.75H12C6 7.75 3 11 1 16Z');
-
-  function drawFigSmithMark(cx, cy, size, opts = {}) {
-    const { alpha = 1, arcRotRad = 0, showCenterDot = true, glow = 0.72 } = opts;
-    if (alpha <= 0.001) return;
-    const sc = size / 24;
-
-    const paint = (ctx, isEmissive) => {
-      ctx.save();
-      ctx.globalAlpha *= clamp(alpha);
-      ctx.translate(cx, cy);
-      ctx.scale(sc, sc);
-      ctx.translate(-12, -12);
-
-      const gArc = ctx.createLinearGradient(3, 14, 15, 1);
-      gArc.addColorStop(0, '#0AAC80');
-      gArc.addColorStop(0.6, '#34D399');
-      gArc.addColorStop(1, '#6EE7B7');
-
-      const gCut = ctx.createLinearGradient(6, 11, 22, 2);
-      gCut.addColorStop(0, '#00946E');
-      gCut.addColorStop(0.67, '#08B17F');
-      gCut.addColorStop(1, '#10B981');
-
-      const gNode = ctx.createLinearGradient(0, 0, 8.4, 24);
-      gNode.addColorStop(0, '#4EE7AC');
-      gNode.addColorStop(1, '#10B981');
-
-      ctx.save();
-      ctx.translate(12, 12);
-      ctx.rotate(-arcRotRad);
-      ctx.translate(-12, -12);
-      ctx.fillStyle = isEmissive ? '#34D399' : gArc;
-      ctx.fill(bladeOuter);
-      if (!isEmissive) { ctx.fillStyle = gCut; ctx.fill(bladeCut); }
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(12, 12);
-      ctx.rotate(Math.PI + arcRotRad);
-      ctx.translate(-12, -12);
-      ctx.fillStyle = isEmissive ? '#34D399' : gArc;
-      ctx.fill(bladeOuter);
-      if (!isEmissive) { ctx.fillStyle = gCut; ctx.fill(bladeCut); }
-      ctx.restore();
-
-      if (showCenterDot) {
-        ctx.fillStyle = isEmissive ? '#6EE7B7' : gNode;
-        ctx.beginPath();
-        ctx.arc(12, 12, 2.55, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    };
-
-    paint(g, false);
-    if (glow > 0.01) {
-      em.save();
-      em.globalAlpha *= clamp(glow);
-      paint(em, true);
-      em.restore();
+    if (tile) {
+      g.fillStyle = tileBg;
+      g.beginPath();
+      g.roundRect(0, 0, 64, 64, 15);
+      g.fill();
+      g.strokeStyle = tileBorder;
+      g.lineWidth = 1.5;
+      g.stroke();
     }
+
+    // 1. Graceful Slate-Cobalt Bezier control arc overhead + two terminal anchor dots
+    g.strokeStyle = cobalt;
+    g.lineWidth = 2.1;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(11.5, 20);
+    g.bezierCurveTo(17, 12.6, 24, 9.5, 32, 9.5);
+    g.bezierCurveTo(40, 9.5, 47, 12.6, 52.5, 20);
+    g.stroke();
+
+    g.fillStyle = cobalt;
+    for (const [ax, ay] of [[11.5, 20], [52.5, 20]]) {
+      g.beginPath();
+      g.arc(ax, ay, 2.8, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // 2. Crisp drafting pen nib: (32,13)->(48,35)->(40.5,49)->(23.5,49)->(16,35)
+    g.beginPath();
+    g.moveTo(32, 13);
+    g.lineTo(48, 35);
+    g.lineTo(40.5, 49);
+    g.lineTo(23.5, 49);
+    g.lineTo(16, 35);
+    g.closePath();
+    g.fillStyle = nibFill;
+    g.fill();
+    g.strokeStyle = inkStroke;
+    g.lineWidth = 2.45;
+    g.lineJoin = 'round';
+    g.stroke();
+
+    // 3. Center nib slit from tip (32, 13.8) down to nucleus node (32, 30.6)
+    g.strokeStyle = inkStroke;
+    g.lineWidth = 2.05;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(32, 13.8);
+    g.lineTo(32, 30.6);
+    g.stroke();
+
+    // 4. Solid terracotta nucleus circle: (32, 35.5), r=5.4
+    g.fillStyle = terra;
+    g.beginPath();
+    g.arc(32, 35.5, 5.4, 0, Math.PI * 2);
+    g.fill();
+
+    // 5. Flat ferrule bar at y = 53
+    g.strokeStyle = inkStroke;
+    g.lineWidth = 2.55;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(22.5, 53);
+    g.lineTo(41.5, 53);
+    g.stroke();
+
+    g.restore();
   }
 
+  // Flat-matte editorial phospholipid bilayer (ZERO radial specular bubbles, ZERO neon emerald!)
   function drawBilayer(P, opts = {}) {
     const {
-      progress = 1, pitch = 16.5, halfThick = 24, headR = 6.2,
-      style = 'studio', dockT = null, dockGap = 52, darkBg = true, alpha = 1,
+      progress = 1, pitch = 16.8, halfThick = 24, headR = 6.0,
+      style = 'darkHero', dockT = null, dockGap = 52, darkBg = true, alpha = 1,
     } = opts;
-    if (progress <= 0.005 || alpha <= 0.001) return;
+    if (progress <= 0.005 || alpha <= 0.001) return null;
     const lut = arcLut(P, 220);
     const L = lut.total;
     const maxS = L * clamp(progress);
@@ -923,7 +722,8 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     g.globalAlpha *= clamp(alpha);
     const count = Math.floor(L / pitch);
 
-    if (style !== 'blueprint' && count > 1) {
+    // Subtle matte hydrophobic core band
+    if (count > 1) {
       const sFirst = 0.5 * pitch;
       const sLast = Math.min(maxS, (count - 0.5) * pitch);
       const segments =
@@ -931,7 +731,11 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
           ? [[sFirst, Math.min(sLast, gapCenter - dockGap)], [Math.max(sFirst, gapCenter + dockGap), sLast]]
           : [[sFirst, sLast]];
 
-      g.fillStyle = style === 'editorial' ? 'rgba(148, 163, 184, 0.16)' : 'rgba(52, 211, 153, 0.12)';
+      g.fillStyle = style === 'darkHero'
+        ? 'rgba(103, 148, 184, 0.085)'
+        : style === 'editorial'
+          ? 'rgba(148, 163, 184, 0.14)'
+          : 'rgba(62, 107, 142, 0.13)';
       for (const [segA, segB] of segments) {
         if (segB - segA < 6) continue;
         const steps = Math.max(8, Math.round((segB - segA) / 10));
@@ -942,8 +746,8 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
           const pt = cubicPt(P, u);
           const [tx, ty] = cubicTan(P, u);
           const nx = -ty, ny = tx;
-          topPts.push([pt[0] + nx * (halfThick - headR * 0.6), pt[1] + ny * (halfThick - headR * 0.6)]);
-          botPts.push([pt[0] - nx * (halfThick - headR * 0.6), pt[1] - ny * (halfThick - headR * 0.6)]);
+          topPts.push([pt[0] + nx * (halfThick - headR * 0.55), pt[1] + ny * (halfThick - headR * 0.55)]);
+          botPts.push([pt[0] - nx * (halfThick - headR * 0.55), pt[1] - ny * (halfThick - headR * 0.55)]);
         }
         g.beginPath();
         g.moveTo(topPts[0][0], topPts[0][1]);
@@ -958,7 +762,7 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       const s = (k + 0.5) * pitch;
       if (s > maxS) break;
       if (Math.abs(s - gapCenter) < dockGap) continue;
-      const a = A((maxS - s) / 42);
+      const a = A((maxS - s) / 40);
       if (a <= 0.01) continue;
 
       const u = lut.uAt(s);
@@ -970,14 +774,15 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
         const hx = pt[0] + side * nx * halfThick;
         const hy = pt[1] + side * ny * halfThick;
 
+        // Dual wavy fatty-acid tails
         g.strokeStyle = darkBg
-          ? `rgba(176, 198, 218, ${(0.56 * a).toFixed(3)})`
-          : style === 'editorial' ? '#64748B' : '#475569';
-        g.lineWidth = style === 'editorial' ? 1.45 : 1.75;
+          ? `rgba(184, 178, 168, ${(0.58 * a).toFixed(3)})`
+          : style === 'editorial' ? '#707B88' : '#4E5B69';
+        g.lineWidth = style === 'editorial' ? 1.45 : 1.65;
         g.lineCap = 'round';
         for (const off of [-0.42, 0.42]) {
-          const sx = hx - side * nx * (headR * 0.9) + tx * headR * off;
-          const sy = hy - side * ny * (headR * 0.9) + ty * headR * off;
+          const sx = hx - side * nx * (headR * 0.88) + tx * headR * off;
+          const sy = hy - side * ny * (headR * 0.88) + ty * headR * off;
           const ex = pt[0] + side * nx * 3.5 + tx * headR * off * 0.8;
           const ey = pt[1] + side * ny * 3.5 + ty * headR * off * 0.8;
           const mx = (sx + ex) * 0.5 + tx * (off > 0 ? 2.4 : -2.4);
@@ -988,35 +793,38 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
           g.stroke();
         }
 
-        const r = headR * (0.4 + 0.6 * a);
+        const r = headR * (0.42 + 0.58 * a);
         g.beginPath();
         g.arc(hx, hy, r, 0, Math.PI * 2);
         if (style === 'editorial') {
-          g.fillStyle = '#CBD5E1';
+          g.fillStyle = '#D5CEC3';
           g.fill();
-          g.strokeStyle = '#334155';
-          g.lineWidth = 1.3;
+          g.strokeStyle = '#3C3833';
+          g.lineWidth = 1.25;
           g.stroke();
         } else if (style === 'studio') {
-          const gr = g.createRadialGradient(hx - r * 0.32, hy - r * 0.32, r * 0.1, hx, hy, r);
-          gr.addColorStop(0, '#A7F3D0');
-          gr.addColorStop(0.55, '#10B981');
-          gr.addColorStop(1, '#065F46');
+          // Warm matte editorial shaded Slate Cobalt (for Act II Studio 3D wipe — zero neon green!)
+          const gr = g.createRadialGradient(hx - r * 0.28, hy - r * 0.28, r * 0.12, hx, hy, r);
+          gr.addColorStop(0, '#96B8D4');
+          gr.addColorStop(0.58, '#3E6B8E');
+          gr.addColorStop(1, '#26445B');
           g.fillStyle = gr;
           g.fill();
-          g.strokeStyle = darkBg ? '#6EE7B7' : '#064E3B';
+          g.strokeStyle = '#20384B';
           g.lineWidth = 1.1;
           g.stroke();
         } else {
-          const gr = g.createRadialGradient(hx - r * 0.3, hy - r * 0.3, r * 0.1, hx, hy, r);
-          gr.addColorStop(0, '#6EE7B7');
-          gr.addColorStop(0.6, '#0AAC80');
-          gr.addColorStop(1, '#064E3B');
-          g.fillStyle = gr;
+          // Act I Warm Matte Flat-Shaded Editorial Ink (Slate Cobalt heads, crisp dark ink separation, ZERO specular bubble!)
+          g.fillStyle = COL.cobaltDark;
           g.fill();
-          g.strokeStyle = `rgba(167, 243, 208, ${(0.72 * a).toFixed(3)})`;
-          g.lineWidth = 1.05;
+          g.strokeStyle = COL.darkBg;
+          g.lineWidth = 1.4;
           g.stroke();
+          // Subtle flat inner matte highlight crescent (editorial print craft, non-glossy)
+          g.fillStyle = 'rgba(244, 241, 234, 0.22)';
+          g.beginPath();
+          g.arc(hx - r * 0.22, hy - r * 0.22, r * 0.34, 0, Math.PI * 2);
+          g.fill();
         }
       }
     }
@@ -1024,6 +832,7 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     return lut;
   }
 
+  // Depth-sorted 130 deg B-DNA double helix in Warm Matte Editorial Ink (Terracotta + Slate Cobalt + Warm Ivory + Soft Ochre)
   function drawBDna(x0, y0, length, turns, amp, progress = 1, phaseShift = 0) {
     if (progress <= 0.005) return;
     const maxX = length * clamp(progress);
@@ -1033,6 +842,7 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     const rungStep = lambda / 10.5;
 
     g.save();
+    // Base-pair rungs (split Warm Ivory + Soft Ochre at hydrogen-bond midpoint)
     const nRungs = Math.floor(maxX / rungStep);
     for (let k = 0; k <= nRungs; k++) {
       const dx = k * rungStep;
@@ -1044,12 +854,13 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       const dir = Math.sign(y2 - y1);
       g.lineWidth = 2.4;
       g.lineCap = 'round';
-      g.strokeStyle = 'rgba(110, 231, 183, 0.58)';
-      g.beginPath(); g.moveTo(x, y1 + dir * 4); g.lineTo(x, ym - dir * 3); g.stroke();
-      g.strokeStyle = 'rgba(148, 163, 184, 0.62)';
-      g.beginPath(); g.moveTo(x, y2 - dir * 4); g.lineTo(x, ym + dir * 3); g.stroke();
+      g.strokeStyle = 'rgba(201, 147, 78, 0.72)'; // Soft Ochre
+      g.beginPath(); g.moveTo(x, y1 + dir * 4.2); g.lineTo(x, ym - dir * 2.8); g.stroke();
+      g.strokeStyle = 'rgba(239, 236, 229, 0.58)'; // Warm Ivory
+      g.beginPath(); g.moveTo(x, y2 - dir * 4.2); g.lineTo(x, ym + dir * 2.8); g.stroke();
     }
 
+    // Depth-sorted sugar-phosphate backbones (flat matte editorial ink, ZERO neon highlights!)
     const step = 4;
     for (let dx = 0; dx < maxX; dx += step) {
       const dx1 = Math.min(dx + step, maxX);
@@ -1062,43 +873,35 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       const s2b = y0 + amp * Math.sin(omega * dx1 + phaseShift + groove);
 
       const order = z1 < z2
-        ? [[s1a, s1b, '#38BDF8', '#BAE6FD', false], [s2a, s2b, '#34D399', '#A7F3D0', true]]
-        : [[s2a, s2b, '#34D399', '#A7F3D0', false], [s1a, s1b, '#38BDF8', '#BAE6FD', true]];
+        ? [[s1a, s1b, COL.cobaltDark, false], [s2a, s2b, COL.terraDark, true]]
+        : [[s2a, s2b, COL.terraDark, false], [s1a, s1b, COL.cobaltDark, true]];
 
-      for (const [ya, yb, col, hiCol, isFront] of order) {
+      for (const [ya, yb, col, isFront] of order) {
         if (isFront && Math.abs(s1a - s2a) < 16) {
-          g.strokeStyle = COL.obsidian;
+          g.strokeStyle = COL.darkBg;
           g.lineWidth = 10.5;
           g.lineCap = 'round';
           g.beginPath(); g.moveTo(x0 + dx, ya); g.lineTo(x0 + dx1, yb); g.stroke();
         }
         g.strokeStyle = col;
-        g.globalAlpha = isFront ? 0.96 : 0.62;
-        g.lineWidth = isFront ? 4.4 : 3.5;
+        g.globalAlpha = isFront ? 0.98 : 0.64;
+        g.lineWidth = isFront ? 4.8 : 3.6;
         g.lineCap = 'round';
         g.beginPath(); g.moveTo(x0 + dx, ya); g.lineTo(x0 + dx1, yb); g.stroke();
-
-        if (isFront) {
-          g.strokeStyle = hiCol;
-          g.globalAlpha = 0.72;
-          g.lineWidth = 1.2;
-          g.beginPath();
-          g.moveTo(x0 + dx - 0.8, ya - 0.8);
-          g.lineTo(x0 + dx1 - 0.8, yb - 0.8);
-          g.stroke();
-        }
       }
     }
     g.restore();
   }
 
-  function drawBlueprintGrid(x, y, w, h, alpha = 1) {
+  // Refined matte subtle warm drafting guide (ZERO neon grid, ZERO dark vignette cloud!)
+  function drawDraftingGuide(x, y, w, h, alpha = 1) {
     if (alpha <= 0.001) return;
     g.save();
     g.globalAlpha *= clamp(alpha);
     g.beginPath(); g.rect(x, y, w, h); g.clip();
 
-    g.strokeStyle = 'rgba(52, 211, 153, 0.036)';
+    // Minor 48 px warm matte guide lines (#1F1D1A)
+    g.strokeStyle = COL.darkGrid;
     g.lineWidth = 1;
     for (let gx = x; gx <= x + w; gx += 48) {
       g.beginPath(); g.moveTo(Math.round(gx) + 0.5, y); g.lineTo(Math.round(gx) + 0.5, y + h); g.stroke();
@@ -1107,38 +910,43 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       g.beginPath(); g.moveTo(x, Math.round(gy) + 0.5); g.lineTo(x + w, Math.round(gy) + 0.5); g.stroke();
     }
 
-    g.strokeStyle = 'rgba(52, 211, 153, 0.085)';
+    // Subtle major 192 px guide hairlines (#272420)
+    g.strokeStyle = '#272420';
     for (let gx = x + 48; gx < x + w; gx += 192) {
       g.beginPath(); g.moveTo(Math.round(gx) + 0.5, y); g.lineTo(Math.round(gx) + 0.5, y + h); g.stroke();
     }
     for (let gy = y + 48; gy < y + h; gy += 192) {
       g.beginPath(); g.moveTo(x, Math.round(gy) + 0.5); g.lineTo(x + w, Math.round(gy) + 0.5); g.stroke();
     }
-    g.strokeStyle = 'rgba(110, 231, 183, 0.16)';
-    for (let gx = x + 48; gx < x + w; gx += 192) {
-      for (let gy = y + 48; gy < y + h; gy += 192) {
-        g.beginPath(); g.moveTo(gx - 3.5, gy); g.lineTo(gx + 3.5, gy); g.stroke();
-        g.beginPath(); g.moveTo(gx, gy - 3.5); g.lineTo(gx, gy + 3.5); g.stroke();
-      }
-    }
-
-    const vig = g.createRadialGradient(x + w * 0.5, y + h * 0.5, Math.min(w, h) * 0.25, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.65);
-    vig.addColorStop(0, 'rgba(7, 9, 13, 0)');
-    vig.addColorStop(1, 'rgba(7, 9, 13, 0.72)');
-    g.fillStyle = vig;
-    g.fillRect(x, y, w, h);
     g.restore();
 
+    // Crisp outer frame hairline + 4 corner registration '+' ticks
     g.save();
     g.globalAlpha *= clamp(alpha);
-    g.strokeStyle = '#4B5B6E';
+    g.strokeStyle = '#282521';
+    g.lineWidth = 1;
+    g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+    g.strokeStyle = '#555048';
     g.lineWidth = 1.5;
     for (const cx of [x, x + w]) {
       for (const cy of [y, y + h]) {
-        g.beginPath(); g.moveTo(cx - 10, cy); g.lineTo(cx + 10, cy); g.stroke();
-        g.beginPath(); g.moveTo(cx, cy - 10); g.lineTo(cx, cy + 10); g.stroke();
+        g.beginPath(); g.moveTo(cx - 9, cy); g.lineTo(cx + 9, cy); g.stroke();
+        g.beginPath(); g.moveTo(cx, cy - 9); g.lineTo(cx, cy + 9); g.stroke();
       }
     }
+    g.restore();
+  }
+
+  // Subtle flat-matte surgical indicator pin (ZERO glow/bloom!)
+  function drawMattePin(x, y, fillCol = COL.terraLight, ringCol = COL.sheet, r = 5.2, alpha = 1) {
+    if (alpha <= 0.005) return;
+    g.save();
+    g.globalAlpha *= clamp(alpha);
+    g.fillStyle = ringCol;
+    g.beginPath(); g.arc(x, y, r + 2.0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = fillCol;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     g.restore();
   }
 
@@ -1151,7 +959,7 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     return { dx, dy, dw, dh };
   }
 
-  function drawCheckPath(ctx, cx, cy, size, color, lineWidth = 4) {
+  function drawCheckPath(ctx, cx, cy, size, color, lineWidth = 3.2) {
     ctx.save();
     ctx.strokeStyle = color;
     ctx.lineWidth = lineWidth;
@@ -1172,17 +980,18 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       'ed01.svg', 'ed02.svg', 'ed03.svg', 'ed04.svg', 'ed05.svg', 'ed06.svg', 'ed04_loupe.svg',
       'lnp_full.svg',
       ...Object.keys(LNP_CROPS).map((k) => `${k}.svg`),
-      'ed_mito.svg', 'st_mito.svg', 'ed_plate.svg', 'st_plate.svg', 'ed_pipette.svg', 'st_pipette.svg', 'gpcr.svg',
+      'ed_mito.svg', 'st_mito.svg', 'ed_plate.svg', 'st_plate.svg', 'ed_pipette.svg', 'st_pipette.svg',
+      'gpcr.svg', 'gpcr_dark.svg',
       'si0.svg', 'si1.svg', 'si2.svg', 'si3.svg', 'si4.svg', 'si5.svg',
     ];
     await Promise.all(list.map(async (k) => { IM[k] = await loadImg(k); }));
   }
 
-  // Helper: draw one sliced LNP-CRISPR pure-SVG layer in exact mm coordinates!
+  // Draw one sliced LNP-CRISPR pure-SVG layer in exact mm coordinates
   function drawLnpLayer(key, opts = {}) {
     const {
       alpha = 1, dxMm = 0, dyMm = 0, scale = 1, scaleX = null, scaleY = null, pivotMm = null,
-      clipRectMm = null, // [x, y, w, h] in mm
+      clipRectMm = null,
     } = opts;
     if (alpha <= 0.002) return;
     const sx = scaleX ?? scale;
@@ -1208,19 +1017,19 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     g.restore();
   }
 
-  // Crisp selection brackets around a biological actor in mm space (Build Figure)
+  // Crisp 1 px terracotta/charcoal vector selection brackets in mm space (Build Figure)
   function drawMmBrackets(x, y, w, h, alpha, pxPerMm) {
     if (alpha <= 0.005) return;
-    const lw = 1.6 / pxPerMm;
-    const hs = 3.2 / pxPerMm;
+    const lw = 1.25 / pxPerMm;
+    const hs = 2.8 / pxPerMm;
     g.save();
     g.globalAlpha *= clamp(alpha);
-    g.strokeStyle = COL.mint;
+    g.strokeStyle = COL.terraLight;
     g.lineWidth = lw;
     g.strokeRect(x, y, w, h);
-    g.fillStyle = COL.paper;
-    g.strokeStyle = COL.accentLight;
-    g.lineWidth = 1.4 / pxPerMm;
+    g.fillStyle = COL.sheet;
+    g.strokeStyle = COL.ink;
+    g.lineWidth = 1.15 / pxPerMm;
     for (const [hx, hy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
       g.fillRect(hx - hs, hy - hs, hs * 2, hs * 2);
       g.strokeRect(hx - hs, hy - hs, hs * 2, hs * 2);
@@ -1229,77 +1038,95 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
   }
 
   // =========================================================================
-  // ACT I (0–360, 0.0–6.0 s): Emerald mark + bilayer + GPCR + B-DNA
-  // Clean hero poster at f120 (2.00 s, zero competitor text)
-  // 3.40 s readable BioRender alternative hold (f144..348) cleared before shutter (f348..360)
+  // ACT I (0–360, 0.0–6.0 s): Warm Editorial Biological Hero
+  // Hero Poster at f120 (2.00 s, zero competitor text)
+  // 2.6–5.8 s (f156..348): BioRender alternative hold, clears cleanly before shutter f348..360
   // =========================================================================
   function renderAct1(f) {
-    g.fillStyle = COL.obsidian;
+    g.fillStyle = COL.darkBg;
     g.fillRect(0, 0, W, H);
 
-    const openU = arr(f, 0, 18);
-    const bgGlow = g.createRadialGradient(1372, 480, 40, 1372, 480, 620);
-    bgGlow.addColorStop(0, `rgba(16, 185, 129, ${(0.085 * openU).toFixed(4)})`);
-    bgGlow.addColorStop(0.55, `rgba(56, 189, 248, ${(0.025 * openU).toFixed(4)})`);
-    bgGlow.addColorStop(1, 'rgba(7, 9, 13, 0)');
-    g.fillStyle = bgGlow;
-    g.fillRect(0, 0, W, H);
+    // Refined matte subtle drafting guide on right half (#1F1D1A)
+    const guideU = arr(f, 0, 20);
+    drawDraftingGuide(920, 96, 904, 888, guideU);
 
-    drawBlueprintGrid(920, 96, 904, 888, arr(f, 0, 22));
+    // Clean editorial technical header/footer tags inside right drafting guide
+    drawM('01  MEMBRANE & B-DNA', 944, 130, 15, COL.mutedDark, 'left', guideU);
+    drawM('NATURE  ·  183 MM', 1800, 130, 15, COL.mutedDark, 'right', guideU);
+    drawM('130° B-DNA  ·  10.5 BP/TURN', 1800, 958, 15, COL.mutedDark, 'right', guideU);
 
-    const markEnter = arr(f, 0, 22);
-    const pointLeft = f >= 8;
-    drawFigSmithMark(176, 190, 112, {
+    // Left Column: Crisp Icon C + bold warm-ivory FigSmith
+    const markEnter = arr(f, 0, 20);
+    drawIconC(174, 180, 108, {
       alpha: markEnter,
-      arcRotRad: (1 - markEnter) * 0.28,
-      showCenterDot: !pointLeft,
-      glow: 0.65 * markEnter,
+      tile: true,
+      tileBg: COL.darkCard,
+      tileBorder: '#35312B',
+      dark: true,
+      scale: lerp(0.92, 1.0, markEnter),
     });
-    drawJ('FigSmith', 120, 410 + 24 * (1 - markEnter), 134, 700, COL.ice, 'left', markEnter);
+    drawJ('FigSmith', 120, 398 + 20 * (1 - markEnter), 130, 700, COL.ivory, 'left', markEnter);
 
+    // Subtle left bottom architectural rule & label
+    g.save();
+    g.globalAlpha = markEnter;
+    g.strokeStyle = '#2B2823';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(120, 922); g.lineTo(836, 922); g.stroke();
+    g.restore();
+    drawM('OPEN SCIENCE INFRA  ·  MIT LICENSE', 120, 958, 16, COL.mutedDark, 'left', markEnter);
+
+    // Parametric phospholipid bilayer + docked 7-TM GPCR + depth-sorted 130 deg B-DNA
     const bendU = S(f, 44, 82);
-    const c1y = lerp(326, 250, bendU);
-    const Pmem = [[978, 482], [1110, c1y], [1540, 688], [1770, 386]];
+    const c1y = lerp(322, 248, bendU);
+    const Pmem = [[978, 476], [1110, c1y], [1540, 678], [1770, 382]];
 
     const draftU = S(f, 10, 46);
-    const dockGapAnim = f >= 72 ? 48 * arr(f, 72, 10) : 0;
+    const dockGapAnim = f >= 72 ? 54 * arr(f, 72, 10) : 0;
     const lut = drawBilayer(Pmem, {
       progress: draftU,
-      pitch: 17.5,
+      pitch: 17.4,
       halfThick: 24,
       headR: 6.0,
-      style: 'blueprint',
+      style: 'darkHero',
       dockT: f >= 72 ? 0.27 : null,
       dockGap: dockGapAnim,
       darkBg: true,
     });
 
+    // Crisp vector Bezier control handles during membrane flex (f24..104, matte terracotta, ZERO glow!)
     if (f >= 24 && f < 104) {
       const hAlpha = S(f, 24, 38) * (1 - S(f, 84, 104));
       g.save();
       g.globalAlpha = hAlpha;
-      g.strokeStyle = COL.mint;
-      g.lineWidth = 2;
-      g.setLineDash([6, 5]);
+      g.strokeStyle = COL.terraDark;
+      g.lineWidth = 1.6;
+      g.setLineDash([5, 5]);
       g.beginPath(); g.moveTo(Pmem[0][0], Pmem[0][1]); g.lineTo(Pmem[1][0], Pmem[1][1]); g.stroke();
       g.beginPath(); g.moveTo(Pmem[3][0], Pmem[3][1]); g.lineTo(Pmem[2][0], Pmem[2][1]); g.stroke();
       g.setLineDash([]);
-      g.fillStyle = COL.obsidian;
-      g.strokeStyle = COL.mint;
-      g.lineWidth = 2;
+
+      g.fillStyle = COL.darkBg;
+      g.strokeStyle = COL.terraDark;
+      g.lineWidth = 1.8;
       for (const [ax, ay] of [Pmem[0], Pmem[3]]) {
-        g.fillRect(ax - 4, ay - 4, 8, 8);
-        g.strokeRect(ax - 4, ay - 4, 8, 8);
+        g.fillRect(ax - 4.5, ay - 4.5, 9, 9);
+        g.strokeRect(ax - 4.5, ay - 4.5, 9, 9);
       }
       for (const [hx, hy] of [Pmem[1], Pmem[2]]) {
-        g.beginPath(); g.arc(hx, hy, 5.5, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.arc(hx, hy, 5.2, 0, Math.PI * 2); g.fill(); g.stroke();
+      }
+      if (f >= 44 && f < 96) {
+        g.fillStyle = COL.terraDark;
+        g.beginPath(); g.arc(Pmem[1][0], Pmem[1][1], 5.2, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = COL.ivory;
+        g.lineWidth = 1.5;
+        g.beginPath(); g.arc(Pmem[1][0], Pmem[1][1], 9.0, 0, Math.PI * 2); g.stroke();
       }
       g.restore();
-      if (f >= 44 && f < 102) {
-        emitGlowDot(Pmem[1][0], Pmem[1][1], 7.5, COL.mint, hAlpha, 38, 1.9);
-      }
     }
 
+    // Docked 7-TM GPCR in warm matte ochre & warm ivory loops (f >= 72)
     if (f >= 72 && lut) {
       const dockU = arr(f, 72, 12);
       const u = lut.uAt(0.27 * lut.total);
@@ -1310,58 +1137,78 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       g.globalAlpha = dockU;
       g.translate(pt[0], pt[1]);
       g.rotate(angle);
-      const sc = lerp(0.88, 1.0, dockU);
+      const sc = lerp(0.90, 1.0, dockU);
       g.scale(sc, sc);
-      g.drawImage(IM['gpcr.svg'], -60, -64, 120, 128);
+      g.drawImage(IM['gpcr_dark.svg'], -60, -64, 120, 128);
       g.restore();
     }
 
+    // Depth-sorted 130 deg B-DNA double helix (Terracotta + Slate Cobalt + Warm Ivory + Soft Ochre)
     const dnaU = S(f, 44, 104);
-    drawBDna(1020, 730, 704, 4, 52, dnaU, 0.35);
+    drawBDna(1020, 740, 704, 4, 52, dnaU, 0.35);
 
-    if (f >= 44 && f < 144) {
-      const u1 = arr(f, 44, 14);
-      const u2 = arr(f, 54, 14);
-      drawJ('Biological figures.', 120, 535 + 24 * (1 - u1), 72, 700, COL.ice, 'left', u1);
-      drawJ('Editable vectors.', 120, 625 + 24 * (1 - u2), 72, 700, COL.mint, 'left', u2);
-    } else if (f >= 144 && f < 348) {
-      // Exact 3.40 s calm readable hold (f144..348), cleared cleanly before shutter f348..360!
-      drawJ('An alternative to BioRender', 120, 535, 50, 600, COL.ice, 'left', 1);
-      drawJ('for biological figures.', 120, 601, 50, 600, COL.ice, 'left', 1);
-      drawJ('No affiliation or endorsement.', 120, 699, 34, 500, COL.secondary, 'left', 1);
-      drawM('B-DNA · 10.5 bp/turn', 1372, 862, 26, COL.secondary, 'center', 1);
+    // Crisp surgical drafting node along bilayer during intro/flex (pure flat matte, ZERO glow!)
+    if (f >= 10 && f < 48 && lut) {
+      const headU = lut.uAt(clamp(draftU) * lut.total);
+      const [hx, hy] = cubicPt(Pmem, headU);
+      drawMattePin(hx, hy, COL.terraDark, COL.ivory, 4.5, 1 - S(f, 42, 48));
     }
 
-    const midPt = lut ? cubicPt(Pmem, lut.uAt(0.50 * lut.total)) : [1372, 470];
-    if (f < 44) {
-      const pu = S(f, 0, 44);
-      const [px, py] = cubicPt([[176, 190], [470, 80], [850, 140], midPt], pu);
-      emitGlowDot(px, py, 8.5, COL.mint, arr(f, 0, 10), 44, 1.9);
-    } else if (f < 144) {
-      if (f >= 82) emitGlowDot(midPt[0], midPt[1], 7.5, COL.mint, 0.92, 34, 1.8);
-    } else if (f < 348 && lut) {
-      const gu = S(f, 144, 214);
-      const u = lut.uAt(lerp(0.50, 0.92, gu) * lut.total);
-      const [px, py] = cubicPt(Pmem, u);
-      emitGlowDot(px, py, 7.5, COL.mint, 0.95, 36, 1.8);
+    // Left Copy:
+    //   0.4–2.6 s (f24..156): Hero Poster copy (ZERO competitor text!)
+    //   2.6–5.8 s (f156..348): BioRender alternative hold (plain uniform type, clears cleanly before f348 shutter!)
+    if (f >= 24 && f < 156) {
+      const outA = f >= 148 ? 1 - S(f, 148, 156) : 1;
+      const u1 = arr(f, 26, 14) * outA;
+      const u2 = arr(f, 36, 14) * outA;
+      const u3 = arr(f, 52, 14) * outA;
+      drawJ('Biological figures.', 120, 524 + 20 * (1 - arr(f, 26, 14)), 68, 700, COL.ivory, 'left', u1);
+
+      const evBaseY = 608 + 20 * (1 - arr(f, 36, 14));
+      const evW = drawJ('Editable vectors', 120, evBaseY, 68, 700, COL.ivory, 'left', u2);
+      drawJ('.', 120 + evW + 1, evBaseY, 68, 700, COL.terraDark, 'left', u2);
+
+      drawJ(
+        '2,020 illustrations. 16 journal presets. Local & MIT.',
+        120,
+        686 + 14 * (1 - arr(f, 52, 14)),
+        27,
+        500,
+        COL.warmFog,
+        'left',
+        u3,
+      );
+    } else if (f >= 156 && f < 348) {
+      const inA = arr(f, 156, 10);
+      drawJ('An alternative to BioRender', 120, 526 + 12 * (1 - inA), 48, 600, COL.ivory, 'left', inA);
+      drawJ('for biological figures.', 120, 592 + 12 * (1 - inA), 48, 600, COL.ivory, 'left', inA);
+      drawJ('No affiliation or endorsement.', 120, 684 + 10 * (1 - inA), 30, 500, COL.warmFog, 'left', inA);
     }
   }
 
   // =========================================================================
-  // ACT II (360–804, 6.0–13.4 s):
-  //   2A (f360..480, 2.00 s): 2,020 illustrations · 49 templates 6-figure editorial grid
-  //   2B (f480..618, 2.30 s): Editorial Flat <-> Studio 3D diagonal wipe
-  //   2C (f618..792, 2.90 s): 16 layout presets + Swiss caliper + Okabe-Ito CVD + 3x vector loupe
-  //   Shutter (f792..804)
+  // ACT II (360–804, 6.0–13.4 s): Warm Alabaster Print Precision
+  //   6.0–8.0 s  (f360..480): 2,020 illustrations / 51 templates 6-figure editorial grid
+  //   8.0–10.3 s (f480..618): Editorial Flat <-> Studio 3D crisp pill toggle + clean diagonal wipe
+  //   10.3–13.2s (f618..792): 16 layout presets + terracotta caliper + Okabe-Ito CVD + flat-bezel 3x loupe
+  //   Shutter    (f792..804)
   // =========================================================================
   function renderAct2(f) {
-    g.fillStyle = COL.desk;
+    g.fillStyle = COL.paper;
     g.fillRect(0, 0, W, H);
 
+    // 6.0–8.0 s: 6-figure editorial grid
     if (f < 480) {
       const enter = arr(f, 360, 14);
-      drawJ('2,020 illustrations', 120, 184 + 24 * (1 - enter), 82, 700, COL.ink, 'left', enter);
-      drawM('51 templates', 1800, 174 + 24 * (1 - enter), 32, COL.graphite, 'right', enter);
+      drawJ('2,020 illustrations', 120, 178 + 20 * (1 - enter), 78, 700, COL.ink, 'left', enter);
+      drawM('51 templates', 1800, 170 + 20 * (1 - enter), 30, COL.subLight, 'right', enter);
+
+      g.save();
+      g.globalAlpha = enter;
+      g.strokeStyle = COL.lightRule;
+      g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(120, 206); g.lineTo(1800, 206); g.stroke();
+      g.restore();
 
       for (let idx = 0; idx < 6; idx++) {
         const c = idx % 3, r = Math.floor(idx / 3);
@@ -1369,22 +1216,22 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
         const u = arr(f, startF, 14);
         if (u <= 0.001) continue;
         const bx = 144 + 552 * c;
-        const by = 236 + 362 * r;
+        const by = 238 + 362 * r;
         const bw = 528, bh = 338;
-        const sc = lerp(0.976, 1.0, u);
-        const dy = 28 * (1 - u);
+        const sc = lerp(0.98, 1.0, u);
+        const dy = 22 * (1 - u);
 
         g.save();
         g.globalAlpha = u;
         g.translate(bx + bw * 0.5, by + bh * 0.5 + dy);
         g.scale(sc, sc);
-        g.shadowColor = 'rgba(17, 24, 32, 0.10)';
-        g.shadowBlur = 22;
-        g.shadowOffsetY = 8;
-        g.fillStyle = COL.paper;
+        g.shadowColor = 'rgba(26, 25, 23, 0.06)';
+        g.shadowBlur = 16;
+        g.shadowOffsetY = 5;
+        g.fillStyle = COL.sheet;
         g.beginPath(); g.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 8); g.fill();
         g.shadowColor = 'transparent';
-        g.strokeStyle = '#DCE1E8';
+        g.strokeStyle = COL.lightRule;
         g.lineWidth = 1.5;
         g.stroke();
         drawContain(IM[`ed0${idx + 1}.svg`], -bw * 0.5, -bh * 0.5, bw, bh, 12);
@@ -1393,25 +1240,51 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       return;
     }
 
+    // 8.0–10.3 s: Editorial Flat <-> Studio 3D crisp pill toggle + clean diagonal wipe
     if (f < 618) {
-      drawJ('2,020 illustrations', 120, 184, 82, 700, COL.ink, 'left', 1);
+      drawJ('2,020 illustrations', 120, 178, 78, 700, COL.ink, 'left', 1);
 
-      const sweepU = S(f, 520, 560); // 0.67s Flat -> 0.67s diagonal wipe -> 0.97s Studio 3D hold (f540 = exact mid-wipe!)
+      const sweepU = S(f, 520, 560); // f540 (9.0 s) = exact mid diagonal wipe
       const flatActive = sweepU < 0.5;
-      drawJ('Editorial Flat', 1315, 169, 32, 600, flatActive ? COL.ink : '#7B8794', 'center', 1);
-      drawJ('Studio 3D', 1650, 169, 32, 600, !flatActive ? COL.ink : '#7B8794', 'center', 1);
 
-      const ulX = lerp(1315, 1650, sweepU);
-      const ulW = lerp(196, 152, sweepU);
-      g.fillStyle = COL.accentLight;
-      g.fillRect(Math.round(ulX - ulW * 0.5), 184, Math.round(ulW), 4);
-
+      // Crisp warm-stone pill toggle housing (x=1220..1800, y=126..182, r=28)
+      const togX = 1220, togY = 126, togW = 580, togH = 56;
       g.save();
-      g.shadowColor = 'rgba(17, 24, 32, 0.08)';
-      g.shadowBlur = 26;
-      g.shadowOffsetY = 10;
-      g.fillStyle = COL.paper;
-      g.beginPath(); g.roundRect(120, 240, 1680, 630, 8); g.fill();
+      g.fillStyle = COL.lightTrack;
+      g.beginPath(); g.roundRect(togX, togY, togW, togH, 28); g.fill();
+      g.strokeStyle = COL.lightRule;
+      g.lineWidth = 1.5;
+      g.stroke();
+
+      // Sliding white tactile pill inside track with crisp centered terracotta bottom bar (never collides with labels!)
+      const pillW = 282;
+      const pillX = lerp(togX + 5, togX + togW - pillW - 5, sweepU);
+      g.shadowColor = 'rgba(26, 25, 23, 0.07)';
+      g.shadowBlur = 10;
+      g.shadowOffsetY = 2;
+      g.fillStyle = COL.sheet;
+      g.beginPath(); g.roundRect(pillX, togY + 5, pillW, togH - 10, 23); g.fill();
+      g.shadowColor = 'transparent';
+      g.strokeStyle = '#D5CFC4';
+      g.lineWidth = 1.2;
+      g.stroke();
+
+      g.fillStyle = COL.terraLight;
+      g.beginPath();
+      g.roundRect(pillX + pillW * 0.5 - 22, togY + togH - 9.5, 44, 2.5, 1.25);
+      g.fill();
+      g.restore();
+
+      drawJ('Editorial Flat', togX + 146, togY + 35, 24, 600, flatActive ? COL.ink : COL.mutedLight, 'center', 1);
+      drawJ('Studio 3D', togX + togW - 146, togY + 35, 24, 600, !flatActive ? COL.ink : COL.mutedLight, 'center', 1);
+
+      // Clean rounded hairline specimen card
+      g.save();
+      g.shadowColor = 'rgba(26, 25, 23, 0.06)';
+      g.shadowBlur = 20;
+      g.shadowOffsetY = 6;
+      g.fillStyle = COL.sheet;
+      g.beginPath(); g.roundRect(120, 236, 1680, 636, 12); g.fill();
       g.restore();
 
       const drawStageArt = (isStudio) => {
@@ -1436,42 +1309,42 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       };
 
       g.save();
-      g.beginPath(); g.roundRect(120, 240, 1680, 630, 8); g.clip();
+      g.beginPath(); g.roundRect(120, 236, 1680, 636, 12); g.clip();
       if (sweepU >= 0.999) {
         drawStageArt(true);
       } else {
         drawStageArt(false);
         if (sweepU > 0.001) {
           const cxSweep = lerp(120 - 64, 1800 + 64, sweepU);
-          const xTop = cxSweep + 0.18 * (240 - 555);
-          const xBot = cxSweep + 0.18 * (870 - 555);
+          const xTop = cxSweep + 0.18 * (236 - 554);
+          const xBot = cxSweep + 0.18 * (872 - 554);
           g.save();
           g.beginPath();
-          g.moveTo(120, 240); g.lineTo(xTop, 240); g.lineTo(xBot, 870); g.lineTo(120, 870); g.closePath();
+          g.moveTo(120, 236); g.lineTo(xTop, 236); g.lineTo(xBot, 872); g.lineTo(120, 872); g.closePath();
           g.clip();
-          g.fillStyle = COL.paper;
-          g.fillRect(120, 240, 1680, 630);
+          g.fillStyle = COL.sheet;
+          g.fillRect(120, 236, 1680, 636);
           drawStageArt(true);
           g.restore();
 
-          em.save();
-          em.beginPath(); em.roundRect(120, 240, 1680, 630, 8); em.clip();
-          emitGlowLine(xTop, 240, xBot, 870, COL.mint, 3.0, 1, 16, 'butt');
-          em.restore();
-          drawPaperFocalPin(cxSweep, 555, 1);
+          // Clean razor-sharp solid terracotta wipe divider (ZERO glow!)
+          g.strokeStyle = COL.terraLight;
+          g.lineWidth = 2.5;
+          g.beginPath(); g.moveTo(xTop, 236); g.lineTo(xBot, 872); g.stroke();
+          drawMattePin(cxSweep, 554, COL.terraLight, COL.sheet, 5.5, 1);
         }
       }
       g.restore();
 
       g.save();
-      g.strokeStyle = '#D5DCE4';
+      g.strokeStyle = COL.lightRule;
       g.lineWidth = 1.5;
-      g.beginPath(); g.roundRect(120, 240, 1680, 630, 8); g.stroke();
+      g.beginPath(); g.roundRect(120, 236, 1680, 636, 12); g.stroke();
       g.restore();
       return;
     }
 
-    // 618..792 (2.90 s): 16 layout presets + Swiss millimeter caliper + Okabe-Ito CVD + true-vector 3x loupe
+    // 10.3–13.2 s (f618..792): 16 layout presets + terracotta caliper + Okabe-Ito CVD + flat-bezel 3x vector loupe
     const activeIdx = f < 660 ? 0 : f < 702 ? 1 : 2;
     const widthsMm = [183, 184, 174];
     const presetImgs = [IM['ed01.svg'], IM['ed03.svg'], IM['ed04.svg']];
@@ -1483,32 +1356,32 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
 
     if (f < 792) {
       const enter = arr(f, 618, 14);
-      drawJ('16 layout presets', 120, 178 + 24 * (1 - enter), 70, 700, COL.ink, 'left', enter);
+      drawJ('16 layout presets', 120, 176 + 20 * (1 - enter), 68, 700, COL.ink, 'left', enter);
 
       const rows = [
         ['Nature 2-col · 183 mm', 396],
-        ['Science 3-col · 184 mm', 514],
-        ['Cell 2-col · 174 mm', 632],
+        ['Science 3-col · 184 mm', 512],
+        ['Cell 2-col · 174 mm', 628],
       ];
       rows.forEach(([txt, y], i) => {
         const on = i === activeIdx;
         if (on) {
-          g.fillStyle = COL.accentLight;
-          g.fillRect(96, y - 28, 6, 36);
+          g.fillStyle = COL.terraLight;
+          g.fillRect(96, y - 27, 4.5, 34);
         }
-        drawM(txt, 120, y, 30, on ? COL.ink : '#6B7785', 'left', 1);
+        drawM(txt, 120, y, 29, on ? COL.ink : COL.mutedLight, 'left', 1);
       });
 
       if (f >= 722) {
         const cvdEnter = arr(f, 722, 14);
         const deutanU = S(f, 748, 768);
-        drawJ('Okabe-Ito', 120, 790 + 18 * (1 - cvdEnter), 38, 600, COL.ink, 'left', cvdEnter);
+        drawJ('Okabe-Ito', 120, 788 + 16 * (1 - cvdEnter), 36, 600, COL.ink, 'left', cvdEnter);
         drawM(
           'CVD preview',
           120,
-          845 + 18 * (1 - cvdEnter),
-          26,
-          deutanU > 0.5 ? COL.accentLight : COL.graphite,
+          842 + 16 * (1 - cvdEnter),
+          25,
+          deutanU > 0.5 ? COL.terraLight : COL.subLight,
           'left',
           cvdEnter,
         );
@@ -1519,9 +1392,9 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
           g.globalAlpha = cvdEnter;
           g.fillStyle = swCol;
           g.beginPath();
-          g.roundRect(120 + k * 66, 880, 56, 30, 5);
+          g.roundRect(120 + k * 66, 878, 56, 30, 5);
           g.fill();
-          g.strokeStyle = 'rgba(17, 24, 32, 0.16)';
+          g.strokeStyle = 'rgba(26, 25, 23, 0.14)';
           g.lineWidth = 1;
           g.stroke();
           g.restore();
@@ -1537,31 +1410,33 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     const sheetBot = Math.round(550 + sheetH * 0.5);
 
     g.save();
-    const sc = lerp(0.976, 1.0, snapU);
-    const dy = 20 * (1 - snapU);
+    const sc = lerp(0.98, 1.0, snapU);
+    const dy = 18 * (1 - snapU);
     g.translate(1248, 550 + dy);
     g.scale(sc, sc);
-    g.shadowColor = 'rgba(17, 24, 32, 0.10)';
-    g.shadowBlur = 24;
-    g.shadowOffsetY = 8;
-    g.fillStyle = COL.paper;
+    g.shadowColor = 'rgba(26, 25, 23, 0.08)';
+    g.shadowBlur = 20;
+    g.shadowOffsetY = 6;
+    g.fillStyle = COL.sheet;
     g.fillRect(-sheetW * 0.5, -sheetH * 0.5, sheetW, sheetH);
     g.shadowColor = 'transparent';
     g.drawImage(presetImgs[activeIdx], -sheetW * 0.5, -sheetH * 0.5, sheetW, sheetH);
-    g.strokeStyle = '#CFD8E3';
+    g.strokeStyle = COL.lightRule;
     g.lineWidth = 1.5;
     g.strokeRect(-sheetW * 0.5, -sheetH * 0.5, sheetW, sheetH);
 
+    // Subtle terracotta target box on `— Washout` when loupe appears
     if (activeIdx === 2 && f >= 722 && f < 792) {
       const lU = arr(f, 722, 14);
       const rx = -sheetW * 0.5 + 128.8 * 6 - 44;
       const ry = -sheetH * 0.5 + 69.7 * 6 - 44;
-      g.strokeStyle = `rgba(0, 102, 78, ${(0.34 * lU).toFixed(3)})`;
+      g.strokeStyle = `rgba(200, 90, 58, ${(0.45 * lU).toFixed(3)})`;
       g.lineWidth = 1.5;
       g.strokeRect(rx, ry, 88, 88);
     }
 
-    g.strokeStyle = COL.accentLight;
+    // Crisp terracotta print crop brackets
+    g.strokeStyle = COL.terraLight;
     g.lineWidth = 2;
     const br = 12;
     for (const sx of [-1, 1]) {
@@ -1574,24 +1449,25 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     }
     g.restore();
 
+    // Terracotta #C85A3A Caliper (183 -> 184 -> 174 mm)
     const jawL = 1248 - 3 * curMm;
     const jawR = 1248 + 3 * curMm;
     g.save();
-    g.strokeStyle = COL.accentLight;
-    g.lineWidth = 2.2;
+    g.strokeStyle = COL.terraLight;
+    g.lineWidth = 2.0;
     g.beginPath(); g.moveTo(jawL, 190); g.lineTo(jawR, 190); g.stroke();
     g.beginPath(); g.moveTo(jawL, 174); g.lineTo(jawL, 206); g.stroke();
     g.beginPath(); g.moveTo(jawR, 174); g.lineTo(jawR, 206); g.stroke();
 
-    g.strokeStyle = 'rgba(0, 102, 78, 0.42)';
+    g.strokeStyle = 'rgba(200, 90, 58, 0.40)';
     g.lineWidth = 1.2;
     for (let tx = jawL + 60; tx < jawR - 10; tx += 60) {
       if (Math.abs(tx - 1248) < 104) continue;
       g.beginPath(); g.moveTo(tx, 190); g.lineTo(tx, 196); g.stroke();
     }
 
-    g.strokeStyle = 'rgba(0, 102, 78, 0.34)';
-    g.lineWidth = 1.6;
+    g.strokeStyle = 'rgba(200, 90, 58, 0.30)';
+    g.lineWidth = 1.4;
     g.setLineDash([5, 5]);
     g.beginPath();
     g.moveTo(jawL, 208); g.lineTo(jawL, sheetTop - 4);
@@ -1601,23 +1477,24 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     g.stroke();
     g.setLineDash([]);
 
-    g.fillStyle = COL.desk;
-    g.fillRect(1248 - 96, 168, 192, 42);
+    g.fillStyle = COL.paper;
+    g.fillRect(1248 - 92, 168, 184, 42);
     g.restore();
-    drawM(`${curMm.toFixed(0)} mm`, 1248, 199, 26, COL.accentLight, 'center', 1);
+    drawM(`${curMm.toFixed(0)} mm`, 1248, 199, 26, COL.terraLight, 'center', 1);
 
-    if (f < 792) drawPaperFocalPin(jawR, 190, 1);
+    if (f < 792) drawMattePin(jawR, 190, COL.terraLight, COL.paper, 4.5, 1);
 
+    // Crisp flat-bezel 3x vector loupe on `— Washout` (ZERO plastic glass sheen!)
     if (f >= 722 && f < 792) {
       const lU = arr(f, 722, 14);
-      const cx = 1400, cy = 554, r = 132 * lerp(0.84, 1.0, lU);
+      const cx = 1400, cy = 554, r = 132 * lerp(0.86, 1.0, lU);
 
       g.save();
       g.globalAlpha = lU;
-      g.shadowColor = 'rgba(17, 24, 32, 0.28)';
-      g.shadowBlur = 28;
-      g.shadowOffsetY = 10;
-      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = COL.paper; g.fill();
+      g.shadowColor = 'rgba(26, 25, 23, 0.16)';
+      g.shadowBlur = 22;
+      g.shadowOffsetY = 8;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = COL.sheet; g.fill();
       g.shadowColor = 'transparent';
 
       g.save();
@@ -1625,467 +1502,415 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = 'high';
       g.drawImage(IM['ed04_loupe.svg'], cx - r, cy - r, r * 2, r * 2);
-
-      const sheen = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.05, cx, cy, r);
-      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-      sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
-      sheen.addColorStop(0.92, 'rgba(17, 24, 32, 0.04)');
-      sheen.addColorStop(1, 'rgba(17, 24, 32, 0.10)');
-      g.fillStyle = sheen;
-      g.fillRect(cx - r, cy - r, r * 2, r * 2);
       g.restore();
 
+      // Flat architectural bezel (charcoal + terracotta hairline, zero glossy sheen)
       g.strokeStyle = COL.ink;
-      g.lineWidth = 3.5;
+      g.lineWidth = 3.0;
       g.beginPath(); g.arc(cx, cy, r + 1.5, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = COL.accentLight;
-      g.lineWidth = 2;
-      g.beginPath(); g.arc(cx, cy, r + 5.5, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = COL.terraLight;
+      g.lineWidth = 1.6;
+      g.beginPath(); g.arc(cx, cy, r + 5.2, 0, Math.PI * 2); g.stroke();
+
       g.fillStyle = COL.ink;
-      g.beginPath(); g.roundRect(cx - 30, cy + r - 14, 60, 28, 14); g.fill();
+      g.beginPath(); g.roundRect(cx - 29, cy + r - 14, 58, 28, 14); g.fill();
       g.restore();
-      drawM('3×', cx, cy + r + 7, 19, COL.mintHi, 'center', lU);
+      drawM('3×', cx, cy + r + 6.5, 18.5, COL.ivory, 'center', lU);
     }
   }
 
   // =========================================================================
-  // ACT III-A (f804..1020, 13.4–17.0 s, morph settles cleanly by f1032 = 17.2 s):
-  // UNMISTAKABLE FULL-BLEED "BRING YOUR OWN AI SUBSCRIPTION" HERO BEAT!
+  // ACT III-A (f804..1032, 13.4–17.2 s, 3.8 s):
+  // Sleek Modern Zero-Slop "Bring Your Own AI Subscription" Beat
+  // Clean hold f804..996 (13.4–16.6 s) + smooth architectural morph f996..1032 (16.6–17.2 s)
   // =========================================================================
-  function drawByoProviderCard(x, y, w, h, p, alpha, glowAmt = 0) {
+  const BYO_PROVIDERS = [
+    { name: 'Claude Code',  code: 'CC', sub: 'Anthropic subscription · Connected', badge: 'CONNECTED', meta: 'Local CLI · $0 FigSmith markup', active: true,  offline: false },
+    { name: 'Codex CLI',    code: 'CX', sub: 'OpenAI subscription',                badge: 'BYO CLI',   meta: 'Local CLI · ChatGPT / API',     active: false, offline: false },
+    { name: 'Gemini CLI',   code: 'GM', sub: 'Google AI subscription',             badge: 'BYO CLI',   meta: 'Local CLI · Google AI / Vertex',active: false, offline: false },
+    { name: 'Local Ollama', code: 'OL', sub: '100% Offline · Air-Gapped',          badge: 'OFFLINE',   meta: 'Zero cloud · Local weights',    active: false, offline: true  },
+  ];
+
+  function drawByoProviderCard(x, y, w, h, p, alpha) {
     if (alpha <= 0.002) return;
     g.save();
     g.globalAlpha *= clamp(alpha);
 
-    // Card surface fill (glassmorphic obsidian gradient)
-    const grd = g.createLinearGradient(x, y, x, y + h);
-    if (p.active) {
-      grd.addColorStop(0, '#0E2920');
-      grd.addColorStop(1, '#091513');
-    } else if (p.offline) {
-      grd.addColorStop(0, '#0D1C22');
-      grd.addColorStop(1, '#0A1118');
-    } else {
-      grd.addColorStop(0, '#121824');
-      grd.addColorStop(1, '#0B1018');
-    }
-    g.shadowColor = p.active ? 'rgba(16, 185, 129, 0.24)' : 'rgba(0, 0, 0, 0.42)';
-    g.shadowBlur = p.active ? 32 : 20;
-    g.shadowOffsetY = 10;
-    g.fillStyle = grd;
-    g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill();
+    const cardY = p.active ? y - 4 : y;
+
+    // Solid tactile flat surface with subtle physical elevation shadow (ZERO glass gradient, ZERO glow!)
+    g.shadowColor = p.active ? 'rgba(0, 0, 0, 0.34)' : 'rgba(0, 0, 0, 0.22)';
+    g.shadowBlur = p.active ? 20 : 12;
+    g.shadowOffsetY = p.active ? 8 : 4;
+    g.fillStyle = p.active ? COL.darkCardAct : COL.darkCard;
+    g.beginPath(); g.roundRect(x, cardY, w, h, 12); g.fill();
     g.shadowColor = 'transparent';
 
-    // Crisp outer border
-    g.strokeStyle = p.active ? COL.mint : p.offline ? 'rgba(56, 189, 248, 0.46)' : '#283548';
-    g.lineWidth = p.active ? 2.4 : 1.6;
-    g.stroke();
-
-    // Subtle glass top specular rim
-    const rim = g.createLinearGradient(x + 20, y, x + w - 20, y);
-    rim.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    rim.addColorStop(0.5, p.active ? 'rgba(110, 231, 183, 0.45)' : 'rgba(238, 246, 255, 0.14)');
-    rim.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    g.strokeStyle = rim;
-    g.lineWidth = 1.4;
-    g.beginPath(); g.moveTo(x + 18, y + 1); g.lineTo(x + w - 18, y + 1); g.stroke();
-
-    // Top-left monogram emblem chip
-    g.fillStyle = p.active ? 'rgba(52, 211, 153, 0.18)' : p.offline ? 'rgba(56, 189, 248, 0.14)' : 'rgba(148, 163, 184, 0.10)';
-    g.beginPath(); g.roundRect(x + 24, y + 22, 44, 44, 10); g.fill();
-    g.strokeStyle = p.active ? 'rgba(52, 211, 153, 0.65)' : p.offline ? 'rgba(56, 189, 248, 0.45)' : '#324155';
-    g.lineWidth = 1.4;
-    g.stroke();
-    drawM(p.code, x + 46, y + 51, 18, p.active ? COL.mintHi : p.offline ? '#7DD3FC' : COL.ice, 'center', alpha);
-
-    // Top-right status pill
-    const pillW = Math.round(measureM(p.badge, 13) + (p.active ? 34 : 22));
-    const pillX = x + w - 22 - pillW;
-    const pillY = y + 28;
-    g.fillStyle = p.active ? 'rgba(16, 185, 129, 0.18)' : p.offline ? 'rgba(56, 189, 248, 0.13)' : 'rgba(30, 41, 59, 0.72)';
-    g.beginPath(); g.roundRect(pillX, pillY, pillW, 28, 14); g.fill();
-    g.strokeStyle = p.active ? 'rgba(52, 211, 153, 0.70)' : p.offline ? 'rgba(56, 189, 248, 0.45)' : '#334155';
-    g.lineWidth = 1.2;
-    g.stroke();
+    // Crisp 2.5 px terracotta top accent bar on active Claude Code card (clipped cleanly to rounded corners)
     if (p.active) {
-      g.fillStyle = COL.mint;
-      g.beginPath(); g.arc(pillX + 14, pillY + 14, 4, 0, Math.PI * 2); g.fill();
-      drawM(p.badge, pillX + 24, pillY + 19, 13, COL.mintHi, 'left', alpha);
-    } else {
-      drawM(p.badge, pillX + pillW * 0.5, pillY + 19, 13, p.offline ? '#7DD3FC' : '#94A3B8', 'center', alpha);
+      g.save();
+      g.beginPath(); g.roundRect(x, cardY, w, h, 12); g.clip();
+      g.fillStyle = COL.terraDark;
+      g.fillRect(x, cardY, w, 3.0);
+      g.restore();
     }
 
-    // Provider Name + Subscription Subtitle + Bottom mono detail
-    drawJ(p.name, x + 24, y + 108, 28, 700, COL.ice, 'left', alpha);
-    drawJ(p.sub, x + 24, y + 139, 19, 500, p.active || p.offline ? COL.mintHi : COL.secondary, 'left', alpha);
-    drawM(p.meta, x + 24, y + 166, 13.5, '#7F94AD', 'left', alpha);
+    // Crisp 1 px neutral hairline border (ZERO neon border!)
+    g.strokeStyle = p.active ? '#3E3932' : COL.darkRule;
+    g.lineWidth = 1.25;
+    g.beginPath(); g.roundRect(x, cardY, w, h, 12); g.stroke();
 
-    // Bottom center port node
-    g.fillStyle = p.active ? COL.mintHi : p.offline ? COL.cyan : '#64748B';
-    g.beginPath(); g.arc(x + w * 0.5, y + h, 4.5, 0, Math.PI * 2); g.fill();
+    // Top-left tactile monogram tile
+    g.fillStyle = p.active ? '#2E2A24' : '#1A1816';
+    g.beginPath(); g.roundRect(x + 22, cardY + 22, 42, 42, 8); g.fill();
+    g.strokeStyle = p.active ? '#433D35' : '#2C2924';
+    g.lineWidth = 1.1;
+    g.stroke();
+    drawM(
+      p.code,
+      x + 43,
+      cardY + 49,
+      17,
+      p.active ? COL.terraDark : p.offline ? COL.cobaltDark : COL.ivory,
+      'center',
+      alpha,
+    );
+
+    // Top-right flat matte status badge
+    const pillW = Math.round(measureM(p.badge, 12.5) + (p.active ? 32 : 22));
+    const pillX = x + w - 22 - pillW;
+    const pillY = cardY + 29;
+    g.fillStyle = p.active ? '#312722' : p.offline ? '#1C2329' : '#1B1917';
+    g.beginPath(); g.roundRect(pillX, pillY, pillW, 27, 6); g.fill();
+    g.strokeStyle = p.active ? '#4F392F' : p.offline ? '#314454' : '#2E2B26';
+    g.lineWidth = 1.0;
+    g.stroke();
+
+    if (p.active) {
+      g.fillStyle = COL.terraDark;
+      g.beginPath(); g.arc(pillX + 13, pillY + 13.5, 3.6, 0, Math.PI * 2); g.fill();
+      drawM(p.badge, pillX + 23, pillY + 18, 12.5, COL.ivory, 'left', alpha);
+    } else {
+      drawM(p.badge, pillX + pillW * 0.5, pillY + 18, 12.5, p.offline ? COL.cobaltDark : COL.warmFog, 'center', alpha);
+    }
+
+    // Provider Name, Subtitle & Bottom Meta
+    drawJ(p.name, x + 22, cardY + 106, 27, 700, COL.ivory, 'left', alpha);
+    drawJ(p.sub, x + 22, cardY + 136, 17.5, 500, p.active ? '#E2DBD0' : COL.warmFog, 'left', alpha);
+    drawM(p.meta, x + 22, cardY + 165, 13.5, COL.mutedDark, 'left', alpha);
+
+    // Clean small bottom architectural terminal node
+    g.fillStyle = p.active ? COL.terraDark : '#4A453D';
+    g.beginPath(); g.arc(x + w * 0.5, cardY + h, 3.5, 0, Math.PI * 2); g.fill();
 
     g.restore();
-
-    if (p.active && glowAmt > 0.01) {
-      em.save();
-      em.globalAlpha *= clamp(alpha * glowAmt);
-      em.strokeStyle = COL.mint;
-      em.lineWidth = 5;
-      em.beginPath(); em.roundRect(x, y, w, h, 16); em.stroke();
-      em.restore();
-    }
   }
 
-  const BYO_PROVIDERS = [
-    { name: 'Claude Code',  code: 'CC', sub: 'Anthropic subscription',     badge: 'CONNECTED', meta: 'Local CLI · $0 FigSmith markup', active: true,  offline: false },
-    { name: 'Codex CLI',    code: 'CX', sub: 'OpenAI subscription',        badge: 'BYO CLI',   meta: 'Local CLI · ChatGPT / API',     active: false, offline: false },
-    { name: 'Gemini CLI',   code: 'GM', sub: 'Google AI subscription',     badge: 'BYO CLI',   meta: 'Local CLI · Google AI / Vertex',active: false, offline: false },
-    { name: 'Local Ollama', code: 'OL', sub: '100% offline · Air-Gapped',  badge: 'OFFLINE',   meta: 'Zero cloud · Local weights',    active: false, offline: true  },
-  ];
+  // Orthogonal architectural bus path helper with rounded 90-degree corners (ZERO curvy laser tubes!)
+  function traceOrthoBus(pts, radius = 14) {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      g.arcTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], radius);
+    }
+    g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  }
+  function samplePolyline(pts, u) {
+    let total = 0;
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      segs.push(len);
+      total += len;
+    }
+    let dist = clamp(u) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i] || i === segs.length - 1) {
+        const t = segs[i] > 0 ? dist / segs[i] : 0;
+        return [lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)];
+      }
+      dist -= segs[i];
+    }
+    return pts[pts.length - 1];
+  }
 
   function renderAct3AByoHero(f, fadeOut = 1, skipClaudeCard = false) {
     if (fadeOut <= 0.002) return;
 
-    // Atmospheric radial studio glow + restrained obsidian blueprint grid
-    const enterU = arr(f, 804, 18);
-    const bgGlow = g.createRadialGradient(960, 240, 40, 960, 440, 860);
-    bgGlow.addColorStop(0, `rgba(16, 185, 129, ${(0.11 * enterU * fadeOut).toFixed(4)})`);
-    bgGlow.addColorStop(0.45, `rgba(56, 189, 248, ${(0.042 * enterU * fadeOut).toFixed(4)})`);
-    bgGlow.addColorStop(1, 'rgba(7, 9, 13, 0)');
-    g.fillStyle = bgGlow;
-    g.fillRect(0, 0, W, H);
-    drawBlueprintGrid(96, 64, 1728, 952, 0.36 * enterU * fadeOut);
+    const enterU = arr(f, 804, 16);
 
-    // 1. Top Eyebrow Emerald Pill (`NO EXTRA AI PLAN  ·  $0 FIGSMITH AI FEES`)
+    // Ultra-subtle tactile warm stone dot field (ZERO radial glow, ZERO cyberpunk grid!)
+    g.save();
+    g.globalAlpha = 0.65 * enterU * fadeOut;
+    g.fillStyle = '#25221E';
+    for (let dx = 112; dx <= 1808; dx += 36) {
+      for (let dy = 84; dy <= 996; dy += 36) {
+        g.fillRect(dx, dy, 1.5, 1.5);
+      }
+    }
+    g.restore();
+
+    // 1. Top Crisp Mono Eyebrow (`NO EXTRA AI PLAN  ·  $0 FIGSMITH AI FEES`, warm stone muted label, NO neon pill!)
     const ebU = arr(f, 804, 14) * fadeOut;
     const ebText = 'NO EXTRA AI PLAN  ·  $0 FIGSMITH AI FEES';
-    const ebW = Math.round(measureM(ebText, 17) + 56);
-    const ebX = Math.round(960 - ebW * 0.5);
-    const ebY = Math.round(86 + 14 * (1 - arr(f, 804, 14)));
+    const ebY = Math.round(118 + 10 * (1 - arr(f, 804, 14)));
+    const ebW = measureM(ebText, 16);
     g.save();
     g.globalAlpha = ebU;
-    g.fillStyle = 'rgba(16, 185, 129, 0.14)';
-    g.beginPath(); g.roundRect(ebX, ebY, ebW, 40, 20); g.fill();
-    g.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-    g.lineWidth = 1.6;
+    g.strokeStyle = '#3A3630';
+    g.lineWidth = 1.25;
+    g.beginPath();
+    g.moveTo(960 - ebW * 0.5 - 42, ebY - 5); g.lineTo(960 - ebW * 0.5 - 16, ebY - 5);
+    g.moveTo(960 + ebW * 0.5 + 16, ebY - 5); g.lineTo(960 + ebW * 0.5 + 42, ebY - 5);
     g.stroke();
-    g.fillStyle = COL.mint;
-    g.beginPath(); g.arc(ebX + 20, ebY + 20, 4.5, 0, Math.PI * 2); g.fill();
     g.restore();
-    drawM(ebText, ebX + 34, ebY + 26, 17, COL.mintHi, 'left', ebU);
+    drawM(ebText, 960, ebY, 16, COL.warmFog, 'center', ebU);
 
-    // 2. Huge Centered Headline (`68 px` Bold): `Bring your own AI subscription.` (`own` in emerald `#34D399`!)
+    // 2. Huge Crisp Warm-Ivory Headline (`66 px` Bold): `Bring your own AI subscription.` (`own` in terracotta `#DE7454`!)
     const hlU = arr(f, 808, 16) * fadeOut;
-    const hlY = 224 + 20 * (1 - arr(f, 808, 16));
+    const hlY = 204 + 16 * (1 - arr(f, 808, 16));
     const seg1 = 'Bring your ';
     const seg2 = 'own';
     const seg3 = ' AI subscription.';
-    const w1 = measureJ(seg1, 68, 700);
-    const w2 = measureJ(seg2, 68, 700);
-    const w3 = measureJ(seg3, 68, 700);
+    const w1 = measureJ(seg1, 66, 700);
+    const w2 = measureJ(seg2, 66, 700);
+    const w3 = measureJ(seg3, 66, 700);
     const startX = 960 - (w1 + w2 + w3) * 0.5;
-    drawJ(seg1, startX, hlY, 68, 700, COL.ice, 'left', hlU);
-    drawJ(seg2, startX + w1, hlY, 68, 700, COL.mint, 'left', hlU);
-    drawJ(seg3, startX + w1 + w2, hlY, 68, 700, COL.ice, 'left', hlU);
-    if (hlU > 0.05) {
-      em.save();
-      em.globalAlpha = hlU * 0.28;
-      setFont(em, 'Plus Jakarta Sans', 700, 68);
-      em.textAlign = 'left';
-      em.textBaseline = 'alphabetic';
-      em.fillStyle = COL.mint;
-      em.fillText(seg2, Math.round(startX + w1), Math.round(hlY));
-      em.restore();
-    }
+    drawJ(seg1, startX, hlY, 66, 700, COL.ivory, 'left', hlU);
+    drawJ(seg2, startX + w1, hlY, 66, 700, COL.terraDark, 'left', hlU);
+    drawJ(seg3, startX + w1 + w2, hlY, 66, 700, COL.ivory, 'left', hlU);
 
-    // 3. Clear Subhead (`25 px`): `Connect the AI CLI you already pay for — or run 100% locally with Ollama.`
+    // 3. Calm Subhead (`24 px` `#A8A298`)
     const subU = arr(f, 814, 16) * fadeOut;
     drawJ(
       'Connect the AI CLI you already pay for — or run 100% locally with Ollama.',
       960,
-      284 + 14 * (1 - arr(f, 814, 16)),
-      25,
+      264 + 12 * (1 - arr(f, 814, 16)),
+      24,
       500,
-      COL.secondary,
+      COL.warmFog,
       'center',
       subU,
     );
 
-    // 4. Signal Traces curving from the 4 cards down into the centered MCP Harness Bridge (`y = 526 -> 712`)
-    const cardW = 382, cardH = 182, cardGap = 32, cardY = 344;
+    // 4. Clean Matte Architectural Connector Lines (`1.5 px` solid `#3A3630`, active Claude Code solid `#DE7454` + tiny crisp 4 px matte dot!)
+    const cardW = 382, cardH = 186, cardGap = 32, cardY = 330;
     const cardXs = [148, 148 + (cardW + cardGap), 148 + 2 * (cardW + cardGap), 148 + 3 * (cardW + cardGap)];
-    const targetXs = [816, 912, 1008, 1104];
-    const bridgeY = 712;
+    const targetXs = [780, 900, 1020, 1140];
+    const dockY = 706;
+    const busYs = [620, 594, 594, 620];
 
-    const traceU = S(f, 830, 868);
+    const traceU = S(f, 828, 862);
     if (traceU > 0.005) {
-      for (let i = 0; i < 4; i++) {
+      // Draw inactive architectural connectors first, active Claude Code line cleanly on top
+      for (const i of [1, 2, 3, 0]) {
         const sx = cardXs[i] + cardW * 0.5;
+        const sy = (i === 0 ? cardY - 4 : cardY) + cardH;
         const tx = targetXs[i];
-        const P = [[sx, cardY + cardH], [sx, 628], [tx, 616], [tx, bridgeY]];
+        const by = busYs[i];
+        const pts = [[sx, sy], [sx, by], [tx, by], [tx, dockY]];
         const isPrimary = i === 0;
 
         g.save();
-        g.globalAlpha = fadeOut * (isPrimary ? 0.96 : 0.64);
-        const tGrd = g.createLinearGradient(sx, cardY + cardH, tx, bridgeY);
-        tGrd.addColorStop(0, isPrimary ? COL.mint : COL.cyan);
-        tGrd.addColorStop(0.55, isPrimary ? COL.mintHi : '#2DD4BF');
-        tGrd.addColorStop(1, COL.mint);
-        g.strokeStyle = tGrd;
-        g.lineWidth = isPrimary ? 2.8 : 2.0;
+        g.globalAlpha = fadeOut * traceU;
+        g.strokeStyle = isPrimary ? COL.terraDark : '#3A3630';
+        g.lineWidth = isPrimary ? 1.8 : 1.5;
         g.lineCap = 'round';
-        g.beginPath();
-        const segs = 36;
-        for (let k = 0; k <= segs; k++) {
-          const u = (traceU * k) / segs;
-          const pt = cubicPt(P, u);
-          if (k === 0) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]);
-        }
+        g.lineJoin = 'round';
+        traceOrthoBus(pts, 14);
         g.stroke();
+
+        // Tiny crisp 4 px matte dot travelling cleanly along active Claude Code connector (ZERO blur/glow!)
+        if (isPrimary && f >= 850 && fadeOut > 0.1) {
+          const phase = ((f - 850) % 72) / 72;
+          const [px, py] = samplePolyline(pts, smoother(phase));
+          const pAlpha = Math.sin(phase * Math.PI) * fadeOut;
+          g.globalAlpha = pAlpha;
+          g.fillStyle = COL.darkBg;
+          g.beginPath(); g.arc(px, py, 5.0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = COL.terraDark;
+          g.beginPath(); g.arc(px, py, 3.2, 0, Math.PI * 2); g.fill();
+        }
         g.restore();
-
-        if (isPrimary) {
-          em.save();
-          em.globalAlpha = fadeOut * 0.55 * traceU;
-          em.strokeStyle = COL.mint;
-          em.lineWidth = 7;
-          em.beginPath();
-          for (let k = 0; k <= 24; k++) {
-            const pt = cubicPt(P, (traceU * k) / 24);
-            if (k === 0) em.moveTo(pt[0], pt[1]); else em.lineTo(pt[0], pt[1]);
-          }
-          em.stroke();
-          em.restore();
-        }
-
-        // Animated glowing cyan -> emerald signal packets gliding along all 4 traces!
-        if (f >= 852 && fadeOut > 0.1) {
-          const period = isPrimary ? 54 : 68;
-          const phase = ((f - 852 + i * 17) % period) / period;
-          const pu = smoother(phase);
-          const [px, py] = cubicPt(P, pu);
-          const pAlpha = Math.sin(phase * Math.PI) * fadeOut * (isPrimary ? 1.0 : 0.78);
-
-          // Luminous packet tail
-          g.save();
-          g.globalAlpha = pAlpha * 0.85;
-          g.strokeStyle = isPrimary ? COL.mintHi : COL.cyan;
-          g.lineWidth = isPrimary ? 4.2 : 3.2;
-          g.lineCap = 'round';
-          g.beginPath();
-          for (let k = 0; k <= 12; k++) {
-            const tu = clamp(pu - 0.22 + (0.22 * k) / 12);
-            const pt = cubicPt(P, tu);
-            if (k === 0) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]);
-          }
-          g.stroke();
-          g.restore();
-
-          emitGlowDot(px, py, isPrimary ? 7.0 : 5.4, isPrimary ? COL.mint : COL.cyan, pAlpha, isPrimary ? 34 : 24, 1.9);
-        }
       }
     }
 
-    // 5. 4 Large Glassmorphic Provider Cards
+    // 5. Four Sleek, Solid, Tactile Modern Cards
     BYO_PROVIDERS.forEach((p, idx) => {
       if (skipClaudeCard && idx === 0) return;
       const cu = arr(f, 810 + idx * 6, 16);
-      const dy = 22 * (1 - cu);
-      drawByoProviderCard(cardXs[idx], cardY + dy, cardW, cardH, p, cu * fadeOut, idx === 0 ? 0.52 : 0);
+      const dy = 18 * (1 - cu);
+      drawByoProviderCard(cardXs[idx], cardY + dy, cardW, cardH, p, cu * fadeOut);
     });
 
-    // 6. Centered `FigSmith Local MCP Harness` Bridge Badge (`x=420..1500, y=712..834`)
-    const brU = arr(f, 826, 16) * fadeOut;
-    const bx = 420, by = Math.round(bridgeY + 18 * (1 - arr(f, 826, 16))), bw = 1080, bh = 122;
+    // 6. Sleek Solid Tactile `FigSmith Local MCP Harness` Dock (`x=400, y=706, w=1120, h=124, r=12`)
+    const brU = arr(f, 824, 16) * fadeOut;
+    const bx = 400, by = Math.round(dockY + 14 * (1 - arr(f, 824, 16))), bw = 1120, bh = 124;
     g.save();
     g.globalAlpha = brU;
-    const bGrd = g.createLinearGradient(bx, by, bx, by + bh);
-    bGrd.addColorStop(0, '#0E1C1A');
-    bGrd.addColorStop(1, '#090F17');
-    g.shadowColor = 'rgba(16, 185, 129, 0.20)';
-    g.shadowBlur = 34;
-    g.shadowOffsetY = 10;
-    g.fillStyle = bGrd;
-    g.beginPath(); g.roundRect(bx, by, bw, bh, 16); g.fill();
+    g.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    g.shadowBlur = 20;
+    g.shadowOffsetY = 8;
+    g.fillStyle = COL.darkCard;
+    g.beginPath(); g.roundRect(bx, by, bw, bh, 12); g.fill();
     g.shadowColor = 'transparent';
-    g.strokeStyle = 'rgba(52, 211, 153, 0.62)';
-    g.lineWidth = 2.0;
-    g.stroke();
-
-    // Inner top convergence glow where the 4 signal traces meet the bridge
-    const convGrd = g.createRadialGradient(960, by, 8, 960, by + 12, 260);
-    convGrd.addColorStop(0, 'rgba(52, 211, 153, 0.26)');
-    convGrd.addColorStop(1, 'rgba(52, 211, 153, 0)');
-    g.fillStyle = convGrd;
-    g.beginPath(); g.roundRect(bx, by, bw, bh, 16); g.fill();
-
-    // 4 convergence port dots on top edge
-    for (const tx of targetXs) {
-      g.fillStyle = COL.mintHi;
-      g.beginPath(); g.arc(tx, by, 4.5, 0, Math.PI * 2); g.fill();
-    }
-
-    // Left FigSmith emblem well
-    g.fillStyle = '#07110E';
-    g.beginPath(); g.roundRect(bx + 26, by + 29, 64, 64, 14); g.fill();
-    g.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+    g.strokeStyle = '#35312B';
     g.lineWidth = 1.4;
     g.stroke();
+
+    // 4 matte port terminals along top edge of dock
+    targetXs.forEach((tx, idx) => {
+      g.fillStyle = idx === 0 ? COL.terraDark : '#4A453D';
+      g.beginPath(); g.arc(tx, by, 3.5, 0, Math.PI * 2); g.fill();
+    });
     g.restore();
 
-    drawFigSmithMark(bx + 58, by + 61, 42, { alpha: brU, glow: 0.65 * brU });
-    drawJ('FigSmith Local MCP Harness', bx + 112, by + 57, 28, 700, COL.ice, 'left', brU);
+    // Crisp Icon C inside dock
+    drawIconC(bx + 62, by + 62, 64, {
+      alpha: brU,
+      tile: true,
+      tileBg: '#191715',
+      tileBorder: '#34302A',
+      dark: true,
+    });
+    drawJ('FigSmith Local MCP Harness', bx + 114, by + 56, 27, 700, COL.ivory, 'left', brU);
 
-    // Top-right `LOCALHOST ONLY` pill inside bridge
+    // Top-right calm matte `LOCALHOST ONLY` badge
     const lhText = 'LOCALHOST ONLY';
-    const lhW = Math.round(measureM(lhText, 13.5) + 34);
+    const lhW = Math.round(measureM(lhText, 13) + 32);
     const lhX = bx + bw - 26 - lhW;
-    const lhY = by + 28;
+    const lhY = by + 26;
     g.save();
     g.globalAlpha = brU;
-    g.fillStyle = 'rgba(16, 185, 129, 0.16)';
-    g.beginPath(); g.roundRect(lhX, lhY, lhW, 30, 15); g.fill();
-    g.strokeStyle = 'rgba(52, 211, 153, 0.60)';
-    g.lineWidth = 1.2;
+    g.fillStyle = '#282521';
+    g.beginPath(); g.roundRect(lhX, lhY, lhW, 28, 6); g.fill();
+    g.strokeStyle = '#3B362F';
+    g.lineWidth = 1.0;
     g.stroke();
-    g.fillStyle = COL.mint;
-    g.beginPath(); g.arc(lhX + 14, lhY + 15, 3.8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = COL.terraDark;
+    g.beginPath(); g.arc(lhX + 13, lhY + 14, 3.4, 0, Math.PI * 2); g.fill();
     g.restore();
-    drawM(lhText, lhX + 24, lhY + 20, 13.5, COL.mintHi, 'left', brU);
+    drawM(lhText, lhX + 23, lhY + 18.5, 13, COL.ivory, 'left', brU);
 
-    // Bottom mono spec line (exact requested text!)
-    drawM(
-      '127.0.0.1:47861/mcp · 34 local vector & motion tools · 3 privacy tiers',
-      bx + 112,
-      by + 96,
-      18,
-      COL.mintHi,
-      'left',
-      brU,
-    );
+    // Exact requested mono spec line
+    const addr = '127.0.0.1:47861/mcp';
+    const rest = ' · 34 local vector & motion tools · 3 privacy tiers';
+    const wAddr = drawM(addr, bx + 114, by + 95, 17.5, COL.ivory, 'left', brU);
+    drawM(rest, bx + 114 + wAddr, by + 95, 17.5, COL.warmFog, 'left', brU);
 
-    // 7. Static Clean Footer Note (`f808..984`, fades cleanly with hero)
+    // 7. Static Clean Footnote (`y = 958`)
     const ftA = (f >= 808 ? 1 : arr(f, 804, 6)) * fadeOut;
     drawJ(
       'Optional third-party AI provider fees may apply. Local Ollama runs offline.',
       960,
-      964,
-      22,
+      958,
+      21,
       500,
-      '#9FB1C7',
+      COL.warmFog,
       'center',
       ftA,
     );
   }
 
   // =========================================================================
-  // ACT III-B & III-C SHARED STUDIO CHROME + LIVE HERO LNP-CRISPR COMPOSITOR
-  //   Act III-B (f1020..1452, 17.0–24.2 s): Build Figure (3-panel Studio 3D LNP-CRISPR + 100 PASS)
-  //   Act III-C (f1452..2124, 24.2–35.4 s): Motion Studio Showstopper (4 beats, real 2.25x vector camera!)
+  // ACT III-B & III-C SHARED WARM ESPRESSO-GRAPHITE STUDIO CHROME
+  //   Act III-B (f1032..1476, 17.2–24.6 s): Build Figure (matte LNP-CRISPR + 100 PASS)
+  //   Act III-C (f1476..2136, 24.6–35.6 s): Motion Studio (4 zoomed vector beats + flat timeline)
   // =========================================================================
-  function drawStudioChrome(f, chromeAlpha = 1, hideByoPill = false) {
+  function drawStudioChrome(f, chromeAlpha = 1, hideByoBar = false) {
     if (chromeAlpha <= 0.002) return;
-    const isPartC = f >= 1452;
-    const tabSlide = S(f, 1452, 1470);
+    const isPartC = f >= 1476;
+    const tabSlide = S(f, 1476, 1494);
 
     g.save();
     g.globalAlpha *= clamp(chromeAlpha);
 
-    // Persistent top header (`Animated demo · time compressed` FULL CONTRAST throughout Act III-B & III-C!)
-    drawJ('FigSmith Copilot', 120, 126, 40, 700, COL.ice, 'left', 1);
-    drawJ('Animated demo · time compressed', 1800, 120, 30, 600, COL.ice, 'right', 1);
+    // Persistent top header (`Animated demo · time compressed` FULL CONTRAST throughout III-B & III-C!)
+    drawIconC(137, 112, 34, { alpha: 1, tile: true, tileBg: COL.darkCard, tileBorder: '#35312B', dark: true });
+    drawJ('FigSmith Copilot', 166, 125, 36, 700, COL.ivory, 'left', 1);
+    drawJ('Animated demo · time compressed', 1800, 120, 28, 600, COL.ivory, 'right', 1);
 
-    // Left Copilot Drawer (96, 152, 560, 840) & Right Studio Well (704, 152, 1120, 840)
-    for (const [x, y, w, h] of [[96, 152, 560, 840], [704, 152, 1120, 840]]) {
-      g.fillStyle = COL.well;
-      g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill();
-      g.strokeStyle = COL.border;
-      g.lineWidth = 2;
+    // Left Sidebar (`#1E1C19`, crisp `1 px #302D28` border) & Right Studio Well (`#1A1816`, `1 px #302D28`)
+    const panels = [
+      [96, 152, 560, 840, COL.darkSidebar],
+      [704, 152, 1120, 840, COL.darkWell],
+    ];
+    for (const [x, y, w, h, fill] of panels) {
+      g.fillStyle = fill;
+      g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill();
+      g.strokeStyle = COL.darkRule;
+      g.lineWidth = 1.25;
       g.stroke();
-
-      const rim = g.createLinearGradient(x + 20, y, x + w - 20, y);
-      rim.addColorStop(0, 'rgba(238, 246, 255, 0)');
-      rim.addColorStop(0.5, 'rgba(238, 246, 255, 0.11)');
-      rim.addColorStop(1, 'rgba(238, 246, 255, 0)');
-      g.strokeStyle = rim;
-      g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(x + 14, y + 1); g.lineTo(x + w - 14, y + 1); g.stroke();
     }
 
-    // Subtle 24 px dot-grid inside right well
+    // Subtle 24 px warm dot-grid inside right well
     g.save();
-    g.beginPath(); g.roundRect(706, 154, 1116, 836, 12); g.clip();
-    g.fillStyle = 'rgba(148, 163, 184, 0.068)';
+    g.beginPath(); g.roundRect(706, 154, 1116, 836, 11); g.clip();
+    g.fillStyle = 'rgba(244, 241, 234, 0.048)';
     for (let dx = 724; dx < 1810; dx += 24) {
       for (let dy = 174; dy < 982; dy += 24) {
-        g.fillRect(dx, dy, 1.5, 1.5);
+        g.fillRect(dx, dy, 1.4, 1.4);
       }
     }
     g.restore();
 
-    // 1. Segmented Tabs: [ Build Figure | Animate Figure ] (`x=112, y=168, w=528, h=46`)
-    g.fillStyle = '#080B10';
-    g.beginPath(); g.roundRect(112, 168, 528, 46, 10); g.fill();
-    g.strokeStyle = '#243041';
-    g.lineWidth = 1.5;
+    // 1. Clean Tactile Segmented Tabs: `[ Build Figure | Animate Figure ]` (`x=112, y=168, w=528, h=46`)
+    // Active tab uses warm ivory fill `#F4F1EA` + `#161513` dark ink text (ZERO glowing green outline!)
+    g.fillStyle = COL.darkBg;
+    g.beginPath(); g.roundRect(112, 168, 528, 46, 9); g.fill();
+    g.strokeStyle = COL.darkRule;
+    g.lineWidth = 1.2;
     g.stroke();
 
     const pillX = lerp(116, 376, tabSlide);
-    g.fillStyle = '#0E241C';
-    g.beginPath(); g.roundRect(pillX, 172, 260, 38, 8); g.fill();
-    g.strokeStyle = COL.mint;
-    g.lineWidth = 1.8;
-    g.stroke();
-    if (f >= 1452 && f < 1480) {
-      const flashA = Math.sin(iv(f, 1452, 1480) * Math.PI) * 0.55;
-      emitGlowLine(pillX + 16, 172, pillX + 244, 172, COL.mint, 2.5, flashA, 14);
-    }
-    drawJ('Build Figure', 246, 198, 21, 600, tabSlide < 0.5 ? COL.ice : '#8897AC', 'center', 1);
-    drawJ('Animate Figure', 506, 198, 21, 600, tabSlide >= 0.5 ? COL.ice : '#8897AC', 'center', 1);
+    g.fillStyle = COL.ivory;
+    g.beginPath(); g.roundRect(pillX, 172, 260, 38, 7); g.fill();
 
-    // 2. Prominent Emerald BYO-AI Status Pill (`● Claude Code · Your AI subscription · $0 AI markup`)
-    if (!hideByoPill) {
-      g.fillStyle = 'rgba(16, 185, 129, 0.14)';
-      g.beginPath(); g.roundRect(112, 224, 528, 42, 21); g.fill();
-      g.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-      g.lineWidth = 1.6;
+    drawJ('Build Figure', 246, 198, 20.5, 600, tabSlide < 0.5 ? COL.darkBg : COL.warmFog, 'center', 1);
+    drawJ('Animate Figure', 506, 198, 20.5, 600, tabSlide >= 0.5 ? COL.darkBg : COL.warmFog, 'center', 1);
+
+    // 2. Clean Connection Bar (`● Claude Code · Your AI subscription · $0 AI markup`, terracotta dot, calm mono/sans!)
+    if (!hideByoBar) {
+      g.fillStyle = '#25221E';
+      g.beginPath(); g.roundRect(112, 224, 528, 40, 8); g.fill();
+      g.strokeStyle = '#36322C';
+      g.lineWidth = 1.1;
       g.stroke();
       const byoText = 'Claude Code · Your AI subscription · $0 AI markup';
-      const byoW = measureJ(byoText, 17, 600);
-      const dotX = 376 - (byoW + 18) * 0.5 + 4.5;
-      g.fillStyle = COL.mint;
-      g.beginPath(); g.arc(dotX, 245, 4.5, 0, Math.PI * 2); g.fill();
-      drawJ(byoText, dotX + 13, 251, 17, 600, COL.mintHi, 'left', 1);
+      const byoW = measureM(byoText, 14.5);
+      const dotX = 376 - (byoW + 18) * 0.5 + 4;
+      g.fillStyle = COL.terraDark;
+      g.beginPath(); g.arc(dotX, 244, 4.0, 0, Math.PI * 2); g.fill();
+      drawM(byoText, dotX + 12, 249, 14.5, '#DDD7CC', 'left', 1);
     }
 
-    // 3. Prompt Input Box (`x=112, y=276, w=528, h=118`)
-    const isTypingB = !isPartC && f >= 1020 && f < 1158;
-    const isTypingC = isPartC && f >= 1460 && f < 1546;
-    g.fillStyle = COL.lift;
-    g.beginPath(); g.roundRect(112, 276, 528, 118, 10); g.fill();
-    g.strokeStyle = isTypingB || isTypingC ? COL.mint : '#2B3647';
-    g.lineWidth = isTypingB || isTypingC ? 2 : 1.5;
+    // 3. Prompt Input Box (`x=112, y=274, w=528, h=118`)
+    const isTypingB = !isPartC && f >= 1034 && f < 1164;
+    const isTypingC = isPartC && f >= 1482 && f < 1548;
+    g.fillStyle = COL.darkLift;
+    g.beginPath(); g.roundRect(112, 274, 528, 118, 10); g.fill();
+    g.strokeStyle = isTypingB || isTypingC ? COL.terraDark : '#35312B';
+    g.lineWidth = isTypingB || isTypingC ? 1.5 : 1.1;
     g.stroke();
 
     const drawMultiLinePrompt = (lines, typedCount, showCaret) => {
       let rem = typedCount;
-      let caretX = 128, caretY = 290;
-      const lineYs = [312, 344, 376];
+      let caretX = 128, caretY = 288;
+      const lineYs = [310, 342, 374];
       for (let li = 0; li < lines.length; li++) {
         const s = lines[li];
         const take = Math.max(0, Math.min(s.length, rem));
         const sub = s.slice(0, take);
-        const w = sub ? drawJ(sub, 128, lineYs[li], 22, 600, COL.ice, 'left', 1) : 0;
+        const w = sub ? drawJ(sub, 128, lineYs[li], 21.5, 600, COL.ivory, 'left', 1) : 0;
         if (rem >= 0 && rem <= s.length) {
           caretX = 128 + w + 4;
-          caretY = lineYs[li] - 21;
+          caretY = lineYs[li] - 20;
         }
         rem -= (s.length + 1);
       }
       if (showCaret) {
-        g.fillStyle = COL.mint;
-        g.fillRect(Math.round(caretX), Math.round(caretY), 3, 25);
-        emitGlowLine(caretX + 1.5, caretY, caretX + 1.5, caretY + 25, COL.mint, 3, 0.85, 10);
+        g.fillStyle = COL.terraDark;
+        g.fillRect(Math.round(caretX), Math.round(caretY), 2.5, 24);
       }
     };
 
@@ -2102,54 +1927,57 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
 
     if (!isPartC) {
       const totalChars = linesB.join('\n').length;
-      const typed = f < 1026 ? 0 : f >= 1134 ? totalChars : Math.floor(iv(f, 1026, 1134) * totalChars);
-      drawMultiLinePrompt(linesB, typed, f >= 1024 && f < 1158);
+      const typed = f < 1038 ? 0 : f >= 1146 ? totalChars : Math.floor(iv(f, 1038, 1146) * totalChars);
+      drawMultiLinePrompt(linesB, typed, f >= 1036 && f < 1164);
     } else {
-      const fadeOld = 1 - S(f, 1452, 1464);
+      const fadeOld = 1 - S(f, 1476, 1486);
       if (fadeOld > 0.01) {
         g.save();
         g.globalAlpha *= fadeOld;
         drawMultiLinePrompt(linesB, 999, false);
         g.restore();
       }
-      if (f >= 1462) {
+      if (f >= 1484) {
         const totalChars = linesC.join('\n').length;
-        const typed = f < 1464 ? 0 : f >= 1542 ? totalChars : Math.floor(iv(f, 1464, 1542) * totalChars);
-        drawMultiLinePrompt(linesC, typed, f < 1546);
+        const typed = f < 1484 ? 0 : f >= 1548 ? totalChars : Math.floor(iv(f, 1484, 1548) * totalChars);
+        drawMultiLinePrompt(linesC, typed, f < 1548);
       }
     }
 
     // 4. Bottom Drawer Connection Footer (`y=908..976`)
-    g.strokeStyle = '#1E2838';
-    g.lineWidth = 1.5;
+    g.strokeStyle = COL.darkRule;
+    g.lineWidth = 1.1;
     g.beginPath(); g.moveTo(112, 908); g.lineTo(640, 908); g.stroke();
-    g.fillStyle = COL.mint;
-    g.beginPath(); g.arc(124, 944, 4.5, 0, Math.PI * 2); g.fill();
-    drawM('127.0.0.1:47861/mcp', 138, 951, 17, COL.secondary, 'left', 1);
-    drawM('34 local tools', 636, 951, 17, COL.mint, 'right', 1);
+    g.fillStyle = COL.terraDark;
+    g.beginPath(); g.arc(124, 944, 4.0, 0, Math.PI * 2); g.fill();
+    drawM('127.0.0.1:47861/mcp', 138, 950, 16.5, COL.warmFog, 'left', 1);
+    drawM('34 local tools', 636, 950, 16.5, COL.ivory, 'right', 1);
 
     g.restore();
   }
 
-  function drawToolRowsAndComets(f, rows, fadeMult = 1, drawCometPulses = true) {
+  // Clean Matte MCP Tool Rows (ZERO glowing Bezier laser arcs flying across the screen!)
+  function drawToolRows(f, rows, fadeMult = 1) {
     if (fadeMult <= 0.005) return;
-    const rowTop0 = 408, rowPitch = 76, rowH = 56;
+    const rowTop0 = 406, rowPitch = 76, rowH = 56;
     const visibleCount = rows.filter((r) => f >= r.start).length;
+
     if (visibleCount >= 2) {
       g.save();
       g.globalAlpha = fadeMult;
-      g.strokeStyle = '#1F2B3B';
-      g.lineWidth = 1.5;
+      g.strokeStyle = '#302D28';
+      g.lineWidth = 1.25;
       g.beginPath();
       g.moveTo(620, rowTop0 + rowH * 0.5 + 14);
       g.lineTo(620, rowTop0 + rowPitch * (visibleCount - 1) + rowH * 0.5 - 14);
       g.stroke();
       g.restore();
     }
+
     rows.forEach((row, j) => {
       if (f < row.start) return;
       const topY = rowTop0 + rowPitch * j;
-      const baseY = topY + 37;
+      const baseY = topY + 36;
       const dotY = topY + rowH * 0.5;
       const active = f >= row.start && f < row.end;
       const done = f >= row.end;
@@ -2157,220 +1985,172 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
 
       g.save();
       g.globalAlpha = uIn;
-      g.fillStyle = active ? '#121C26' : '#0E131B';
-      g.beginPath(); g.roundRect(112, topY, 528, rowH, 9); g.fill();
+      g.fillStyle = active ? COL.darkCardAct : '#191715';
+      g.beginPath(); g.roundRect(112, topY, 528, rowH, 8); g.fill();
       if (active) {
         g.save();
-        g.beginPath(); g.roundRect(112, topY, 528, rowH, 9); g.clip();
-        const wash = g.createLinearGradient(112, 0, 420, 0);
-        wash.addColorStop(0, 'rgba(52, 211, 153, 0.10)');
-        wash.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        g.fillStyle = wash;
-        g.fillRect(112, topY, 528, rowH);
-        g.fillStyle = COL.mint;
+        g.beginPath(); g.roundRect(112, topY, 528, rowH, 8); g.clip();
+        g.fillStyle = COL.terraDark;
         g.fillRect(112, topY, 3, rowH);
         g.restore();
       }
-      g.strokeStyle = active ? COL.mint : '#243040';
-      g.lineWidth = active ? 2 : 1.5;
+      g.strokeStyle = active ? '#433D35' : '#2C2924';
+      g.lineWidth = 1.2;
       g.stroke();
       g.restore();
 
-      drawM(row.label, 128, baseY, 22, active ? COL.ice : COL.secondary, 'left', uIn);
+      drawM(row.label, 128, baseY, 21, active ? COL.ivory : COL.warmFog, 'left', uIn);
+
       if (active) {
-        emitGlowDot(620, dotY, 6.0, COL.mint, uIn, 22, 1.9);
-      } else if (done) {
+        // Clean solid matte terracotta progress dot (ZERO glow!)
         g.save();
         g.globalAlpha = uIn;
-        drawCheckPath(g, 620, dotY, 16, COL.mint, 2.8);
+        g.fillStyle = COL.terraDark;
+        g.beginPath(); g.arc(620, dotY, 4.8, 0, Math.PI * 2); g.fill();
         g.restore();
-      }
-    });
-
-    if (!drawCometPulses) return;
-    rows.forEach((row, j) => {
-      if (f < row.start || f >= row.start + 28) return;
-      const srcY = rowTop0 + rowPitch * j + rowH * 0.5;
-      const [tx, ty] = row.target;
-      const P = [[620, srcY], [700, srcY], [tx - 80, ty - 56], [tx, ty]];
-
-      if (f < row.start + 16) {
-        const pu = S(f, row.start, row.start + 15);
-        const [hx, hy] = cubicPt(P, pu);
-
+      } else if (done) {
+        // Calm Botanical Sage checkmark
         g.save();
-        g.beginPath(); g.rect(620, 152, 1204, 840); g.clip();
-        const trailGrd = g.createLinearGradient(620, srcY, hx, hy);
-        trailGrd.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-        trailGrd.addColorStop(0.55, 'rgba(56, 189, 248, 0.48)');
-        trailGrd.addColorStop(1, 'rgba(52, 211, 153, 0.88)');
-        g.strokeStyle = trailGrd;
-        g.lineWidth = 2.6;
-        g.lineCap = 'round';
-        g.beginPath();
-        for (let k = 0; k <= 24; k++) {
-          const pt = cubicPt(P, (pu * k) / 24);
-          if (k === 0) g.moveTo(pt[0], pt[1]); else g.lineTo(pt[0], pt[1]);
-        }
-        g.stroke();
+        g.globalAlpha = uIn;
+        drawCheckPath(g, 620, dotY, 16, COL.sageDark, 2.6);
         g.restore();
-
-        em.save();
-        em.beginPath(); em.rect(620, 152, 1204, 840); em.clip();
-        const emGrd = em.createLinearGradient(620, srcY, hx, hy);
-        emGrd.addColorStop(0, '#38BDF8');
-        emGrd.addColorStop(1, '#34D399');
-        em.strokeStyle = emGrd;
-        em.lineWidth = 8;
-        em.lineCap = 'round';
-        em.beginPath();
-        for (let k = 0; k <= 24; k++) {
-          const s = Math.max(0, pu - 0.38 + (0.38 * k) / 24);
-          const pt = cubicPt(P, s);
-          if (k === 0) em.moveTo(pt[0], pt[1]); else em.lineTo(pt[0], pt[1]);
-        }
-        em.stroke();
-        em.restore();
-
-        emitGlowDot(hx, hy, 7.0, COL.mint, 1 - clamp((f - (row.start + 13)) / 3), 36, 1.9);
-      }
-      if (f >= row.start + 13 && f < row.start + 26) {
-        emitLandingRipple(tx, ty, iv(f, row.start + 13, row.start + 26), 36, COL.mint);
       }
     });
   }
 
   // =========================================================================
-  // ACT III-B (f1020..1452, 17.0–24.2 s): Build 3-Panel Studio 3D LNP-CRISPR Figure
+  // ACT III-B (f1032..1476, 17.2–24.6 s): Build Matte 3-Panel LNP-CRISPR Figure
+  // Stationary `✓ 100 PASS · 0 errors` hold from 23.3–24.6 s (f1398..1476)
   // =========================================================================
   const buildRows = [
-    { label: 'search_icons',         start: 1158, end: 1188, target: [910, 520] },
-    { label: 'create_journal_plate', start: 1188, end: 1216, target: [840, 290] },
-    { label: 'place_icon ×6',        start: 1216, end: 1268, target: [1040, 395] },
-    { label: 'add_bio_primitive ×2', start: 1268, end: 1308, target: [1520, 395] },
-    { label: 'add_data_panels',      start: 1308, end: 1344, target: [1180, 680] },
-    { label: 'run_reviewer_audit',   start: 1344, end: 1380, target: [840, 270] },
+    { label: 'search_icons',         start: 1164, end: 1194 },
+    { label: 'create_journal_plate', start: 1194, end: 1222 },
+    { label: 'place_icon ×6',        start: 1222, end: 1274 },
+    { label: 'add_bio_primitive ×2', start: 1274, end: 1314 },
+    { label: 'add_data_panels',      start: 1314, end: 1350 },
+    { label: 'run_reviewer_audit',   start: 1350, end: 1398 },
   ];
 
   const motionRows = [
-    { label: 'configure_motion',     start: 1542, end: 1557, target: [1264, 686] },
-    { label: 'add_motion_beat ×4',   start: 1557, end: 1572, target: [1060, 738] },
-    { label: 'animate_nodes',        start: 1572, end: 1587, target: [1180, 818] },
-    { label: 'validate_motion',      start: 1587, end: 1598, target: [1264, 441] },
+    { label: 'configure_motion',     start: 1548, end: 1563 },
+    { label: 'add_motion_beat ×4',   start: 1563, end: 1578 },
+    { label: 'animate_nodes',        start: 1578, end: 1593 },
+    { label: 'validate_motion',      start: 1593, end: 1608 },
   ];
 
-  function renderAct3BBuild(f, alphaOverride = 1, hideByoPill = false) {
-    drawStudioChrome(f, alphaOverride, hideByoPill);
+  function renderAct3BBuild(f, alphaOverride = 1, hideByoBar = false) {
+    drawStudioChrome(f, alphaOverride, hideByoBar);
     if (alphaOverride <= 0.05) return;
 
-    drawToolRowsAndComets(f, buildRows, alphaOverride, true);
+    drawToolRows(f, buildRows, alphaOverride);
 
-    // Right Studio Well header
     g.save();
     g.globalAlpha *= clamp(alphaOverride);
-    drawM('Claude Code · 34 local MCP tools', 736, 198, 24, COL.ice, 'left', 1);
-    drawM('127.0.0.1:47861/mcp', 736, 232, 20, COL.mint, 'left', 1);
-    drawM('Nature 2-col · 183 × 116 mm', 1792, 198, 20, COL.secondary, 'right', 1);
-    drawM('Editorial Scientific · Zero-attribution CC0-1.0', 1792, 232, 17.5, COL.mintHi, 'right', 1);
 
-    // Waiting prompt state (`f < 1158`) inside right well
-    if (f < 1158) {
-      const waitU = arr(f, 1018, 16);
+    // Right Studio Well header
+    drawM('Claude Code · 34 local MCP tools', 736, 198, 22, COL.ivory, 'left', 1);
+    drawM('127.0.0.1:47861/mcp', 736, 229, 18.5, COL.terraDark, 'left', 1);
+    drawM('Nature 2-col · 183 × 116 mm', 1792, 198, 19, COL.warmFog, 'right', 1);
+    drawM('Editorial Scientific · Zero-attribution CC0-1.0', 1792, 229, 16.5, COL.mutedDark, 'right', 1);
+
+    // Waiting prompt state (f < 1164)
+    if (f < 1164) {
+      const waitU = arr(f, 1028, 14);
       g.save();
       g.globalAlpha *= waitU;
-      g.strokeStyle = '#253244';
-      g.lineWidth = 1.6;
-      g.setLineDash([8, 8]);
+      g.strokeStyle = '#332F2A';
+      g.lineWidth = 1.4;
+      g.setLineDash([7, 7]);
       g.beginPath(); g.roundRect(819, 254, 890, 564, 10); g.stroke();
       g.setLineDash([]);
       g.restore();
-      drawM('Ready · 183 × 116 mm Nature 2-col plate', 1264, 526, 23, COL.secondary, 'center', waitU);
-      drawM('Waiting for Claude Code MCP tool calls...', 1264, 564, 19, '#7689A0', 'center', waitU);
+      drawM('Ready · 183 × 116 mm Nature 2-col plate', 1264, 526, 22, COL.warmFog, 'center', waitU);
+      drawM('Waiting for Claude Code MCP tool calls...', 1264, 562, 18, COL.mutedDark, 'center', waitU);
       g.restore();
       return;
     }
 
-    // Phase B1 (`f1158..1187`): `search_icons` fans in the 6 Studio 3D CC0/PD icon thumbnails!
-    if (f >= 1158 && f < 1188) {
+    // Phase B1 (f1164..1193): `search_icons` 6 Editorial Scientific CC0 icon cards
+    if (f >= 1164 && f < 1194) {
       const labels = ['IV dose', 'LNP cutaway', 'Liver', 'Endosome', 'Editor mRNA', 'Base editor'];
       for (let i = 0; i < 6; i++) {
-        const thU = arr(f, 1160 + i * 3, 10);
+        const thU = arr(f, 1166 + i * 3, 10);
         if (thU <= 0.001) continue;
         const cx = 824 + i * 176, cy = 516;
-        const sc = lerp(0.88, 1.0, thU);
+        const sc = lerp(0.90, 1.0, thU);
         g.save();
         g.globalAlpha *= thU;
         g.translate(cx, cy);
         g.scale(sc, sc);
-        g.shadowColor = 'rgba(0, 0, 0, 0.36)';
-        g.shadowBlur = 18;
-        g.shadowOffsetY = 6;
-        g.fillStyle = COL.paper;
-        g.beginPath(); g.roundRect(-64, -64, 128, 128, 12); g.fill();
+        g.shadowColor = 'rgba(0, 0, 0, 0.24)';
+        g.shadowBlur = 14;
+        g.shadowOffsetY = 5;
+        g.fillStyle = COL.sheet;
+        g.beginPath(); g.roundRect(-64, -64, 128, 128, 10); g.fill();
         g.shadowColor = 'transparent';
-        g.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-        g.lineWidth = 1.8;
+        g.strokeStyle = COL.lightRule;
+        g.lineWidth = 1.5;
         g.stroke();
         drawContain(IM[`si${i}.svg`], -52, -52, 104, 104, 4);
         g.restore();
-        drawM(labels[i], cx, cy + 92, 15, COL.secondary, 'center', thU);
+        drawM(labels[i], cx, cy + 90, 14.5, COL.warmFog, 'center', thU);
       }
-      drawM('6 zero-attribution Editorial CC0 assets matched (CC0-1.0)', 1264, 676, 20, COL.mintHi, 'center', arr(f, 1162, 10));
+      drawM('6 zero-attribution Editorial CC0 assets matched (CC0-1.0)', 1264, 672, 19, COL.ivory, 'center', arr(f, 1168, 10));
       g.restore();
       return;
     }
 
-    // Phase B2+ (`f >= 1188`): Progressive assembly of the REAL 3-panel Studio 3D LNP-CRISPR SVG (`890 x 564` centered at `x=819, y=254`)
-    const sheetSnap = arr(f, 1188, 12);
+    // Phase B2+ (f >= 1194): Progressive Pure-SVG assembly of matte Nature Reviews 3-panel LNP-CRISPR plate
+    const sheetSnap = arr(f, 1194, 12);
     const sx = 819, sy = 254, sw = 890, sh = 564;
     const pxPerMm = sw / 183;
-    const sc = lerp(0.976, 1.0, sheetSnap);
-    const dy = 24 * (1 - sheetSnap);
+    const sc = lerp(0.98, 1.0, sheetSnap);
+    const dy = 18 * (1 - sheetSnap);
 
     g.save();
     g.translate(sx + sw * 0.5, sy + sh * 0.5 + dy);
     g.scale(sc, sc);
     g.translate(-(sx + sw * 0.5), -(sy + sh * 0.5));
 
-    // Elevated white publication plate
+    // Clean elevated white publication plate
     g.save();
-    g.shadowColor = 'rgba(0, 0, 0, 0.44)';
-    g.shadowBlur = 28;
-    g.shadowOffsetY = 12;
-    g.fillStyle = COL.paper;
+    g.shadowColor = 'rgba(0, 0, 0, 0.34)';
+    g.shadowBlur = 22;
+    g.shadowOffsetY = 9;
+    g.fillStyle = COL.sheet;
     g.fillRect(sx, sy, sw, sh);
     g.restore();
 
-    // Enter exact mm artboard space (`0..183 x 0..116 mm`)
+    // Enter exact mm artboard space (0..183 x 0..116 mm)
     g.save();
     g.translate(sx, sy);
     g.scale(pxPerMm, pxPerMm);
 
-    // 1. Frames & compartments (`create_journal_plate`, f >= 1188)
-    const frU = arr(f, 1188, 12);
+    // 1. Frames & compartments (create_journal_plate, f >= 1194)
+    const frU = arr(f, 1194, 12);
     drawLnpLayer('lnp_a_header', { alpha: frU });
-    drawLnpLayer('lnp_comp_circ', { alpha: arr(f, 1192, 10) });
-    drawLnpLayer('lnp_comp_cyto', { alpha: arr(f, 1196, 10) });
-    drawLnpLayer('lnp_grp_nucleus', { alpha: arr(f, 1200, 10) });
-    drawLnpLayer('lnp_panel_b_frame', { alpha: arr(f, 1202, 10) });
-    drawLnpLayer('lnp_panel_c_frame', { alpha: arr(f, 1205, 10) });
+    drawLnpLayer('lnp_comp_circ', { alpha: arr(f, 1198, 10) });
+    drawLnpLayer('lnp_comp_cyto', { alpha: arr(f, 1202, 10) });
+    drawLnpLayer('lnp_grp_nucleus', { alpha: arr(f, 1206, 10) });
+    drawLnpLayer('lnp_panel_b_frame', { alpha: arr(f, 1208, 10) });
+    drawLnpLayer('lnp_panel_c_frame', { alpha: arr(f, 1211, 10) });
 
-    // 2. 6 Studio 3D Biological Actors (`place_icon ×6`, f1216..1268) with spring pop + selection brackets!
+    // 2. 6 Editorial Biological Actors (place_icon x6, f1222..1274) with crisp 1 px terracotta/charcoal brackets
     const actors = [
-      { key: 'lnp_grp_iv_dose',     t0: 1216, box: [6.0, 19.0, 16.0, 21.8], pivot: [14.0, 29.5] },
-      { key: 'lnp_grp_lnp_circ',    t0: 1223, box: [26.0, 19.0, 16.0, 21.8], pivot: [34.0, 29.5] },
-      { key: 'lnp_grp_liver',       t0: 1230, box: [46.0, 19.0, 16.0, 21.8], pivot: [54.0, 29.5] },
-      { key: 'lnp_grp_endosome',    t0: 1237, box: [75.0, 19.0, 16.0, 21.8], pivot: [83.0, 29.5] },
-      { key: 'lnp_grp_mrna_escape', t0: 1244, box: [105.5, 19.0, 17.0, 21.8], pivot: [114.0, 29.5] },
-      { key: 'lnp_grp_base_editor', t0: 1251, box: [130.5, 19.0, 16.0, 21.8], pivot: [138.5, 29.5] },
+      { key: 'lnp_grp_iv_dose',     t0: 1222, box: [6.0, 19.0, 16.0, 21.8], pivot: [14.0, 29.5] },
+      { key: 'lnp_grp_lnp_circ',    t0: 1229, box: [26.0, 19.0, 16.0, 21.8], pivot: [34.0, 29.5] },
+      { key: 'lnp_grp_liver',       t0: 1236, box: [46.0, 19.0, 16.0, 21.8], pivot: [54.0, 29.5] },
+      { key: 'lnp_grp_endosome',    t0: 1243, box: [75.0, 19.0, 16.0, 21.8], pivot: [83.0, 29.5] },
+      { key: 'lnp_grp_mrna_escape', t0: 1250, box: [105.5, 19.0, 17.0, 21.8], pivot: [114.0, 29.5] },
+      { key: 'lnp_grp_base_editor', t0: 1257, box: [130.5, 19.0, 16.0, 21.8], pivot: [138.5, 29.5] },
     ];
     for (const a of actors) {
       if (f < a.t0) continue;
       const dt = f - a.t0;
       const ia = clamp((dt + 2) / 5);
       let isc = 1.0;
-      if (dt < 8) isc = lerp(0.88, 1.04, S(f, a.t0, a.t0 + 8));
-      else if (dt < 14) isc = lerp(1.04, 1.0, S(f, a.t0 + 8, a.t0 + 14));
+      if (dt < 8) isc = lerp(0.90, 1.03, S(f, a.t0, a.t0 + 8));
+      else if (dt < 14) isc = lerp(1.03, 1.0, S(f, a.t0 + 8, a.t0 + 14));
       drawLnpLayer(a.key, { alpha: ia, scale: isc, pivotMm: a.pivot });
 
       if (dt < 18) {
@@ -2379,45 +2159,45 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       }
     }
 
-    // 3. Parametric Primitives (`add_bio_primitive ×2`, f1268..1308): Phospholipid Bilayer + B-DNA + Edit Locus + 6 Connectors!
-    if (f >= 1268) {
-      const memU = S(f, 1268, 1286);
+    // 3. Parametric Primitives (add_bio_primitive x2, f1274..1314): Phospholipid Bilayer + B-DNA + Edit Locus + 6 Connectors
+    if (f >= 1274) {
+      const memU = S(f, 1274, 1292);
       drawLnpLayer('lnp_grp_membrane', {
         alpha: clamp(memU * 1.4),
         clipRectMm: [48, 8, 40, lerp(4, 46, memU)],
       });
-      if (f < 1290) {
-        drawMmBrackets(63.2, 12.2, 8.6, 38.6, 1 - S(f, 1280, 1290), pxPerMm);
+      if (f < 1296) {
+        drawMmBrackets(63.2, 12.2, 8.6, 38.6, 1 - S(f, 1286, 1296), pxPerMm);
       }
     }
-    if (f >= 1276) {
-      const dnaU = S(f, 1276, 1294);
+    if (f >= 1282) {
+      const dnaU = S(f, 1282, 1300);
       drawLnpLayer('lnp_grp_bdna_target', {
         alpha: clamp(dnaU * 1.4),
         clipRectMm: [148, 18, lerp(2, 34, dnaU), 24],
       });
-      if (f < 1298) {
-        drawMmBrackets(151.0, 24.5, 25.5, 10.5, 1 - S(f, 1288, 1298), pxPerMm);
+      if (f < 1304) {
+        drawMmBrackets(151.0, 24.5, 25.5, 10.5, 1 - S(f, 1294, 1304), pxPerMm);
       }
     }
-    if (f >= 1288) {
-      const locU = arr(f, 1288, 12);
+    if (f >= 1294) {
+      const locU = arr(f, 1294, 12);
       drawLnpLayer('lnp_grp_edit_locus', {
         alpha: locU,
-        scale: lerp(0.86, 1.0, locU),
+        scale: lerp(0.88, 1.0, locU),
         pivotMm: [164.3, 32.0],
       });
-      drawLnpLayer('lnp_a_ann_escape', { alpha: arr(f, 1284, 10) });
+      drawLnpLayer('lnp_a_ann_escape', { alpha: arr(f, 1290, 10) });
     }
 
-    // 6 Connectors sweeping left-to-right (`f1274..1306`)
+    // 6 Connectors sweeping left-to-right (f1280..1312)
     const conns = [
-      ['lnp_conn_iv_lnp',      21.2, 26.8, 1274],
-      ['lnp_conn_lnp_liver',   41.2, 46.8, 1278],
-      ['lnp_conn_liver_endo',  61.2, 75.8, 1282],
-      ['lnp_conn_endo_mrna',   90.2, 106.8, 1286],
-      ['lnp_conn_mrna_editor', 121.2, 131.3, 1290],
-      ['lnp_conn_editor_dna',  145.7, 151.5, 1294],
+      ['lnp_conn_iv_lnp',      21.2, 26.8, 1280],
+      ['lnp_conn_lnp_liver',   41.2, 46.8, 1284],
+      ['lnp_conn_liver_endo',  61.2, 75.8, 1288],
+      ['lnp_conn_endo_mrna',   90.2, 106.8, 1292],
+      ['lnp_conn_mrna_editor', 121.2, 131.3, 1296],
+      ['lnp_conn_editor_dna',  145.7, 151.5, 1300],
     ];
     for (const [ck, x1, x2, ct0] of conns) {
       if (f < ct0) continue;
@@ -2425,109 +2205,102 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       drawLnpLayer(ck, { clipRectMm: [x1 - 0.5, 25, lerp(0, x2 - x1 + 1.0, cu), 10] });
     }
 
-    // 4. Panels b & c Data Layers (`add_data_panels`, f1308..1344)
-    if (f >= 1308) {
-      const curU = S(f, 1308, 1328);
+    // 4. Panels b & c Data Layers (add_data_panels, f1314..1350)
+    if (f >= 1314) {
+      const curU = S(f, 1314, 1334);
       drawLnpLayer('lnp_panel_b_curve', { clipRectMm: [18, 64, lerp(0, 68, curU), 40] });
-      const ptU = S(f, 1312, 1332);
+      const ptU = S(f, 1318, 1338);
       drawLnpLayer('lnp_panel_b_points', { clipRectMm: [18, 64, lerp(0, 68, ptU), 40] });
 
-      const offU = S(f, 1314, 1334);
+      const offU = S(f, 1320, 1340);
       drawLnpLayer('lnp_panel_c_offtarget', { scaleX: 1, scaleY: offU, pivotMm: [140.0, 98.0] });
 
-      const altU = S(f, 1320, 1340);
+      const altU = S(f, 1326, 1346);
       drawLnpLayer('lnp_panel_c_alt', { scaleX: 1, scaleY: altU, pivotMm: [140.0, 98.0] });
     }
 
     g.restore(); // exit mm space
 
-    // 5. Clipped Dual-Tone Reviewer #2 Laser Sweep (`f1346..1380`)
-    if (f >= 1346 && f < 1380) {
-      const scanU = S(f, 1346, 1380);
+    // 5. Clean 1.5 px solid terracotta Reviewer #2 hairline scan (f1350..1398, ZERO glow!)
+    if (f >= 1350 && f < 1398) {
+      const scanU = S(f, 1350, 1398);
       const scanY = lerp(sy, sy + sh, scanU);
-      const lOp = clamp(scanU / 0.08) * clamp((1 - scanU) / 0.10);
+      const lOp = clamp(scanU / 0.06) * clamp((1 - scanU) / 0.08);
       g.save();
       g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
-      const tail = g.createLinearGradient(0, scanY - 22, 0, scanY);
-      tail.addColorStop(0, 'rgba(245, 158, 11, 0)');
-      tail.addColorStop(0.42, `rgba(245, 158, 11, ${(0.15 * lOp).toFixed(3)})`);
-      tail.addColorStop(1, `rgba(52, 211, 153, ${(0.30 * lOp).toFixed(3)})`);
-      g.fillStyle = tail;
-      g.fillRect(sx, scanY - 22, sw, 22);
-
-      em.save();
-      em.beginPath(); em.rect(sx, sy, sw, sh); em.clip();
-      emitGlowLine(sx, scanY, sx + sw, scanY, COL.mint, 2.8, lOp, 14, 'butt');
-      em.restore();
+      g.globalAlpha = lOp;
+      // Subtle flat 12 px trailing tint band (matte, zero bloom)
+      g.fillStyle = 'rgba(200, 90, 58, 0.08)';
+      g.fillRect(sx, scanY - 12, sw, 12);
+      // Razor-sharp 1.5 px solid terracotta hairline
+      g.strokeStyle = COL.terraLight;
+      g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(sx, scanY); g.lineTo(sx + sw, scanY); g.stroke();
       g.restore();
     }
 
     g.restore(); // exit sheet scale/translate
 
-    // Bottom preflight caption & 1.20 s stationary `✓ 100 PASS · 0 errors` hold (`f1380..1452`)
-    if (f >= 1344) {
-      drawM('Reviewer #2 · SVG preflight', 819, 860, 24, COL.secondary, 'left', arr(f, 1344, 8));
+    // Bottom preflight caption & stationary hold (23.3–24.6 s = f1398..1476): `✓ 100 PASS · 0 errors` in calm matte sage!
+    if (f >= 1350) {
+      drawM('Reviewer #2 · SVG preflight', 819, 858, 22, COL.warmFog, 'left', arr(f, 1350, 8));
     }
-    if (f >= 1380) {
-      const passU = arr(f, 1380, 8);
-      const py = 936 + 10 * (1 - passU);
+    if (f >= 1398) {
+      const passU = arr(f, 1398, 8);
+      const py = 930 + 8 * (1 - passU);
       g.save();
       g.globalAlpha *= passU;
-      drawCheckPath(g, 839, py - 16, 36, COL.mint, 5.8);
+      drawCheckPath(g, 837, py - 15, 34, COL.sageDark, 5.2);
       g.restore();
-      drawJ('100 PASS · 0 errors', 874, py, 48, 700, COL.mint, 'left', passU);
-      if (f < 1388) {
-        const gOp = (1 - iv(f, 1380, 1388)) * 0.9;
-        emitGlowDot(839, py - 16, 8.0, COL.mint, gOp, 40, 1.9);
-      }
+      drawJ('100 PASS · 0 errors', 872, py, 46, 700, COL.sageDark, 'left', passU);
     }
 
     g.restore();
   }
 
   // =========================================================================
-  // ACT III-C (f1452..2124, 24.2–35.4 s — 11.2 s SHOWSTOPPER MOTION STUDIO!)
+  // ACT III-C (f1476..2136, 24.6–35.6 s — 11.0 s WARM MATTE MOTION STUDIO)
+  // 4 Crisp Zoomed Motion Beats (26.8–35.6 s = f1608..2136)
   // =========================================================================
   function getMotionCamera(f) {
-    // Full plate resting camera: (91.5, 58.0, 1.00)
-    if (f < 1596) return { x: 91.5, y: 58.0, z: 1.00 };
-    // Beat 1 (`f1596..1716`, 26.6–28.6 s): zoom cleanly into Panel a left (`Circulation & liver uptake` + bilayer edge)
-    if (f < 1716) {
-      const u = smoother(iv(f, 1596, 1624));
+    if (f < 1608) return { x: 91.5, y: 58.0, z: 1.00 };
+    // Beat 1 (f1608..1728, 26.8–28.8 s): Panel a left (`Circulation & liver uptake`, CAM 2.22x)
+    if (f < 1728) {
+      const u = smoother(iv(f, 1608, 1636));
       return {
         x: lerp(91.5, 55.0, u),
         y: lerp(58.0, 27.6, u),
         z: lerp(1.00, 2.22, u),
       };
     }
-    // Beat 2 (`f1716..1848`, 28.6–30.8 s): pan across `Plasma membrane` & `Hepatocyte cytoplasm`
-    if (f < 1848) {
-      const u = smoother(iv(f, 1716, 1746));
+    // Beat 2 (f1728..1854, 28.8–30.9 s): `Plasma membrane` & `Hepatocyte cytoplasm` (CAM 2.24x)
+    if (f < 1854) {
+      const u = smoother(iv(f, 1728, 1758));
       return {
         x: lerp(55.0, 92.5, u),
         y: lerp(27.6, 28.2, u),
         z: lerp(2.22, 2.24, u),
       };
     }
-    // Beat 3 (`f1848..1974`, 30.8–32.9 s): pan into `Nucleus` (`Base editor` + `B-DNA` + `A·T -> G·C`, zero membrane stub!)
-    if (f < 1974) {
-      const u = smoother(iv(f, 1848, 1878));
+    // Beat 3 (f1854..1980, 30.9–33.0 s): `Nucleus` (`Base editor` + `B-DNA` + `A·T → G·C`, CAM 2.42x)
+    if (f < 1980) {
+      const u = smoother(iv(f, 1854, 1884));
       return {
         x: lerp(92.5, 148.5, u),
         y: lerp(28.2, 28.2, u),
         z: lerp(2.24, 2.42, u),
       };
     }
-    // Beat 4 (`f1974..2124`, 32.9–35.4 s): glide cleanly to Panels b & c (`1.66x`, zero membrane peek!) -> pull back to full plate (`1.00x`)
-    if (f < 2076) {
-      const u = smoother(iv(f, 1974, 2012));
+    // Beat 4 (f1980..2136, 33.0–35.6 s): Panels b & c (CAM 1.66x -> smooth pull back to 1.00x)
+    if (f < 2086) {
+      const u = smoother(iv(f, 1980, 2018));
       return {
         x: lerp(148.5, 91.5, u),
         y: lerp(28.2, 88.0, u),
         z: lerp(2.42, 1.66, u),
       };
     }
-    const uOut = smoother(iv(f, 2076, 2110));
+    const uOut = smoother(iv(f, 2086, 2122));
     return {
       x: 91.5,
       y: lerp(88.0, 58.0, uOut),
@@ -2538,78 +2311,80 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
   function renderAct3CMotion(f) {
     drawStudioChrome(f, 1, false);
 
-    // Fade out Build tool rows cleanly (`f1452..1464`), animate 4 Motion MCP tool rows (`f1542..1598`)
-    const fadeOld = 1 - S(f, 1452, 1464);
-    if (fadeOld > 0.005) drawToolRowsAndComets(f, buildRows, fadeOld, false);
-    drawToolRowsAndComets(f, motionRows, 1, true);
+    // Fade out Build tool rows cleanly (f1476..1488), animate 4 Motion MCP rows (f1548..1608)
+    const fadeOld = 1 - S(f, 1476, 1488);
+    if (fadeOld > 0.005) drawToolRows(f, buildRows, fadeOld);
+    drawToolRows(f, motionRows, 1);
 
-    // Left drawer Motion confirmation card (`f >= 1596`, exact tokens!)
-    if (f >= 1596) {
-      const cardU = arr(f, 1596, 12);
+    // Clean flat summary card (f >= 1608): `✓ Motion valid · 4 beats · 16.0 s · 60 fps · Local · 4 zero-AI recipes`
+    if (f >= 1608) {
+      const cardU = arr(f, 1608, 12);
       g.save();
       g.globalAlpha = cardU;
-      g.fillStyle = '#0C1B16';
+      g.fillStyle = COL.darkCard;
       g.beginPath(); g.roundRect(112, 718, 528, 166, 10); g.fill();
-      g.strokeStyle = 'rgba(52, 211, 153, 0.56)';
-      g.lineWidth = 1.6;
-      g.stroke();
-      drawCheckPath(g, 140, 756, 20, COL.mint, 3.2);
+      g.save();
+      g.beginPath(); g.roundRect(112, 718, 528, 166, 10); g.clip();
+      g.fillStyle = COL.sageDark;
+      g.fillRect(112, 718, 3.5, 166);
       g.restore();
-      drawJ('Motion valid · 4 beats', 162, 764, 23, 700, COL.mint, 'left', cardU);
-      drawM('16.0 s · 60 fps · Local', 128, 810, 19, COL.ice, 'left', cardU);
-      drawM('4 zero-AI recipes · Zero cloud upload', 128, 850, 17, COL.secondary, 'left', cardU);
+      g.strokeStyle = '#36322C';
+      g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(112, 718, 528, 166, 10); g.stroke();
+      drawCheckPath(g, 140, 756, 19, COL.sageDark, 3.0);
+      g.restore();
+      drawJ('Motion valid · 4 beats', 162, 764, 22.5, 700, COL.sageDark, 'left', cardU);
+      drawM('16.0 s · 60 fps · Local', 128, 810, 18.5, COL.ivory, 'left', cardU);
+      drawM('4 zero-AI recipes · Zero cloud upload', 128, 850, 16.5, COL.warmFog, 'left', cardU);
     }
 
-    // Right studio well transition geometry
-    const dockU = S(f, 1542, 1568);
-    const isPlaying = f >= 1596;
-    const playU = isPlaying ? iv(f, 1596, 2112) : 0; // sweeps 0.0 -> 1.0 across `26.6–35.2 s`, holds final frame `35.2–35.4 s`
+    const dockU = S(f, 1548, 1574);
+    const isPlaying = f >= 1608;
+    const playU = isPlaying ? iv(f, 1608, 2122) : 0;
 
-    // Active beat index & copy
     const beatsInfo = [
-      { num: '01 / 04', title: 'IV LNP delivery to liver',           start: 1596, end: 1716 },
-      { num: '02 / 04', title: 'Membrane entry & endosomal escape',  start: 1716, end: 1848 },
-      { num: '03 / 04', title: 'Nuclear A·T → G·C base editing',     start: 1848, end: 1974 },
-      { num: '04 / 04', title: 'Dose efficacy & safety profile',     start: 1974, end: 2124 },
+      { num: '01 / 04', title: 'IV LNP delivery to liver',           start: 1608, end: 1728 },
+      { num: '02 / 04', title: 'Membrane entry & endosomal escape',  start: 1728, end: 1854 },
+      { num: '03 / 04', title: 'Nuclear A·T → G·C base editing',     start: 1854, end: 1980 },
+      { num: '04 / 04', title: 'Dose efficacy & safety profile',     start: 1980, end: 2136 },
     ];
     let beatIdx = 0;
-    if (f >= 1974) beatIdx = 3;
-    else if (f >= 1848) beatIdx = 2;
-    else if (f >= 1716) beatIdx = 1;
+    if (f >= 1980) beatIdx = 3;
+    else if (f >= 1854) beatIdx = 2;
+    else if (f >= 1728) beatIdx = 1;
 
     const cam = getMotionCamera(f);
 
     // Right Studio Well header
-    drawM('Motion Studio · Animate Figure', 736, 198, 24, COL.ice, 'left', 1);
-    drawM('127.0.0.1:47861/mcp · 4 motion tools', 736, 228, 18, COL.mint, 'left', 1);
+    drawM('Motion Studio · Animate Figure', 736, 198, 22, COL.ivory, 'left', 1);
+    drawM('127.0.0.1:47861/mcp · 4 motion tools', 736, 228, 17.5, COL.terraDark, 'left', 1);
 
     if (dockU > 0.01) {
       const curSec = playU * 16.0;
       const tc = `00:${String(Math.floor(curSec)).padStart(2, '0')}.${Math.floor((curSec % 1) * 10)} / 00:16.0`;
-      drawM(tc, 1792, 198, 21, isPlaying ? COL.mintHi : COL.secondary, 'right', dockU);
-      drawM('16:9 · 1080p60 · Editorial', 1792, 228, 17, COL.secondary, 'right', dockU);
+      drawM(tc, 1792, 198, 20, isPlaying ? COL.ivory : COL.warmFog, 'right', dockU);
+      drawM('16:9 · 1080p60 · Editorial', 1792, 228, 16.5, COL.mutedDark, 'right', dockU);
     } else {
-      drawM('Nature 2-col · 183 × 116 mm', 1792, 198, 20, COL.secondary, 'right', 1);
+      drawM('Nature 2-col · 183 × 116 mm', 1792, 198, 19, COL.warmFog, 'right', 1);
     }
 
-    // Dark 16:9 Motion Studio Viewport Housing (`x=736, y=242, w=1056, h=434`)
+    // Warm matte 16:9 Motion Studio Viewport Housing (`x=736, y=242, w=1056, h=434`)
     if (dockU > 0.01) {
       g.save();
       g.globalAlpha = dockU;
-      g.fillStyle = '#070A0F';
+      g.fillStyle = '#131210';
       g.beginPath(); g.roundRect(736, 242, 1056, 434, 10); g.fill();
-      g.strokeStyle = isPlaying ? 'rgba(52, 211, 153, 0.45)' : '#253244';
-      g.lineWidth = 1.6;
+      g.strokeStyle = COL.darkRule;
+      g.lineWidth = 1.25;
       g.stroke();
       g.restore();
     }
 
-    // Active Video Viewport Box inside housing (`vx=744, vy=248, vw=1040, vh=386`)
+    // Active Video Viewport Box (`vx=744, vy=248, vw=1040, vh=386`)
     const vx = 744, vy = 248, vw = 1040, vh = 386;
     const vcx = vx + vw * 0.5, vcy = vy + vh * 0.5;
-    const basePxPerMm = 362 / 116; // 3.1207 px/mm -> full plate 571x362 px centered cleanly at 1.0x
+    const basePxPerMm = 362 / 116;
 
-    // Smoothly morph sheet from Act III-B placement (`819, 254, 890, 564`) into the Motion Studio viewport (`dockU`)!
     const startCx = 819 + 445, startCy = 254 + 282, startPxMm = 890 / 183;
     const curCx = lerp(startCx, vcx, dockU);
     const curCy = lerp(startCy, vcy, dockU);
@@ -2617,7 +2392,6 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     const effCamX = lerp(91.5, cam.x, dockU);
     const effCamY = lerp(58.0, cam.y, dockU);
 
-    // Clip cleanly to the Motion Studio video viewport once docked (or right well before docking)
     g.save();
     if (dockU > 0.05) {
       g.beginPath();
@@ -2631,31 +2405,29 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       g.clip();
     }
 
-    // Apply live camera transform into mm space (`0..183 x 0..116 mm`)!
+    // Apply live camera transform into mm space (0..183 x 0..116 mm)
     g.save();
     g.translate(curCx, curCy);
     g.scale(effPxMm, effPxMm);
     g.translate(-effCamX, -effCamY);
 
-    // White publication artboard
+    // Crisp white publication artboard
     g.save();
-    g.shadowColor = 'rgba(0, 0, 0, 0.44)';
-    g.shadowBlur = 24 / effPxMm;
-    g.shadowOffsetY = 8 / effPxMm;
-    g.fillStyle = COL.paper;
+    g.shadowColor = 'rgba(0, 0, 0, 0.34)';
+    g.shadowBlur = 20 / effPxMm;
+    g.shadowOffsetY = 6 / effPxMm;
+    g.fillStyle = COL.sheet;
     g.fillRect(0, 0, 183, 116);
     g.restore();
 
-    // Compute per-beat spotlight dim weights & animated node states
-    const playIntro = arr(f, 1596, 12);
+    const playIntro = arr(f, 1608, 12);
     const dimBase = isPlaying ? lerp(1.0, 0.25, playIntro) : 1.0;
 
-    // Beat emphasis weights (smooth transitions across beat boundaries)
-    const b1On = isPlaying ? (1 - S(f, 1716, 1736)) : 1;
-    const b2On = isPlaying ? (S(f, 1716, 1736) * (1 - S(f, 1848, 1868))) : 1;
-    const b3On = isPlaying ? (S(f, 1848, 1868) * (1 - S(f, 1974, 1994))) : 1;
-    const b4On = isPlaying ? S(f, 1974, 1994) : 1;
-    const finalAll = isPlaying ? S(f, 2076, 2108) : 0;
+    const b1On = isPlaying ? (1 - S(f, 1728, 1748)) : 1;
+    const b2On = isPlaying ? (S(f, 1728, 1748) * (1 - S(f, 1854, 1874))) : 1;
+    const b3On = isPlaying ? (S(f, 1854, 1874) * (1 - S(f, 1980, 2000))) : 1;
+    const b4On = isPlaying ? S(f, 1980, 2000) : 1;
+    const finalAll = isPlaying ? S(f, 2086, 2118) : 0;
 
     const alphaB1 = isPlaying ? Math.max(lerp(dimBase, 1.0, b1On), lerp(dimBase, 0.42, b2On), finalAll) : 1.0;
     const alphaB2 = isPlaying ? Math.max(lerp(dimBase, 1.0, b2On), lerp(dimBase, 0.42, b3On), finalAll) : 1.0;
@@ -2663,88 +2435,85 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
     const alphaB4 = isPlaying ? Math.max(lerp(dimBase, 1.0, b4On), finalAll) : 1.0;
 
     // Header & Compartment Frames
-    drawLnpLayer('lnp_a_header', { alpha: isPlaying ? Math.max(0.75, finalAll) : 1.0 });
+    drawLnpLayer('lnp_a_header', { alpha: isPlaying ? Math.max(0.76, finalAll) : 1.0 });
     drawLnpLayer('lnp_comp_circ', { alpha: alphaB1 });
     drawLnpLayer('lnp_comp_cyto', { alpha: alphaB2 });
     drawLnpLayer('lnp_grp_nucleus', { alpha: alphaB3 });
 
-    // --- BEAT 1 (`f1596..1716`): IV dose -> LNP glides smoothly to Liver! ---
-    const ivPop = isPlaying ? arr(f, 1604, 18) : 1;
+    // Helper: crisp surgical 1.5 px screen-space hairline focus ring in mm coordinates (ZERO bloom!)
+    const drawMmFocusRing = (mmX, mmY, rMm, color, alpha, dashed = false) => {
+      if (alpha <= 0.01) return;
+      g.save();
+      g.globalAlpha *= clamp(alpha);
+      g.strokeStyle = color;
+      g.lineWidth = 1.5 / effPxMm;
+      if (dashed) g.setLineDash([4 / effPxMm, 3 / effPxMm]);
+      g.beginPath();
+      g.arc(mmX, mmY, rMm, 0, Math.PI * 2);
+      g.stroke();
+      g.setLineDash([]);
+      g.restore();
+    };
+
+    // --- BEAT 1 (f1608..1728): IV dose -> LNP glides smoothly to Liver ---
+    const ivPop = isPlaying ? arr(f, 1616, 18) : 1;
     drawLnpLayer('lnp_grp_iv_dose', {
       alpha: alphaB1 * (isPlaying ? clamp(ivPop * 1.4) : 1),
       dxMm: isPlaying ? lerp(-4.5, 0, ivPop) : 0,
-      scale: isPlaying ? lerp(0.86, 1.0, ivPop) : 1,
+      scale: isPlaying ? lerp(0.88, 1.0, ivPop) : 1,
       pivotMm: [14.0, 29.5],
     });
 
-    const cIvU = isPlaying ? S(f, 1620, 1638) : 1;
+    const cIvU = isPlaying ? S(f, 1630, 1648) : 1;
     if (cIvU > 0.01) {
       drawLnpLayer('lnp_conn_iv_lnp', { alpha: alphaB1, clipRectMm: [21.0, 25, lerp(0, 6.2, cIvU), 10] });
     }
 
-    // LNP glides smoothly (`f1632..1674`) with soft paper-safe emerald travel halo!
-    const lnpU = isPlaying ? S(f, 1632, 1672) : 1;
-    const lnpDx = isPlaying ? lerp(-5.5, 0, lnpU) + Math.sin(lnpU * Math.PI) * 1.8 : 0;
-    const lnpSc = isPlaying ? lerp(0.86, 1.0, arr(f, 1632, 16)) + Math.sin(lnpU * Math.PI) * 0.05 : 1;
-    if (isPlaying && f >= 1632 && f < 1712) {
-      const hOp = Math.sin(clamp((f - 1632) / 70) * Math.PI) * 0.42;
+    // LNP glides smoothly (f1640..1680) framed by a crisp surgical 1.5 px hairline terracotta focus ring!
+    const lnpU = isPlaying ? S(f, 1640, 1680) : 1;
+    const lnpDx = isPlaying ? lerp(-5.5, 0, lnpU) + Math.sin(lnpU * Math.PI) * 1.6 : 0;
+    const lnpSc = isPlaying ? lerp(0.88, 1.0, arr(f, 1640, 16)) + Math.sin(lnpU * Math.PI) * 0.045 : 1;
+    if (isPlaying && f >= 1640 && f < 1718) {
+      const rOp = Math.sin(clamp((f - 1640) / 76) * Math.PI) * 0.88;
       const hx = 34.0 + lnpDx, hy = 27.6;
-      const halo = g.createRadialGradient(hx, hy, 2, hx, hy, 11.5);
-      halo.addColorStop(0, `rgba(16, 185, 129, ${(0.36 * hOp).toFixed(3)})`);
-      halo.addColorStop(0.65, `rgba(52, 211, 153, ${(0.18 * hOp).toFixed(3)})`);
-      halo.addColorStop(1, 'rgba(52, 211, 153, 0)');
-      g.fillStyle = halo;
-      g.beginPath(); g.arc(hx, hy, 11.5, 0, Math.PI * 2); g.fill();
+      drawMmFocusRing(hx, hy, 8.6 + Math.sin(lnpU * Math.PI) * 1.1, COL.terraLight, rOp, false);
     }
     drawLnpLayer('lnp_grp_lnp_circ', {
-      alpha: alphaB1 * (isPlaying ? clamp(arr(f, 1632, 10)) : 1),
+      alpha: alphaB1 * (isPlaying ? clamp(arr(f, 1640, 10)) : 1),
       dxMm: lnpDx,
       scale: lnpSc,
       pivotMm: [34.0, 29.5],
     });
 
-    const cLnpU = isPlaying ? S(f, 1646, 1666) : 1;
+    const cLnpU = isPlaying ? S(f, 1656, 1676) : 1;
     if (cLnpU > 0.01) {
       drawLnpLayer('lnp_conn_lnp_liver', { alpha: alphaB1, clipRectMm: [41.0, 25, lerp(0, 6.2, cLnpU), 10] });
     }
 
-    const livU = isPlaying ? arr(f, 1648, 22) : 1;
-    const livPulse = isPlaying && f >= 1656 && f < 1708 ? 1 + Math.sin(iv(f, 1656, 1708) * Math.PI) * 0.055 : 1;
+    const livU = isPlaying ? arr(f, 1658, 22) : 1;
+    const livPulse = isPlaying && f >= 1666 && f < 1718 ? 1 + Math.sin(iv(f, 1666, 1718) * Math.PI) * 0.05 : 1;
     drawLnpLayer('lnp_grp_liver', {
       alpha: alphaB1 * (isPlaying ? lerp(0.32, 1.0, livU) : 1),
       scale: livPulse,
       pivotMm: [54.0, 29.5],
     });
 
-    // --- BEAT 2 (`f1716..1848`): Membrane entry -> Endosome pulse -> Escape -> Editor mRNA slides out! ---
-    const memGlow = isPlaying && f >= 1720 && f < 1770 ? Math.sin(iv(f, 1720, 1770) * Math.PI) : 0;
-    if (memGlow > 0.01) {
-      const mg = g.createLinearGradient(64, 12, 71, 48);
-      mg.addColorStop(0, 'rgba(52, 211, 153, 0)');
-      mg.addColorStop(0.5, `rgba(16, 185, 129, ${(0.20 * memGlow).toFixed(3)})`);
-      mg.addColorStop(1, 'rgba(52, 211, 153, 0)');
-      g.fillStyle = mg;
-      g.fillRect(64.5, 12.5, 6.0, 36.0);
-    }
+    // --- BEAT 2 (f1728..1854): Membrane entry -> Endosome surgical focus ring -> Escape -> Editor mRNA ---
     drawLnpLayer('lnp_grp_membrane', { alpha: alphaB2 });
 
-    const cLivEndoU = isPlaying ? S(f, 1732, 1758) : 1;
+    const cLivEndoU = isPlaying ? S(f, 1742, 1768) : 1;
     drawLnpLayer('lnp_conn_liver_endo', {
       alpha: alphaB2,
-      clipRectMm: [61.0, 25, lerp(0, 15.2, isPlaying ? (f >= 1732 ? cLivEndoU : 0) : 1), 10],
+      clipRectMm: [61.0, 25, lerp(0, 15.2, isPlaying ? (f >= 1742 ? cLivEndoU : 0) : 1), 10],
     });
 
-    // Endosome pops & pulses cleanly (`f1754..1798`) with optical ring!
-    const endoPulseU = isPlaying && f >= 1756 && f < 1806 ? iv(f, 1756, 1806) : 0;
-    const endoSc = endoPulseU > 0 ? 1 + Math.sin(endoPulseU * Math.PI) * 0.08 : 1;
+    // Endosome crisp surgical 1.5 px hairline terracotta vector focus ring (ZERO hazy green glow!)
+    const endoPulseU = isPlaying && f >= 1762 && f < 1816 ? iv(f, 1762, 1816) : 0;
+    const endoSc = endoPulseU > 0 ? 1 + Math.sin(endoPulseU * Math.PI) * 0.065 : 1;
     if (endoPulseU > 0.01 && endoPulseU < 0.99) {
-      const er = lerp(6.8, 12.2, A(endoPulseU));
-      const ea = (1 - endoPulseU) * 0.72;
-      g.save();
-      g.strokeStyle = `rgba(0, 102, 78, ${ea.toFixed(3)})`;
-      g.lineWidth = 0.36;
-      g.beginPath(); g.arc(83.0, 28.0, er, 0, Math.PI * 2); g.stroke();
-      g.restore();
+      const er = lerp(7.4, 11.4, A(endoPulseU));
+      drawMmFocusRing(83.0, 28.0, er, COL.terraLight, (1 - endoPulseU) * 0.92, false);
+      drawMmFocusRing(83.0, 28.0, 7.6, COL.terraLight, Math.sin(endoPulseU * Math.PI) * 0.55, true);
     }
     drawLnpLayer('lnp_grp_endosome', {
       alpha: alphaB2,
@@ -2752,89 +2521,76 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       pivotMm: [83.0, 28.0],
     });
 
-    drawLnpLayer('lnp_a_ann_escape', { alpha: alphaB2 * (isPlaying ? arr(f, 1774, 12) : 1) });
-    const cEndoMrnaU = isPlaying ? S(f, 1774, 1802) : 1;
+    drawLnpLayer('lnp_a_ann_escape', { alpha: alphaB2 * (isPlaying ? arr(f, 1780, 12) : 1) });
+    const cEndoMrnaU = isPlaying ? S(f, 1780, 1808) : 1;
     drawLnpLayer('lnp_conn_endo_mrna', {
       alpha: alphaB2,
-      clipRectMm: [90.0, 25, lerp(0, 17.2, isPlaying ? (f >= 1774 ? cEndoMrnaU : 0) : 1), 10],
+      clipRectMm: [90.0, 25, lerp(0, 17.2, isPlaying ? (f >= 1780 ? cEndoMrnaU : 0) : 1), 10],
     });
 
-    // Editor mRNA slides out cleanly from the escape arrow (`f1790..1830`)!
-    const mrnaU = isPlaying ? arr(f, 1788, 28) : 1;
+    const mrnaU = isPlaying ? arr(f, 1796, 28) : 1;
     drawLnpLayer('lnp_grp_mrna_escape', {
-      alpha: alphaB2 * (isPlaying ? (f >= 1786 ? clamp(mrnaU * 1.4) : 0.25) : 1),
-      dxMm: isPlaying && f >= 1786 ? lerp(-6.5, 0, mrnaU) : 0,
-      scale: isPlaying && f >= 1786 ? lerp(0.88, 1.0, mrnaU) : 1,
+      alpha: alphaB2 * (isPlaying ? (f >= 1794 ? clamp(mrnaU * 1.4) : 0.25) : 1),
+      dxMm: isPlaying && f >= 1794 ? lerp(-6.5, 0, mrnaU) : 0,
+      scale: isPlaying && f >= 1794 ? lerp(0.88, 1.0, mrnaU) : 1,
       pivotMm: [114.0, 29.5],
     });
 
-    // --- BEAT 3 (`f1848..1974`): Nuclear Base Editor -> B-DNA -> Crisp Emerald `A·T → G·C` Optical Pulse! ---
-    const cMrnaEdU = isPlaying ? S(f, 1854, 1874) : 1;
+    // --- BEAT 3 (f1854..1980): Nuclear Base Editor -> B-DNA -> Crisp Surgical Hairline Vector Focus Rings! ---
+    const cMrnaEdU = isPlaying ? S(f, 1860, 1880) : 1;
     drawLnpLayer('lnp_conn_mrna_editor', {
       alpha: alphaB3,
-      clipRectMm: [121.0, 25, lerp(0, 10.6, isPlaying ? (f >= 1854 ? cMrnaEdU : 0) : 1), 10],
+      clipRectMm: [121.0, 25, lerp(0, 10.6, isPlaying ? (f >= 1860 ? cMrnaEdU : 0) : 1), 10],
     });
 
-    const edU = isPlaying ? S(f, 1866, 1898) : 1;
+    const edU = isPlaying ? S(f, 1872, 1902) : 1;
     drawLnpLayer('lnp_grp_base_editor', {
       alpha: alphaB3,
-      dxMm: isPlaying && f >= 1866 ? lerp(-5.5, 0, edU) : 0,
-      scale: isPlaying && f >= 1866 ? lerp(0.90, 1.0, edU) : 1,
+      dxMm: isPlaying && f >= 1872 ? lerp(-5.5, 0, edU) : 0,
+      scale: isPlaying && f >= 1872 ? lerp(0.90, 1.0, edU) : 1,
       pivotMm: [138.5, 29.5],
     });
 
-    const cEdDnaU = isPlaying ? S(f, 1884, 1900) : 1;
+    const cEdDnaU = isPlaying ? S(f, 1888, 1904) : 1;
     drawLnpLayer('lnp_conn_editor_dna', {
       alpha: alphaB3,
-      clipRectMm: [145.5, 25, lerp(0, 6.4, isPlaying ? (f >= 1884 ? cEdDnaU : 0) : 1), 10],
+      clipRectMm: [145.5, 25, lerp(0, 6.4, isPlaying ? (f >= 1888 ? cEdDnaU : 0) : 1), 10],
     });
 
     drawLnpLayer('lnp_grp_bdna_target', { alpha: alphaB3 });
 
-    // `A·T → G·C` edit locus radiates crisp concentric emerald optical pulses (`f1896..1972`, peaking cleanly at proof `31.8 s` = `f1908`!)
-    const editActive = isPlaying && f >= 1894 && f < 1974;
+    // Surgical 1.5 px hairline sage & terracotta vector focus rings on A·T -> G·C locus (ZERO radial glow/bloom!)
+    const editActive = isPlaying && f >= 1898 && f < 1980;
     if (editActive) {
-      const glowPulse = 0.55 + 0.45 * Math.sin((f - 1894) * 0.16);
       const ex = 164.3, ey = 29.75;
-      // Soft emerald radial glow on target base pair
-      const eGrd = g.createRadialGradient(ex, ey, 1.2, ex, ey, 10.5);
-      eGrd.addColorStop(0, `rgba(16, 185, 129, ${(0.34 * glowPulse).toFixed(3)})`);
-      eGrd.addColorStop(0.55, `rgba(52, 211, 153, ${(0.16 * glowPulse).toFixed(3)})`);
-      eGrd.addColorStop(1, 'rgba(52, 211, 153, 0)');
-      g.fillStyle = eGrd;
-      g.beginPath(); g.arc(ex, ey, 10.5, 0, Math.PI * 2); g.fill();
-
-      // Two staggered concentric optical ripples expanding from exact B-DNA edit site (164.3, 29.75)
-      for (const phaseOff of [0, 0.5]) {
-        const ru = ((f - 1894) / 38 + phaseOff) % 1;
-        const rr = lerp(4.2, 11.8, A(ru));
-        const ra = (1 - ru) * (1 - ru) * 0.85;
-        g.save();
-        g.strokeStyle = `rgba(0, 128, 96, ${ra.toFixed(3)})`;
-        g.lineWidth = lerp(0.46, 0.18, ru);
-        g.beginPath(); g.arc(ex, ey, rr, 0, Math.PI * 2); g.stroke();
-        g.restore();
+      // Steady surgical inner ring + crisp expanding outer hairline ring
+      drawMmFocusRing(ex, ey, 5.2, COL.sageLight, 0.85, false);
+      for (const [phaseOff, col] of [[0, COL.sageLight], [0.5, COL.terraLight]]) {
+        const ru = ((f - 1898) / 42 + phaseOff) % 1;
+        const rr = lerp(5.2, 11.4, A(ru));
+        const ra = (1 - ru) * (1 - ru) * 0.88;
+        drawMmFocusRing(ex, ey, rr, col, ra, false);
       }
     }
-    const locPop = isPlaying && f >= 1894 && f < 1922 ? 1 + Math.sin(iv(f, 1894, 1922) * Math.PI) * 0.06 : 1;
+    const locPop = isPlaying && f >= 1898 && f < 1926 ? 1 + Math.sin(iv(f, 1898, 1926) * Math.PI) * 0.055 : 1;
     drawLnpLayer('lnp_grp_edit_locus', {
       alpha: alphaB3,
       scale: locPop,
       pivotMm: [164.3, 32.0],
     });
 
-    // --- BEAT 4 (`f1974..2124`): Panels b & c Live Data Reveal! ---
+    // --- BEAT 4 (f1980..2136): Panels b & c Live Data Reveal ---
     drawLnpLayer('lnp_panel_b_frame', { alpha: alphaB4 });
     drawLnpLayer('lnp_panel_c_frame', { alpha: alphaB4 });
 
-    const bCurveU = isPlaying ? (f >= 2002 ? S(f, 2002, 2058) : 0) : 1;
+    const bCurveU = isPlaying ? (f >= 2008 ? S(f, 2008, 2064) : 0) : 1;
     if (bCurveU > 0.005 || !isPlaying) {
       drawLnpLayer('lnp_panel_b_curve', {
         alpha: alphaB4,
         clipRectMm: [18, 64, lerp(0, 68, isPlaying ? bCurveU : 1), 40],
       });
     }
-    const bPtsU = isPlaying ? (f >= 2008 ? S(f, 2008, 2062) : 0) : 1;
+    const bPtsU = isPlaying ? (f >= 2014 ? S(f, 2014, 2068) : 0) : 1;
     if (bPtsU > 0.005 || !isPlaying) {
       drawLnpLayer('lnp_panel_b_points', {
         alpha: alphaB4,
@@ -2842,8 +2598,8 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       });
     }
 
-    // Panel c bars rise smoothly & proportionally upward from the exact x-axis baseline `y = 98.0 mm`!
-    const cOffU = isPlaying ? (f >= 2012 ? S(f, 2012, 2054) : 0) : 1;
+    // Proportional baseline-rising Panel c bars anchored strictly at y = 98.0 mm!
+    const cOffU = isPlaying ? (f >= 2018 ? S(f, 2018, 2060) : 0) : 1;
     if (cOffU > 0.005 || !isPlaying) {
       drawLnpLayer('lnp_panel_c_offtarget', {
         alpha: alphaB4,
@@ -2852,7 +2608,7 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
         pivotMm: [140.0, 98.0],
       });
     }
-    const cAltU = isPlaying ? (f >= 2024 ? S(f, 2024, 2068) : 0) : 1;
+    const cAltU = isPlaying ? (f >= 2030 ? S(f, 2030, 2074) : 0) : 1;
     if (cAltU > 0.005 || !isPlaying) {
       drawLnpLayer('lnp_panel_c_alt', {
         alpha: alphaB4,
@@ -2862,130 +2618,124 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       });
     }
 
-    // Subtle traveling focal pins along active connectors & curve leading edge in screen-consistent size!
-    const drawMmPin = (mmX, mmY, a) => {
+    // Tiny crisp matte terracotta tracking dot along active connectors & curve leading edge (ZERO glow!)
+    const drawMmDot = (mmX, mmY, a) => {
       if (a <= 0.02) return;
       const sxPin = curCx + (mmX - effCamX) * effPxMm;
       const syPin = curCy + (mmY - effCamY) * effPxMm;
       g.save();
       g.setTransform(2, 0, 0, 2, 0, 0);
-      drawPaperFocalPin(sxPin, syPin, a, 0.92);
+      drawMattePin(sxPin, syPin, COL.terraLight, COL.sheet, 4.0, a);
       g.restore();
     };
     if (isPlaying) {
-      if (f >= 1620 && f < 1638) drawMmPin(lerp(21.5, 26.5, cIvU), 29.75, Math.sin(cIvU * Math.PI));
-      if (f >= 1646 && f < 1666) drawMmPin(lerp(41.5, 46.5, cLnpU), 29.75, Math.sin(cLnpU * Math.PI));
-      if (f >= 1732 && f < 1758) drawMmPin(lerp(61.5, 75.5, cLivEndoU), 29.75, Math.sin(cLivEndoU * Math.PI));
-      if (f >= 1774 && f < 1802) drawMmPin(lerp(90.5, 106.5, cEndoMrnaU), 29.75, Math.sin(cEndoMrnaU * Math.PI));
-      if (f >= 1854 && f < 1874) drawMmPin(lerp(121.5, 131.0, cMrnaEdU), 29.75, Math.sin(cMrnaEdU * Math.PI));
-      if (f >= 1884 && f < 1900) drawMmPin(lerp(146.0, 151.1, cEdDnaU), 29.75, Math.sin(cEdDnaU * Math.PI));
-      if (f >= 2004 && f < 2054) {
-        const cxMm = lerp(21.0, 82.0, bCurveU);
-        const cyMm = lerp(97.5, 71.5, Math.pow(bCurveU, 0.58));
-        drawMmPin(cxMm, cyMm, Math.sin(bCurveU * Math.PI) * 0.92);
-      }
-      // Paper-safe emissive pulse highlight on edit locus in Beat 3
-      if (editActive) {
-        const exS = curCx + (164.3 - effCamX) * effPxMm;
-        const eyS = curCy + (29.75 - effCamY) * effPxMm;
-        const pGlow = 0.55 + 0.45 * Math.sin((f - 1894) * 0.16);
-        em.save();
-        em.beginPath(); em.rect(vx, vy, vw, vh); em.clip();
-        em.globalAlpha = 0.48 * pGlow;
-        const eGrd = em.createRadialGradient(exS, eyS, 2, exS, eyS, 54);
-        eGrd.addColorStop(0, '#6EE7B7');
-        eGrd.addColorStop(0.5, COL.mint);
-        eGrd.addColorStop(1, 'rgba(0,0,0,0)');
-        em.fillStyle = eGrd;
-        em.beginPath(); em.arc(exS, eyS, 54, 0, Math.PI * 2); em.fill();
-        em.restore();
+      if (f >= 1630 && f < 1648) drawMmDot(lerp(21.5, 26.5, cIvU), 29.75, Math.sin(cIvU * Math.PI));
+      if (f >= 1656 && f < 1676) drawMmDot(lerp(41.5, 46.5, cLnpU), 29.75, Math.sin(cLnpU * Math.PI));
+      if (f >= 1742 && f < 1768) drawMmDot(lerp(61.5, 75.5, cLivEndoU), 29.75, Math.sin(cLivEndoU * Math.PI));
+      if (f >= 1780 && f < 1808) drawMmDot(lerp(90.5, 106.5, cEndoMrnaU), 29.75, Math.sin(cEndoMrnaU * Math.PI));
+      if (f >= 1860 && f < 1880) drawMmDot(lerp(121.5, 131.0, cMrnaEdU), 29.75, Math.sin(cMrnaEdU * Math.PI));
+      if (f >= 1888 && f < 1904) drawMmDot(lerp(146.0, 151.1, cEdDnaU), 29.75, Math.sin(cEdDnaU * Math.PI));
+      if (f >= 2010 && f < 2060) {
+        // Sample the exact SVG polyline of `panel_b_curve` so the tracking dot rides dead-center on the blue curve!
+        const bCurveYs = [
+          98.000, 96.161, 93.161, 90.006, 87.077, 84.504, 82.300,
+          80.433, 78.856, 77.523, 76.390, 75.423, 74.594, 73.877,
+          73.255, 72.711, 72.234, 71.812, 71.439, 71.105, 70.807,
+        ];
+        const cxMm = 18 + 68 * bCurveU;
+        if (cxMm >= 21.0 && cxMm <= 82.0) {
+          const idxF = (cxMm - 21.0) / 3.05;
+          const i0 = Math.min(bCurveYs.length - 2, Math.max(0, Math.floor(idxF)));
+          const cyMm = lerp(bCurveYs[i0], bCurveYs[i0 + 1], idxF - i0);
+          const edgeFade = clamp((cxMm - 21.0) / 4.0) * clamp((82.0 - cxMm) / 4.0);
+          drawMmDot(cxMm, cyMm, edgeFade * 0.95);
+        }
       }
     }
 
     g.restore(); // exit mm space
     g.restore(); // exit viewport clip
 
-    // Subtle Lower-Third Caption Bar inside the dark Motion Studio housing (`y=636..674`, completely clear of clipped video!)
+    // Lower-Third Caption Bar inside the dark Motion Studio housing (`y=636..674`)
     if (dockU > 0.05) {
       const capA = dockU;
       const b = beatsInfo[beatIdx];
-      const wPref = drawM(b.num, 758, 661, 18, COL.mintHi, 'left', capA);
-      drawJ(` · ${b.title}`, 758 + wPref + 4, 661, 18.5, 600, COL.ice, 'left', capA);
+      const wPref = drawM(b.num, 758, 661, 17.5, COL.terraDark, 'left', capA);
+      drawJ(` · ${b.title}`, 758 + wPref + 4, 661, 18.5, 600, COL.ivory, 'left', capA);
 
       // Right-aligned live Camera Zoom pill (`CAM 2.24×`)
       const zoomTag = `CAM ${cam.z.toFixed(2)}×`;
-      const tagW = Math.round(measureM(zoomTag, 15.5) + 28);
+      const tagW = Math.round(measureM(zoomTag, 15) + 28);
       g.save();
       g.globalAlpha = capA;
-      g.fillStyle = isPlaying ? '#0D291F' : '#131A24';
+      g.fillStyle = isPlaying ? '#27231E' : '#1E1C19';
       g.beginPath(); g.roundRect(1772 - tagW, 642, tagW, 26, 6); g.fill();
-      g.strokeStyle = isPlaying ? 'rgba(52, 211, 153, 0.65)' : '#2B3647';
-      g.lineWidth = 1.2;
+      g.strokeStyle = isPlaying ? '#473E36' : COL.darkRule;
+      g.lineWidth = 1.1;
       g.stroke();
       g.restore();
-      drawM(zoomTag, 1772 - tagW * 0.5, 660, 15.5, isPlaying ? COL.mintHi : COL.secondary, 'center', capA);
+      drawM(zoomTag, 1772 - tagW * 0.5, 660, 15, isPlaying ? COL.ivory : COL.warmFog, 'center', capA);
     }
 
-    // Fade out Act III-B bottom PASS badge cleanly during intro (`f1452..1468`)
-    if (f < 1545) {
+    // Fade out Act III-B bottom PASS badge cleanly during intro (f1476..1492)
+    if (f < 1552) {
       if (fadeOld > 0.01) {
-        drawM('Reviewer #2 · SVG preflight', 819, 860, 24, COL.secondary, 'left', fadeOld);
+        drawM('Reviewer #2 · SVG preflight', 819, 858, 22, COL.warmFog, 'left', fadeOld);
         g.save();
         g.globalAlpha = fadeOld;
-        drawCheckPath(g, 839, 920, 36, COL.mint, 5.8);
+        drawCheckPath(g, 837, 915, 34, COL.sageDark, 5.2);
         g.restore();
-        drawJ('100 PASS · 0 errors', 874, 936, 48, 700, COL.mint, 'left', fadeOld);
+        drawJ('100 PASS · 0 errors', 872, 930, 46, 700, COL.sageDark, 'left', fadeOld);
       } else {
-        const hintA = arr(f, 1466, 12) * (1 - S(f, 1532, 1545));
-        drawM('189 verified Editorial nodes & 3 panels ready to animate', 1264, 886, 22, COL.secondary, 'center', hintA);
+        const hintA = arr(f, 1490, 12) * (1 - S(f, 1540, 1552));
+        drawM('189 verified Editorial nodes & 3 panels ready to animate', 1264, 886, 21, COL.warmFog, 'center', hintA);
       }
     }
 
-    // --- 5-Lane Bottom Motion Timeline (`x=736, y=686, w=1056, h=232`) ---
+    // --- 5-Lane Flat Warm-Graphite Bottom Motion Timeline (`x=736, y=686, w=1056, h=232`) ---
     if (dockU > 0.005) {
       const tlX = 736, tlW = 1056, tlH = 232;
       const tlY = lerp(1006, 686, dockU);
-      const trackX = 934, trackW = 842; // 198 px left gutter cleanly fits `Base Editor & DNA`!
+      const trackX = 934, trackW = 842;
 
       g.save();
-      g.beginPath(); g.roundRect(706, 154, 1116, 836, 12); g.clip();
+      g.beginPath(); g.roundRect(706, 154, 1116, 836, 11); g.clip();
       g.globalAlpha = dockU;
 
-      g.fillStyle = '#090D13';
+      g.fillStyle = '#1D1B18';
       g.beginPath(); g.roundRect(tlX, tlY, tlW, tlH, 10); g.fill();
-      g.strokeStyle = '#253244';
-      g.lineWidth = 1.6;
+      g.strokeStyle = COL.darkRule;
+      g.lineWidth = 1.25;
       g.stroke();
 
-      // Ruler header bar (`h=34`)
-      g.fillStyle = '#0F151E';
+      // Ruler header bar (h=34)
+      g.fillStyle = '#24211D';
       g.beginPath(); g.roundRect(tlX + 1, tlY + 1, tlW - 2, 33, [9, 9, 0, 0]); g.fill();
-      g.strokeStyle = '#1E2A3A';
+      g.strokeStyle = COL.darkRule;
       g.lineWidth = 1;
       g.beginPath(); g.moveTo(tlX, tlY + 34); g.lineTo(tlX + tlW, tlY + 34); g.stroke();
 
-      g.fillStyle = isPlaying ? COL.mint : '#64748B';
+      g.fillStyle = isPlaying ? COL.terraDark : COL.mutedDark;
       g.beginPath();
       g.moveTo(tlX + 16, tlY + 10);
       g.lineTo(tlX + 27, tlY + 17);
       g.lineTo(tlX + 16, tlY + 24);
       g.closePath();
       g.fill();
-      drawJ('Timeline', tlX + 36, tlY + 23, 15.5, 600, COL.ice, 'left', dockU);
+      drawJ('Timeline', tlX + 36, tlY + 23, 15.5, 600, COL.ivory, 'left', dockU);
 
       for (let s = 0; s <= 16; s += 4) {
         const tx = trackX + (s / 16) * (trackW - 4);
-        g.strokeStyle = '#2A394D';
-        g.lineWidth = 1.2;
+        g.strokeStyle = '#3C3831';
+        g.lineWidth = 1.1;
         g.beginPath(); g.moveTo(tx, tlY + 26); g.lineTo(tx, tlY + 34); g.stroke();
-        drawM(`${s}s`, s === 0 ? tx + 8 : s === 16 ? tx - 2 : tx + 5, tlY + 21, 13.5, '#7E90A6', s === 16 ? 'right' : 'left', dockU);
+        drawM(`${s}s`, s === 0 ? tx + 8 : s === 16 ? tx - 2 : tx + 5, tlY + 21, 13.5, COL.mutedDark, s === 16 ? 'right' : 'left', dockU);
       }
 
-      g.strokeStyle = '#1F2B3B';
-      g.lineWidth = 1.2;
+      g.strokeStyle = '#2C2924';
+      g.lineWidth = 1.1;
       g.beginPath(); g.moveTo(trackX - 10, tlY + 34); g.lineTo(trackX - 10, tlY + tlH); g.stroke();
 
-      // Exact 5 Track Lanes requested by user
       const laneLabels = [
         'Beats & Cam',
         'LNP & Bilayer',
@@ -2997,15 +2747,15 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       const laneY0 = tlY + 42;
       laneLabels.forEach((lbl, li) => {
         const ly = laneY0 + li * (laneH + laneGap);
-        g.fillStyle = li % 2 === 0 ? 'rgba(20, 27, 38, 0.58)' : 'rgba(15, 21, 30, 0.45)';
+        g.fillStyle = li % 2 === 0 ? '#22201C' : '#1E1C19';
         g.beginPath(); g.roundRect(trackX - 2, ly, trackW, laneH, 5); g.fill();
-        drawM(lbl, tlX + 14, ly + 21, 14, li === 0 ? COL.ice : COL.secondary, 'left', dockU);
+        drawM(lbl, tlX + 14, ly + 21, 13.5, li === 0 ? COL.ivory : COL.warmFog, 'left', dockU);
       });
 
       const sToX = (sec) => trackX + (sec / 16) * (trackW - 6);
 
-      // Lane 0 (`Beats & Cam`): 4 emerald beat blocks (`0–4s`, `4–8.2s`, `8.2–12s`, `12–16s`)
-      if (f >= 1557) {
+      // Lane 0 (Beats & Cam): 4 matte terracotta/warm-stone beat blocks
+      if (f >= 1563) {
         const bClips = [
           [0.0, 4.0, '01 Delivery'],
           [4.0, 8.2, '02 Escape'],
@@ -3013,7 +2763,7 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
           [12.0, 16.0, '04 Readouts'],
         ];
         bClips.forEach(([s0, s1, lbl], i) => {
-          const bu = arr(f, 1557 + i * 3, 10);
+          const bu = arr(f, 1563 + i * 3, 10);
           if (bu <= 0.01) return;
           const bx = sToX(s0) + 2;
           const bw = sToX(s1) - sToX(s0) - 5;
@@ -3021,260 +2771,249 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
           const isCur = isPlaying && beatIdx === i;
           g.save();
           g.globalAlpha = dockU * bu;
-          g.fillStyle = isCur ? '#113829' : '#0E241C';
+          g.fillStyle = isCur ? '#38251E' : '#282521';
           g.beginPath(); g.roundRect(bx, by, bw, 26, 5); g.fill();
-          g.strokeStyle = isCur ? COL.mintHi : 'rgba(52, 211, 153, 0.54)';
-          g.lineWidth = isCur ? 1.8 : 1.2;
+          g.strokeStyle = isCur ? COL.terraDark : '#403B34';
+          g.lineWidth = isCur ? 1.5 : 1.0;
           g.stroke();
           g.restore();
-          drawJ(lbl, bx + bw * 0.5, by + 18, 13.5, 600, isCur ? COL.ice : COL.mintHi, 'center', dockU * bu);
+          drawJ(lbl, bx + bw * 0.5, by + 18, 13.5, 600, isCur ? COL.ivory : '#CFC9BE', 'center', dockU * bu);
         });
       }
 
-      // Lanes 1–4 populated by `animate_nodes` (`f >= 1572`)
-      if (f >= 1572) {
+      // Lanes 1–4 populated by `animate_nodes` (f >= 1578): muted matte terracotta / slate-cobalt / warm-stone clips!
+      if (f >= 1578) {
         const nodeClips = [
-          // [laneIdx, s0, s1, label, beatActive, colorMode]
-          [1, 0.2, 3.9,  'IV → LNP → Liver',        0, 'cyan'],
-          [1, 4.1, 6.4,  'Bilayer',                 1, 'cyan'],
-          [2, 4.4, 8.1,  'Endosome → mRNA',         1, 'teal'],
-          [3, 8.3, 11.9, 'Editor · B-DNA · A→G',    2, 'mint'],
-          [4, 12.1, 15.8,'Dose curve · Safety',     3, 'amber'],
+          [1, 0.2, 3.9,  'IV → LNP → Liver',        0, 'cobalt'],
+          [1, 4.1, 6.4,  'Bilayer',                 1, 'cobalt'],
+          [2, 4.4, 8.1,  'Endosome → mRNA',         1, 'stone'],
+          [3, 8.3, 11.9, 'Editor · B-DNA · A→G',    2, 'terra'],
+          [4, 12.1, 15.8,'Dose curve · Safety',     3, 'ochre'],
         ];
+        const PAL_CLIP = {
+          cobalt: { actBg: '#23313D', bg: '#1D252C', actBr: COL.cobaltDark, br: '#394E60' },
+          stone:  { actBg: '#2E2B26', bg: '#25231F', actBr: '#A8A298',      br: '#433F38' },
+          terra:  { actBg: '#39251E', bg: '#2A201C', actBr: COL.terraDark,  br: '#573B31' },
+          ochre:  { actBg: '#352B1D', bg: '#27221A', actBr: COL.ochreDark,  br: '#524430' },
+        };
         nodeClips.forEach(([li, s0, s1, lbl, bi, mode], idx) => {
-          const nu = arr(f, 1572 + idx * 2, 10);
+          const nu = arr(f, 1578 + idx * 2, 10);
           if (nu <= 0.01) return;
           const bx = sToX(s0) + 2;
           const bw = sToX(s1) - sToX(s0) - 4;
           const by = laneY0 + li * (laneH + laneGap) + 3;
           const isCur = isPlaying && beatIdx === bi;
-          const fillCol = mode === 'amber'
-            ? (isCur ? '#342410' : '#21180E')
-            : mode === 'mint'
-              ? (isCur ? '#103427' : '#0D211B')
-              : (isCur ? '#133240' : '#0F202B');
-          const strokeCol = mode === 'amber'
-            ? (isCur ? '#FBBF24' : 'rgba(245, 158, 11, 0.52)')
-            : mode === 'mint'
-              ? (isCur ? COL.mintHi : 'rgba(52, 211, 153, 0.52)')
-              : (isCur ? COL.cyan : 'rgba(56, 189, 248, 0.48)');
+          const pal = PAL_CLIP[mode];
           g.save();
           g.globalAlpha = dockU * nu;
-          g.fillStyle = fillCol;
+          g.fillStyle = isCur ? pal.actBg : pal.bg;
           g.beginPath(); g.roundRect(bx, by, bw, 26, 5); g.fill();
-          g.strokeStyle = strokeCol;
-          g.lineWidth = isCur ? 1.7 : 1.1;
+          g.strokeStyle = isCur ? pal.actBr : pal.br;
+          g.lineWidth = isCur ? 1.4 : 1.0;
           g.stroke();
           g.restore();
-          drawM(lbl, bx + bw * 0.5, by + 17.5, 12, isCur ? COL.ice : COL.secondary, 'center', dockU * nu);
+          drawM(lbl, bx + bw * 0.5, by + 17.5, 12, isCur ? COL.ivory : COL.warmFog, 'center', dockU * nu);
         });
       }
 
-      // Glowing Emerald Playhead Needle sweeping `0s -> 16s`
+      // Razor-sharp 1.5 px solid terracotta #DE7454 vertical playhead (ZERO neon glow, ZERO lightsaber flare!)
       const phX = lerp(trackX + 2, trackX + trackW - 6, playU);
-      g.strokeStyle = COL.mint;
-      g.lineWidth = 2.4;
-      g.beginPath(); g.moveTo(phX, tlY + 35); g.lineTo(phX, tlY + tlH - 6); g.stroke();
-      g.fillStyle = COL.mintHi;
+      g.strokeStyle = COL.terraDark;
+      g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(phX, tlY + 34); g.lineTo(phX, tlY + tlH - 6); g.stroke();
+      g.fillStyle = COL.terraDark;
       g.beginPath();
-      g.moveTo(phX, tlY + 28);
-      g.lineTo(phX + 6, tlY + 35);
-      g.lineTo(phX, tlY + 42);
-      g.lineTo(phX - 6, tlY + 35);
+      g.moveTo(phX - 5, tlY + 26);
+      g.lineTo(phX + 5, tlY + 26);
+      g.lineTo(phX + 5, tlY + 32);
+      g.lineTo(phX, tlY + 37);
+      g.lineTo(phX - 5, tlY + 32);
       g.closePath();
       g.fill();
-
-      em.save();
-      em.beginPath(); em.roundRect(706, 154, 1116, 836, 12); em.clip();
-      emitGlowLine(phX, tlY + 35, phX, tlY + tlH - 6, COL.mint, 2.4, dockU * (isPlaying ? 0.95 : 0.45), 14);
-      em.restore();
 
       g.restore();
     }
 
-    // Bottom Export Chips (`MP4 · WebP · GIF · WebM` + `Paper threads · Video abstracts · Talks`, `y=928..968`)
-    if (f >= 1588) {
-      const outU = arr(f, 1588, 14);
+    // Bottom Export Chips (`MP4 · WebP · GIF · WebM` + `Paper threads · Video abstracts · Talks`, y=928..970)
+    if (f >= 1594) {
+      const outU = arr(f, 1594, 14);
       const formats = ['MP4', 'WebP', 'GIF', 'WebM'];
       let fx = 736;
       const fy = 928;
-      const fh = 42;
+      const fh = 40;
       formats.forEach((fmt) => {
-        const fw = Math.round(measureM(fmt, 18) + 34);
+        const fw = Math.round(measureM(fmt, 17) + 32);
         g.save();
         g.globalAlpha = outU;
-        g.fillStyle = '#0D211A';
-        g.beginPath(); g.roundRect(fx, fy, fw, fh, 8); g.fill();
-        g.strokeStyle = 'rgba(52, 211, 153, 0.56)';
-        g.lineWidth = 1.5;
+        g.fillStyle = COL.darkCard;
+        g.beginPath(); g.roundRect(fx, fy, fw, fh, 7); g.fill();
+        g.strokeStyle = '#38342E';
+        g.lineWidth = 1.15;
         g.stroke();
         g.restore();
-        drawM(fmt, fx + fw * 0.5, fy + 27, 18, COL.mintHi, 'center', outU);
+        drawM(fmt, fx + fw * 0.5, fy + 26, 17, COL.ivory, 'center', outU);
         fx += fw + 10;
       });
 
-      drawJ('Paper threads · Video abstracts · Talks', 1792, 956, 20.5, 600, COL.ice, 'right', outU);
+      drawJ('Paper threads · Video abstracts · Talks', 1792, 955, 20, 600, '#D8D2C6', 'right', outU);
     }
   }
 
   // =========================================================================
-  // ACT III MASTER ROUTER (f804..2124, 13.4–35.4 s):
-  //   f804..984:   Full-bleed BYO-AI Hero Beat (3.00 s clean hold)
-  //   f984..1032:  Smooth Hero Morph (`Claude Code` card + `127.0.0.1:47861/mcp` glide into Copilot!)
-  //   f1032..1452: Act III-B Build Figure (3-panel Studio 3D LNP-CRISPR + 100 PASS)
-  //   f1452..2124: Act III-C Motion Studio Showstopper (11.2 s!)
+  // ACT III MASTER ROUTER (f804..2136, 13.4–35.6 s):
+  //   f804..996   (13.4–16.6 s): Sleek matte BYO-AI Hero Beat
+  //   f996..1032  (16.6–17.2 s): Crisp architectural slide/morph into Copilot
+  //   f1032..1476 (17.2–24.6 s): Act III-B Build Figure (matte LNP-CRISPR + 100 PASS)
+  //   f1476..2136 (24.6–35.6 s): Act III-C Warm Matte Motion Studio (4 zoomed beats)
   // =========================================================================
   function renderAct3(f) {
-    g.fillStyle = COL.obsidian;
+    g.fillStyle = COL.darkBg;
     g.fillRect(0, 0, W, H);
 
-    // Phase III-A clean full-bleed BYO-AI hero hold (`13.4–16.4 s`, `f804..984`)
-    if (f < 984) {
+    // Phase III-A clean hold (13.4–16.6 s, f804..996)
+    if (f < 996) {
       renderAct3AByoHero(f, 1, false);
       return;
     }
 
-    // Smooth Morph (`16.4–17.2 s`, `f984..1032`): Active Claude Code card + MCP pill glide into Copilot!
+    // Crisp architectural slide/morph (16.6–17.2 s, f996..1032) — zero overlapping headlines!
     if (f < 1032) {
-      const mU = smoother(iv(f, 984, 1032));
-      const heroFade = 1 - S(f, 984, 1008);
-      const studioIn = S(f, 994, 1026);
+      const mU = smoother(iv(f, 996, 1032));
+      const heroFade = 1 - S(f, 996, 1006);
+      const studioIn = S(f, 1007, 1026);
 
-      // 1. Emerging Studio Split-Screen behind the gliding card (hide static BYO pill until morph lands)
       if (studioIn > 0.005) {
         renderAct3BBuild(f, studioIn, true);
       }
-
-      // 2. Fading full-bleed BYO-AI background elements (excluding Claude Code card which is mid-flight!)
       if (heroFade > 0.005) {
         renderAct3AByoHero(f, heroFade, true);
       }
 
-      // 3. Morphing `Claude Code` card `(148, 344, 382, 182, r=16)` -> Copilot emerald pill `(112, 224, 528, 42, r=21)`
+      // Morphing solid matte `Claude Code` card (148, 326, 382, 186, r=12) -> Copilot connection bar (112, 224, 528, 40, r=8)
       const mx = lerp(148, 112, mU);
-      const my = lerp(344, 224, mU);
+      const my = lerp(326, 224, mU);
       const mw = lerp(382, 528, mU);
-      const mh = lerp(182, 42, mU);
-      const mr = lerp(16, 21, mU);
+      const mh = lerp(186, 40, mU);
+      const mr = lerp(12, 8, mU);
 
       g.save();
-      g.fillStyle = mixHex('#0D271E', '#0B241C', mU);
-      g.shadowColor = 'rgba(16, 185, 129, 0.34)';
-      g.shadowBlur = lerp(30, 14, mU);
-      g.shadowOffsetY = lerp(10, 2, mU);
+      g.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      g.shadowBlur = lerp(18, 6, mU);
+      g.shadowOffsetY = lerp(8, 2, mU);
+      g.fillStyle = mixHex(COL.darkCardAct, '#25221E', mU);
       g.beginPath(); g.roundRect(mx, my, mw, mh, mr); g.fill();
       g.shadowColor = 'transparent';
-      g.strokeStyle = COL.mint;
-      g.lineWidth = lerp(2.4, 1.6, mU);
-      g.stroke();
-      g.restore();
 
-      // Subtle emerald glow halo during flight
-      const flightGlow = Math.sin(mU * Math.PI) * 0.65;
-      if (flightGlow > 0.01) {
-        em.save();
-        em.globalAlpha = flightGlow;
-        em.strokeStyle = COL.mint;
-        em.lineWidth = 6;
-        em.beginPath(); em.roundRect(mx, my, mw, mh, mr); em.stroke();
-        em.restore();
+      // Fade out top terracotta bar smoothly as card flattens into connection bar
+      const barA = 1 - smooth((mU - 0.1) / 0.45);
+      if (barA > 0.01) {
+        g.save();
+        g.globalAlpha = barA;
+        g.beginPath(); g.roundRect(mx, my, mw, mh, mr); g.clip();
+        g.fillStyle = COL.terraDark;
+        g.fillRect(mx, my, mw, 3.0);
+        g.restore();
       }
 
-      // Crossfade internal content: bright & crisp throughout flight (zero muddy mid-fade dip!)
-      const oldCardAlpha = 1 - smooth((mU - 0.04) / 0.28);
-      const newPillAlpha = smooth((mU - 0.24) / 0.34);
+      g.strokeStyle = mixHex('#433D35', '#36322C', mU);
+      g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(mx, my, mw, mh, mr); g.stroke();
+      g.restore();
+
+      const oldCardAlpha = 1 - smooth((mU - 0.05) / 0.30);
+      const newBarAlpha = smooth((mU - 0.26) / 0.36);
       if (oldCardAlpha > 0.01) {
         g.save();
         g.beginPath(); g.roundRect(mx, my, mw, mh, mr); g.clip();
-        drawJ('Claude Code', mx + 24, my + Math.min(108, mh * 0.56), lerp(28, 22, mU), 700, COL.ice, 'left', oldCardAlpha);
-        drawJ('Anthropic subscription', mx + 24, my + Math.min(139, mh * 0.78), 18, 500, COL.mintHi, 'left', oldCardAlpha);
+        drawJ('Claude Code', mx + 22, my + Math.min(106, mh * 0.56), lerp(27, 21, mU), 700, COL.ivory, 'left', oldCardAlpha);
+        drawJ('Anthropic subscription · Connected', mx + 22, my + Math.min(136, mh * 0.80), 17, 500, '#E2DBD0', 'left', oldCardAlpha);
         g.restore();
       }
-      if (newPillAlpha > 0.01) {
+      if (newBarAlpha > 0.01) {
         g.save();
         g.beginPath(); g.roundRect(mx, my, mw, mh, mr); g.clip();
         const byoText = 'Claude Code · Your AI subscription · $0 AI markup';
-        const byoW = measureJ(byoText, 17, 600);
+        const byoW = measureM(byoText, 14.5);
         const cx = mx + mw * 0.5;
         const cy = my + mh * 0.5;
-        const dotX = cx - (byoW + 18) * 0.5 + 4.5;
-        g.globalAlpha = newPillAlpha;
-        g.fillStyle = COL.mint;
-        g.beginPath(); g.arc(dotX, cy, 4.5, 0, Math.PI * 2); g.fill();
-        drawJ(byoText, dotX + 13, cy + 6, 17, 600, COL.mintHi, 'left', newPillAlpha);
+        const dotX = cx - (byoW + 18) * 0.5 + 4;
+        g.globalAlpha = newBarAlpha;
+        g.fillStyle = COL.terraDark;
+        g.beginPath(); g.arc(dotX, cy, 4.0, 0, Math.PI * 2); g.fill();
+        drawM(byoText, dotX + 12, cy + 5, 14.5, '#DDD7CC', 'left', newBarAlpha);
         g.restore();
       }
 
-      // 4. Morphing `127.0.0.1:47861/mcp` pill gliding cleanly from bridge -> right studio well MCP header
-      const px = lerp(532, 736, mU);
-      const py = lerp(788, 210, mU);
-      const pillAlpha = Math.sin(mU * Math.PI) * 0.92 + (1 - Math.abs(mU - 0.5) * 2) * 0.08;
-      if (pillAlpha > 0.02) {
+      // Clean matte `127.0.0.1:47861/mcp` tag gliding from dock -> studio well header
+      const px = lerp(514, 736, mU);
+      const py = lerp(784, 206, mU);
+      const tagA = Math.sin(mU * Math.PI) * 0.92;
+      if (tagA > 0.02) {
         const txt = '127.0.0.1:47861/mcp';
-        const pw = Math.round(measureM(txt, 18) + 28);
+        const pw = Math.round(measureM(txt, 17) + 24);
         g.save();
-        g.globalAlpha = clamp(pillAlpha);
-        g.fillStyle = '#0B1D17';
-        g.beginPath(); g.roundRect(px - 10, py - 4, pw, 32, 16); g.fill();
-        g.strokeStyle = 'rgba(52, 211, 153, 0.72)';
-        g.lineWidth = 1.4;
+        g.globalAlpha = clamp(tagA);
+        g.fillStyle = COL.darkCard;
+        g.beginPath(); g.roundRect(px - 8, py - 2, pw, 30, 6); g.fill();
+        g.strokeStyle = '#3E3932';
+        g.lineWidth = 1.1;
         g.stroke();
         g.restore();
-        drawM(txt, px + 4, py + 18, 18, COL.mintHi, 'left', clamp(pillAlpha));
+        drawM(txt, px + 4, py + 18, 17, COL.terraDark, 'left', clamp(tagA));
       }
       return;
     }
 
-    // Act III-B Build Figure (`17.2–24.2 s`, `f1032..1452`)
-    if (f < 1452) {
+    // Act III-B Build Figure (17.2–24.6 s, f1032..1476)
+    if (f < 1476) {
       renderAct3BBuild(f, 1, false);
       return;
     }
 
-    // Act III-C Motion Studio (`24.2–35.4 s`, `f1452..2124`)
+    // Act III-C Warm Matte Motion Studio (24.6–35.6 s, f1476..2136)
     renderAct3CMotion(f);
   }
 
   // =========================================================================
-  // ACT IV (2124–2412, 35.4–40.2 s):
-  //   4A (f2124..2268, 2.40 s): Your figure. Your file. (REAL 3-panel Studio 3D LNP-CRISPR card!)
-  //   4B (f2268..2412, 2.40 s): Free. Local. Open source.
+  // ACT IV (2136–2412, 35.6–40.2 s):
+  //   4A (f2136..2274, 2.30 s): Your figure. Your file. (matte LNP-CRISPR plate)
+  //   4B (f2274..2412, 2.30 s): Free. Local. Open source.
   // =========================================================================
   function renderAct4(f) {
-    g.fillStyle = COL.obsidian;
+    g.fillStyle = COL.darkBg;
     g.fillRect(0, 0, W, H);
 
-    if (f < 2268) {
-      const u = arr(f, 2124, 14);
-      drawJ('Your figure. Your file.', 120, 272 + 24 * (1 - u), 72, 700, COL.ice, 'left', u);
-      drawM('.figsmith · Git-friendly JSON', 120, 386 + 18 * (1 - u), 29, COL.mintHi, 'left', u);
-      drawJ('Automatic credits', 120, 492 + 18 * (1 - u), 36, 600, COL.ice, 'left', u);
+    if (f < 2274) {
+      const u = arr(f, 2136, 14);
+      drawJ('Your figure. Your file.', 120, 272 + 20 * (1 - u), 70, 700, COL.ivory, 'left', u);
+      drawM('.figsmith · Git-friendly JSON', 120, 384 + 16 * (1 - u), 28, COL.terraDark, 'left', u);
+      drawJ('Automatic credits', 120, 490 + 16 * (1 - u), 34, 600, COL.ivory, 'left', u);
 
       g.save();
       g.globalAlpha = u;
-      g.strokeStyle = COL.border;
-      g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(120, 576); g.lineTo(820, 576); g.stroke();
+      g.strokeStyle = COL.darkRule;
+      g.lineWidth = 1.25;
+      g.beginPath(); g.moveTo(120, 574); g.lineTo(820, 574); g.stroke();
       g.restore();
 
-      drawM('SVG · Type-42 PDF · 600 dpi PNG', 120, 662, 27, COL.secondary, 'left', u);
-      drawM('MP4 / WebP / GIF', 120, 720, 27, COL.mintHi, 'left', u);
+      drawM('SVG · Type-42 PDF · 600 dpi PNG', 120, 660, 26, COL.warmFog, 'left', u);
+      drawM('MP4 / WebP / GIF', 120, 718, 26, COL.ivory, 'left', u);
 
-      // Subtle blueprint grid vignette behind right floating 3-panel Studio 3D card
-      drawBlueprintGrid(920, 198, 926, 626, u * 0.78);
+      // Refined matte drafting guide behind right plate
+      drawDraftingGuide(920, 198, 926, 626, u * 0.85);
 
-      // Real 183 x 116 mm Studio 3D LNP-CRISPR plate (`840 x 532 px` at `x=964, y=246`)
+      // Matte Nature Reviews 183 x 116 mm LNP-CRISPR plate (`840 x 532 px` at `x=964, y=246`)
       const cw = 840, ch = 532, cx = 964, cy = 246;
-      const sc = lerp(0.976, 1.0, u);
-      const dy = 26 * (1 - u);
+      const sc = lerp(0.98, 1.0, u);
+      const dy = 20 * (1 - u);
       g.save();
       g.globalAlpha = u;
       g.translate(cx + cw * 0.5, cy + ch * 0.5 + dy);
       g.scale(sc, sc);
-      g.shadowColor = 'rgba(0, 0, 0, 0.48)';
-      g.shadowBlur = 32;
-      g.shadowOffsetY = 14;
-      g.fillStyle = COL.paper;
+      g.shadowColor = 'rgba(0, 0, 0, 0.36)';
+      g.shadowBlur = 24;
+      g.shadowOffsetY = 10;
+      g.fillStyle = COL.sheet;
       g.beginPath(); g.roundRect(-cw * 0.5, -ch * 0.5, cw, ch, 8); g.fill();
       g.shadowColor = 'transparent';
       g.save();
@@ -3283,144 +3022,139 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
       g.imageSmoothingQuality = 'high';
       g.drawImage(IM['lnp_full.svg'], -cw * 0.5, -ch * 0.5, cw, ch);
       g.restore();
-      g.strokeStyle = 'rgba(52, 211, 153, 0.36)';
-      g.lineWidth = 1.6;
+      g.strokeStyle = '#38342E';
+      g.lineWidth = 1.4;
       g.beginPath(); g.roundRect(-cw * 0.5, -ch * 0.5, cw, ch, 8); g.stroke();
       g.restore();
 
-      // 6 registration hairlines + emerald checkmarks beneath the plate for the 6 verified zero-attribution Studio 3D icons
+      // 6 crisp registration hairlines + calm sage checkmarks beneath the plate
       const iconCentersMm = [14.0, 34.0, 54.0, 83.0, 114.0, 138.5];
       iconCentersMm.forEach((mx, i) => {
-        const tu = arr(f, 2138 + 5 * i, 12);
+        const tu = arr(f, 2148 + 5 * i, 12);
         if (tu <= 0.001) return;
         const tx = cx + (mx / 183) * cw;
         g.save();
         g.globalAlpha = tu;
-        g.strokeStyle = 'rgba(52, 211, 153, 0.52)';
-        g.lineWidth = 1.6;
+        g.strokeStyle = '#4A453D';
+        g.lineWidth = 1.25;
         g.beginPath(); g.moveTo(tx, cy + ch + 2); g.lineTo(tx, cy + ch + 28); g.stroke();
-        drawCheckPath(g, tx, cy + ch + 46, 17, COL.mint, 2.8);
+        drawCheckPath(g, tx, cy + ch + 46, 16, COL.sageDark, 2.5);
         g.restore();
       });
-      drawM('6 zero-attribution Editorial CC0 credits · 100 PASS', cx + cw * 0.5, cy + ch + 86, 18, COL.mintHi, 'center', arr(f, 2152, 14));
+
+      const capA = arr(f, 2162, 14);
+      const c1 = '6 zero-attribution Editorial CC0 credits · ';
+      const c2 = '100 PASS';
+      const wC1 = measureM(c1, 17.5);
+      const wC2 = measureM(c2, 17.5);
+      const cStart = cx + cw * 0.5 - (wC1 + wC2) * 0.5;
+      drawM(c1, cStart, cy + ch + 86, 17.5, COL.warmFog, 'left', capA);
+      drawM(c2, cStart + wC1, cy + ch + 86, 17.5, COL.sageDark, 'left', capA);
       return;
     }
 
-    // 2268..2412 (2.40 s): Free. Local. Open source.
-    const stageWash = g.createRadialGradient(960, 480, 40, 960, 480, 680);
-    stageWash.addColorStop(0, 'rgba(16, 185, 129, 0.075)');
-    stageWash.addColorStop(0.55, 'rgba(16, 185, 129, 0.02)');
-    stageWash.addColorStop(1, 'rgba(7, 9, 13, 0)');
-    g.fillStyle = stageWash;
-    g.fillRect(0, 0, W, H);
-
-    const phrases = ['Free.', 'Local.', 'Open source.'];
-    const gap = 36;
-    const widths = phrases.map((s) => measureJ(s, 106, 700));
-    const totalW = widths.reduce((a, b) => a + b, 0) + gap * 2;
+    // 37.9–40.2 s (f2274..2412): Free. Local. Open source. (warm ivory bold + terracotta period `.`, static disclosure)
+    const words = ['Free.', 'Local.', 'Open source'];
+    const gap = 34;
+    const widths = words.map((s) => measureJ(s, 102, 700));
+    const dotW = measureJ('.', 102, 700);
+    const totalW = widths.reduce((a, b) => a + b, 0) + dotW + gap * 2;
     let curX = (W - totalW) * 0.5;
 
-    phrases.forEach((s, i) => {
-      const pu = arr(f, 2268 + 6 * i, 14);
-      const yBase = 457 + 32 * (1 - pu);
-      if (i === 1) {
-        const wWord = measureJ('Local', 106, 700);
-        const dotW = widths[1] - wWord;
-        drawJ('Local', curX, yBase, 106, 700, COL.ice, 'left', pu);
-        const px = curX + wWord + dotW * 0.50;
-        const py = yBase - 6.8;
-        g.save();
-        g.globalAlpha = pu;
-        g.fillStyle = COL.mint;
-        g.beginPath(); g.arc(px, py, 6.8, 0, Math.PI * 2); g.fill();
-        g.restore();
-        em.save();
-        em.globalAlpha = pu * 0.72;
-        const eGrd = em.createRadialGradient(px, py, 0, px, py, 16);
-        eGrd.addColorStop(0, '#A7F3D0');
-        eGrd.addColorStop(0.4, COL.mint);
-        eGrd.addColorStop(1, 'rgba(0,0,0,0)');
-        em.fillStyle = eGrd;
-        em.beginPath(); em.arc(px, py, 16, 0, Math.PI * 2); em.fill();
-        em.restore();
-      } else {
-        drawJ(s, curX, yBase, 106, 700, i === 2 ? COL.mintHi : COL.ice, 'left', pu);
+    words.forEach((s, i) => {
+      const pu = arr(f, 2274 + 6 * i, 14);
+      const yBase = 456 + 24 * (1 - pu);
+      drawJ(s, curX, yBase, 102, 700, COL.ivory, 'left', pu);
+      if (i === 2) {
+        drawJ('.', curX + widths[2] + 1, yBase, 102, 700, COL.terraDark, 'left', pu);
       }
       curX += widths[i] + gap;
     });
 
-    drawM('FigSmith license · $0 · MIT', 960, 572, 36, COL.mint, 'center', 1);
-    drawM('macOS · Windows · Linux · Web WASM · CLI', 960, 715, 30, COL.ice, 'center', 1);
-    drawJ('Optional AI services may cost extra.', 960, 843, 30, 500, COL.secondary, 'center', 1);
+    drawM('FigSmith license · $0 · MIT', 960, 572, 34, COL.terraDark, 'center', 1);
+    drawM('macOS · Windows · Linux · Web WASM · CLI', 960, 712, 28, COL.ivory, 'center', 1);
+    drawJ('Optional AI services may cost extra.', 960, 842, 28, 500, COL.warmFog, 'center', 1);
   }
 
   // =========================================================================
-  // ACT V (2412–2640, 40.2–44.0 s): FigSmith emblem lockup, SDF-cleared rings,
-  // static legal disclosures, smooth fade to pure #07090D (`f0 === f2639`)
+  // ACT V (2412–2640, 40.2–44.0 s): Warm Matte Endcard
+  // Subtle 6% warm ivory organic biological contour lines (ZERO sci-fi radar rings!),
+  // Crisp Icon C + bold FigSmith + openscienceinfra.com + legal disclosures -> exact loop fade to #161513
   // =========================================================================
+  function drawOrganicContours(f, alpha) {
+    if (alpha <= 0.002) return;
+    const drift = (f - 2412) * 0.006;
+    g.save();
+    g.globalAlpha = 0.062 * clamp(alpha);
+    g.strokeStyle = COL.ivory;
+    g.lineWidth = 1.35;
+
+    // Gentle organic membrane/topographic nested contour curves sweeping left and right edges (clear of center text!)
+    const drawContourRibbon = (side) => {
+      for (let k = 0; k < 5; k++) {
+        const offset = k * 42;
+        g.beginPath();
+        const xBase = side < 0 ? 110 + offset : 1810 - offset;
+        for (let y = -40; y <= H + 40; y += 24) {
+          const t = y / H;
+          const wave =
+            Math.sin(t * Math.PI * 2.2 + k * 0.45 + drift) * 44 +
+            Math.cos(t * Math.PI * 1.3 - k * 0.3 + drift * 0.6) * 24;
+          const x = xBase + side * (-wave + Math.sin(t * Math.PI) * 58);
+          if (y === -40) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+    };
+    drawContourRibbon(-1);
+    drawContourRibbon(1);
+    g.restore();
+  }
+
   function renderAct5(f) {
-    g.fillStyle = COL.obsidian;
+    g.fillStyle = COL.darkBg;
     g.fillRect(0, 0, W, H);
 
-    const markU = arr(f, 2412, 26);
-    const nameU = arr(f, 2412, 18);
-    const domU = arr(f, 2426, 18);
+    const contU = S(f, 2412, 2450);
+    drawOrganicContours(f, contU);
+
+    const markU = arr(f, 2412, 22);
+    const nameU = arr(f, 2416, 18);
+    const domU = arr(f, 2428, 18);
     const suiteU = arr(f, 2440, 18);
 
-    const arcRot = (1 - S(f, 2412, 2454)) * (18 * Math.PI / 180);
-    drawFigSmithMark(960, 334, 152, {
+    // Crisp Icon C centered above FigSmith wordmark
+    drawIconC(960, 326, 138, {
       alpha: markU,
-      arcRotRad: arcRot,
-      showCenterDot: true,
-      glow: 0.78 * markU,
+      tile: true,
+      tileBg: COL.darkCard,
+      tileBorder: '#35312B',
+      dark: true,
+      scale: lerp(0.92, 1.0, markU),
     });
 
-    drawJ('FigSmith', 960, 556 + 24 * (1 - nameU), 118, 700, COL.ice, 'center', nameU);
-    if (f >= 2466 && f <= 2550) {
-      const shU = S(f, 2466, 2550);
-      const sx = lerp(660, 1260, shU);
-      const shAlpha = Math.sin(shU * Math.PI);
-      g.save();
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.24 * shAlpha;
-      const shGrd = g.createLinearGradient(sx - 80, 455, sx + 80, 565);
-      shGrd.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      shGrd.addColorStop(0.5, '#FFFFFF');
-      shGrd.addColorStop(1, 'rgba(110, 231, 183, 0)');
-      setFont(g, 'Plus Jakarta Sans', 700, 118);
-      g.textAlign = 'center';
-      g.textBaseline = 'alphabetic';
-      g.fillStyle = shGrd;
-      g.fillText('FigSmith', 960, 556);
-      g.restore();
+    drawJ('FigSmith', 960, 548 + 20 * (1 - nameU), 116, 700, COL.ivory, 'center', nameU);
+    drawM('openscienceinfra.com', 960, 650 + 14 * (1 - domU), 34, COL.terraDark, 'center', domU);
+    drawM('Open BioSuite · Open Science Infra', 960, 718 + 12 * (1 - suiteU), 25, COL.warmFog, 'center', suiteU);
 
-      em.save();
-      em.globalAlpha = 0.32 * shAlpha;
-      const eSh = em.createLinearGradient(sx - 65, 455, sx + 65, 565);
-      eSh.addColorStop(0, 'rgba(0,0,0,0)');
-      eSh.addColorStop(0.5, '#6EE7B7');
-      eSh.addColorStop(1, 'rgba(0,0,0,0)');
-      setFont(em, 'Plus Jakarta Sans', 700, 118);
-      em.textAlign = 'center';
-      em.textBaseline = 'alphabetic';
-      em.fillStyle = eSh;
-      em.fillText('FigSmith', 960, 556);
-      em.restore();
-    }
+    // Subtle crisp divider above static legal disclosures
+    g.save();
+    g.globalAlpha = suiteU;
+    g.strokeStyle = '#2B2823';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(680, 840); g.lineTo(1240, 840); g.stroke();
+    g.restore();
 
-    drawM('openscienceinfra.com', 960, 659 + 18 * (1 - domU), 36, COL.mintHi, 'center', domU);
-    drawM('Open BioSuite · Open Science Infra', 960, 728 + 14 * (1 - suiteU), 26, COL.secondary, 'center', suiteU);
-
-    // Legal disclosures static from f2444 through fade (> 3.0 s readable hold)
-    if (f >= 2444) {
-      drawJ('Research use only.', 960, 912, 28, 500, COL.secondary, 'center', 1);
+    // Static legal disclosures (f2440..2640, > 3.0 s readable hold)
+    if (f >= 2440) {
+      drawJ('Research use only.', 960, 904, 26, 500, COL.warmFog, 'center', 1);
       drawJ(
         'Third-party names identify their owners’ products. No affiliation or endorsement.',
         960,
-        964,
-        28,
+        954,
+        26,
         500,
-        COL.secondary,
+        COL.warmFog,
         'center',
         1,
       );
@@ -3428,104 +3162,76 @@ async function studio({ fonts, W, H, FPS, LNP_CROPS }) {
   }
 
   // =========================================================================
-  // Master Frame Director (Strict half-open intervals, exact f0===f2639 loop!)
+  // Master Frame Director (Pure Flat-Matte 2x Canvas2D, exact f0 === f2639 loop!)
   // =========================================================================
   function directFrame(f) {
-    em.fillStyle = '#000000';
-    em.fillRect(0, 0, W, H);
+    // Guarantees f0 === f2639 === pure solid #161513 warm espresso-graphite!
+    let fade = f < 8 ? S(f, 0, 8) : 1.0;
 
-    let ringsAmt = 0;
-    let fade = f < 8 ? S(f, 0, 8) : 1.0; // Guarantees f0 === f2639 === pure solid #07090D!
-    let bloomMask = [0, 0, 1, 1];
+    if (f === 0 || f === frames - 1) {
+      g.fillStyle = COL.darkBg;
+      g.fillRect(0, 0, W, H);
+      return;
+    }
 
     if (f < 348) {
       renderAct1(f);
     } else if (f < 360) {
+      // Clean crisp architectural right-to-left shutter unveiling warm alabaster paper
       const su = S(f, 348, 360);
       const edgeX = W * (1 - su);
-      const edgeVis = clamp(su / 0.08) * clamp((1 - su) / 0.08);
       renderAct1(348);
       g.save();
       g.beginPath(); g.rect(edgeX, 0, W - edgeX, H); g.clip();
-      g.fillStyle = COL.desk;
+      g.fillStyle = COL.paper;
       g.fillRect(edgeX, 0, W - edgeX, H);
       g.restore();
-
-      em.fillStyle = '#000000';
-      em.fillRect(edgeX, 0, W - edgeX, H);
-      bloomMask = [0, 0, clamp((edgeX + 20) / W), 1];
-      if (edgeVis > 0.001) {
-        emitGlowLine(edgeX, 0, edgeX, H, COL.mint, 3.5, edgeVis, 20, 'butt');
-        emitGlowDot(edgeX, 540, 8.5, COL.mint, edgeVis, 42, 1.9);
+      if (su > 0.01 && su < 0.99) {
+        g.fillStyle = COL.terraLight;
+        g.fillRect(Math.round(edgeX) - 1, 0, 2.5, H);
       }
     } else if (f < 792) {
       renderAct2(f);
     } else if (f < 804) {
+      // Clean crisp horizontal architectural shutter unveiling warm espresso-graphite
       const su = S(f, 792, 804);
       const edgeY = lerp(190, H, su);
-      const edgeVis = clamp(su / 0.08) * clamp((1 - su) / 0.08);
       renderAct2(792);
       g.save();
       g.beginPath(); g.rect(0, 0, W, edgeY); g.clip();
-      g.fillStyle = COL.obsidian;
+      g.fillStyle = COL.darkBg;
       g.fillRect(0, 0, W, edgeY);
       g.restore();
-
-      em.fillStyle = '#000000';
-      em.fillRect(0, 0, W, edgeY);
-      bloomMask = [0, clamp((edgeY - 24) / H), 1, 1];
-      if (edgeVis > 0.001) {
-        emitGlowLine(0, edgeY, W, edgeY, COL.mint, 3.5, edgeVis, 20, 'butt');
-        emitGlowDot(960, edgeY, 8.5, COL.mint, edgeVis, 40, 1.9);
+      if (su > 0.01 && su < 0.99) {
+        g.fillStyle = COL.terraDark;
+        g.fillRect(0, Math.round(edgeY) - 1, W, 2.5);
       }
-    } else if (f < 2124) {
+    } else if (f < 2136) {
       renderAct3(f);
     } else if (f < 2412) {
       renderAct4(f);
     } else {
       renderAct5(f);
-      ringsAmt = S(f, 2412, 2456) * 0.88;
       if (f >= 2616) {
         fade = 1 - S(f, 2616, 2640);
       }
     }
 
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.bindTexture(gl.TEXTURE_2D, texScene);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, c2d);
-    gl.bindTexture(gl.TEXTURE_2D, texEmissive);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, cEm);
-
-    gl.disable(gl.BLEND);
-    const passBlur = (srcTex, srcW, srcH, dst, d) => {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
-      gl.viewport(0, 0, dst.w, dst.h);
-      blurDown({ delta: [d / srcW, d / srcH] }, [srcTex]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    passBlur(texEmissive, 960, 540, fboBloom1, 1.8);
-    passBlur(fboBloom1.tex, 480, 270, fboBloom2, 1.8);
-    passBlur(fboBloom2.tex, 240, 135, fboBloom3, 1.8);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, W, H);
-    finishProg(
-      { fade, bloomGain: 0.92, ringsAmt, t: f / FPS, ringsCenter: [960, 520], bloomMask },
-      [texScene, fboBloom1.tex, fboBloom2.tex, fboBloom3.tex],
-    );
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixelBuf);
-    const err = gl.getError();
-    if (err !== gl.NO_ERROR || gl.isContextLost()) throw Error(`WebGL error ${err} at frame ${f}`);
-    return pixelBuf;
+    if (fade < 0.999) {
+      g.save();
+      g.globalAlpha = clamp(1 - fade);
+      g.fillStyle = COL.darkBg;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
   }
 
   window.render = async (sequence) => {
     await initAssets();
     for (const n of sequence) {
-      const body = directFrame(n);
+      directFrame(n);
+      dst.drawImage(c2d, 0, 0, W, H);
+      const body = dst.getImageData(0, 0, W, H).data;
       const response = await fetch('/frame/' + n, { method: 'POST', body });
       if (!response.ok) throw Error(`Frame ${n}: ${await response.text()}`);
     }
@@ -3735,10 +3441,10 @@ const server = createServer(async (req, res) => {
     if (req.url === '/') {
       res.setHeader('Content-Type', 'text/html');
       return res.end(`<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
-        <title>FigSmith Cinema V3</title><script type="module">
+        <title>FigSmith Cinema V4 — Editorial Terracotta</title><script type="module">
         try {
           console.log = msg => fetch('/log', { method: 'POST', body: msg });
-          await (${studio.toString()})(${JSON.stringify({ fonts, W, H, FPS, LNP_CROPS })});
+          await (${studio.toString()})(${JSON.stringify({ fonts, W, H, FPS, frames, LNP_CROPS })});
           if (!${qcOnly}) await window.render(${JSON.stringify(sequence)});
           const r = await fetch('/verify', { method: 'POST' });
           if (!r.ok) throw Error(await r.text());
@@ -3760,7 +3466,6 @@ const server = createServer(async (req, res) => {
           const fname = 'qc' + idx + '.png';
           png(data, fname);
           expose(fname, join(scratch, fname));
-          // Also save named full-res proof frames in out/commercial/proof/ for direct visual inspection
           const proofDir = join(out, 'proof');
           mkdirSync(proofDir, { recursive: true });
           const secTag = (n / FPS).toFixed(2).replace('.', 'p');
@@ -3804,6 +3509,11 @@ const server = createServer(async (req, res) => {
           copyFileSync(join(scratch, poster), join(out, poster));
           copyFileSync(join(scratch, poster), join(assetsOut, poster));
           copyFileSync(join(scratch, webpOut), join(assetsOut, webpOut));
+          // Archive V4 in out/commercial/versions/ while preserving V1/V2/V3 intact
+          const verDir = join(out, 'versions');
+          mkdirSync(verDir, { recursive: true });
+          copyFileSync(join(scratch, movie), join(verDir, 'v4-44s-terracotta-editorial-1080p60.mp4'));
+          copyFileSync(join(scratch, webpOut), join(verDir, 'v4-44s-terracotta-editorial.webp'));
         } else if (proof && existsSync(join(scratch, poster))) {
           copyFileSync(join(scratch, poster), join(out, poster));
         }
@@ -3851,7 +3561,7 @@ try {
   console.log(
     proof
       ? 'Proof 4x5 contact sheet ready: ' + join(out, sheet)
-      : '44s FigSmith V3 1080p60 master + direct-RGB WebP + poster + contact sheet ready!',
+      : '44s FigSmith V4 Terracotta Editorial 1080p60 master + direct-RGB WebP + poster + versions archive ready!',
   );
 } finally {
   encoder?.stdin.end();

@@ -436,3 +436,177 @@ test("Copilot live MCP sync opens newly generated figure in a new tab while pres
   await expect(page.getByTestId("doc-title-btn")).toContainText("Sanjana CRISPRi Pooled Screen");
   await expect(drawer.locator(".ai-output")).toContainText("Built Sanjana CRISPRi Pooled Screen");
 });
+
+for (const chrome of ["light", "dark"] as const) {
+  test(`collapsed Home sidebar (${chrome}) renders crisp centered 38×38 icon tiles with 2+ open tabs and zero overflow`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript((c) => {
+      localStorage.setItem("figsmith.chrome", JSON.stringify(c));
+    }, chrome);
+
+    await page.goto("/");
+    await expect(page.getByTestId("home-view")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-chrome", chrome);
+
+    // Open Tab 1 and mark dirty so collapsed tab state includes dirty-dot indicator
+    await page.getByTestId("showcase-card-cart-synapse").click();
+    await page.waitForSelector('[data-testid="stage"]');
+    await page.getByTestId("doc-title-btn").click();
+    const titleInput = page.getByRole("textbox", { name: "Document title" });
+    await titleInput.fill("CAR-T Synapse Draft");
+    await titleInput.press("Enter");
+
+    // Return Home and open Tab 2 so 2 open tabs are present
+    await page.getByTestId("header-home-btn").click();
+    await expect(page.getByTestId("home-view")).toBeVisible();
+    await page.getByTestId("showcase-card-drug-mechanism").click();
+    await page.waitForSelector('[data-testid="stage"]');
+
+    // Return Home, wait for showcase images, and collapse the sidebar
+    await page.getByTestId("header-home-btn").click();
+    await expect(page.getByTestId("home-view")).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const imgs = [...document.querySelectorAll('[data-testid="showcase-grid"] img.showcase-img')] as HTMLImageElement[];
+            const motionImgs = [
+              ...document.querySelectorAll('[data-testid="motion-showcase-grid"] img.showcase-img'),
+            ] as HTMLImageElement[];
+            return (
+              imgs.length === 6 &&
+              imgs.every((i) => i.complete && i.naturalWidth > 0) &&
+              motionImgs.length === 3 &&
+              motionImgs.every((i) => i.complete && i.naturalWidth > 0)
+            );
+          }),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+
+    await page.getByRole("button", { name: "Toggle sidebar" }).click();
+    const nav = page.getByTestId("home-nav");
+    await expect(nav).toHaveAttribute("data-compact", "true");
+    await expect(page.getByTestId("home-nav-tabs-divider")).toBeVisible();
+    await expect(page.getByTestId("home-nav-tabs-divider")).toHaveText("2");
+    // Allow 120 ms button surface transition to settle before geometry & visual capture
+    await page.waitForTimeout(180);
+
+    // Verify geometry: zero horizontal overflow, exact 56 px rail, centered 38×38 buttons, zero clipped highlights/labels
+    const metrics = await page.evaluate(() => {
+      const navEl = document.querySelector('[data-testid="home-nav"]') as HTMLElement;
+      const navRect = navEl.getBoundingClientRect();
+      const innerRight = navRect.left + navEl.clientWidth;
+      const innerCenter = navRect.left + navEl.clientWidth / 2;
+
+      navEl.scrollLeft = 100;
+      const scrollLeftAfterAttempt = navEl.scrollLeft;
+
+      const headings = navEl.querySelectorAll("h4").length;
+      const divider = navEl.querySelector('[data-testid="home-nav-tabs-divider"]') as HTMLElement;
+      const hairline = divider.querySelector(".home-nav-hairline") as HTMLElement;
+      const countPill = divider.querySelector(".home-nav-tab-count") as HTMLElement;
+      const hairlineRect = hairline.getBoundingClientRect();
+      const countRect = countPill.getBoundingClientRect();
+
+      const buttons = [...navEl.querySelectorAll("button")].map((btn) => {
+        const r = btn.getBoundingClientRect();
+        const svg = btn.querySelector("svg");
+        const svgRect = svg?.getBoundingClientRect() ?? null;
+        const hl = btn.querySelector(".nav-highlight");
+        const hlRect = hl?.getBoundingClientRect() ?? null;
+        return {
+          label: btn.getAttribute("aria-label") ?? "",
+          title: btn.getAttribute("title") ?? "",
+          text: (btn.innerText ?? "").trim(),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+          left: r.left,
+          right: r.right,
+          centerOffset: Math.abs((r.left + r.right) / 2 - innerCenter),
+          svgCenterOffset: svgRect ? Math.abs((svgRect.left + svgRect.right) / 2 - (r.left + r.right) / 2) : 999,
+          hlClipped: hlRect ? hlRect.left < r.left - 0.5 || hlRect.right > r.right + 0.5 : false,
+        };
+      });
+
+      return {
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        navWidth: Math.round(navRect.width),
+        navScrollWidth: navEl.scrollWidth,
+        navClientWidth: navEl.clientWidth,
+        scrollLeftAfterAttempt,
+        innerLeft: navRect.left,
+        innerRight,
+        headings,
+        hairlineW: Math.round(hairlineRect.width),
+        hairlineCenterOffset: Math.abs((hairlineRect.left + hairlineRect.right) / 2 - innerCenter),
+        countCenterOffset: Math.abs((countRect.left + countRect.right) / 2 - innerCenter),
+        countClipped: countRect.left < navRect.left || countRect.right > innerRight + 0.5,
+        buttons,
+      };
+    });
+
+    expect(metrics.pageOverflow).toBe(false);
+    expect(metrics.navWidth).toBe(56);
+    expect(metrics.navScrollWidth).toBeLessThanOrEqual(metrics.navClientWidth);
+    expect(metrics.scrollLeftAfterAttempt).toBe(0);
+    expect(metrics.headings).toBe(0);
+    expect(metrics.hairlineW).toBe(24);
+    expect(metrics.hairlineCenterOffset).toBeLessThanOrEqual(1);
+    expect(metrics.countCenterOffset).toBeLessThanOrEqual(1);
+    expect(metrics.countClipped).toBe(false);
+    expect(metrics.buttons.length).toBe(7);
+
+    for (const b of metrics.buttons) {
+      expect(b.w, `${b.label} width`).toBe(38);
+      expect(b.h, `${b.label} height`).toBe(38);
+      expect(b.left, `${b.label} left`).toBeGreaterThanOrEqual(metrics.innerLeft);
+      expect(b.right, `${b.label} right`).toBeLessThanOrEqual(metrics.innerRight + 0.5);
+      expect(b.centerOffset, `${b.label} centered in rail`).toBeLessThanOrEqual(1);
+      expect(b.svgCenterOffset, `${b.label} icon centered in tile`).toBeLessThanOrEqual(1);
+      expect(b.hlClipped, `${b.label} highlight clipped`).toBe(false);
+      expect(b.text, `${b.label} hidden text`).toBe("");
+      expect(b.title.length, `${b.label} title tooltip`).toBeGreaterThan(0);
+      expect(b.label.length, `${b.label} aria-label`).toBeGreaterThan(0);
+    }
+
+    await page.screenshot({
+      path: `/tmp/figsmith-commercial-work/home-collapsed-${chrome}.png`,
+    });
+
+    // Also audit collapsed Studio left sidebar rail in the same collapsed state
+    await page.getByRole("button", { name: /Resume · / }).first().click();
+    await page.waitForSelector('[data-testid="compact-library-rail"]');
+    const studioRail = await page.evaluate(() => {
+      const rail = document.querySelector('[data-testid="compact-library-rail"]') as HTMLElement;
+      const r = rail.getBoundingClientRect();
+      const innerCenter = r.left + rail.clientWidth / 2;
+      const buttons = [...rail.querySelectorAll("button")].map((btn) => {
+        const br = btn.getBoundingClientRect();
+        return {
+          left: br.left,
+          right: br.right,
+          centerOffset: Math.abs((br.left + br.right) / 2 - innerCenter),
+        };
+      });
+      return {
+        width: Math.round(r.width),
+        scrollWidth: rail.scrollWidth,
+        clientWidth: rail.clientWidth,
+        innerLeft: r.left,
+        innerRight: r.left + rail.clientWidth,
+        buttons,
+      };
+    });
+    expect(studioRail.width).toBe(44);
+    expect(studioRail.scrollWidth).toBeLessThanOrEqual(studioRail.clientWidth);
+    expect(studioRail.buttons.length).toBe(2);
+    for (const b of studioRail.buttons) {
+      expect(b.left).toBeGreaterThanOrEqual(studioRail.innerLeft);
+      expect(b.right).toBeLessThanOrEqual(studioRail.innerRight + 0.5);
+      expect(b.centerOffset).toBeLessThanOrEqual(1);
+    }
+  });
+}

@@ -9,11 +9,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::canon::round_dp;
+use crate::canon::{canonicalize_artboard_guide, canonicalize_path_anchor, round_dp};
 use crate::error::{Failure, FailureCode};
 use crate::schema::{
-    validate, Artboard, FigSmithDocV1, Id, Layer, ParentRef, Preset, SceneNode, SceneTree, Source,
-    Theme,
+    validate, Artboard, ArtboardGuide, FigSmithDocV1, Id, Layer, ParentRef, PathAnchor, Preset,
+    SceneNode, SceneTree, Source, Theme,
 };
 use crate::spatial::{HeuristicTextMetrics, SceneGeometry, TextMetrics};
 
@@ -261,6 +261,56 @@ impl Session {
             edits.push(Edit::Put { node: n });
         }
         self.apply(base_rev, &edits)
+    }
+
+    /// Replace artboard ruler guides (canonicalizing each `pos_mm` to 0.001 mm).
+    pub fn set_guides(
+        &mut self,
+        base_rev: u32,
+        mut guides: Vec<ArtboardGuide>,
+    ) -> Result<Changed, Failure> {
+        for g in &mut guides {
+            canonicalize_artboard_guide(g);
+        }
+        let mut artboard = self.doc.artboard.clone();
+        artboard.guides = guides;
+        self.apply(
+            base_rev,
+            &[Edit::Layout {
+                preset: self.doc.journal_preset,
+                artboard,
+            }],
+        )
+    }
+
+    /// Update a `VectorPath` node's anchors (and optionally `closed`), canonicalizing all coordinates to 0.001 mm.
+    pub fn update_vector_path(
+        &mut self,
+        base_rev: u32,
+        node_id: &Id,
+        mut anchors: Vec<PathAnchor>,
+        closed: Option<bool>,
+    ) -> Result<Changed, Failure> {
+        let Some(SceneNode::VectorPath(vp)) = self.doc.nodes.get(node_id) else {
+            return Err(Failure::new(
+                FailureCode::NotFound,
+                format!("/nodes/{node_id}"),
+            ));
+        };
+        for a in &mut anchors {
+            canonicalize_path_anchor(a);
+        }
+        let mut next = vp.clone();
+        next.anchors = anchors;
+        if let Some(c) = closed {
+            next.closed = c;
+        }
+        self.apply(
+            base_rev,
+            &[Edit::Put {
+                node: SceneNode::VectorPath(next),
+            }],
+        )
     }
 
     /// `align_distribute` (§7 #21): unlocked pose siblings, ≥2 to align, ≥3 to distribute.

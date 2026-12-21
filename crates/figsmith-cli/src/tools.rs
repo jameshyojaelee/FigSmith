@@ -978,7 +978,22 @@ impl Harness {
             fill: de(&a["fill"])?,
             stroke: de(&a["stroke"])?,
             stroke_pt: a["strokePt"].as_f64().unwrap_or_default(),
-            stroke_dash: None,
+            stroke_dash: a
+                .get("strokeDash")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+            corner_radius_mm: a.get("cornerRadiusMm").and_then(Value::as_f64),
+            dash: a
+                .get("dash")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+            sides: a
+                .get("sides")
+                .and_then(Value::as_u64)
+                .and_then(|v| u32::try_from(v).ok()),
+            inner_radius_ratio: a.get("innerRadiusRatio").and_then(Value::as_f64),
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }

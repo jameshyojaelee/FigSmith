@@ -449,11 +449,12 @@ export class CanvasRenderer {
 
     if (hasStroke && d.stroke) {
       const sOp = d.strokeOpacity ?? 1;
-      const needsSave = (hasShadow && !hasFill) || sOp < 1 || Boolean(d.strokeCap);
+      const needsSave = (hasShadow && !hasFill) || sOp < 1 || Boolean(d.strokeCap) || Boolean(d.strokeJoin);
       if (needsSave) ctx.save();
       if (hasShadow && !hasFill) applyShadow(ctx, d.shadow, k);
       if (sOp < 1) ctx.globalAlpha *= sOp;
       if (d.strokeCap) ctx.lineCap = d.strokeCap;
+      if (d.strokeJoin) ctx.lineJoin = d.strokeJoin;
       ctx.strokeStyle = d.stroke;
       ctx.lineWidth = d.strokePt * PT_TO_MM;
       ctx.setLineDash(d.dash ? d.dash.map((x) => x * PT_TO_MM) : []);

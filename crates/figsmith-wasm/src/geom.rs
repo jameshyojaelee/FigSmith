@@ -1,5 +1,8 @@
 //! Minimal absolute path algebra shared by the SVG writer and the §5 `Frame` display list.
 
+use std::f64::consts::{FRAC_PI_2, PI};
+
+use figsmith_core::schema::PathAnchor;
 use figsmith_core::spatial::Affine;
 
 pub type P = [f64; 2];
@@ -72,6 +75,119 @@ pub fn polyline(pts: &[P], closed: bool) -> Vec<Seg> {
 
 pub fn line(a: P, b: P) -> Vec<Seg> {
     vec![Seg::M(a), Seg::L(b)]
+}
+
+/// Regular `sides`-gon inscribed in `[0, w] × [0, h]`, starting at the top apex.
+pub fn polygon(sides: u32, w: f64, h: f64) -> Vec<Seg> {
+    let n = sides.clamp(3, 64) as usize;
+    let (cx, cy, rx, ry) = (w / 2.0, h / 2.0, w / 2.0, h / 2.0);
+    let mut pts = Vec::with_capacity(n);
+    for i in 0..n {
+        let theta = -FRAC_PI_2 + (i as f64) * 2.0 * PI / (n as f64);
+        pts.push([cx + rx * theta.cos(), cy + ry * theta.sin()]);
+    }
+    polyline(&pts, true)
+}
+
+/// `points`-pointed star inscribed in `[0, w] × [0, h]`, alternating outer/inner radii.
+pub fn star(points: u32, inner_ratio: f64, w: f64, h: f64) -> Vec<Seg> {
+    let n = points.clamp(3, 64) as usize;
+    let ratio = inner_ratio.clamp(0.05, 0.95);
+    let (cx, cy, rx, ry) = (w / 2.0, h / 2.0, w / 2.0, h / 2.0);
+    let total = n * 2;
+    let mut pts = Vec::with_capacity(total);
+    for i in 0..total {
+        let theta = -FRAC_PI_2 + (i as f64) * PI / (n as f64);
+        let scale = if i % 2 == 0 { 1.0 } else { ratio };
+        pts.push([cx + rx * scale * theta.cos(), cy + ry * scale * theta.sin()]);
+    }
+    polyline(&pts, true)
+}
+
+/// Closed callout bubble with rounded box and bottom-left pointer tail in `[0, w] × [0, h]`.
+pub fn callout(w: f64, h: f64, radius_mm: f64) -> Vec<Seg> {
+    let w = w.max(4.0);
+    let h = h.max(4.0);
+    let tail_h = (h * 0.45).clamp(1.0, 5.0);
+    let box_h = h - tail_h;
+    let r = radius_mm.min(w.min(box_h) / 2.0).max(0.0);
+    let tail_x0 = (w * 0.22).min(w - r - 2.0).max(r + 1.0);
+    let tail_w = 4.0_f64.min(w - r - tail_x0 - 1.0).max(1.0);
+    let tail_tip_x = (tail_x0 - tail_w * 0.25).max(r * 0.5);
+    if r <= 1e-6 {
+        return polyline(
+            &[
+                [0.0, 0.0],
+                [w, 0.0],
+                [w, box_h],
+                [tail_x0 + tail_w, box_h],
+                [tail_tip_x, h],
+                [tail_x0, box_h],
+                [0.0, box_h],
+            ],
+            true,
+        );
+    }
+    let k = r * (1.0 - KAPPA);
+    vec![
+        Seg::M([r, 0.0]),
+        Seg::L([w - r, 0.0]),
+        Seg::C([w - k, 0.0], [w, k], [w, r]),
+        Seg::L([w, box_h - r]),
+        Seg::C([w, box_h - k], [w - k, box_h], [w - r, box_h]),
+        Seg::L([tail_x0 + tail_w, box_h]),
+        Seg::L([tail_tip_x, h]),
+        Seg::L([tail_x0, box_h]),
+        Seg::L([r, box_h]),
+        Seg::C([k, box_h], [0.0, box_h - k], [0.0, box_h - r]),
+        Seg::L([0.0, r]),
+        Seg::C([0.0, k], [k, 0.0], [r, 0.0]),
+        Seg::Z,
+    ]
+}
+
+/// Open curly annotation bracket spanning `[0, w] × [0, h]` (ticks downward, peak at top center).
+pub fn bracket_curly(w: f64, h: f64) -> Vec<Seg> {
+    let w = w.max(1e-3);
+    let h = h.max(1e-3);
+    let mid_x = w / 2.0;
+    let mid_y = h / 2.0;
+    let shoulder = (w * 0.18).min(h * 0.8);
+    vec![
+        Seg::M([0.0, h]),
+        Seg::C([0.0, mid_y], [0.0, mid_y], [shoulder, mid_y]),
+        Seg::C([mid_x - shoulder, mid_y], [mid_x, mid_y], [mid_x, 0.0]),
+        Seg::C([mid_x, mid_y], [mid_x + shoulder, mid_y], [w - shoulder, mid_y]),
+        Seg::C([w, mid_y], [w, mid_y], [w, h]),
+    ]
+}
+
+/// Convert editable cubic Bézier [`PathAnchor`] list into absolute [`Seg`] commands.
+pub fn vector_path_segs(anchors: &[PathAnchor], closed: bool) -> Vec<Seg> {
+    let n = anchors.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    let mut segs = Vec::with_capacity(n + 1);
+    segs.push(Seg::M([anchors[0].x, anchors[0].y]));
+    let seg_count = if closed && n >= 2 { n } else { n.saturating_sub(1) };
+    for i in 0..seg_count {
+        let a = &anchors[i];
+        let b = &anchors[(i + 1) % n];
+        let c1 = [a.out_x.unwrap_or(a.x), a.out_y.unwrap_or(a.y)];
+        let c2 = [b.in_x.unwrap_or(b.x), b.in_y.unwrap_or(b.y)];
+        let straight = (c1[0] - a.x).hypot(c1[1] - a.y) <= 1e-7
+            && (c2[0] - b.x).hypot(c2[1] - b.y) <= 1e-7;
+        if straight {
+            segs.push(Seg::L([b.x, b.y]));
+        } else {
+            segs.push(Seg::C(c1, c2, [b.x, b.y]));
+        }
+    }
+    if closed && n >= 2 {
+        segs.push(Seg::Z);
+    }
+    segs
 }
 
 /// Map every point of a path through an affine transform.

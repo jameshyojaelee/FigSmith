@@ -26,6 +26,7 @@ import type { Box, FigSmithDocV1, GroupNode, IconNode, Id, SceneNode } from "../
 import * as A from "../state/actions";
 import { studio, useDoc, useStudio } from "../state/studio";
 import { useViewport } from "../state/viewport";
+import { RichTooltip } from "./RichTooltip";
 
 export type SelectionCapabilities = {
   nodes: SceneNode[];
@@ -154,75 +155,77 @@ function ActionButtons({
 
   return (
     <div ref={rootRef} className={`sel-actions ${compact ? "compact" : ""}`}>
-      <button
-        type="button"
-        className={btnCls}
-        disabled={!!caps.dupReason}
-        title={caps.dupReason ?? "Duplicate (⌘D)"}
-        aria-label={caps.dupReason ? `Duplicate (${caps.dupReason})` : "Duplicate"}
-        onClick={() => A.duplicateSelection()}
-      >
-        <Copy size={15} strokeWidth={1.75} />
-      </button>
-
-      <button
-        type="button"
-        className={btnCls}
-        disabled={!!caps.groupReason}
-        title={caps.groupReason ?? (caps.isUngroup ? "Ungroup (⌘⇧G)" : "Group (⌘G)")}
-        aria-label={
-          caps.groupReason
-            ? `${caps.isUngroup ? "Ungroup" : "Group"} (${caps.groupReason})`
-            : caps.isUngroup
-              ? "Ungroup"
-              : "Group"
-        }
-        onClick={() => (caps.isUngroup ? A.ungroupSelection() : A.groupSelection())}
-      >
-        {caps.isUngroup ? <Ungroup size={15} strokeWidth={1.75} /> : <Group size={15} strokeWidth={1.75} />}
-      </button>
-
-      <button
-        type="button"
-        className={btnCls}
-        disabled={!!caps.orderReason}
-        title={caps.orderReason ?? "Bring to Front (⌘⇧])"}
-        aria-label={caps.orderReason ? `Bring to Front (${caps.orderReason})` : "Bring to Front"}
-        onClick={() => void A.arrangeSelection("front")}
-      >
-        <ArrowUpToLine size={15} strokeWidth={1.75} />
-      </button>
-
-      <button
-        type="button"
-        className={btnCls}
-        disabled={!!caps.orderReason}
-        title={caps.orderReason ?? "Send to Back (⌘⇧[)"}
-        aria-label={caps.orderReason ? `Send to Back (${caps.orderReason})` : "Send to Back"}
-        onClick={() => void A.arrangeSelection("back")}
-      >
-        <ArrowDownToLine size={15} strokeWidth={1.75} />
-      </button>
-
-      {caps.hasIcons && (
+      <RichTooltip id="duplicate" placement="top" disabledReason={caps.dupReason ?? undefined}>
         <button
           type="button"
-          className={`${btnCls} sel-btn-text`}
-          disabled={!!caps.iconStyleReason}
-          title={
-            caps.iconStyleReason ??
-            `Icon style: ${caps.iconStyleLabel}. Click to switch to ${caps.iconStyleTarget === "studio" ? "Studio Harmonized" : "Original Artist"}`
-          }
-          aria-label={
-            caps.iconStyleReason
-              ? `Icon style ${caps.iconStyleLabel} (${caps.iconStyleReason})`
-              : `Icon style: ${caps.iconStyleLabel}`
-          }
-          onClick={() => A.setIconStyle(caps.iconStyleTarget, "selection")}
+          className={btnCls}
+          disabled={!!caps.dupReason}
+          aria-label={caps.dupReason ? `Duplicate (${caps.dupReason})` : "Duplicate"}
+          onClick={() => A.duplicateSelection()}
         >
-          <Palette size={14} strokeWidth={1.75} />
-          <span>{caps.iconStyleLabel}</span>
+          <Copy size={15} strokeWidth={1.75} />
         </button>
+      </RichTooltip>
+
+      <RichTooltip id={caps.isUngroup ? "ungroup" : "group"} placement="top" disabledReason={caps.groupReason ?? undefined}>
+        <button
+          type="button"
+          className={btnCls}
+          disabled={!!caps.groupReason}
+          aria-label={
+            caps.groupReason
+              ? `${caps.isUngroup ? "Ungroup" : "Group"} (${caps.groupReason})`
+              : caps.isUngroup
+                ? "Ungroup"
+                : "Group"
+          }
+          onClick={() => (caps.isUngroup ? A.ungroupSelection() : A.groupSelection())}
+        >
+          {caps.isUngroup ? <Ungroup size={15} strokeWidth={1.75} /> : <Group size={15} strokeWidth={1.75} />}
+        </button>
+      </RichTooltip>
+
+      <RichTooltip id="bring-front" placement="top" disabledReason={caps.orderReason ?? undefined}>
+        <button
+          type="button"
+          className={btnCls}
+          disabled={!!caps.orderReason}
+          aria-label={caps.orderReason ? `Bring to Front (${caps.orderReason})` : "Bring to Front"}
+          onClick={() => void A.arrangeSelection("front")}
+        >
+          <ArrowUpToLine size={15} strokeWidth={1.75} />
+        </button>
+      </RichTooltip>
+
+      <RichTooltip id="send-back" placement="top" disabledReason={caps.orderReason ?? undefined}>
+        <button
+          type="button"
+          className={btnCls}
+          disabled={!!caps.orderReason}
+          aria-label={caps.orderReason ? `Send to Back (${caps.orderReason})` : "Send to Back"}
+          onClick={() => void A.arrangeSelection("back")}
+        >
+          <ArrowDownToLine size={15} strokeWidth={1.75} />
+        </button>
+      </RichTooltip>
+
+      {caps.hasIcons && (
+        <RichTooltip id="icon-style-toggle" placement="top" disabledReason={caps.iconStyleReason ?? undefined}>
+          <button
+            type="button"
+            className={`${btnCls} sel-btn-text`}
+            disabled={!!caps.iconStyleReason}
+            aria-label={
+              caps.iconStyleReason
+                ? `Icon style ${caps.iconStyleLabel} (${caps.iconStyleReason})`
+                : `Icon style: ${caps.iconStyleLabel}`
+            }
+            onClick={() => A.setIconStyle(caps.iconStyleTarget, "selection")}
+          >
+            <Palette size={14} strokeWidth={1.75} />
+            <span>{caps.iconStyleLabel}</span>
+          </button>
+        </RichTooltip>
       )}
 
       <div className="dock-anchor">
@@ -301,16 +304,17 @@ function ActionButtons({
 
       <span className="sel-divider" aria-hidden />
 
-      <button
-        type="button"
-        className={`${btnCls} danger`}
-        disabled={!!caps.deleteReason}
-        title={caps.deleteReason ?? "Delete (Backspace)"}
-        aria-label={caps.deleteReason ? `Delete (${caps.deleteReason})` : "Delete"}
-        onClick={() => A.deleteSelection()}
-      >
-        <Trash2 size={15} strokeWidth={1.75} />
-      </button>
+      <RichTooltip id="delete" placement="top" disabledReason={caps.deleteReason ?? undefined}>
+        <button
+          type="button"
+          className={`${btnCls} danger`}
+          disabled={!!caps.deleteReason}
+          aria-label={caps.deleteReason ? `Delete (${caps.deleteReason})` : "Delete"}
+          onClick={() => A.deleteSelection()}
+        >
+          <Trash2 size={15} strokeWidth={1.75} />
+        </button>
+      </RichTooltip>
     </div>
   );
 }

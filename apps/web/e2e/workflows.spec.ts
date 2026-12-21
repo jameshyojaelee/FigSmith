@@ -52,7 +52,8 @@ test("Save writes canonical .figsmith JSON that matches the in-memory scene", as
 test("Export SVG (physical mm + credits) and PNG (exact pixels + pHYs) via Ribbon Export CTA", async ({ page }) => {
   await boot(page, "/?template=cart-synapse");
   await page.getByTestId("ribbon-export-btn").click();
-  await page.getByRole("menuitem", { name: /Export Editable SVG/ }).click();
+  await expect(page.getByTestId("export-hub-dialog")).toBeVisible();
+  await page.getByTestId("export-btn-svg").click();
   await page.waitForFunction(() => (window as any).__saved.some((s: any) => s.name.endsWith(".svg")));
   const svg = await page.evaluate(() => (window as any).__saved.find((s: any) => s.name.endsWith(".svg")).text as string);
   expect(svg).toContain('width="183mm" height="100mm" viewBox="0 0 183 100"');
@@ -62,8 +63,8 @@ test("Export SVG (physical mm + credits) and PNG (exact pixels + pHYs) via Ribbo
   expect(svg).not.toContain("foreignObject");
   expect((svg.match(/<tspan/g) ?? []).length).toBeGreaterThan(10);
 
-  await page.getByTestId("ribbon-export-btn").click();
-  await page.getByRole("menuitem", { name: /PNG · 300 DPI/ }).click();
+  await page.getByTestId("export-png-dpi").getByRole("radio", { name: "300" }).click();
+  await page.getByTestId("export-btn-png").click();
   await page.waitForFunction(() => (window as any).__saved.some((s: any) => s.name.endsWith(".png")), null, { timeout: 30_000 });
   const png = await page.evaluate(() => (window as any).__saved.find((s: any) => s.name.endsWith(".png")));
   expect(png.bytes.slice(0, 8)).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);

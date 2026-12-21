@@ -1,7 +1,7 @@
 //! Ordered world display list: the single lowering result consumed by both the SVG writer
 //! (export) and the §5 `Frame` serializer, so screen and print share one geometry.
 
-use figsmith_core::schema::{Baseline, HashHex, Id, Mime, TextAlign};
+use figsmith_core::schema::{Baseline, HashHex, Id, Mime, PathLineCap, PathLineJoin, TextAlign};
 use figsmith_core::spatial::Affine;
 
 use crate::geom::Seg;
@@ -34,6 +34,8 @@ pub struct PathPrim {
     pub dash: Option<Vec<f64>>,
     pub evenodd: bool,
     pub round: bool,
+    pub line_cap: Option<PathLineCap>,
+    pub line_join: Option<PathLineJoin>,
 }
 
 impl PathPrim {
@@ -46,6 +48,8 @@ impl PathPrim {
             dash: None,
             evenodd: false,
             round: true,
+            line_cap: None,
+            line_join: None,
         }
     }
     pub fn stroke(segs: Vec<Seg>, hex: &str, width: f64) -> PathPrim {
@@ -57,6 +61,8 @@ impl PathPrim {
             dash: None,
             evenodd: false,
             round: true,
+            line_cap: None,
+            line_join: None,
         }
     }
     pub fn fill_stroke(segs: Vec<Seg>, fill: &str, stroke: &str, width: f64) -> PathPrim {
@@ -68,6 +74,8 @@ impl PathPrim {
             dash: None,
             evenodd: false,
             round: true,
+            line_cap: None,
+            line_join: None,
         }
     }
 }

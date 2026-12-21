@@ -140,6 +140,16 @@ const overrides: Spec = (v, p) => {
 };
 const well = obj({ value: nullable(num({ min: -1e9, max: 1e9 })), status: lit("ok", "missing", "overflow", "undetermined"), fill: nullable(paint) });
 const colorRamp = obj({ low: hex, high: hex, min: num({ min: -1e9, max: 1e9 }), max: num({ min: -1e9, max: 1e9 }) }, ["min", "max"]);
+const flexPaint: Spec = (v, p) => {
+  if (typeof v !== "string" || !/^(#[0-9A-Fa-f]{6}|slot[1-6]|stroke)$/.test(v)) fail("invalid paint", p);
+};
+const pathAnchor = obj(
+  { x: mm, y: mm, inX: mm, inY: mm, outX: mm, outY: mm, smooth: bool },
+  ["inX", "inY", "outX", "outY", "smooth"],
+);
+const strokeMarker = lit("none", "arrow", "tbar", "circle", "diamond");
+const dashArr = arr(num({ min: 0.001, max: 1000, places: 3 }), 0, 32);
+const artboardGuide = obj({ id, axis: lit("x", "y"), posMm: mm });
 
 const NODE_SPECS: Record<SceneNode["type"], Spec> = {
   icon: obj(
@@ -198,12 +208,34 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
   text: obj({ ...base, ...pose, type: lit("text"), runs: arr(run, 1, 256), fontPt: pt, align: lit("left", "center", "right") }, POSE_OPT),
   shape: obj(
     {
-      ...base, ...pose, type: lit("shape"), kind: lit("rect", "ellipse", "line"),
+      ...base, ...pose, type: lit("shape"), kind: lit("rect", "ellipse", "line", "polygon", "star", "callout", "bracket"),
       widthMm: mmNonNeg, heightMm: mmNonNeg, radiusMm: mmNonNeg,
+      cornerRadiusMm: mmNonNeg,
       fill: nullable(paint), stroke: nullable(paint), strokePt: num({ min: 0, max: 10000, places: 3 }),
       strokeDash: lit("solid", "dashed", "dotted"),
+      dash: dashArr,
+      sides: int(3, 64),
+      innerRadiusRatio: num({ min: 0.05, max: 0.99, places: 6 }),
     },
-    [...POSE_OPT, "strokeDash"],
+    [...POSE_OPT, "cornerRadiusMm", "strokeDash", "dash", "sides", "innerRadiusRatio"],
+  ),
+  vector_path: obj(
+    {
+      ...base,
+      ...pose,
+      type: lit("vector_path"),
+      anchors: arr(pathAnchor, 1, 4096),
+      closed: bool,
+      fill: nullable(flexPaint),
+      stroke: nullable(flexPaint),
+      strokePt: num({ min: 0, max: 10000, places: 3 }),
+      dash: dashArr,
+      lineCap: lit("butt", "round", "square"),
+      lineJoin: lit("miter", "round", "bevel"),
+      markerStart: strokeMarker,
+      markerEnd: strokeMarker,
+    },
+    [...POSE_OPT, "dash", "lineCap", "lineJoin", "markerStart", "markerEnd"],
   ),
   linked_panel: obj({ ...base, ...pose, type: lit("linked_panel"), sourceId: id, widthMm: mmPos, heightMm: mmPos }, POSE_OPT),
   group: obj({ ...base, ...pose, type: lit("group"), children: arr(id), panel: nullable(obj({ frame: box, letter: str, labelPt: pt, offsetMm: point })) }, POSE_OPT),
@@ -304,7 +336,10 @@ const motionSpec = obj({
 const docShape = obj(
   {
     schemaVersion: lit("figsmith-v1.0.0"), documentId: id, title: str, journalPreset: presetSpec,
-    artboard: obj({ unit: lit("mm"), widthMm: mmPos, heightMm: mmPos, bleedMm: mmNonNeg, backgroundHex: lit("#FFFFFF", "#0F172A") }),
+    artboard: obj(
+      { unit: lit("mm"), widthMm: mmPos, heightMm: mmPos, bleedMm: mmNonNeg, backgroundHex: lit("#FFFFFF", "#0F172A"), guides: arr(artboardGuide, 0, 256) },
+      ["guides"],
+    ),
     theme: obj({ paletteId: lit(...Object.keys(PALETTES)), slots: tuple(hex, hex, hex, hex, hex, hex), stroke: hex }),
     layers: arr(obj({ id, name: str, visible: bool, locked: bool, roots: arr(id) }), 1),
     nodes: record(node), attribution: record(credit), provenance: record(source),
@@ -384,8 +419,12 @@ export function checkSemantics(doc: FigSmithDocV1): void {
         if (n.fill === null && !visibleStroke) fail("shape requires a visible fill or stroke", p);
         if (n.widthMm === 0 || n.heightMm === 0) fail("only lines may have a zero dimension", p);
       }
-      if (n.kind !== "rect" && n.radiusMm !== 0) fail("radius only for rectangles", `${p}/radiusMm`);
+      if (n.kind !== "rect" && n.kind !== "callout" && n.radiusMm !== 0) fail("radius only for rectangles", `${p}/radiusMm`);
       if (n.radiusMm > Math.min(n.widthMm, n.heightMm) / 2 + 1e-9) fail("radius exceeds half the shorter side", `${p}/radiusMm`);
+    }
+    if (n.type === "vector_path") {
+      const visibleStroke = n.stroke !== null && n.strokePt > 0;
+      if (n.fill === null && !visibleStroke) fail("vector_path requires a visible fill or stroke", p);
     }
     if (n.type === "text" && !n.runs.some((r) => r.text.length > 0)) fail("text needs a nonempty run", `${p}/runs`);
   }

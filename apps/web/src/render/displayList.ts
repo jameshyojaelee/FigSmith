@@ -44,7 +44,8 @@ import {
   type ParentMap,
 } from "../scene/geometry";
 import { PT_TO_MM } from "../scene/registry";
-import type { Box, Cmd, ConnectorNode, FigSmithDocV1, Hex, Id, Paint, Point, SceneNode, Theme, Well } from "../scene/types";
+import type { Box, Cmd, ConnectorNode, FigSmithDocV1, Hex, Id, Paint, PathAnchor, Point, SceneNode, StrokeMarker, Theme, Well } from "../scene/types";
+import { buildBracketPath, buildCalloutPath, buildPolygonPath, buildStarPath } from "../scene/vectorMath";
 
 export type { RichPaint, ShadowSpec } from "../bio/primitives";
 
@@ -59,6 +60,7 @@ export type PathDraw = {
   strokePt: number;
   strokeOpacity?: number;
   strokeCap?: "round" | "butt" | "square";
+  strokeJoin?: "miter" | "round" | "bevel";
   dash?: number[];
   dashOffset?: number;
   shadow?: ShadowSpec | null;
@@ -459,28 +461,89 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
       case "shape": {
+        const cornerR = n.cornerRadiusMm ?? n.radiusMm;
         const path =
           n.kind === "rect"
-            ? rect(0, 0, n.widthMm, n.heightMm, n.radiusMm)
+            ? rect(0, 0, n.widthMm, n.heightMm, cornerR)
             : n.kind === "ellipse"
               ? ellipse(n.widthMm / 2, n.heightMm / 2, n.widthMm / 2, n.heightMm / 2)
-              : polyline([[0, 0], [n.widthMm, n.heightMm]]);
+              : n.kind === "line"
+                ? polyline([[0, 0], [n.widthMm, n.heightMm]])
+                : n.kind === "polygon"
+                  ? anchorsToCmds(buildPolygonPath(n.sides ?? 6, n.widthMm, n.heightMm), true)
+                  : n.kind === "star"
+                    ? anchorsToCmds(buildStarPath(n.sides ?? 5, n.innerRadiusRatio ?? 0.45, n.widthMm, n.heightMm), true)
+                    : n.kind === "callout"
+                      ? anchorsToCmds(buildCalloutPath(n.widthMm, n.heightMm, cornerR > 0 ? cornerR : 2.5), true)
+                      : anchorsToCmds(buildBracketPath("curly", n.widthMm, n.heightMm), false);
         const dash =
-          n.strokeDash === "dashed"
-            ? [Math.max(3, n.strokePt * 4.5) * s, Math.max(2, n.strokePt * 2.8) * s]
-            : n.strokeDash === "dotted"
-              ? [Math.max(0.4, n.strokePt * 0.7) * s, Math.max(2, n.strokePt * 2.8) * s]
-              : undefined;
+          n.dash && n.dash.length > 0
+            ? n.dash.map((v) => v * s)
+            : n.strokeDash === "dashed"
+              ? [Math.max(3, n.strokePt * 4.5) * s, Math.max(2, n.strokePt * 2.8) * s]
+              : n.strokeDash === "dotted"
+                ? [Math.max(0.4, n.strokePt * 0.7) * s, Math.max(2, n.strokePt * 2.8) * s]
+                : undefined;
         out.push({
           op: "path",
           id,
           path: txPath(m, path),
-          fill: n.fill && n.kind !== "line" ? paint(n.fill) : null,
+          fill: n.fill && n.kind !== "line" && n.kind !== "bracket" ? paint(n.fill) : null,
           stroke: n.stroke && n.strokePt > 0 ? paint(n.stroke) : null,
           strokePt: n.strokePt * s,
           dash,
           shadow: nodeShadow,
         });
+        break;
+      }
+      case "vector_path": {
+        if (n.anchors.length === 0) break;
+        const localCmds = anchorsToCmds(n.anchors, n.closed);
+        const worldCmds = txPath(m, localCmds);
+        const strokeHex = n.stroke && n.strokePt > 0 ? paint(n.stroke) : null;
+        const fillHex = n.fill ? paint(n.fill) : null;
+        const effStrokePt = n.strokePt * s;
+        out.push({
+          op: "path",
+          id,
+          path: worldCmds,
+          fill: fillHex,
+          stroke: strokeHex,
+          strokePt: effStrokePt,
+          strokeCap: n.lineCap ?? "round",
+          strokeJoin: n.lineJoin ?? "round",
+          dash: n.dash && n.dash.length > 0 ? n.dash.map((v) => v * s) : undefined,
+          shadow: nodeShadow,
+        });
+        if (!n.closed && strokeHex && n.anchors.length >= 2) {
+          const markerScale = Math.max(1.2, effStrokePt * PT_TO_MM * 3.2);
+          if (n.markerStart && n.markerStart !== "none") {
+            const a0 = n.anchors[0];
+            const a1 = n.anchors[1];
+            const tip = apply(m, [a0.x, a0.y]);
+            const fromLocal: Point =
+              a0.outX !== undefined && a0.outY !== undefined && Math.hypot(a0.outX - a0.x, a0.outY - a0.y) > 1e-4
+                ? [a0.outX, a0.outY]
+                : a1.inX !== undefined && a1.inY !== undefined && Math.hypot(a1.inX - a0.x, a1.inY - a0.y) > 1e-4
+                  ? [a1.inX, a1.inY]
+                  : [a1.x, a1.y];
+            const from = apply(m, fromLocal);
+            emitStrokeMarker(out, id, n.markerStart, from, tip, markerScale, strokeHex, effStrokePt);
+          }
+          if (n.markerEnd && n.markerEnd !== "none") {
+            const last = n.anchors[n.anchors.length - 1];
+            const prev = n.anchors[n.anchors.length - 2];
+            const tip = apply(m, [last.x, last.y]);
+            const fromLocal: Point =
+              last.inX !== undefined && last.inY !== undefined && Math.hypot(last.inX - last.x, last.inY - last.y) > 1e-4
+                ? [last.inX, last.inY]
+                : prev.outX !== undefined && prev.outY !== undefined && Math.hypot(prev.outX - last.x, prev.outY - last.y) > 1e-4
+                  ? [prev.outX, prev.outY]
+                  : [prev.x, prev.y];
+            const from = apply(m, fromLocal);
+            emitStrokeMarker(out, id, n.markerEnd, from, tip, markerScale, strokeHex, effStrokePt);
+          }
+        }
         break;
       }
       case "text": {
@@ -1214,6 +1277,80 @@ function firstAfter(path: Cmd[], a: Point): Point {
     }
   }
   return [a[0] + 1, a[1]];
+}
+
+function anchorsToCmds(anchors: readonly PathAnchor[], closed: boolean): Cmd[] {
+  if (anchors.length === 0) return [];
+  const cmds: Cmd[] = [["M", anchors[0].x, anchors[0].y]];
+  const segCount = closed ? anchors.length : anchors.length - 1;
+  for (let i = 0; i < segCount; i++) {
+    const a = anchors[i];
+    const b = anchors[(i + 1) % anchors.length];
+    const hasOut = a.outX !== undefined && a.outY !== undefined && (Math.abs(a.outX - a.x) > 1e-6 || Math.abs(a.outY - a.y) > 1e-6);
+    const hasIn = b.inX !== undefined && b.inY !== undefined && (Math.abs(b.inX - b.x) > 1e-6 || Math.abs(b.inY - b.y) > 1e-6);
+    if (hasOut || hasIn) {
+      cmds.push(["C", a.outX ?? a.x, a.outY ?? a.y, b.inX ?? b.x, b.inY ?? b.y, b.x, b.y]);
+    } else {
+      cmds.push(["L", b.x, b.y]);
+    }
+  }
+  if (closed) cmds.push(["Z"]);
+  return cmds;
+}
+
+function emitStrokeMarker(
+  out: LocalDraw[],
+  id: Id,
+  marker: StrokeMarker,
+  from: Point,
+  tip: Point,
+  sizeMm: number,
+  color: Hex,
+  strokePt: number,
+): void {
+  if (marker === "none") return;
+  const dx = tip[0] - from[0];
+  const dy = tip[1] - from[1];
+  const len = Math.hypot(dx, dy);
+  const safeFrom: Point = len > 1e-4 ? from : [tip[0] - 1, tip[1]];
+  if (marker === "arrow") {
+    out.push({
+      op: "path",
+      id,
+      path: arrowHead(safeFrom, tip, sizeMm * 1.4, sizeMm * 0.9),
+      fill: color,
+      stroke: null,
+      strokePt: 0,
+    });
+  } else if (marker === "tbar") {
+    out.push({
+      op: "path",
+      id,
+      path: barHead(safeFrom, tip, sizeMm * 1.15),
+      fill: null,
+      stroke: color,
+      strokePt: Math.max(strokePt, 0.75),
+      strokeCap: "round",
+    });
+  } else if (marker === "circle") {
+    out.push({
+      op: "path",
+      id,
+      path: circle(tip[0], tip[1], sizeMm * 0.45),
+      fill: color,
+      stroke: null,
+      strokePt: 0,
+    });
+  } else if (marker === "diamond") {
+    out.push({
+      op: "path",
+      id,
+      path: diamondHead(safeFrom, tip, sizeMm * 1.3, sizeMm * 0.8),
+      fill: color,
+      stroke: null,
+      strokePt: 0,
+    });
+  }
 }
 
 /** Effective print pt of a text node (nominal × accumulated minimum singular scale). */

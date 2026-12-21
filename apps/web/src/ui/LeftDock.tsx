@@ -1,7 +1,7 @@
 // V2 Pure Shaded Medical Illustration Left Library (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §5).
 // 260 px rail, 12 px inset, 32 px search field, 8 px gap to two horizontally scrollable rows of
 // 24 px filter pills (All, Cells, Immunity, Receptors, DNA & RNA, Organelles / Microbes, Animals & Organs,
-// Labware, Molecules, Clinical), 2-column 114×90 neutral stage tiles (#1C1E24 dark / #F4F5F7 light),
+// Labware, Molecules, Clinical), 2-column 114×90 neutral stage tiles (#23201C dark / #F4F1EA light),
 // pinned Expand Full Library button, and 44 px collapsed rail.
 import { Maximize2, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -27,6 +27,7 @@ import {
 import * as A from "../state/actions";
 import { studio, useStudio } from "../state/studio";
 import { COMMANDS, shortcutLabel } from "./commands";
+import { RichTooltip } from "./RichTooltip";
 import { VirtualizedIconGrid } from "./VirtualizedIconGrid";
 
 export function LeftDock({ floating = false }: { floating?: boolean }) {
@@ -142,20 +143,21 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
         <div className="segment" role="group" aria-label="Illustration style" data-testid="icon-style-filter" style={{ marginBottom: 6 }}>
           {(
             [
-              ["all", "All"],
-              ["editorial", "Editorial"],
-              ["studio", "Studio 3D"],
+              ["all", "All", "style-all"],
+              ["editorial", "Editorial", "style-editorial"],
+              ["studio", "Studio 3D", "style-studio"],
             ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              data-testid={`style-chip-${id}`}
-              className={iconStyle === id ? "active" : ""}
-              onClick={() => studio.set({ iconStyle: id })}
-            >
-              {label}
-            </button>
+          ).map(([id, label, tipId]) => (
+            <RichTooltip key={id} id={tipId} placement="bottom">
+              <button
+                type="button"
+                data-testid={`style-chip-${id}`}
+                className={iconStyle === id ? "active" : ""}
+                onClick={() => studio.set({ iconStyle: id })}
+              >
+                {label}
+              </button>
+            </RichTooltip>
           ))}
         </div>
 
@@ -192,17 +194,18 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
             {pendingCount > 0 ? " · …" : ""}
           </span>
           <div className="row" style={{ gap: 4 }}>
-            <button
-              type="button"
-              className={`cc0-toggle ${zeroOnly ? "active" : ""}`}
-              aria-pressed={zeroOnly}
-              title="Zero-Attribution: show CC0 / Public Domain only"
-              aria-label="Zero-Attribution · CC0/PD only"
-              onClick={() => studio.set({ zeroOnly: !zeroOnly })}
-            >
-              <ShieldCheck size={11} />
-              <span>CC0/PD</span>
-            </button>
+            <RichTooltip id="cc0-only" placement="bottom">
+              <button
+                type="button"
+                className={`cc0-toggle ${zeroOnly ? "active" : ""}`}
+                aria-pressed={zeroOnly}
+                aria-label="Zero-Attribution · CC0/PD only"
+                onClick={() => studio.set({ zeroOnly: !zeroOnly })}
+              >
+                <ShieldCheck size={11} />
+                <span>CC0/PD</span>
+              </button>
+            </RichTooltip>
             {isFiltered && (
               <button
                 type="button"
@@ -257,15 +260,17 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
 
       {/* Pinned Expand Full Library footer */}
       <div className="lib-rail-foot">
-        <button
-          type="button"
-          className="secondary expand-lib-btn"
-          data-testid="expand-library-btn"
-          onClick={() => studio.set({ libraryOpen: true })}
-        >
-          <Maximize2 size={13} />
-          <span>Expand Full Library</span>
-        </button>
+        <RichTooltip id="expand-library" placement="top">
+          <button
+            type="button"
+            className="secondary expand-lib-btn"
+            data-testid="expand-library-btn"
+            onClick={() => studio.set({ libraryOpen: true })}
+          >
+            <Maximize2 size={13} />
+            <span>Expand Full Library</span>
+          </button>
+        </RichTooltip>
       </div>
     </div>
   );
@@ -275,26 +280,28 @@ export function Rail() {
   const open = useStudio((s) => s.browserOpen);
   return (
     <div className="dock left compact-rail" aria-label="Library rail" data-testid="compact-library-rail">
-      <button
-        type="button"
-        className={`icon ${open ? "active" : ""}`}
-        aria-pressed={open}
-        title="Search medical illustrations (⌘I)"
-        aria-label="Open illustration library"
-        onClick={() => studio.set({ browserOpen: !open })}
-      >
-        <Search size={16} />
-      </button>
-      <button
-        type="button"
-        className="icon"
-        title="Expand Full Library (⌘⇧I)"
-        aria-label="Expand Full Library"
-        data-testid="rail-expand-library-btn"
-        onClick={() => studio.set({ libraryOpen: true })}
-      >
-        <Maximize2 size={16} />
-      </button>
+      <RichTooltip id="toggle-sidebar" placement="right">
+        <button
+          type="button"
+          className={`icon ${open ? "active" : ""}`}
+          aria-pressed={open}
+          aria-label="Open illustration library"
+          onClick={() => studio.set({ browserOpen: !open })}
+        >
+          <Search size={16} />
+        </button>
+      </RichTooltip>
+      <RichTooltip id="expand-library" placement="right">
+        <button
+          type="button"
+          className="icon"
+          aria-label="Expand Full Library"
+          data-testid="rail-expand-library-btn"
+          onClick={() => studio.set({ libraryOpen: true })}
+        >
+          <Maximize2 size={16} />
+        </button>
+      </RichTooltip>
     </div>
   );
 }

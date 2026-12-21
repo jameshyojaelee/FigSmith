@@ -268,6 +268,7 @@ pub fn local_box(
         SceneNode::Labware(n) => Some(b(n.width_mm, n.height_mm)),
         SceneNode::Text(n) => Some(metrics.text_box(n)),
         SceneNode::Shape(n) => Some(b(n.width_mm, n.height_mm)),
+        SceneNode::VectorPath(n) => n.local_bounds(),
         SceneNode::LinkedPanel(n) => Some(b(n.width_mm, n.height_mm)),
         SceneNode::Group(_) | SceneNode::Connector(_) | SceneNode::ScaleBar(_) => None,
     }

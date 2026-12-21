@@ -1161,6 +1161,10 @@ mod tests {
                 stroke: Some(Paint::new("stroke").unwrap()),
                 stroke_pt: 0.75,
                 stroke_dash: None,
+                corner_radius_mm: None,
+                dash: None,
+                sides: None,
+                inner_radius_ratio: None,
             }),
         );
         doc.layers[0].roots.push(id("box-1"));

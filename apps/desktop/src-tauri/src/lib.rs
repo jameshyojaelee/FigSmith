@@ -12,6 +12,7 @@ pub mod bridge;
 pub mod clipboard;
 pub mod copilot;
 pub mod error;
+pub mod interop_handoff;
 pub mod macos;
 pub mod menu;
 pub mod motion_export;
@@ -514,6 +515,88 @@ pub mod commands {
     }
 
     #[tauri::command]
+    pub fn export_eps_bytes(
+        svg: String,
+        width_mm: f64,
+        height_mm: f64,
+        cmyk: Option<bool>,
+        title: Option<String>,
+    ) -> Result<Vec<u8>, DesktopError> {
+        if svg.len() > interop_handoff::MAX_HANDOFF_SVG_BYTES {
+            return Err(DesktopError::BadRequest(
+                "SVG payload exceeds 64 MiB limit".to_string(),
+            ));
+        }
+        let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
+        let mut opts = figsmith_export::EpsOptions::new(width_mm, height_mm);
+        opts.color_space = if cmyk.unwrap_or(false) {
+            figsmith_export::EpsColorSpace::Cmyk
+        } else {
+            figsmith_export::EpsColorSpace::Rgb
+        };
+        opts.title = title;
+        exporter
+            .export_eps(&svg, &opts)
+            .map_err(|e| DesktopError::BadRequest(format!("EPS export failed: {e}")))
+    }
+
+    #[tauri::command]
+    pub fn export_pptx_bytes(
+        svg: String,
+        width_mm: f64,
+        height_mm: f64,
+        png_dpi: Option<u32>,
+        title: Option<String>,
+        notes: Option<String>,
+    ) -> Result<Vec<u8>, DesktopError> {
+        if svg.len() > interop_handoff::MAX_HANDOFF_SVG_BYTES {
+            return Err(DesktopError::BadRequest(
+                "SVG payload exceeds 64 MiB limit".to_string(),
+            ));
+        }
+        let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
+        let mut opts = figsmith_export::PptxOptions::new(width_mm, height_mm);
+        if let Some(dpi) = png_dpi {
+            opts.png_dpi = dpi;
+        }
+        opts.metadata.title = title;
+        opts.notes = notes;
+        exporter
+            .export_pptx(&svg, &opts)
+            .map(|o| o.bytes)
+            .map_err(|e| DesktopError::BadRequest(format!("PPTX export failed: {e}")))
+    }
+
+    #[tauri::command]
+    pub fn export_illustrator_svg(
+        svg: String,
+        width_mm: f64,
+        height_mm: f64,
+        title: Option<String>,
+        journal_preset: Option<String>,
+        roundtrip_json: Option<String>,
+    ) -> Result<String, DesktopError> {
+        if svg.len() > interop_handoff::MAX_HANDOFF_SVG_BYTES {
+            return Err(DesktopError::BadRequest(
+                "SVG payload exceeds 64 MiB limit".to_string(),
+            ));
+        }
+        let exporter = figsmith_export::Exporter::new(figsmith_cli::fonts::font_bundle().clone());
+        let opts = figsmith_export::IllustratorSvgOptions {
+            width_mm,
+            height_mm,
+            title: title.unwrap_or_else(|| "FigSmith Figure".to_string()),
+            journal_preset,
+            preserve_editable_text: true,
+            embed_figsmith_roundtrip_json: roundtrip_json,
+            include_inkscape_layer_attrs: true,
+        };
+        exporter
+            .export_illustrator_svg(&svg, &opts)
+            .map_err(|e| DesktopError::BadRequest(format!("Illustrator SVG export failed: {e}")))
+    }
+
+    #[tauri::command]
     pub async fn check_for_app_update(
         app: tauri::AppHandle,
         privacy: State<'_, PrivacyState>,
@@ -633,8 +716,13 @@ pub fn run() {
             commands::sync_active_document,
             commands::copilot_run_prompt,
             commands::save_export_file,
+            commands::export_eps_bytes,
+            commands::export_pptx_bytes,
+            commands::export_illustrator_svg,
             commands::check_for_app_update,
             commands::install_app_update,
+            interop_handoff::detect_external_vector_apps,
+            interop_handoff::interop_handoff_svg_to_external_app,
             motion_export::motion_export_probe,
             motion_export::motion_export_start,
             motion_export::motion_export_push_frame,
@@ -729,5 +817,38 @@ mod tests {
             !perms.contains(&"process:allow-restart"),
             "process:allow-restart must not be granted to renderer capability"
         );
+    }
+
+    #[test]
+    fn desktop_expanded_export_commands_produce_valid_eps_pptx_and_ai_svg() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 89 60"><rect width="89" height="60" fill="#FFFFFF"/><circle cx="44.5" cy="30" r="12" fill="#DE7454"/></svg>"##;
+
+        let eps = commands::export_eps_bytes(svg.to_string(), 89.0, 60.0, Some(true), Some("Fig 1".into()))
+            .expect("export_eps_bytes");
+        assert!(eps.starts_with(b"%!PS-Adobe-3.0 EPSF-3.0\n"));
+        assert!(String::from_utf8_lossy(&eps).contains("setcmykcolor"));
+
+        let pptx = commands::export_pptx_bytes(
+            svg.to_string(),
+            89.0,
+            60.0,
+            Some(150),
+            Some("Fig 1".into()),
+            Some("Slide notes".into()),
+        )
+        .expect("export_pptx_bytes");
+        assert_eq!(&pptx[..4], b"PK\x03\x04");
+
+        let ai_svg = commands::export_illustrator_svg(
+            svg.to_string(),
+            89.0,
+            60.0,
+            Some("Fig 1".into()),
+            Some("nature-1col".into()),
+            Some(r#"{"v":1}"#.into()),
+        )
+        .expect("export_illustrator_svg");
+        assert!(ai_svg.contains("width=\"89mm\" height=\"60mm\""));
+        assert!(ai_svg.contains("figsmith-roundtrip"));
     }
 }

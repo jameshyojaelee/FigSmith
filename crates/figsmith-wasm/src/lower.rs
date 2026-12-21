@@ -10,9 +10,9 @@ use figsmith_core::figsmith_bio::microplate::PlateFormat;
 use figsmith_core::figsmith_bio::nucleic::{build_bdna, DnaParams, RungPalette};
 use figsmith_core::figsmith_bio::{BioTheme, Rgb, Spine as BioSpine};
 use figsmith_core::schema::{
-    cubic_point, Baseline, ConnectorKind, FigSmithDocV1, IconStyle, Id, LabwareKind,
-    NormalizationTier, Route, ScaleUnit, SceneNode, ShapeKind, Spine, StrokeDash, TextAlign,
-    WellStatus, MM_PER_PT, PLATE_ASPECT,
+    cubic_point, Baseline, BoxMm, ConnectorKind, FigSmithDocV1, IconStyle, Id, LabwareKind,
+    NormalizationTier, Route, ScaleUnit, SceneNode, ShapeKind, Spine, StrokeDash, StrokeMarker,
+    TextAlign, WellStatus, MM_PER_PT, PLATE_ASPECT,
 };
 use figsmith_core::spatial::{icon_height, scale_bar_local_box, Affine, SceneGeometry};
 use kurbo::{CubicBez, Point as KPoint};
@@ -80,9 +80,42 @@ fn rgb(h: &str) -> Rgb {
     Rgb::from_hex(h).unwrap_or(Rgb::new(0x23, 0x30, 0x44))
 }
 
+fn local_flip_affine(b: Option<BoxMm>, flip_x: bool, flip_y: bool) -> Affine {
+    if !flip_x && !flip_y {
+        return Affine::IDENTITY;
+    }
+    let b = b.unwrap_or(BoxMm {
+        x: 0.0,
+        y: 0.0,
+        w: 0.0,
+        h: 0.0,
+    });
+    Affine {
+        a: if flip_x { -1.0 } else { 1.0 },
+        b: 0.0,
+        c: 0.0,
+        d: if flip_y { -1.0 } else { 1.0 },
+        e: if flip_x { 2.0 * b.x + b.w } else { 0.0 },
+        f: if flip_y { 2.0 * b.y + b.h } else { 0.0 },
+    }
+}
+
 impl Cx<'_> {
     fn world(&self, nid: &Id) -> Affine {
         self.geom.world.get(nid).copied().unwrap_or(Affine::IDENTITY)
+    }
+
+    fn world_flipped(&self, nid: &Id, node: &SceneNode) -> Affine {
+        let m = self.world(nid);
+        if node.flip_x() || node.flip_y() {
+            m.then_local(&local_flip_affine(
+                self.geom.local.get(nid).copied(),
+                node.flip_x(),
+                node.flip_y(),
+            ))
+        } else {
+            m
+        }
     }
 
     fn path(&mut self, id: &Id, m: Affine, p: PathPrim) {
@@ -273,8 +306,12 @@ impl Cx<'_> {
                 }
             }
             SceneNode::Shape(n) => {
+                let m = self.world_flipped(nid, node);
+                let corner_r = n.corner_radius_mm.unwrap_or(n.radius_mm);
                 let segs = match n.kind {
-                    ShapeKind::Rect => geom::rounded_rect(0.0, 0.0, n.width_mm, n.height_mm, n.radius_mm),
+                    ShapeKind::Rect => {
+                        geom::rounded_rect(0.0, 0.0, n.width_mm, n.height_mm, corner_r)
+                    }
                     ShapeKind::Ellipse => geom::ellipse(
                         n.width_mm / 2.0,
                         n.height_mm / 2.0,
@@ -282,16 +319,35 @@ impl Cx<'_> {
                         n.height_mm / 2.0,
                     ),
                     ShapeKind::Line => geom::line([0.0, 0.0], [n.width_mm, n.height_mm]),
+                    ShapeKind::Polygon => {
+                        geom::polygon(n.sides.unwrap_or(6), n.width_mm, n.height_mm)
+                    }
+                    ShapeKind::Star => geom::star(
+                        n.sides.unwrap_or(5),
+                        n.inner_radius_ratio.unwrap_or(0.45),
+                        n.width_mm,
+                        n.height_mm,
+                    ),
+                    ShapeKind::Callout => geom::callout(
+                        n.width_mm,
+                        n.height_mm,
+                        if corner_r > 0.0 { corner_r } else { 2.5 },
+                    ),
+                    ShapeKind::Bracket => geom::bracket_curly(n.width_mm, n.height_mm),
                 };
                 let fill = match n.kind {
-                    ShapeKind::Line => None,
+                    ShapeKind::Line | ShapeKind::Bracket => None,
                     _ => n.fill.as_ref().map(|p| Ink::solid(hex(doc, p))),
                 };
                 let sw = n.stroke_pt * MM_PER_PT;
-                let dash = match n.stroke_dash {
-                    Some(StrokeDash::Dashed) => Some(vec![3.0 * sw, 2.0 * sw]),
-                    Some(StrokeDash::Dotted) => Some(vec![1.0 * sw, 2.0 * sw]),
-                    Some(StrokeDash::Solid) | None => None,
+                let dash = if let Some(d) = n.dash.as_ref().filter(|d| !d.is_empty()) {
+                    Some(d.clone())
+                } else {
+                    match n.stroke_dash {
+                        Some(StrokeDash::Dashed) => Some(vec![3.0 * sw, 2.0 * sw]),
+                        Some(StrokeDash::Dotted) => Some(vec![1.0 * sw, 2.0 * sw]),
+                        Some(StrokeDash::Solid) | None => None,
+                    }
                 };
                 self.path(
                     nid,
@@ -299,13 +355,99 @@ impl Cx<'_> {
                     PathPrim {
                         segs,
                         fill,
-                        stroke: n.stroke.as_ref().map(|p| Ink::solid(hex(doc, p))),
+                        stroke: if n.stroke_pt > 0.0 {
+                            n.stroke.as_ref().map(|p| Ink::solid(hex(doc, p)))
+                        } else {
+                            None
+                        },
                         width: sw,
                         dash,
                         evenodd: false,
                         round: true,
+                        line_cap: None,
+                        line_join: None,
                     },
                 );
+            }
+            SceneNode::VectorPath(n) => {
+                if n.anchors.is_empty() {
+                    return;
+                }
+                let m = self.world_flipped(nid, node);
+                let segs = geom::vector_path_segs(&n.anchors, n.closed);
+                let sw = n.stroke_pt * MM_PER_PT;
+                let stroke_hex = if n.stroke_pt > 0.0 {
+                    n.stroke.as_ref().map(|p| hex(doc, p))
+                } else {
+                    None
+                };
+                let fill = n.fill.as_ref().map(|p| Ink::solid(hex(doc, p)));
+                let dash = n.dash.as_ref().filter(|d| !d.is_empty()).cloned();
+                self.path(
+                    nid,
+                    m,
+                    PathPrim {
+                        segs,
+                        fill,
+                        stroke: stroke_hex.as_ref().map(|c| Ink::solid(c.clone())),
+                        width: sw,
+                        dash,
+                        evenodd: false,
+                        round: true,
+                        line_cap: n.line_cap,
+                        line_join: n.line_join,
+                    },
+                );
+                if !n.closed && n.anchors.len() >= 2 {
+                    if let Some(color) = stroke_hex {
+                        let scale = geom::affine_scale(&m);
+                        let eff_sw = sw * scale;
+                        let marker_scale = (eff_sw * 3.2).max(1.2);
+                        if let Some(marker) = n.marker_start.filter(|mk| *mk != StrokeMarker::None)
+                        {
+                            let a0 = &n.anchors[0];
+                            let a1 = &n.anchors[1];
+                            let tip = m.apply([a0.x, a0.y]);
+                            let from_local = match (a0.out_x, a0.out_y) {
+                                (Some(ox), Some(oy)) if (ox - a0.x).hypot(oy - a0.y) > 1e-4 => {
+                                    [ox, oy]
+                                }
+                                _ => match (a1.in_x, a1.in_y) {
+                                    (Some(ix), Some(iy))
+                                        if (ix - a0.x).hypot(iy - a0.y) > 1e-4 =>
+                                    {
+                                        [ix, iy]
+                                    }
+                                    _ => [a1.x, a1.y],
+                                },
+                            };
+                            let from = m.apply(from_local);
+                            self.stroke_marker(nid, marker, (from, tip), (marker_scale, eff_sw), &color);
+                        }
+                        if let Some(marker) = n.marker_end.filter(|mk| *mk != StrokeMarker::None) {
+                            let last = &n.anchors[n.anchors.len() - 1];
+                            let prev = &n.anchors[n.anchors.len() - 2];
+                            let tip = m.apply([last.x, last.y]);
+                            let from_local = match (last.in_x, last.in_y) {
+                                (Some(ix), Some(iy))
+                                    if (ix - last.x).hypot(iy - last.y) > 1e-4 =>
+                                {
+                                    [ix, iy]
+                                }
+                                _ => match (prev.out_x, prev.out_y) {
+                                    (Some(ox), Some(oy))
+                                        if (ox - last.x).hypot(oy - last.y) > 1e-4 =>
+                                    {
+                                        [ox, oy]
+                                    }
+                                    _ => [prev.x, prev.y],
+                                },
+                            };
+                            let from = m.apply(from_local);
+                            self.stroke_marker(nid, marker, (from, tip), (marker_scale, eff_sw), &color);
+                        }
+                    }
+                }
             }
             SceneNode::Text(n) => {
                 let mut lines: Vec<Vec<RunPrim>> = vec![Vec::new()];
@@ -438,6 +580,8 @@ impl Cx<'_> {
                     dash: None,
                     evenodd: false,
                     round: true,
+                    line_cap: None,
+                    line_join: None,
                 },
             );
             let d = r * 0.62;
@@ -456,6 +600,70 @@ impl Cx<'_> {
                     self.path(nid, m, PathPrim::stroke(segs, &ink, wsw));
                 }
                 _ => {}
+            }
+        }
+    }
+
+    fn stroke_marker(
+        &mut self,
+        nid: &Id,
+        marker: StrokeMarker,
+        endpoints: (P, P),
+        sizing: (f64, f64),
+        color: &str,
+    ) {
+        let (from, tip) = endpoints;
+        let (size_mm, stroke_mm) = sizing;
+        let dir = unit([tip[0] - from[0], tip[1] - from[1]]);
+        let nrm = [-dir[1], dir[0]];
+        match marker {
+            StrokeMarker::None => {}
+            StrokeMarker::Arrow => {
+                let len = size_mm * 1.4;
+                let hw = size_mm * 0.45;
+                let base = [tip[0] - dir[0] * len, tip[1] - dir[1] * len];
+                let segs = geom::polyline(
+                    &[
+                        tip,
+                        [base[0] + nrm[0] * hw, base[1] + nrm[1] * hw],
+                        [base[0] - nrm[0] * hw, base[1] - nrm[1] * hw],
+                    ],
+                    true,
+                );
+                self.path(nid, Affine::IDENTITY, PathPrim::fill(segs, color));
+            }
+            StrokeMarker::Tbar => {
+                let h = size_mm * 0.575;
+                let segs = geom::line(
+                    [tip[0] - nrm[0] * h, tip[1] - nrm[1] * h],
+                    [tip[0] + nrm[0] * h, tip[1] + nrm[1] * h],
+                );
+                let sw = stroke_mm.max(0.75 * MM_PER_PT);
+                self.path(nid, Affine::IDENTITY, PathPrim::stroke(segs, color, sw));
+            }
+            StrokeMarker::Circle => {
+                let r = size_mm * 0.45;
+                self.path(
+                    nid,
+                    Affine::IDENTITY,
+                    PathPrim::fill(geom::ellipse(tip[0], tip[1], r, r), color),
+                );
+            }
+            StrokeMarker::Diamond => {
+                let len = size_mm * 1.3;
+                let hw = size_mm * 0.4;
+                let mid = [tip[0] - dir[0] * (len * 0.5), tip[1] - dir[1] * (len * 0.5)];
+                let back = [tip[0] - dir[0] * len, tip[1] - dir[1] * len];
+                let segs = geom::polyline(
+                    &[
+                        tip,
+                        [mid[0] + nrm[0] * hw, mid[1] + nrm[1] * hw],
+                        back,
+                        [mid[0] - nrm[0] * hw, mid[1] - nrm[1] * hw],
+                    ],
+                    true,
+                );
+                self.path(nid, Affine::IDENTITY, PathPrim::fill(segs, color));
             }
         }
     }

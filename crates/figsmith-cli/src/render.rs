@@ -7,6 +7,7 @@
 //! membranes and DNA are evaluated by `figsmith-bio` through the §1 pixel-space adapter.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::f64::consts::{FRAC_PI_2, PI};
 use std::fmt::Write as _;
 
 use base64::Engine as _;
@@ -16,13 +17,16 @@ use figsmith_bio::{BioTheme, Rgb};
 use figsmith_core::auditor::{EncodedOutput, Report, Target, TargetFormat};
 use figsmith_core::color::{hex_to_linear, linear_to_srgb, simulate_linear, CvdMode};
 use figsmith_core::schema::{
-    Baseline, ConnectorKind, Corner, FigSmithDocV1, HexColor, Id, LabwareKind, Mime, Paint,
-    PaletteId, SceneNode, SceneTree, ShapeKind, Spine, StrokeDash, TextAlign, WellStatus,
-    MM_PER_PT, PLATE_ASPECT,
+    Baseline, BoxMm, ConnectorKind, Corner, FigSmithDocV1, HexColor, Id, LabwareKind, Mime, Paint,
+    PaletteId, PathAnchor, SceneNode, SceneTree, ShapeKind, Spine, StrokeDash, StrokeMarker,
+    TextAlign, WellStatus, MM_PER_PT, PLATE_ASPECT,
 };
 use figsmith_core::spatial::{scale_bar_local_box, Affine, SceneGeometry};
 use figsmith_core::{Failure, FailureCode};
-use figsmith_export::{ArtboardMm, Exporter, RasterOptions, RasterTarget, SvgExportOptions};
+use figsmith_export::{
+    ArtboardMm, EpsColorSpace, EpsOptions, Exporter, GcrParams, IllustratorSvgOptions, PptxOptions,
+    RasterOptions, RasterTarget, SvgExportOptions,
+};
 use figsmith_pdf::{AttributionEntry, PdfMetadata, PdfOptions};
 
 use crate::catalog::Catalog;
@@ -351,6 +355,273 @@ fn tip(out: &mut String, at: [f64; 2], dir: [f64; 2], kind: &str, w: f64, color:
     }
 }
 
+const KAPPA: f64 = 0.552_284_749_830_793_4;
+
+fn local_flip_affine(b: Option<BoxMm>, flip_x: bool, flip_y: bool) -> Affine {
+    if !flip_x && !flip_y {
+        return Affine::IDENTITY;
+    }
+    let b = b.unwrap_or(BoxMm {
+        x: 0.0,
+        y: 0.0,
+        w: 0.0,
+        h: 0.0,
+    });
+    Affine {
+        a: if flip_x { -1.0 } else { 1.0 },
+        b: 0.0,
+        c: 0.0,
+        d: if flip_y { -1.0 } else { 1.0 },
+        e: if flip_x { 2.0 * b.x + b.w } else { 0.0 },
+        f: if flip_y { 2.0 * b.y + b.h } else { 0.0 },
+    }
+}
+
+fn polygon_d(sides: u32, w: f64, h: f64) -> String {
+    let count = sides.clamp(3, 64) as usize;
+    let (cx, cy, rx, ry) = (w / 2.0, h / 2.0, w / 2.0, h / 2.0);
+    let mut d = String::with_capacity(count * 16);
+    for i in 0..count {
+        let theta = -FRAC_PI_2 + (i as f64) * 2.0 * PI / (count as f64);
+        let cmd = if i == 0 { 'M' } else { 'L' };
+        let _ = write!(d, "{cmd}{} {}", n(cx + rx * theta.cos()), n(cy + ry * theta.sin()));
+    }
+    d.push('Z');
+    d
+}
+
+fn star_d(points: u32, inner_ratio: f64, w: f64, h: f64) -> String {
+    let count = points.clamp(3, 64) as usize;
+    let ratio = inner_ratio.clamp(0.05, 0.95);
+    let (cx, cy, rx, ry) = (w / 2.0, h / 2.0, w / 2.0, h / 2.0);
+    let total = count * 2;
+    let mut d = String::with_capacity(total * 16);
+    for i in 0..total {
+        let theta = -FRAC_PI_2 + (i as f64) * PI / (count as f64);
+        let scale = if i % 2 == 0 { 1.0 } else { ratio };
+        let cmd = if i == 0 { 'M' } else { 'L' };
+        let _ = write!(
+            d,
+            "{cmd}{} {}",
+            n(cx + rx * scale * theta.cos()),
+            n(cy + ry * scale * theta.sin())
+        );
+    }
+    d.push('Z');
+    d
+}
+
+fn callout_d(w: f64, h: f64, radius_mm: f64) -> String {
+    let w = w.max(4.0);
+    let h = h.max(4.0);
+    let tail_h = (h * 0.45).clamp(1.0, 5.0);
+    let box_h = h - tail_h;
+    let r = radius_mm.min(w.min(box_h) / 2.0).max(0.0);
+    let tail_x0 = (w * 0.22).min(w - r - 2.0).max(r + 1.0);
+    let tail_w = 4.0_f64.min(w - r - tail_x0 - 1.0).max(1.0);
+    let tail_tip_x = (tail_x0 - tail_w * 0.25).max(r * 0.5);
+    if r <= 1e-6 {
+        return format!(
+            "M0 0L{} 0L{} {}L{} {}L{} {}L{} {}L0 {}Z",
+            n(w),
+            n(w),
+            n(box_h),
+            n(tail_x0 + tail_w),
+            n(box_h),
+            n(tail_tip_x),
+            n(h),
+            n(tail_x0),
+            n(box_h),
+            n(box_h)
+        );
+    }
+    let k = r * (1.0 - KAPPA);
+    format!(
+        "M{} 0L{} 0C{} 0 {} {} {} {}L{} {}C{} {} {} {} {} {}L{} {}L{} {}L{} {}L{} {}C{} {} 0 {} 0 {}L0 {}C0 {} {} 0 {} 0Z",
+        n(r),
+        n(w - r),
+        n(w - k),
+        n(w),
+        n(k),
+        n(w),
+        n(r),
+        n(w),
+        n(box_h - r),
+        n(w),
+        n(box_h - k),
+        n(w - k),
+        n(box_h),
+        n(w - r),
+        n(box_h),
+        n(tail_x0 + tail_w),
+        n(box_h),
+        n(tail_tip_x),
+        n(h),
+        n(tail_x0),
+        n(box_h),
+        n(r),
+        n(box_h),
+        n(k),
+        n(box_h),
+        n(box_h - k),
+        n(box_h - r),
+        n(r),
+        n(k),
+        n(k),
+        n(r)
+    )
+}
+
+fn bracket_curly_d(w: f64, h: f64) -> String {
+    let w = w.max(1e-3);
+    let h = h.max(1e-3);
+    let mid_x = w / 2.0;
+    let mid_y = h / 2.0;
+    let shoulder = (w * 0.18).min(h * 0.8);
+    format!(
+        "M0 {}C0 {} 0 {} {} {}C{} {} {} {} {} 0C{} {} {} {} {} {}C{} {} {} {} {} {}",
+        n(h),
+        n(mid_y),
+        n(mid_y),
+        n(shoulder),
+        n(mid_y),
+        n(mid_x - shoulder),
+        n(mid_y),
+        n(mid_x),
+        n(mid_y),
+        n(mid_x),
+        n(mid_x),
+        n(mid_y),
+        n(mid_x + shoulder),
+        n(mid_y),
+        n(w - shoulder),
+        n(mid_y),
+        n(w),
+        n(mid_y),
+        n(w),
+        n(mid_y),
+        n(w),
+        n(h)
+    )
+}
+
+fn vector_path_d(anchors: &[PathAnchor], closed: bool) -> String {
+    let len = anchors.len();
+    if len == 0 {
+        return String::new();
+    }
+    let mut d = format!("M{} {}", n(anchors[0].x), n(anchors[0].y));
+    let seg_count = if closed && len >= 2 { len } else { len.saturating_sub(1) };
+    for i in 0..seg_count {
+        let a = &anchors[i];
+        let b = &anchors[(i + 1) % len];
+        let c1 = [a.out_x.unwrap_or(a.x), a.out_y.unwrap_or(a.y)];
+        let c2 = [b.in_x.unwrap_or(b.x), b.in_y.unwrap_or(b.y)];
+        let straight = (c1[0] - a.x).hypot(c1[1] - a.y) <= 1e-7
+            && (c2[0] - b.x).hypot(c2[1] - b.y) <= 1e-7;
+        if straight {
+            let _ = write!(d, "L{} {}", n(b.x), n(b.y));
+        } else {
+            let _ = write!(
+                d,
+                "C{} {} {} {} {} {}",
+                n(c1[0]),
+                n(c1[1]),
+                n(c2[0]),
+                n(c2[1]),
+                n(b.x),
+                n(b.y)
+            );
+        }
+    }
+    if closed && len >= 2 {
+        d.push('Z');
+    }
+    d
+}
+
+fn emit_vector_marker(
+    out: &mut String,
+    marker: StrokeMarker,
+    from: [f64; 2],
+    tip_pt: [f64; 2],
+    size_mm: f64,
+    color: &str,
+    stroke_mm: f64,
+) {
+    if marker == StrokeMarker::None {
+        return;
+    }
+    let dx = tip_pt[0] - from[0];
+    let dy = tip_pt[1] - from[1];
+    let len = dx.hypot(dy);
+    let (ux, uy) = if len > 1e-6 {
+        (dx / len, dy / len)
+    } else {
+        (1.0, 0.0)
+    };
+    let (px, py) = (-uy, ux);
+    match marker {
+        StrokeMarker::None => {}
+        StrokeMarker::Arrow => {
+            let l = size_mm * 1.4;
+            let hw = size_mm * 0.45;
+            let b = [tip_pt[0] - ux * l, tip_pt[1] - uy * l];
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}L{} {}Z\" fill=\"{color}\" stroke=\"none\"/>",
+                n(tip_pt[0]),
+                n(tip_pt[1]),
+                n(b[0] + px * hw),
+                n(b[1] + py * hw),
+                n(b[0] - px * hw),
+                n(b[1] - py * hw)
+            );
+        }
+        StrokeMarker::Tbar => {
+            let h = size_mm * 0.575;
+            let sw = stroke_mm.max(0.75 * MM_PER_PT);
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"{}\" stroke-linecap=\"round\"/>",
+                n(tip_pt[0] - px * h),
+                n(tip_pt[1] - py * h),
+                n(tip_pt[0] + px * h),
+                n(tip_pt[1] + py * h),
+                n(sw)
+            );
+        }
+        StrokeMarker::Circle => {
+            let r = size_mm * 0.45;
+            let _ = write!(
+                out,
+                "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{color}\" stroke=\"none\"/>",
+                n(tip_pt[0]),
+                n(tip_pt[1]),
+                n(r)
+            );
+        }
+        StrokeMarker::Diamond => {
+            let l = size_mm * 1.3;
+            let hw = size_mm * 0.4;
+            let m = [tip_pt[0] - ux * (l * 0.5), tip_pt[1] - uy * (l * 0.5)];
+            let b = [tip_pt[0] - ux * l, tip_pt[1] - uy * l];
+            let _ = write!(
+                out,
+                "<path d=\"M{} {}L{} {}L{} {}L{} {}Z\" fill=\"{color}\" stroke=\"none\"/>",
+                n(tip_pt[0]),
+                n(tip_pt[1]),
+                n(m[0] + px * hw),
+                n(m[1] + py * hw),
+                n(b[0]),
+                n(b[1]),
+                n(m[0] - px * hw),
+                n(m[1] - py * hw)
+            );
+        }
+    }
+}
+
 struct Emitter<'a> {
     doc: &'a FigSmithDocV1,
     tree: SceneTree,
@@ -369,6 +640,19 @@ impl<'a> Emitter<'a> {
 
     fn world(&self, nid: &Id) -> Affine {
         self.geom.world.get(nid).copied().unwrap_or(Affine::IDENTITY)
+    }
+
+    fn world_flipped(&self, nid: &Id, node: &SceneNode) -> Affine {
+        let w = self.world(nid);
+        if node.flip_x() || node.flip_y() {
+            w.then_local(&local_flip_affine(
+                self.geom.local.get(nid).copied(),
+                node.flip_x(),
+                node.flip_y(),
+            ))
+        } else {
+            w
+        }
     }
 
     fn media_bytes(&mut self, nid: &Id, hash: &figsmith_core::schema::HashHex) -> Option<Vec<u8>> {
@@ -663,37 +947,194 @@ impl<'a> Emitter<'a> {
                 out.push_str("</g>");
             }
             SceneNode::Shape(s) => {
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(nid.as_str()), matrix(&world));
-                let fill = s.fill.as_ref().map(|p| self.paint(p)).unwrap_or_else(|| "none".into());
-                let stroke = s.stroke.as_ref().map(|p| self.paint(p));
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(nid.as_str()), matrix(&wf));
+                let fill = match s.kind {
+                    ShapeKind::Line | ShapeKind::Bracket => "none".into(),
+                    _ => s.fill.as_ref().map(|p| self.paint(p)).unwrap_or_else(|| "none".into()),
+                };
+                let stroke = if s.stroke_pt > 0.0 {
+                    s.stroke.as_ref().map(|p| self.paint(p))
+                } else {
+                    None
+                };
                 let sattr = match &stroke {
                     Some(c) => {
                         let sw = s.stroke_pt * MM_PER_PT;
-                        let dash = match s.stroke_dash {
-                            Some(StrokeDash::Dashed) => {
-                                format!(" stroke-dasharray=\"{} {}\"", n(sw * 3.0), n(sw * 2.0))
+                        let dash = if let Some(d) = s.dash.as_ref().filter(|d| !d.is_empty()) {
+                            let parts: Vec<String> = d.iter().map(|v| n(*v)).collect();
+                            format!(" stroke-dasharray=\"{}\"", parts.join(" "))
+                        } else {
+                            match s.stroke_dash {
+                                Some(StrokeDash::Dashed) => {
+                                    format!(" stroke-dasharray=\"{} {}\"", n(sw * 3.0), n(sw * 2.0))
+                                }
+                                Some(StrokeDash::Dotted) => {
+                                    format!(" stroke-dasharray=\"{} {}\"", n(sw), n(sw * 2.0))
+                                }
+                                Some(StrokeDash::Solid) | None => String::new(),
                             }
-                            Some(StrokeDash::Dotted) => {
-                                format!(" stroke-dasharray=\"{} {}\"", n(sw), n(sw * 2.0))
-                            }
-                            Some(StrokeDash::Solid) | None => String::new(),
                         };
                         format!(" stroke=\"{c}\" stroke-width=\"{}\"{dash}", n(sw))
                     }
                     None => String::new(),
                 };
+                let corner_r = s.corner_radius_mm.unwrap_or(s.radius_mm);
                 match s.kind {
                     ShapeKind::Rect => {
-                        let _ = write!(out, "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{fill}\"{sattr}/>",
-                            n(s.width_mm), n(s.height_mm), n(s.radius_mm));
+                        let _ = write!(
+                            out,
+                            "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{fill}\"{sattr}/>",
+                            n(s.width_mm),
+                            n(s.height_mm),
+                            n(corner_r)
+                        );
                     }
                     ShapeKind::Ellipse => {
-                        let _ = write!(out, "<ellipse cx=\"{}\" cy=\"{}\" rx=\"{}\" ry=\"{}\" fill=\"{fill}\"{sattr}/>",
-                            n(s.width_mm / 2.0), n(s.height_mm / 2.0), n(s.width_mm / 2.0), n(s.height_mm / 2.0));
+                        let _ = write!(
+                            out,
+                            "<ellipse cx=\"{}\" cy=\"{}\" rx=\"{}\" ry=\"{}\" fill=\"{fill}\"{sattr}/>",
+                            n(s.width_mm / 2.0),
+                            n(s.height_mm / 2.0),
+                            n(s.width_mm / 2.0),
+                            n(s.height_mm / 2.0)
+                        );
                     }
                     ShapeKind::Line => {
-                        let _ = write!(out, "<path d=\"M0 0L{} {}\" fill=\"none\"{sattr} stroke-linecap=\"round\"/>",
-                            n(s.width_mm), n(s.height_mm));
+                        let _ = write!(
+                            out,
+                            "<path d=\"M0 0L{} {}\" fill=\"none\"{sattr} stroke-linecap=\"round\"/>",
+                            n(s.width_mm),
+                            n(s.height_mm)
+                        );
+                    }
+                    ShapeKind::Polygon => {
+                        let d = polygon_d(s.sides.unwrap_or(6), s.width_mm, s.height_mm);
+                        let _ = write!(
+                            out,
+                            "<path d=\"{d}\" fill=\"{fill}\"{sattr} stroke-linejoin=\"round\"/>"
+                        );
+                    }
+                    ShapeKind::Star => {
+                        let d = star_d(
+                            s.sides.unwrap_or(5),
+                            s.inner_radius_ratio.unwrap_or(0.45),
+                            s.width_mm,
+                            s.height_mm,
+                        );
+                        let _ = write!(
+                            out,
+                            "<path d=\"{d}\" fill=\"{fill}\"{sattr} stroke-linejoin=\"round\"/>"
+                        );
+                    }
+                    ShapeKind::Callout => {
+                        let d = callout_d(
+                            s.width_mm,
+                            s.height_mm,
+                            if corner_r > 0.0 { corner_r } else { 2.5 },
+                        );
+                        let _ = write!(
+                            out,
+                            "<path d=\"{d}\" fill=\"{fill}\"{sattr} stroke-linejoin=\"round\"/>"
+                        );
+                    }
+                    ShapeKind::Bracket => {
+                        let d = bracket_curly_d(s.width_mm, s.height_mm);
+                        let _ = write!(
+                            out,
+                            "<path d=\"{d}\" fill=\"none\"{sattr} stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+                        );
+                    }
+                }
+                out.push_str("</g>");
+            }
+            SceneNode::VectorPath(vp) => {
+                if vp.anchors.is_empty() {
+                    return;
+                }
+                let wf = self.world_flipped(nid, &node);
+                let d = vector_path_d(&vp.anchors, vp.closed);
+                let fill = vp
+                    .fill
+                    .as_ref()
+                    .map(|p| self.paint(p))
+                    .unwrap_or_else(|| "none".into());
+                let stroke = if vp.stroke_pt > 0.0 {
+                    vp.stroke.as_ref().map(|p| self.paint(p))
+                } else {
+                    None
+                };
+                let sw = vp.stroke_pt * MM_PER_PT;
+                let _ = write!(
+                    out,
+                    "<g id=\"{}\" transform=\"{}\"{op}>",
+                    esc(nid.as_str()),
+                    matrix(&wf)
+                );
+                let _ = write!(out, "<path d=\"{d}\" fill=\"{fill}\"");
+                match &stroke {
+                    Some(c) => {
+                        let cap = vp.line_cap.map(|x| x.as_str()).unwrap_or("round");
+                        let join = vp.line_join.map(|x| x.as_str()).unwrap_or("round");
+                        let _ = write!(
+                            out,
+                            " stroke=\"{c}\" stroke-width=\"{}\" stroke-linecap=\"{cap}\" stroke-linejoin=\"{join}\"",
+                            n(sw)
+                        );
+                        if let Some(dash) = vp.dash.as_ref().filter(|d| !d.is_empty()) {
+                            let parts: Vec<String> = dash.iter().map(|v| n(*v)).collect();
+                            let _ = write!(out, " stroke-dasharray=\"{}\"", parts.join(" "));
+                        }
+                    }
+                    None => {
+                        out.push_str(" stroke=\"none\"");
+                    }
+                }
+                out.push_str("/>");
+                if !vp.closed && vp.anchors.len() >= 2 {
+                    if let Some(c) = &stroke {
+                        let marker_scale = (sw * 3.2).max(1.2);
+                        if let Some(marker) = vp.marker_start.filter(|m| *m != StrokeMarker::None)
+                        {
+                            let a0 = &vp.anchors[0];
+                            let a1 = &vp.anchors[1];
+                            let tip_pt = [a0.x, a0.y];
+                            let from_pt = match (a0.out_x, a0.out_y) {
+                                (Some(ox), Some(oy)) if (ox - a0.x).hypot(oy - a0.y) > 1e-4 => {
+                                    [ox, oy]
+                                }
+                                _ => match (a1.in_x, a1.in_y) {
+                                    (Some(ix), Some(iy))
+                                        if (ix - a0.x).hypot(iy - a0.y) > 1e-4 =>
+                                    {
+                                        [ix, iy]
+                                    }
+                                    _ => [a1.x, a1.y],
+                                },
+                            };
+                            emit_vector_marker(out, marker, from_pt, tip_pt, marker_scale, c, sw);
+                        }
+                        if let Some(marker) = vp.marker_end.filter(|m| *m != StrokeMarker::None) {
+                            let last = &vp.anchors[vp.anchors.len() - 1];
+                            let prev = &vp.anchors[vp.anchors.len() - 2];
+                            let tip_pt = [last.x, last.y];
+                            let from_pt = match (last.in_x, last.in_y) {
+                                (Some(ix), Some(iy))
+                                    if (ix - last.x).hypot(iy - last.y) > 1e-4 =>
+                                {
+                                    [ix, iy]
+                                }
+                                _ => match (prev.out_x, prev.out_y) {
+                                    (Some(ox), Some(oy))
+                                        if (ox - last.x).hypot(oy - last.y) > 1e-4 =>
+                                    {
+                                        [ox, oy]
+                                    }
+                                    _ => [prev.x, prev.y],
+                                },
+                            };
+                            emit_vector_marker(out, marker, from_pt, tip_pt, marker_scale, c, sw);
+                        }
                     }
                 }
                 out.push_str("</g>");
@@ -940,7 +1381,8 @@ pub fn metadata_for(doc: &FigSmithDocV1) -> PdfMetadata {
     }
 }
 
-/// External export formats (§1: svg, pdf, png, tiff; `plos-tiff` runs the 600→450→300 ladder).
+/// External export formats (`svg`, `pdf`, `png`, `tiff`, `plos-tiff`, `eps`, `eps-cmyk`,
+/// `pptx`, `jpeg`, `jpeg-cmyk`, `webp`, `ai-svg`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportKind {
     Svg,
@@ -948,6 +1390,13 @@ pub enum ExportKind {
     Png,
     Tiff,
     PlosTiff,
+    Eps,
+    EpsCmyk,
+    Pptx,
+    Jpeg,
+    JpegCmyk,
+    Webp,
+    AiSvg,
 }
 
 impl ExportKind {
@@ -958,22 +1407,37 @@ impl ExportKind {
             "png" => ExportKind::Png,
             "tiff" | "tif" => ExportKind::Tiff,
             "plos-tiff" => ExportKind::PlosTiff,
+            "eps" => ExportKind::Eps,
+            "eps-cmyk" => ExportKind::EpsCmyk,
+            "pptx" => ExportKind::Pptx,
+            "jpeg" | "jpg" => ExportKind::Jpeg,
+            "jpeg-cmyk" | "jpg-cmyk" => ExportKind::JpegCmyk,
+            "webp" => ExportKind::Webp,
+            "ai-svg" | "illustrator-svg" => ExportKind::AiSvg,
             _ => return None,
         })
     }
     pub fn extension(self) -> &'static str {
         match self {
-            ExportKind::Svg => "svg",
+            ExportKind::Svg | ExportKind::AiSvg => "svg",
             ExportKind::Pdf => "pdf",
             ExportKind::Png => "png",
             ExportKind::Tiff | ExportKind::PlosTiff => "tif",
+            ExportKind::Eps | ExportKind::EpsCmyk => "eps",
+            ExportKind::Pptx => "pptx",
+            ExportKind::Jpeg | ExportKind::JpegCmyk => "jpg",
+            ExportKind::Webp => "webp",
         }
     }
     pub fn target(self, dpi: Option<u32>) -> Target {
         match self {
-            ExportKind::Svg => Target::svg(),
-            ExportKind::Pdf => Target::pdf(),
-            ExportKind::Png => Target::raster(TargetFormat::Png, dpi.unwrap_or(300)),
+            ExportKind::Svg | ExportKind::AiSvg => Target::svg(),
+            ExportKind::Pdf | ExportKind::Eps | ExportKind::EpsCmyk | ExportKind::Pptx => {
+                Target::pdf()
+            }
+            ExportKind::Png | ExportKind::Jpeg | ExportKind::JpegCmyk | ExportKind::Webp => {
+                Target::raster(TargetFormat::Png, dpi.unwrap_or(300))
+            }
             ExportKind::Tiff | ExportKind::PlosTiff => {
                 Target::raster(TargetFormat::Tiff, dpi.unwrap_or(600))
             }
@@ -1022,7 +1486,7 @@ fn exp_err(e: figsmith_export::ExportError) -> Failure {
 
 fn verify_encoded(kind: ExportKind, bytes: &[u8]) -> bool {
     match kind {
-        ExportKind::Svg => {
+        ExportKind::Svg | ExportKind::AiSvg => {
             let s = String::from_utf8_lossy(bytes);
             s.contains("<svg")
                 && !s.contains("<foreignObject")
@@ -1033,6 +1497,12 @@ fn verify_encoded(kind: ExportKind, bytes: &[u8]) -> bool {
         ExportKind::Png => bytes.starts_with(b"\x89PNG\r\n\x1a\n"),
         ExportKind::Tiff | ExportKind::PlosTiff => {
             bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*")
+        }
+        ExportKind::Eps | ExportKind::EpsCmyk => bytes.starts_with(b"%!PS-Adobe-3.0 EPSF-3.0"),
+        ExportKind::Pptx => bytes.starts_with(b"PK\x03\x04"),
+        ExportKind::Jpeg | ExportKind::JpegCmyk => bytes.starts_with(b"\xFF\xD8"),
+        ExportKind::Webp => {
+            bytes.len() >= 16 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP"
         }
     }
 }
@@ -1114,6 +1584,69 @@ pub fn encode(
             let o = r.output;
             (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
         }
+        ExportKind::Eps | ExportKind::EpsCmyk => {
+            let md = metadata_for(doc);
+            let mut opts = EpsOptions::new(w, h);
+            opts.color_space = if kind == ExportKind::EpsCmyk {
+                EpsColorSpace::Cmyk
+            } else {
+                EpsColorSpace::Rgb
+            };
+            opts.title = md.title;
+            opts.attribution = md.attribution;
+            let b = exporter.export_eps(svg, &opts).map_err(exp_err)?;
+            (b, None, None)
+        }
+        ExportKind::Pptx => {
+            let mut opts = PptxOptions::new(w, h);
+            opts.png_dpi = dpi.unwrap_or(300);
+            opts.outline_svg_text = outline_text;
+            opts.metadata = metadata_for(doc);
+            let o = exporter.export_pptx(svg, &opts).map_err(exp_err)?;
+            (o.bytes, Some(opts.png_dpi), Some([o.png_width_px, o.png_height_px]))
+        }
+        ExportKind::Jpeg => {
+            let d = dpi.unwrap_or(spec.target_dpi);
+            let o = exporter
+                .export_jpeg(svg, &RasterOptions::new(artboard, raster_target(d)), 92)
+                .map_err(exp_err)?;
+            (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
+        }
+        ExportKind::JpegCmyk => {
+            let d = dpi.unwrap_or(spec.target_dpi);
+            let o = exporter
+                .export_cmyk_jpeg(
+                    svg,
+                    &RasterOptions::new(artboard, raster_target(d)),
+                    92,
+                    GcrParams::offset_coated(),
+                )
+                .map_err(exp_err)?;
+            (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
+        }
+        ExportKind::Webp => {
+            let d = dpi.unwrap_or(spec.target_dpi);
+            let o = exporter
+                .export_webp(svg, &RasterOptions::new(artboard, raster_target(d)))
+                .map_err(exp_err)?;
+            (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
+        }
+        ExportKind::AiSvg => {
+            let roundtrip_json = figsmith_core::io::encode_plain(doc)
+                .ok()
+                .and_then(|b| String::from_utf8(b).ok());
+            let opts = IllustratorSvgOptions {
+                width_mm: w,
+                height_mm: h,
+                title: doc.title.clone(),
+                journal_preset: Some(doc.journal_preset.as_str().to_owned()),
+                preserve_editable_text: !outline_text,
+                embed_figsmith_roundtrip_json: roundtrip_json,
+                include_inkscape_layer_attrs: true,
+            };
+            let s = exporter.export_illustrator_svg(svg, &opts).map_err(exp_err)?;
+            (s.into_bytes(), None, None)
+        }
     };
     let format_ok = verify_encoded(kind, &bytes);
     Ok(Encoded {
@@ -1190,5 +1723,142 @@ mod tests {
         .unwrap();
         assert_eq!(vb, [0.0, 0.0, 10.0, 20.0]);
         assert!(body.contains("id=\"n1-g\"") && body.contains("url(#n1-g)"));
+    }
+
+    #[test]
+    fn vector_path_and_extended_shapes_render_and_encode_all_expanded_formats() {
+        use figsmith_core::schema::{
+            id, PathLineCap, PathLineJoin, Preset, ShapeNode, VectorPathNode,
+        };
+
+        let mut doc = FigSmithDocV1::new_empty(id("vec-test"), "Vector Test", Preset::Nature1Col, 60.0);
+        let layer_id = doc.layers[0].id.clone();
+
+        let vp_id = id("vp1");
+        doc.nodes.insert(
+            vp_id.clone(),
+            SceneNode::VectorPath(VectorPathNode {
+                id: vp_id.clone(),
+                name: "Path 1".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [10.0, 10.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: true,
+                flip_y: false,
+                shadow: false,
+                anchors: vec![
+                    PathAnchor {
+                        x: 0.0,
+                        y: 0.0,
+                        in_x: None,
+                        in_y: None,
+                        out_x: Some(5.0),
+                        out_y: Some(0.0),
+                        smooth: Some(true),
+                    },
+                    PathAnchor {
+                        x: 20.0,
+                        y: 12.0,
+                        in_x: Some(15.0),
+                        in_y: Some(12.0),
+                        out_x: None,
+                        out_y: None,
+                        smooth: Some(true),
+                    },
+                ],
+                closed: false,
+                fill: None,
+                stroke: Some(Paint::new("#DE7454").unwrap()),
+                stroke_pt: 1.2,
+                dash: Some(vec![2.0, 1.0]),
+                line_cap: Some(PathLineCap::Square),
+                line_join: Some(PathLineJoin::Bevel),
+                marker_start: Some(StrokeMarker::Circle),
+                marker_end: Some(StrokeMarker::Arrow),
+            }),
+        );
+        doc.layers[0].roots.push(vp_id);
+
+        for (sid, kind, sides, ratio) in [
+            ("poly1", ShapeKind::Polygon, Some(6), None),
+            ("star1", ShapeKind::Star, Some(5), Some(0.45)),
+            ("call1", ShapeKind::Callout, None, None),
+            ("brkt1", ShapeKind::Bracket, None, None),
+        ] {
+            let nid = id(sid);
+            doc.nodes.insert(
+                nid.clone(),
+                SceneNode::Shape(ShapeNode {
+                    id: nid.clone(),
+                    name: sid.into(),
+                    visible: true,
+                    locked: false,
+                    opacity: 1.0,
+                    credit_ids: vec![],
+                    origin_mm: [35.0, 10.0],
+                    rotation_deg: 0.0,
+                    scale: 1.0,
+                    flip_x: false,
+                    flip_y: false,
+                    shadow: false,
+                    kind,
+                    width_mm: 16.0,
+                    height_mm: 12.0,
+                    radius_mm: 0.0,
+                    fill: if kind == ShapeKind::Bracket {
+                        None
+                    } else {
+                        Some(Paint::new("#6794B8").unwrap())
+                    },
+                    stroke: Some(Paint::new("#1A1917").unwrap()),
+                    stroke_pt: 1.0,
+                    stroke_dash: None,
+                    corner_radius_mm: Some(2.0),
+                    dash: Some(vec![1.5, 0.75]),
+                    sides,
+                    inner_radius_ratio: ratio,
+                }),
+            );
+            doc.layers[0].roots.push(nid);
+        }
+
+        let _ = layer_id;
+        let inputs = RenderInputs {
+            catalog: None,
+            workspace: None,
+            overlay: Overlay::None,
+            report: None,
+        };
+        let lowered = lower(&doc, &inputs).expect("lower vector + extended shapes");
+        assert!(lowered.svg.contains("id=\"vp1\""));
+        assert!(lowered.svg.contains("stroke-linecap=\"square\""));
+        assert!(lowered.svg.contains("stroke-linejoin=\"bevel\""));
+        assert!(lowered.svg.contains("stroke-dasharray=\"2 1\""));
+        assert!(lowered.svg.contains("<circle "));
+        assert!(lowered.svg.contains("matrix(-1 0 0 1")); // flip_x applied
+        assert!(lowered.svg.contains("id=\"poly1\""));
+        assert!(lowered.svg.contains("id=\"star1\""));
+        assert!(lowered.svg.contains("id=\"call1\""));
+        assert!(lowered.svg.contains("id=\"brkt1\""));
+
+        // Verify every expanded ExportKind encodes and passes format verification
+        for (kind, dpi) in [
+            (ExportKind::Eps, None),
+            (ExportKind::EpsCmyk, None),
+            (ExportKind::Pptx, Some(150)),
+            (ExportKind::Jpeg, Some(150)),
+            (ExportKind::JpegCmyk, Some(150)),
+            (ExportKind::Webp, Some(150)),
+            (ExportKind::AiSvg, None),
+        ] {
+            let enc = encode(&doc, &lowered.svg, kind, dpi, false)
+                .unwrap_or_else(|e| panic!("encode {kind:?} failed: {e:?}"));
+            assert!(enc.format_ok, "format_ok failed for {kind:?}");
+            assert!(!enc.bytes.is_empty(), "empty bytes for {kind:?}");
+        }
     }
 }

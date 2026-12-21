@@ -6,6 +6,7 @@ import {
   AlertCircle,
   AlertTriangle,
   Boxes,
+  Braces,
   Check,
   ChevronDown,
   Circle,
@@ -19,25 +20,33 @@ import {
   Grid2x2,
   Grid3x3,
   Hand,
+  Hexagon,
   House,
   LayoutGrid,
   LockKeyhole,
   Menu,
+  MessageSquare,
   Minus,
   Moon,
   MoreHorizontal,
+  MousePointer,
   MousePointer2,
   MoveUpRight,
   Network,
   PanelLeft,
   PanelRight,
+  Pencil,
+  PenTool,
+  Pipette,
   Plus,
   Redo2,
   RefreshCw,
+  Ruler,
   Search,
   ShieldCheck,
   ShieldHalf,
   Square,
+  Star,
   Sun,
   Terminal,
   Type,
@@ -78,9 +87,10 @@ import {
 import { useViewport, viewport } from "../state/viewport";
 import type { StudioMode } from "../templates/templates";
 import { FigSmithMark } from "./BrandMark";
-import { COMMANDS, shortcutLabel } from "./commands";
 import type { StudioLayout } from "./layout";
+import { markOnboardingDone } from "./OnboardingChecklist";
 import { useReportState } from "./ReviewerSheet";
+import { RichTooltip } from "./RichTooltip";
 
 const MODES: { id: StudioMode; label: string; icon: typeof Network; hint: string }[] = [
   {
@@ -160,10 +170,6 @@ function handleHeaderDoubleClick(e: React.MouseEvent<HTMLElement>) {
   void tauriWin?.toggleMaximize?.();
 }
 
-function sc(id: string) {
-  return shortcutLabel(COMMANDS.find((c) => c.id === id)?.keys);
-}
-
 // =========================================================================================
 // 1. 54 px Pixelogy-Matched Draggable Header
 // =========================================================================================
@@ -215,27 +221,29 @@ export function Header({ layout }: { layout: StudioLayout }) {
           </span>
         </div>
 
-        <button
-          type="button"
-          className={`icon ${leftCollapsed ? "" : ""}`}
-          title={leftCollapsed ? "Expand sidebar (⌘\\)" : "Collapse sidebar (⌘\\)"}
-          aria-label="Toggle sidebar"
-          aria-pressed={!leftCollapsed}
-          onClick={() => studio.set({ leftCollapsed: !leftCollapsed })}
-        >
-          {leftCollapsed ? <Menu size={16} /> : <PanelLeft size={16} />}
-        </button>
+        <RichTooltip id="toggle-sidebar" placement="bottom">
+          <button
+            type="button"
+            className={`icon ${leftCollapsed ? "" : ""}`}
+            aria-label="Toggle sidebar"
+            aria-pressed={!leftCollapsed}
+            onClick={() => studio.set({ leftCollapsed: !leftCollapsed })}
+          >
+            {leftCollapsed ? <Menu size={16} /> : <PanelLeft size={16} />}
+          </button>
+        </RichTooltip>
 
-        <button
-          type="button"
-          className={`icon ${view === "home" ? "active" : ""}`}
-          title="Home workspace (preserves open figure for Resume)"
-          aria-label="Home"
-          data-testid="header-home-btn"
-          onClick={() => (view === "home" && hasActiveDoc ? studio.set({ view: "studio" }) : goHome())}
-        >
-          <House size={16} />
-        </button>
+        <RichTooltip id="home" placement="bottom">
+          <button
+            type="button"
+            className={`icon ${view === "home" ? "active" : ""}`}
+            aria-label="Home"
+            data-testid="header-home-btn"
+            onClick={() => (view === "home" && hasActiveDoc ? studio.set({ view: "studio" }) : goHome())}
+          >
+            <House size={16} />
+          </button>
+        </RichTooltip>
 
         {hasActiveDoc && layout.header.showTitle && (
           <div className="doc-title-wrap" data-tauri-drag-region="">
@@ -272,33 +280,35 @@ export function Header({ layout }: { layout: StudioLayout }) {
                 {dirty && <i className="dirty-dot" aria-label="Unsaved changes" />}
               </button>
             )}
-            <button
-              type="button"
-              className="icon xs new-tab-btn"
-              title="New figure tab (⌘T)"
-              aria-label="New figure tab"
-              data-testid="header-new-tab-btn"
-              onClick={() => newBlankDocument("pathway")}
-            >
-              <Plus size={14} />
-            </button>
+            <RichTooltip id="new-tab" placement="bottom">
+              <button
+                type="button"
+                className="icon xs new-tab-btn"
+                aria-label="New figure tab"
+                data-testid="header-new-tab-btn"
+                onClick={() => newBlankDocument("pathway")}
+              >
+                <Plus size={14} />
+              </button>
+            </RichTooltip>
           </div>
         )}
       </div>
 
       {/* Center: Pixelogy signature 32 px Search commands ⌘ K pill */}
-      <button
-        type="button"
-        className="cmd-search"
-        data-testid="header-command-search"
-        title={`Search commands (${sc("palette") || "⌘ K"})`}
-        aria-label="Search commands"
-        onClick={() => studio.set({ paletteOpen: true })}
-      >
-        <Search size={15} />
-        <span>Search commands</span>
-        <kbd>{env.isMac ? "⌘ K" : "Ctrl K"}</kbd>
-      </button>
+      <RichTooltip id="command-palette" placement="bottom">
+        <button
+          type="button"
+          className="cmd-search"
+          data-testid="header-command-search"
+          aria-label="Search commands"
+          onClick={() => studio.set({ paletteOpen: true })}
+        >
+          <Search size={15} />
+          <span>Search commands</span>
+          <kbd>{env.isMac ? "⌘ K" : "Ctrl K"}</kbd>
+        </button>
+      </RichTooltip>
 
       {/* Right: Privacy pill, divider, theme toggle, Help ?, >_ Copilot ⌘J, quiet Reviewer #2 */}
       <div className="header-right" data-tauri-drag-region="">
@@ -354,58 +364,66 @@ export function Header({ layout }: { layout: StudioLayout }) {
 
         <i className="divider" data-tauri-drag-region="" />
 
-        <button
-          type="button"
-          className="icon"
-          title={chrome === "dark" ? "Switch to Light Print" : "Switch to Dark Studio"}
-          aria-label={chrome === "dark" ? "Light Print" : "Dark Studio"}
-          data-testid="header-theme-toggle"
-          onClick={() => studio.set({ chrome: chrome === "dark" ? "light" : "dark" })}
-        >
-          {chrome === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
+        <RichTooltip id="theme-toggle" placement="bottom">
+          <button
+            type="button"
+            className="icon"
+            aria-label={chrome === "dark" ? "Light Print" : "Dark Studio"}
+            data-testid="header-theme-toggle"
+            onClick={() => studio.set({ chrome: chrome === "dark" ? "light" : "dark" })}
+          >
+            {chrome === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+        </RichTooltip>
 
-        <button
-          type="button"
-          className="icon"
-          title="Keyboard shortcuts & help (?)"
-          aria-label="Help and shortcuts"
-          onClick={() => studio.set({ shortcutsOpen: true })}
-        >
-          <CircleHelp size={16} />
-        </button>
+        <RichTooltip id="guidebook" placement="bottom">
+          <button
+            type="button"
+            className="icon"
+            aria-label="Field Guide and help"
+            data-testid="header-guidebook-btn"
+            onClick={() => studio.set({ guidebookOpen: true, guidebookChapter: null })}
+          >
+            <CircleHelp size={16} />
+          </button>
+        </RichTooltip>
 
-        <button
-          id="personal-ai-trigger"
-          type="button"
-          className={`ai-pill ${aiOpen ? "active" : ""}`}
-          aria-label="Copilot"
-          aria-pressed={aiOpen}
-          title="Personal AI Copilot & MCP Hub (⌘J)"
-          data-testid="header-copilot-btn"
-          onClick={() => studio.set({ aiDrawerOpen: !aiOpen })}
-        >
-          <Terminal size={15} />
-          {!condense && (
-            <>
-              <span>Copilot</span>
-              <kbd>{env.isMac ? "⌘ J" : "Ctrl J"}</kbd>
-            </>
-          )}
-        </button>
+        <RichTooltip id="copilot" placement="bottom">
+          <button
+            id="personal-ai-trigger"
+            type="button"
+            className={`ai-pill ${aiOpen ? "active" : ""}`}
+            aria-label="Copilot"
+            aria-pressed={aiOpen}
+            data-testid="header-copilot-btn"
+            onClick={() => studio.set({ aiDrawerOpen: !aiOpen })}
+          >
+            <Terminal size={15} />
+            {!condense && (
+              <>
+                <span>Copilot</span>
+                <kbd>{env.isMac ? "⌘ J" : "Ctrl J"}</kbd>
+              </>
+            )}
+          </button>
+        </RichTooltip>
 
-        <button
-          type="button"
-          className={`reviewer-header-btn ${reviewerOpen ? "active" : ""}`}
-          disabled={!canReview}
-          title={canReview ? "Reviewer #2 Checks & Credits" : "Open a figure to run Reviewer #2"}
-          aria-label="Reviewer #2"
-          data-testid="header-reviewer-btn"
-          onClick={() => studio.set({ reviewerOpen: !reviewerOpen, reviewerTab: "checks" })}
-        >
-          <ShieldCheck size={15} />
-          {!condense && <span>Reviewer #2</span>}
-        </button>
+        <RichTooltip id="reviewer2" placement="bottom">
+          <button
+            type="button"
+            className={`reviewer-header-btn ${reviewerOpen ? "active" : ""}`}
+            disabled={!canReview}
+            aria-label="Reviewer #2"
+            data-testid="header-reviewer-btn"
+            onClick={() => {
+              markOnboardingDone("run-reviewer");
+              studio.set({ reviewerOpen: !reviewerOpen, reviewerTab: "checks" });
+            }}
+          >
+            <ShieldCheck size={15} />
+            {!condense && <span>Reviewer #2</span>}
+          </button>
+        </RichTooltip>
       </div>
     </header>
   );
@@ -479,6 +497,7 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
   const mode = useStudio((s) => s.mode);
   const tool = useStudio((s) => s.tool);
   const showGrid = useStudio((s) => s.showGrid);
+  const showRulers = useStudio((s) => s.showRulers);
   const inspectorHidden = useStudio((s) => s.inspectorHidden);
   const inspectorOpen = useStudio((s) => s.inspectorOpen);
   const reviewerOpen = useStudio((s) => s.reviewerOpen);
@@ -490,7 +509,7 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
   );
   const { report, checking } = useReportState();
 
-  const [menu, setMenu] = useState<null | "mode" | "shape" | "plate" | "export" | "more">(null);
+  const [menu, setMenu] = useState<null | "mode" | "shape" | "plate" | "more">(null);
   const close = () => setMenu(null);
 
   useEffect(() => {
@@ -623,126 +642,189 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
       <i className="divider" />
 
       {/* Primary drawing tools */}
-      <button
-        type="button"
-        className={`icon ${tool === "select" ? "active" : ""}`}
-        aria-label="Select (V)"
-        aria-pressed={tool === "select"}
-        title="Select (V)"
-        data-testid="tool-select"
-        onClick={() => setTool("select")}
-      >
-        <MousePointer2 size={16} />
-      </button>
+      <RichTooltip id="select" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "select" ? "active" : ""}`}
+          aria-label="Select (V)"
+          aria-pressed={tool === "select"}
+          data-testid="tool-select"
+          onClick={() => setTool("select")}
+        >
+          <MousePointer2 size={16} />
+        </button>
+      </RichTooltip>
 
-      <button
-        type="button"
-        className={`icon ${tool === "hand" ? "active" : ""}`}
-        aria-label="Hand pan (H)"
-        aria-pressed={tool === "hand"}
-        title="Hand / Pan (H · hold Space)"
-        data-testid="tool-hand"
-        onClick={() => setTool("hand")}
-      >
-        <Hand size={16} />
-      </button>
+      <RichTooltip id="direct-select" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "direct-select" ? "active" : ""}`}
+          aria-label="Direct Select (A)"
+          aria-pressed={tool === "direct-select"}
+          data-testid="tool-direct-select"
+          onClick={() => setTool("direct-select")}
+        >
+          <MousePointer size={15} />
+        </button>
+      </RichTooltip>
 
-      <button
-        type="button"
-        className={`icon ${tool === "text" ? "active" : ""}`}
-        aria-label="Text (T)"
-        aria-pressed={tool === "text"}
-        title="Text label (T)"
-        data-testid="tool-text"
-        onClick={() => setTool("text")}
-      >
-        <Type size={16} />
-      </button>
+      <RichTooltip id="hand" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "hand" ? "active" : ""}`}
+          aria-label="Hand pan (H)"
+          aria-pressed={tool === "hand"}
+          data-testid="tool-hand"
+          onClick={() => setTool("hand")}
+        >
+          <Hand size={16} />
+        </button>
+      </RichTooltip>
 
-      <button
-        type="button"
-        className={`icon ${tool === "connector" ? "active" : ""}`}
-        aria-label="Curved Arrow (L)"
-        aria-pressed={tool === "connector"}
-        title="SBGN Curved Arrow / Connector (L)"
-        data-testid="tool-connector"
-        onClick={() => setTool("connector")}
-      >
-        <MoveUpRight size={16} />
-      </button>
+      <RichTooltip id="pen" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "pen" ? "active" : ""}`}
+          aria-label="Pen tool (P)"
+          aria-pressed={tool === "pen"}
+          data-testid="tool-pen"
+          onClick={() => setTool("pen")}
+        >
+          <PenTool size={15} />
+        </button>
+      </RichTooltip>
 
-      <button
-        type="button"
-        className={`icon ${tool === "membrane" ? "active" : ""}`}
-        aria-label="Membrane (M)"
-        aria-pressed={tool === "membrane"}
-        title="Phospholipid Bilayer (M)"
-        data-testid="tool-membrane"
-        onClick={() => setTool("membrane")}
-      >
-        <Waves size={16} />
-      </button>
+      {!layout.ribbon.collapseSecondary && (
+        <RichTooltip id="pencil" placement="bottom">
+          <button
+            type="button"
+            className={`icon ${tool === "pencil" ? "active" : ""}`}
+            aria-label="Pencil freehand (B)"
+            aria-pressed={tool === "pencil"}
+            data-testid="tool-pencil"
+            onClick={() => setTool("pencil")}
+          >
+            <Pencil size={15} />
+          </button>
+        </RichTooltip>
+      )}
 
-      <button
-        type="button"
-        className={`icon ${tool === "dna" ? "active" : ""}`}
-        aria-label="B-DNA (D)"
-        aria-pressed={tool === "dna"}
-        title="B-DNA Double Helix (D)"
-        data-testid="tool-dna"
-        onClick={() => setTool("dna")}
-      >
-        <Dna size={16} />
-      </button>
+      <RichTooltip id="text" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "text" ? "active" : ""}`}
+          aria-label="Text (T)"
+          aria-pressed={tool === "text"}
+          data-testid="tool-text"
+          onClick={() => setTool("text")}
+        >
+          <Type size={16} />
+        </button>
+      </RichTooltip>
 
-      {/* Secondary tools: Shape ▾, Plate, Import SVG — collapse to More on very narrow viewports */}
+      <RichTooltip id="connector" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "connector" ? "active" : ""}`}
+          aria-label="Curved Arrow (L)"
+          aria-pressed={tool === "connector"}
+          data-testid="tool-connector"
+          onClick={() => setTool("connector")}
+        >
+          <MoveUpRight size={16} />
+        </button>
+      </RichTooltip>
+
+      <RichTooltip id="membrane" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "membrane" ? "active" : ""}`}
+          aria-label="Membrane (M)"
+          aria-pressed={tool === "membrane"}
+          data-testid="tool-membrane"
+          onClick={() => setTool("membrane")}
+        >
+          <Waves size={16} />
+        </button>
+      </RichTooltip>
+
+      <RichTooltip id="dna" placement="bottom">
+        <button
+          type="button"
+          className={`icon ${tool === "dna" ? "active" : ""}`}
+          aria-label="B-DNA (D)"
+          aria-pressed={tool === "dna"}
+          data-testid="tool-dna"
+          onClick={() => setTool("dna")}
+        >
+          <Dna size={16} />
+        </button>
+      </RichTooltip>
+
+      {/* Secondary tools: Shape ▾, Eyedropper, Plate, Import — collapse to More on narrower viewports */}
       {!layout.ribbon.collapseSecondary ? (
         <>
           <div className="menu-anchor">
-            <button
-              type="button"
-              className={`ribbon-split ${menu === "shape" ? "active" : ""}`}
-              data-menu-trigger
-              data-testid="tool-shapes"
-              aria-haspopup="menu"
-              aria-expanded={menu === "shape"}
-              aria-label="Shape and labware"
-              title="Shapes, Panel Frame & Labware"
-              onClick={() => setMenu(menu === "shape" ? null : "shape")}
-            >
-              <Square size={15} />
-              <ChevronDown size={11} />
-            </button>
+            <RichTooltip id="shapes" placement="bottom">
+              <button
+                type="button"
+                className={`ribbon-split ${menu === "shape" || ["polygon", "star", "bracket", "callout", "frame"].includes(tool) ? "active" : ""}`}
+                data-menu-trigger
+                data-testid="tool-shapes"
+                aria-haspopup="menu"
+                aria-expanded={menu === "shape"}
+                aria-label="Shape and labware"
+                onClick={() => setMenu(menu === "shape" ? null : "shape")}
+              >
+                <Square size={15} />
+                <ChevronDown size={11} />
+              </button>
+            </RichTooltip>
             {menu === "shape" && <ShapesMenu close={close} />}
           </div>
 
-          <div className="menu-anchor">
+          <RichTooltip id="eyedropper" placement="bottom">
             <button
               type="button"
-              className={`icon ${menu === "plate" ? "active" : ""}`}
-              data-menu-trigger
-              data-testid="tool-plate"
-              aria-haspopup="menu"
-              aria-expanded={menu === "plate"}
-              aria-label="Insert microplate"
-              title="Insert Microplate (6 / 12 / 24 / 48 / 96 / 384-well)"
-              onClick={() => setMenu(menu === "plate" ? null : "plate")}
+              className={`icon ${tool === "eyedropper" ? "active" : ""}`}
+              aria-label="Eyedropper (I)"
+              aria-pressed={tool === "eyedropper"}
+              data-testid="tool-eyedropper"
+              onClick={() => setTool("eyedropper")}
             >
-              <Grid3x3 size={16} />
+              <Pipette size={15} />
             </button>
+          </RichTooltip>
+
+          <div className="menu-anchor">
+            <RichTooltip id="plate" placement="bottom">
+              <button
+                type="button"
+                className={`icon ${menu === "plate" ? "active" : ""}`}
+                data-menu-trigger
+                data-testid="tool-plate"
+                aria-haspopup="menu"
+                aria-expanded={menu === "plate"}
+                aria-label="Insert microplate"
+                onClick={() => setMenu(menu === "plate" ? null : "plate")}
+              >
+                <Grid3x3 size={16} />
+              </button>
+            </RichTooltip>
             {menu === "plate" && <PlateInsertMenu close={close} />}
           </div>
 
-          <button
-            type="button"
-            className="icon"
-            aria-label="Import SVG"
-            title="Import Editable SVG (Illustrator / Artcraft / Inkscape)"
-            data-testid="tool-import-svg"
-            onClick={() => void A.importSvgFile()}
-          >
-            <FileUp size={16} />
-          </button>
+          <RichTooltip id="import-svg" placement="bottom">
+            <button
+              type="button"
+              className="icon"
+              aria-label="Import file or data"
+              data-testid="tool-import-svg"
+              onClick={() => void A.openDocument()}
+            >
+              <FileUp size={16} />
+            </button>
+          </RichTooltip>
         </>
       ) : (
         <div className="menu-anchor">
@@ -759,6 +841,13 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
           </button>
           {menu === "more" && (
             <div className="menu left" role="menu" aria-label="More drawing tools">
+              <button type="button" role="menuitem" onClick={() => setTool("pencil")}>
+                <Pencil size={14} /> Pencil Freehand <kbd className="ml-auto">B</kbd>
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("eyedropper")}>
+                <Pipette size={14} /> Eyedropper <kbd className="ml-auto">I</kbd>
+              </button>
+              <hr />
               <button type="button" role="menuitem" onClick={() => (A.addBrush("rect"), close())}>
                 <Square size={14} /> Rectangle <kbd className="ml-auto">R</kbd>
               </button>
@@ -768,6 +857,18 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
               <button type="button" role="menuitem" onClick={() => (A.addBrush("line"), close())}>
                 <Minus size={14} /> Line <kbd className="ml-auto">⇧L</kbd>
               </button>
+              <button type="button" role="menuitem" onClick={() => setTool("polygon")}>
+                <Hexagon size={14} /> Polygon
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("star")}>
+                <Star size={14} /> Star
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("bracket")}>
+                <Braces size={14} /> Bracket
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("callout")}>
+                <MessageSquare size={14} /> Callout
+              </button>
               <button type="button" role="menuitem" onClick={() => setTool("frame")}>
                 <Frame size={14} /> Panel Frame <kbd className="ml-auto">F</kbd>
               </button>
@@ -775,8 +876,8 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
               <button type="button" role="menuitem" onClick={() => (A.addBrush("plate", { format: 96 }), close())}>
                 <Grid3x3 size={14} /> 96-well Microplate
               </button>
-              <button type="button" role="menuitem" onClick={() => (void A.importSvgFile(), close())}>
-                <FileUp size={14} /> Import SVG…
+              <button type="button" role="menuitem" onClick={() => (void A.openDocument(), close())}>
+                <FileUp size={14} /> Import SVG / Data / File…
               </button>
             </div>
           )}
@@ -786,143 +887,169 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
       <i className="divider" />
 
       {/* Undo / Redo */}
-      <button
-        type="button"
-        className="icon"
-        aria-label="Undo"
-        title={`Undo (${sc("undo")})`}
-        disabled={!docStore.canUndo}
-        onClick={() => docStore.undo()}
-      >
-        <Undo2 size={16} />
-      </button>
-      <button
-        type="button"
-        className="icon"
-        aria-label="Redo"
-        title={`Redo (${sc("redo")})`}
-        disabled={!docStore.canRedo}
-        onClick={() => docStore.redo()}
-      >
-        <Redo2 size={16} />
-      </button>
+      <RichTooltip id="undo" placement="bottom">
+        <button
+          type="button"
+          className="icon"
+          aria-label="Undo"
+          disabled={!docStore.canUndo}
+          onClick={() => docStore.undo()}
+        >
+          <Undo2 size={16} />
+        </button>
+      </RichTooltip>
+      <RichTooltip id="redo" placement="bottom">
+        <button
+          type="button"
+          className="icon"
+          aria-label="Redo"
+          disabled={!docStore.canRedo}
+          onClick={() => docStore.redo()}
+        >
+          <Redo2 size={16} />
+        </button>
+      </RichTooltip>
 
-      {/* Right cluster: Zoom (− 100% + Fit), Grid, Reviewer #2 score pill, crisp white Export CTA, Inspector toggle */}
+      {/* Right cluster: Zoom (− 100% + Fit), Rulers, Grid, Reviewer #2 score pill, Animate, Export Hub CTA, Inspector toggle */}
       <div className="ribbon-right">
         <div className="ribbon-zoom" role="group" aria-label="Canvas zoom">
-          <button
-            type="button"
-            className="icon sm"
-            aria-label="Zoom out"
-            title={`Zoom out (${sc("zoom-out")})`}
-            onClick={() => zoomBy(0.8)}
-          >
-            <Minus size={14} />
-          </button>
-          <button
-            type="button"
-            className="ribbon-zoom-pct mono"
-            aria-label={`Zoom ${zoomPct} percent, reset to 100 percent`}
-            title={`Actual print size 100% (${sc("actual")})`}
-            data-testid="ribbon-zoom-pct"
-            onClick={actualSheet}
-          >
-            {zoomPct}%
-          </button>
-          <button
-            type="button"
-            className="icon sm"
-            aria-label="Zoom in"
-            title={`Zoom in (${sc("zoom-in")})`}
-            onClick={() => zoomBy(1.25)}
-          >
-            <Plus size={14} />
-          </button>
-          <button
-            type="button"
-            className="ribbon-fit"
-            aria-label="Fit to canvas"
-            title={`Fit artboard (${sc("fit")})`}
-            data-testid="ribbon-fit-btn"
-            onClick={fitSheet}
-          >
-            Fit
-          </button>
+          <RichTooltip id="zoom-out" placement="bottom">
+            <button
+              type="button"
+              className="icon sm"
+              aria-label="Zoom out"
+              onClick={() => zoomBy(0.8)}
+            >
+              <Minus size={14} />
+            </button>
+          </RichTooltip>
+          <RichTooltip id="zoom-100" placement="bottom">
+            <button
+              type="button"
+              className="ribbon-zoom-pct mono"
+              aria-label={`Zoom ${zoomPct} percent, reset to 100 percent`}
+              data-testid="ribbon-zoom-pct"
+              onClick={actualSheet}
+            >
+              {zoomPct}%
+            </button>
+          </RichTooltip>
+          <RichTooltip id="zoom-in" placement="bottom">
+            <button
+              type="button"
+              className="icon sm"
+              aria-label="Zoom in"
+              onClick={() => zoomBy(1.25)}
+            >
+              <Plus size={14} />
+            </button>
+          </RichTooltip>
+          <RichTooltip id="zoom-fit" placement="bottom">
+            <button
+              type="button"
+              className="ribbon-fit"
+              aria-label="Fit to canvas"
+              data-testid="ribbon-fit-btn"
+              onClick={fitSheet}
+            >
+              Fit
+            </button>
+          </RichTooltip>
         </div>
 
-        <button
-          type="button"
-          className={`icon ${showGrid ? "active" : ""}`}
-          aria-label="Grid"
-          aria-pressed={showGrid}
-          title="Toggle 1 mm Artboard Grid"
-          data-testid="ribbon-grid-btn"
-          onClick={() => studio.set({ showGrid: !showGrid })}
-        >
-          <Grid2x2 size={16} />
-        </button>
+        <RichTooltip id="rulers-toggle" placement="bottom">
+          <button
+            type="button"
+            className={`icon ${showRulers ? "active" : ""}`}
+            aria-label="Toggle rulers"
+            aria-pressed={showRulers}
+            data-testid="ribbon-rulers-btn"
+            onClick={() => studio.set({ showRulers: !showRulers })}
+          >
+            <Ruler size={15} />
+          </button>
+        </RichTooltip>
 
-        <button
-          type="button"
-          className={`reviewer-pill ${scoreTone} ${reviewerOpen ? "active" : ""}`}
-          data-testid="ribbon-reviewer-pill"
-          aria-label={`Reviewer #2 preflight: ${scoreText}`}
-          title="Open Reviewer #2 Checks & Credits"
-          onClick={() => studio.set({ reviewerOpen: !reviewerOpen, reviewerTab: "checks" })}
-        >
-          {scoreTone === "green" ? (
-            <Check size={13} strokeWidth={2.3} />
-          ) : scoreTone === "danger" ? (
-            <AlertCircle size={13} />
-          ) : scoreTone === "amber" ? (
-            <AlertTriangle size={13} />
-          ) : (
-            <Clock3 size={13} />
-          )}
-          <span className="mono">{scoreText}</span>
-        </button>
+        <RichTooltip id="grid-toggle" placement="bottom">
+          <button
+            type="button"
+            className={`icon ${showGrid ? "active" : ""}`}
+            aria-label="Grid"
+            aria-pressed={showGrid}
+            data-testid="ribbon-grid-btn"
+            onClick={() => studio.set({ showGrid: !showGrid })}
+          >
+            <Grid2x2 size={16} />
+          </button>
+        </RichTooltip>
 
-        <button
-          type="button"
-          className={`animate-pill ${motionDockOpen ? "active" : ""}`}
-          data-testid="ribbon-animate-btn"
-          aria-pressed={motionDockOpen}
-          aria-label="Animate timeline"
-          title={`Motion Studio Timeline (${sc("toggle-motion-dock")})`}
-          onClick={() => toggleMotionDock()}
-        >
-          <Clapperboard size={14} />
-          {!layout.ribbon.modeMenu && <span>Animate</span>}
-          {hasMotion && <i className="led on" aria-hidden="true" />}
-        </button>
+        <RichTooltip id="reviewer2" placement="bottom">
+          <button
+            type="button"
+            className={`reviewer-pill ${scoreTone} ${reviewerOpen ? "active" : ""}`}
+            data-testid="ribbon-reviewer-pill"
+            aria-label={`Reviewer #2 preflight: ${scoreText}`}
+            onClick={() => {
+              markOnboardingDone("run-reviewer");
+              studio.set({ reviewerOpen: !reviewerOpen, reviewerTab: "checks" });
+            }}
+          >
+            {scoreTone === "green" ? (
+              <Check size={13} strokeWidth={2.3} />
+            ) : scoreTone === "danger" ? (
+              <AlertCircle size={13} />
+            ) : scoreTone === "amber" ? (
+              <AlertTriangle size={13} />
+            ) : (
+              <Clock3 size={13} />
+            )}
+            <span className="mono">{scoreText}</span>
+          </button>
+        </RichTooltip>
 
-        <div className="menu-anchor">
+        <RichTooltip id="animate-toggle" placement="bottom">
+          <button
+            type="button"
+            className={`animate-pill ${motionDockOpen ? "active" : ""}`}
+            data-testid="ribbon-animate-btn"
+            aria-pressed={motionDockOpen}
+            aria-label="Animate timeline"
+            onClick={() => {
+              markOnboardingDone("try-motion");
+              toggleMotionDock();
+            }}
+          >
+            <Clapperboard size={14} />
+            {!layout.ribbon.modeMenu && <span>Animate</span>}
+            {hasMotion && <i className="led on" aria-hidden="true" />}
+          </button>
+        </RichTooltip>
+
+        <RichTooltip id="export-hub" placement="bottom">
           <button
             type="button"
             className="primary ribbon-export"
-            data-menu-trigger
             data-testid="ribbon-export-btn"
-            aria-haspopup="menu"
-            aria-expanded={menu === "export"}
-            onClick={() => setMenu(menu === "export" ? null : "export")}
+            aria-haspopup="dialog"
+            onClick={() => studio.set({ exportHubOpen: true, exportHubTab: "journal" })}
           >
             <Upload size={14} strokeWidth={2} />
             <span>Export</span>
           </button>
-          {menu === "export" && <ExportMenu close={close} />}
-        </div>
+        </RichTooltip>
 
-        <button
-          type="button"
-          className={`icon ${isInspectorVisible ? "active" : ""}`}
-          aria-label="Toggle inspector"
-          aria-pressed={isInspectorVisible}
-          title="Toggle Inspector"
-          data-testid="ribbon-inspector-toggle"
-          onClick={toggleInspector}
-        >
-          <PanelRight size={16} />
-        </button>
+        <RichTooltip id="toggle-inspector" placement="bottom">
+          <button
+            type="button"
+            className={`icon ${isInspectorVisible ? "active" : ""}`}
+            aria-label="Toggle inspector"
+            aria-pressed={isInspectorVisible}
+            data-testid="ribbon-inspector-toggle"
+            onClick={toggleInspector}
+          >
+            <PanelRight size={16} />
+          </button>
+        </RichTooltip>
       </div>
     </div>
   );
@@ -940,6 +1067,18 @@ function ShapesMenu({ close }: { close: () => void }) {
       </button>
       <button type="button" role="menuitem" onClick={() => (A.addBrush("line"), close())}>
         <Minus size={14} /> <span className="grow">Line</span> <kbd>⇧L</kbd>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (studio.set({ tool: "polygon" }), close())}>
+        <Hexagon size={14} /> <span className="grow">Polygon</span>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (studio.set({ tool: "star" }), close())}>
+        <Star size={14} /> <span className="grow">Star</span>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (studio.set({ tool: "bracket" }), close())}>
+        <Braces size={14} /> <span className="grow">Bracket</span>
+      </button>
+      <button type="button" role="menuitem" onClick={() => (studio.set({ tool: "callout" }), close())}>
+        <MessageSquare size={14} /> <span className="grow">Callout</span>
       </button>
       <button type="button" role="menuitem" onClick={() => (studio.set({ tool: "frame" }), close())}>
         <Frame size={14} /> <span className="grow">Panel Frame</span> <kbd>F</kbd>
@@ -974,60 +1113,6 @@ function PlateInsertMenu({ close }: { close: () => void }) {
         <LayoutGrid size={14} />
         <span className="grow">Build Journal Plate…</span>
       </button>
-    </div>
-  );
-}
-
-function MenuItem({ id, close, label }: { id: string; close: () => void; label?: string }) {
-  const c = COMMANDS.find((x) => x.id === id);
-  if (!c) return null;
-  const reason = c.disabled?.() ?? null;
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      aria-disabled={!!reason}
-      disabled={!!reason}
-      title={reason ?? undefined}
-      onClick={() => {
-        if (reason) return;
-        c.run();
-        close();
-      }}
-    >
-      <span className="grow">
-        {label ?? c.title}
-        {reason && <small>{reason}</small>}
-      </span>
-      {c.keys && <kbd>{shortcutLabel(c.keys)}</kbd>}
-    </button>
-  );
-}
-
-function ExportMenu({ close }: { close: () => void }) {
-  const { report, checking } = useReportState();
-  const wasm = useWasmStatus();
-  return (
-    <div className="menu" role="menu" aria-label="Export" style={{ minWidth: 296 }}>
-      <div className="menu-heading" style={{ paddingBottom: 6 }}>
-        Preflight: {checking ? "checking…" : report.status} · {report.errors.length}E · {report.warnings.length}W
-        {wasm.status === "ready" ? " · Rust WASM" : ""}
-      </div>
-      <MenuItem id="export-svg" close={close} />
-      <MenuItem id="export-pdf" close={close} />
-      <MenuItem id="export-tiff" close={close} />
-      <MenuItem id="export-tiff600" close={close} />
-      <MenuItem id="export-png" close={close} />
-      <MenuItem id="export-png600" close={close} />
-      <MenuItem id="export-motion-video" close={close} />
-      <hr />
-      <MenuItem id="save" close={close} label="Save .figsmith (canonical JSON)" />
-      <MenuItem id="export-portable" close={close} label="Export .figsmithz (portable ZIP)" />
-      <hr />
-      <MenuItem id="copy-svg" close={close} />
-      <MenuItem id="copy-png" close={close} />
-      <MenuItem id="credits" close={close} />
-      <MenuItem id="legend" close={close} />
     </div>
   );
 }

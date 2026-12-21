@@ -55,6 +55,20 @@ pub enum FormatArg {
     Tiff,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum ExportFormatArg {
+    Svg,
+    Pdf,
+    Png,
+    Tiff,
+    Eps,
+    Pptx,
+    Jpeg,
+    Webp,
+    #[value(name = "ai-svg", alias = "illustrator-svg")]
+    AiSvg,
+}
+
 impl From<FormatArg> for TargetFormat {
     fn from(f: FormatArg) -> Self {
         match f {
@@ -101,15 +115,18 @@ pub enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Export a .figsmith / .figsmithz figure to SVG, Type-42 PDF, PNG, or PLOS-PACE LZW TIFF.
+    /// Export a .figsmith / .figsmithz figure to SVG, Type-42 PDF, PNG, PLOS-PACE TIFF, EPS, PPTX, JPEG, WebP, or Illustrator 72-dpi SVG.
     Export {
         file: PathBuf,
         #[arg(short, long)]
         out: PathBuf,
         #[arg(long, value_enum)]
-        format: Option<FormatArg>,
+        format: Option<ExportFormatArg>,
         #[arg(long)]
         dpi: Option<u32>,
+        /// Emit press-ready CMYK color space (supported for EPS and JPEG exports).
+        #[arg(long)]
+        cmyk: bool,
         #[arg(long)]
         allow_warnings: bool,
         #[arg(long)]
@@ -272,17 +289,21 @@ pub fn resolve_privacy_policy(cli_override: Option<&str>) -> PrivacyPolicy {
     env_floor.compose(parse_privacy_policy_single(cli_override))
 }
 
-fn infer_format(path: &Path) -> Option<TargetFormat> {
+fn infer_export_format(path: &Path) -> Option<ExportFormatArg> {
     match path
         .extension()
         .and_then(|s| s.to_str())
         .map(|s| s.to_ascii_lowercase())
         .as_deref()
     {
-        Some("svg") => Some(TargetFormat::Svg),
-        Some("pdf") => Some(TargetFormat::Pdf),
-        Some("png") => Some(TargetFormat::Png),
-        Some("tif" | "tiff") => Some(TargetFormat::Tiff),
+        Some("svg") => Some(ExportFormatArg::Svg),
+        Some("pdf") => Some(ExportFormatArg::Pdf),
+        Some("png") => Some(ExportFormatArg::Png),
+        Some("tif" | "tiff") => Some(ExportFormatArg::Tiff),
+        Some("eps") => Some(ExportFormatArg::Eps),
+        Some("pptx") => Some(ExportFormatArg::Pptx),
+        Some("jpg" | "jpeg") => Some(ExportFormatArg::Jpeg),
+        Some("webp") => Some(ExportFormatArg::Webp),
         _ => None,
     }
 }
@@ -578,23 +599,35 @@ pub fn execute(cli: Cli) -> i32 {
             out,
             format,
             dpi,
+            cmyk,
             allow_warnings,
             json: as_json,
         } => {
-            let fmt = match format.map(TargetFormat::from).or_else(|| infer_format(&out)) {
+            let fmt = match format.or_else(|| infer_export_format(&out)) {
                 Some(f) => f,
                 None => {
-                    eprintln!("Error: specify --format svg|pdf|png|tiff or matching output extension");
+                    eprintln!(
+                        "Error: specify --format svg|pdf|png|tiff|eps|pptx|jpeg|webp|ai-svg or matching output extension"
+                    );
                     return 2;
                 }
             };
-            let target = match build_target(fmt, dpi) {
-                Ok(t) => t,
-                Err(e) => {
-                    eprintln!("Error: {e}");
-                    return 2;
-                }
-            };
+            if cmyk && !matches!(fmt, ExportFormatArg::Eps | ExportFormatArg::Jpeg) {
+                eprintln!("Error: --cmyk is only supported for --format eps or --format jpeg");
+                return 2;
+            }
+            if dpi.is_some()
+                && matches!(
+                    fmt,
+                    ExportFormatArg::Svg
+                        | ExportFormatArg::Pdf
+                        | ExportFormatArg::Eps
+                        | ExportFormatArg::AiSvg
+                )
+            {
+                eprintln!("Error: SVG, PDF, EPS, and AI-SVG targets require omitted --dpi");
+                return 2;
+            }
             let (doc, portable, ws) = match load_scene_path(&file) {
                 Ok(v) => v,
                 Err(e) => {
@@ -603,18 +636,26 @@ pub fn execute(cli: Cli) -> i32 {
                 }
             };
             let catalog = Catalog::discover(&cli.packs);
-            let kind = match target.format {
-                TargetFormat::Svg => ExportKind::Svg,
-                TargetFormat::Pdf => ExportKind::Pdf,
-                TargetFormat::Png => ExportKind::Png,
-                TargetFormat::Tiff => {
+            let kind = match fmt {
+                ExportFormatArg::Svg => ExportKind::Svg,
+                ExportFormatArg::Pdf => ExportKind::Pdf,
+                ExportFormatArg::Png => ExportKind::Png,
+                ExportFormatArg::Tiff => {
                     if doc.journal_preset == Preset::PlosPace {
                         ExportKind::PlosTiff
                     } else {
                         ExportKind::Tiff
                     }
                 }
+                ExportFormatArg::Eps if cmyk => ExportKind::EpsCmyk,
+                ExportFormatArg::Eps => ExportKind::Eps,
+                ExportFormatArg::Pptx => ExportKind::Pptx,
+                ExportFormatArg::Jpeg if cmyk => ExportKind::JpegCmyk,
+                ExportFormatArg::Jpeg => ExportKind::Jpeg,
+                ExportFormatArg::Webp => ExportKind::Webp,
+                ExportFormatArg::AiSvg => ExportKind::AiSvg,
             };
+            let audit_target = kind.target(dpi);
             let inputs = RenderInputs {
                 catalog: Some(&catalog),
                 workspace: Some(&ws),
@@ -628,14 +669,18 @@ pub fn execute(cli: Cli) -> i32 {
                     return 1;
                 }
             };
-            let encoded = match render::encode(&doc, &lowered.svg, kind, target.dpi, false) {
+            let encode_dpi = match kind {
+                ExportKind::Pptx => dpi,
+                _ => audit_target.dpi,
+            };
+            let encoded = match render::encode(&doc, &lowered.svg, kind, encode_dpi, false) {
                 Ok(e) => e,
                 Err(e) => {
                     eprintln!("Error: export render failed ({})", e.code.as_str());
                     return 1;
                 }
             };
-            let report = match engine::run_audit(&doc, 0, target, &ws, Some(encoded.output()), portable) {
+            let report = match engine::run_audit(&doc, 0, audit_target, &ws, Some(encoded.output()), portable) {
                 Ok(r) => r,
                 Err(e) => {
                     eprintln!("Error: preflight audit failed ({})", e.code.as_str());
@@ -675,7 +720,9 @@ pub fn execute(cli: Cli) -> i32 {
                 "file": out.display().to_string(),
                 "bytes": encoded.bytes.len(),
                 "sha256": figsmith_core::sha256_hex(&encoded.bytes),
-                "target": target,
+                "format": kind.extension(),
+                "cmyk": cmyk,
+                "target": audit_target,
                 "status": report.status,
                 "strictBanner": credits.strict_banner,
             });
@@ -686,7 +733,7 @@ pub fn execute(cli: Cli) -> i32 {
                     "Exported {} ({} B, {:?}, status={:?})",
                     out.display(),
                     encoded.bytes.len(),
-                    target.format,
+                    kind,
                     report.status
                 );
             }

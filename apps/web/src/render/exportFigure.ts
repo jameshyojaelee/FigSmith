@@ -175,8 +175,9 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
         const fOp = d.fillOpacity !== undefined && d.fillOpacity < 1 ? ` fill-opacity="${n(d.fillOpacity)}"` : "";
         const hasStroke = Boolean(d.stroke && d.strokePt > 0);
         const cap = d.strokeCap ?? "round";
+        const join = d.strokeJoin ?? "round";
         const strokeAttrs = hasStroke
-          ? ` stroke="${d.stroke}" stroke-width="${n(d.strokePt * PT_TO_MM)}" stroke-linejoin="round" stroke-linecap="${cap}"${d.strokeOpacity !== undefined && d.strokeOpacity < 1 ? ` stroke-opacity="${n(d.strokeOpacity)}"` : ""}`
+          ? ` stroke="${d.stroke}" stroke-width="${n(d.strokePt * PT_TO_MM)}" stroke-linejoin="${join}" stroke-linecap="${cap}"${d.strokeOpacity !== undefined && d.strokeOpacity < 1 ? ` stroke-opacity="${n(d.strokeOpacity)}"` : ""}`
           : "";
         const dashAttr = hasStroke && d.dash ? ` stroke-dasharray="${d.dash.map((x) => n(x * PT_TO_MM)).join(" ")}"` : "";
         const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";

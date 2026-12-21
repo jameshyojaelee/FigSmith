@@ -24,7 +24,7 @@ export type HudSurface = {
 
 function hexToRgba(hex: Hex, alpha: number): string {
   const clean = hex.startsWith("#") ? hex.slice(1) : hex;
-  const n = parseInt(clean.length === 6 ? clean : "34D399", 16);
+  const n = parseInt(clean.length === 6 ? clean : "DE7454", 16);
   const r = (n >> 16) & 255;
   const g = (n >> 8) & 255;
   const b = n & 255;
@@ -281,8 +281,8 @@ export function paintMotionBackdrop(
       heightPx * 0.5,
       Math.max(widthPx, heightPx) * 0.8,
     );
-    grad.addColorStop(0, "#121722");
-    grad.addColorStop(1, "#07090D");
+    grad.addColorStop(0, "#201E1B");
+    grad.addColorStop(1, "#141311");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, widthPx, heightPx);
   }
@@ -296,7 +296,7 @@ export function paintMotionBackdrop(
   const s = heightPx / 1080;
 
   ctx.save();
-  ctx.shadowColor = backdrop === "warm-desk" ? "rgba(15, 23, 42, 0.16)" : "rgba(0, 0, 0, 0.58)";
+  ctx.shadowColor = backdrop === "warm-desk" ? "rgba(26, 25, 23, 0.16)" : "rgba(10, 9, 7, 0.56)";
   ctx.shadowBlur = 34 * s;
   ctx.shadowOffsetY = 12 * s;
   ctx.fillStyle = artboard.backgroundHex;
@@ -425,14 +425,14 @@ export function paintMotionHud(
 
       ctx.save();
       roundRectPath(ctx, barX, barY, barW, barH, 8 * s);
-      ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.94)" : "rgba(12, 15, 21, 0.88)";
+      ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.95)" : "rgba(29, 27, 24, 0.92)";
       ctx.fill();
-      ctx.strokeStyle = isLight ? "rgba(5, 150, 105, 0.32)" : "rgba(52, 211, 153, 0.32)";
+      ctx.strokeStyle = isLight ? "rgba(200, 90, 58, 0.30)" : "rgba(222, 116, 84, 0.32)";
       ctx.lineWidth = Math.max(1, 1 * s);
       ctx.stroke();
 
       ctx.font = `500 ${attrFontPx}px Arimo, "STIX Two Math", sans-serif`;
-      ctx.fillStyle = isLight ? "#0F172A" : "#E2E8F0";
+      ctx.fillStyle = isLight ? "#1A1917" : "#F4F1EA";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       let ay = barY + barPadY;
@@ -492,9 +492,9 @@ export function paintMotionHud(
     const cardY = Math.max(safeY, anchorY + cap.slideYPx * s);
 
     roundRectPath(ctx, cardX, cardY, cardW, cardH, 12 * s);
-    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.94)" : "rgba(12, 15, 21, 0.88)";
+    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.95)" : "rgba(29, 27, 24, 0.92)";
     ctx.fill();
-    ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.15)";
+    ctx.strokeStyle = isLight ? "rgba(26, 25, 23, 0.14)" : "rgba(244, 241, 234, 0.15)";
     ctx.lineWidth = Math.max(1, 1.2 * s);
     ctx.stroke();
 
@@ -502,17 +502,17 @@ export function paintMotionHud(
     const by = cardY + padY;
     const bh = badgeFontPx + 10 * s;
     roundRectPath(ctx, bx, by, badgeW, bh, 6 * s);
-    ctx.fillStyle = isLight ? "rgba(5, 150, 105, 0.12)" : "rgba(52, 211, 153, 0.16)";
+    ctx.fillStyle = isLight ? "rgba(200, 90, 58, 0.12)" : "rgba(222, 116, 84, 0.18)";
     ctx.fill();
     ctx.font = `700 ${badgeFontPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillStyle = isLight ? "#047857" : "#34D399";
+    ctx.fillStyle = isLight ? "#A54326" : "#DE7454";
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
     ctx.fillText(badgeText, bx + badgeW / 2, by + bh / 2);
 
     if (drawnTitle) {
       ctx.font = `700 ${titleFontPx}px Arimo, "STIX Two Math", sans-serif`;
-      ctx.fillStyle = isLight ? "#0F172A" : "#F8FAFC";
+      ctx.fillStyle = isLight ? "#1A1917" : "#F4F1EA";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText(drawnTitle, bx + badgeW + 14 * s, by + bh / 2);
@@ -520,7 +520,7 @@ export function paintMotionHud(
 
     if (drawnBodyLines.length > 0) {
       ctx.font = `400 ${bodyFontPx}px Arimo, "STIX Two Math", sans-serif`;
-      ctx.fillStyle = isLight ? "#334155" : "#CBD5E1";
+      ctx.fillStyle = isLight ? "#4B4843" : "#C8C2B8";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       let ly = by + headerH + 8 * s;
@@ -542,7 +542,7 @@ export function paintMotionHud(
       ctx.globalAlpha = cf.alpha * 0.9;
       const fontPx = Math.max(9, Math.round(13 * s));
       ctx.font = `500 ${fontPx}px Arimo, sans-serif`;
-      ctx.fillStyle = isLight ? "#334155" : "#CBD5E1";
+      ctx.fillStyle = isLight ? "#4B4843" : "#C8C2B8";
       ctx.textAlign = "right";
       ctx.textBaseline = "top";
       const drawnCite = wrapTextLines(ctx, rawCite, safeW, 1)[0] ?? rawCite;
@@ -557,7 +557,7 @@ export function paintMotionHud(
     ctx.save();
     ctx.globalAlpha = cs.alpha;
 
-    ctx.fillStyle = isLight ? "rgba(248, 247, 243, 0.96)" : "rgba(9, 9, 11, 0.92)";
+    ctx.fillStyle = isLight ? "rgba(248, 246, 241, 0.96)" : "rgba(22, 21, 19, 0.94)";
     ctx.fillRect(0, 0, viewW, viewH);
 
     const maxCardW = Math.max(160, Math.min(safeW, 1120 * s));
@@ -625,9 +625,9 @@ export function paintMotionHud(
     const cardY = safeY + (safeH - cardH) / 2;
 
     roundRectPath(ctx, cardX, cardY, cardW, cardH, 16 * s);
-    ctx.fillStyle = isLight ? "#FFFFFF" : "rgba(18, 22, 31, 0.96)";
+    ctx.fillStyle = isLight ? "#FFFFFF" : "rgba(29, 27, 24, 0.97)";
     ctx.fill();
-    ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(255, 255, 255, 0.12)";
+    ctx.strokeStyle = isLight ? "rgba(26, 25, 23, 0.13)" : "rgba(244, 241, 234, 0.14)";
     ctx.lineWidth = Math.max(1, 1.5 * s);
     ctx.stroke();
 
@@ -638,7 +638,7 @@ export function paintMotionHud(
     let curY = cardY + padY;
 
     ctx.font = `700 ${titleFontPx}px Arimo, "STIX Two Math", sans-serif`;
-    ctx.fillStyle = isLight ? "#0F172A" : "#F8FAFC";
+    ctx.fillStyle = isLight ? "#1A1917" : "#F4F1EA";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (const tl of titleLines) {
@@ -648,14 +648,14 @@ export function paintMotionHud(
 
     if (cs.doi) {
       ctx.font = `500 ${doiFontPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.fillStyle = isLight ? "#059669" : "#34D399";
+      ctx.fillStyle = isLight ? "#C85A3A" : "#DE7454";
       const drawnDoi = wrapTextLines(ctx, `DOI: ${cs.doi}`, innerW, 1)[0] ?? `DOI: ${cs.doi}`;
       ctx.fillText(drawnDoi, safeCenterX, curY);
       curY += doiFontPx * 1.45;
     }
 
     curY += 5 * s;
-    ctx.fillStyle = isLight ? "#059669" : "#34D399";
+    ctx.fillStyle = isLight ? "#C85A3A" : "#DE7454";
     ctx.fillRect(safeCenterX - 42 * s, curY, 84 * s, Math.max(2, 3 * s));
     curY += 15 * s;
 
@@ -663,7 +663,7 @@ export function paintMotionHud(
 
     if (wrappedCredits.length > 0) {
       ctx.font = `400 ${lineFontPx}px Arimo, "STIX Two Math", sans-serif`;
-      ctx.fillStyle = isLight ? "#334155" : "#E2E8F0";
+      ctx.fillStyle = isLight ? "#4B4843" : "#E5E0D6";
       ctx.textAlign = "center";
       for (const line of wrappedCredits) {
         if (curY + lineH > footerAreaTop + 2) break;
@@ -675,7 +675,7 @@ export function paintMotionHud(
     let fy = footerAreaTop + 6 * s;
     if (cs.cc0Count > 0) {
       ctx.font = `400 ${footerFontPx}px Arimo, sans-serif`;
-      ctx.fillStyle = isLight ? "#64748B" : "#94A3B8";
+      ctx.fillStyle = isLight ? "#706B63" : "#958F84";
       ctx.fillText(
         `${cs.cc0Count} public-domain / CC0 asset${cs.cc0Count === 1 ? "" : "s"} included`,
         safeCenterX,
@@ -686,7 +686,7 @@ export function paintMotionHud(
     }
 
     ctx.font = `600 ${footerFontPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillStyle = isLight ? "#047857" : "#53C69D";
+    ctx.fillStyle = isLight ? "#A54326" : "#DE7454";
     ctx.fillText(cs.footer, safeCenterX, fy, innerW);
 
     ctx.restore();

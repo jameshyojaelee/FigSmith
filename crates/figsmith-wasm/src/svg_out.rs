@@ -112,8 +112,21 @@ fn write_path(s: &mut String, m: &figsmith_core::spatial::Affine, p: &PathPrim) 
     ink_attrs(s, "stroke", &p.stroke);
     if p.stroke.is_some() {
         let _ = write!(s, " stroke-width=\"{}\"", num(p.width));
-        if p.round {
-            s.push_str(" stroke-linecap=\"round\" stroke-linejoin=\"round\"");
+        let cap = match p.line_cap {
+            Some(c) => Some(c.as_str()),
+            None if p.round => Some("round"),
+            None => None,
+        };
+        let join = match p.line_join {
+            Some(j) => Some(j.as_str()),
+            None if p.round => Some("round"),
+            None => None,
+        };
+        if let Some(c) = cap {
+            let _ = write!(s, " stroke-linecap=\"{c}\"");
+        }
+        if let Some(j) = join {
+            let _ = write!(s, " stroke-linejoin=\"{j}\"");
         }
         if let Some(d) = &p.dash {
             let v: Vec<String> = d.iter().map(|x| num(*x)).collect();

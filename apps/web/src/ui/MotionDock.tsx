@@ -47,16 +47,17 @@ import type { Box, FigSmithDocV1, Id, SceneNode } from "../scene/types";
 import { docStore, openAnimateCopilot, studio, toast, toggleMotionDock, useDoc, useStudio } from "../state/studio";
 import { MOTION_DOCK_H, MOTION_DOCK_MAX_H, MOTION_DOCK_MIN_H } from "./layout";
 import { Picker, type PickerOption } from "./Picker";
+import { RichTooltip } from "./RichTooltip";
 
 const RECIPE_MENU: { id: MotionRecipeId; label: string; desc: string }[] = [
   { id: "pathway", label: "Pathway Walkthrough", desc: "Sequential stages + dashed-to-solid arrow draw-on" },
-  { id: "panels", label: "Panel-by-Panel Reveal", desc: "Multi-panel log-zoom pan & emerald spotlight tour" },
+  { id: "panels", label: "Panel-by-Panel Reveal", desc: "Multi-panel log-zoom pan & terracotta spotlight tour" },
   { id: "spotlight", label: "Zoom Spotlight Tour", desc: "Spatial cluster focus rings with soft surrounding dim" },
   { id: "loop", label: "Looping Abstract", desc: "Seamless social loop ready from frame 0" },
 ];
 
 const BACKDROPS: { id: MotionBackdrop; label: string; swatch: string }[] = [
-  { id: "obsidian", label: "Obsidian Studio", swatch: "#090B10" },
+  { id: "obsidian", label: "Obsidian Studio", swatch: "#161513" },
   { id: "paper", label: "Journal Paper", swatch: "#FFFFFF" },
   { id: "warm-desk", label: "Warm Desk", swatch: "#F5F1E8" },
 ];
@@ -958,42 +959,43 @@ export function MotionDock({ height }: { height: number }) {
           >
             <SkipBack size={13} />
           </button>
-          <button
-            type="button"
-            className={`icon xs motion-play-btn ${playing ? "active" : ""}`}
-            data-testid="motion-play-btn"
-            aria-label={playing ? "Pause animation" : "Play animation"}
-            aria-pressed={playing}
-            disabled={!hasMotionContent}
-            title={
-              hasMotionContent ? (playing ? "Pause (Space)" : "Play (Space)") : "Choose an Auto-Animate recipe or add a beat first"
-            }
-            onClick={() => playbackStore.togglePlay()}
-          >
-            {playing ? <Pause size={13} /> : <Play size={13} />}
-          </button>
-          <button
-            type="button"
-            className="motion-timecode mono"
-            data-testid="motion-timecode"
-            title="Click to toggle timecode / frame readout"
-            onClick={() => setShowFrames((v) => !v)}
-          >
-            {showFrames
-              ? `F ${String(currentFrame).padStart(3, "0")} / ${totalFrames}`
-              : `${formatTimecode(currentT)} / ${formatTimecode(durationS)}`}
-          </button>
-          <button
-            type="button"
-            className={`icon xs ${motion?.seamlessLoop ? "active" : ""}`}
-            data-testid="motion-loop-btn"
-            aria-label="Toggle seamless loop"
-            aria-pressed={Boolean(motion?.seamlessLoop)}
-            title="Toggle seamless loop"
-            onClick={toggleLoop}
-          >
-            <Repeat size={13} />
-          </button>
+          <RichTooltip id="motion-play" placement="top" disabledReason={!hasMotionContent ? "Choose an Auto-Animate recipe or add a beat first" : undefined}>
+            <button
+              type="button"
+              className={`icon xs motion-play-btn ${playing ? "active" : ""}`}
+              data-testid="motion-play-btn"
+              aria-label={playing ? "Pause animation" : "Play animation"}
+              aria-pressed={playing}
+              disabled={!hasMotionContent}
+              onClick={() => playbackStore.togglePlay()}
+            >
+              {playing ? <Pause size={13} /> : <Play size={13} />}
+            </button>
+          </RichTooltip>
+          <RichTooltip id="motion-timecode" placement="top">
+            <button
+              type="button"
+              className="motion-timecode mono"
+              data-testid="motion-timecode"
+              onClick={() => setShowFrames((v) => !v)}
+            >
+              {showFrames
+                ? `F ${String(currentFrame).padStart(3, "0")} / ${totalFrames}`
+                : `${formatTimecode(currentT)} / ${formatTimecode(durationS)}`}
+            </button>
+          </RichTooltip>
+          <RichTooltip id="motion-loop" placement="top">
+            <button
+              type="button"
+              className={`icon xs ${motion?.seamlessLoop ? "active" : ""}`}
+              data-testid="motion-loop-btn"
+              aria-label="Toggle seamless loop"
+              aria-pressed={Boolean(motion?.seamlessLoop)}
+              onClick={toggleLoop}
+            >
+              <Repeat size={13} />
+            </button>
+          </RichTooltip>
         </div>
 
         <i className="divider" />
@@ -1012,84 +1014,90 @@ export function MotionDock({ height }: { height: number }) {
               </span>
             )}
           />
-          <button
-            type="button"
-            className={`icon xs ${showFramingGuide ? "active" : ""}`}
-            data-testid="motion-framing-btn"
-            aria-label="Toggle broadcast framing guide"
-            aria-pressed={showFramingGuide}
-            title="Toggle broadcast aspect-ratio framing guide"
-            onClick={() => studio.set({ motionShowFramingGuide: !showFramingGuide })}
-          >
-            <Crop size={13} />
-          </button>
-          <button
-            type="button"
-            className="motion-backdrop-btn xs"
-            data-testid="motion-backdrop-btn"
-            aria-label={`Motion backdrop: ${backdropMeta.label}`}
-            title={`Backdrop: ${backdropMeta.label} (click to cycle)`}
-            onClick={cycleBackdrop}
-          >
-            <span className="swatch-mini" style={{ background: backdropMeta.swatch }} />
-            {!compactToolbar && (
-              <span className="motion-backdrop-label">
-                {backdropMeta.id === "warm-desk" ? "Desk" : backdropMeta.id === "paper" ? "Paper" : "Dark"}
-              </span>
-            )}
-          </button>
+          <RichTooltip id="motion-framing" placement="top">
+            <button
+              type="button"
+              className={`icon xs ${showFramingGuide ? "active" : ""}`}
+              data-testid="motion-framing-btn"
+              aria-label="Toggle broadcast framing guide"
+              aria-pressed={showFramingGuide}
+              onClick={() => studio.set({ motionShowFramingGuide: !showFramingGuide })}
+            >
+              <Crop size={13} />
+            </button>
+          </RichTooltip>
+          <RichTooltip id="motion-dark-slide" placement="top">
+            <button
+              type="button"
+              className="motion-backdrop-btn xs"
+              data-testid="motion-backdrop-btn"
+              aria-label={`Motion backdrop: ${backdropMeta.label}`}
+              onClick={cycleBackdrop}
+            >
+              <span className="swatch-mini" style={{ background: backdropMeta.swatch }} />
+              {!compactToolbar && (
+                <span className="motion-backdrop-label">
+                  {backdropMeta.id === "warm-desk" ? "Desk" : backdropMeta.id === "paper" ? "Paper" : "Dark"}
+                </span>
+              )}
+            </button>
+          </RichTooltip>
         </div>
 
         <i className="divider" />
 
         <div className="motion-cluster motion-cluster-right">
-          <button
-            ref={recipeBtnRef}
-            type="button"
-            className="secondary xs"
-            data-recipe-trigger=""
-            data-testid="motion-recipes-btn"
-            aria-haspopup="menu"
-            aria-expanded={recipeMenuOpen}
-            title="Zero-AI Auto-Animate recipes"
-            onClick={() => setRecipeMenuOpen((o) => !o)}
-          >
-            <Wand2 size={12} />
-            <span>{compactToolbar ? "Auto" : "Auto-Animate"}</span>
-            <ChevronDown size={11} />
-          </button>
+          <RichTooltip id="motion-auto-animate" placement="top">
+            <button
+              ref={recipeBtnRef}
+              type="button"
+              className="secondary xs"
+              data-recipe-trigger=""
+              data-testid="motion-recipes-btn"
+              aria-haspopup="menu"
+              aria-expanded={recipeMenuOpen}
+              onClick={() => setRecipeMenuOpen((o) => !o)}
+            >
+              <Wand2 size={12} />
+              <span>{compactToolbar ? "Auto" : "Auto-Animate"}</span>
+              <ChevronDown size={11} />
+            </button>
+          </RichTooltip>
 
-          <button
-            type="button"
-            className="secondary xs"
-            data-testid="motion-ai-animate-btn"
-            title="Choreograph with your own AI CLI subscription (Claude Code, Codex, Gemini, Ollama)"
-            onClick={() => {
-              const prefill = buildAnimatePrefillPrompt(docStore.doc, {
-                preset: activePreset,
-                durationS,
-                seamlessLoop: motion?.seamlessLoop ?? false,
-                backdrop: activeBackdrop,
-              });
-              openAnimateCopilot(prefill);
-            }}
-          >
-            <Terminal size={12} />
-            <span>{compactToolbar ? "AI…" : "AI Animate…"}</span>
-          </button>
+          <RichTooltip id="motion-ai-animate" placement="top">
+            <button
+              type="button"
+              className="secondary xs"
+              data-testid="motion-ai-animate-btn"
+              onClick={() => {
+                const prefill = buildAnimatePrefillPrompt(docStore.doc, {
+                  preset: activePreset,
+                  durationS,
+                  seamlessLoop: motion?.seamlessLoop ?? false,
+                  backdrop: activeBackdrop,
+                });
+                openAnimateCopilot(prefill);
+              }}
+            >
+              <Terminal size={12} />
+              <span>{compactToolbar ? "AI…" : "AI Animate…"}</span>
+            </button>
+          </RichTooltip>
 
-          <button
-            type="button"
-            className="primary xs"
-            data-testid="motion-export-btn"
-            onClick={() => {
-              playbackStore.pause();
-              studio.set({ motionExportOpen: true });
-            }}
-          >
-            <Film size={12} />
-            <span>{compactToolbar ? "Export" : "Export Video…"}</span>
-          </button>
+          <RichTooltip id="motion-export" placement="top">
+            <button
+              type="button"
+              className="primary xs"
+              data-testid="motion-export-btn"
+              onClick={() => {
+                playbackStore.pause();
+                studio.set({ motionExportOpen: true });
+              }}
+            >
+              <Film size={12} />
+              <span>{compactToolbar ? "Export" : "Export Video…"}</span>
+            </button>
+          </RichTooltip>
 
           <button
             type="button"
@@ -1156,7 +1164,7 @@ export function MotionDock({ height }: { height: number }) {
       {/* Inline Selected Beat Editor Strip (28 px, shown when a beat is selected) */}
       {selectedBeat && (
         <div className={`motion-beat-editor ${dockWidth < 500 ? "compact" : ""}`} data-testid="motion-beat-editor">
-          <span className="tag green mono">
+          <span className="tag accent mono">
             {selectedBeat.startS.toFixed(1)}s–{selectedBeat.endS.toFixed(1)}s
           </span>
           <input
@@ -1420,7 +1428,7 @@ export function MotionDock({ height }: { height: number }) {
                           <span className="motion-bar-label truncate">
                             <span className="mono opacity-70">{idx + 1}</span> {beat.title}
                           </span>
-                          {beat.spotlight && <Focus size={10} className="motion-bar-icon green" />}
+                          {beat.spotlight && <Focus size={10} className="motion-bar-icon accent" />}
                           <div
                             tabIndex={-1}
                             className="motion-bar-handle right"

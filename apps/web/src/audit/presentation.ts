@@ -131,3 +131,23 @@ export function legendCredits(doc: FigSmithDocV1): string {
   const tail = pd ? ` ${pd} additional public-domain/CC0 asset${pd === 1 ? "" : "s"} require no attribution.` : "";
   return (lead + tail).trim() + " Figure assembled with FigSmith (MIT).";
 }
+
+export function buildAttributionMarkdown(doc: FigSmithDocV1, base: string): string | null {
+  const rawCredits = creditText(doc);
+  if (!rawCredits) return null;
+  const ccBy3Notice = ccBy3NoticeMarkdown(doc);
+  const legend = legendCredits(doc);
+  return [
+    `# Attribution & Asset Credits — ${base}`,
+    "",
+    ...(ccBy3Notice ? [ccBy3Notice.trimEnd(), ""] : []),
+    legend,
+    "",
+    "## Required Non-CC0 Asset Ledger",
+    "",
+    "```text",
+    rawCredits.trimEnd(),
+    "```",
+    "",
+  ].join("\n");
+}

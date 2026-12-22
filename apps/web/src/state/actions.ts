@@ -2,7 +2,7 @@
 // (R-14: no stubs). Full-stack wired to pure-Rust figsmith-wasm (PDF/TIFF/.figsmithz/audit)
 // and Tauri v2 Desktop IPC (lazy macOS NSPasteboard, Privacy Shield, native dialogs).
 import { editsForFix, resequenceEdits } from "../audit/fixes";
-import { ccBy3NoticeMarkdown, creditText, legendCredits } from "../audit/presentation";
+import { buildAttributionMarkdown, creditText, legendCredits } from "../audit/presentation";
 import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
 import { base64ToBytes, bytesToBase64 as osiBytesToBase64, isOsiMobileHost, osiPlatform } from "../bridge/osiHost";
@@ -84,6 +84,7 @@ import { applyEdits } from "../scene/store";
 import type {
   ArtboardGuide,
   Edit,
+  FigSmithDocV1,
   Finding,
   GroupNode,
   IconNode,
@@ -114,7 +115,7 @@ import {
   pathBoundsMm,
   type BooleanOp,
 } from "../scene/vectorMath";
-import type { ExportRequest } from "../ui/ExportHubDialog";
+import type { ExportOutcome, ExportRequest } from "../ui/ExportHubDialog";
 import { markOnboardingDone } from "../ui/OnboardingChecklist";
 import type { VectorPathNodeSpec } from "../ui/VectorToolEngine";
 import { docStore, openDocInNewTab, recordRecentDoc, studio, toast } from "./studio";
@@ -729,28 +730,46 @@ export async function copySelection(mode: "standard" | "editable_svg" | "png_300
 }
 
 // ---------------- Files & Portable Bundles ----------------
-export async function saveDocument(saveAs = false) {
+/** Tauri commands reject with plain strings; browser and WASM calls reject with Errors. */
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+function failedOutcome(message: string): ExportOutcome {
+  toast(message, "error");
+  return { status: "failed", message };
+}
+
+export async function saveDocument(saveAs = false): Promise<ExportOutcome> {
   const st = studio.get();
-  const text = engine.save(doc());
-  const blob = new Blob([text], { type: "application/vnd.figsmith.scene+json" });
-  const out = await saveFile(
-    blob,
-    st.fileName.endsWith(".figsmith") ? st.fileName : `${st.fileName}.figsmith`,
-    "figsmith",
-    saveAs ? null : st.fileHandle,
-  );
-  if (out.kind === "cancelled") return;
-  if (out.kind === "disk") {
-    docStore.markSaved();
-    studio.set({ fileHandle: out.handle, fileName: out.name, saveState: "disk" });
-    toast(`Saved ${out.name} (${text.length.toLocaleString()} bytes, canonical JSON).`);
-  } else {
+  try {
+    const text = engine.save(doc());
+    const blob = new Blob([text], { type: "application/vnd.figsmith.scene+json" });
+    const out = await saveFile(
+      blob,
+      st.fileName.endsWith(".figsmith") ? st.fileName : `${st.fileName}.figsmith`,
+      "figsmith",
+      saveAs ? null : st.fileHandle,
+    );
+    if (out.kind === "cancelled") return { status: "cancelled" };
+    if (out.kind === "disk") {
+      docStore.markSaved();
+      studio.set({ fileHandle: out.handle, fileName: out.name, saveState: "disk" });
+      toast(`Saved ${out.name} (${text.length.toLocaleString()} bytes, canonical JSON).`);
+      return { status: "done" };
+    }
     studio.set({ saveState: "downloaded" });
     toast(`Downloaded ${out.name}. This browser cannot confirm an in-place disk save; the draft stays unsaved.`, "warn");
+    return {
+      status: "downloaded",
+      message: `Download requested for ${out.name}. Check Downloads for the file; the draft stays unsaved.`,
+    };
+  } catch (e) {
+    return failedOutcome(`Save failed: ${errorText(e)}`);
   }
 }
 
-export async function exportPortableBundle() {
+export async function exportPortableBundle(): Promise<ExportOutcome> {
   const d = doc();
   const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
   try {
@@ -760,11 +779,16 @@ export async function exportPortableBundle() {
       `${base}.figsmithz`,
       "figsmithz",
     );
-    if (out.kind !== "cancelled") {
-      toast(`Exported portable bundle ${base}.figsmithz (${(zipBytes.byteLength / 1024).toFixed(1)} KB, offline ZIP with previews & icons).`);
+    if (out.kind === "cancelled") return { status: "cancelled" };
+    if (out.kind === "download") {
+      const message = `Download requested for ${out.name}. Check Downloads for the file.`;
+      toast(message, "warn");
+      return { status: "downloaded", message };
     }
+    toast(`Exported portable bundle ${out.name} (${(zipBytes.byteLength / 1024).toFixed(1)} KB, offline ZIP with previews & icons).`);
+    return { status: "done" };
   } catch (e) {
-    toast(`Portable .figsmithz export failed: ${(e as Error).message}`, "error");
+    return failedOutcome(`Portable .figsmithz export failed: ${errorText(e)}`);
   }
 }
 
@@ -1289,74 +1313,78 @@ export async function openDocument() {
   await openFilePayload(picked.file, picked.handle);
 }
 
-export async function exportFigure(format: "svg" | "png" | "pdf" | "tiff", dpi = 300, transparent = false) {
+async function saveFigureFile(
+  d: FigSmithDocV1,
+  blob: Blob,
+  name: string,
+  kind: "svg" | "png" | "pdf" | "tiff" | "eps" | "pptx" | "jpeg" | "webp",
+): Promise<boolean> {
+  const attributionMarkdown = buildAttributionMarkdown(d, d.title || "figure");
+  const saved = await saveFile(blob, name, kind, null, { attributionMarkdown });
+  if (saved.kind === "cancelled") return false;
+  // Native saves write the sibling file themselves. A browser picker grants access
+  // only to the figure, so send credits to Downloads using the user's chosen name.
+  if (attributionMarkdown && (saved.kind === "download" || saved.handle)) {
+    downloadBlob(new Blob([attributionMarkdown], { type: "text/markdown" }), `${saved.name}.ATTRIBUTION.md`);
+  }
+  return true;
+}
+
+export async function exportFigure(
+  format: "svg" | "png" | "pdf" | "tiff",
+  dpi = 300,
+  transparent = false,
+): Promise<ExportOutcome> {
   const d = doc();
   const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
-  const credits = creditText(d);
-  const ccBy3Notice = ccBy3NoticeMarkdown(d);
-  const legend = legendCredits(d);
-  const attributionMarkdown = credits
-    ? `# Credits for ${base}\n\n${ccBy3Notice}${legend ? `${legend}\n\n` : ""}${credits}`
-    : null;
-  const ext = format === "tiff" ? "tif" : format;
   try {
-    let outcome: import("../bridge/platform").SaveOutcome;
+    let saved: boolean;
     if (format === "pdf") {
       const { bytes } = await wasmRuntime.exportFigure(d, { format: "pdf", dpi: null }, true);
-      outcome = await saveFile(
+      saved = await saveFigureFile(
+        d,
         new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
         `${base}.pdf`,
         "pdf",
-        null,
-        { attributionMarkdown },
       );
-      if (outcome.kind !== "cancelled") {
+      if (saved) {
         toast(`Exported Type-42 Vector PDF via Rust krilla (${(bytes.byteLength / 1024).toFixed(1)} KB, editable Arimo + STIX Two Math text).`);
       }
     } else if (format === "tiff") {
       const { bytes } = await wasmRuntime.exportFigure(d, { format: "tiff", dpi }, true);
-      outcome = await saveFile(
+      saved = await saveFigureFile(
+        d,
         new Blob([bytes as unknown as BlobPart], { type: "image/tiff" }),
         `${base}.tif`,
         "tiff",
-        null,
-        { attributionMarkdown },
       );
-      if (outcome.kind !== "cancelled") {
+      if (saved) {
         toast(`Exported PLOS-PACE LZW TIFF via Rust (${dpi} DPI, ${(bytes.byteLength / 1024).toFixed(1)} KB, Predictor=2 RGB8).`);
       }
     } else if (format === "svg") {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
       const svg = await exportSvg(d, list);
-      outcome = await saveFile(
+      saved = await saveFigureFile(
+        d,
         new Blob([svg], { type: "image/svg+xml" }),
         `${base}.svg`,
         "svg",
-        null,
-        { attributionMarkdown },
       );
-      if (outcome.kind !== "cancelled") toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
+      if (saved) toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
     } else {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
       const png = await exportPng(d, list, dpi, transparent);
-      outcome = await saveFile(png, `${base}.png`, "png", null, { attributionMarkdown });
-      if (outcome.kind !== "cancelled") toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
+      saved = await saveFigureFile(d, png, `${base}.png`, "png");
+      if (saved) toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
     }
-    // Only emit browser attribution download in plain browser download mode (never on cancel, Desktop, or showSaveFilePicker)
-    if (attributionMarkdown && outcome.kind === "download" && !env.isTauri) {
-      downloadBlob(
-        new Blob([attributionMarkdown], { type: "text/markdown" }),
-        `${base}.${ext}.ATTRIBUTION.md`,
-      );
-    }
+    return { status: saved ? "done" : "cancelled" };
   } catch (e) {
-    const err = e as Error & { code?: string };
-    if (err.code === "AUDIT_BLOCKED" || err.message.includes("AUDIT_BLOCKED")) {
+    const text = errorText(e);
+    if ((e as { code?: string } | null)?.code === "AUDIT_BLOCKED" || text.includes("AUDIT_BLOCKED")) {
       studio.set({ inspectorOpen: true });
-      toast(`Publication ${format.toUpperCase()} blocked by Reviewer #2 errors. Review and fix errors in the Inspector.`, "error");
-    } else {
-      toast(`Export failed: ${err.message}`, "error");
+      return failedOutcome(`Publication ${format.toUpperCase()} blocked by Reviewer #2 errors. Review and fix errors in the Inspector.`);
     }
+    return failedOutcome(`Export failed: ${text}`);
   }
 }
 
@@ -2439,7 +2467,7 @@ export async function copyForIllustratorAction(): Promise<boolean> {
   return false;
 }
 
-export async function openInExternalVectorApp(appId: ExternalVectorAppId): Promise<void> {
+export async function openInExternalVectorApp(appId: ExternalVectorAppId): Promise<ExportOutcome> {
   const d = doc();
   const list = engine.frame(d, mediaFor, studio.get().renderStyle);
   const rawSvg = await exportSvg(d, list);
@@ -2459,51 +2487,45 @@ export async function openInExternalVectorApp(appId: ExternalVectorAppId): Promi
 
   try {
     const res = await handoffSvgToExternalApp(appId, aiSvg, stem);
+    if (res && !res.launched) return failedOutcome(`Could not launch ${res.displayName}.`);
     if (res) {
       markOnboardingDone("export-or-copy");
       toast(`Opened ${stem}.svg in ${res.displayName} at exact mm scale.`);
-      return;
+      return { status: "done" };
     }
   } catch (e) {
-    toast(`Could not launch ${appId}: ${(e as Error).message}`, "error");
-    return;
+    return failedOutcome(`Could not launch ${appId}: ${errorText(e)}`);
   }
   // Web fallback: save Illustrator-calibrated SVG directly
-  await saveFile(new Blob([aiSvg], { type: "image/svg+xml" }), `${stem}.ai.svg`, "svg");
+  const saved = await saveFigureFile(d, new Blob([aiSvg], { type: "image/svg+xml" }), `${stem}.ai.svg`, "svg");
+  if (!saved) return { status: "cancelled" };
   markOnboardingDone("export-or-copy");
-  toast(`Downloaded ${stem}.ai.svg (72 pt/in Illustrator scale) — open directly in ${appId}.`);
+  const message = `Exported ${stem}.ai.svg (72 pt/in Illustrator scale). It was not opened automatically, so open it in ${appId}.`;
+  toast(message);
+  return { status: "downloaded", message };
 }
 
-export async function runExportRequest(req: ExportRequest): Promise<void> {
+export async function runExportRequest(req: ExportRequest): Promise<ExportOutcome> {
   const d = doc();
   const base = (studio.get().fileName || d.title || "figure").replace(/\.(figsmith|figsmithz)$/, "");
-  const credits = creditText(d);
 
   switch (req.format) {
     case "pdf":
-      await exportFigure("pdf");
-      markOnboardingDone("export-or-copy");
-      return;
     case "svg":
-      await exportFigure("svg");
-      markOnboardingDone("export-or-copy");
-      return;
     case "png":
-      await exportFigure("png", req.dpi, req.transparent);
-      markOnboardingDone("export-or-copy");
-      return;
-    case "tiff":
-      await exportFigure("tiff", 300);
-      markOnboardingDone("export-or-copy");
-      return;
+    case "tiff": {
+      const outcome = req.format === "png"
+        ? await exportFigure("png", req.dpi, req.transparent)
+        : await exportFigure(req.format);
+      if (outcome.status === "done") markOnboardingDone("export-or-copy");
+      return outcome;
+    }
     case "figsmith":
-      await saveDocument(false);
-      markOnboardingDone("export-or-copy");
-      return;
-    case "figsmithz":
-      await exportPortableBundle();
-      markOnboardingDone("export-or-copy");
-      return;
+    case "figsmithz": {
+      const outcome = req.format === "figsmith" ? await saveDocument(false) : await exportPortableBundle();
+      if (outcome.status === "done" || outcome.status === "downloaded") markOnboardingDone("export-or-copy");
+      return outcome;
+    }
     case "illustrator-svg": {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
       const rawSvg = await exportSvg(d, list);
@@ -2516,12 +2538,11 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
         includeInkscapeLayerAttrs: true,
         embedRoundtripMetadata: true,
       });
-      const out = await saveFile(new Blob([aiSvg], { type: "image/svg+xml" }), `${base}.ai.svg`, "svg");
-      if (out.kind !== "cancelled") {
-        markOnboardingDone("export-or-copy");
-        toast(`Exported ${base}.ai.svg at exact 72 pt/in Adobe Illustrator scale.`);
-      }
-      return;
+      const saved = await saveFigureFile(d, new Blob([aiSvg], { type: "image/svg+xml" }), `${base}.ai.svg`, "svg");
+      if (!saved) return { status: "cancelled" };
+      markOnboardingDone("export-or-copy");
+      toast(`Exported ${base}.ai.svg at exact 72 pt/in Adobe Illustrator scale.`);
+      return { status: "done" };
     }
     case "eps": {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
@@ -2531,12 +2552,11 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
         title: d.title,
         creator: "FigSmith Studio",
       });
-      const out = await saveFile(new Blob([eps], { type: "application/postscript" }), `${base}.eps`, "eps");
-      if (out.kind !== "cancelled") {
-        markOnboardingDone("export-or-copy");
-        toast(`Exported vector EPS (${req.cmyk ? "CMYK" : "RGB"}) at ${d.artboard.widthMm}×${d.artboard.heightMm} mm.`);
-      }
-      return;
+      const saved = await saveFigureFile(d, new Blob([eps], { type: "application/postscript" }), `${base}.eps`, "eps");
+      if (!saved) return { status: "cancelled" };
+      markOnboardingDone("export-or-copy");
+      toast(`Exported vector EPS (${req.cmyk ? "CMYK" : "RGB"}) at ${d.artboard.widthMm}×${d.artboard.heightMm} mm.`);
+      return { status: "done" };
     }
     case "pptx": {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
@@ -2550,20 +2570,20 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
         heightMm: d.artboard.heightMm,
         title: d.title,
         subtitle: `${d.journalPreset} · ${d.artboard.widthMm} × ${d.artboard.heightMm} mm`,
-        creditsText: credits || undefined,
+        creditsText: creditText(d) || undefined,
       });
-      const out = await saveFile(
+      const saved = await saveFigureFile(
+        d,
         new Blob([pptxBytes as unknown as BlobPart], {
           type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         }),
         `${base}.pptx`,
         "pptx",
       );
-      if (out.kind !== "cancelled") {
-        markOnboardingDone("export-or-copy");
-        toast(`Exported PowerPoint slide ${base}.pptx with embedded vector SVG + 300 DPI PNG fallback.`);
-      }
-      return;
+      if (!saved) return { status: "cancelled" };
+      markOnboardingDone("export-or-copy");
+      toast(`Exported PowerPoint slide ${base}.pptx with embedded vector SVG + 300 DPI PNG fallback.`);
+      return { status: "done" };
     }
     case "jpeg": {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
@@ -2573,12 +2593,11 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
         quality: req.quality,
         backgroundHex: d.artboard.backgroundHex,
       });
-      const out = await saveFile(jpgBlob, `${base}.jpg`, "jpeg");
-      if (out.kind !== "cancelled") {
-        markOnboardingDone("export-or-copy");
-        toast(`Exported ${req.dpi} DPI JPEG with JFIF physical DPI metadata.`);
-      }
-      return;
+      const saved = await saveFigureFile(d, jpgBlob, `${base}.jpg`, "jpeg");
+      if (!saved) return { status: "cancelled" };
+      markOnboardingDone("export-or-copy");
+      toast(`Exported ${req.dpi} DPI JPEG with JFIF physical DPI metadata.`);
+      return { status: "done" };
     }
     case "webp": {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
@@ -2588,12 +2607,11 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
         quality: req.quality,
         backgroundHex: d.artboard.backgroundHex,
       });
-      const out = await saveFile(webpBlob, `${base}.webp`, "webp");
-      if (out.kind !== "cancelled") {
-        markOnboardingDone("export-or-copy");
-        toast(`Exported ${req.dpi} DPI static WebP.`);
-      }
-      return;
+      const saved = await saveFigureFile(d, webpBlob, `${base}.webp`, "webp");
+      if (!saved) return { status: "cancelled" };
+      markOnboardingDone("export-or-copy");
+      toast(`Exported ${req.dpi} DPI static WebP.`);
+      return { status: "done" };
     }
   }
 }

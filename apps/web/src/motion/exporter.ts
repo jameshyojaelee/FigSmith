@@ -4,7 +4,7 @@
 // - 2x supersampled Canvas2D render with shared `paintMotionHud` for 100% live/export parity
 // - Tier 1: Desktop native system `ffmpeg` fast-path via Tauri v2 raw binary RGBA streaming + live abort + atomic `.ATTRIBUTION.md`
 // - Tier 2: Zero-dependency browser fallback (Safari-safe MediaRecorder, RIFF Animated WebP, low-RAM streaming GIF89a, PNG ZIP)
-import { ccBy3NoticeMarkdown, creditText, legendCredits } from "../audit/presentation";
+import { buildAttributionMarkdown } from "../audit/presentation";
 import {
   cancelMotionExport,
   downloadBlob,
@@ -34,6 +34,8 @@ import {
 } from "./types";
 import { isWebpContainer, muxAnimatedWebp, type WebpFrameInput } from "./webpMuxer";
 import { buildZipStore, type ZipEntryInput } from "./zipStore";
+
+export { buildAttributionMarkdown };
 
 export type VideoExportResult = {
   savedPath: string | null;
@@ -164,26 +166,6 @@ function buildEncodeScript(base: string, fps: number, quality: VideoExportConfig
     `  -movflags +faststart \\`,
     `  "${base}.mp4"`,
     `echo "Encoded ${base}.mp4"`,
-    "",
-  ].join("\n");
-}
-
-export function buildAttributionMarkdown(doc: FigSmithDocV1, base: string): string | null {
-  const rawCredits = creditText(doc);
-  if (!rawCredits) return null;
-  const ccBy3Notice = ccBy3NoticeMarkdown(doc);
-  const legend = legendCredits(doc);
-  return [
-    `# Attribution & Asset Credits — ${base}`,
-    "",
-    ...(ccBy3Notice ? [ccBy3Notice.trimEnd(), ""] : []),
-    legend,
-    "",
-    "## Required Non-CC0 Asset Ledger",
-    "",
-    "```text",
-    rawCredits.trimEnd(),
-    "```",
     "",
   ].join("\n");
 }

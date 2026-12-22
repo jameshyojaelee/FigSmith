@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, test, type Download, type Page } from "@playwright/test";
 
 async function boot(page: Page, url = "/?view=studio") {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -73,6 +74,71 @@ test("Export SVG (physical mm + credits) and PNG (exact pixels + pHYs) via Ribbo
   const height = (png.bytes[20] << 24) | (png.bytes[21] << 16) | (png.bytes[22] << 8) | png.bytes[23];
   expect([width, height]).toEqual([Math.round((183 * 300) / 25.4), Math.round((100 * 300) / 25.4)]);
   expect(String.fromCharCode(...png.bytes.slice(37, 41))).toBe("pHYs");
+});
+
+test("Mixed library exports include one credit file named after the saved figure", async ({ page }) => {
+  await boot(page);
+  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.getByTestId("header-new-tab-btn").click();
+  const place = async (id: string) => {
+    await page.getByLabel("Search icons").fill(id);
+    const tile = page.locator(`[data-icon-id="${id}"]`);
+    await expect.poll(() => tile.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await tile.click();
+  };
+  const downloads: Download[] = [];
+  page.on("download", (file) => downloads.push(file));
+  const hub = page.getByTestId("export-hub-dialog");
+  const svg = hub.getByTestId("export-btn-svg");
+  const manual = hub.getByRole("button", { name: "Download credits" });
+
+  await place("fs_ed_clin_serology_seroconversion_titer");
+  await page.getByTestId("ribbon-export-btn").click();
+  await expect(hub.getByTestId("export-hub-attribution-summary")).toContainText("CC0");
+  await expect(manual).toHaveCount(0);
+  await svg.click();
+  await expect(hub.getByTestId("export-hub-feedback")).toContainText("Exported");
+  await page.keyboard.press("Escape");
+
+  await place("bioicons_servier_servier_antibody_1");
+  await page.getByTestId("ribbon-export-btn").click();
+  await expect(hub.getByTestId("export-hub-attribution-summary")).toContainText("1 Attributed Asset");
+  await page.evaluate(() => {
+    const picker = (window as any).showSaveFilePicker;
+    (window as any).showSaveFilePicker = async (opts: { suggestedName: string }) => ({
+      ...(await picker(opts)),
+      name: "Review copy.svg",
+    });
+  });
+  await svg.click();
+  await expect(hub.getByTestId("export-hub-feedback")).toContainText("Exported");
+  expect(await page.evaluate(() => (window as any).__saved[1].text)).toContain("CC-BY-3.0");
+  await expect.poll(() => downloads.map((d) => d.suggestedFilename())).toEqual(["Review copy.svg.ATTRIBUTION.md"]);
+  const ledger = readFileSync(await downloads[0].path(), "utf8");
+  expect(ledger).toContain("CC-BY-3.0 Strict Attribution Notice");
+  expect(ledger).toContain("antibody 1 | Servier | https://raw.githubusercontent.com/");
+  expect(ledger).toContain("https://creativecommons.org/licenses/by/3.0/");
+  expect(ledger).not.toContain("seroconversion titer");
+
+  await page.evaluate(() => {
+    (window as any).showSaveFilePicker = async () => { throw new DOMException("Cancelled", "AbortError"); };
+  });
+  await svg.click();
+  await expect(svg).toBeEnabled();
+  await expect(hub.getByTestId("export-hub-feedback")).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__saved.length)).toBe(2);
+
+  await page.evaluate(() => { delete (window as any).showSaveFilePicker; });
+  await hub.getByTestId("export-btn-eps").click();
+  await expect.poll(() => downloads.length).toBe(3);
+  const names = downloads.slice(1).map((d) => d.suggestedFilename()).sort();
+  expect(names[0]).toMatch(/\.eps$/);
+  expect(names[1]).toBe(`${names[0]}.ATTRIBUTION.md`);
+
+  // Browsers may block a second automatic download. The manual copy must match.
+  const copy = page.waitForEvent("download");
+  await manual.click();
+  expect(readFileSync(await (await copy).path(), "utf8")).toBe(ledger);
 });
 
 test("Export Hub PNG transparency preserves white artwork and clears only the background", async ({ page }) => {

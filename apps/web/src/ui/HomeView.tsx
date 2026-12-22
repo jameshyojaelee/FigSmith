@@ -841,7 +841,7 @@ export function HomeView() {
               />
             </div>
 
-            <div className="home-heading">
+            <div className="home-heading showcase-heading">
               <div className="row" style={{ gap: 10 }}>
                 <h2>Showcase</h2>
                 <div className="segment" role="tablist" aria-label="Showcase style" data-testid="showcase-style-tabs" style={{ width: "auto" }}>
@@ -868,13 +868,13 @@ export function HomeView() {
                 </div>
                 {hasActiveDoc && (
                   <button type="button" className="secondary sm" onClick={resumeDocument}>
-                    <Play size={12} /> Resume {docStore.doc.title}
+                    <Play size={12} /> <span className="truncate">Resume {docStore.doc.title}</span>
                   </button>
                 )}
               </div>
               <small className="engine-status mono" data-testid="home-engine-status">
                 <Cpu size={13} />
-                {engineLabel}
+                <span className="truncate">{engineLabel}</span>
               </small>
             </div>
 

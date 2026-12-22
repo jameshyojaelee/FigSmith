@@ -1238,7 +1238,7 @@ export function Footer() {
     <footer className="app-footer" aria-label="Status bar" data-testid="app-footer">
       <div className="footer-left truncate" data-testid="wasm-status-pill" title={engineText}>
         <i className={`led ${engineReady ? "on" : ""}`} aria-hidden="true" />
-        <span>{engineText}</span>
+        <span className="truncate">{engineText}</span>
         {!env.isOsiMobile && (
           <button
             type="button"
@@ -1270,7 +1270,9 @@ export function Footer() {
 
       <div className="footer-right">
         {env.isOsiMobile ? (
-          <span className="footer-osi-badge">Open Science Infra · Offline</span>
+          <span className="footer-osi-badge" title="Open Science Infra · Offline">
+            <span className="footer-osi-suite">Open Science Infra · </span>Offline
+          </span>
         ) : (
           <>
             <button

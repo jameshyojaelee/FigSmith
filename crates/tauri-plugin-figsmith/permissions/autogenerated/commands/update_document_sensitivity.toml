@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-update-document-sensitivity"
+description = "Enables the update_document_sensitivity command without any pre-configured scope."
+commands.allow = ["update_document_sensitivity"]
+
+[[permission]]
+identifier = "deny-update-document-sensitivity"
+description = "Denies the update_document_sensitivity command without any pre-configured scope."
+commands.deny = ["update_document_sensitivity"]

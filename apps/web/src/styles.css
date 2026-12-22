@@ -403,6 +403,7 @@ input[type="range"]::-moz-range-thumb {
    1. ROOT 3-ROW SHELL (54 px · minmax(0,1fr) · 28 px)
    ========================================================================= */
 .studio {
+  height: 100vh;
   height: 100dvh;
   width: 100%;
   display: grid;
@@ -3726,5 +3727,187 @@ body.resizing-row * {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* =========================================================================
+   11. OPEN SCIENCE INFRA iOS / iPadOS MOBILE HOST & TOUCH ERGONOMICS
+   ========================================================================= */
+.osi-mobile-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(44px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) calc(10px + env(safe-area-inset-right, 0px)) 0
+    calc(10px + env(safe-area-inset-left, 0px));
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  z-index: 40;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.osi-mobile-header-left,
+.osi-mobile-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.osi-mobile-header-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.osi-accent-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #de7454;
+  flex: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #de7454 24%, transparent);
+}
+
+.osi-mobile-doc-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 220px;
+}
+
+.osi-hub-btn,
+.osi-mobile-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 1px solid var(--rim);
+  background: var(--lift);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.osi-mobile-action-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.osi-mobile-action-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
+.osi-mobile-studio .app-footer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: calc(10px + env(safe-area-inset-left, 0px));
+  padding-right: calc(10px + env(safe-area-inset-right, 0px));
+}
+
+.footer-osi-badge {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Floating Touch Long-Press Selection Menu */
+.touch-context-menu {
+  position: absolute;
+  z-index: 60;
+  min-width: 176px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  box-shadow: var(--shadow);
+}
+
+.touch-context-menu button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 7px;
+  justify-content: flex-start;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.touch-context-menu button:active,
+.touch-context-menu button:hover {
+  background: var(--selected);
+}
+
+.touch-context-menu button.danger {
+  color: var(--red);
+}
+
+/* Touch ergonomics (iPad & iPhone coarse pointers): minimum 44x44px hit targets */
+@media (pointer: coarse) {
+  .osi-mobile-studio .icon,
+  .osi-mobile-studio .osi-hub-btn,
+  .osi-mobile-studio .osi-mobile-action-btn {
+    min-width: 44px;
+    min-height: 36px;
+  }
+
+  .osi-mobile-studio .stage {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .osi-mobile-studio .center-sheet {
+    width: min(380px, 100%);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* iPad Portrait (640-1023px) & iPhone (< 640px) responsive drawers */
+@media (max-width: 1023px) {
+  .osi-mobile-studio .floating-browser {
+    max-height: calc(100% - 16px);
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 639px) {
+  .osi-mobile-doc-subtitle {
+    display: none;
+  }
+  .osi-mobile-action-btn span {
+    display: none;
+  }
+  .osi-mobile-studio .floating-browser {
+    left: 6px !important;
+    right: 6px;
+    width: auto !important;
+    max-width: calc(100vw - 12px);
+  }
+  .osi-mobile-studio .center-sheet {
+    width: 100%;
+    border-left: 0;
+  }
+  .osi-mobile-studio .curtain.drawer {
+    padding: 0;
+  }
+  .osi-mobile-studio .curtain.drawer .sheet {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }

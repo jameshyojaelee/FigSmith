@@ -5,6 +5,7 @@ import { editsForFix, resequenceEdits } from "../audit/fixes";
 import { ccBy3NoticeMarkdown, creditText, legendCredits } from "../audit/presentation";
 import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
+import { base64ToBytes, bytesToBase64 as osiBytesToBase64, isOsiMobileHost, osiPlatform } from "../bridge/osiHost";
 import {
   copyNativeClipboard,
   copyText,
@@ -2594,5 +2595,130 @@ export async function runExportRequest(req: ExportRequest): Promise<void> {
       }
       return;
     }
+  }
+}
+
+// ---------------- Open Science Infra Mobile Host: Incoming Handoffs, Vault Files & Share Sheet ----------------
+
+/**
+ * Consume an incoming inter-studio handoff (e.g. a SigCurve plot SVG, Pixelogy
+ * calibrated PNG/TIFF, BondSmith chemical structure SVG, or pStash plasmid map)
+ * and place it onto the active FigSmith plate as a linked or editable panel.
+ */
+export async function consumeIncomingOsiHandoff(handoffId: string): Promise<boolean> {
+  if (!handoffId || !isOsiMobileHost()) return false;
+  try {
+    const consumed = await osiPlatform.consumeHandoff(handoffId);
+    if (!consumed || !consumed.bytesBase64 || !consumed.payload) {
+      toast(`Handoff ${handoffId} was empty or already consumed.`, "warn");
+      return false;
+    }
+    const { payload, bytesBase64 } = consumed;
+    const bytes = base64ToBytes(bytesBase64);
+    const mime = payload.mimeType || "application/octet-stream";
+    const fileName = payload.fileName || `handoff-${payload.fromStudio || "studio"}.svg`;
+
+    // Ensure there is an active studio canvas/plate ready to receive the handoff
+    ensureActiveStudioDoc(payload.label || fileName.replace(/\.[^.]+$/, ""));
+
+    // If the handoff is a PNG/TIFF with optional µm/px metadata from Pixelogy, preserve calibration!
+    const umPerPxRaw =
+      typeof payload.metadata?.umPerPx === "number"
+        ? payload.metadata.umPerPx
+        : typeof payload.metadata?.um_per_px === "number"
+          ? payload.metadata.um_per_px
+          : null;
+    if ((mime === "image/png" || /\.png$/i.test(fileName)) && bytes.byteLength > 8) {
+      const ok = await linkRasterBytesAsPanel(bytes, fileName, umPerPxRaw);
+      if (ok) {
+        void osiPlatform.triggerHaptic("success");
+        toast(`Placed ${payload.label || fileName} from ${payload.fromStudio} on active plate.`);
+      }
+      return ok;
+    }
+
+    const file = new File([bytes as unknown as BlobPart], fileName, { type: mime });
+    await openFilePayload(file, null);
+    void osiPlatform.triggerHaptic("success");
+    toast(`Imported ${payload.label || fileName} from ${payload.fromStudio}.`);
+    return true;
+  } catch (err) {
+    toast(`Could not consume handoff: ${(err as Error).message}`, "error");
+    return false;
+  }
+}
+
+/**
+ * Open a vault file routed into FigSmith by the iOS host (`osi:open-file` or `pendingOpenFile`).
+ */
+export async function openOsiVaultFile(filePath: string): Promise<boolean> {
+  if (!filePath || !isOsiMobileHost()) return false;
+  try {
+    const read = await osiPlatform.vaultReadBytes(filePath);
+    if (!read?.bytesBase64) {
+      toast(`Could not read vault file ${filePath}.`, "warn");
+      return false;
+    }
+    const bytes = base64ToBytes(read.bytesBase64);
+    const fileName = filePath.split("/").pop() || "figure.figsmith";
+    const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+    const mimeMap: Record<string, string> = {
+      figsmith: "application/json",
+      figsmithz: "application/zip",
+      svg: "image/svg+xml",
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      tif: "image/tiff",
+      tiff: "image/tiff",
+      csv: "text/csv",
+      tsv: "text/tab-separated-values",
+      json: "application/json",
+    };
+    const file = new File([bytes as unknown as BlobPart], fileName, {
+      type: mimeMap[ext] ?? "application/octet-stream",
+    });
+    await openFilePayload(file, null);
+    void osiPlatform.triggerHaptic("light");
+    return true;
+  } catch (err) {
+    toast(`Could not open ${filePath}: ${(err as Error).message}`, "error");
+    return false;
+  }
+}
+
+/**
+ * Quick Share Sheet action for the compact mobile host bar:
+ * exports a 300 DPI publication PNG of the active figure directly to iOS Share Sheet
+ * (AirDrop / Save to Files / Keynote / Mail) and falls back to opening Export Hub.
+ */
+export async function shareActiveDocumentMobile(): Promise<void> {
+  if (!studio.get().hasActiveDoc) {
+    studio.set({ exportHubOpen: true, exportHubTab: "journal" });
+    return;
+  }
+  if (!isOsiMobileHost()) {
+    studio.set({ exportHubOpen: true, exportHubTab: "journal" });
+    return;
+  }
+  try {
+    const d = doc();
+    const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+    const pngBlob = await exportPng(d, list, 300);
+    const bytes = new Uint8Array(await pngBlob.arrayBuffer());
+    const base = (studio.get().fileName || d.title || "figure")
+      .replace(/\.(figsmith|figsmithz)$/i, "")
+      .replace(/[^A-Za-z0-9_-]+/g, "-") || "figure";
+    const res = await osiPlatform.saveOrShareFile(
+      `${base}-300dpi.png`,
+      osiBytesToBase64(bytes),
+      "image/png",
+    );
+    if (res && (res.shared || res.path)) {
+      void osiPlatform.triggerHaptic("success");
+      toast(`Shared ${base}-300dpi.png.`);
+    }
+  } catch {
+    studio.set({ exportHubOpen: true, exportHubTab: "journal" });
   }
 }

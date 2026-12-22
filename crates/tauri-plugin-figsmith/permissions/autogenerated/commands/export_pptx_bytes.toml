@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-export-pptx-bytes"
+description = "Enables the export_pptx_bytes command without any pre-configured scope."
+commands.allow = ["export_pptx_bytes"]
+
+[[permission]]
+identifier = "deny-export-pptx-bytes"
+description = "Denies the export_pptx_bytes command without any pre-configured scope."
+commands.deny = ["export_pptx_bytes"]

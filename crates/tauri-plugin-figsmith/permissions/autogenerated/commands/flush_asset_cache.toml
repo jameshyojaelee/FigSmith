@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-flush-asset-cache"
+description = "Enables the flush_asset_cache command without any pre-configured scope."
+commands.allow = ["flush_asset_cache"]
+
+[[permission]]
+identifier = "deny-flush-asset-cache"
+description = "Denies the flush_asset_cache command without any pre-configured scope."
+commands.deny = ["flush_asset_cache"]

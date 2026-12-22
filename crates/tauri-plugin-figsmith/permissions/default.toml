@@ -1,0 +1,14 @@
+[default]
+description = "Default permissions for the FigSmith mobile studio plugin"
+permissions = [
+  "allow-get-privacy-tier",
+  "allow-set-privacy-tier",
+  "allow-update-document-sensitivity",
+  "allow-export-eps-bytes",
+  "allow-export-pptx-bytes",
+  "allow-export-illustrator-svg",
+  "allow-render-clipboard-payload",
+  "allow-get-platform-capabilities",
+  "allow-flush-asset-cache",
+  "allow-put-asset-cache",
+]

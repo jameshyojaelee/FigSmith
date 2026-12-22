@@ -2,11 +2,13 @@
 target/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
+crates/tauri-plugin-figsmith/target/
 .cargo-build.lock
 
 # WASM & JS/TS artifacts
 node_modules/
 dist/
+dist-ios/
 build/
 coverage/
 pkg/

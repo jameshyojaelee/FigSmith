@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-put-asset-cache"
+description = "Enables the put_asset_cache command without any pre-configured scope."
+commands.allow = ["put_asset_cache"]
+
+[[permission]]
+identifier = "deny-put-asset-cache"
+description = "Denies the put_asset_cache command without any pre-configured scope."
+commands.deny = ["put_asset_cache"]

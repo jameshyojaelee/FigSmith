@@ -1,4 +1,5 @@
 // Platform adapter: shell detection, Tauri v2 IPC wiring (R-06, R-09, R-10, R-18),
+// OpenScienceInfra-iOS mobile plugin routing (`plugin:figsmith|*` + `plugin:osi-platform|*`),
 // and local browser file I/O (R-12 honest Browser Draft state).
 import type {
   CopilotMotionBrief,
@@ -7,6 +8,13 @@ import type {
   MotionExportSession,
   MotionExportStartRequest,
 } from "../motion/types";
+import {
+  base64ToBytes,
+  bytesToBase64,
+  getOsiHost,
+  isOsiMobileHost,
+  osiPlatform,
+} from "./osiHost";
 
 export type {
   CopilotMotionBrief,
@@ -165,17 +173,32 @@ const w = (typeof window !== "undefined" ? window : undefined) as W | undefined;
 
 export const env = {
   isTauri: !!w?.__TAURI_INTERNALS__,
+  get isOsiMobile(): boolean {
+    return isOsiMobileHost();
+  },
   isMac: typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent),
   canSaveInPlace: !!w?.showSaveFilePicker,
   canOpenPicker: !!w?.showOpenFilePicker,
   userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
 };
-export const macTauri = env.isTauri && env.isMac;
+export const macTauri = env.isTauri && env.isMac && !isOsiMobileHost();
 export const modKey = env.isMac ? "⌘" : "Ctrl+";
 
 function tauriInvoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (!w?.__TAURI_INTERNALS__) return Promise.reject(new Error("Not running inside Tauri Desktop"));
-  return w.__TAURI_INTERNALS__.invoke(cmd, args) as Promise<T>;
+  const qualified =
+    isOsiMobileHost() && !cmd.startsWith("plugin:") ? `plugin:figsmith|${cmd}` : cmd;
+  return w.__TAURI_INTERNALS__.invoke(qualified, args) as Promise<T>;
+}
+
+/** Flush Rust `figasset://` binary tile cache (hooked to `osi:memory-warning` on iOS/iPadOS). */
+export async function flushNativeAssetCache(prefix?: string): Promise<void> {
+  if (!isOsiMobileHost() || !w?.__TAURI_INTERNALS__) return;
+  try {
+    await tauriInvoke("flush_asset_cache", { prefix: prefix ?? null });
+  } catch {
+    // non-fatal
+  }
 }
 
 /** Probe for real Tauri v2 desktop IPC commands (`apps/desktop/src-tauri/src/lib.rs`). */
@@ -190,6 +213,7 @@ export function hasNativeCommands(): Promise<boolean> {
 }
 
 export async function getDesktopRuntimeInfo(): Promise<DesktopRuntimeInfo | null> {
+  if (isOsiMobileHost()) return null;
   if (!(await hasNativeCommands())) return null;
   try {
     return await tauriInvoke<DesktopRuntimeInfo>("get_desktop_runtime_info");
@@ -227,6 +251,7 @@ export async function updateNativeDocumentSensitivity(sensitivity: {
 }
 
 export async function discoverNativeBioSuitePeers(): Promise<VerifiedBioSuitePeer[]> {
+  if (isOsiMobileHost()) return [];
   if (!(await hasNativeCommands())) return [];
   try {
     return await tauriInvoke<VerifiedBioSuitePeer[]>("discover_biosuite_peers");
@@ -254,6 +279,7 @@ export type ExternalHandoffResult = {
 };
 
 export async function detectExternalVectorApps(): Promise<DetectedVectorApp[]> {
+  if (isOsiMobileHost()) return [];
   if (!(await hasNativeCommands())) return [];
   try {
     return await tauriInvoke<DetectedVectorApp[]>("detect_external_vector_apps");
@@ -267,6 +293,7 @@ export async function handoffSvgToExternalApp(
   svgContent: string,
   fileStem: string,
 ): Promise<ExternalHandoffResult | null> {
+  if (isOsiMobileHost()) return null;
   if (!(await hasNativeCommands())) return null;
   return await tauriInvoke<ExternalHandoffResult>("interop_handoff_svg_to_external_app", {
     appId,
@@ -275,10 +302,80 @@ export async function handoffSvgToExternalApp(
   });
 }
 
+function parseSvgMmDimensions(svgText: string): { widthMm: number; heightMm: number } {
+  const wm = svgText.match(/\bwidth="([0-9.]+)mm"/i);
+  const hm = svgText.match(/\bheight="([0-9.]+)mm"/i);
+  if (wm && hm) {
+    const wMm = Number(wm[1]);
+    const hMm = Number(hm[1]);
+    if (Number.isFinite(wMm) && Number.isFinite(hMm) && wMm > 0 && hMm > 0) {
+      return { widthMm: wMm, heightMm: hMm };
+    }
+  }
+  const vb = svgText.match(/\bviewBox="[^"]*?\s+([0-9.]+)\s+([0-9.]+)"/i);
+  if (vb) {
+    const wMm = Number(vb[1]);
+    const hMm = Number(vb[2]);
+    if (Number.isFinite(wMm) && Number.isFinite(hMm) && wMm > 0 && hMm > 0) {
+      return { widthMm: wMm, heightMm: hMm };
+    }
+  }
+  return { widthMm: 89, heightMm: 60 };
+}
+
 export async function copyNativeClipboard(
   mode: "standard" | "editable_svg" | "png_300dpi",
   payload: ClipboardSelectionPayload,
 ): Promise<boolean> {
+  if (isOsiMobileHost()) {
+    try {
+      const svgString = payload.svgBytes
+        ? new TextDecoder().decode(new Uint8Array(payload.svgBytes))
+        : "";
+      let pdfBase64 = payload.pdfBytes ? bytesToBase64(new Uint8Array(payload.pdfBytes)) : undefined;
+      let pngBase64 = payload.pngBytes ? bytesToBase64(new Uint8Array(payload.pngBytes)) : undefined;
+      let finalSvg = svgString || undefined;
+      let selectionJson = payload.selectionJson;
+
+      if (svgString && (!pdfBase64 || !pngBase64)) {
+        const { widthMm, heightMm } = parseSvgMmDimensions(svgString);
+        const rendered = await tauriInvoke<{
+          pdfBase64: string;
+          svgString: string;
+          pngBase64: string;
+          selectionJson: string;
+        }>("render_clipboard_payload", {
+          request: {
+            svgString,
+            widthMm,
+            heightMm,
+            dpi: 300,
+            selectionJson: payload.selectionJson,
+          },
+        });
+        pdfBase64 = rendered.pdfBase64;
+        pngBase64 = rendered.pngBase64;
+        finalSvg = rendered.svgString;
+        selectionJson = rendered.selectionJson || selectionJson;
+      }
+
+      const customDataBase64 = selectionJson
+        ? bytesToBase64(new TextEncoder().encode(selectionJson))
+        : undefined;
+
+      await osiPlatform.writeClipboardMultiUti({
+        pdfBase64: mode === "png_300dpi" ? undefined : pdfBase64,
+        svgString: mode === "png_300dpi" ? undefined : finalSvg,
+        pngBase64,
+        customUti: "org.figsmith.selection",
+        customDataBase64,
+      });
+      void osiPlatform.triggerHaptic("success");
+      return true;
+    } catch {
+      return false;
+    }
+  }
   if (!(await hasNativeCommands())) return false;
   try {
     if (mode === "editable_svg") {
@@ -295,6 +392,7 @@ export async function copyNativeClipboard(
 }
 
 export async function detectCopilotProviders(): Promise<CopilotProvidersReport | null> {
+  if (isOsiMobileHost()) return null;
   if (!(await hasNativeCommands())) return null;
   try {
     return await tauriInvoke<CopilotProvidersReport>("copilot_detect_providers");
@@ -304,6 +402,7 @@ export async function detectCopilotProviders(): Promise<CopilotProvidersReport |
 }
 
 export async function syncNativeActiveDocument(docJson: string, rev: number): Promise<void> {
+  if (isOsiMobileHost()) return;
   if (!(await hasNativeCommands())) return;
   try {
     await tauriInvoke("sync_active_document", { docJson, rev });
@@ -325,7 +424,30 @@ const EMPTY_MOTION_EXPORT_CAPS: MotionExportCapabilities = {
   encoders: { h264: false, webp: false, gif: false, webm: false },
 };
 
+const osiMotionSessions = new Map<
+  string,
+  { format: MotionExportStartRequest["format"]; totalFrames: number; startedAt: number }
+>();
+
 export async function probeMotionExport(): Promise<MotionExportCapabilities> {
+  if (isOsiMobileHost()) {
+    try {
+      const caps = await osiPlatform.videoExportProbe();
+      return {
+        ffmpegAvailable: caps.available,
+        ffmpegPath: caps.available ? "AVAssetWriter (Hardware)" : null,
+        ffmpegVersion: caps.backend,
+        encoders: {
+          h264: Boolean(caps.encoders.h264 || caps.encoders.hevc),
+          webp: Boolean(caps.encoders.webp),
+          gif: Boolean(caps.encoders.gif),
+          webm: false,
+        },
+      };
+    } catch {
+      return { ...EMPTY_MOTION_EXPORT_CAPS, encoders: { ...EMPTY_MOTION_EXPORT_CAPS.encoders } };
+    }
+  }
   if (!(await hasNativeCommands())) {
     return { ...EMPTY_MOTION_EXPORT_CAPS, encoders: { ...EMPTY_MOTION_EXPORT_CAPS.encoders } };
   }
@@ -339,6 +461,27 @@ export async function probeMotionExport(): Promise<MotionExportCapabilities> {
 export async function startMotionExport(
   req: MotionExportStartRequest,
 ): Promise<MotionExportSession | null> {
+  if (isOsiMobileHost()) {
+    const mobileFmt: "mp4" | "hevc" | "gif" | "webp" =
+      req.format === "gif" ? "gif" : req.format === "webp" ? "webp" : "mp4";
+    const res = await osiPlatform.videoExportStart({
+      width: req.width,
+      height: req.height,
+      fps: req.fps,
+      format: mobileFmt,
+      suggestedName: req.suggestedName,
+      totalFrames: req.totalFrames,
+    });
+    osiMotionSessions.set(res.sessionId, {
+      format: req.format,
+      totalFrames: req.totalFrames,
+      startedAt: performance.now(),
+    });
+    return {
+      sessionId: res.sessionId,
+      targetPath: `${getOsiHost()?.vaultRoot ?? ""}/${req.suggestedName}`,
+    };
+  }
   if (!(await hasNativeCommands())) {
     throw new Error("Native Desktop video export requires Tauri Desktop");
   }
@@ -350,6 +493,10 @@ export async function pushMotionExportFrame(
   frameIndex: number,
   rgba: Uint8Array,
 ): Promise<void> {
+  if (isOsiMobileHost()) {
+    await osiPlatform.videoExportPushFrame(sessionId, frameIndex, bytesToBase64(rgba));
+    return;
+  }
   if (!w?.__TAURI_INTERNALS__) {
     throw new Error("Not running inside Tauri Desktop");
   }
@@ -369,6 +516,33 @@ export async function finishMotionExport(
   sessionId: string,
   attributionMarkdown?: string | null,
 ): Promise<MotionExportFinishResult> {
+  if (isOsiMobileHost()) {
+    const meta = osiMotionSessions.get(sessionId);
+    osiMotionSessions.delete(sessionId);
+    const res = await osiPlatform.videoExportFinish(sessionId);
+    const elapsedMs = meta ? Math.round(performance.now() - meta.startedAt) : Math.round(res.durationSec * 1000);
+    // Present the iOS Share Sheet so the exported MP4/GIF/WebP can be saved to Photos/Files or AirDropped.
+    try {
+      const read = await osiPlatform.vaultReadBytes(res.path);
+      const fileName = res.path.split(/[\\/]/).pop() || `figsmith-motion.${meta?.format ?? "mp4"}`;
+      const mime =
+        meta?.format === "gif"
+          ? "image/gif"
+          : meta?.format === "webp"
+            ? "image/webp"
+            : "video/mp4";
+      await osiPlatform.saveOrShareFile(fileName, read.bytesBase64, mime);
+    } catch {
+      // File remains persisted in OSI Vault at `res.path`
+    }
+    void osiPlatform.triggerHaptic("success");
+    return {
+      path: res.path,
+      byteLen: res.sizeBytes,
+      durationMs: elapsedMs,
+      attributionPath: null,
+    };
+  }
   return await tauriInvoke<MotionExportFinishResult>("motion_export_finish", {
     sessionId,
     attributionMarkdown: attributionMarkdown ?? null,
@@ -376,6 +550,15 @@ export async function finishMotionExport(
 }
 
 export async function cancelMotionExport(sessionId: string): Promise<void> {
+  if (isOsiMobileHost()) {
+    osiMotionSessions.delete(sessionId);
+    try {
+      await osiPlatform.videoExportCancel(sessionId);
+    } catch {
+      // non-fatal cleanup
+    }
+    return;
+  }
   if (!(await hasNativeCommands())) return;
   try {
     await tauriInvoke<void>("motion_export_cancel", { sessionId });
@@ -385,11 +568,13 @@ export async function cancelMotionExport(sessionId: string): Promise<void> {
 }
 
 export async function checkForAppUpdate(): Promise<AppUpdateInfo | null> {
+  if (isOsiMobileHost()) return null;
   if (!(await hasNativeCommands())) return null;
   return await tauriInvoke<AppUpdateInfo>("check_for_app_update");
 }
 
 export async function installAppUpdate(): Promise<void> {
+  if (isOsiMobileHost()) return;
   await tauriInvoke<void>("install_app_update");
 }
 
@@ -411,14 +596,6 @@ export function listenTauriEvent<T = unknown>(
     disposed = true;
     unlisten?.();
   };
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(s);
 }
 
 export type SaveOutcome =
@@ -443,6 +620,23 @@ const TYPES: Record<string, { description: string; accept: Record<string, string
   zip: { description: "PNG frame sequence archive", accept: { "application/zip": [".zip"] } },
 };
 
+const MIME_BY_KIND: Record<string, string> = {
+  figsmith: "application/vnd.figsmith.scene+json",
+  figsmithz: "application/zip",
+  svg: "image/svg+xml",
+  eps: "application/postscript",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  png: "image/png",
+  jpeg: "image/jpeg",
+  pdf: "application/pdf",
+  tiff: "image/tiff",
+  mp4: "video/mp4",
+  webp: "image/webp",
+  gif: "image/gif",
+  webm: "video/webm",
+  zip: "application/zip",
+};
+
 export async function saveFile(
   blob: Blob,
   suggestedName: string,
@@ -450,6 +644,15 @@ export async function saveFile(
   handle?: FileSystemFileHandleLike | null,
   opts?: { attributionMarkdown?: string | null },
 ): Promise<SaveOutcome> {
+  if (isOsiMobileHost()) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const mimeType = MIME_BY_KIND[String(kind)] ?? (blob.type || "application/octet-stream");
+    const res = await osiPlatform.saveOrShareFile(suggestedName, bytesToBase64(bytes), mimeType);
+    if (!res || (!res.shared && !res.path)) return { kind: "cancelled" };
+    void osiPlatform.triggerHaptic("success");
+    const name = res.path ? res.path.split(/[\\/]/).pop() || suggestedName : suggestedName;
+    return { kind: "disk", name, handle: null, attributionPath: null };
+  }
   if (await hasNativeCommands()) {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const res = await tauriInvoke<{ path: string; byteLen: number; attributionPath?: string | null } | null>("save_export_file", {
@@ -489,6 +692,29 @@ export function downloadBlob(blob: Blob, name: string): void {
 }
 
 export async function openFile(accept: string): Promise<{ file: File; handle: FileSystemFileHandleLike | null } | null> {
+  if (isOsiMobileHost()) {
+    try {
+      const exts = accept
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.startsWith("."))
+        .map((s) => s.slice(1).toLowerCase());
+      const picked = await osiPlatform.pickFiles(
+        exts.length > 0 ? exts : ["figsmith", "figsmithz", "svg", "png", "tiff", "pdf", "csv", "json"],
+        false,
+      );
+      const first = picked?.[0];
+      if (!first) return null;
+      const read = await osiPlatform.vaultReadBytes(first.path);
+      const rawBytes = base64ToBytes(read.bytesBase64);
+      const ext = first.extension.toLowerCase().replace(/^\./, "");
+      const mime = MIME_BY_KIND[ext] ?? "application/octet-stream";
+      const file = new File([rawBytes.slice().buffer], first.name, { type: mime });
+      return { file, handle: null };
+    } catch {
+      return null;
+    }
+  }
   if (w?.showOpenFilePicker && accept.includes(".figsmith")) {
     try {
       const [h] = await w.showOpenFilePicker({

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-export-illustrator-svg"
+description = "Enables the export_illustrator_svg command without any pre-configured scope."
+commands.allow = ["export_illustrator_svg"]
+
+[[permission]]
+identifier = "deny-export-illustrator-svg"
+description = "Denies the export_illustrator_svg command without any pre-configured scope."
+commands.deny = ["export_illustrator_svg"]

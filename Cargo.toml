@@ -12,6 +12,7 @@ members = [
 ]
 exclude = [
     "apps/desktop/src-tauri",
+    "crates/tauri-plugin-figsmith",
 ]
 
 [workspace.package]

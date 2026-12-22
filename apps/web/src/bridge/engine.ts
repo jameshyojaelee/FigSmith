@@ -11,6 +11,7 @@ import { buildDisplayList, type LocalDraw } from "../render/displayList";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
 import { validateDoc } from "../scene/validate";
 import { assets } from "./assets";
+import { base64ToBytes, isOsiMobileHost, osiPlatform } from "./osiHost";
 import { sha256Hex } from "./platform";
 import type { FigSmithDocV1, Hit, Id, RequestV1, Report, Stamp, Target } from "./rpcTypes";
 import type { WorkerInitResult } from "./wasmWorker";
@@ -131,7 +132,42 @@ class WasmWorkerClient {
         this.worker = w;
 
         const baseUrl = new URL(import.meta.env.BASE_URL ?? "./", window.location.href).href;
-        const { result } = await this.call<WorkerInitResult>({ op: "init", baseUrl });
+        // On Open Science Infra iOS/iPadOS, lazily load the full 57,020-icon pack from
+        // Apple On-Demand Resources (ODR) if mounted; fall back cleanly to bundled packs.
+        let odrPackBytes: Uint8Array | undefined;
+        if (isOsiMobileHost()) {
+          try {
+            const odr = await osiPlatform.ensureOdrPack("figsmith-icons-full");
+            if (odr?.ready && odr.mountPath) {
+              const cleanMount = odr.mountPath.replace(/\/+$/, "");
+              const candidates = cleanMount.endsWith(".fspack")
+                ? [cleanMount]
+                : [`${cleanMount}/pack-core-hero.fspack`, cleanMount];
+              for (const candidate of candidates) {
+                try {
+                  const read = await osiPlatform.vaultReadBytes(candidate);
+                  if (read?.bytesBase64) {
+                    const bytes = base64ToBytes(read.bytesBase64);
+                    if (bytes.byteLength > 100_000) {
+                      odrPackBytes = bytes;
+                      break;
+                    }
+                  }
+                } catch {
+                  // Try next candidate or fall back to bundled pack
+                }
+              }
+            }
+          } catch {
+            // ODR unavailable in simulator/dev build -> graceful fallback to bundled pack
+          }
+        }
+        const { result } = odrPackBytes
+          ? await this.call<WorkerInitResult>(
+              { op: "init", baseUrl, odrPackBytes },
+              [odrPackBytes.buffer],
+            )
+          : await this.call<WorkerInitResult>({ op: "init", baseUrl });
         this.setState({
           status: "ready",
           version: result.version,

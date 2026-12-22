@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-export-eps-bytes"
+description = "Enables the export_eps_bytes command without any pre-configured scope."
+commands.allow = ["export_eps_bytes"]
+
+[[permission]]
+identifier = "deny-export-eps-bytes"
+description = "Denies the export_eps_bytes command without any pre-configured scope."
+commands.deny = ["export_eps_bytes"]

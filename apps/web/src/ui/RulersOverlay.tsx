@@ -1,6 +1,7 @@
 // Millimeter Rulers & Draggable Guides overlay for the FigSmith Studio viewport.
 // Styled strictly in Editorial Terracotta & Warm Stone CSS variables.
 import { useMemo, useRef, useState } from "react";
+import { osiPlatform } from "../bridge/osiHost";
 
 export const RULER_SIZE_PX = 20;
 export const RULER_BASE_PX_PER_MM = 96 / 25.4;
@@ -264,10 +265,12 @@ export function RulersOverlay({
           axis: d.axis,
           posMm: d.posMm,
         });
+        void osiPlatform.triggerHaptic("light");
       }
     } else if (d.screenPx < RULER_SIZE_PX) {
       // Dragging an existing guide back into its ruler deletes it (Illustrator ergonomics)
       onRemoveGuide?.(d.id);
+      void osiPlatform.triggerHaptic("light");
     }
   };
 
@@ -328,6 +331,7 @@ export function RulersOverlay({
                         width: 7,
                         cursor: "ew-resize",
                         pointerEvents: "auto",
+                        touchAction: "none",
                       }
                     : {
                         position: "absolute",
@@ -337,6 +341,7 @@ export function RulersOverlay({
                         height: 7,
                         cursor: "ns-resize",
                         pointerEvents: "auto",
+                        touchAction: "none",
                       }
                 }
                 onPointerEnter={() => setHoveredGuideId(g.id)}
@@ -460,6 +465,7 @@ export function RulersOverlay({
           borderBottom: "1px solid var(--line)",
           cursor: "ns-resize",
           pointerEvents: "auto",
+          touchAction: "none",
           overflow: "hidden",
         }}
         onPointerDown={startNewGuide("y")}
@@ -535,6 +541,7 @@ export function RulersOverlay({
           borderRight: "1px solid var(--line)",
           cursor: "ew-resize",
           pointerEvents: "auto",
+          touchAction: "none",
           overflow: "hidden",
         }}
         onPointerDown={startNewGuide("x")}

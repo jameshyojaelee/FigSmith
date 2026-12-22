@@ -467,25 +467,27 @@ export function Header({ layout }: { layout: StudioLayout }) {
           </button>
         </RichTooltip>
 
-        <RichTooltip id="copilot" placement="bottom">
-          <button
-            id="personal-ai-trigger"
-            type="button"
-            className={`ai-pill ${aiOpen ? "active" : ""}`}
-            aria-label="Copilot"
-            aria-pressed={aiOpen}
-            data-testid="header-copilot-btn"
-            onClick={() => studio.set({ aiDrawerOpen: !aiOpen })}
-          >
-            <Terminal size={15} />
-            {!condense && (
-              <>
-                <span>Copilot</span>
-                <kbd>{env.isMac ? "⌘ J" : "Ctrl J"}</kbd>
-              </>
-            )}
-          </button>
-        </RichTooltip>
+        {!env.isOsiMobile && (
+          <RichTooltip id="copilot" placement="bottom">
+            <button
+              id="personal-ai-trigger"
+              type="button"
+              className={`ai-pill ${aiOpen ? "active" : ""}`}
+              aria-label="Copilot"
+              aria-pressed={aiOpen}
+              data-testid="header-copilot-btn"
+              onClick={() => studio.set({ aiDrawerOpen: !aiOpen })}
+            >
+              <Terminal size={15} />
+              {!condense && (
+                <>
+                  <span>Copilot</span>
+                  <kbd>{env.isMac ? "⌘ J" : "Ctrl J"}</kbd>
+                </>
+              )}
+            </button>
+          </RichTooltip>
+        )}
 
         <RichTooltip id="reviewer2" placement="bottom">
           <button
@@ -1237,22 +1239,24 @@ export function Footer() {
       <div className="footer-left truncate" data-testid="wasm-status-pill" title={engineText}>
         <i className={`led ${engineReady ? "on" : ""}`} aria-hidden="true" />
         <span>{engineText}</span>
-        <button
-          type="button"
-          className={`footer-update-btn ${hasUpdate ? "available" : ""}`}
-          data-testid="footer-update-btn"
-          title={
-            hasUpdate
-              ? `FigSmith v${appUpdate?.latestVersion} available — click to download & restart`
-              : `FigSmith v${currentVersion} — Check for signed updates`
-          }
-          onClick={() => {
-            if (hasUpdate) studio.set({ updateDialogOpen: true });
-            else void runUpdateCheck({ openDialog: true });
-          }}
-        >
-          {hasUpdate ? `Update v${appUpdate?.latestVersion}` : `v${currentVersion}`}
-        </button>
+        {!env.isOsiMobile && (
+          <button
+            type="button"
+            className={`footer-update-btn ${hasUpdate ? "available" : ""}`}
+            data-testid="footer-update-btn"
+            title={
+              hasUpdate
+                ? `FigSmith v${appUpdate?.latestVersion} available — click to download & restart`
+                : `FigSmith v${currentVersion} — Check for signed updates`
+            }
+            onClick={() => {
+              if (hasUpdate) studio.set({ updateDialogOpen: true });
+              else void runUpdateCheck({ openDialog: true });
+            }}
+          >
+            {hasUpdate ? `Update v${appUpdate?.latestVersion}` : `v${currentVersion}`}
+          </button>
+        )}
       </div>
 
       {view === "studio" && pointerMm && (
@@ -1265,39 +1269,45 @@ export function Footer() {
       )}
 
       <div className="footer-right">
-        <button
-          type="button"
-          className="footer-suite-btn"
-          data-testid="footer-biosuite-btn"
-          onClick={() => studio.set({ biosuiteOpen: true })}
-        >
-          <Network size={13} />
-          Open BioSuite
-        </button>
-        {BIOSUITE_PEERS.map((b) => {
-          const live = peers.find((p) => p.app === b.id);
-          return (
+        {env.isOsiMobile ? (
+          <span className="footer-osi-badge">Open Science Infra · Offline</span>
+        ) : (
+          <>
             <button
-              key={b.id}
               type="button"
-              className="footer-peer-btn"
-              title={`${b.app} · ${live ? `Connected (PID ${live.pid})` : env.isTauri ? "Not running locally" : "Desktop bridge"}`}
+              className="footer-suite-btn"
+              data-testid="footer-biosuite-btn"
               onClick={() => studio.set({ biosuiteOpen: true })}
             >
-              <i className={`led ${live ? "on" : ""}`} aria-hidden="true" />
-              {b.app} <span>:{b.port}</span>
+              <Network size={13} />
+              Open BioSuite
             </button>
-          );
-        })}
-        <button
-          type="button"
-          className="icon footer-workflow-btn"
-          aria-label="Open BioSuite bridges"
-          title="Open BioSuite bridges & linked panels"
-          onClick={() => studio.set({ biosuiteOpen: true })}
-        >
-          <Workflow size={13} />
-        </button>
+            {BIOSUITE_PEERS.map((b) => {
+              const live = peers.find((p) => p.app === b.id);
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  className="footer-peer-btn"
+                  title={`${b.app} · ${live ? `Connected (PID ${live.pid})` : env.isTauri ? "Not running locally" : "Desktop bridge"}`}
+                  onClick={() => studio.set({ biosuiteOpen: true })}
+                >
+                  <i className={`led ${live ? "on" : ""}`} aria-hidden="true" />
+                  {b.app} <span>:{b.port}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="icon footer-workflow-btn"
+              aria-label="Open BioSuite bridges"
+              title="Open BioSuite bridges & linked panels"
+              onClick={() => studio.set({ biosuiteOpen: true })}
+            >
+              <Workflow size={13} />
+            </button>
+          </>
+        )}
       </div>
     </footer>
   );

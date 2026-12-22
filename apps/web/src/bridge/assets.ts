@@ -84,6 +84,17 @@ export const assets = {
   persistence(): "indexeddb" | "memory" | "unknown" {
     return persistent === null ? "unknown" : persistent ? "indexeddb" : "memory";
   },
+  /** Drop volatile in-memory blob references on iOS `osi:memory-warning` (IndexedDB remains intact). */
+  clearMemoryCache(keepShas?: Set<string>): number {
+    let cleared = 0;
+    for (const key of [...mem.keys()]) {
+      if (keepShas && keepShas.has(key)) continue;
+      mem.delete(key);
+      cleared++;
+    }
+    if (cleared > 0) listeners.forEach((l) => l());
+    return cleared;
+  },
   subscribe(fn: () => void) {
     listeners.add(fn);
     return () => listeners.delete(fn);

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
+import { osiPlatform } from "../bridge/osiHost";
 import { iconById } from "../catalog/catalog";
 import { highChromaMask, proofPixels } from "../color/color";
 import { recolorSpec } from "../color/recolor";
@@ -20,8 +21,12 @@ import type { Box, Edit, Id, Point, SceneNode, VectorPathNode } from "../scene/t
 import { fitSmoothCubicPath, nearestPointOnCubic, splitCubicAt } from "../scene/vectorMath";
 import {
   addArtboardGuide,
+  breakApartSelectionAction,
   commit,
   commitVectorPath,
+  copyForIllustratorAction,
+  deleteSelection,
+  duplicateSelection,
   importExternalSvg,
   mediaFor,
   openFilePayload,
@@ -76,7 +81,49 @@ type Drag =
   | { kind: "resize"; id: Id; start: Point; box: Box; corner: number }
   | { kind: "rotate"; id: Id; center: Point; startAngle: number; startDeg: number }
   | { kind: "connect"; from: Id; fromPort: Id; start: Point; now: Point }
-  | { kind: "draw"; tool: "membrane" | "dna" | "frame"; start: Point; now: Point };
+  | { kind: "draw"; tool: "membrane" | "dna" | "frame"; start: Point; now: Point; points: Point[]; isPen: boolean };
+
+function buildCurvedSpineFromPoints(
+  points: Point[],
+  originLocal: Point,
+  worldToLocalOffset: Point,
+): import("../scene/types").Spine | null {
+  if (points.length < 4) return null;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const dx = last[0] - first[0];
+  const dy = last[1] - first[1];
+  const chordLen = Math.hypot(dx, dy);
+  if (chordLen < 4) return null;
+  let maxDev = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const px = points[i][0] - first[0];
+    const py = points[i][1] - first[1];
+    const dev = Math.abs(px * dy - py * dx) / chordLen;
+    if (dev > maxDev) maxDev = dev;
+  }
+  if (maxDev < 2.0) return null;
+
+  const anchors = fitSmoothCubicPath(points, { epsilonMm: 0.65 });
+  if (anchors.length < 2) return null;
+
+  const rel = (wx: number, wy: number): Point => [
+    mm3(wx - worldToLocalOffset[0] - originLocal[0]),
+    mm3(wy - worldToLocalOffset[1] - originLocal[1]),
+  ];
+  const start = rel(anchors[0].x, anchors[0].y);
+  const segments: import("../scene/types").Spine["segments"] = [];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const a = anchors[i];
+    const b = anchors[i + 1];
+    segments.push({
+      c1: rel(a.outX ?? a.x, a.outY ?? a.y),
+      c2: rel(b.inX ?? b.x, b.inY ?? b.y),
+      end: rel(b.x, b.y),
+    });
+  }
+  return { start, segments, closed: false };
+}
 
 export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: number }) {
   const host = useRef<HTMLDivElement>(null);
@@ -108,6 +155,28 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const [dropPanel, setDropPanel] = useState<Id | null>(null);
   const [frameTick, setFrameTick] = useState(0);
   const [, setVectorTick] = useState(0);
+  const [penHoverPt, setPenHoverPt] = useState<Point | null>(null);
+  const [touchMenu, setTouchMenu] = useState<{ x: number; y: number } | null>(null);
+  const activeTouchesRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStateRef = useRef<{ dist: number; cx: number; cy: number } | null>(null);
+  const pinchSettleTimerRef = useRef<number>(0);
+  const activePenIdRef = useRef<number | null>(null);
+  const longPressTimerRef = useRef<number>(0);
+  const longPressOriginRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const lastGuideSnapKeyRef = useRef<string>("");
+
+  const cancelLongPress = () => {
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = 0;
+    }
+    longPressOriginRef.current = null;
+  };
+
+  useEffect(() => () => {
+    cancelLongPress();
+    if (pinchSettleTimerRef.current) window.clearTimeout(pinchSettleTimerRef.current);
+  }, []);
   const vectorEngineRef = useRef<VectorToolEngine | null>(null);
   if (!vectorEngineRef.current) {
     vectorEngineRef.current = new VectorToolEngine({
@@ -672,6 +741,37 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
+    // Apple Pencil palm rejection: ignore palm/finger touches while an Apple Pencil stroke is active
+    if (e.pointerType === "touch" && activePenIdRef.current !== null) return;
+    if (touchMenu) setTouchMenu(null);
+
+    if (e.pointerType === "pen") {
+      activePenIdRef.current = e.pointerId;
+      setPenHoverPt(null);
+      cancelLongPress();
+    }
+
+    // Unified 2-finger pinch-zoom & pan on millimeter artboards via Pointer Events
+    if (e.pointerType === "touch") {
+      activeTouchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+      if (activeTouchesRef.current.size >= 2) {
+        cancelLongPress();
+        setDrag(null);
+        docStore.preview(null);
+        const pts = [...activeTouchesRef.current.values()];
+        const a = pts[0];
+        const b = pts[1];
+        pinchStateRef.current = {
+          dist: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+          cx: (a.x + b.x) / 2,
+          cy: (a.y + b.y) / 2,
+        };
+        viewport.set({ interacting: true });
+        return;
+      }
+    }
+
     if (e.button !== 0 && e.button !== 1) return;
     if (playbackStore.getState().playing) {
       playbackStore.pause();
@@ -707,20 +807,51 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       setVectorTick((t) => (t + 1) % 1e9);
       return;
     }
-    if (tool === "membrane" || tool === "dna" || tool === "frame") return setDrag({ kind: "draw", tool, start: p, now: p });
+    if (tool === "membrane" || tool === "dna" || tool === "frame") {
+      return setDrag({
+        kind: "draw",
+        tool,
+        start: p,
+        now: p,
+        points: [p],
+        isPen: e.pointerType === "pen",
+      });
+    }
     if (tool === "text") {
       const parent = panelAt(d, p);
       const node = makeText(d, toLocal(d, parent, p), [{ text: "Label", bold: false, italic: false, baseline: "normal", ink: "#233044" }]);
       if (commit(insertEdits(d, node, parent), "Add text")) studio.set({ selection: [node.id], editingText: node.id, tool: "select" });
       return;
     }
-    const hit = hitTest(d, p, 4 / k);
+    const hit = hitTest(d, p, (e.pointerType === "touch" ? 8 : 4) / k);
     if (tool === "connector") {
       if (!hit || !hasPose(d.nodes[hit])) return toast("Start a connector on an object's port.", "info");
       const port = nearestPort(d, hit, p);
       if (port) setDrag({ kind: "connect", from: hit, fromPort: port.name, start: port.point, now: p });
       return;
     }
+
+    // 500 ms stationary touch long-press opens floating touch selection menu
+    if (e.pointerType === "touch" && activeTouchesRef.current.size === 1 && tool === "select") {
+      cancelLongPress();
+      const rect = host.current?.getBoundingClientRect();
+      const menuX = rect ? e.clientX - rect.left : e.clientX;
+      const menuY = rect ? e.clientY - rect.top : e.clientY;
+      longPressOriginRef.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = 0;
+        longPressOriginRef.current = null;
+        if (activeTouchesRef.current.size !== 1) return;
+        setDrag(null);
+        docStore.preview(null);
+        if (hit && !studio.get().selection.includes(hit)) {
+          studio.set({ selection: [hit] });
+        }
+        void osiPlatform.triggerHaptic("medium");
+        setTouchMenu({ x: menuX, y: menuY });
+      }, 500);
+    }
+
     if (!hit) {
       if (!e.shiftKey) studio.set({ selection: [] });
       return setDrag({ kind: "marquee", start: p, now: p, additive: e.shiftKey });
@@ -734,8 +865,47 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch" && activePenIdRef.current !== null) return;
+
+    // 2-finger pinch-zoom & pan update
+    if (e.pointerType === "touch" && activeTouchesRef.current.has(e.pointerId)) {
+      activeTouchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (longPressOriginRef.current?.pointerId === e.pointerId) {
+        if (Math.hypot(e.clientX - longPressOriginRef.current.x, e.clientY - longPressOriginRef.current.y) > 8) {
+          cancelLongPress();
+        }
+      }
+      if (pinchStateRef.current && activeTouchesRef.current.size >= 2) {
+        const pts = [...activeTouchesRef.current.values()];
+        const a = pts[0];
+        const b = pts[1];
+        const dist = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+        const cx = (a.x + b.x) / 2;
+        const cy = (a.y + b.y) / 2;
+        const prev = pinchStateRef.current;
+        const rect = host.current?.getBoundingClientRect();
+        viewport.set({ interacting: true });
+        viewport.panBy(cx - prev.cx, cy - prev.cy);
+        if (rect) {
+          viewport.zoomAt(dist / prev.dist, cx - rect.left, cy - rect.top);
+        }
+        pinchStateRef.current = { dist, cx, cy };
+        if (pinchSettleTimerRef.current) window.clearTimeout(pinchSettleTimerRef.current);
+        pinchSettleTimerRef.current = window.setTimeout(() => viewport.set({ interacting: false }), 90);
+        return;
+      }
+    }
+
     const p = toWorld(e);
     viewport.set({ pointerMm: p });
+
+    // Apple Pencil hover preview when hovering without pressing
+    if (e.pointerType === "pen" && e.buttons === 0 && !drag) {
+      setPenHoverPt(p);
+    } else if (penHoverPt) {
+      setPenHoverPt(null);
+    }
+
     if (vectorToolId && vectorEngineRef.current && !drag) {
       const action = vectorEngineRef.current.onPointerMove(
         p,
@@ -758,9 +928,20 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         setDrag({ ...drag, last: [e.clientX, e.clientY] });
         return;
       case "marquee":
-      case "draw":
         setDrag({ ...drag, now: p });
         return;
+      case "draw": {
+        let nextPoints = drag.points;
+        if (drag.tool === "membrane" || drag.tool === "dna") {
+          const prevPt = drag.points[drag.points.length - 1];
+          const minStepMm = 1.2 / Math.max(0.25, effectiveCam.zoom);
+          if (!prevPt || Math.hypot(p[0] - prevPt[0], p[1] - prevPt[1]) >= minStepMm) {
+            nextPoints = [...drag.points, p];
+          }
+        }
+        setDrag({ ...drag, now: p, points: nextPoints });
+        return;
+      }
       case "connect":
         setDrag({ ...drag, now: p });
         setHover(hitTest(d, p, 4 / k));
@@ -796,6 +977,11 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
             }
           }
         }
+        const snapKey = g.map((x) => `${x.axis}:${x.at.toFixed(1)}`).sort().join("|");
+        if (snapKey && snapKey !== lastGuideSnapKeyRef.current) {
+          void osiPlatform.triggerHaptic("selection");
+        }
+        lastGuideSnapKeyRef.current = snapKey;
         setGuides(g);
         const edits: Edit[] = ids.map((id) => ({ op: "put", node: movedNode(d, d.nodes[id], dw, pm) }));
         docStore.preview(edits);
@@ -826,6 +1012,22 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
+    if (e.pointerType === "pen" && activePenIdRef.current === e.pointerId) {
+      activePenIdRef.current = null;
+    }
+    if (e.pointerType === "touch") {
+      activeTouchesRef.current.delete(e.pointerId);
+      cancelLongPress();
+      if (pinchStateRef.current) {
+        if (activeTouchesRef.current.size < 2) {
+          pinchStateRef.current = null;
+          viewport.set({ interacting: false });
+        }
+        return;
+      }
+    }
+    lastGuideSnapKeyRef.current = "";
+
     const d = docStore.doc;
     const v = docStore.view;
     if (vectorToolId && vectorEngineRef.current && !drag) {
@@ -907,11 +1109,28 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           const letter = spec.labelCase === "upper" ? String.fromCharCode(65 + count) : String.fromCharCode(97 + count);
           node = makePanel(d, o, wide ? b.w : 60, wide ? Math.max(10, b.h) : 45, letter);
         } else if (drag.tool === "membrane") {
-          node = makeMembrane(d, [o[0], mm3(o[1] - 6)], wide ? mm3(b.w) : 80, 6);
+          const localOrigin = toLocal(d, parent, [drag.start[0], drag.start[1]]);
+          const worldOffset: Point = [drag.start[0] - localOrigin[0], drag.start[1] - localOrigin[1]];
+          const curved = buildCurvedSpineFromPoints([...drag.points, p], localOrigin, worldOffset);
+          if (curved) {
+            node = { ...makeMembrane(d, localOrigin, 80, 0), spine: curved };
+          } else {
+            node = makeMembrane(d, [o[0], mm3(o[1] - 6)], wide ? mm3(b.w) : 80, 6);
+          }
         } else {
-          node = makeDna(d, o, wide ? mm3(b.w) : 50);
+          const localOrigin = toLocal(d, parent, [drag.start[0], drag.start[1]]);
+          const worldOffset: Point = [drag.start[0] - localOrigin[0], drag.start[1] - localOrigin[1]];
+          const curved = buildCurvedSpineFromPoints([...drag.points, p], localOrigin, worldOffset);
+          if (curved) {
+            node = { ...makeDna(d, localOrigin, 50), spine: curved };
+          } else {
+            node = makeDna(d, o, wide ? mm3(b.w) : 50);
+          }
         }
-        if (commit(insertEdits(d, node, parent), `Add ${drag.tool}`)) studio.set({ selection: [node.id], tool: "select" });
+        if (commit(insertEdits(d, node, parent), `Add ${drag.tool}`)) {
+          if (drag.isPen) void osiPlatform.triggerHaptic("light");
+          studio.set({ selection: [node.id], tool: "select" });
+        }
         break;
       }
     }
@@ -1043,11 +1262,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         tabIndex={0}
         aria-label="Figure canvas"
         data-testid="stage"
-        style={{ cursor }}
+        style={{ cursor, touchAction: "none" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerLeave={() => viewport.set({ pointerMm: null })}
+        onPointerCancel={onPointerUp}
+        onPointerLeave={() => {
+          viewport.set({ pointerMm: null });
+          setPenHoverPt(null);
+        }}
         onDragOver={onDragOver}
         onDragLeave={() => setDropPanel(null)}
         onDrop={onDrop}
@@ -1256,7 +1479,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
             />
           )}
 
-          {(drag?.kind === "marquee" || drag?.kind === "draw") &&
+          {drag?.kind === "marquee" &&
             (() => {
               const b = normBox(drag.start, drag.now);
               const [x, y] = toScreen([b.x, b.y]);
@@ -1270,6 +1493,48 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                   stroke="var(--focus)"
                   strokeDasharray="4 3"
                 />
+              );
+            })()}
+
+          {drag?.kind === "draw" &&
+            ((drag.tool === "membrane" || drag.tool === "dna") && drag.points.length >= 3 ? (
+              <polyline
+                points={drag.points.map((pt) => toScreen(pt).join(",")).join(" ")}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="5 3"
+              />
+            ) : (
+              (() => {
+                const b = normBox(drag.start, drag.now);
+                const [x, y] = toScreen([b.x, b.y]);
+                return (
+                  <rect
+                    x={x}
+                    y={y}
+                    width={b.w * k}
+                    height={b.h * k}
+                    fill="var(--accent-soft)"
+                    stroke="var(--focus)"
+                    strokeDasharray="4 3"
+                  />
+                );
+              })()
+            ))}
+
+          {/* Apple Pencil Hover Crosshair */}
+          {penHoverPt &&
+            (() => {
+              const [hx, hy] = toScreen(penHoverPt);
+              return (
+                <g className="pen-hover-reticle" opacity={0.8}>
+                  <circle cx={hx} cy={hy} r={5} fill="none" stroke="var(--accent)" strokeWidth={1.25} />
+                  <line x1={hx - 8} y1={hy} x2={hx + 8} y2={hy} stroke="var(--accent)" strokeWidth={0.9} />
+                  <line x1={hx} y1={hy - 8} x2={hx} y2={hy + 8} stroke="var(--accent)" strokeWidth={0.9} />
+                </g>
               );
             })()}
 
@@ -1573,6 +1838,80 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           })()}
 
         {editing?.type === "text" && <TextEditor node={editing} toScreen={toScreen} pxPerMm={k} />}
+
+        {/* Floating Touch Long-Press Selection Menu */}
+        {touchMenu && (
+          <div
+            className="touch-context-menu"
+            role="menu"
+            aria-label="Selection actions"
+            data-testid="touch-context-menu"
+            style={{
+              left: Math.max(8, Math.min(Math.max(8, cssW - 220), touchMenu.x - 100)),
+              top: Math.max(8, Math.min(Math.max(8, cssH - 220), touchMenu.y - 54)),
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setTouchMenu(null);
+                void copyForIllustratorAction();
+              }}
+            >
+              Copy Vector
+            </button>
+            {selection.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setTouchMenu(null);
+                    duplicateSelection();
+                  }}
+                >
+                  Duplicate
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setTouchMenu(null);
+                    void breakApartSelectionAction();
+                  }}
+                >
+                  Break Apart
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setTouchMenu(null);
+                    studio.set({ inspectorOpen: true });
+                  }}
+                >
+                  Inspector
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="danger"
+                  onClick={() => {
+                    setTouchMenu(null);
+                    deleteSelection();
+                  }}
+                >
+                  Delete
+                </button>
+              </>
+            )}
+            <button type="button" role="menuitem" onClick={() => setTouchMenu(null)}>
+              Cancel
+            </button>
+          </div>
+        )}
 
         {showRulers && !hasActiveMotion && (
           <RulersOverlay

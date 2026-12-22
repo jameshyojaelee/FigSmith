@@ -9,6 +9,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build:ios-module": "VITE_OSI_MOBILE=1 npm run build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

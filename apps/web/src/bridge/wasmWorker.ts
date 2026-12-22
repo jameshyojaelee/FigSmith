@@ -28,7 +28,7 @@ type ExtraAsset = {
 };
 
 type WorkerRequest =
-  | { id: number; op: "init"; baseUrl: string }
+  | { id: number; op: "init"; baseUrl: string; odrPackBytes?: Uint8Array }
   | { id: number; op: "search"; query: string; zeroOnly: boolean; limit: number }
   | { id: number; op: "get_icon_svgs"; ids: string[] }
   | { id: number; op: "sync_and_audit"; docJson: string; docId: string; target: Target; extraAssets: ExtraAsset[] }
@@ -246,7 +246,7 @@ async function ensureDocSynced(
   lastDocKey = key;
 }
 
-async function handleInit(baseUrl: string): Promise<WorkerInitResult> {
+async function handleInit(baseUrl: string, odrPackBytes?: Uint8Array): Promise<WorkerInitResult> {
   const normBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   await initWasm();
   const sess = new WasmSession();
@@ -266,15 +266,31 @@ async function handleInit(baseUrl: string): Promise<WorkerInitResult> {
   }
 
   // 2. Hydrate pack-core-hero.fspack via pure-Rust ruzstd 0.9.1
+  //    On iOS/iPadOS (Open Science Infra host), prefer On-Demand Resources (ODR) bytes
+  //    when mounted, falling back transparently to the bundled pack-core-hero.fspack.
   let cacheTier: "opfs" | "indexeddb" | "memory" = "memory";
   let packHash: string | null = null;
-  try {
-    const pack = await readOrFetchPack(`${normBase}packs/pack-core-hero.fspack`);
-    cacheTier = pack.tier;
-    packHash = (await sha256Hex(pack.bytes)).slice(0, 16);
-    sess.load_pack(pack.bytes, null);
-  } catch {
-    // Continue even if pack download is unavailable in a stripped deployment
+  let loadedFromOdr = false;
+  if (odrPackBytes && odrPackBytes.byteLength > 100_000) {
+    try {
+      packHash = (await sha256Hex(odrPackBytes)).slice(0, 16);
+      sess.load_pack(odrPackBytes, null);
+      cacheTier = "opfs";
+      loadedFromOdr = true;
+    } catch {
+      packHash = null;
+      loadedFromOdr = false;
+    }
+  }
+  if (!loadedFromOdr) {
+    try {
+      const pack = await readOrFetchPack(`${normBase}packs/pack-core-hero.fspack`);
+      cacheTier = pack.tier;
+      packHash = (await sha256Hex(pack.bytes)).slice(0, 16);
+      sess.load_pack(pack.bytes, null);
+    } catch {
+      // Continue even if pack download is unavailable in a stripped deployment
+    }
   }
 
   session = sess;
@@ -299,7 +315,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
   try {
     if (req.op === "init") {
-      const res = await handleInit(req.baseUrl);
+      const res = await handleInit(req.baseUrl, req.odrPackBytes);
       reply({ id: req.id, ok: true, result: res });
       return;
     }

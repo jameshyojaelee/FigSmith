@@ -2,11 +2,20 @@
 // Exact 3-row shell: 54 px Header · minmax(0,1fr) Workspace · 28 px Footer.
 // Home view: 260 px HomeNav + centered HomeView (Hero + 6 live rendered Showcases).
 // Studio view: 260 px full-height Left Library + Bench (42 px Canvas Ribbon over [Stage | 320 px Inspector]).
-import { X } from "lucide-react";
+import { ChevronLeft, Menu, Share2, ShieldCheck, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { assets } from "../bridge/assets";
+import {
+  getOsiHost,
+  initOsiMobileDocument,
+  isOsiMobileHost,
+  listenOsiEvent,
+  osiPlatform,
+} from "../bridge/osiHost";
 import {
   detectExternalVectorApps,
   env,
+  flushNativeAssetCache,
   getNativePrivacyTier,
   listenTauriEvent,
   macTauri,
@@ -154,7 +163,16 @@ function ResizeSash({
 export function App() {
   const { w, h } = useWindowSize();
   const view = useStudio((s) => s.view);
+  const hasActiveDoc = useStudio((s) => s.hasActiveDoc);
   const chrome = useStudio((s) => s.chrome);
+  const osiMobile = isOsiMobileHost();
+  const lastDrawToolRef = useRef<"pencil" | "pen" | "membrane" | "dna">("pencil");
+  const activeTool = useStudio((s) => s.tool);
+  useEffect(() => {
+    if (activeTool === "pencil" || activeTool === "pen" || activeTool === "membrane" || activeTool === "dna") {
+      lastDrawToolRef.current = activeTool;
+    }
+  }, [activeTool]);
   const leftCollapsed = useStudio((s) => s.leftCollapsed);
   const leftWidth = useStudio((s) => s.leftWidth);
   const browserOpen = useStudio((s) => s.browserOpen);
@@ -294,6 +312,7 @@ export function App() {
   }, [libraryOpen, plateBuilderOpen, reviewerOpen, biosuiteOpen, updateDialogOpen, motionExportOpen, guidebookOpen, exportHubOpen]);
 
   useEffect(() => {
+    initOsiMobileDocument("figsmith");
     document.documentElement.dataset.chrome = chrome;
     document.documentElement.dataset.macTauri = String(macTauri);
   }, [chrome]);
@@ -304,10 +323,65 @@ export function App() {
     });
   }, []);
 
-  // Desktop-only: listen to native menu commands & signed updater download progress,
-  // and run one quiet startup check (strictly skipped in Air-Gapped mode).
+  // Open Science Infra iOS/iPadOS host lifecycle hooks:
+  // - osi:memory-warning -> flush figasset:// cache + JS asset cache + preview buffers
+  // - osi:handoff-received -> import inter-studio plot/image/structure onto active plate
+  // - osi:open-file -> open vault file routed into FigSmith
+  // - osi:pencil-double-tap -> toggle active drawing tool <-> select with haptic tick
   useEffect(() => {
-    if (!env.isTauri) return;
+    if (!osiMobile) return;
+    const unlistenMem = listenOsiEvent<{ level?: string }>("osi:memory-warning", () => {
+      void flushNativeAssetCache();
+      const activeShas = new Set<string>();
+      for (const src of Object.values(docStore.doc.provenance)) {
+        for (const h of src.history) {
+          if (h.media?.sha256) activeShas.add(h.media.sha256);
+        }
+      }
+      assets.clearMemoryCache(activeShas);
+      docStore.preview(null);
+      const fig = (window as unknown as { __figsmith?: { renderer?: { cache?: { invalidate?: () => void } } } }).__figsmith;
+      fig?.renderer?.cache?.invalidate?.();
+    });
+    const unlistenHandoff = listenOsiEvent<{ handoffId?: string }>("osi:handoff-received", (payload) => {
+      if (payload?.handoffId) {
+        void A.consumeIncomingOsiHandoff(payload.handoffId);
+      }
+    });
+    const unlistenOpenFile = listenOsiEvent<{ path?: string; targetStudio?: string | null }>(
+      "osi:open-file",
+      (payload) => {
+        if (!payload?.path) return;
+        if (payload.targetStudio && payload.targetStudio !== "figsmith") return;
+        void A.openOsiVaultFile(payload.path);
+      },
+    );
+    const unlistenPencilTap = listenOsiEvent("osi:pencil-double-tap", () => {
+      const cur = studio.get().tool;
+      const next = cur === "select" ? lastDrawToolRef.current : "select";
+      studio.set({ tool: next });
+      void osiPlatform.triggerHaptic("selection");
+    });
+
+    const host = getOsiHost();
+    if (host?.pendingHandoffId) {
+      void A.consumeIncomingOsiHandoff(host.pendingHandoffId);
+    } else if (host?.pendingOpenFile) {
+      void A.openOsiVaultFile(host.pendingOpenFile);
+    }
+
+    return () => {
+      unlistenMem();
+      unlistenHandoff();
+      unlistenOpenFile();
+      unlistenPencilTap();
+    };
+  }, [osiMobile]);
+
+  // Desktop-only: listen to native menu commands & signed updater download progress,
+  // and run one quiet startup check (strictly skipped in Air-Gapped mode and on iOS).
+  useEffect(() => {
+    if (!env.isTauri || osiMobile) return;
     const unlistenMenu = listenTauriEvent<string>("figsmith:menu-action", (actionId) => {
       if (actionId === "app.check_updates") {
         void runUpdateCheck({ openDialog: true });
@@ -345,7 +419,7 @@ export function App() {
   // Keep the Desktop MCP Harness synchronized with the active Studio canvas so both
   // In-App Copilot and external CLI agents see the user's latest edits immediately.
   useEffect(() => {
-    if (!env.isTauri || !studio.get().hasActiveDoc || shouldSuppressUiMcpEcho()) return;
+    if (!env.isTauri || osiMobile || !studio.get().hasActiveDoc || shouldSuppressUiMcpEcho()) return;
     const timer = window.setTimeout(() => {
       if (shouldSuppressUiMcpEcho()) return;
       try {
@@ -579,6 +653,8 @@ export function App() {
   const rightWidth = layout.inspector.mode === "dock" ? layout.inspector.width : 0;
   const benchCols = `minmax(0, 1fr) ${rightWidth}px`;
   const floatingLibraryInset = layout.left.mode === "rail" && browserOpen ? 268 : 0;
+  const topRowExpr = osiMobile ? "calc(44px + env(safe-area-inset-top, 0px))" : `${layout.rows.header}px`;
+  const bottomRowExpr = osiMobile ? "calc(28px + env(safe-area-inset-bottom, 0px))" : `${layout.rows.footer}px`;
 
   return (
     <RichTooltipProvider
@@ -586,24 +662,95 @@ export function App() {
     >
       <div
         ref={shellRef}
-        className={`studio ${chrome === "light" ? "light" : ""}`}
+        className={`studio ${chrome === "light" ? "light" : ""} ${osiMobile ? "osi-mobile-studio" : ""}`}
         data-chrome={chrome}
         data-tier={layout.tier}
         data-view={view}
         style={
           {
-            "--top": `${layout.rows.header}px`,
+            "--top": topRowExpr,
             "--ribbon": `${layout.rows.ribbon}px`,
-            "--bottom": `${layout.rows.footer}px`,
+            "--bottom": bottomRowExpr,
             "--left": `${layout.left.width}px`,
             "--right": `${rightWidth}px`,
             "--motion-dock": `${view === "studio" && layout.motionDock.open ? layout.motionDock.height : 0}px`,
-            gridTemplateRows: `${layout.rows.header}px minmax(0, 1fr) ${layout.rows.footer}px`,
+            gridTemplateRows: `${topRowExpr} minmax(0, 1fr) ${bottomRowExpr}`,
             gridTemplateColumns: "minmax(0, 1fr)",
           } as React.CSSProperties
         }
       >
-        <Header layout={layout} />
+        {osiMobile ? (
+          <header className="osi-mobile-header" data-testid="osi-mobile-header">
+            <div className="osi-mobile-header-left">
+              <button
+                type="button"
+                className="osi-hub-btn"
+                aria-label="Return to Open Science Infra Hub"
+                data-testid="osi-return-hub-btn"
+                onClick={() => {
+                  void osiPlatform.triggerHaptic("light");
+                  getOsiHost()?.returnToHub();
+                }}
+              >
+                <ChevronLeft size={16} />
+                <span>Hub</span>
+              </button>
+              <button
+                type="button"
+                className="icon osi-mobile-menu-btn"
+                aria-label="Toggle library drawer"
+                onClick={() => {
+                  if (layout.left.mode === "browser") studio.set({ leftCollapsed: !leftCollapsed });
+                  else studio.set({ browserOpen: !browserOpen });
+                }}
+              >
+                <Menu size={16} />
+              </button>
+            </div>
+
+            <div className="osi-mobile-header-title">
+              <span className="osi-accent-dot" aria-hidden="true" />
+              <strong>FigSmith</strong>
+              {hasActiveDoc && docSnap.doc.title && (
+                <span className="osi-mobile-doc-subtitle truncate">{docSnap.doc.title}</span>
+              )}
+            </div>
+
+            <div className="osi-mobile-header-right">
+              <button
+                type="button"
+                className={`osi-mobile-action-btn ${reviewerOpen ? "active" : ""}`}
+                disabled={!(view === "studio" || hasActiveDoc)}
+                aria-label="Reviewer #2"
+                data-testid="osi-mobile-reviewer-btn"
+                onClick={() => {
+                  void osiPlatform.triggerHaptic("light");
+                  markOnboardingDone("run-reviewer");
+                  studio.set({ reviewerOpen: !reviewerOpen, reviewerTab: "checks" });
+                }}
+              >
+                <ShieldCheck size={15} />
+                <span>Review #2</span>
+              </button>
+              <button
+                type="button"
+                className="osi-mobile-action-btn primary"
+                aria-label="Share or export figure"
+                data-testid="osi-mobile-share-btn"
+                onClick={() => {
+                  void osiPlatform.triggerHaptic("light");
+                  if (hasActiveDoc) studio.set({ exportHubOpen: true, exportHubTab: "journal" });
+                  else void A.shareActiveDocumentMobile();
+                }}
+              >
+                <Share2 size={15} />
+                <span>Share</span>
+              </button>
+            </div>
+          </header>
+        ) : (
+          <Header layout={layout} />
+        )}
 
         {view === "home" ? (
           <div
@@ -756,7 +903,7 @@ export function App() {
         onClose={() => studio.set({ exportHubOpen: false })}
         doc={docSnap.doc}
         report={report}
-        isDesktop={env.isTauri}
+        isDesktop={env.isTauri && !osiMobile}
         detectedApps={detectedApps}
         initialTab={exportHubTab}
         onExport={(req) => A.runExportRequest(req)}

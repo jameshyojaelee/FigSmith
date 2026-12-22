@@ -367,7 +367,7 @@ export class TypeScriptEngine implements FigSmithEngine {
     const wasm = await probeWasm();
     return {
       engine: wasm.rpc ? "wasm" : "typescript",
-      version: wasm.version ?? "0.2.0",
+      version: wasm.version ?? "0.2.1",
       schemaVersion: "1.0.0",
       wasm,
     };

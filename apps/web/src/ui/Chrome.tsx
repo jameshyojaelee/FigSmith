@@ -1232,7 +1232,7 @@ export function Footer() {
 
   const appUpdate = useStudio((s) => s.appUpdate);
   const hasUpdate = appUpdate?.status === "update_available" && Boolean(appUpdate.latestVersion);
-  const currentVersion = appUpdate?.currentVersion ?? "0.2.0";
+  const currentVersion = appUpdate?.currentVersion ?? "0.2.1";
 
   return (
     <footer className="app-footer" aria-label="Status bar" data-testid="app-footer">

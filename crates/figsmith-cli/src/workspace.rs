@@ -33,13 +33,13 @@ impl Workspace {
         &self.root
     }
 
-    /// Resolve a workspace-relative file. Rejects invalid syntax, symlinked components and
-    /// anything that escapes the root.
+    /// Resolve a workspace-relative file (or `vault://` relative URI). Rejects invalid syntax,
+    /// symlinked components and anything that escapes the root.
     pub fn resolve(&self, file: &str, pointer: &str) -> Result<PathBuf, Failure> {
         if !is_valid_workspace_file(file) {
             return Err(Failure::invalid(pointer));
         }
-        let rel = Path::new(file);
+        let rel = Path::new(file.strip_prefix("vault://").unwrap_or(file));
         if rel
             .components()
             .any(|c| !matches!(c, Component::Normal(_)))
@@ -64,22 +64,12 @@ impl Workspace {
     fn open_no_follow(path: &Path, pointer: &str) -> Result<File, Failure> {
         let mut opts = OpenOptions::new();
         opts.read(true);
-        // Combine O_NOFOLLOW + O_NONBLOCK on Unix so FIFOs/named pipes never deadlock `open()`
-        // before the `md.is_file()` check (`#53 #10`).
-        #[cfg(target_os = "macos")]
+        // Combine `libc::O_NOFOLLOW | libc::O_NONBLOCK` on all Unix platforms/architectures
+        // (`P0-FS-6`: fixes Linux arm64 hardcoded constant mismatch and prevents FIFO deadlocks).
+        #[cfg(unix)]
         {
             use std::os::unix::fs::OpenOptionsExt;
-            opts.custom_flags(0x0100 | 0x0004); // O_NOFOLLOW | O_NONBLOCK on macOS
-        }
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.custom_flags(0x20000 | 0x800); // O_NOFOLLOW | O_NONBLOCK on Linux x86_64
-        }
-        #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.custom_flags(0x10000 | 0x800); // O_NOFOLLOW | O_NONBLOCK on Linux aarch64
+            opts.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
         }
         let file = opts.open(path).map_err(|e| match e.kind() {
             std::io::ErrorKind::NotFound => Failure::new(FailureCode::NotFound, pointer),
@@ -87,7 +77,7 @@ impl Workspace {
             _ => {
                 // ELOOP on symlink with O_NOFOLLOW maps to Forbidden.
                 #[cfg(unix)]
-                if matches!(e.raw_os_error(), Some(40) | Some(62)) {
+                if e.raw_os_error() == Some(libc::ELOOP) {
                     return forbidden(pointer);
                 }
                 Failure::new(FailureCode::Io, pointer)

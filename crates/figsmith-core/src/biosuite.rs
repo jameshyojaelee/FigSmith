@@ -33,19 +33,24 @@ pub struct PrivacyPolicy {
 }
 
 impl PrivacyPolicy {
-    /// Unset → open; malformed → at least metrics_only_redaction (§7).
+    /// Unset → open; OSI v2 aliases `summary_only` / `strict_offline` supported;
+    /// malformed → fail closed to at least metrics_only_redaction (§7).
     pub fn from_config(raw: Option<&str>) -> PrivacyPolicy {
         let normalized = raw.map(|s| s.trim().to_ascii_lowercase());
         match normalized.as_deref() {
             None | Some("") | Some("open_local_default") => PrivacyPolicy::default(),
-            Some("metrics_only_redaction") => PrivacyPolicy {
-                metrics_only: true,
-                airgapped: false,
-            },
-            Some("airgapped_local_only") => PrivacyPolicy {
-                metrics_only: true,
-                airgapped: true,
-            },
+            Some("metrics_only_redaction") | Some("summary_only") | Some("summary-only") => {
+                PrivacyPolicy {
+                    metrics_only: true,
+                    airgapped: false,
+                }
+            }
+            Some("airgapped_local_only") | Some("strict_offline") | Some("strict-offline") => {
+                PrivacyPolicy {
+                    metrics_only: true,
+                    airgapped: true,
+                }
+            }
             Some(_) => PrivacyPolicy {
                 metrics_only: true,
                 airgapped: false,
@@ -298,12 +303,12 @@ fn is_rfc3339_utc_seconds(s: &str) -> bool {
             .all(|i| b[*i].is_ascii_digit())
 }
 
-fn ws_port_ok(peer: Peer, ws: &str) -> Result<(), Failure> {
+fn ws_port_ok(_peer: Peer, ws: &str) -> Result<u16, Failure> {
     let u = parse_loopback_url(ws).ok_or_else(|| Failure::invalid("/wsUrl"))?;
-    if u.port != peer.port() || u.scheme != "ws" {
+    if u.port < 1024 || u.scheme != "ws" {
         return Err(Failure::invalid("/wsUrl"));
     }
-    Ok(())
+    Ok(u.port)
 }
 
 fn obj(bytes: &[u8]) -> Result<serde_json::Map<String, serde_json::Value>, Failure> {
@@ -345,19 +350,21 @@ fn protocols(m: &serde_json::Map<String, serde_json::Value>) -> Vec<String> {
     v
 }
 
-/// Parse a peer discovery file. Verifies literal loopback host and the expected port.
-/// (Owner, live-PID and permission checks belong to the native adapter.)
+/// Parse a peer discovery file. Verifies literal loopback host and an unprivileged loopback port
+/// (`1024..=65535`) dynamically from the runtime descriptor (`P0-FS-4`) rather than hardcoding a
+/// single fallback-breaking port. (Owner, live-PID and permission checks belong to the native adapter.)
 pub fn parse_descriptor(peer: Peer, bytes: &[u8]) -> Result<PeerDescriptor, Failure> {
     match peer {
         Peer::Pstash => {
             let m = obj(bytes)?;
-            let port = m
+            let port_u64 = m
                 .get("port")
                 .and_then(|v| v.as_u64())
                 .ok_or_else(|| Failure::invalid("/port"))?;
-            if port != peer.port() as u64 {
+            if !(1024..=u16::MAX as u64).contains(&port_u64) {
                 return Err(Failure::invalid("/port"));
             }
+            let port = port_u64 as u16;
             let token = get_str(&m, "token")?;
             if token.is_empty() {
                 return Err(Failure::invalid("/token"));
@@ -365,8 +372,8 @@ pub fn parse_descriptor(peer: Peer, bytes: &[u8]) -> Result<PeerDescriptor, Fail
             Ok(PeerDescriptor {
                 peer,
                 pid: get_u32(&m, "pid")?,
-                port: peer.port(),
-                ws_url: Some(format!("ws://127.0.0.1:{}/", peer.port())),
+                port,
+                ws_url: Some(format!("ws://127.0.0.1:{port}/")),
                 token: token.to_owned(),
                 protocols: Vec::new(),
                 privacy: None,
@@ -381,7 +388,7 @@ pub fn parse_descriptor(peer: Peer, bytes: &[u8]) -> Result<PeerDescriptor, Fail
                 _ => return Err(Failure::invalid("/version")),
             }
             let ws = get_str(&m, "wsUrl")?;
-            ws_port_ok(peer, ws)?;
+            let port = ws_port_ok(peer, ws)?;
             let token = get_str(&m, "handoffToken")?;
             if token.is_empty() {
                 return Err(Failure::invalid("/handoffToken"));
@@ -396,7 +403,7 @@ pub fn parse_descriptor(peer: Peer, bytes: &[u8]) -> Result<PeerDescriptor, Fail
             Ok(PeerDescriptor {
                 peer,
                 pid: get_u32(&m, "pid")?,
-                port: peer.port(),
+                port,
                 ws_url: Some(ws.to_owned()),
                 token: token.to_owned(),
                 protocols,

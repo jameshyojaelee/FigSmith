@@ -1235,6 +1235,7 @@ dependencies = [
  "hyper",
  "hyper-util",
  "kurbo",
+ "libc",
  "rmcp",
  "serde",
  "serde_json",

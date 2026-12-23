@@ -7,13 +7,14 @@
 
 use std::collections::BTreeMap;
 
+use base64::Engine as _;
 use figsmith_core::auditor::{
     self, AuditInputs, DuplicationScanner, EncodedOutput, LinkedArt, LinkedArtInspector, Report,
     ScanFinding, SourceResolver, Target,
 };
 use figsmith_core::biosuite::{MediaObservation, SourceObservation};
 use figsmith_core::commands::{Changed, Session};
-use figsmith_core::schema::{App, Credit, FigSmithDocV1, HashHex, Id, Selector};
+use figsmith_core::schema::{App, Credit, FigSmithDocV1, HashHex, HexColor, Id, Selector};
 use figsmith_core::{sha256_hex, Failure, FailureCode};
 
 use crate::fonts::{BundledGlyphs, ShapedMetrics};
@@ -82,6 +83,92 @@ fn attr_values<'s>(s: &'s str, name: &str) -> Vec<&'s str> {
     out
 }
 
+fn parse_hex_color(raw: &str) -> Option<HexColor> {
+    let s = raw.trim().trim_end_matches(';').trim();
+    let hex = s.strip_prefix('#')?;
+    let expanded = match hex.len() {
+        3 if hex.bytes().all(|b| b.is_ascii_hexdigit()) => {
+            let b = hex.as_bytes();
+            format!(
+                "#{}{}{}{}{}{}",
+                b[0] as char,
+                b[0] as char,
+                b[1] as char,
+                b[1] as char,
+                b[2] as char,
+                b[2] as char
+            )
+            .to_ascii_uppercase()
+        }
+        6 if hex.bytes().all(|b| b.is_ascii_hexdigit()) => format!("#{}", hex.to_ascii_uppercase()),
+        _ => return None,
+    };
+    HexColor::new(expanded).ok()
+}
+
+fn parse_length_pt(raw: &str) -> Option<f64> {
+    let v = raw.trim().trim_end_matches(';').trim();
+    let (num, unit) = v
+        .find(|c: char| c.is_ascii_alphabetic())
+        .map(|i| (&v[..i], &v[i..]))
+        .unwrap_or((v, "px"));
+    let x = num.trim().parse::<f64>().ok()?;
+    if !x.is_finite() || x <= 0.0 {
+        return None;
+    }
+    Some(match unit {
+        "pt" => x,
+        "mm" => x * 72.0 / 25.4,
+        _ => x * 0.75,
+    })
+}
+
+fn css_prop_values<'s>(s: &'s str, prop: &str) -> Vec<&'s str> {
+    let pat = format!("{prop}:");
+    let lower = s.to_ascii_lowercase();
+    let mut out = Vec::new();
+    let mut cursor = 0usize;
+    while let Some(rel) = lower[cursor..].find(&pat) {
+        let start = cursor + rel + pat.len();
+        let rest = &s[start..];
+        let end = rest
+            .find([';', '}', '"', '\''])
+            .unwrap_or(rest.len());
+        out.push(&rest[..end]);
+        cursor = start + end;
+    }
+    out
+}
+
+fn extract_embedded_png_dimensions(svg: &str) -> Vec<[u32; 2]> {
+    let mut out = Vec::new();
+    let marker = "data:image/png;base64,";
+    let lower = svg.to_ascii_lowercase();
+    let mut cursor = 0usize;
+    while let Some(rel) = lower[cursor..].find(marker) {
+        let start = cursor + rel + marker.len();
+        let rest = &svg[start..];
+        let end = rest.find(['"', '\'', ')']).unwrap_or(rest.len());
+        let b64 = &rest[..end];
+        // PNG signature + IHDR is 24 bytes -> 32 base64 chars (round up to 44 chars for safety).
+        let prefix: String = b64
+            .chars()
+            .filter(|c| !c.is_ascii_whitespace())
+            .take(44)
+            .collect();
+        let aligned = (prefix.len() / 4) * 4;
+        if aligned >= 32 {
+            if let Ok(head) = base64::engine::general_purpose::STANDARD.decode(&prefix[..aligned]) {
+                if let Some((w, h)) = figsmith_core::io::png_dimensions(&head) {
+                    out.push([w, h]);
+                }
+            }
+        }
+        cursor = start + end;
+    }
+    out
+}
+
 impl LinkedArtInspector for CachedSvgInspector<'_> {
     fn inspect(&self, media: &HashHex) -> Option<LinkedArt> {
         let CacheRead::Ok(bytes) = self.ws.cache_get(media) else {
@@ -89,22 +176,40 @@ impl LinkedArtInspector for CachedSvgInspector<'_> {
         };
         let s = String::from_utf8_lossy(&bytes);
         let mut min: Option<f64> = None;
-        for v in attr_values(&s, "font-size") {
-            let (num, unit) = v
-                .find(|c: char| c.is_ascii_alphabetic())
-                .map(|i| (&v[..i], &v[i..]))
-                .unwrap_or((v, "px"));
-            if let Ok(x) = num.trim().parse::<f64>() {
-                let pt = match unit {
-                    "pt" => x,
-                    "mm" => x * 72.0 / 25.4,
-                    _ => x * 0.75,
-                };
+        for v in attr_values(&s, "font-size")
+            .into_iter()
+            .chain(css_prop_values(&s, "font-size"))
+        {
+            if let Some(pt) = parse_length_pt(v) {
                 min = Some(min.map_or(pt, |m: f64| m.min(pt)));
             }
         }
+        let mut min_stroke: Option<f64> = None;
+        for v in attr_values(&s, "stroke-width")
+            .into_iter()
+            .chain(css_prop_values(&s, "stroke-width"))
+        {
+            if let Some(pt) = parse_length_pt(v) {
+                min_stroke = Some(min_stroke.map_or(pt, |m: f64| m.min(pt)));
+            }
+        }
+        let mut colors: Vec<HexColor> = Vec::new();
+        for attr in ["fill", "stroke"] {
+            for v in attr_values(&s, attr)
+                .into_iter()
+                .chain(css_prop_values(&s, attr))
+            {
+                if let Some(hex) = parse_hex_color(v) {
+                    colors.push(hex);
+                }
+            }
+        }
+        colors.sort();
+        colors.dedup();
+        let embedded_rasters = extract_embedded_png_dimensions(&s);
         let mut families: Vec<String> = attr_values(&s, "font-family")
             .into_iter()
+            .chain(css_prop_values(&s, "font-family"))
             .flat_map(|f| f.split(','))
             .map(|f| f.trim().trim_matches('\'').trim_matches('"').to_owned())
             .filter(|f| !f.is_empty())
@@ -141,6 +246,9 @@ impl LinkedArtInspector for CachedSvgInspector<'_> {
             min_font_pt: min,
             families,
             missing_glyphs: missing,
+            colors,
+            min_stroke_pt: min_stroke,
+            embedded_rasters,
         })
     }
 }
@@ -232,6 +340,20 @@ impl WorkspaceDuplicationScanner<'_> {
 }
 
 impl DuplicationScanner for WorkspaceDuplicationScanner<'_> {
+    fn supports_seam_detection(&self) -> bool {
+        false
+    }
+
+    fn unverified_panels(&self, panels: &[(Id, HashHex)]) -> usize {
+        panels
+            .iter()
+            .filter(|(_, hash)| match self.ws.cache_get(hash) {
+                CacheRead::Ok(bytes) => tiny_skia::Pixmap::decode_png(&bytes).is_err(),
+                _ => true,
+            })
+            .count()
+    }
+
     fn scan(&self, panels: &[(Id, HashHex)]) -> Vec<ScanFinding> {
         let fps: Vec<Option<[f64; 256]>> = panels
             .iter()

@@ -1411,7 +1411,14 @@ fn handle_connection(
     // 3. Route multiplexed endpoints: `/ws`, `/api/biosuite/*`, `/mcp`.
     match (parsed.method.as_str(), parsed.path.as_str()) {
         ("GET", "/ws") => {
-            handle_ws_upgrade(&mut stream, &parsed.headers, privacy_state, session, active_ws);
+            handle_ws_upgrade(
+                &mut stream,
+                &parsed.headers,
+                privacy_state,
+                session,
+                mcp_server,
+                active_ws,
+            );
         }
         ("GET", "/api/biosuite/status") => {
             let status = BioSuiteStatusResponse {
@@ -1450,7 +1457,7 @@ fn handle_connection(
                     return;
                 }
             };
-            let (status_line, json_body) = process_biosuite_push(&body, session);
+            let (status_line, json_body) = process_biosuite_push(&body, session, mcp_server);
             write_json_response(&mut stream, status_line, &json_body, allowed_origin);
         }
         ("GET", "/mcp") => {
@@ -1536,6 +1543,7 @@ fn handle_connection(
 fn process_biosuite_push(
     raw_body: &[u8],
     session: &Arc<Mutex<BridgeSessionState>>,
+    mcp_server: &FigSmithMcpServer,
 ) -> (&'static str, String) {
     let req: PushRequest = match serde_json::from_slice(raw_body) {
         Ok(r) => r,
@@ -1548,7 +1556,9 @@ fn process_biosuite_push(
         }
     };
 
-    if req.protocol != "figsmith-panel-push-v1" || req.request_id.trim().is_empty() {
+    if (req.protocol != "figsmith-panel-push-v1" && req.protocol != "osi-handoff-v2")
+        || req.request_id.trim().is_empty()
+    {
         return (
             "422 Unprocessable Entity",
             r#"{"error":{"code":"INVALID","message":"Unsupported protocol or empty requestId"}}"#
@@ -1556,28 +1566,274 @@ fn process_biosuite_push(
         );
     }
 
-    // Validate strict padded standard base64 media cap (<= 32 MiB decoded) when present.
-    if let Some(b64) = req.panel.get("bodyBase64").and_then(|v| v.as_str()) {
-        match base64::engine::general_purpose::STANDARD.decode(b64) {
-            Ok(decoded) if decoded.len() > MAX_DECODED_MEDIA_BYTES => {
-                return (
-                    "413 Payload Too Large",
-                    r#"{"error":{"code":"LIMIT","message":"Decoded panel media exceeds 32 MiB"}}"#
-                        .to_string(),
-                );
-            }
+    // Validate strict padded standard base64 media cap (<= 32 MiB decoded) and sanitize SVG/PNG.
+    let Some(b64) = req.panel.get("bodyBase64").and_then(|v| v.as_str()) else {
+        return (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"INVALID","message":"Missing panel.bodyBase64 media payload"}}"#
+                .to_string(),
+        );
+    };
+    let decoded = match base64::engine::general_purpose::STANDARD.decode(b64) {
+        Ok(d) if d.len() > MAX_DECODED_MEDIA_BYTES => {
+            return (
+                "413 Payload Too Large",
+                r#"{"error":{"code":"LIMIT","message":"Decoded panel media exceeds 32 MiB"}}"#
+                    .to_string(),
+            );
+        }
+        Err(_) => {
+            return (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"INVALID","message":"Invalid strict standard base64 bodyBase64"}}"#
+                    .to_string(),
+            );
+        }
+        Ok(d) => d,
+    };
+
+    let (mime, clean_bytes, native_px) = if decoded.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
+        let Some((w, h)) = figsmith_core::io::png_dimensions(&decoded) else {
+            return (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"INVALID","message":"Malformed PNG IHDR"}}"#.to_string(),
+            );
+        };
+        if (w as u64) * (h as u64) > figsmith_core::io::MAX_IMAGE_PIXELS {
+            return (
+                "413 Payload Too Large",
+                r#"{"error":{"code":"LIMIT","message":"PNG exceeds 64 MP cap"}}"#.to_string(),
+            );
+        }
+        (figsmith_core::schema::Mime::Png, decoded, Some([w, h]))
+    } else {
+        let Ok(svg_text) = std::str::from_utf8(&decoded) else {
+            return (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"INVALID","message":"Unsupported binary media; expected PNG or UTF-8 SVG"}}"#
+                    .to_string(),
+            );
+        };
+        let cfg = figsmith_core::figsmith_svg::firewall::FirewallConfig {
+            allow_embedded_raster: true,
+            ..Default::default()
+        };
+        let Ok(prepass) = figsmith_core::figsmith_svg::firewall::sanitize_and_validate(svg_text, &cfg) else {
+            return (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"FORBIDDEN","message":"Pushed SVG failed security firewall"}}"#
+                    .to_string(),
+            );
+        };
+        (figsmith_core::schema::Mime::Svg, prepass.clean_xml.into_bytes(), None)
+    };
+
+    let digest = sha256_hex(raw_body);
+    {
+        let guard = match session.lock() {
+            Ok(g) => g,
             Err(_) => {
                 return (
-                    "422 Unprocessable Entity",
-                    r#"{"error":{"code":"INVALID","message":"Invalid strict standard base64 bodyBase64"}}"#
+                    "503 Service Unavailable",
+                    r#"{"error":{"code":"UNAVAILABLE","message":"Session lock poisoned"}}"#
                         .to_string(),
                 );
             }
-            Ok(_) => {}
+        };
+        if let Some((prev_digest, prev_ack)) = guard.push_replays.get(&req.request_id) {
+            if prev_digest == &digest {
+                return (
+                    "200 OK",
+                    serde_json::to_string(prev_ack).unwrap_or_else(|_| "{}".to_string()),
+                );
+            }
+            return (
+                "409 Conflict",
+                r#"{"error":{"code":"CONFLICT","message":"Conflicting payload for existing requestId"}}"#
+                    .to_string(),
+            );
         }
     }
 
-    let digest = sha256_hex(raw_body);
+    // Actually mutate the live document inside the MCP harness (`P0-FS-4`: never fake `inserted`).
+    let (committed_rev, doc_json_for_sync) = {
+        let mut h = match mcp_server.harness.lock() {
+            Ok(g) => g,
+            Err(_) => {
+                return (
+                    "503 Service Unavailable",
+                    r#"{"error":{"code":"UNAVAILABLE","message":"Harness lock poisoned"}}"#
+                        .to_string(),
+                );
+            }
+        };
+        let Ok(node_id) = figsmith_core::schema::Id::new(req.node_id.clone()) else {
+            return (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"INVALID","message":"Invalid nodeId"}}"#.to_string(),
+            );
+        };
+        let Ok(layer_id) = figsmith_core::schema::Id::new(req.layer_id.clone()) else {
+            return (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"INVALID","message":"Invalid layerId"}}"#.to_string(),
+            );
+        };
+        let Ok(cached_hash) = h.ws.cache_put(&clean_bytes) else {
+            return (
+                "500 Internal Server Error",
+                r#"{"error":{"code":"IO","message":"Failed to stage panel media in cache"}}"#
+                    .to_string(),
+            );
+        };
+        let Some(branch) = h.docs.get_mut(req.document_id.as_str()) else {
+            return (
+                "404 Not Found",
+                r#"{"error":{"code":"NOT_FOUND","message":"Target document is not loaded in active FigSmith session"}}"#
+                    .to_string(),
+            );
+        };
+        if req.base_rev < 0 || branch.rev != req.base_rev as u32 {
+            return (
+                "409 Conflict",
+                serde_json::json!({
+                    "error": {
+                        "code": "REVISION_CONFLICT",
+                        "message": "baseRev does not match active document revision",
+                        "rev": branch.rev
+                    }
+                })
+                .to_string(),
+            );
+        }
+        if !branch.doc.layers.iter().any(|l| l.id == layer_id) {
+            return (
+                "404 Not Found",
+                r#"{"error":{"code":"NOT_FOUND","message":"Target layerId not found in document"}}"#
+                    .to_string(),
+            );
+        }
+        if branch.doc.nodes.contains_key(node_id.as_str()) {
+            return (
+                "409 Conflict",
+                r#"{"error":{"code":"CONFLICT","message":"Target nodeId already exists"}}"#
+                    .to_string(),
+            );
+        }
+
+        let width_mm = req
+            .panel
+            .get("widthMm")
+            .and_then(|v| v.as_f64())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(60.0);
+        let height_mm = req
+            .panel
+            .get("heightMm")
+            .and_then(|v| v.as_f64())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(40.0);
+        let um_per_px = req
+            .panel
+            .get("umPerExportedPx")
+            .or_else(|| req.panel.get("um_per_px"))
+            .or_else(|| req.panel.get("umPerPx"))
+            .or_else(|| req.panel.get("pixelSizeUm"))
+            .and_then(|v| v.as_f64())
+            .filter(|v| v.is_finite() && *v > 0.0);
+
+        let app = req
+            .panel
+            .get("app")
+            .and_then(|v| serde_json::from_value::<figsmith_core::schema::App>(v.clone()).ok())
+            .unwrap_or(figsmith_core::schema::App::Local);
+        let file = req
+            .panel
+            .get("file")
+            .and_then(|v| v.as_str())
+            .filter(|s| figsmith_core::schema::is_valid_workspace_file(s))
+            .unwrap_or("pushed-panel.svg")
+            .to_string();
+        let kind = if mime == figsmith_core::schema::Mime::Png {
+            figsmith_core::schema::SelectorKind::Image
+        } else {
+            figsmith_core::schema::SelectorKind::Panel
+        };
+        let render_format = if mime == figsmith_core::schema::Mime::Png {
+            figsmith_core::schema::RenderFormat::Png
+        } else {
+            figsmith_core::schema::RenderFormat::Svg
+        };
+        let source = figsmith_core::schema::Source {
+            selector: figsmith_core::schema::Selector {
+                app,
+                file,
+                kind,
+                key: node_id.clone(),
+                artifact_id: None,
+            },
+            render: figsmith_core::schema::RenderSpec {
+                preset: branch.doc.journal_preset,
+                width_mm,
+                height_mm,
+                dpi: 300,
+                format: render_format,
+            },
+            history: vec![figsmith_core::schema::Evidence {
+                source_sha256: cached_hash.clone(),
+                raw_input_sha256s: vec![],
+                repro_script_sha256: None,
+                app_version: format!("biosuite-push:{}", req.protocol),
+                modality: if mime == figsmith_core::schema::Mime::Png {
+                    figsmith_core::schema::Modality::Other
+                } else {
+                    figsmith_core::schema::Modality::Plot
+                },
+                audit: None,
+                media: figsmith_core::schema::Media {
+                    mime,
+                    sha256: cached_hash,
+                    bytes: clean_bytes.len() as u64,
+                    native_px,
+                    um_per_px,
+                    embedded_bar_verified: false,
+                },
+            }],
+        };
+        let node = figsmith_core::schema::SceneNode::LinkedPanel(
+            figsmith_core::schema::LinkedPanelNode {
+                id: node_id.clone(),
+                name: node_id.as_str().to_owned(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: req.origin_mm,
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                source_id: node_id,
+                width_mm,
+                height_mm,
+            },
+        );
+        if let Err(err) = branch.commit(req.base_rev as u32, &[], |s| {
+            s.insert_node(0, &layer_id, None, node, Some(source))
+        }) {
+            return (
+                "422 Unprocessable Entity",
+                serde_json::json!({ "error": { "code": err.code.as_str(), "message": "Panel insert rejected by scene validator" } })
+                    .to_string(),
+            );
+        }
+        let doc_json = figsmith_core::io::encode_plain(&branch.doc)
+            .ok()
+            .and_then(|b| String::from_utf8(b).ok());
+        (branch.rev, doc_json)
+    };
+
     let mut guard = match session.lock() {
         Ok(g) => g,
         Err(_) => {
@@ -1587,25 +1843,20 @@ fn process_biosuite_push(
             );
         }
     };
-
-    if let Some((prev_digest, prev_ack)) = guard.push_replays.get(&req.request_id) {
-        if prev_digest == &digest {
-            return (
-                "200 OK",
-                serde_json::to_string(prev_ack).unwrap_or_else(|_| "{}".to_string()),
-            );
-        }
-        return (
-            "409 Conflict",
-            r#"{"error":{"code":"CONFLICT","message":"Conflicting payload for existing requestId"}}"#
-                .to_string(),
-        );
+    if let (Some(cb), Some(doc_json)) = (guard.on_doc_sync.clone(), doc_json_for_sync) {
+        cb(McpDocSyncEvent {
+            document_id: req.document_id.clone(),
+            rev: committed_rev,
+            tool: "biosuite_push".to_string(),
+            created: false,
+            doc_json,
+        });
     }
 
     let ack = PushAck {
         request_id: req.request_id.clone(),
         document_id: req.document_id,
-        rev: req.base_rev.saturating_add(1),
+        rev: committed_rev as i64,
         node_id: req.node_id,
         status: "inserted".to_string(),
     };
@@ -2022,6 +2273,7 @@ fn handle_ws_upgrade(
     headers: &[(String, String)],
     privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
+    mcp_server: &FigSmithMcpServer,
     active_ws: &Arc<AtomicUsize>,
 ) {
     let prev = active_ws.fetch_add(1, Ordering::SeqCst);
@@ -2076,7 +2328,7 @@ fn handle_ws_upgrade(
                 let _ = write_ws_frame(stream, 0xA, &payload);
             }
             Ok((0x1, payload)) => {
-                let reply = handle_ws_text_message(&payload, privacy_state, session);
+                let reply = handle_ws_text_message(&payload, privacy_state, session, mcp_server);
                 if write_ws_frame(stream, 0x1, reply.as_bytes()).is_err() {
                     break;
                 }
@@ -2093,6 +2345,7 @@ fn handle_ws_text_message(
     payload: &[u8],
     _privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
+    mcp_server: &FigSmithMcpServer,
 ) -> String {
     let Ok(val) = serde_json::from_slice::<serde_json::Value>(payload) else {
         return r#"{"ok":false,"error":{"code":"INVALID","message":"Invalid JSON frame"}}"#
@@ -2104,8 +2357,8 @@ fn handle_ws_text_message(
         .unwrap_or("")
         .to_string();
     let proto = val.get("protocol").and_then(|v| v.as_str()).unwrap_or("");
-    if proto == "figsmith-panel-push-v1" {
-        let (status, body) = process_biosuite_push(payload, session);
+    if proto == "figsmith-panel-push-v1" || proto == "osi-handoff-v2" {
+        let (status, body) = process_biosuite_push(payload, session, mcp_server);
         if status.starts_with("200") {
             let result: serde_json::Value =
                 serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
@@ -2320,16 +2573,71 @@ mod tests {
         assert!(resp_ok.contains("figsmith-panel-push-v1"));
         assert!(resp_ok.contains("Cache-Control: no-store"));
 
-        // 5. Push idempotent replay + conflicting replay 409
+        // 5. Push to nonexistent doc fails cleanly (404, never fake inserted); push to live doc
+        //    actually mutates the document, replays idempotently (200), and conflicts on diff (409).
+        let push_missing = serde_json::json!({
+            "protocol": "figsmith-panel-push-v1",
+            "requestId": "req-missing",
+            "documentId": "doc-does-not-exist",
+            "baseRev": 0,
+            "nodeId": "panel-a",
+            "layerId": "layer-1",
+            "originMm": [10.0, 12.0],
+            "panel": { "bodyBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIvPg==" }
+        })
+        .to_string();
+        let r_missing = send_raw_http(
+            port,
+            &format!(
+                "POST /api/biosuite/push HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                push_missing.len(),
+                push_missing
+            ),
+        );
+        assert!(r_missing.starts_with("HTTP/1.1 404 Not Found"), "{r_missing}");
+
+        // Create a real document `doc-1` (rev 0, layer `main`) via MCP so push mutates it for real.
+        let create_body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+                "name": "create_journal_plate",
+                "arguments": {
+                    "documentId": "doc-1",
+                    "title": "Push Test",
+                    "preset": "nature-2col",
+                    "heightMm": 120.0,
+                    "rows": 1,
+                    "cols": 2,
+                    "marginMm": 4.0,
+                    "gapMm": 4.0
+                }
+            }
+        })
+        .to_string();
+        let r_create = send_raw_http(
+            port,
+            &format!(
+                "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                create_body.len(),
+                create_body
+            ),
+        );
+        assert!(r_create.starts_with("HTTP/1.1 200 OK"), "{r_create}");
+
+        let valid_svg_b64 = base64::engine::general_purpose::STANDARD.encode(
+            br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="40" fill="#0072B2"/></svg>"##,
+        );
         let push_body = serde_json::json!({
             "protocol": "figsmith-panel-push-v1",
             "requestId": "req-1",
             "documentId": "doc-1",
-            "baseRev": 3,
-            "nodeId": "panel-a",
-            "layerId": "layer-1",
+            "baseRev": 0,
+            "nodeId": "pushed-panel-a",
+            "layerId": "main",
             "originMm": [10.0, 12.0],
-            "panel": { "bodyBase64": "PHN2Zy8+" }
+            "panel": { "bodyBase64": valid_svg_b64, "widthMm": 60.0, "heightMm": 40.0 }
         })
         .to_string();
         let req_push = format!(
@@ -2338,19 +2646,20 @@ mod tests {
             push_body
         );
         let r1 = send_raw_http(port, &req_push);
-        assert!(r1.starts_with("HTTP/1.1 200 OK"));
+        assert!(r1.starts_with("HTTP/1.1 200 OK"), "{r1}");
+        assert!(r1.contains("\"rev\":1"), "{r1}");
         let r2 = send_raw_http(port, &req_push);
-        assert!(r2.starts_with("HTTP/1.1 200 OK"));
+        assert!(r2.starts_with("HTTP/1.1 200 OK"), "{r2}");
 
         let push_conflict = serde_json::json!({
             "protocol": "figsmith-panel-push-v1",
             "requestId": "req-1",
             "documentId": "doc-1",
-            "baseRev": 3,
+            "baseRev": 0,
             "nodeId": "panel-OTHER",
-            "layerId": "layer-1",
+            "layerId": "main",
             "originMm": [10.0, 12.0],
-            "panel": { "bodyBase64": "PHN2Zy8+" }
+            "panel": { "bodyBase64": valid_svg_b64, "widthMm": 60.0, "heightMm": 40.0 }
         })
         .to_string();
         let r_conflict = send_raw_http(

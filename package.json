@@ -24,6 +24,7 @@
     "build:ios-module": "node scripts/build_ios_module.mjs",
     "build": "npm run build:wasm && npm run build:web",
     "typecheck": "npm run typecheck -w @figsmith/web",
+    "test": "npm test -w @figsmith/web",
     "test:rust": "CARGO_BUILD_JOBS=4 cargo test --workspace",
     "test:desktop": "CARGO_BUILD_JOBS=4 cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
     "lint:licenses": "cargo deny check licenses bans sources && cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources"

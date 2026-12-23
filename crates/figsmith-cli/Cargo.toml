@@ -39,5 +39,8 @@ toml_edit = { version = "0.25", default-features = false, features = ["parse", "
 zip = { version = "9.10", default-features = false }
 crc32fast = "1.5"
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 tempfile = "3"

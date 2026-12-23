@@ -107,19 +107,120 @@ pub fn harness_registry() -> &'static Value {
     R.get_or_init(|| parse(HARNESS_JSON))
 }
 
-/// Published `inputSchema` for one tool: `inputs[name]` with `$schema` and `$defs` copied on.
+/// Collect all `#/$defs/<key>` references reachable from `v`.
+fn collect_def_refs(v: &Value, all_defs: &Map<String, Value>, needed: &mut BTreeSet<String>) {
+    match v {
+        Value::Object(m) => {
+            if let Some(r) = m.get("$ref").and_then(Value::as_str) {
+                if let Some(key) = r.strip_prefix("#/$defs/") {
+                    if needed.insert(key.to_owned()) {
+                        if let Some(target) = all_defs.get(key) {
+                            collect_def_refs(target, all_defs, needed);
+                        }
+                    }
+                }
+            }
+            for child in m.values() {
+                collect_def_refs(child, all_defs, needed);
+            }
+        }
+        Value::Array(arr) => {
+            for item in arr {
+                collect_def_refs(item, all_defs, needed);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Published `inputSchema` for one tool: `inputs[name]` with `$schema` and ONLY the
+/// transitively referenced `$defs` (`P0-FS-5`: prunes `tools/list` from ~101k to ~11k tokens).
 pub fn input_schema(name: &str) -> Option<Map<String, Value>> {
     let r = mcp_registry();
     let mut obj = r["inputs"].get(name)?.as_object()?.clone();
     obj.insert("$schema".into(), r["$schema"].clone());
-    obj.insert("$defs".into(), r["$defs"].clone());
+    if let Some(all_defs) = r["$defs"].as_object() {
+        let mut needed = BTreeSet::new();
+        collect_def_refs(&Value::Object(obj.clone()), all_defs, &mut needed);
+        if !needed.is_empty() {
+            let mut pruned = Map::new();
+            for key in needed {
+                if let Some(def) = all_defs.get(&key) {
+                    pruned.insert(key, def.clone());
+                }
+            }
+            obj.insert("$defs".into(), Value::Object(pruned));
+        }
+    }
     Some(obj)
 }
 
-/// A schema violation with a JSON Pointer into the instance.
+/// A schema violation with a JSON Pointer into the instance, plus optional unknown-argument
+/// diagnostics (`UNKNOWN_ARGUMENT` + `did_you_mean`) per OSI v2 closed-schema safety rules.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Violation {
     pub pointer: String,
+    pub unknown_key: Option<String>,
+    pub did_you_mean: Vec<String>,
+}
+
+impl Violation {
+    fn at(pointer: impl Into<String>) -> Self {
+        Self {
+            pointer: pointer.into(),
+            unknown_key: None,
+            did_you_mean: Vec::new(),
+        }
+    }
+}
+
+/// Damerau-Levenshtein edit distance for closed-schema `did_you_mean` suggestions.
+fn damerau_levenshtein(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let (m, n) = (a.len(), b.len());
+    if m == 0 {
+        return n;
+    }
+    if n == 0 {
+        return m;
+    }
+    let mut d = vec![vec![0usize; n + 1]; m + 1];
+    for (i, row) in d.iter_mut().enumerate().take(m + 1) {
+        row[0] = i;
+    }
+    for (j, cell) in d[0].iter_mut().enumerate().take(n + 1) {
+        *cell = j;
+    }
+    for i in 1..=m {
+        for j in 1..=n {
+            let cost = usize::from(a[i - 1] != b[j - 1]);
+            let mut best = (d[i - 1][j] + 1)
+                .min(d[i][j - 1] + 1)
+                .min(d[i - 1][j - 1] + cost);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                best = best.min(d[i - 2][j - 2] + 1);
+            }
+            d[i][j] = best;
+        }
+    }
+    d[m][n]
+}
+
+fn suggest_keys(unknown: &str, valid_props: Option<&Map<String, Value>>) -> Vec<String> {
+    let Some(props) = valid_props else {
+        return Vec::new();
+    };
+    let u_lower = unknown.to_ascii_lowercase();
+    let mut scored: Vec<(usize, String)> = props
+        .keys()
+        .filter_map(|cand| {
+            let d = damerau_levenshtein(&u_lower, &cand.to_ascii_lowercase());
+            (d <= 3).then(|| (d, cand.clone()))
+        })
+        .collect();
+    scored.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    scored.into_iter().take(3).map(|(_, k)| k).collect()
 }
 
 fn ptr_push(base: &str, seg: &str) -> String {
@@ -134,16 +235,11 @@ fn pattern_matches(pattern: &str, s: &str) -> Option<bool> {
                 || s == "stroke"
                 || (s.len() == 5 && s.starts_with("slot") && matches!(s.as_bytes()[4], b'1'..=b'6'))
         }
-        "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^:\\\\\\x00]+$" => {
-            !s.is_empty()
-                && !s.starts_with('/')
-                && !s.ends_with('/')
-                && !s.contains("//")
-                && !s.contains(':')
-                && !s.contains('\\')
-                && !s.contains('\0')
-                && s.split('/').all(|c| c != "." && c != "..")
+        "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^:\\\\\\x00]+$"
+        | "^(?:vault://)?(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^:\\\\\\x00]+$" => {
+            figsmith_core::schema::is_valid_workspace_file(s)
         }
+        "^[a-z0-9][a-z0-9-]{0,63}$" => figsmith_core::schema::App::from_slug(s).is_ok(),
         "^(?:/(?:[^~/]|~[01])*)*$" => {
             (s.is_empty() || s.starts_with('/')) && {
                 let b = s.as_bytes();
@@ -193,9 +289,7 @@ impl<'a> Validator<'a> {
     }
 
     fn fail(p: &str) -> Result<(), Violation> {
-        Err(Violation {
-            pointer: p.to_owned(),
-        })
+        Err(Violation::at(p))
     }
 
     fn check(&self, schema: &Value, inst: &Value, p: &str) -> Result<(), Violation> {
@@ -203,7 +297,7 @@ impl<'a> Validator<'a> {
             return Self::fail(p);
         };
         if let Some(r) = s.get("$ref").and_then(Value::as_str) {
-            let target = self.resolve(r).ok_or(Violation { pointer: p.into() })?;
+            let target = self.resolve(r).ok_or_else(|| Violation::at(p))?;
             self.check(target, inst, p)?;
         }
         if let Some(t) = s.get("type").and_then(Value::as_str) {
@@ -286,16 +380,22 @@ impl<'a> Validator<'a> {
         }
         if let Some(obj) = inst.as_object() {
             let props = s.get("properties").and_then(Value::as_object);
-            if let Some(req) = s.get("required").and_then(Value::as_array) {
-                for k in req.iter().filter_map(Value::as_str) {
-                    if !obj.contains_key(k) {
-                        return Self::fail(&ptr_push(p, k));
-                    }
-                }
-            }
+            // Check unknown keys BEFORE missing required keys so a misspelled required
+            // argument surfaces `UNKNOWN_ARGUMENT` + `didYouMean` (OSI v2 §4.3).
             if s.get("additionalProperties").and_then(Value::as_bool) == Some(false) {
                 for k in obj.keys() {
                     if !props.is_some_and(|pp| pp.contains_key(k)) {
+                        return Err(Violation {
+                            pointer: ptr_push(p, k),
+                            unknown_key: Some(k.clone()),
+                            did_you_mean: suggest_keys(k, props),
+                        });
+                    }
+                }
+            }
+            if let Some(req) = s.get("required").and_then(Value::as_array) {
+                for k in req.iter().filter_map(Value::as_str) {
+                    if !obj.contains_key(k) {
                         return Self::fail(&ptr_push(p, k));
                     }
                 }
@@ -371,9 +471,7 @@ impl<'a> Validator<'a> {
                             .map(|(orig, _)| orig)
                             .collect();
                         if matched_candidates.is_empty() {
-                            return Err(Violation {
-                                pointer: ptr_push(p, dk),
-                            });
+                            return Err(Violation::at(ptr_push(p, dk)));
                         }
                         break;
                     }
@@ -400,9 +498,8 @@ impl<'a> Validator<'a> {
                     .iter()
                     .filter_map(|sub| self.check(sub, inst, p).err())
                     .max_by_key(|v| v.pointer.len())
-                    .map(|v| v.pointer)
-                    .unwrap_or_else(|| p.to_owned());
-                return Err(Violation { pointer: deepest });
+                    .unwrap_or_else(|| Violation::at(p));
+                return Err(deepest);
             }
         }
         Ok(())
@@ -419,18 +516,14 @@ fn json_eq(a: &Value, b: &Value) -> bool {
 /// Validate MCP tool arguments against the published schema.
 pub fn validate_tool_input(name: &str, args: &Value) -> Result<(), Violation> {
     let r = mcp_registry();
-    let schema = r["inputs"].get(name).ok_or(Violation {
-        pointer: String::new(),
-    })?;
+    let schema = r["inputs"].get(name).ok_or_else(|| Violation::at(""))?;
     Validator::new(r).validate(schema, args)
 }
 
 /// Validate a harness document against `#/$defs/<def>` of the harness schema.
 pub fn validate_harness(def: &str, inst: &Value) -> Result<(), Violation> {
     let r = harness_registry();
-    let schema = r["$defs"].get(def).ok_or(Violation {
-        pointer: String::new(),
-    })?;
+    let schema = r["$defs"].get(def).ok_or_else(|| Violation::at(""))?;
     Validator::new(r).validate(schema, inst)
 }
 

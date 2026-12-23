@@ -241,6 +241,7 @@ fn png_source(
             file: format!("data/{i}.pixelogy.json"),
             kind: SelectorKind::Panel,
             key: id(i),
+            artifact_id: None,
         },
         render: RenderSpec {
             preset: Preset::Nature2Col,
@@ -275,6 +276,7 @@ fn svg_source(i: &str, modality: Modality, w: f64, h: f64) -> Source {
             file: format!("stats/{i}.sigcurve.json"),
             kind: SelectorKind::Plot,
             key: id(i),
+            artifact_id: None,
         },
         render: RenderSpec {
             preset: Preset::Nature2Col,
@@ -1591,7 +1593,17 @@ fn biosuite_descriptors_parse_all_sibling_variants() {
     let p = parse_descriptor(Peer::Pstash, br#"{"port":47821,"token":"t0k","pid":4242}"#).unwrap();
     assert_eq!((p.port, p.pid), (47821, 4242));
     assert!(!format!("{p:?}").contains("t0k"), "token redacted in Debug");
-    assert!(parse_descriptor(Peer::Pstash, br#"{"port":47999,"token":"t","pid":1}"#).is_err());
+    assert_eq!(
+        parse_descriptor(Peer::Pstash, br#"{"port":47999,"token":"t","pid":1}"#)
+            .unwrap()
+            .port,
+        47999,
+        "pStash fallback loopback port accepted dynamically"
+    );
+    assert!(
+        parse_descriptor(Peer::Pstash, br#"{"port":80,"token":"t","pid":1}"#).is_err(),
+        "privileged port rejected"
+    );
     let s = format!(
         r#"{{"version":"1","pid":7,"wsUrl":"ws://127.0.0.1:47841/ws","handoffToken":"{tok}"}}"#
     );
@@ -1609,9 +1621,18 @@ fn biosuite_descriptors_parse_all_sibling_variants() {
         (d.port, d.privacy),
         (47851, Some(Privacy::MetricsOnlyRedaction))
     );
+    assert_eq!(
+        parse_descriptor(
+            Peer::Pixelogy,
+            px.replace(":47851/ws", ":47852/ws").as_bytes()
+        )
+        .unwrap()
+        .port,
+        47852
+    );
     assert!(parse_descriptor(
         Peer::Pixelogy,
-        px.replace(":47851/ws", ":47852/ws").as_bytes()
+        px.replace(":47851/ws", ":80/ws").as_bytes()
     )
     .is_err());
     let fc = format!(r#"{{"pid":5,"wsUrl":"ws://127.0.0.1:47831/","handoffToken":"{tok}"}}"#);
@@ -1836,6 +1857,7 @@ fn fig002_missing_glyphs_and_linked_families() {
         min_font_pt: Some(7.0),
         families: vec!["Comic Sans MS".into(), "Arial".into()],
         missing_glyphs: 0,
+        ..LinkedArt::default()
     });
     let inputs = AuditInputs {
         linked_art: Some(&art),
@@ -2290,6 +2312,7 @@ fn fig012_upstream_audit_rollup_and_null_audit() {
         min_font_pt: Some(7.0),
         families: vec!["Arial".into()],
         missing_glyphs: 0,
+        ..LinkedArt::default()
     });
     let inputs = AuditInputs {
         linked_art: Some(&art),

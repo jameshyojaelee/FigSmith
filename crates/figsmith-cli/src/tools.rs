@@ -41,12 +41,14 @@ use crate::registry;
 use crate::render::{self, ExportKind, Overlay, RenderInputs};
 use crate::workspace::{atomic_write, CacheRead, Workspace};
 
-/// `ToolError = {v:1, error, report, suggestions}`.
+/// `ToolError = {v:1, error, report, suggestions}` (+ OSI v2 closed-schema unknown-argument metadata).
 #[derive(Debug, Clone)]
 pub struct ToolError {
     pub failure: Failure,
     pub report: Option<Box<Report>>,
     pub suggestions: Vec<Hit>,
+    pub unknown_argument: Option<String>,
+    pub did_you_mean: Vec<String>,
 }
 
 impl From<Failure> for ToolError {
@@ -55,18 +57,27 @@ impl From<Failure> for ToolError {
             failure,
             report: None,
             suggestions: Vec::new(),
+            unknown_argument: None,
+            did_you_mean: Vec::new(),
         }
     }
 }
 
 impl ToolError {
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut obj = json!({
             "v": 1,
+            "executed": false,
             "error": self.failure,
             "report": self.report,
             "suggestions": self.suggestions,
-        })
+        });
+        if let Some(key) = &self.unknown_argument {
+            obj["osiCode"] = json!("UNKNOWN_ARGUMENT");
+            obj["unknownArgument"] = json!(key);
+            obj["didYouMean"] = json!(self.did_you_mean);
+        }
+        obj
     }
 }
 
@@ -162,7 +173,13 @@ impl Harness {
             return Err(UnknownTool);
         }
         let res = match registry::validate_tool_input(name, args) {
-            Err(v) => Err(ToolError::from(Failure::invalid(v.pointer))),
+            Err(v) => Err(ToolError {
+                failure: Failure::invalid(v.pointer),
+                report: None,
+                suggestions: Vec::new(),
+                unknown_argument: v.unknown_key,
+                did_you_mean: v.did_you_mean,
+            }),
             Ok(()) => self.dispatch(name, args),
         };
         let code = match &res {
@@ -361,6 +378,8 @@ impl Harness {
                 failure: not_found("/iconId"),
                 report: None,
                 suggestions,
+                unknown_argument: None,
+                did_you_mean: Vec::new(),
             });
         };
         if self.session_zero_only && !ic.zero_attribution() {
@@ -828,40 +847,85 @@ impl Harness {
         RenderSpec { preset: doc.journal_preset, width_mm: r3(w), height_mm: r3(h), dpi, format }
     }
 
-    /// Resolve a binding into verified evidence + bytes: tier 1 capability, tier 2 (no
-    /// allowlisted CLI configured → unavailable), tier 3 never for new links.
+    /// Resolve a binding into verified evidence + bytes: local/Vault PNG & sanitized SVG
+    /// (`P0-FS-5`, `P0-FS-2`), or tier-1 authenticated BioSuite capability pull.
     fn fetch_rendition(&self, selector: &Selector, render: &RenderSpec, request_id: &str) -> Result<crate::biosuite_client::Verified, Failure> {
-        if selector.app == App::Local {
-            if selector.kind != SelectorKind::Image || render.format != RenderFormat::Png {
+        let is_local_or_vault = selector.app == App::Local || selector.file.starts_with("vault://");
+        if is_local_or_vault {
+            if !figsmith_core::schema::selector_kind_allowed(&selector.app, selector.kind) {
                 return Err(Failure::invalid("/selector/kind"));
             }
-            let bytes = self.ws.read(&selector.file, "/selector/file", io::MAX_SCENE_OR_MEDIA_BYTES)?;
-            let (w, h) = io::png_dimensions(&bytes).ok_or_else(|| Failure::invalid("/selector/file"))?;
-            if w as u64 * h as u64 > io::MAX_IMAGE_PIXELS {
-                return Err(Failure::new(FailureCode::Limit, "/selector/file"));
+            match render.format {
+                RenderFormat::Png => {
+                    let bytes = self.ws.read(&selector.file, "/selector/file", io::MAX_SCENE_OR_MEDIA_BYTES)?;
+                    let (w, h) = io::png_dimensions(&bytes).ok_or_else(|| Failure::invalid("/selector/file"))?;
+                    if w as u64 * h as u64 > io::MAX_IMAGE_PIXELS {
+                        return Err(Failure::new(FailureCode::Limit, "/selector/file"));
+                    }
+                    let sha = hash_of(&bytes);
+                    return Ok(crate::biosuite_client::Verified {
+                        raw_sha256: sha.as_str().to_owned(),
+                        clean_sha256: sha.as_str().to_owned(),
+                        evidence: Evidence {
+                            source_sha256: sha.clone(),
+                            raw_input_sha256s: vec![],
+                            repro_script_sha256: None,
+                            app_version: format!("figsmith-cli {}", crate::CLI_VERSION),
+                            modality: Modality::Other,
+                            audit: None,
+                            media: Media {
+                                mime: Mime::Png,
+                                sha256: sha,
+                                bytes: bytes.len() as u64,
+                                native_px: Some([w, h]),
+                                um_per_px: None,
+                                embedded_bar_verified: false,
+                            },
+                        },
+                        bytes,
+                    });
+                }
+                RenderFormat::Svg => {
+                    let raw_bytes = self.ws.read(&selector.file, "/selector/file", io::MAX_SVG_BYTES)?;
+                    let raw_sha = hash_of(&raw_bytes);
+                    let text = std::str::from_utf8(&raw_bytes)
+                        .map_err(|_| Failure::invalid("/selector/file"))?;
+                    let cfg = figsmith_core::figsmith_svg::firewall::FirewallConfig {
+                        allow_embedded_raster: true,
+                        ..Default::default()
+                    };
+                    let prepass = figsmith_core::figsmith_svg::firewall::sanitize_and_validate(text, &cfg)
+                        .map_err(|_| Failure::new(FailureCode::Forbidden, "/selector/file"))?;
+                    let clean_bytes = prepass.clean_xml.into_bytes();
+                    let clean_sha = hash_of(&clean_bytes);
+                    return Ok(crate::biosuite_client::Verified {
+                        raw_sha256: raw_sha.as_str().to_owned(),
+                        clean_sha256: clean_sha.as_str().to_owned(),
+                        evidence: Evidence {
+                            source_sha256: raw_sha,
+                            raw_input_sha256s: vec![],
+                            repro_script_sha256: None,
+                            app_version: format!("figsmith-cli {}", crate::CLI_VERSION),
+                            modality: Modality::Plot,
+                            audit: None,
+                            media: Media {
+                                mime: Mime::Svg,
+                                sha256: clean_sha,
+                                bytes: clean_bytes.len() as u64,
+                                native_px: None,
+                                um_per_px: None,
+                                embedded_bar_verified: false,
+                            },
+                        },
+                        bytes: clean_bytes,
+                    });
+                }
+                RenderFormat::Plate => {
+                    return Err(Failure::invalid("/selector/kind"));
+                }
             }
-            let sha = hash_of(&bytes);
-            return Ok(crate::biosuite_client::Verified {
-                evidence: Evidence {
-                    source_sha256: sha.clone(),
-                    raw_input_sha256s: vec![],
-                    repro_script_sha256: None,
-                    app_version: format!("figsmith-cli {}", crate::CLI_VERSION),
-                    modality: Modality::Other,
-                    audit: None,
-                    media: Media {
-                        mime: Mime::Png,
-                        sha256: sha,
-                        bytes: bytes.len() as u64,
-                        native_px: Some([w, h]),
-                        um_per_px: None,
-                        embedded_bar_verified: false,
-                    },
-                },
-                bytes,
-            });
         }
-        if !figsmith_core::schema::selector_kind_allowed(selector.app, selector.kind) {
+        if !figsmith_core::schema::selector_kind_allowed(&selector.app, selector.kind) {
             return Err(Failure::invalid("/selector/kind"));
         }
         let home = self.home.clone().ok_or_else(|| Failure::new(FailureCode::Unavailable, ""))?;
@@ -1448,7 +1512,13 @@ impl Harness {
         let report = engine::run_audit(&doc, rev, target, &self.ws, Some(enc.output()), self.branch(&d)?.portable)?;
         self.latest_report = Some(report.clone());
         if !report.may_publish(allow) {
-            return Err(ToolError { failure: Failure::new(FailureCode::AuditBlocked, ""), report: Some(Box::new(report)), suggestions: vec![] });
+            return Err(ToolError {
+                failure: Failure::new(FailureCode::AuditBlocked, ""),
+                report: Some(Box::new(report)),
+                suggestions: vec![],
+                unknown_argument: None,
+                did_you_mean: Vec::new(),
+            });
         }
         let credits = generate_credits(&doc);
         let sidecar = std::path::PathBuf::from(format!("{}.ATTRIBUTION.md", path.display()));

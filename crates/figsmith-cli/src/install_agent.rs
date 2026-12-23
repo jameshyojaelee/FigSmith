@@ -247,14 +247,44 @@ fn claude_desktop_config_path(home: &Path) -> PathBuf {
     }
 }
 
-fn host_paths(host: AgentHost, home: &Path) -> (PathBuf, PathBuf, &'static str) {
+fn resolve_claude_config_dir(home: &Path) -> Option<PathBuf> {
+    let raw = std::env::var_os("CLAUDE_CONFIG_DIR")?;
+    if raw.is_empty() {
+        return None;
+    }
+    let dir = PathBuf::from(raw);
+    // Honor `CLAUDE_CONFIG_DIR` when operating on the real user home OR when the configured
+    // directory itself lives inside `home` (keeps sandboxed tempdir tests isolated).
+    let real_home = crate::catalog::home_dir();
+    if dir.starts_with(home) || real_home.as_deref() == Some(home) {
+        Some(dir)
+    } else {
+        None
+    }
+}
+
+fn host_paths_with_claude_dir(
+    host: AgentHost,
+    home: &Path,
+    claude_config_dir: Option<&Path>,
+) -> (PathBuf, PathBuf, &'static str) {
     let fig_skills = home.join(".figsmith/skills").join(SKILL_REL_PATH);
     match host {
-        AgentHost::ClaudeCode => (
-            home.join(".claude.json"),
-            home.join(".claude/skills").join(SKILL_REL_PATH),
-            "mcpServers.figsmith",
-        ),
+        AgentHost::ClaudeCode => {
+            if let Some(cfg_dir) = claude_config_dir {
+                (
+                    cfg_dir.join(".claude.json"),
+                    cfg_dir.join("skills").join(SKILL_REL_PATH),
+                    "mcpServers.figsmith",
+                )
+            } else {
+                (
+                    home.join(".claude.json"),
+                    home.join(".claude/skills").join(SKILL_REL_PATH),
+                    "mcpServers.figsmith",
+                )
+            }
+        }
         AgentHost::ClaudeDesktop => (
             claude_desktop_config_path(home),
             fig_skills,
@@ -330,7 +360,12 @@ fn build_json_mcp_config(
         .as_object_mut()
         .ok_or_else(|| "'mcpServers' in existing config is not a JSON object".to_owned())?;
 
-    let mut leaf = Map::new();
+    // Preserve existing user-configured keys (`env`, `timeout`, etc.) on `mcpServers.figsmith` (`P0-FS-6`).
+    let mut leaf = servers_obj
+        .get("figsmith")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
     if matches!(host, AgentHost::ClaudeCode | AgentHost::Vscode) {
         leaf.insert("type".into(), json!("stdio"));
     }
@@ -369,7 +404,13 @@ fn build_codex_toml_config(existing_bytes: Option<&[u8]>, binary: &Path) -> Resu
     let Some(servers) = doc["mcp_servers"].as_table_mut() else {
         return Err("existing [mcp_servers] in Codex config.toml is not a table".into());
     };
-    let mut fig = toml_edit::Table::new();
+    // Preserve existing user-configured keys (`env`, `startup_timeout_sec`, `tool_timeout_sec`, etc.)
+    // on `[mcp_servers.figsmith]` (`P0-FS-6`).
+    let mut fig = servers
+        .get("figsmith")
+        .and_then(|item| item.as_table())
+        .cloned()
+        .unwrap_or_default();
     fig["command"] = toml_edit::value(bin_str);
     let mut args = toml_edit::Array::new();
     args.push("mcp");
@@ -402,6 +443,15 @@ fn build_skill_zip_bytes() -> Result<Vec<u8>, String> {
 
 /// Run the agent installer for all requested hosts (or dry-run plan with zero writes).
 pub fn run_install(opts: &InstallOptions) -> Result<InstallReport, String> {
+    let claude_dir = resolve_claude_config_dir(&opts.home_dir);
+    run_install_with_claude_dir(opts, claude_dir.as_deref())
+}
+
+/// Run the agent installer with an explicit `CLAUDE_CONFIG_DIR` override (deterministic for tests).
+pub fn run_install_with_claude_dir(
+    opts: &InstallOptions,
+    claude_config_dir: Option<&Path>,
+) -> Result<InstallReport, String> {
     let fig_dir = opts.home_dir.join(".figsmith");
     let canonical_skill = fig_dir.join("skills").join(SKILL_REL_PATH);
     let manifest_path = fig_dir.join("install-manifest.json");
@@ -422,7 +472,8 @@ pub fn run_install(opts: &InstallOptions) -> Result<InstallReport, String> {
     let mut managed_hashes: BTreeMap<String, String> = BTreeMap::new();
 
     for &host in &opts.targets {
-        let (mcp_path, skill_path, mcp_key) = host_paths(host, &opts.home_dir);
+        let (mcp_path, skill_path, mcp_key) =
+            host_paths_with_claude_dir(host, &opts.home_dir, claude_config_dir);
         let mut components = Vec::new();
 
         refuse_symlink(&mcp_path)?;

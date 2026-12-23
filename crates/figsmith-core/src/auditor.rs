@@ -231,12 +231,16 @@ pub trait GlyphCoverage {
     fn missing_glyphs(&self, text: &str, bold: bool, italic: bool) -> Vec<char>;
 }
 
-/// Text found inside a linked SVG rendition (FIG-001/002), at the rendition's native size.
-#[derive(Debug, Clone, PartialEq)]
+/// Text, color, stroke, and embedded-raster metadata found inside a linked SVG rendition
+/// (`FIG-001`, `FIG-002`, `FIG-003`, `FIG-004`, `FIG-008`), at the rendition's native size.
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct LinkedArt {
     pub min_font_pt: Option<f64>,
     pub families: Vec<String>,
     pub missing_glyphs: usize,
+    pub colors: Vec<HexColor>,
+    pub min_stroke_pt: Option<f64>,
+    pub embedded_rasters: Vec<[u32; 2]>,
 }
 
 pub trait LinkedArtInspector {
@@ -260,6 +264,14 @@ pub struct ScanFinding {
 /// Full Pixelogy-compatible scanner (exact, crop and dihedral duplication + seams).
 pub trait DuplicationScanner {
     fn scan(&self, panels: &[(Id, HashHex)]) -> Vec<ScanFinding>;
+    /// Whether this scanner also performs intra-panel splice/seam screening (FIG-013 scope honesty).
+    fn supports_seam_detection(&self) -> bool {
+        true
+    }
+    /// Number of panels that could not be read or decoded during screening (`P0-FS-3`).
+    fn unverified_panels(&self, _panels: &[(Id, HashHex)]) -> usize {
+        0
+    }
 }
 
 /// Measured encoded output for FIG-014.
@@ -910,7 +922,50 @@ fn fig003(cx: &mut Ctx<'_>) {
             );
         }
     }
+    // Also audit embedded rasters inside `osi.panel.svg-raster/1` linked SVGs (e.g. FlowCyto density plots).
+    if let Some(insp) = cx.inputs.linked_art {
+        for (nid, sha, _) in linked_svg_panels(cx) {
+            let SceneNode::LinkedPanel(p) = &cx.doc.nodes[&nid] else {
+                continue;
+            };
+            let Some(art) = insp.inspect(&sha) else {
+                continue;
+            };
+            if art.embedded_rasters.is_empty() {
+                continue;
+            }
+            any = true;
+            let s = cx.scale(&nid);
+            for px in art.embedded_rasters {
+                let (dx, dy) = raster_dpi(px, p.width_mm * s, p.height_mm * s);
+                let dmin = dx.min(dy);
+                if lt(dmin, spec.min_dpi as f64) {
+                    cx.push(
+                        Rule::Fig003,
+                        Severity::Error,
+                        "LOW_DPI",
+                        vec![nid.clone()],
+                        vec![metric(
+                            "dpi",
+                            dmin,
+                            MetricUnit::Dpi,
+                            Relation::Lt,
+                            Some(spec.min_dpi as f64),
+                        )],
+                        None,
+                    );
+                }
+            }
+        }
+    }
     mark_applicable(cx, Rule::Fig003, any);
+}
+
+fn is_neutral_gray(h: &HexColor) -> bool {
+    let [r, g, b] = h.rgb8();
+    let max_c = r.max(g).max(b);
+    let min_c = r.min(g).min(b);
+    max_c.saturating_sub(min_c) <= 18
 }
 
 fn lab(h: &HexColor, mode: Option<CvdMode>) -> [f64; 3] {
@@ -1075,6 +1130,39 @@ fn fig004(cx: &mut Ctx<'_>) {
             node_fills.sort();
             node_fills.dedup();
             all_fills.push((nid.clone(), node_fills));
+        }
+    }
+
+    // Recursively audit colors inside linked SVG panels (`P0-FS-3`).
+    // Never mark FIG-004 `not_applicable` when linked SVG panels are present; if a linked SVG
+    // cannot be inspected, mark FIG-004 `incomplete`.
+    let linked_svgs = linked_svg_panels(cx);
+    if !linked_svgs.is_empty() {
+        any_colored = true;
+        match cx.inputs.linked_art {
+            None => cx.incomplete(Rule::Fig004, Reason::MissingEngine),
+            Some(insp) => {
+                for (nid, sha, _) in linked_svgs {
+                    let Some(art) = insp.inspect(&sha) else {
+                        cx.incomplete(Rule::Fig004, Reason::MissingSource);
+                        continue;
+                    };
+                    let mut panel_colors: Vec<HexColor> = art
+                        .colors
+                        .into_iter()
+                        .filter(|h| !is_neutral_gray(h))
+                        .collect();
+                    panel_colors.sort();
+                    panel_colors.dedup();
+                    if !panel_colors.is_empty() {
+                        let key = format!("linked:{nid}");
+                        for h in &panel_colors {
+                            record(&key, h.clone(), &nid);
+                        }
+                        all_fills.push((nid.clone(), panel_colors));
+                    }
+                }
+            }
         }
     }
 
@@ -1660,6 +1748,51 @@ fn fig008(cx: &mut Ctx<'_>) {
             }
         }
     }
+    // Also inspect stroke widths inside linked SVG panels (`P0-FS-3`).
+    let linked_svgs = linked_svg_panels(cx);
+    if !linked_svgs.is_empty() {
+        if let Some(insp) = cx.inputs.linked_art {
+            for (nid, sha, k) in linked_svgs {
+                if let Some(art) = insp.inspect(&sha) {
+                    if let Some(sw) = art.min_stroke_pt {
+                        any = true;
+                        let eff = sw * k;
+                        if lt(eff, 0.25) {
+                            cx.push(
+                                Rule::Fig008,
+                                Severity::Error,
+                                "HAIRLINE",
+                                vec![nid.clone()],
+                                vec![metric(
+                                    "strokePt",
+                                    eff,
+                                    MetricUnit::Pt,
+                                    Relation::Lt,
+                                    Some(0.25),
+                                )],
+                                None,
+                            );
+                        } else if lt(eff, 0.5) {
+                            cx.push(
+                                Rule::Fig008,
+                                Severity::Warning,
+                                "THIN_STROKE",
+                                vec![nid.clone()],
+                                vec![metric(
+                                    "strokePt",
+                                    eff,
+                                    MetricUnit::Pt,
+                                    Relation::Lt,
+                                    Some(0.5),
+                                )],
+                                None,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
     mark_applicable(cx, Rule::Fig008, any);
 }
 
@@ -1972,9 +2105,36 @@ fn fig013(cx: &mut Ctx<'_>) {
             None,
         );
     }
+    if let Some(src) = cx.inputs.sources {
+        let missing_media = rasters
+            .iter()
+            .any(|(_, h)| src.media(h) != MediaObservation::Verified);
+        if missing_media {
+            cx.incomplete(Rule::Fig013, Reason::MissingSource);
+        }
+    }
     match cx.inputs.scanner {
         None => cx.incomplete(Rule::Fig013, Reason::MissingEngine),
         Some(sc) => {
+            if sc.unverified_panels(&rasters) > 0 {
+                cx.incomplete(Rule::Fig013, Reason::MissingSource);
+            }
+            if !sc.supports_seam_detection() {
+                cx.push(
+                    Rule::Fig013,
+                    Severity::Info,
+                    "SCOPE_CROSS_PANEL_ONLY",
+                    vec![],
+                    vec![metric(
+                        "panelsScreened",
+                        rasters.len() as f64,
+                        MetricUnit::Count,
+                        Relation::Observed,
+                        None,
+                    )],
+                    None,
+                );
+            }
             for f in sc.scan(&rasters) {
                 let code = if f.seam { "SEAM" } else { "DUPLICATE" };
                 cx.push(

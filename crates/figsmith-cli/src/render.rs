@@ -147,8 +147,226 @@ fn recolor_icon(svg: &str, doc: &FigSmithDocV1, overrides: &BTreeMap<String, Str
     out
 }
 
-/// Inner content and viewBox of a (sanitized) SVG document, with element IDs prefixed so
-/// repeated placements never collide.
+/// Scope CSS rules inside a `<style>` block to `#<scope_id>` so panel styles never leak
+/// globally into sibling panels (`P0-FS-1`), while also prefixing internal `#id` selectors.
+fn scope_css_block(css: &str, scope_id: &str, id_prefix: &str) -> String {
+    fn prefix_id_refs(selector: &str, id_prefix: &str) -> String {
+        if id_prefix.is_empty() || !selector.contains('#') {
+            return selector.to_owned();
+        }
+        let mut out = String::with_capacity(selector.len() + 16);
+        let bytes = selector.as_bytes();
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'#' {
+                out.push('#');
+                i += 1;
+                let start = i;
+                while i < bytes.len()
+                    && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_' || bytes[i] == b'-')
+                {
+                    i += 1;
+                }
+                let ident = &selector[start..i];
+                if !ident.is_empty() && !ident.starts_with(id_prefix) {
+                    out.push_str(id_prefix);
+                }
+                out.push_str(ident);
+            } else {
+                let ch = selector[i..].chars().next().expect("char boundary");
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+        }
+        out
+    }
+
+    fn scope_selector_list(prelude: &str, scope_id: &str, id_prefix: &str) -> String {
+        let mut parts = Vec::new();
+        let mut cur = String::new();
+        let mut paren = 0usize;
+        let mut bracket = 0usize;
+        for ch in prelude.chars() {
+            match ch {
+                '(' => {
+                    paren += 1;
+                    cur.push(ch);
+                }
+                ')' => {
+                    paren = paren.saturating_sub(1);
+                    cur.push(ch);
+                }
+                '[' => {
+                    bracket += 1;
+                    cur.push(ch);
+                }
+                ']' => {
+                    bracket = bracket.saturating_sub(1);
+                    cur.push(ch);
+                }
+                ',' if paren == 0 && bracket == 0 => {
+                    parts.push(std::mem::take(&mut cur));
+                }
+                _ => cur.push(ch),
+            }
+        }
+        parts.push(cur);
+
+        let scope_sel = format!("#{scope_id}");
+        parts
+            .into_iter()
+            .map(|raw| {
+                let s = raw.trim();
+                if s.is_empty()
+                    || s.eq_ignore_ascii_case("from")
+                    || s.eq_ignore_ascii_case("to")
+                    || s.ends_with('%')
+                    || s.starts_with(&scope_sel)
+                {
+                    return s.to_owned();
+                }
+                let s = prefix_id_refs(s, id_prefix);
+                if s.eq_ignore_ascii_case("svg") || s.eq_ignore_ascii_case(":root") {
+                    scope_sel.clone()
+                } else if let Some(rest) = s.strip_prefix("svg ").or_else(|| s.strip_prefix(":root ")) {
+                    format!("{scope_sel} {}", rest.trim())
+                } else {
+                    format!("{scope_sel} {s}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
+    fn walk(src: &str, scope_id: &str, id_prefix: &str, out: &mut String) {
+        let bytes = src.as_bytes();
+        let mut i = 0;
+        while i < bytes.len() {
+            // Preserve whitespace & comments outside rules
+            if bytes[i].is_ascii_whitespace() {
+                out.push(bytes[i] as char);
+                i += 1;
+                continue;
+            }
+            if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+                if let Some(end) = src[i + 2..].find("*/") {
+                    out.push_str(&src[i..i + 2 + end + 2]);
+                    i += 2 + end + 2;
+                    continue;
+                }
+                out.push_str(&src[i..]);
+                break;
+            }
+            // Scan rule prelude up to '{' or ';'
+            let start = i;
+            let mut quote: Option<u8> = None;
+            while i < bytes.len() {
+                let b = bytes[i];
+                if let Some(q) = quote {
+                    if b == q && (i == 0 || bytes[i - 1] != b'\\') {
+                        quote = None;
+                    }
+                    i += 1;
+                    continue;
+                }
+                if b == b'"' || b == b'\'' {
+                    quote = Some(b);
+                    i += 1;
+                    continue;
+                }
+                if b == b'{' || b == b';' {
+                    break;
+                }
+                i += 1;
+            }
+            if i >= bytes.len() {
+                out.push_str(&src[start..]);
+                break;
+            }
+            if bytes[i] == b';' {
+                out.push_str(&src[start..=i]);
+                i += 1;
+                continue;
+            }
+            let prelude = src[start..i].trim();
+            // Find matching '}'
+            i += 1;
+            let body_start = i;
+            let mut depth = 1usize;
+            quote = None;
+            while i < bytes.len() && depth > 0 {
+                let b = bytes[i];
+                if let Some(q) = quote {
+                    if b == q && (i == 0 || bytes[i - 1] != b'\\') {
+                        quote = None;
+                    }
+                    i += 1;
+                    continue;
+                }
+                if b == b'"' || b == b'\'' {
+                    quote = Some(b);
+                } else if b == b'{' {
+                    depth += 1;
+                } else if b == b'}' {
+                    depth -= 1;
+                }
+                i += 1;
+            }
+            let body_end = if depth == 0 { i - 1 } else { i };
+            let inner = &src[body_start..body_end];
+            if prelude.starts_with("@media") || prelude.starts_with("@supports") || prelude.starts_with("@layer") {
+                out.push_str(prelude);
+                out.push_str(" {");
+                walk(inner, scope_id, id_prefix, out);
+                out.push('}');
+            } else if prelude.starts_with('@') {
+                out.push_str(prelude);
+                out.push_str(" {");
+                out.push_str(inner);
+                out.push('}');
+            } else {
+                out.push_str(&scope_selector_list(prelude, scope_id, id_prefix));
+                out.push_str(" {");
+                out.push_str(inner);
+                out.push('}');
+            }
+        }
+    }
+
+    let mut out = String::with_capacity(css.len() + 64);
+    walk(css, scope_id, id_prefix, &mut out);
+    out
+}
+
+fn scope_svg_style_blocks(body: &str, scope_id: &str, id_prefix: &str) -> String {
+    if scope_id.is_empty() || !body.to_ascii_lowercase().contains("<style") {
+        return body.to_owned();
+    }
+    let lower = body.to_ascii_lowercase();
+    let mut out = String::with_capacity(body.len() + 64);
+    let mut cursor = 0usize;
+    while let Some(rel) = lower[cursor..].find("<style") {
+        let tag_start = cursor + rel;
+        let Some(open_end_rel) = lower[tag_start..].find('>') else {
+            break;
+        };
+        let content_start = tag_start + open_end_rel + 1;
+        let Some(close_rel) = lower[content_start..].find("</style>") else {
+            break;
+        };
+        let content_end = content_start + close_rel;
+        out.push_str(&body[cursor..content_start]);
+        let scoped = scope_css_block(&body[content_start..content_end], scope_id, id_prefix);
+        out.push_str(&scoped);
+        out.push_str(&body[content_end..content_end + 8]);
+        cursor = content_end + 8;
+    }
+    out.push_str(&body[cursor..]);
+    out
+}
+
+/// Inner content and viewBox of a (sanitized) SVG document, with element IDs prefixed and
+/// `<style>` blocks scoped to `#<scope_id>` so repeated/linked placements never collide or leak.
 fn svg_inner(svg: &str, prefix: &str) -> Option<(String, [f64; 4])> {
     let start = svg.find("<svg")?;
     let open_end = start + svg[start..].find('>')?;
@@ -167,7 +385,8 @@ fn svg_inner(svg: &str, prefix: &str) -> Option<(String, [f64; 4])> {
                 .filter(|s| !s.is_empty())
                 .filter_map(|s| s.parse().ok())
                 .collect();
-            (nums.len() == 4).then(|| [nums[0], nums[1], nums[2], nums[3]])
+            (nums.len() == 4 && nums[2] > 0.0 && nums[3] > 0.0)
+                .then(|| [nums[0], nums[1], nums[2], nums[3]])
         })
         .unwrap_or([0.0, 0.0, 128.0, 128.0]);
     let body = &svg[open_end + 1..close];
@@ -175,6 +394,8 @@ fn svg_inner(svg: &str, prefix: &str) -> Option<(String, [f64; 4])> {
         .replace("id=\"", &format!("id=\"{prefix}"))
         .replace("url(#", &format!("url(#{prefix}"))
         .replace("href=\"#", &format!("href=\"#{prefix}"));
+    let scope_id = prefix.trim_end_matches('-');
+    let body = scope_svg_style_blocks(&body, scope_id, prefix);
     Some((body, vb))
 }
 
@@ -1155,11 +1376,27 @@ impl<'a> Emitter<'a> {
                             n(p.width_mm), n(p.height_mm));
                     }
                     (Some(e), Some(b)) if e.media.mime == Mime::Svg => {
-                        let svg = String::from_utf8_lossy(&b).into_owned();
-                        match svg_inner(&svg, &format!("{}-", nid.as_str())) {
+                        let raw_svg = String::from_utf8_lossy(&b);
+                        let cfg = figsmith_core::figsmith_svg::firewall::FirewallConfig {
+                            allow_embedded_raster: true,
+                            ..Default::default()
+                        };
+                        match figsmith_core::figsmith_svg::firewall::sanitize_and_validate(&raw_svg, &cfg)
+                            .ok()
+                            .and_then(|clean| svg_inner(&clean.clean_xml, &format!("{}-", nid.as_str())))
+                        {
                             Some((body, vb)) => {
-                                let _ = write!(out, "<g transform=\"scale({} {}) translate({} {})\">{body}</g>",
-                                    fmt6(p.width_mm / vb[2]), fmt6(p.height_mm / vb[3]), n(-vb[0]), n(-vb[1]));
+                                // Uniform aspect-preserving scaling (`P0-FS-1`): never stretch linked SVGs non-uniformly.
+                                let _ = write!(
+                                    out,
+                                    "<svg x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" viewBox=\"{} {} {} {}\" preserveAspectRatio=\"xMidYMid meet\">{body}</svg>",
+                                    n(p.width_mm),
+                                    n(p.height_mm),
+                                    n(vb[0]),
+                                    n(vb[1]),
+                                    n(vb[2]),
+                                    n(vb[3]),
+                                );
                             }
                             None => {
                                 self.unavailable.insert(nid.clone());

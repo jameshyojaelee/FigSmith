@@ -139,14 +139,17 @@ pub fn required_digests(doc: &FigSmithDocV1) -> (BTreeSet<HashHex>, BTreeSet<Has
     (icons, assets)
 }
 
-fn check_svg(bytes: &[u8]) -> Result<(), Failure> {
+fn check_svg(bytes: &[u8], allow_embedded_raster: bool) -> Result<String, Failure> {
     if bytes.len() as u64 > MAX_SVG_BYTES {
         return Err(Failure::new(FailureCode::Limit, ""));
     }
     let text = std::str::from_utf8(bytes).map_err(|_| Failure::invalid(""))?;
-    let cfg = figsmith_svg::firewall::FirewallConfig::default();
+    let cfg = figsmith_svg::firewall::FirewallConfig {
+        allow_embedded_raster,
+        ..Default::default()
+    };
     figsmith_svg::firewall::sanitize_and_validate(text, &cfg)
-        .map(|_| ())
+        .map(|p| p.clean_xml)
         .map_err(|_| Failure::new(FailureCode::Forbidden, ""))
 }
 
@@ -189,7 +192,9 @@ fn check_media_blobs(
                         return Err(Failure::invalid(format!("{ptr}/nativePx")));
                     }
                 }
-                Mime::Svg => check_svg(blob)?,
+                Mime::Svg => {
+                    check_svg(blob, true)?;
+                }
                 Mime::Json => {
                     parse_strict(blob).map_err(|_| Failure::invalid(ptr.clone()))?;
                 }
@@ -214,7 +219,7 @@ fn check_bundle_contents(b: &PortableBundle) -> Result<(), Failure> {
         return Err(Failure::new(FailureCode::NotFound, ""));
     }
     for bytes in b.icons.values() {
-        check_svg(bytes)?;
+        check_svg(bytes, false)?;
     }
     for bytes in b.assets.values() {
         if bytes.len() as u64 > MAX_SCENE_OR_MEDIA_BYTES {

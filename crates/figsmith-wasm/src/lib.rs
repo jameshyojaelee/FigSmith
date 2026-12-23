@@ -220,6 +220,7 @@ impl LinkedArtInspector for SessionLinkedArt<'_> {
             min_font_pt: None,
             families: Vec::new(),
             missing_glyphs,
+            ..LinkedArt::default()
         })
     }
 }

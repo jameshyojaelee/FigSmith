@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::canon::has_max_dp;
 use crate::error::{Failure, FailureCode};
@@ -353,15 +353,71 @@ literal_enum!(
         PreserveVerbatimSanitized = "PreserveVerbatimSanitized",
     }
 );
-literal_enum!(
-    App {
-        Pstash = "pstash",
-        Flowcyto = "flowcyto",
-        Sigcurve = "sigcurve",
-        Pixelogy = "pixelogy",
-        Local = "local",
+/// Open OSI v2 studio / producer slug (`P0-FS-5`). Supports built-in studios (`pstash`,
+/// `flowcyto`, `sigcurve`, `pixelogy`, `bondsmith`, `cytocount`, `lab-skills`, `local`) plus any
+/// valid lowercase hyphenated slug `^[a-z0-9][a-z0-9-]{0,63}$`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum App {
+    Pstash,
+    Flowcyto,
+    Sigcurve,
+    Pixelogy,
+    Bondsmith,
+    Cytocount,
+    LabSkills,
+    Local,
+    Other(String),
+}
+
+impl App {
+    pub fn as_str(&self) -> &str {
+        match self {
+            App::Pstash => "pstash",
+            App::Flowcyto => "flowcyto",
+            App::Sigcurve => "sigcurve",
+            App::Pixelogy => "pixelogy",
+            App::Bondsmith => "bondsmith",
+            App::Cytocount => "cytocount",
+            App::LabSkills => "lab-skills",
+            App::Local => "local",
+            App::Other(s) => s.as_str(),
+        }
     }
-);
+
+    pub fn from_slug(s: &str) -> Result<Self, String> {
+        let ok = !s.is_empty()
+            && s.len() <= 64
+            && s.as_bytes()[0].is_ascii_lowercase().then_some(()).or_else(|| s.as_bytes()[0].is_ascii_digit().then_some(())).is_some()
+            && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+        if !ok {
+            return Err(format!("invalid studio slug '{s}'"));
+        }
+        Ok(match s {
+            "pstash" => App::Pstash,
+            "flowcyto" => App::Flowcyto,
+            "sigcurve" => App::Sigcurve,
+            "pixelogy" => App::Pixelogy,
+            "bondsmith" => App::Bondsmith,
+            "cytocount" => App::Cytocount,
+            "lab-skills" => App::LabSkills,
+            "local" => App::Local,
+            other => App::Other(other.to_owned()),
+        })
+    }
+}
+
+impl Serialize for App {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for App {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(d)?;
+        App::from_slug(&s).map_err(serde::de::Error::custom)
+    }
+}
 literal_enum!(
     SelectorKind {
         Map = "map",
@@ -1351,12 +1407,14 @@ pub struct Credit {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Selector {
     pub app: App,
     pub file: String,
     pub kind: SelectorKind,
     pub key: Id,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_id: Option<Id>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1418,28 +1476,36 @@ impl Source {
     }
 }
 
-/// §4 producer/selector-kind registry.
-pub fn selector_kind_allowed(app: App, kind: SelectorKind) -> bool {
-    matches!(
-        (app, kind),
-        (App::Pstash, SelectorKind::Map)
-            | (App::Flowcyto, SelectorKind::Gate)
-            | (App::Sigcurve, SelectorKind::Plot)
-            | (App::Sigcurve, SelectorKind::Plate)
-            | (App::Pixelogy, SelectorKind::Panel)
-            | (App::Local, SelectorKind::Image)
-    )
+/// §4 / OSI v2 producer/selector-kind registry (`P0-FS-5`: open studio slugs + local SVG panels).
+pub fn selector_kind_allowed(app: &App, kind: SelectorKind) -> bool {
+    match app {
+        App::Pstash => matches!(kind, SelectorKind::Map | SelectorKind::Panel),
+        App::Flowcyto => matches!(kind, SelectorKind::Gate | SelectorKind::Plot | SelectorKind::Panel),
+        App::Sigcurve => matches!(kind, SelectorKind::Plot | SelectorKind::Plate | SelectorKind::Panel),
+        App::Pixelogy => matches!(kind, SelectorKind::Panel | SelectorKind::Image),
+        App::Bondsmith => matches!(kind, SelectorKind::Map | SelectorKind::Plot | SelectorKind::Panel | SelectorKind::Image),
+        App::Cytocount => matches!(kind, SelectorKind::Plot | SelectorKind::Plate | SelectorKind::Panel | SelectorKind::Image),
+        App::LabSkills => matches!(kind, SelectorKind::Plot | SelectorKind::Plate | SelectorKind::Panel | SelectorKind::Image),
+        App::Local => matches!(kind, SelectorKind::Image | SelectorKind::Panel | SelectorKind::Plot | SelectorKind::Map | SelectorKind::Gate),
+        App::Other(_) => true,
+    }
 }
 
 /// Workspace-relative path rules shared by selectors and save/export files (§4, §7 `$defs.file`).
+/// Accepts relative paths and OSI v2 `vault://<relative>` URIs while strictly forbidding `..`,
+/// backslashes, NUL bytes, double slashes, or any other URI/drive `:` prefix (`P0-FS-5`).
 pub fn is_valid_workspace_file(s: &str) -> bool {
-    if s.is_empty() || s.len() > 1024 || s.starts_with('/') || s.ends_with('/') {
+    if s.is_empty() || s.len() > 1024 {
         return false;
     }
-    if s.contains('\\') || s.contains('\0') || s.contains(':') || s.contains("//") {
+    let rel = s.strip_prefix("vault://").unwrap_or(s);
+    if rel.is_empty() || rel.starts_with('/') || rel.ends_with('/') {
         return false;
     }
-    s.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+    if rel.contains('\\') || rel.contains('\0') || rel.contains(':') || rel.contains("//") {
+        return false;
+    }
+    rel.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2185,7 +2251,7 @@ impl<'a> V<'a> {
         if !is_valid_workspace_file(&s.selector.file) {
             return Err(fail(format!("{p}/selector/file")));
         }
-        if !selector_kind_allowed(s.selector.app, s.selector.kind) {
+        if !selector_kind_allowed(&s.selector.app, s.selector.kind) {
             return Err(fail(format!("{p}/selector/kind")));
         }
         let r = &s.render;
@@ -2209,7 +2275,7 @@ impl<'a> V<'a> {
         let format_ok = matches!(
             (s.selector.kind, r.format),
             (SelectorKind::Plate, RenderFormat::Plate)
-                | (SelectorKind::Image, RenderFormat::Png)
+                | (SelectorKind::Image, RenderFormat::Png | RenderFormat::Svg)
                 | (SelectorKind::Panel, RenderFormat::Png | RenderFormat::Svg)
                 | (
                     SelectorKind::Map | SelectorKind::Gate | SelectorKind::Plot,

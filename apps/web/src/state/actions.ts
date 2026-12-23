@@ -2618,6 +2618,60 @@ export async function runExportRequest(req: ExportRequest): Promise<ExportOutcom
 
 // ---------------- Open Science Infra Mobile Host: Incoming Handoffs, Vault Files & Share Sheet ----------------
 
+export type ResolvedCalibration = {
+  umPerPx: number | null;
+  source: "umPerExportedPx" | "um_per_px" | "umPerPx" | "pixelSizeUm" | "uncalibrated" | "conflict";
+  conflictWarning: string | null;
+};
+
+/**
+ * Resolve canonical spatial calibration (`um_per_px`) from incoming handoff metadata (`P0-FS-6`):
+ * - Prefers `umPerExportedPx` / `um_per_exported_px` when present (for resampled raster previews).
+ * - Otherwise reads canonical `um_per_px`, with legacy compatibility for `umPerPx` and `pixelSizeUm`.
+ * - Flags a conflict and returns `umPerPx: null` (never silently picks or fabricates `1.0`) if two
+ *   non-exported calibration fields disagree by > 1%.
+ */
+export function resolveCalibrationUmPerPx(
+  metadata: Record<string, unknown> | undefined | null,
+): ResolvedCalibration {
+  if (!metadata) {
+    return { umPerPx: null, source: "uncalibrated", conflictWarning: null };
+  }
+  const positiveNum = (val: unknown): number | null =>
+    typeof val === "number" && Number.isFinite(val) && val > 0 ? val : null;
+
+  const exported =
+    positiveNum(metadata.umPerExportedPx) ?? positiveNum(metadata.um_per_exported_px);
+  if (exported !== null) {
+    return { umPerPx: exported, source: "umPerExportedPx", conflictWarning: null };
+  }
+
+  const candidates: Array<{ key: "um_per_px" | "umPerPx" | "pixelSizeUm"; val: number }> = [];
+  const canonical = positiveNum(metadata.um_per_px);
+  if (canonical !== null) candidates.push({ key: "um_per_px", val: canonical });
+  const camel = positiveNum(metadata.umPerPx);
+  if (camel !== null) candidates.push({ key: "umPerPx", val: camel });
+  const legacy = positiveNum(metadata.pixelSizeUm);
+  if (legacy !== null) candidates.push({ key: "pixelSizeUm", val: legacy });
+
+  if (candidates.length === 0) {
+    return { umPerPx: null, source: "uncalibrated", conflictWarning: null };
+  }
+  const first = candidates[0];
+  for (let i = 1; i < candidates.length; i++) {
+    const other = candidates[i];
+    const relDiff = Math.abs(first.val - other.val) / Math.max(first.val, other.val);
+    if (relDiff > 0.01) {
+      return {
+        umPerPx: null,
+        source: "conflict",
+        conflictWarning: `Conflicting calibration metadata (${first.key}=${first.val} vs ${other.key}=${other.val} µm/px); scale bar refused until reconciled.`,
+      };
+    }
+  }
+  return { umPerPx: first.val, source: first.key, conflictWarning: null };
+}
+
 /**
  * Consume an incoming inter-studio handoff (e.g. a SigCurve plot SVG, Pixelogy
  * calibrated PNG/TIFF, BondSmith chemical structure SVG, or pStash plasmid map)
@@ -2639,13 +2693,12 @@ export async function consumeIncomingOsiHandoff(handoffId: string): Promise<bool
     // Ensure there is an active studio canvas/plate ready to receive the handoff
     ensureActiveStudioDoc(payload.label || fileName.replace(/\.[^.]+$/, ""));
 
-    // If the handoff is a PNG/TIFF with optional µm/px metadata from Pixelogy, preserve calibration!
-    const umPerPxRaw =
-      typeof payload.metadata?.umPerPx === "number"
-        ? payload.metadata.umPerPx
-        : typeof payload.metadata?.um_per_px === "number"
-          ? payload.metadata.um_per_px
-          : null;
+    // Resolve canonical µm/px calibration (preferring umPerExportedPx; refusing conflicts; never fabricating 1.0).
+    const cal = resolveCalibrationUmPerPx(payload.metadata);
+    if (cal.conflictWarning) {
+      toast(cal.conflictWarning, "warn");
+    }
+    const umPerPxRaw = cal.umPerPx;
     if ((mime === "image/png" || /\.png$/i.test(fileName)) && bytes.byteLength > 8) {
       const ok = await linkRasterBytesAsPanel(bytes, fileName, umPerPxRaw);
       if (ok) {

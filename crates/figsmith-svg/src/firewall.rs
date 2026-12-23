@@ -73,6 +73,7 @@ const FORBIDDEN_ELEMENTS: &[&str] = &[
     "animatecolor",
     "set",
     "handler",
+    "switch",
 ];
 
 const STRIPPABLE_EDITOR_ELEMENTS: &[&str] = &[
@@ -80,8 +81,64 @@ const STRIPPABLE_EDITOR_ELEMENTS: &[&str] = &[
     "namedview",
     "pgf",
     "pgfref",
-    "switch",
 ];
+
+/// Fail closed if a stripped metadata/editor block conceals any forbidden active element or
+/// script URI scheme (`P0-FS-2`).
+fn reject_forbidden_in_raw_block(block: &str) -> Result<(), FirewallError> {
+    let lower = block.to_ascii_lowercase();
+    for tag in FORBIDDEN_ELEMENTS {
+        let pat = format!("<{tag}");
+        let mut cursor = lower.as_str();
+        while let Some(pos) = cursor.find(&pat) {
+            let after = cursor.as_bytes().get(pos + pat.len()).copied();
+            if matches!(
+                after,
+                None | Some(b'>')
+                    | Some(b'/')
+                    | Some(b' ')
+                    | Some(b'\t')
+                    | Some(b'\n')
+                    | Some(b'\r')
+            ) {
+                return Err(FirewallError::ForbiddenElement((*tag).to_string()));
+            }
+            cursor = &cursor[pos + pat.len()..];
+        }
+    }
+    if lower.contains("javascript:") || lower.contains("vbscript:") {
+        return Err(FirewallError::UnsafeUriOrHandler {
+            attr: "<metadata>".to_string(),
+            detail: "script URI scheme forbidden inside metadata block".to_string(),
+        });
+    }
+    Ok(())
+}
+
+/// Recursively scan a strippable editor subtree (e.g. `<metadata>`, `<i:pgf>`) so forbidden
+/// active elements or inline `on*` event handlers can never hide inside skipped nodes (`P0-FS-2`).
+fn scan_strippable_subtree_for_forbidden(root: roxmltree::Node<'_, '_>) -> Result<(), FirewallError> {
+    let mut stack = vec![root];
+    while let Some(node) = stack.pop() {
+        let tag_l = node.tag_name().name().to_ascii_lowercase();
+        if FORBIDDEN_ELEMENTS.contains(&tag_l.as_str()) {
+            return Err(FirewallError::ForbiddenElement(tag_l));
+        }
+        for attr in node.attributes() {
+            let name = attr.name();
+            if name.len() > 2 && name.as_bytes()[..2].eq_ignore_ascii_case(b"on") {
+                return Err(FirewallError::UnsafeUriOrHandler {
+                    attr: name.to_string(),
+                    detail: "inline event handler forbidden inside metadata subtree".to_string(),
+                });
+            }
+        }
+        for child in node.children().filter(|c| c.is_element()) {
+            stack.push(child);
+        }
+    }
+    Ok(())
+}
 
 /// Strip CSS `/* ... */` comments, backslash escapes (simple hex/char), and ASCII whitespace/control
 /// characters to defeat `j/**/avascript:` and `j\61vascript:` obfuscation.
@@ -439,7 +496,9 @@ fn prestrip_safe_metadata(raw: &str, max_raw_bytes: usize) -> Result<String, Fir
                                     "unclosed {open_pat} metadata block"
                                 )));
                             };
-                            i = i + gt_rel + 1 + close_rel + close_pat.len();
+                            let block_end = i + gt_rel + 1 + close_rel + close_pat.len();
+                            reject_forbidden_in_raw_block(&raw[i..block_end])?;
+                            i = block_end;
                             stripped_tag = true;
                             break;
                         }
@@ -740,6 +799,7 @@ pub fn sanitize_and_validate(
     let mut child_buf: Vec<roxmltree::Node<'_, '_>> = Vec::with_capacity(16);
     while let Some((node, depth)) = stack.pop() {
         if is_strippable_editor_node(node) {
+            scan_strippable_subtree_for_forbidden(node)?;
             continue;
         }
         if depth > cfg.max_xml_depth {

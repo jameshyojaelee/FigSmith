@@ -664,7 +664,7 @@ pub fn validate_model_name(raw: &str) -> Result<String, DesktopError> {
     }
     if !trimmed
         .chars()
-        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':' | '/'))
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':' | '/' | '[' | ']'))
     {
         return Err(DesktopError::BadRequest(
             "Model name contains disallowed characters".to_string(),
@@ -1501,6 +1501,22 @@ mod tests {
             claude_ok.args,
             vec!["-p", "--output-format", "text", "--model", "sonnet", "--effort", "high"]
         );
+
+        // Pinned Claude 5.5, 5.2, 5.6, 4.6, and [1m] context tags validate cleanly.
+        for pinned in [
+            "claude-sonnet-5-5",
+            "claude-opus-5-5",
+            "claude-haiku-5-5",
+            "claude-fable-5-2",
+            "claude-mythos-5-2[1m]",
+            "claude-opus-5-5[1m]",
+            "claude-opus-5-6",
+            "claude-sonnet-4-6",
+        ] {
+            assert_eq!(validate_model_name(pinned).unwrap(), pinned);
+        }
+        assert!(validate_model_name("--model").is_err());
+        assert!(validate_model_name("claude-opus-5-5;rm").is_err());
 
         let codex_ok = run_copilot_prompt_with_policy(
             &CopilotPromptRequest {

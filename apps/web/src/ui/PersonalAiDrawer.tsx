@@ -38,111 +38,20 @@ import {
   useStudio,
 } from "../state/studio";
 import { Picker, type PickerOption } from "./Picker";
+import {
+  CLI_DEFAULT_MODEL,
+  CUSTOM_MODEL,
+  DEFAULT_PREFS,
+  PROVIDER_EFFORTS,
+  buildModelOptions,
+  isClaude56OrRollingSelection,
+  loadCopilotPrefs,
+  resolveEffectiveModel,
+  saveCopilotPrefs,
+  type CopilotPrefs,
+} from "./copilotModels";
 
 const INSTALL_CMD = "npx @figsmith/cli install-agent --host all";
-const CLI_DEFAULT_MODEL = "__cli_default__";
-const CUSTOM_MODEL = "__custom__";
-const PREFS_KEY = "figsmith.copilot.prefs.v1";
-
-type ProviderModelPreset = {
-  value: string;
-  label: string;
-  badge?: string;
-  subtitle?: string;
-};
-
-const PROVIDER_MODELS: Record<CopilotProviderId, ProviderModelPreset[]> = {
-  claude: [
-    { value: "sonnet", label: "Claude Sonnet", badge: "Latest", subtitle: "Fast, reliable alias (--model sonnet)" },
-    { value: "opus", label: "Claude Opus", badge: "Flagship", subtitle: "Deepest synthesis alias (--model opus)" },
-    { value: "haiku", label: "Claude Haiku", badge: "Fast", subtitle: "Lightweight edits alias (--model haiku)" },
-    { value: CLI_DEFAULT_MODEL, label: "CLI default", subtitle: "Inherit ~/.claude/settings.json" },
-    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any exact Claude model name" },
-  ],
-  codex: [
-    { value: "gpt-6.3-astra", label: "GPT-6.3 Astra", badge: "Flagship", subtitle: "Highest-craft scientific & visual reasoning" },
-    { value: "gpt-6.2-astra", label: "GPT-6.2 Astra", subtitle: "Balanced Astra reasoning" },
-    { value: "gpt-6.1-terra", label: "GPT-6.1 Terra", subtitle: "Fast high-throughput model" },
-    { value: "gpt-5.4", label: "GPT-5.4", subtitle: "General-purpose Codex model" },
-    { value: CLI_DEFAULT_MODEL, label: "CLI default", subtitle: "Inherit ~/.codex/config.toml" },
-    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any exact Codex model name" },
-  ],
-  gemini: [
-    { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro", badge: "Pro", subtitle: "Strongest reasoning via Gemini CLI" },
-    { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash", badge: "Fast", subtitle: "Low-latency figure edits" },
-    { value: CLI_DEFAULT_MODEL, label: "CLI default", subtitle: "Inherit ~/.gemini/settings.json" },
-    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any exact Gemini model name" },
-  ],
-  ollama: [
-    { value: "qwen2.5:14b", label: "qwen2.5:14b", badge: "Local", subtitle: "Air-gap 14B local model" },
-    { value: "qwen2.5:7b", label: "qwen2.5:7b", badge: "Fast", subtitle: "Lightweight local model" },
-    { value: "llama3.3", label: "llama3.3", badge: "Local", subtitle: "Meta Llama 3.3 local" },
-    { value: "deepseek-r1:14b", label: "deepseek-r1:14b", badge: "Reason", subtitle: "Local reasoning model" },
-    { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any installed `ollama list` tag" },
-  ],
-};
-
-const PROVIDER_EFFORTS: Partial<Record<CopilotProviderId, { id: CopilotEffort; label: string }[]>> = {
-  claude: [
-    { id: "low", label: "Low" },
-    { id: "medium", label: "Med" },
-    { id: "high", label: "High" },
-    { id: "xhigh", label: "XHigh" },
-    { id: "max", label: "Max" },
-  ],
-  codex: [
-    { id: "low", label: "Low" },
-    { id: "medium", label: "Med" },
-    { id: "high", label: "High" },
-    { id: "xhigh", label: "XHigh" },
-  ],
-};
-
-type CopilotPrefs = {
-  provider: CopilotProviderId;
-  models: Partial<Record<CopilotProviderId, string>>;
-  customModels: Partial<Record<CopilotProviderId, string>>;
-  efforts: Partial<Record<CopilotProviderId, CopilotEffort>>;
-};
-
-const DEFAULT_PREFS: CopilotPrefs = {
-  provider: "claude",
-  models: {
-    claude: "sonnet",
-    codex: "gpt-6.3-astra",
-    gemini: "gemini-2.5-pro",
-    ollama: "qwen2.5:14b",
-  },
-  customModels: {},
-  efforts: {
-    claude: "high",
-    codex: "medium",
-  },
-};
-
-function loadCopilotPrefs(): CopilotPrefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw) as Partial<CopilotPrefs>;
-    return {
-      provider: parsed.provider ?? DEFAULT_PREFS.provider,
-      models: { ...DEFAULT_PREFS.models, ...(parsed.models ?? {}) },
-      customModels: { ...(parsed.customModels ?? {}) },
-      efforts: { ...DEFAULT_PREFS.efforts, ...(parsed.efforts ?? {}) },
-    };
-  } catch {
-    return DEFAULT_PREFS;
-  }
-}
-
-function saveCopilotPrefs(prefs: CopilotPrefs) {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    /* ignore storage errors */
-  }
-}
 
 const CHAT_PLUGINS: { id: string; name: string; path: string; snippet: string }[] = [
   { id: "claude-code", name: "Claude Code", path: ".claude-plugin/plugin.json", snippet: "npx @figsmith/cli install-agent --host claude-code" },
@@ -345,24 +254,10 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
 
   const activeProvider = providers.find((p) => p.provider === selectedProvider) ?? providers[0];
 
-  const modelOptions = useMemo<PickerOption<string>[]>(() => {
-    const base = PROVIDER_MODELS[selectedProvider] ?? [];
-    const detected = activeProvider?.detectedModels ?? [];
-    if (!detected.length) return base;
-    const seen = new Set<string>();
-    const merged: PickerOption<string>[] = [];
-    for (const m of detected) {
-      if (seen.has(m)) continue;
-      seen.add(m);
-      merged.push({ value: m, label: m, badge: "Installed", subtitle: "Detected via `ollama list`" });
-    }
-    for (const preset of base) {
-      if (seen.has(preset.value)) continue;
-      seen.add(preset.value);
-      merged.push(preset);
-    }
-    return merged;
-  }, [selectedProvider, activeProvider]);
+  const modelOptions = useMemo<PickerOption<string>[]>(
+    () => buildModelOptions(selectedProvider, activeProvider?.detectedModels),
+    [selectedProvider, activeProvider],
+  );
 
   const selectedModelChoice =
     prefs.models[selectedProvider] ??
@@ -370,12 +265,12 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     DEFAULT_PREFS.models[selectedProvider] ??
     CLI_DEFAULT_MODEL;
   const customModelValue = prefs.customModels[selectedProvider] ?? "";
-  const effectiveModel: string | null =
-    selectedModelChoice === CLI_DEFAULT_MODEL
-      ? null
-      : selectedModelChoice === CUSTOM_MODEL
-        ? customModelValue.trim() || null
-        : selectedModelChoice;
+  const effectiveModel = resolveEffectiveModel(selectedModelChoice, customModelValue);
+  const showClaude56Hint = isClaude56OrRollingSelection(
+    selectedProvider,
+    selectedModelChoice,
+    customModelValue,
+  );
 
   const effortChoices = PROVIDER_EFFORTS[selectedProvider] ?? null;
   const selectedEffort: CopilotEffort | null = effortChoices
@@ -655,7 +550,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               data-testid="ai-custom-model-input"
               aria-label="Custom model identifier"
               value={customModelValue}
-              placeholder="e.g. claude-sonnet-4-6 or gpt-6.3-astra"
+              placeholder="e.g. claude-opus-5-5, claude-mythos-5-2[1m], or gpt-6.3-astra"
               style={{
                 width: "100%",
                 marginTop: 6,
@@ -676,6 +571,56 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                 }))
               }
             />
+          )}
+          {showClaude56Hint && (
+            <div
+              data-testid="ai-claude-56-hint"
+              style={{
+                marginTop: 6,
+                padding: "6px 8px",
+                borderRadius: 5,
+                border: "1px solid var(--line)",
+                background: "var(--lift)",
+                fontSize: 11,
+                lineHeight: 1.4,
+                color: "var(--muted)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 5,
+              }}
+            >
+              <span>
+                Note: Claude 5.6 (and latest aliases) can trigger extra warnings on routine biology or chemistry prompts.
+              </span>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  style={{ fontSize: 11, padding: "2px 7px", height: "auto" }}
+                  onClick={() =>
+                    updatePrefs((cur) => ({
+                      ...cur,
+                      models: { ...cur.models, claude: "claude-sonnet-5-5" },
+                    }))
+                  }
+                >
+                  Use Sonnet 5.5
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  style={{ fontSize: 11, padding: "2px 7px", height: "auto" }}
+                  onClick={() =>
+                    updatePrefs((cur) => ({
+                      ...cur,
+                      models: { ...cur.models, claude: "claude-opus-5-5" },
+                    }))
+                  }
+                >
+                  Use Opus 5.5
+                </button>
+              </div>
+            </div>
           )}
 
           {effortChoices && (

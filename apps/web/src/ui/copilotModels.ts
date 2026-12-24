@@ -58,6 +58,27 @@ export const PROVIDER_MODELS: Record<CopilotProviderId, ProviderModelPreset[]> =
       searchText: "claude mythos 5.2 5-2 1m long context",
     },
     {
+      value: "claude-opus-5",
+      label: "Claude Opus 5",
+      badge: "5 Series",
+      subtitle: "Pinned 5 series: deep synthesis without 5.6 science warnings",
+      searchText: "claude opus 5 series science",
+    },
+    {
+      value: "claude-sonnet-5",
+      label: "Claude Sonnet 5",
+      badge: "5 Series",
+      subtitle: "Pinned 5 series: balanced reasoning for science figures",
+      searchText: "claude sonnet 5 series science",
+    },
+    {
+      value: "claude-haiku-5",
+      label: "Claude Haiku 5",
+      badge: "5 Fast",
+      subtitle: "Pinned 5 series: quick layout & label edits",
+      searchText: "claude haiku 5 series fast",
+    },
+    {
       value: "claude-opus-5-6",
       label: "Claude Opus 5.6",
       badge: "5.6",

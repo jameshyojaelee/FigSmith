@@ -20,6 +20,9 @@ describe("Personal AI copilot model catalog", () => {
       "claude-haiku-5-5",
       "claude-fable-5-2",
       "claude-mythos-5-2[1m]",
+      "claude-opus-5",
+      "claude-sonnet-5",
+      "claude-haiku-5",
       "claude-opus-5-6",
       "claude-sonnet-5-6",
       "claude-opus-4-6",
@@ -37,6 +40,9 @@ describe("Personal AI copilot model catalog", () => {
     expect(claudeIds.indexOf("claude-sonnet-5-5")).toBeLessThan(claudeIds.indexOf("claude-sonnet-5-6"));
     expect(claudeIds.indexOf("claude-opus-5-5")).toBeLessThan(claudeIds.indexOf("claude-opus-5-6"));
     expect(claudeIds.indexOf("claude-fable-5-2")).toBeLessThan(claudeIds.indexOf("sonnet"));
+    expect(claudeIds.indexOf("claude-opus-5")).toBeLessThan(claudeIds.indexOf("claude-opus-5-6"));
+    expect(claudeIds.indexOf("claude-sonnet-5")).toBeLessThan(claudeIds.indexOf("claude-sonnet-5-6"));
+    expect(claudeIds.indexOf("claude-haiku-5")).toBeLessThan(claudeIds.indexOf("claude-opus-5-6"));
   });
 
   it("flags Claude 5.6 and rolling opus/sonnet aliases for the science-warning hint, but not 5.5/5.2/4.6", () => {
@@ -50,6 +56,9 @@ describe("Personal AI copilot model catalog", () => {
     expect(isClaude56OrRollingSelection("claude", "claude-opus-5-5", "")).toBe(false);
     expect(isClaude56OrRollingSelection("claude", "claude-fable-5-2", "")).toBe(false);
     expect(isClaude56OrRollingSelection("claude", "claude-mythos-5-2[1m]", "")).toBe(false);
+    expect(isClaude56OrRollingSelection("claude", "claude-opus-5", "")).toBe(false);
+    expect(isClaude56OrRollingSelection("claude", "claude-sonnet-5", "")).toBe(false);
+    expect(isClaude56OrRollingSelection("claude", "claude-haiku-5", "")).toBe(false);
     expect(isClaude56OrRollingSelection("claude", "claude-opus-4-6", "")).toBe(false);
     expect(isClaude56OrRollingSelection("claude", CLI_DEFAULT_MODEL, "")).toBe(false);
     expect(isClaude56OrRollingSelection("codex", "gpt-6.3-astra", "")).toBe(false);

@@ -52,7 +52,7 @@ export type ExportRequest =
   | { format: "svg" }
   | { format: "eps"; cmyk: boolean }
   | { format: "png"; dpi: 300 | 600; transparent: boolean }
-  | { format: "tiff"; maxMb?: number }
+  | { format: "tiff"; dpi?: 300 | 450 | 600; maxMb?: number }
   | { format: "illustrator-svg" }
   | { format: "pptx" }
   | { format: "jpeg"; dpi: 300 | 600; quality: number }
@@ -862,7 +862,7 @@ export function ExportHubDialog({
                       disabled={isBusy}
                       onClick={() =>
                         void runAction("tiff", "Exported PLOS-PACE LZW TIFF (≤ 10 MB).", () =>
-                          onExport({ format: "tiff", maxMb: 10 }),
+                          onExport({ format: "tiff", dpi: 600, maxMb: 10 }),
                         )
                       }
                     >

@@ -1330,12 +1330,42 @@ async function saveFigureFile(
   return true;
 }
 
+/** Read XResolution (tag 282) from a standard TIFF header to report actual stepped-down DPI. */
+export function readTiffXResolutionDpi(bytes: Uint8Array): number | null {
+  if (bytes.byteLength < 8) return null;
+  const little = bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 0x2a && bytes[3] === 0x00;
+  const big = bytes[0] === 0x4d && bytes[1] === 0x4d && bytes[2] === 0x00 && bytes[3] === 0x2a;
+  if (!little && !big) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const ifdOffset = view.getUint32(4, little);
+  if (ifdOffset + 2 > bytes.byteLength) return null;
+  const count = view.getUint16(ifdOffset, little);
+  for (let i = 0; i < count; i++) {
+    const entry = ifdOffset + 2 + i * 12;
+    if (entry + 12 > bytes.byteLength) break;
+    const tag = view.getUint16(entry, little);
+    const type = view.getUint16(entry + 2, little);
+    if (tag === 282 && type === 5) {
+      const valOffset = view.getUint32(entry + 8, little);
+      if (valOffset + 8 > bytes.byteLength) return null;
+      const num = view.getUint32(valOffset, little);
+      const den = view.getUint32(valOffset + 4, little);
+      if (den > 0) return Math.round(num / den);
+    }
+  }
+  return null;
+}
+
+const TIFF_STEP_DOWN_LADDER = [600, 450, 300] as const;
+
 export async function exportFigure(
   format: "svg" | "png" | "pdf" | "tiff",
-  dpi = 300,
+  dpi?: number,
   transparent = false,
+  maxBytes?: number,
 ): Promise<ExportOutcome> {
   const d = doc();
+  const targetDpi = dpi ?? (format === "tiff" ? 600 : 300);
   const base = (studio.get().fileName || d.title).replace(/\.(figsmith|figsmithz)$/, "");
   try {
     let saved: boolean;
@@ -1351,7 +1381,20 @@ export async function exportFigure(
         toast(`Exported Type-42 Vector PDF via Rust krilla (${(bytes.byteLength / 1024).toFixed(1)} KB, editable Arimo + STIX Two Math text).`);
       }
     } else if (format === "tiff") {
-      const { bytes } = await wasmRuntime.exportFigure(d, { format: "tiff", dpi }, true);
+      let exported = await wasmRuntime.exportFigure(d, { format: "tiff", dpi: targetDpi }, true);
+      let usedDpi = readTiffXResolutionDpi(exported.bytes) ?? targetDpi;
+      // PLOS-PACE docs already step down inside Rust (`plos_tiff_step_down`); for other
+      // presets invoked with an explicit size cap (e.g. Export Hub's <= 10 MB Auto card),
+      // step down cleanly across 600 -> 450 -> 300 DPI so the cap holds universally.
+      if (maxBytes && exported.bytes.byteLength > maxBytes) {
+        for (const rung of TIFF_STEP_DOWN_LADDER) {
+          if (rung >= usedDpi) continue;
+          exported = await wasmRuntime.exportFigure(d, { format: "tiff", dpi: rung }, true);
+          usedDpi = readTiffXResolutionDpi(exported.bytes) ?? rung;
+          if (exported.bytes.byteLength <= maxBytes) break;
+        }
+      }
+      const { bytes } = exported;
       saved = await saveFigureFile(
         d,
         new Blob([bytes as unknown as BlobPart], { type: "image/tiff" }),
@@ -1359,7 +1402,7 @@ export async function exportFigure(
         "tiff",
       );
       if (saved) {
-        toast(`Exported PLOS-PACE LZW TIFF via Rust (${dpi} DPI, ${(bytes.byteLength / 1024).toFixed(1)} KB, Predictor=2 RGB8).`);
+        toast(`Exported PLOS-PACE LZW TIFF via Rust (${usedDpi} DPI, ${(bytes.byteLength / 1024).toFixed(1)} KB, Predictor=2 RGB8).`);
       }
     } else if (format === "svg") {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
@@ -1373,9 +1416,9 @@ export async function exportFigure(
       if (saved) toast(`Exported SVG at ${d.artboard.widthMm} × ${d.artboard.heightMm} mm with embedded credits.`);
     } else {
       const list = engine.frame(d, mediaFor, studio.get().renderStyle);
-      const png = await exportPng(d, list, dpi, transparent);
+      const png = await exportPng(d, list, targetDpi, transparent);
       saved = await saveFigureFile(d, png, `${base}.png`, "png");
-      if (saved) toast(`Exported PNG at ${dpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
+      if (saved) toast(`Exported PNG at ${targetDpi} DPI (${(png.size / 1024).toFixed(0)} KB, pHYs set).`);
     }
     return { status: saved ? "done" : "cancelled" };
   } catch (e) {
@@ -2514,9 +2557,12 @@ export async function runExportRequest(req: ExportRequest): Promise<ExportOutcom
     case "svg":
     case "png":
     case "tiff": {
-      const outcome = req.format === "png"
-        ? await exportFigure("png", req.dpi, req.transparent)
-        : await exportFigure(req.format);
+      const outcome =
+        req.format === "png"
+          ? await exportFigure("png", req.dpi, req.transparent)
+          : req.format === "tiff"
+            ? await exportFigure("tiff", req.dpi ?? 600, false, req.maxMb ? req.maxMb * 1_000_000 : undefined)
+            : await exportFigure(req.format);
       if (outcome.status === "done") markOnboardingDone("export-or-copy");
       return outcome;
     }

@@ -1950,6 +1950,86 @@ mod tests {
         assert!(
             r_tif.buffers[0].starts_with(b"II*\0") || r_tif.buffers[0].starts_with(b"MM\0*")
         );
+
+        // Issue #3 regression: PLOS-PACE (132.1 x 120 mm) exported at 600 DPI must stay at
+        // 3120 x 2835 / 600 DPI when under the 10 MB cap (never capped at 300 DPI).
+        let mut plos_val: Value = serde_json::from_slice(&sample_doc_json()).unwrap();
+        plos_val["documentId"] = json!("plos-pace-600");
+        plos_val["journalPreset"] = json!("plos-pace");
+        plos_val["artboard"]["widthMm"] = json!(132.1);
+        plos_val["artboard"]["heightMm"] = json!(120);
+        plos_val["nodes"]["txt1"]["fontPt"] = json!(9);
+        let plos_doc: figsmith_core::schema::FigSmithDocV1 =
+            serde_json::from_value(plos_val).unwrap();
+        let plos_bytes =
+            figsmith_core::canon::to_canonical_bytes(&serde_json::to_value(&plos_doc).unwrap())
+                .unwrap();
+        let plos_hash = figsmith_core::io::document_sha256(&plos_doc).unwrap();
+        let mut plos_sess = WasmSession::new();
+        load_bundled_fonts(&mut plos_sess);
+        let open_plos = plos_sess.dispatch_wire(
+            &make_req(
+                1,
+                "plos-pace-600",
+                0,
+                1,
+                "open",
+                json!({
+                    "file": { "index": 0, "bytes": plos_bytes.len(), "sha256": plos_hash, "mime": "application/json" },
+                    "assets": []
+                }),
+            ),
+            &[plos_bytes],
+        );
+        let vo: Value = serde_json::from_str(&open_plos.json).unwrap();
+        assert_eq!(vo["ok"], true, "open plos-pace failed: {vo}");
+        let r_plos_tif = plos_sess.dispatch_wire(
+            &make_req(
+                2,
+                "plos-pace-600",
+                0,
+                1,
+                "export",
+                json!({ "target": { "format": "tiff", "dpi": 600 }, "allowWarnings": true }),
+            ),
+            &[],
+        );
+        let vpt: Value = serde_json::from_str(&r_plos_tif.json).unwrap();
+        assert_eq!(vpt["ok"], true, "plos-pace 600 DPI tiff export failed: {vpt}");
+        let tif_bytes = &r_plos_tif.buffers[0];
+        assert!(tif_bytes.len() < 10_000_000);
+        let little = tif_bytes.starts_with(b"II*\0");
+        assert!(little || tif_bytes.starts_with(b"MM\0*"));
+        let u16_at = |o: usize| {
+            let b = [tif_bytes[o], tif_bytes[o + 1]];
+            if little { u16::from_le_bytes(b) } else { u16::from_be_bytes(b) }
+        };
+        let u32_at = |o: usize| {
+            let b = [tif_bytes[o], tif_bytes[o + 1], tif_bytes[o + 2], tif_bytes[o + 3]];
+            if little { u32::from_le_bytes(b) } else { u32::from_be_bytes(b) }
+        };
+        let ifd = u32_at(4) as usize;
+        let entries = u16_at(ifd) as usize;
+        let (mut w, mut h, mut x_dpi) = (0u32, 0u32, 0u32);
+        for i in 0..entries {
+            let e = ifd + 2 + i * 12;
+            let tag = u16_at(e);
+            let typ = u16_at(e + 2);
+            let val = if typ == 3 { u16_at(e + 8) as u32 } else { u32_at(e + 8) };
+            match tag {
+                256 => w = val,
+                257 => h = val,
+                282 => {
+                    let off = u32_at(e + 8) as usize;
+                    let num = u32_at(off);
+                    let den = u32_at(off + 4);
+                    x_dpi = num / den;
+                }
+                _ => {}
+            }
+        }
+        assert_eq!((w, h), (3120, 2835), "PLOS-PACE 132.1x120mm @ 600 DPI must be 3120x2835");
+        assert_eq!(x_dpi, 600, "PLOS-PACE TIFF under 10 MB must remain at 600 DPI");
     }
 
     #[cfg(feature = "export")]

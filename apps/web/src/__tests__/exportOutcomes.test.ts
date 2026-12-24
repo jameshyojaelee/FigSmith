@@ -14,7 +14,7 @@ vi.mock("../ui/OnboardingChecklist", async (original) => ({
 
 import { wasmRuntime } from "../bridge/engine";
 import { emptyDoc, insertEdits, makeShape } from "../scene/factory";
-import { commit, exportFigure, openInExternalVectorApp, runExportRequest, saveDocument } from "../state/actions";
+import { commit, exportFigure, openInExternalVectorApp, readTiffXResolutionDpi, runExportRequest, saveDocument } from "../state/actions";
 import { docStore, openDocInNewTab, studio } from "../state/studio";
 import { exportFeedback } from "../ui/ExportHubDialog";
 
@@ -120,5 +120,75 @@ describe("Export Hub feedback", () => {
     expect(exportFeedback({ status: "cancelled" }, "Saved.")).toBeNull();
     expect(exportFeedback({ status: "downloaded", message: "Requested." }, "Saved.")).toEqual({ kind: "info", text: "Requested." });
     expect(exportFeedback({ status: "failed", message: "Full." }, "Saved.")).toEqual({ kind: "error", text: "Full." });
+  });
+});
+
+function makeMinimalTiffWithDpi(dpi: number, totalBytes = 64): Uint8Array {
+  const buf = new Uint8Array(Math.max(totalBytes, 32));
+  const dv = new DataView(buf.buffer);
+  // Little-endian TIFF header "II*\0" + IFD0 offset = 8
+  buf[0] = 0x49;
+  buf[1] = 0x49;
+  dv.setUint16(2, 42, true);
+  dv.setUint32(4, 8, true);
+  // 1 IFD entry: tag 282 (XResolution), type 5 (RATIONAL), count 1, offset 24
+  dv.setUint16(8, 1, true);
+  dv.setUint16(10, 282, true);
+  dv.setUint16(12, 5, true);
+  dv.setUint32(14, 1, true);
+  dv.setUint32(18, 24, true);
+  dv.setUint32(22, 0, true);
+  // RATIONAL dpi / 1 at offset 24
+  dv.setUint32(24, dpi, true);
+  dv.setUint32(28, 1, true);
+  return buf;
+}
+
+describe("PLOS-PACE TIFF DPI defaults and step-down (Issue #3)", () => {
+  it("starts TIFF export at 600 DPI from runExportRequest and default exportFigure('tiff')", async () => {
+    openDocInNewTab(emptyDoc("plos-1", "plos-pace", 120, "PLOS Figure"), {
+      fileName: "plos.figsmith",
+      saveState: "new",
+    });
+    const exportSpy = vi.spyOn(wasmRuntime, "exportFigure").mockResolvedValue({
+      bytes: makeMinimalTiffWithDpi(600, 20_000),
+      report: {} as never,
+    });
+    io.saveFile.mockResolvedValue({ kind: "disk", name: "plos.tif", handle: null });
+
+    expect(await runExportRequest({ format: "tiff", maxMb: 10 })).toEqual({ status: "done" });
+    expect(exportSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ journalPreset: "plos-pace" }),
+      { format: "tiff", dpi: 600 },
+      true,
+    );
+    expect(studio.get().toast?.text).toContain("600 DPI");
+
+    exportSpy.mockClear();
+    expect(await exportFigure("tiff")).toEqual({ status: "done" });
+    expect(exportSpy).toHaveBeenCalledWith(expect.anything(), { format: "tiff", dpi: 600 }, true);
+
+    // Explicit 300 DPI command-palette request must still be honored.
+    exportSpy.mockClear();
+    exportSpy.mockResolvedValueOnce({ bytes: makeMinimalTiffWithDpi(300, 12_000), report: {} as never });
+    expect(await exportFigure("tiff", 300)).toEqual({ status: "done" });
+    expect(exportSpy).toHaveBeenCalledWith(expect.anything(), { format: "tiff", dpi: 300 }, true);
+    expect(studio.get().toast?.text).toContain("300 DPI");
+  });
+
+  it("steps down 600 -> 450 -> 300 DPI when maxMb is exceeded and reports actual TIFF DPI", async () => {
+    const exportSpy = vi
+      .spyOn(wasmRuntime, "exportFigure")
+      .mockResolvedValueOnce({ bytes: makeMinimalTiffWithDpi(600, 12_000_000), report: {} as never })
+      .mockResolvedValueOnce({ bytes: makeMinimalTiffWithDpi(450, 7_500_000), report: {} as never });
+    io.saveFile.mockResolvedValue({ kind: "disk", name: "boxes.tif", handle: null });
+
+    expect(await runExportRequest({ format: "tiff", dpi: 600, maxMb: 10 })).toEqual({ status: "done" });
+    expect(exportSpy.mock.calls.map((c) => c[1])).toEqual([
+      { format: "tiff", dpi: 600 },
+      { format: "tiff", dpi: 450 },
+    ]);
+    expect(readTiffXResolutionDpi(makeMinimalTiffWithDpi(450))).toBe(450);
+    expect(studio.get().toast?.text).toContain("450 DPI");
   });
 });

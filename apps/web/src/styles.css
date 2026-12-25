@@ -889,17 +889,21 @@ body.resizing-row * {
   max-width: 100%;
   display: flex;
   align-items: center;
-  gap: 1px;
-  padding: 0 6px;
+  gap: 0px;
+  padding: 0 4px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 15;
   overflow: visible;
 }
+.canvas-ribbon > * {
+  min-width: 0;
+  flex-shrink: 1;
+}
 .canvas-ribbon .icon {
-  width: 25px;
-  height: 25px;
+  width: 23px;
+  height: 23px;
 }
 .canvas-ribbon .divider {
   margin: 0 1px;

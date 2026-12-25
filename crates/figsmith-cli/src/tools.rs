@@ -1,4 +1,4 @@
-//! The 34 grounded V1 MCP tools (28 static + 6 Motion Studio, Scene §7) over one native document owner.
+//! The 35 grounded V1 MCP tools (29 static + 6 Motion Studio, Scene §7) over one native document owner.
 //!
 //! Every call: closed-schema validation against the published registry → typed decode →
 //! privacy barrier (R-18) → real core/bio/export work → canonical `Success` or `ToolError`.
@@ -76,6 +76,7 @@ impl ToolError {
             obj["osiCode"] = json!("UNKNOWN_ARGUMENT");
             obj["unknownArgument"] = json!(key);
             obj["didYouMean"] = json!(self.did_you_mean);
+            obj["did_you_mean"] = json!(self.did_you_mean);
         }
         obj
     }
@@ -241,6 +242,7 @@ impl Harness {
             "animate_nodes" => self.animate_nodes(a),
             "clear_motion" => self.clear_motion(a),
             "validate_motion" => self.validate_motion_tool(a),
+            "preflight_report" => self.preflight_report(a),
             _ => Err(Failure::invalid("").into()),
         }
     }
@@ -1972,6 +1974,78 @@ impl Harness {
             Some(b.rev),
             serde_json::to_value(report).unwrap_or_default(),
         ))
+    }
+
+    fn preflight_report(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        self.branch(&d)?.check_rev(rev)?;
+        let preset_override = match a.get("preset") {
+            None | Some(Value::Null) => None,
+            Some(v) => Some(v.as_str().ok_or_else(|| Failure::invalid("/preset"))?),
+        };
+        let doc = self.branch(&d)?.doc.clone();
+        let portable = self.branch(&d)?.portable;
+        let effective_slug = preset_override.unwrap_or_else(|| doc.journal_preset.as_str());
+        let default_target = if effective_slug.starts_with("plos-") {
+            Target::raster(TargetFormat::Tiff, 300)
+        } else {
+            Target::pdf()
+        };
+        let target: Target = match a.get("target") {
+            None | Some(Value::Null) => default_target,
+            Some(v) => de(v).map_err(|_| Failure::invalid("/target"))?,
+        };
+        let require_handoff_v2 = match a.get("requireHandoffV2") {
+            None => false,
+            Some(v) => v
+                .as_bool()
+                .ok_or_else(|| Failure::invalid("/requireHandoffV2"))?,
+        };
+        let out_file = match a.get("outFile") {
+            None | Some(Value::Null) => None,
+            Some(v) => Some(v.as_str().ok_or_else(|| Failure::invalid("/outFile"))?),
+        };
+
+        let encoded = self.measure(&doc, target).ok().map(|e| e.output());
+        let redact_sensitive = self.policy.metrics_only || self.policy.airgapped;
+        let report = engine::run_preflight_report(
+            &doc,
+            rev,
+            preset_override,
+            target,
+            figsmith_core::preflight::PreflightOptions {
+                require_handoff_v2,
+                redact_sensitive,
+            },
+            &self.ws,
+            encoded,
+            portable,
+        )?;
+
+        let mut payload = serde_json::to_value(&report).unwrap_or_default();
+        if let Some(rel_out) = out_file {
+            if !rel_out.to_ascii_lowercase().ends_with(".json") {
+                return Err(Failure::invalid("/outFile").into());
+            }
+            self.deny_sensitive_output(&doc)?;
+            let path = self.ws.resolve(rel_out, "/outFile")?;
+            let pretty = serde_json::to_vec_pretty(&report)
+                .map_err(|_| Failure::new(FailureCode::Io, "/outFile"))?;
+            atomic_write(&path, &pretty)
+                .map_err(|_| Failure::new(FailureCode::Io, "/outFile"))?;
+            if let Some(obj) = payload.as_object_mut() {
+                obj.insert(
+                    "exportedReceipt".to_owned(),
+                    json!({
+                        "file": rel_out,
+                        "bytes": pretty.len(),
+                        "sha256": hash_of(&pretty),
+                    }),
+                );
+            }
+        }
+        let b = self.branch(&d)?;
+        Ok(success(Some(&b.doc), Some(b.rev), payload))
     }
 }
 

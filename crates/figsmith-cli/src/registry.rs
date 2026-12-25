@@ -1,4 +1,4 @@
-//! The exact Scene §7 MCP registry (34 tools: 28 static + 6 Motion Studio) and the AI_FIGURE_HARNESS §1 wire schema, copied
+//! The exact Scene §7 MCP registry (35 tools: 29 static + 6 Motion Studio) and the AI_FIGURE_HARNESS §1 wire schema, copied
 //! verbatim from the binding docs (a test diffs them), plus a closed JSON Schema 2020-12
 //! validator for exactly the keyword subset those documents use. Every `pattern` maps to a
 //! hand-written matcher (the file pattern needs look-ahead, which `regex` lacks); an unknown
@@ -13,7 +13,7 @@ pub const MCP_INPUTS_JSON: &str = include_str!("../schemas/mcp_inputs_v1.json");
 pub const HARNESS_JSON: &str = include_str!("../schemas/harness_v1.json");
 
 /// Tool names with their `readOnly/destructive/idempotent/openWorld` flags (Scene §7 table).
-pub const TOOLS: [(&str, &str); 34] = [
+pub const TOOLS: [(&str, &str); 35] = [
     ("search_icons", "1010"),
     ("list_journal_presets", "1010"),
     ("create_journal_plate", "0000"),
@@ -48,6 +48,7 @@ pub const TOOLS: [(&str, &str); 34] = [
     ("animate_nodes", "0010"),
     ("clear_motion", "0110"),
     ("validate_motion", "1010"),
+    ("preflight_report", "0010"),
 ];
 
 /// One-line descriptions shown to hosts.
@@ -87,6 +88,7 @@ pub fn description(name: &str) -> &'static str {
         "animate_nodes" => "Atomically set complete declarative motion tracks for one or more existing scene nodes.",
         "clear_motion" => "Remove the entire motion timeline or selected node tracks.",
         "validate_motion" => "Validate motion structure, timing, loop continuity, and export readiness (including credit count).",
+        "preflight_report" => "Evaluate and optionally export structured osi.preflight/1 journal column preflight report (Nature/Science/Cell/PLOS single/1.5/double-col mm bounds, raster DPI floor, >=7 pt font floor, Okabe-Ito CVD, and osi-handoff-v2 panel provenance).",
         _ => "",
     }
 }
@@ -207,20 +209,46 @@ fn damerau_levenshtein(a: &str, b: &str) -> usize {
     d[m][n]
 }
 
+fn normalize_key_alnum(s: &str) -> String {
+    s.chars()
+        .filter(|c| *c != '_' && *c != '-')
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
+/// Suggest up to 3 valid parameter names for a misspelled/unknown key using both
+/// case-insensitive Damerau-Levenshtein (`<= 3`) and snake_case/kebab-case normalization.
+pub fn suggest_keys_from_iter<'a>(
+    unknown: &str,
+    candidates: impl IntoIterator<Item = &'a str>,
+) -> Vec<String> {
+    let u_lower = unknown.to_ascii_lowercase();
+    let u_alnum = normalize_key_alnum(unknown);
+    let mut scored: Vec<(usize, String)> = candidates
+        .into_iter()
+        .filter_map(|cand| {
+            let c_lower = cand.to_ascii_lowercase();
+            let c_alnum = normalize_key_alnum(cand);
+            let raw_d = damerau_levenshtein(&u_lower, &c_lower);
+            let alnum_d = if !u_alnum.is_empty() && !c_alnum.is_empty() {
+                damerau_levenshtein(&u_alnum, &c_alnum)
+            } else {
+                usize::MAX
+            };
+            let best = raw_d.min(alnum_d);
+            (best <= 3).then(|| (best, cand.to_owned()))
+        })
+        .collect();
+    scored.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    scored.dedup_by(|a, b| a.1 == b.1);
+    scored.into_iter().take(3).map(|(_, k)| k).collect()
+}
+
 fn suggest_keys(unknown: &str, valid_props: Option<&Map<String, Value>>) -> Vec<String> {
     let Some(props) = valid_props else {
         return Vec::new();
     };
-    let u_lower = unknown.to_ascii_lowercase();
-    let mut scored: Vec<(usize, String)> = props
-        .keys()
-        .filter_map(|cand| {
-            let d = damerau_levenshtein(&u_lower, &cand.to_ascii_lowercase());
-            (d <= 3).then(|| (d, cand.clone()))
-        })
-        .collect();
-    scored.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-    scored.into_iter().take(3).map(|(_, k)| k).collect()
+    suggest_keys_from_iter(unknown, props.keys().map(String::as_str))
 }
 
 fn ptr_push(base: &str, seg: &str) -> String {
@@ -409,7 +437,34 @@ impl<'a> Validator<'a> {
             }
         }
         if let Some(any) = s.get("anyOf").and_then(Value::as_array) {
-            if !any.iter().any(|sub| self.check(sub, inst, p).is_ok()) {
+            let mut errs: Vec<Violation> = Vec::with_capacity(any.len());
+            let mut any_ok = false;
+            for sub in any {
+                match self.check(sub, inst, p) {
+                    Ok(()) => {
+                        any_ok = true;
+                        break;
+                    }
+                    Err(e) => errs.push(e),
+                }
+            }
+            if !any_ok {
+                // Propagate nested `UNKNOWN_ARGUMENT` + `did_you_mean` (or deepest pointer) out of
+                // `anyOf` unions such as `selector | null`, `target | null`, `motionCitation | null`.
+                if let Some(best_unknown) = errs
+                    .iter()
+                    .filter(|v| v.unknown_key.is_some())
+                    .max_by_key(|v| v.pointer.len())
+                {
+                    return Err(best_unknown.clone());
+                }
+                if let Some(deepest) = errs
+                    .into_iter()
+                    .filter(|v| v.pointer.len() > p.len())
+                    .max_by_key(|v| v.pointer.len())
+                {
+                    return Err(deepest);
+                }
                 return Self::fail(p);
             }
         }
@@ -426,6 +481,17 @@ impl<'a> Validator<'a> {
                             .unwrap_or(sub)
                     })
                     .collect();
+
+                // Union of all property keys across object candidates (for rich `did_you_mean`
+                // when an untagged `oneOf` like `update_node.change` fails on a typo key).
+                let mut union_prop_keys: BTreeSet<&str> = BTreeSet::new();
+                for res in &resolved_one {
+                    if let Some(pp) = res.get("properties").and_then(Value::as_object) {
+                        for k in pp.keys() {
+                            union_prop_keys.insert(k.as_str());
+                        }
+                    }
+                }
 
                 let mut matched_candidates: Vec<&Value> = Vec::new();
                 if let Some(obj) = inst.as_object() {
@@ -475,31 +541,61 @@ impl<'a> Validator<'a> {
                         }
                         break;
                     }
-                    if !used_discriminator && obj.len() == 1 {
-                        let only_key = obj.keys().next().unwrap();
-                        matched_candidates = one
-                            .iter()
-                            .zip(resolved_one.iter())
-                            .filter(|(_, res)| {
-                                res.get("properties")
-                                    .and_then(Value::as_object)
-                                    .is_some_and(|pp| pp.contains_key(only_key))
-                            })
-                            .map(|(orig, _)| orig)
-                            .collect();
+                    // When no tagged discriminator matched (e.g. `update_node.change` with
+                    // `{"originMm": [1,2], "extra": 1}` or `{"orignMm": [1,2]}`), narrow to the
+                    // candidate(s) sharing the greatest number of known keys (`> 0`).
+                    if !used_discriminator {
+                        let mut max_overlap = 0usize;
+                        for (_, res) in one.iter().zip(resolved_one.iter()) {
+                            let overlap = res
+                                .get("properties")
+                                .and_then(Value::as_object)
+                                .map(|pp| obj.keys().filter(|k| pp.contains_key(*k)).count())
+                                .unwrap_or(0);
+                            if overlap > max_overlap {
+                                max_overlap = overlap;
+                            }
+                        }
+                        if max_overlap > 0 {
+                            matched_candidates = one
+                                .iter()
+                                .zip(resolved_one.iter())
+                                .filter(|(_, res)| {
+                                    res.get("properties")
+                                        .and_then(Value::as_object)
+                                        .map(|pp| obj.keys().filter(|k| pp.contains_key(*k)).count())
+                                        .unwrap_or(0)
+                                        == max_overlap
+                                })
+                                .map(|(orig, _)| orig)
+                                .collect();
+                        }
                     }
                 }
+                let use_union_suggestions = matched_candidates.is_empty() && !union_prop_keys.is_empty();
                 let pool: Vec<&Value> = if matched_candidates.is_empty() {
                     one.iter().collect()
                 } else {
                     matched_candidates
                 };
-                let deepest = pool
+                let errs: Vec<Violation> = pool
                     .iter()
                     .filter_map(|sub| self.check(sub, inst, p).err())
+                    .collect();
+                let mut chosen = errs
+                    .iter()
+                    .filter(|v| v.unknown_key.is_some())
                     .max_by_key(|v| v.pointer.len())
+                    .cloned()
+                    .or_else(|| errs.into_iter().max_by_key(|v| v.pointer.len()))
                     .unwrap_or_else(|| Violation::at(p));
-                return Err(deepest);
+                if use_union_suggestions {
+                    if let Some(uk) = &chosen.unknown_key {
+                        chosen.did_you_mean =
+                            suggest_keys_from_iter(uk, union_prop_keys.iter().copied());
+                    }
+                }
+                return Err(chosen);
             }
         }
         Ok(())
@@ -525,6 +621,52 @@ pub fn validate_harness(def: &str, inst: &Value) -> Result<(), Violation> {
     let r = harness_registry();
     let schema = r["$defs"].get(def).ok_or_else(|| Violation::at(""))?;
     Validator::new(r).validate(schema, inst)
+}
+
+/// Recursively verify that EVERY JSON Schema sub-object declaring `"type": "object"`
+/// (or `"properties"`) explicitly sets `"additionalProperties": false` (closed-schema invariant).
+pub fn verify_recursive_closed_object_schemas(schema: &Value, path: &str) -> Result<(), String> {
+    match schema {
+        Value::Object(m) => {
+            let is_object_schema = m.get("type").and_then(Value::as_str) == Some("object")
+                || m.contains_key("properties");
+            if is_object_schema
+                && m.get("additionalProperties").and_then(Value::as_bool) != Some(false)
+            {
+                return Err(format!(
+                    "open object schema missing additionalProperties=false at {path}"
+                ));
+            }
+            if let Some(props) = m.get("properties").and_then(Value::as_object) {
+                for (k, sub) in props {
+                    verify_recursive_closed_object_schemas(sub, &format!("{path}/properties/{k}"))?;
+                }
+            }
+            if let Some(defs) = m.get("$defs").and_then(Value::as_object) {
+                for (k, sub) in defs {
+                    verify_recursive_closed_object_schemas(sub, &format!("{path}/$defs/{k}"))?;
+                }
+            }
+            if let Some(items) = m.get("items") {
+                verify_recursive_closed_object_schemas(items, &format!("{path}/items"))?;
+            }
+            for kw in ["prefixItems", "anyOf", "oneOf", "allOf"] {
+                if let Some(arr) = m.get(kw).and_then(Value::as_array) {
+                    for (i, sub) in arr.iter().enumerate() {
+                        verify_recursive_closed_object_schemas(sub, &format!("{path}/{kw}/{i}"))?;
+                    }
+                }
+            }
+            Ok(())
+        }
+        Value::Array(arr) => {
+            for (i, sub) in arr.iter().enumerate() {
+                verify_recursive_closed_object_schemas(sub, &format!("{path}/{i}"))?;
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Every pattern used by either schema has a matcher (fail-closed check for tests).
@@ -587,8 +729,14 @@ mod tests {
             .collect();
         let ours: BTreeSet<&str> = TOOLS.iter().map(|t| t.0).collect();
         assert_eq!(names, ours);
-        assert_eq!(ours.len(), 34);
+        assert_eq!(ours.len(), 35);
         all_patterns_supported().unwrap();
+        for (tool, _) in TOOLS {
+            let schema = Value::Object(input_schema(tool).unwrap());
+            verify_recursive_closed_object_schemas(&schema, tool).unwrap();
+        }
+        verify_recursive_closed_object_schemas(&harness_registry()["$defs"], "harness_v1/$defs")
+            .unwrap();
     }
 
     #[test]

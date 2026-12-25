@@ -20,6 +20,7 @@ pub mod io;
 pub mod motion;
 pub mod outline;
 pub mod pack;
+pub mod preflight;
 pub mod schema;
 pub mod spatial;
 pub mod typeset;

@@ -188,6 +188,26 @@ pub enum Commands {
         #[arg(long)]
         json: bool,
     },
+    /// Generate and optionally export a structured `osi.preflight/1` journal preflight report (`Nature`, `Science`, `Cell`, `PLOS` single/1.5/double-col bounds, DPI floor, >=7 pt font floor, Okabe-Ito CVD, and `osi-handoff-v2` provenance). Exits 4 if preflight fails.
+    #[command(name = "preflight-report", alias = "preflight_report")]
+    PreflightReport {
+        file: PathBuf,
+        /// Journal column preset slug (e.g. nature-1col, nature-1.5col, nature-2col, science-1col, science-1.5col, science-3col, cell-1col, cell-1.5col, cell-2col, plos-1col, plos-1.5col, plos-2col). Defaults to document preset.
+        #[arg(long)]
+        preset: Option<String>,
+        #[arg(long, value_enum)]
+        format: Option<FormatArg>,
+        #[arg(long)]
+        dpi: Option<u32>,
+        /// Require every linked panel in the document to carry verified `osi-handoff-v2` provenance.
+        #[arg(long)]
+        require_handoff_v2: bool,
+        /// Optional output path to write the `osi.preflight/1` JSON report atomically.
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -1132,5 +1152,91 @@ pub fn execute(cli: Cli) -> i32 {
                 1
             }
         },
+
+        Commands::PreflightReport {
+            file,
+            preset,
+            format,
+            dpi,
+            require_handoff_v2,
+            out,
+            json: as_json,
+        } => {
+            let (doc, portable, ws) = match load_scene_path(&file) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 1;
+                }
+            };
+            let effective_slug = preset
+                .as_deref()
+                .unwrap_or_else(|| doc.journal_preset.as_str());
+            let fmt: TargetFormat = match format {
+                Some(f) => f.into(),
+                None if effective_slug.starts_with("plos-") => TargetFormat::Tiff,
+                None => TargetFormat::Pdf,
+            };
+            let target = match build_target(fmt, dpi) {
+                Ok(t) => t,
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    return 2;
+                }
+            };
+            let catalog = Catalog::discover(&cli.packs);
+            let h = Harness::new(ws.clone(), catalog, policy);
+            let encoded = h.measure(&doc, target).ok().map(|e| e.output());
+            let redact_sensitive = policy.metrics_only || policy.airgapped;
+            let report = match engine::run_preflight_report(
+                &doc,
+                0,
+                preset.as_deref(),
+                target,
+                figsmith_core::preflight::PreflightOptions {
+                    require_handoff_v2,
+                    redact_sensitive,
+                },
+                &ws,
+                encoded,
+                portable,
+            ) {
+                Ok(r) => r,
+                Err(f) => {
+                    eprintln!("Error: {} ({})", f.code.as_str(), f.pointer);
+                    return 2;
+                }
+            };
+            let pretty = match serde_json::to_vec_pretty(&report) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("Error serializing preflight report: {e}");
+                    return 1;
+                }
+            };
+            if let Some(out_path) = &out {
+                if let Err(e) = atomic_write(out_path, &pretty) {
+                    eprintln!("Error writing {}: {e}", out_path.display());
+                    return 1;
+                }
+            }
+            if as_json || out.is_none() {
+                println!("{}", String::from_utf8_lossy(&pretty));
+            } else {
+                println!(
+                    "osi.preflight/1 {}: preset={} passed={} status={:?} -> {}",
+                    file.display(),
+                    report.evaluated_preset.id,
+                    report.passed,
+                    report.status,
+                    out.as_ref().unwrap().display()
+                );
+            }
+            if report.passed {
+                0
+            } else {
+                4
+            }
+        }
     }
 }

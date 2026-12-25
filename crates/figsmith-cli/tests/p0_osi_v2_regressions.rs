@@ -365,7 +365,7 @@ fn p0_fs_4_pid_liveness_dynamic_port_and_osi_handoff_v2() {
 fn p0_fs_5_mcp_schema_pruned_unknown_arg_suggestions_and_open_studio_slugs() {
     // 1. Pruned tools/list JSON size must be compact (< 60 KB, ~10-12k tokens vs previous ~400 KB).
     let tools = FigSmithMcpServer::tools_list();
-    assert_eq!(tools.len(), 34);
+    assert_eq!(tools.len(), 35);
     let serialized = serde_json::to_string(&tools).unwrap();
     assert!(
         serialized.len() < 60_000,

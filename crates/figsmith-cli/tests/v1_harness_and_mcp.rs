@@ -81,7 +81,7 @@ fn err_json(res: rmcp::model::CallToolResult) -> Value {
 #[test]
 fn t01_mcp_advertises_exact_34_tools_7_prompts_8_resources() {
     let tools = FigSmithMcpServer::tools_list();
-    assert_eq!(tools.len(), 34);
+    assert_eq!(tools.len(), 35);
     let prompts = FigSmithMcpServer::prompts_list();
     assert_eq!(prompts.len(), 7);
     assert_eq!(PROMPTS.len(), 7);
@@ -857,12 +857,33 @@ fn t06_all_34_mcp_tools_execute_real_logic_end_to_end() {
         .unwrap(),
     );
     assert_eq!(m_clr_all["data"]["removedBeats"], json!(1));
+    rev = m_clr_all["rev"].as_u64().unwrap() as u32;
     called.push("clear_motion");
 
-    // Verify we actually exercised all 34 unique registered tools!
+    // 35. preflight_report (`osi.preflight/1`)
+    let preflight = ok_json(
+        srv.execute_tool_call(
+            "preflight_report",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "preset": "nature-2col",
+                "target": {"format": "pdf", "dpi": null},
+                "outFile": "out/doc28.preflight.json",
+                "requireHandoffV2": false
+            }),
+        )
+        .unwrap(),
+    );
+    assert_eq!(preflight["data"]["schemaVersion"], json!("osi.preflight/1"));
+    assert_eq!(preflight["data"]["evaluatedPreset"]["id"], json!("nature-2col"));
+    assert!(td.path().join("out/doc28.preflight.json").exists());
+    called.push("preflight_report");
+
+    // Verify we actually exercised all 35 unique registered tools!
     let unique: std::collections::BTreeSet<&str> = called.into_iter().collect();
     let registered: std::collections::BTreeSet<&str> = registry::TOOLS.iter().map(|(n, _)| *n).collect();
-    assert_eq!(unique, registered, "must exercise all 34 grounded MCP tools");
+    assert_eq!(unique, registered, "must exercise all 35 grounded MCP tools");
 
     // Unknown tool produces protocol error (MethodNotFound), not domain failure
     assert!(srv.execute_tool_call("raw_svg_inject", &json!({})).is_err());
@@ -1244,7 +1265,7 @@ fn t15_install_agent_sandboxed_roundtrip_all_9_hosts_and_non_destructive_bak() {
     assert!(codex_toml.contains("[mcp_servers.other]"));
     assert!(codex_toml.contains("[mcp_servers.figsmith]"));
 
-    // 2. VS Code registers all 34 tool names
+    // 2. VS Code registers all 35 tool names
     let vscode_json: Value = serde_json::from_str(
         &fs::read_to_string(home.join(".copilot/mcp-config.json")).unwrap(),
     )
@@ -1254,7 +1275,7 @@ fn t15_install_agent_sandboxed_roundtrip_all_9_hosts_and_non_destructive_bak() {
             .as_array()
             .unwrap()
             .len(),
-        34
+        35
     );
 
     // 3. Ollama registers airgapped_local_only bridge profile

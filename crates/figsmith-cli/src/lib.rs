@@ -1,6 +1,7 @@
 //! Library surface of `figsmith-cli` shared with the Tauri v2 desktop runtime (`Ruling R-07`).
 
 pub mod biosuite_client;
+pub mod biosuite_push;
 pub mod catalog;
 pub mod cli;
 pub mod copilot;

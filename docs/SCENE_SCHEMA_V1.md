@@ -293,7 +293,7 @@ Check echoed selector, dimensions, format, IDs, source hash against the granted 
 
 **Refresh.** Try authenticated capability first, then a locally configured allowlisted CLI with verified render capability using argv without a shell, then verified cache. Availability failures allow fallback. Integrity or policy failures stop. To adapt legacy producers, a trusted native adapter may implement the pull interface locally using a verified CLI. A port, old WS handshake or analysis-only CLI does not imply plot support. For example, FlowCyto's legacy canvas WS alone cannot satisfy pull. Tier 3 retains previous hashes and reports cached or stale, missing bytes report missing. Web Studio uses tier 3. Report each requested binding in ID order, preserve failed nodes, commit validated changes once against baseRev. No silent update on file open.
 
-## 7. MCP registry, 34 tools (28 static + 6 Motion Studio)
+## 7. MCP registry, 35 tools (29 static + 6 Motion Studio)
 
 R-14 limits the research catalog. These are the only V1 tool names. Publish each `inputSchema` as the object at `inputs[name]` with the registry's `$schema` and `$defs` copied onto it. The container is a registry, not itself an input schema. All inputs are closed JSON Schema 2020-12 objects. Also enforce §§1–6 and the semantic constraints below. No unvalidated SVG, arbitrary patches, URLs, freehand path tool, PDB, slide export, shell tool or policy setter.
 
@@ -311,6 +311,7 @@ R-14 limits the research catalog. These are the only V1 tool names. Publish each
     "paint": {"type":"string","pattern":"^(#[0-9A-F]{6}|slot[1-6]|stroke)$"},
     "file": {"type":"string","minLength":1,"maxLength":1024,"pattern":"^(?:vault://)?(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^:\\\\\\x00]+$"},
     "preset": {"enum":["nature-1col","nature-2col","science-1col","science-compact-1col","science-2col","science-3col","cell-1col","cell-2col","cell-graphical-abstract","elsevier-graphical-abstract","pnas","elife","plos-pace","nih-r01","biorxiv","poster-48x36"]},
+    "preflightPreset": {"enum":["nature-1col","nature-1.5col","nature-2col","science-1col","science-compact-1col","science-1.5col","science-2col","science-3col","science-double","cell-1col","cell-1.5col","cell-2col","cell-graphical-abstract","plos-1col","plos-1.5col","plos-2col","plos-pace","elsevier-graphical-abstract","pnas","pnas-1col","pnas-2col","elife","elife-1col","elife-2col","nih-r01","nih-r01-half","nih-r01-full","biorxiv","biorxiv-1col","biorxiv-2col","poster-48x36"]},
     "spine": {"type":"object","properties":{"start":{"$ref":"#/$defs/point"},"segments":{"type":"array","items":{"type":"object","properties":{"c1":{"$ref":"#/$defs/point"},"c2":{"$ref":"#/$defs/point"},"end":{"$ref":"#/$defs/point"}},"required":["c1","c2","end"],"additionalProperties":false},"minItems":1,"maxItems":256},"closed":{"type":"boolean"}},"required":["start","segments","closed"],"additionalProperties":false},
     "endpoint": {"type":"object","properties":{"nodeId":{"$ref":"#/$defs/id"},"port":{"$ref":"#/$defs/id"}},"required":["nodeId","port"],"additionalProperties":false},
     "run": {"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":4096},"bold":{"type":"boolean"},"italic":{"type":"boolean"},"baseline":{"enum":["normal","sub","super"]},"ink":{"$ref":"#/$defs/paint"}},"required":["text","bold","italic","baseline","ink"],"additionalProperties":false},
@@ -362,7 +363,8 @@ R-14 limits the research catalog. These are the only V1 tool names. Publish each
     "add_motion_beat": {"type":"object","properties":{"documentId":{"$ref":"#/$defs/id"},"rev":{"$ref":"#/$defs/rev"},"beat":{"$ref":"#/$defs/motionBeat"}},"required":["documentId","rev","beat"],"additionalProperties":false},
     "animate_nodes": {"type":"object","properties":{"documentId":{"$ref":"#/$defs/id"},"rev":{"$ref":"#/$defs/rev"},"staggerS":{"type":"number","minimum":0,"maximum":30},"tracks":{"type":"array","items":{"$ref":"#/$defs/nodeTrack"},"minItems":1,"maxItems":256}},"required":["documentId","rev","tracks"],"additionalProperties":false},
     "clear_motion": {"type":"object","properties":{"documentId":{"$ref":"#/$defs/id"},"rev":{"$ref":"#/$defs/rev"},"scope":{"enum":["all","tracks"]},"nodeIds":{"anyOf":[{"type":"array","items":{"$ref":"#/$defs/id"},"minItems":1,"maxItems":4096,"uniqueItems":true},{"type":"null"}]}},"required":["documentId","rev","scope","nodeIds"],"additionalProperties":false},
-    "validate_motion": {"type":"object","properties":{"documentId":{"$ref":"#/$defs/id"},"rev":{"$ref":"#/$defs/rev"}},"required":["documentId","rev"],"additionalProperties":false}
+    "validate_motion": {"type":"object","properties":{"documentId":{"$ref":"#/$defs/id"},"rev":{"$ref":"#/$defs/rev"}},"required":["documentId","rev"],"additionalProperties":false},
+    "preflight_report": {"type":"object","properties":{"documentId":{"$ref":"#/$defs/id"},"rev":{"$ref":"#/$defs/rev"},"preset":{"anyOf":[{"$ref":"#/$defs/preflightPreset"},{"type":"null"}]},"target":{"anyOf":[{"$ref":"#/$defs/target"},{"type":"null"}]},"outFile":{"anyOf":[{"$ref":"#/$defs/file"},{"type":"null"}]},"requireHandoffV2":{"type":"boolean"}},"required":["documentId","rev"],"additionalProperties":false}
   }
 }
 ```
@@ -424,6 +426,7 @@ All names in the table have exactly the input above. Flags are readOnlyHint/dest
 | 32 | `animate_nodes` | 0010 | `{nodeIds,actionCount}`. Atomically replace complete node tracks for submitted existing node IDs |
 | 33 | `clear_motion` | 0110 | `{removedBeats,removedTracks}`. Remove entire `motion` (`scope="all"`) or selected/all tracks (`scope="tracks"`) |
 | 34 | `validate_motion` | 1010 | `{valid,frameCount,durationS,creditCount,issues}`. Structural, timing, loop and attribution export-readiness check |
+| 35 | `preflight_report` | 0010 | `osi.preflight/1` structured journal-preset preflight report (`Nature`, `Science`, `Cell`, `PLOS` single/1.5/double-column mm bounds, effective raster DPI floor, >=7 pt font floor, Okabe-Ito CVD pass/fail, `osi-handoff-v2` panel provenance) + optional atomic `outFile` export |
 
 Search normalization uses NFC, ASCII lowercase, punctuation and whitespace collapsed to one space, trim edges. Check raw ID first. Use exact normalized aliases including ontology IDs, then title prefix, then positive Jaccard similarity of sets of contiguous three-scalar substrings of normalized query and title, empty union scores zero. No network expansion.
 

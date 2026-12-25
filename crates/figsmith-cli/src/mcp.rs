@@ -2,7 +2,7 @@
 //! Streamable HTTP (`127.0.0.1:47862` fallback / `:47861` desktop priority, Ruling R-06).
 //!
 //! Exposes:
-//! - All 34 grounded V1.0 tools (`registry::TOOLS`: 28 static + 6 Motion Studio) with closed JSON Schema 2020-12 inputs.
+//! - All 35 grounded V1.0 tools (`registry::TOOLS`: 29 static + 6 Motion Studio) with closed JSON Schema 2020-12 inputs.
 //! - All 7 bundled MCP prompts (`AI_FIGURE_HARNESS.md §3` + `animate_figure`).
 //! - 8 read-only MCP resources respecting the 3-Tier Air-Gapped Privacy Shield (Ruling R-18).
 //! - Pre-auth loopback `Host`/`Origin` HTTP 403 guard + constant-time `Authorization: Bearer` 401.
@@ -82,7 +82,7 @@ pub const RESOURCES: [(&str, &str, &str, &str); 8] = [
     (
         "figsmith://schema/mcp-inputs-v1",
         "mcp-inputs-v1",
-        "Closed JSON Schema 2020-12 input registry for all 34 grounded V1.0 MCP tools.",
+        "Closed JSON Schema 2020-12 input registry for all 35 grounded V1.0 MCP tools.",
         "application/json",
     ),
     (
@@ -142,7 +142,7 @@ impl FigSmithMcpServer {
         Self { harness }
     }
 
-    /// Build the exact list of 34 `rmcp::model::Tool` descriptors.
+    /// Build the exact list of 35 `rmcp::model::Tool` descriptors.
     pub fn tools_list() -> Vec<Tool> {
         registry::TOOLS
             .iter()
@@ -506,21 +506,43 @@ impl FigSmithMcpServer {
                         "prompts": {},
                         "resources": {},
                     },
-                    "instructions": "FigSmith V1.0 Vetted-Vector MCP Server: 34 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
+                    "instructions": "FigSmith V1.0 Vetted-Vector MCP Server: 35 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
                 }))
             }
             "ping" => ok(json!({})),
             "tools/list" => ok(json!({ "tools": Self::tools_list() })),
             "tools/call" => {
-                let Some(tool_name) = params.and_then(|p| p.get("name")).and_then(Value::as_str)
-                else {
-                    return err(-32602, "Missing params.name".to_string(), None);
+                let Some(p_obj) = params.and_then(Value::as_object) else {
+                    return err(
+                        -32602,
+                        "Invalid params: tools/call params must be an object".to_string(),
+                        Some(json!({ "executed": false })),
+                    );
                 };
-                let args = params
-                    .and_then(|p| p.get("arguments"))
-                    .filter(|v| !v.is_null())
-                    .cloned()
-                    .unwrap_or_else(|| json!({}));
+                const ALLOWED_CALL_KEYS: [&str; 3] = ["name", "arguments", "_meta"];
+                for k in p_obj.keys() {
+                    if !ALLOWED_CALL_KEYS.contains(&k.as_str()) {
+                        let dym = registry::suggest_keys_from_iter(k, ALLOWED_CALL_KEYS);
+                        return err(
+                            -32602,
+                            format!("Unknown tools/call parameter: '{k}'"),
+                            Some(json!({
+                                "executed": false,
+                                "osiCode": "UNKNOWN_ARGUMENT",
+                                "unknownArgument": k,
+                                "didYouMean": dym,
+                                "did_you_mean": dym,
+                            })),
+                        );
+                    }
+                }
+                let Some(tool_name) = p_obj.get("name").and_then(Value::as_str) else {
+                    return err(-32602, "Missing params.name".to_string(), Some(json!({ "executed": false })));
+                };
+                let args = match p_obj.get("arguments") {
+                    None | Some(Value::Null) => json!({}),
+                    Some(v) => v.clone(),
+                };
                 match self.execute_tool_call(tool_name, &args) {
                     Ok(res) => ok(serde_json::to_value(res).unwrap_or_else(|_| json!({}))),
                     Err(e) => err(e.code.0, e.message.into_owned(), e.data),
@@ -528,10 +550,36 @@ impl FigSmithMcpServer {
             }
             "prompts/list" => ok(json!({ "prompts": Self::prompts_list() })),
             "prompts/get" => {
-                let Some(name) = params.and_then(|p| p.get("name")).and_then(Value::as_str) else {
+                let Some(p_obj) = params.and_then(Value::as_object) else {
+                    return err(-32602, "Invalid params: prompts/get params must be an object".to_string(), None);
+                };
+                const ALLOWED_PROMPT_KEYS: [&str; 3] = ["name", "arguments", "_meta"];
+                for k in p_obj.keys() {
+                    if !ALLOWED_PROMPT_KEYS.contains(&k.as_str()) {
+                        let dym = registry::suggest_keys_from_iter(k, ALLOWED_PROMPT_KEYS);
+                        return err(
+                            -32602,
+                            format!("Unknown prompts/get parameter: '{k}'"),
+                            Some(json!({
+                                "executed": false,
+                                "osiCode": "UNKNOWN_ARGUMENT",
+                                "unknownArgument": k,
+                                "didYouMean": dym,
+                                "did_you_mean": dym,
+                            })),
+                        );
+                    }
+                }
+                let Some(name) = p_obj.get("name").and_then(Value::as_str) else {
                     return err(-32602, "Missing params.name".to_string(), None);
                 };
-                let args = params.and_then(|p| p.get("arguments")).and_then(Value::as_object);
+                let args = match p_obj.get("arguments") {
+                    None | Some(Value::Null) => None,
+                    Some(Value::Object(m)) => Some(m),
+                    Some(_) => {
+                        return err(-32602, "Invalid params: prompts/get arguments must be an object".to_string(), None);
+                    }
+                };
                 match self.render_prompt(name, args) {
                     Ok(res) => ok(serde_json::to_value(res).unwrap_or_else(|_| json!({}))),
                     Err(e) => err(e.code.0, e.message.into_owned(), e.data),
@@ -539,7 +587,27 @@ impl FigSmithMcpServer {
             }
             "resources/list" => ok(json!({ "resources": Self::resources_list() })),
             "resources/read" => {
-                let Some(uri) = params.and_then(|p| p.get("uri")).and_then(Value::as_str) else {
+                let Some(p_obj) = params.and_then(Value::as_object) else {
+                    return err(-32602, "Invalid params: resources/read params must be an object".to_string(), None);
+                };
+                const ALLOWED_RES_KEYS: [&str; 2] = ["uri", "_meta"];
+                for k in p_obj.keys() {
+                    if !ALLOWED_RES_KEYS.contains(&k.as_str()) {
+                        let dym = registry::suggest_keys_from_iter(k, ALLOWED_RES_KEYS);
+                        return err(
+                            -32602,
+                            format!("Unknown resources/read parameter: '{k}'"),
+                            Some(json!({
+                                "executed": false,
+                                "osiCode": "UNKNOWN_ARGUMENT",
+                                "unknownArgument": k,
+                                "didYouMean": dym,
+                                "did_you_mean": dym,
+                            })),
+                        );
+                    }
+                }
+                let Some(uri) = p_obj.get("uri").and_then(Value::as_str) else {
                     return err(-32602, "Missing params.uri".to_string(), None);
                 };
                 match self.read_resource_body(uri) {
@@ -589,7 +657,7 @@ impl ServerHandler for FigSmithMcpServer {
         ServerConfig::new(caps)
             .with_server_info(Implementation::new("figsmith", crate::CLI_VERSION))
             .with_instructions(
-                "FigSmith V1.0 Vetted-Vector MCP Server: 34 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures.",
+                "FigSmith V1.0 Vetted-Vector MCP Server: 35 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures.",
             )
     }
 
@@ -673,16 +741,9 @@ pub fn generate_bearer_token() -> Result<String, String> {
     Ok(out)
 }
 
-/// Constant-time byte slice equality (no early exit on mismatch).
+/// Branchless constant-time byte slice equality (delegates to hardened `biosuite_push::constant_time_eq`).
 pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
-    if a.len() != b.len() {
-        return false;
-    }
-    let mut diff = 0u8;
-    for (x, y) in a.iter().zip(b.iter()) {
-        diff |= x ^ y;
-    }
-    diff == 0
+    crate::biosuite_push::constant_time_eq(a, b)
 }
 
 /// Validate single `Host` header against exact loopback literal + bound port (`SCENE_SCHEMA_V1 §6`).
@@ -694,10 +755,7 @@ pub fn is_valid_loopback_host(headers: &HeaderMap, port: u16) -> bool {
     let Ok(raw) = hosts[0].to_str() else {
         return false;
     };
-    let h = raw.trim().to_ascii_lowercase();
-    h == format!("127.0.0.1:{port}")
-        || h == format!("localhost:{port}")
-        || h == format!("[::1]:{port}")
+    crate::biosuite_push::validate_loopback_host(&[raw], port)
 }
 
 /// Validate optional `Origin` header (`SCENE_SCHEMA_V1 §6`: absent or exact tauri/loopback origin).
@@ -712,39 +770,7 @@ pub fn is_valid_loopback_origin(headers: &HeaderMap) -> bool {
     let Ok(raw) = origins[0].to_str() else {
         return false;
     };
-    let o = raw.trim();
-    if o.is_empty() || o.eq_ignore_ascii_case("null") {
-        return false;
-    }
-    if matches!(
-        o,
-        "tauri://localhost" | "http://tauri.localhost" | "https://tauri.localhost"
-    ) {
-        return true;
-    }
-    let Some(rest) = o.strip_prefix("http://") else {
-        return false;
-    };
-    if rest.contains('/') || rest.contains('@') || rest.contains('?') || rest.contains('#') {
-        return false;
-    }
-    if let Some(after) = rest.strip_prefix("[::1]") {
-        return after.is_empty()
-            || after
-                .strip_prefix(':')
-                .is_some_and(|p| p.parse::<u16>().is_ok());
-    }
-    let (host, port_opt) = match rest.split_once(':') {
-        Some((h, p)) => (h, Some(p)),
-        None => (rest, None),
-    };
-    if host != "127.0.0.1" && host != "localhost" {
-        return false;
-    }
-    match port_opt {
-        None => true,
-        Some(p) => !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()) && p.parse::<u16>().is_ok(),
-    }
+    crate::biosuite_push::validate_loopback_origin(&[raw])
 }
 
 /// Pre-auth admission check executed BEFORE body read or MCP dispatch.
@@ -768,10 +794,7 @@ pub fn check_http_admission(
     let Ok(auth_str) = auths[0].to_str() else {
         return Err(StatusCode::UNAUTHORIZED);
     };
-    let Some(provided) = auth_str.strip_prefix("Bearer ") else {
-        return Err(StatusCode::UNAUTHORIZED);
-    };
-    if !constant_time_eq(provided.as_bytes(), expected_token.as_bytes()) {
+    if !crate::biosuite_push::verify_bearer_auth_header(&[auth_str], expected_token) {
         return Err(StatusCode::UNAUTHORIZED);
     }
     Ok(())
@@ -823,6 +846,7 @@ pub async fn run_http(
     ));
     let token = Arc::new(bearer_token);
     let active_conns = Arc::new(AtomicUsize::new(0));
+    let push_replays = Arc::new(Mutex::new(crate::biosuite_push::PushReplayCache::default()));
 
     eprintln!(
         "FigSmith headless MCP Streamable HTTP listening on http://127.0.0.1:{bound_port}/mcp (loopback-only, pre-auth Host/Origin 403 + Bearer 401)"
@@ -841,6 +865,7 @@ pub async fn run_http(
         let svc = Arc::clone(&mcp_service);
         let tok = Arc::clone(&token);
         let h_ref = Arc::clone(&harness);
+        let replays_ref = Arc::clone(&push_replays);
 
         tokio::spawn(async move {
             let _guard = guard;
@@ -848,6 +873,7 @@ pub async fn run_http(
                 let svc = Arc::clone(&svc);
                 let tok = Arc::clone(&tok);
                 let h_ref = Arc::clone(&h_ref);
+                let replays_ref = Arc::clone(&replays_ref);
                 async move {
                     if let Err(code) =
                         check_http_admission(peer_addr.ip(), req.headers(), bound_port, &tok)
@@ -876,9 +902,54 @@ pub async fn run_http(
                                 "version": 1,
                                 "cliVersion": crate::CLI_VERSION,
                                 "privacyMode": policy,
-                                "protocols": ["figsmith-panel-push-v1"],
+                                "protocols": ["figsmith-panel-push-v1", "osi-handoff-v2"],
                             }),
                         ));
+                    }
+
+                    if path == "/api/biosuite/push" {
+                        if req.method() != hyper::Method::POST {
+                            return Ok(plain_response(
+                                StatusCode::METHOD_NOT_ALLOWED,
+                                json!({"error": {"code": "METHOD_NOT_ALLOWED"}}),
+                            ));
+                        }
+                        if let Some(cl) = req
+                            .headers()
+                            .get(header::CONTENT_LENGTH)
+                            .and_then(|v| v.to_str().ok())
+                            .and_then(|s| s.trim().parse::<usize>().ok())
+                        {
+                            if cl > crate::biosuite_push::MAX_PUSH_REQUEST_BYTES {
+                                return Ok(plain_response(
+                                    StatusCode::PAYLOAD_TOO_LARGE,
+                                    json!({"error": {"code": "LIMIT"}}),
+                                ));
+                            }
+                        }
+                        let limited = http_body_util::Limited::new(
+                            req.into_body(),
+                            crate::biosuite_push::MAX_PUSH_REQUEST_BYTES,
+                        );
+                        let collected = match limited.collect().await {
+                            Ok(c) => c.to_bytes(),
+                            Err(_) => {
+                                return Ok(plain_response(
+                                    StatusCode::PAYLOAD_TOO_LARGE,
+                                    json!({"error": {"code": "LIMIT"}}),
+                                ));
+                            }
+                        };
+                        let outcome = crate::biosuite_push::process_verified_panel_push(
+                            &collected,
+                            &replays_ref,
+                            &h_ref,
+                        );
+                        let code = StatusCode::from_u16(outcome.status_code)
+                            .unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);
+                        let parsed = serde_json::from_str::<Value>(&outcome.json_body)
+                            .unwrap_or_else(|_| json!({}));
+                        return Ok(plain_response(code, parsed));
                     }
 
                     if path == "/mcp" {

@@ -462,14 +462,15 @@ pub fn parse_runtime(bytes: &[u8]) -> Result<Runtime, Failure> {
     Ok(rt)
 }
 
-/// Constant-time token comparison (bearer auth).
+/// Constant-time token comparison (bearer auth; full `usize` length check + `black_box`).
 pub fn tokens_equal(a: &str, b: &str) -> bool {
     let (a, b) = (a.as_bytes(), b.as_bytes());
-    let mut diff = (a.len() ^ b.len()) as u8;
-    for i in 0..a.len().max(b.len()) {
-        diff |= a.get(i).copied().unwrap_or(0) ^ b.get(i).copied().unwrap_or(0);
+    let mut diff: usize = std::hint::black_box(a.len() ^ b.len());
+    for i in 0..b.len() {
+        let ab = if i < a.len() { a[i] } else { 0 };
+        diff |= usize::from(std::hint::black_box(ab ^ b[i]));
     }
-    diff == 0
+    std::hint::black_box(diff) == 0
 }
 
 // ---------------------------------------------------------------------------------------------

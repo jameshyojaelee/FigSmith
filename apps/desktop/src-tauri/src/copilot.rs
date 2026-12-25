@@ -749,7 +749,7 @@ pub fn build_stdin_payload(
     let mut out = String::with_capacity(user_prompt.len() + 2048);
     out.push_str("# FigSmith Desktop Studio — Live MCP Session\n");
     out.push_str(&format!("- Local MCP server connected: {mcp_http_url}\n"));
-    out.push_str("- You have FigSmith's 34 vetted-vector MCP tools connected directly to the live Desktop canvas. Every tool edit updates Studio in real time.\n");
+    out.push_str("- You have FigSmith's 35 vetted-vector MCP tools connected directly to the live Desktop canvas. Every tool edit updates Studio in real time.\n");
     out.push_str("- Build immediately using your FigSmith MCP tools; do NOT stall asking questions when standard scientific defaults work. Briefly state your assumptions and Reviewer #2 status in your final summary.\n");
     out.push_str("- New diagram vs edit existing: When the user asks to create/make/draw a NEW figure or workflow and the open canvas holds an unrelated existing figure, call `create_journal_plate` with a fresh slug `documentId` (e.g. `crispri-pooled-screen`); Studio will automatically open it in a new tab without touching the user's open tab. When the user asks to edit, restyle, or audit the currently open figure, use its `documentId` and `rev`.\n");
     out.push_str("- Key tool rules:\n");

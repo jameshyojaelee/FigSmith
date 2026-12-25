@@ -603,6 +603,64 @@ pub fn run_audit(
     auditor::audit(doc, target, &inputs)
 }
 
+/// Evaluate a structured `osi.preflight/1` journal preflight report with full native font shaping,
+/// glyph coverage, linked-SVG inspection, and workspace provenance verification.
+#[allow(clippy::too_many_arguments)]
+pub fn run_preflight_report(
+    doc: &FigSmithDocV1,
+    rev: u32,
+    preset_override: Option<&str>,
+    target: Target,
+    opts: figsmith_core::preflight::PreflightOptions,
+    ws: &Workspace,
+    encoded: Option<EncodedOutput>,
+    portable_snapshot: bool,
+) -> Result<figsmith_core::preflight::OsiPreflightReportV1, Failure> {
+    let preset_slug = preset_override.unwrap_or_else(|| doc.journal_preset.as_str());
+    let preset_spec = figsmith_core::preflight::resolve_preflight_preset(preset_slug)
+        .ok_or_else(|| Failure::invalid("/preset"))?;
+    let measured_encoded = encoded.or_else(|| {
+        let render_in = crate::render::RenderInputs {
+            catalog: None,
+            workspace: Some(ws),
+            overlay: crate::render::Overlay::None,
+            report: None,
+        };
+        let low = crate::render::lower(doc, &render_in).ok()?;
+        let plos = preset_spec.journal == "PLOS"
+            && target.format == figsmith_core::auditor::TargetFormat::Tiff;
+        crate::render::encode(
+            doc,
+            &low.svg,
+            crate::render::ExportKind::from_target(target, plos),
+            target.dpi,
+            false,
+        )
+        .ok()
+        .map(|e| e.output())
+    });
+    let sources = WorkspaceSources { ws, doc };
+    let art = CachedSvgInspector { ws };
+    let scanner = WorkspaceDuplicationScanner { ws };
+    let inputs = AuditInputs {
+        rev,
+        text_metrics: Some(&ShapedMetrics),
+        glyphs: Some(&BundledGlyphs),
+        linked_art: Some(&art),
+        sources: Some(&sources),
+        scanner: Some(&scanner),
+        encoded: measured_encoded,
+        portable_snapshot,
+    };
+    Ok(figsmith_core::preflight::evaluate_preflight_report(
+        doc,
+        preset_spec,
+        target,
+        &inputs,
+        opts,
+    ))
+}
+
 /// Apply native Report.fix IDs through core `apply_fixes`, rerunning all rules.
 pub fn apply_fixes(
     branch: &mut Branch,

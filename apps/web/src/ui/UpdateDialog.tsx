@@ -190,7 +190,7 @@ export function UpdateDialog() {
             </div>
           ) : (
             <div className="card" style={{ padding: "12px" }}>
-              <strong>FigSmith Desktop v0.2.1</strong>
+              <strong>FigSmith Desktop v0.3.0</strong>
               <small className="muted" style={{ display: "block", marginTop: 6 }}>
                 Checks cryptographic Ed25519-signed bundles from GitHub Releases.
               </small>

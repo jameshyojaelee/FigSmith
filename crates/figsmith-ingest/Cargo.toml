@@ -8,7 +8,7 @@ description = "V1.0 native-SVG corpus ingestion, normalization, split-backdrop Q
 repository.workspace = true
 
 [dependencies]
-figsmith-svg = { version = "0.2.1", path = "../figsmith-svg" }
+figsmith-svg = { version = "0.3.0", path = "../figsmith-svg" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

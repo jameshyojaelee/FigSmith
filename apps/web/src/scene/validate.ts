@@ -23,7 +23,15 @@ const HASH_RE = /^[0-9a-f]{64}$/;
 const PAINT_RE = /^(#[0-9A-F]{6}|slot[1-6]|stroke)$/;
 const CTRL_RE = /[\x00-\x1F\x7F-\x9F]/;
 const MULTILINE_CTRL_RE = /[\x00-\x09\x0B-\x1F\x7F-\x9F]/;
+const FONT_FAMILY_RE = /^[A-Za-z0-9 _.\-+]{1,64}$/;
 const MAX_ABS = 100000;
+/** Maximum total expanded nodes across nested repeats and symbol references (matches Rust `instances::MAX_EXPANDED_NODES`). */
+export const MAX_EXPANDED_NODES = 20_000;
+export const MAX_EXPANDED_INSTANCES = MAX_EXPANDED_NODES;
+
+function ownGet<T>(map: Record<string, T> | undefined, key: string): T | undefined {
+  return map && Object.hasOwn(map, key) ? map[key] : undefined;
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -99,9 +107,9 @@ function obj(shape: Record<string, Spec>, optional: string[] = []): Spec {
   const keys = Object.keys(shape);
   return (v, p) => {
     if (!isObj(v)) return fail("expected object", p);
-    for (const k of Object.keys(v)) if (!(k in shape)) fail(`unknown field "${k}"`, `${p}/${escapePointer(k)}`);
+    for (const k of Object.keys(v)) if (!Object.hasOwn(shape, k)) fail(`unknown field "${k}"`, `${p}/${escapePointer(k)}`);
     for (const k of keys) {
-      if (!(k in v)) {
+      if (!Object.hasOwn(v, k)) {
         if (optional.includes(k)) continue;
         fail(`missing field "${k}"`, `${p}/${escapePointer(k)}`);
       }
@@ -120,9 +128,26 @@ const record = (s: Spec): Spec => (v, p) => {
 const point = tuple(mm, mm);
 const box = obj({ x: mm, y: mm, w: mmNonNeg, h: mmNonNeg });
 const size = tuple(int(1), int(1));
-const base = { id, name: str, visible: bool, locked: bool, opacity: unit, creditIds: (v: unknown, p: string) => { arr(id)(v, p); uniqueSorted(v, p); } };
-const pose = { originMm: point, rotationDeg: deg, scale: num({ min: 0.000001, max: 10000, minExclusive: false }), flipX: bool, flipY: bool, shadow: bool };
-const POSE_OPT = ["flipX", "flipY", "shadow"];
+const blendMode = lit("normal", "multiply", "screen", "overlay", "darken", "lighten");
+const base = {
+  id, name: str, visible: bool, locked: bool, opacity: unit,
+  creditIds: (v: unknown, p: string) => { arr(id)(v, p); uniqueSorted(v, p); },
+  blendMode,
+};
+const BASE_OPT = ["blendMode"];
+const pose = {
+  originMm: point,
+  rotationDeg: deg,
+  scale: num({ min: 0.000001, max: 10000, minExclusive: false }),
+  scaleX: num({ min: 0, max: 1000, minExclusive: true }),
+  scaleY: num({ min: 0, max: 1000, minExclusive: true }),
+  skewXDeg: num({ min: -80, max: 80, places: 3 }),
+  skewYDeg: num({ min: -80, max: 80, places: 3 }),
+  flipX: bool,
+  flipY: bool,
+  shadow: bool,
+};
+const POSE_OPT = [...BASE_OPT, "scaleX", "scaleY", "skewXDeg", "skewYDeg", "flipX", "flipY", "shadow"];
 const spine = obj({
   start: point,
   segments: arr(obj({ c1: point, c2: point, end: point }), 1, 256),
@@ -150,6 +175,125 @@ const pathAnchor = obj(
 const strokeMarker = lit("none", "arrow", "tbar", "circle", "diamond");
 const dashArr = arr(num({ min: 0.001, max: 1000, places: 3 }), 0, 32);
 const artboardGuide = obj({ id, axis: lit("x", "y"), posMm: mm });
+
+const gradientStop = obj({ offset: unit, color: paint, opacity: unit }, ["opacity"]);
+const gradientStops: Spec = (v, p) => {
+  arr(gradientStop, 2, 16)(v, p);
+  const stops = v as { offset: number }[];
+  for (let i = 1; i < stops.length; i++) {
+    if (stops[i].offset < stops[i - 1].offset) fail("gradient stop offsets must be monotonic non-decreasing", `${p}/${i}/offset`);
+  }
+};
+const linearGradientSpec = obj({
+  kind: lit("linear"),
+  angleDeg: num({ min: -180, max: 360, places: 3 }),
+  stops: gradientStops,
+});
+const radialGradientSpec = obj(
+  {
+    kind: lit("radial"),
+    cx: unit,
+    cy: unit,
+    fx: unit,
+    fy: unit,
+    r: num({ min: 0, max: 1, minExclusive: true }),
+    stops: gradientStops,
+  },
+  ["cx", "cy", "fx", "fy", "r"],
+);
+const fillGradient: Spec = (v, p) => {
+  if (!isObj(v)) return fail("expected gradient object", p);
+  if (v.kind === "linear") linearGradientSpec(v, p);
+  else if (v.kind === "radial") radialGradientSpec(v, p);
+  else fail(`unknown fillGradient kind "${String(v.kind)}"`, `${p}/kind`);
+};
+const fillPattern = obj(
+  {
+    kind: lit("hatch45", "hatch135", "crosshatch", "dots", "horizontal", "vertical"),
+    color: paint,
+    background: nullable(paint),
+    spacingMm: num({ min: 0, max: 20, places: 3, minExclusive: true }),
+    strokePt: pt,
+  },
+  ["background", "strokePt"],
+);
+const extraStroke = obj(
+  {
+    stroke: paint,
+    strokePt: pt,
+    dash: arr(num({ min: 0.001, max: 1000, places: 3 }), 0, 16),
+    opacity: unit,
+    underFill: bool,
+  },
+  ["dash", "opacity", "underFill"],
+);
+const extraStrokes = arr(extraStroke, 0, 8);
+const normRectBase = obj({
+  x: unit,
+  y: unit,
+  w: num({ min: 0, max: 1, minExclusive: true }),
+  h: num({ min: 0, max: 1, minExclusive: true }),
+});
+const normRect: Spec = (v, p) => {
+  normRectBase(v, p);
+  const r = v as { x: number; y: number; w: number; h: number };
+  if (r.x + r.w > 1.0001) fail("normRect x + w exceeds 1", p);
+  if (r.y + r.h > 1.0001) fail("normRect y + h exceeds 1", p);
+};
+const zoomSource = obj(
+  {
+    panelId: id,
+    rectNorm: normRect,
+    showCalloutLines: bool,
+    stroke: paint,
+    strokePt: pt,
+  },
+  ["showCalloutLines", "stroke", "strokePt"],
+);
+const subPath = obj({ anchors: arr(pathAnchor, 2, 4096), closed: bool });
+const fontFamilySpec: Spec = (v, p) => {
+  if (typeof v !== "string" || !FONT_FAMILY_RE.test(v) || v.trim().length === 0) {
+    fail("invalid fontFamily", p);
+  }
+};
+const repeatRadialSpec = obj(
+  {
+    kind: lit("radial"),
+    count: int(2, 64),
+    radiusMm: mmNonNeg,
+    startAngleDeg: num({ min: -180, max: 360, places: 3 }),
+    rotateItems: bool,
+  },
+  ["startAngleDeg", "rotateItems"],
+);
+const repeatGridBase = obj({
+  kind: lit("grid"),
+  rows: int(1, 32),
+  cols: int(1, 32),
+  gapXMm: num({ min: -1000, max: 1000, places: 3 }),
+  gapYMm: num({ min: -1000, max: 1000, places: 3 }),
+});
+const repeatGridSpec: Spec = (v, p) => {
+  repeatGridBase(v, p);
+  const g = v as { rows: number; cols: number };
+  if (g.rows * g.cols > 256) fail("grid repeat rows * cols exceeds 256", p);
+};
+const repeatPathSpec = obj(
+  {
+    kind: lit("path"),
+    pathId: id,
+    count: int(2, 64),
+    alignTangent: bool,
+  },
+  ["alignTangent"],
+);
+const repeatSpec: Spec = (v, p) => {
+  if (!isObj(v)) return fail("expected repeat object", p);
+  if (v.kind === "radial") repeatRadialSpec(v, p);
+  else if (v.kind === "grid") repeatGridSpec(v, p);
+  else if (v.kind === "path") repeatPathSpec(v, p);
+  else fail(`unknown repeat kind "${String(v.kind)}"`, `${p}/kind`);
+};
 
 const NODE_SPECS: Record<SceneNode["type"], Spec> = {
   icon: obj(
@@ -203,21 +347,39 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       bendMm: num({ min: -120, max: 120, places: 6 }),
       badge: cleanStr(24),
     },
-    ["bendMm", "badge"],
+    [...BASE_OPT, "bendMm", "badge"],
   ),
-  text: obj({ ...base, ...pose, type: lit("text"), runs: arr(run, 1, 256), fontPt: pt, align: lit("left", "center", "right") }, POSE_OPT),
+  text: obj(
+    {
+      ...base, ...pose, type: lit("text"), runs: arr(run, 1, 256), fontPt: pt, align: lit("left", "center", "right"),
+      fontFamily: fontFamilySpec,
+      boxWidthMm: mmPos,
+      lineHeight: num({ min: 0.8, max: 3.0 }),
+      letterSpacingEm: num({ min: -0.2, max: 1.0 }),
+      pathId: id,
+      pathOffset: unit,
+      haloHex: hex,
+      haloPt: pt,
+      outlined: bool,
+    },
+    [...POSE_OPT, "fontFamily", "boxWidthMm", "lineHeight", "letterSpacingEm", "pathId", "pathOffset", "haloHex", "haloPt", "outlined"],
+  ),
   shape: obj(
     {
       ...base, ...pose, type: lit("shape"), kind: lit("rect", "ellipse", "line", "polygon", "star", "callout", "bracket"),
       widthMm: mmNonNeg, heightMm: mmNonNeg, radiusMm: mmNonNeg,
       cornerRadiusMm: mmNonNeg,
-      fill: nullable(paint), stroke: nullable(paint), strokePt: num({ min: 0, max: 10000, places: 3 }),
+      fill: nullable(paint),
+      fillGradient,
+      fillPattern,
+      stroke: nullable(paint), strokePt: num({ min: 0, max: 10000, places: 3 }),
+      extraStrokes,
       strokeDash: lit("solid", "dashed", "dotted"),
       dash: dashArr,
       sides: int(3, 64),
       innerRadiusRatio: num({ min: 0.05, max: 0.99, places: 6 }),
     },
-    [...POSE_OPT, "cornerRadiusMm", "strokeDash", "dash", "sides", "innerRadiusRatio"],
+    [...POSE_OPT, "cornerRadiusMm", "fillGradient", "fillPattern", "extraStrokes", "strokeDash", "dash", "sides", "innerRadiusRatio"],
   ),
   vector_path: obj(
     {
@@ -227,29 +389,55 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       anchors: arr(pathAnchor, 1, 4096),
       closed: bool,
       fill: nullable(flexPaint),
+      fillGradient,
+      fillPattern,
       stroke: nullable(flexPaint),
       strokePt: num({ min: 0, max: 10000, places: 3 }),
+      extraStrokes,
       dash: dashArr,
       lineCap: lit("butt", "round", "square"),
       lineJoin: lit("miter", "round", "bevel"),
       markerStart: strokeMarker,
       markerEnd: strokeMarker,
+      subpaths: arr(subPath, 0, 64),
+      fillRule: lit("nonzero", "evenodd"),
     },
-    [...POSE_OPT, "dash", "lineCap", "lineJoin", "markerStart", "markerEnd"],
+    [...POSE_OPT, "fillGradient", "fillPattern", "extraStrokes", "dash", "lineCap", "lineJoin", "markerStart", "markerEnd", "subpaths", "fillRule"],
   ),
-  linked_panel: obj({ ...base, ...pose, type: lit("linked_panel"), sourceId: id, widthMm: mmPos, heightMm: mmPos }, POSE_OPT),
-  group: obj({ ...base, ...pose, type: lit("group"), children: arr(id), panel: nullable(obj({ frame: box, letter: str, labelPt: pt, offsetMm: point })) }, POSE_OPT),
-  scale_bar: obj({
-    ...base, type: lit("scale_bar"), panelId: id, lengthUm: num({ min: 0.000001, max: 1e9, minExclusive: false }), unit: lit("nm", "µm", "mm"),
-    corner: lit("tl", "tr", "bl", "br"), insetMm: point, ink: paint, strokePt: pt, fontPt: pt,
-  }),
+  linked_panel: obj(
+    {
+      ...base, ...pose, type: lit("linked_panel"), sourceId: id, widthMm: mmPos, heightMm: mmPos,
+      cropRect: normRect,
+      clipShape: lit("rect", "circle", "rounded_rect"),
+      clipRadiusMm: mmNonNeg,
+      zoomSource,
+    },
+    [...POSE_OPT, "cropRect", "clipShape", "clipRadiusMm", "zoomSource"],
+  ),
+  group: obj(
+    {
+      ...base, ...pose, type: lit("group"), children: arr(id),
+      panel: nullable(obj({ frame: box, letter: str, labelPt: pt, offsetMm: point })),
+      clipChildId: id,
+      symbolRef: id,
+      repeat: repeatSpec,
+    },
+    [...POSE_OPT, "clipChildId", "symbolRef", "repeat"],
+  ),
+  scale_bar: obj(
+    {
+      ...base, type: lit("scale_bar"), panelId: id, lengthUm: num({ min: 0.000001, max: 1e9, minExclusive: false }), unit: lit("nm", "µm", "mm"),
+      corner: lit("tl", "tr", "bl", "br"), insetMm: point, ink: paint, strokePt: pt, fontPt: pt,
+    },
+    BASE_OPT,
+  ),
 };
 
 const node: Spec = (v, p) => {
   if (!isObj(v)) return fail("expected node object", p);
-  const t = v.type as SceneNode["type"];
-  const s = NODE_SPECS[t];
-  if (!s) fail(`unknown node type "${String(t)}"`, `${p}/type`);
+  const t = v.type;
+  const s = typeof t === "string" && Object.hasOwn(NODE_SPECS, t) ? NODE_SPECS[t as SceneNode["type"]] : undefined;
+  if (!s) return fail(`unknown node type "${String(t)}"`, `${p}/type`);
   s(v, p);
 };
 
@@ -353,7 +541,7 @@ const MOTION_ACTION_SPECS: Record<string, Spec> = {
 const motionAction: Spec = (v, p) => {
   if (!isObj(v)) return fail("expected motion action object", p);
   const k = v.kind;
-  const s = typeof k === "string" ? MOTION_ACTION_SPECS[k] : undefined;
+  const s = typeof k === "string" && Object.hasOwn(MOTION_ACTION_SPECS, k) ? MOTION_ACTION_SPECS[k] : undefined;
   if (!s) return fail(`unknown motion action kind "${String(k)}"`, `${p}/kind`);
   s(v, p);
 };
@@ -369,6 +557,29 @@ const motionSpec = obj({
   tracks: arr(nodeTrack, 0, 4096),
 });
 
+const artboardSpec = obj(
+  {
+    id,
+    name: cleanStr(120),
+    preset: presetSpec,
+    originMm: point,
+    widthMm: mmPos,
+    heightMm: mmPos,
+    bleedMm: mmNonNeg,
+    backgroundHex: lit("#FFFFFF", "#0F172A"),
+    guides: arr(artboardGuide, 0, 256),
+  },
+  ["guides"],
+);
+const symbolDef = obj({
+  id,
+  name: cleanStr(120),
+  widthMm: mmPos,
+  heightMm: mmPos,
+  nodes: record(node),
+  rootIds: arr(id),
+});
+
 const docShape = obj(
   {
     schemaVersion: lit("figsmith-v1.0.0"), documentId: id, title: str, journalPreset: presetSpec,
@@ -381,8 +592,10 @@ const docShape = obj(
     nodes: record(node), attribution: record(credit), provenance: record(source),
     captionPanelRefs: nullable(arr(str)),
     motion: motionSpec,
+    artboards: arr(artboardSpec, 0, 64),
+    symbols: record(symbolDef),
   },
-  ["motion"],
+  ["motion", "artboards", "symbols"],
 );
 
 /** Validate shape + semantic constraints. Throws ValidationError with a JSON pointer. */
@@ -395,38 +608,69 @@ export function validateDoc(v: unknown): FigSmithDocV1 {
   return doc;
 }
 
-export function checkSemantics(doc: FigSmithDocV1): void {
-  const seenLayer = new Set<string>();
-  const placed = new Map<string, string>();
-  for (const [k, n] of Object.entries(doc.nodes)) if (n.id !== k) fail("map key must equal node id", `/nodes/${escapePointer(k)}/id`);
-  const visit = (nid: string, p: string, depth: number) => {
-    if (depth > 64) fail("depth exceeds 64", p);
-    if (!(nid in doc.nodes)) fail(`dangling reference "${nid}"`, p);
-    if (placed.has(nid)) fail(`node "${nid}" placed more than once`, p);
-    placed.set(nid, p);
-    const n = doc.nodes[nid];
-    if (n.type === "group") n.children.forEach((c, i) => visit(c, `/nodes/${escapePointer(nid)}/children/${i}`, depth + 1));
-  };
-  doc.layers.forEach((l, li) => {
-    if (seenLayer.has(l.id)) fail("duplicate layer id", `/layers/${li}/id`);
-    seenLayer.add(l.id);
-    l.roots.forEach((r, ri) => visit(r, `/layers/${li}/roots/${ri}`, 1));
-  });
-  for (const k of Object.keys(doc.nodes)) if (!placed.has(k)) fail(`node "${k}" is not placed in any layer`, `/nodes/${escapePointer(k)}`);
-  for (const n of Object.values(doc.nodes)) {
-    const p = `/nodes/${escapePointer(n.id)}`;
-    for (const c of n.creditIds) if (!(c in doc.attribution)) fail(`credit "${c}" missing from attribution ledger`, `${p}/creditIds`);
+function validateNodeSemantics(
+  doc: FigSmithDocV1,
+  nodeMap: Record<string, SceneNode>,
+  ptrPrefix: string,
+  allowDocFallback: boolean,
+): void {
+  const resolvePathTarget = (pathId: string): SceneNode | undefined =>
+    ownGet(nodeMap, pathId) ?? (allowDocFallback ? ownGet(doc.nodes, pathId) : undefined);
+
+  for (const n of Object.values(nodeMap)) {
+    const p = `${ptrPrefix}/${escapePointer(n.id)}`;
+    if (n.type !== "connector" && n.type !== "scale_bar") {
+      if (n.skewXDeg !== undefined && n.skewYDeg !== undefined) {
+        const det = 1 - Math.tan((n.skewXDeg * Math.PI) / 180) * Math.tan((n.skewYDeg * Math.PI) / 180);
+        if (det <= 0.05) {
+          fail("skewXDeg and skewYDeg produce near-singular transform", p);
+        }
+      }
+    }
+    for (const c of n.creditIds) {
+      if (!Object.hasOwn(doc.attribution, c)) fail(`credit "${c}" missing from attribution ledger`, `${p}/creditIds`);
+    }
     if (n.type === "icon") {
       if (!n.creditIds.includes(n.iconId)) fail("icon credit must be listed in creditIds", `${p}/creditIds`);
     }
     if (n.type === "connector") {
-      for (const e of [n.from, n.to]) if (!(e.nodeId in doc.nodes)) fail("connector endpoint dangling", `${p}`);
+      for (const e of [n.from, n.to]) if (!Object.hasOwn(nodeMap, e.nodeId)) fail("connector endpoint dangling", `${p}`);
       if (n.from.nodeId === n.to.nodeId && n.from.port === n.to.port) fail("connector endpoints must be distinct", p);
     }
-    if (n.type === "scale_bar" && !(n.panelId in doc.nodes)) fail("scale bar panel dangling", `${p}/panelId`);
-    if (n.type === "linked_panel" && !(n.sourceId in doc.provenance)) fail("linked panel source missing", `${p}/sourceId`);
+    if (n.type === "scale_bar" && !Object.hasOwn(nodeMap, n.panelId)) fail("scale bar panel dangling", `${p}/panelId`);
+    if (n.type === "linked_panel") {
+      if (!Object.hasOwn(doc.provenance, n.sourceId)) fail("linked panel source missing", `${p}/sourceId`);
+      if (n.zoomSource) {
+        const srcPanel = ownGet(nodeMap, n.zoomSource.panelId);
+        if (!srcPanel || srcPanel.type !== "linked_panel") {
+          fail("zoomSource.panelId must reference a linked_panel node", `${p}/zoomSource/panelId`);
+        }
+      }
+    }
+    if (n.type === "group") {
+      if (n.clipChildId !== undefined) {
+        if (!n.children.includes(n.clipChildId)) {
+          fail("clipChildId must be in group children", `${p}/clipChildId`);
+        }
+        const clipTarget = ownGet(nodeMap, n.clipChildId);
+        if (!clipTarget || (clipTarget.type !== "shape" && clipTarget.type !== "vector_path")) {
+          fail("clipChildId must reference a shape or vector_path", `${p}/clipChildId`);
+        }
+      }
+      if (n.symbolRef !== undefined) {
+        if (!doc.symbols || !Object.hasOwn(doc.symbols, n.symbolRef)) {
+          fail(`symbolRef "${n.symbolRef}" missing from doc.symbols`, `${p}/symbolRef`);
+        }
+      }
+      if (n.repeat?.kind === "path") {
+        const pathNode = resolvePathTarget(n.repeat.pathId);
+        if (!pathNode || (pathNode.type !== "vector_path" && pathNode.type !== "shape")) {
+          fail("repeat.pathId must reference a vector_path or shape", `${p}/repeat/pathId`);
+        }
+      }
+    }
     if (n.type === "microplate") {
-      if (n.sourceId !== null && !(n.sourceId in doc.provenance)) fail("plate source missing", `${p}/sourceId`);
+      if (n.sourceId !== null && !Object.hasOwn(doc.provenance, n.sourceId)) fail("plate source missing", `${p}/sourceId`);
       if (n.wells.length !== 0 && n.wells.length !== n.format) fail("well count must equal format", `${p}/wells`);
       n.wells.forEach((w, i) => {
         if ((w.status === "ok") !== (w.value !== null)) fail("only ok wells carry a value", `${p}/wells/${i}`);
@@ -443,30 +687,189 @@ export function checkSemantics(doc: FigSmithDocV1): void {
       n.docks.forEach((d, i) => {
         if (seen.has(d.iconId)) fail("at most one dock per icon", `${p}/docks/${i}`);
         seen.add(d.iconId);
-        if (doc.nodes[d.iconId]?.type !== "icon") fail("dock must reference an icon node", `${p}/docks/${i}/iconId`);
+        if (ownGet(nodeMap, d.iconId)?.type !== "icon") fail("dock must reference an icon node", `${p}/docks/${i}/iconId`);
       });
     }
     if (n.type === "shape") {
-      const visibleStroke = n.stroke !== null && n.strokePt > 0;
+      const visibleFill = n.fill !== null || n.fillGradient !== undefined || n.fillPattern !== undefined;
+      const visibleStroke = (n.stroke !== null && n.strokePt > 0) || Boolean(n.extraStrokes?.some((es) => es.strokePt > 0));
       if (n.kind === "line") {
         if (!visibleStroke) fail("line requires a visible stroke", `${p}/stroke`);
         if (n.widthMm === 0 && n.heightMm === 0) fail("line cannot have zero length", `${p}/widthMm`);
       } else {
-        if (n.fill === null && !visibleStroke) fail("shape requires a visible fill or stroke", p);
+        if (!visibleFill && !visibleStroke) fail("shape requires a visible fill or stroke", p);
         if (n.widthMm === 0 || n.heightMm === 0) fail("only lines may have a zero dimension", p);
       }
       if (n.kind !== "rect" && n.kind !== "callout" && n.radiusMm !== 0) fail("radius only for rectangles", `${p}/radiusMm`);
       if (n.radiusMm > Math.min(n.widthMm, n.heightMm) / 2 + 1e-9) fail("radius exceeds half the shorter side", `${p}/radiusMm`);
     }
     if (n.type === "vector_path") {
-      const visibleStroke = n.stroke !== null && n.strokePt > 0;
-      if (n.fill === null && !visibleStroke) fail("vector_path requires a visible fill or stroke", p);
+      const visibleFill = n.fill !== null || n.fillGradient !== undefined || n.fillPattern !== undefined;
+      const visibleStroke = (n.stroke !== null && n.strokePt > 0) || Boolean(n.extraStrokes?.some((es) => es.strokePt > 0));
+      if (!visibleFill && !visibleStroke) fail("vector_path requires a visible fill or stroke", p);
     }
-    if (n.type === "text" && !n.runs.some((r) => r.text.length > 0)) fail("text needs a nonempty run", `${p}/runs`);
+    if (n.type === "text") {
+      if (!n.runs.some((r) => r.text.length > 0)) fail("text needs a nonempty run", `${p}/runs`);
+      if (n.pathId !== undefined) {
+        const pathNode = resolvePathTarget(n.pathId);
+        if (!pathNode || (pathNode.type !== "vector_path" && pathNode.type !== "shape")) {
+          fail("text.pathId must reference a vector_path or shape", `${p}/pathId`);
+        }
+      }
+    }
+  }
+}
+
+export function checkSemantics(doc: FigSmithDocV1): void {
+  const seenLayer = new Set<string>();
+  const placed = new Map<string, string>();
+  for (const [k, n] of Object.entries(doc.nodes)) if (n.id !== k) fail("map key must equal node id", `/nodes/${escapePointer(k)}/id`);
+  const visit = (nid: string, p: string, depth: number) => {
+    if (depth > 64) fail("depth exceeds 64", p);
+    if (!Object.hasOwn(doc.nodes, nid)) fail(`dangling reference "${nid}"`, p);
+    if (placed.has(nid)) fail(`node "${nid}" placed more than once`, p);
+    placed.set(nid, p);
+    const n = doc.nodes[nid];
+    if (n.type === "group") n.children.forEach((c, i) => visit(c, `/nodes/${escapePointer(nid)}/children/${i}`, depth + 1));
+  };
+  doc.layers.forEach((l, li) => {
+    if (seenLayer.has(l.id)) fail("duplicate layer id", `/layers/${li}/id`);
+    seenLayer.add(l.id);
+    l.roots.forEach((r, ri) => visit(r, `/layers/${li}/roots/${ri}`, 1));
+  });
+  for (const k of Object.keys(doc.nodes)) if (!placed.has(k)) fail(`node "${k}" is not placed in any layer`, `/nodes/${escapePointer(k)}`);
+
+  validateNodeSemantics(doc, doc.nodes, "/nodes", false);
+
+  const symbolNodeIds = new Set<string>();
+  if (doc.symbols) {
+    for (const [sk, sym] of Object.entries(doc.symbols)) {
+      const sp = `/symbols/${escapePointer(sk)}`;
+      if (sym.id !== sk) fail("symbol map key must equal symbol id", `${sp}/id`);
+      for (const [nk, n] of Object.entries(sym.nodes)) {
+        if (n.id !== nk) fail("symbol node map key must equal node id", `${sp}/nodes/${escapePointer(nk)}/id`);
+        symbolNodeIds.add(nk);
+      }
+      const symPlaced = new Set<string>();
+      const visitSym = (nid: string, p: string, depth: number) => {
+        if (depth > 64) fail("symbol node depth exceeds 64", p);
+        if (!Object.hasOwn(sym.nodes, nid)) fail(`dangling symbol node reference "${nid}"`, p);
+        if (symPlaced.has(nid)) fail(`symbol node "${nid}" placed more than once`, p);
+        symPlaced.add(nid);
+        const n = sym.nodes[nid];
+        if (n.type === "group") {
+          n.children.forEach((c, i) => visitSym(c, `${sp}/nodes/${escapePointer(nid)}/children/${i}`, depth + 1));
+        }
+      };
+      sym.rootIds.forEach((rid, ri) => visitSym(rid, `${sp}/rootIds/${ri}`, 1));
+      for (const nk of Object.keys(sym.nodes)) {
+        if (!symPlaced.has(nk)) fail(`symbol node "${nk}" is not placed in rootIds`, `${sp}/nodes/${escapePointer(nk)}`);
+      }
+      validateNodeSemantics(doc, sym.nodes, `${sp}/nodes`, true);
+    }
+    // Cycle detection across symbols
+    const visiting = new Set<string>();
+    const visited = new Set<string>();
+    const checkCycle = (symId: string, ptr: string) => {
+      if (visited.has(symId)) return;
+      if (visiting.has(symId)) fail(`recursive symbol cycle involving "${symId}"`, ptr);
+      visiting.add(symId);
+      const sym = ownGet(doc.symbols, symId);
+      if (sym) {
+        for (const n of Object.values(sym.nodes)) {
+          if (n.type === "group" && n.symbolRef) {
+            checkCycle(n.symbolRef, `/symbols/${escapePointer(symId)}/nodes/${escapePointer(n.id)}/symbolRef`);
+          }
+        }
+      }
+      visiting.delete(symId);
+      visited.add(symId);
+    };
+    for (const symId of Object.keys(doc.symbols)) {
+      checkCycle(symId, `/symbols/${escapePointer(symId)}`);
+    }
+  }
+
+  const referencedSourceIds = new Set<string>();
+  const collectRefs = (nodeMap: Record<string, SceneNode>) => {
+    for (const n of Object.values(nodeMap)) {
+      if (n.type === "linked_panel") referencedSourceIds.add(n.sourceId);
+      if (n.type === "microplate" && n.sourceId) referencedSourceIds.add(n.sourceId);
+    }
+  };
+  collectRefs(doc.nodes);
+  if (doc.symbols) {
+    for (const sym of Object.values(doc.symbols)) collectRefs(sym.nodes);
   }
   for (const [k, s] of Object.entries(doc.provenance)) {
-    if (!(k in doc.nodes)) fail("provenance key must match an owning node", `/provenance/${escapePointer(k)}`);
+    if (!Object.hasOwn(doc.nodes, k) && !symbolNodeIds.has(k) && !referencedSourceIds.has(k)) {
+      fail("provenance key must match an owning node", `/provenance/${escapePointer(k)}`);
+    }
     void s;
+  }
+
+  // Expanded node DoS budget across nested repeats and symbol references (exact 1:1 match with displayList & Rust 20,000 cap).
+  const capAdd = (a: number, b: number) => Math.min(MAX_EXPANDED_NODES + 1, a + b);
+  const capMul = (a: number, b: number) => Math.min(MAX_EXPANDED_NODES + 1, a * b);
+  const repeatFactor = (n: SceneNode): number => {
+    if (n.type !== "group" || !n.repeat) return 1;
+    if (n.repeat.kind === "grid") return n.repeat.rows * n.repeat.cols;
+    return n.repeat.count;
+  };
+  const symCostCache = new Map<string, number>();
+  const nodeExpandedCost = (nid: string, nodeMap: Record<string, SceneNode>): number => {
+    const n = ownGet(nodeMap, nid);
+    if (!n) return 0;
+    if (n.type !== "group") return 1;
+    let inner = 0;
+    for (const c of n.children) inner = capAdd(inner, nodeExpandedCost(c, nodeMap));
+    if (n.symbolRef) {
+      inner = capAdd(inner, symbolExpandedCost(n.symbolRef));
+    }
+    const rep = repeatFactor(n);
+    return capAdd(1, capMul(rep, inner));
+  };
+  const symbolExpandedCost = (symId: string): number => {
+    const cached = symCostCache.get(symId);
+    if (cached !== undefined) return cached;
+    const sym = ownGet(doc.symbols, symId);
+    if (!sym) return 0;
+    let cost = 0;
+    for (const rid of sym.rootIds) cost = capAdd(cost, nodeExpandedCost(rid, sym.nodes));
+    symCostCache.set(symId, cost);
+    return cost;
+  };
+  if (doc.symbols) {
+    for (const symId of Object.keys(doc.symbols)) {
+      if (symbolExpandedCost(symId) > MAX_EXPANDED_NODES) {
+        fail(`expanded repeat/symbol node count exceeds ${MAX_EXPANDED_NODES}`, `/symbols/${escapePointer(symId)}`);
+      }
+    }
+  }
+  let totalExpanded = 0;
+  for (let li = 0; li < doc.layers.length; li++) {
+    const l = doc.layers[li];
+    for (let ri = 0; ri < l.roots.length; ri++) {
+      totalExpanded = capAdd(totalExpanded, nodeExpandedCost(l.roots[ri], doc.nodes));
+      if (totalExpanded > MAX_EXPANDED_NODES) {
+        fail(`expanded repeat/symbol node count exceeds ${MAX_EXPANDED_NODES}`, `/layers/${li}/roots/${ri}`);
+      }
+    }
+  }
+
+  if (doc.artboards) {
+    const seenAb = new Set<string>();
+    doc.artboards.forEach((ab, i) => {
+      if (seenAb.has(ab.id)) fail(`duplicate artboard id "${ab.id}"`, `/artboards/${i}/id`);
+      seenAb.add(ab.id);
+      if (ab.guides) {
+        const seenG = new Set<string>();
+        ab.guides.forEach((g, gi) => {
+          if (seenG.has(g.id)) fail(`duplicate guide id "${g.id}"`, `/artboards/${i}/guides/${gi}/id`);
+          seenG.add(g.id);
+        });
+      }
+    });
   }
   if (doc.motion) {
     const m = doc.motion;
@@ -485,7 +888,7 @@ export function checkSemantics(doc: FigSmithDocV1): void {
         b.spotlight.nodeIds.forEach((nid, j) => {
           if (seenSpot.has(nid)) fail(`duplicate spotlight node "${nid}"`, `${bp}/spotlight/nodeIds/${j}`);
           seenSpot.add(nid);
-          if (!(nid in doc.nodes)) fail(`spotlight references dangling node "${nid}"`, `${bp}/spotlight/nodeIds/${j}`);
+          if (!Object.hasOwn(doc.nodes, nid)) fail(`spotlight references dangling node "${nid}"`, `${bp}/spotlight/nodeIds/${j}`);
         });
       }
     });
@@ -495,8 +898,8 @@ export function checkSemantics(doc: FigSmithDocV1): void {
       const tp = `/motion/tracks/${i}`;
       if (seenTrackNodes.has(tr.nodeId)) fail(`duplicate motion track for node "${tr.nodeId}"`, `${tp}/nodeId`);
       seenTrackNodes.add(tr.nodeId);
-      const targetNode = doc.nodes[tr.nodeId];
-      if (!targetNode) fail(`motion track references dangling node "${tr.nodeId}"`, `${tp}/nodeId`);
+      const targetNode = ownGet(doc.nodes, tr.nodeId);
+      if (!targetNode) return fail(`motion track references dangling node "${tr.nodeId}"`, `${tp}/nodeId`);
       tr.actions.forEach((a, j) => {
         totalActions++;
         const ap = `${tp}/actions/${j}`;

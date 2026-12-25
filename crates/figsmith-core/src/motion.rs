@@ -1376,6 +1376,14 @@ mod tests {
                 dash: None,
                 sides: None,
                 inner_radius_ratio: None,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: None,
             }),
         );
         doc.layers[0].roots.push(id("box-1"));
@@ -1631,6 +1639,11 @@ mod tests {
                 head: Paint::new("slot1").unwrap(),
                 tail: Paint::new("slot2").unwrap(),
                 docks: vec![],
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
             }),
         );
         doc.nodes.insert(
@@ -1655,6 +1668,11 @@ mod tests {
                 bp_per_turn: 10.5,
                 rungs: true,
                 strands: [Paint::new("slot1").unwrap(), Paint::new("slot2").unwrap()],
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
             }),
         );
         doc.layers[0].roots.push(id("mem-1"));

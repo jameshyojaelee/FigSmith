@@ -38,10 +38,76 @@ export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: Cr
         break;
       case "remove": {
         delete doc.nodes[e.nodeId];
-        delete doc.provenance[e.nodeId];
+        const sourceStillUsed =
+          Object.values(doc.nodes).some(
+            (n) => (n.type === "linked_panel" || n.type === "microplate") && n.sourceId === e.nodeId,
+          ) ||
+          Object.values(doc.symbols ?? {}).some((sym) =>
+            Object.values(sym.nodes).some(
+              (n) => (n.type === "linked_panel" || n.type === "microplate") && n.sourceId === e.nodeId,
+            ),
+          );
+        if (!sourceStillUsed) delete doc.provenance[e.nodeId];
         doc.layers = doc.layers.map((l) => (l.roots.includes(e.nodeId) ? { ...l, roots: l.roots.filter((r) => r !== e.nodeId) } : l));
         for (const n of Object.values(doc.nodes)) {
-          if (n.type === "group" && n.children.includes(e.nodeId)) doc.nodes[n.id] = { ...n, children: n.children.filter((c) => c !== e.nodeId) };
+          if (n.type === "group") {
+            const hasChild = n.children.includes(e.nodeId);
+            const hasClip = n.clipChildId === e.nodeId;
+            const hasPathRepeat = n.repeat?.kind === "path" && n.repeat.pathId === e.nodeId;
+            if (hasChild || hasClip || hasPathRepeat) {
+              const next = { ...n };
+              if (hasChild) next.children = n.children.filter((c) => c !== e.nodeId);
+              if (hasClip) delete next.clipChildId;
+              if (hasPathRepeat) delete next.repeat;
+              doc.nodes[n.id] = next;
+            }
+          } else if (n.type === "text" && n.pathId === e.nodeId) {
+            const next = { ...n };
+            delete next.pathId;
+            delete next.pathOffset;
+            doc.nodes[n.id] = next;
+          } else if (n.type === "linked_panel" && n.zoomSource?.panelId === e.nodeId) {
+            const next = { ...n };
+            delete next.zoomSource;
+            doc.nodes[n.id] = next;
+          }
+        }
+        if (doc.symbols) {
+          let symbolsCloned = false;
+          let nextSymbols = doc.symbols;
+          for (const [sk, sym] of Object.entries(doc.symbols)) {
+            if (Object.hasOwn(sym.nodes, e.nodeId)) continue;
+            let symNodesCloned = false;
+            let nextSymNodes = sym.nodes;
+            for (const sn of Object.values(sym.nodes)) {
+              if (sn.type === "text" && sn.pathId === e.nodeId) {
+                if (!symNodesCloned) {
+                  nextSymNodes = { ...sym.nodes };
+                  symNodesCloned = true;
+                }
+                const next = { ...sn };
+                delete next.pathId;
+                delete next.pathOffset;
+                nextSymNodes[sn.id] = next;
+              } else if (sn.type === "group" && sn.repeat?.kind === "path" && sn.repeat.pathId === e.nodeId) {
+                if (!symNodesCloned) {
+                  nextSymNodes = { ...sym.nodes };
+                  symNodesCloned = true;
+                }
+                const next = { ...sn };
+                delete next.repeat;
+                nextSymNodes[sn.id] = next;
+              }
+            }
+            if (symNodesCloned) {
+              if (!symbolsCloned) {
+                nextSymbols = { ...doc.symbols };
+                symbolsCloned = true;
+              }
+              nextSymbols[sk] = { ...sym, nodes: nextSymNodes };
+            }
+          }
+          if (symbolsCloned) doc.symbols = nextSymbols;
         }
         if (doc.motion) {
           const prunedTracks = doc.motion.tracks.filter((tr) => tr.nodeId !== e.nodeId);
@@ -78,14 +144,36 @@ export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: Cr
           doc.motion = e.motion;
         }
         break;
+      case "symbols":
+        if (!e.symbols || Object.keys(e.symbols).length === 0) {
+          delete doc.symbols;
+        } else {
+          doc.symbols = e.symbols;
+        }
+        break;
+      case "artboards":
+        if (!e.artboards || e.artboards.length === 0) {
+          delete doc.artboards;
+        } else {
+          doc.artboards = e.artboards;
+        }
+        break;
     }
   }
-  // Credit ledger: referenced records only; core resolves new icon credits.
+  // Credit ledger: referenced records only (including symbols); core resolves new icon credits.
   const referenced = new Set<Id>();
   for (const n of Object.values(doc.nodes)) n.creditIds.forEach((c) => referenced.add(c));
+  if (doc.symbols) {
+    for (const sym of Object.values(doc.symbols)) {
+      for (const n of Object.values(sym.nodes)) n.creditIds.forEach((c) => referenced.add(c));
+    }
+  }
   const ledger: Record<Id, Credit> = {};
   for (const id of [...referenced].sort()) {
-    const c = doc.attribution[id] ?? base.attribution[id] ?? resolveCredit(id);
+    const c =
+      (Object.hasOwn(doc.attribution, id) ? doc.attribution[id] : undefined) ??
+      (Object.hasOwn(base.attribution, id) ? base.attribution[id] : undefined) ??
+      resolveCredit(id);
     if (c) ledger[id] = c;
   }
   if (themeChanged) {
@@ -178,6 +266,12 @@ export class DocStore {
     const motionChanged =
       this._doc.motion !== next.motion &&
       JSON.stringify(this._doc.motion ?? null) !== JSON.stringify(next.motion ?? null);
+    const symbolsChanged =
+      this._doc.symbols !== next.symbols &&
+      JSON.stringify(this._doc.symbols ?? null) !== JSON.stringify(next.symbols ?? null);
+    const artboardsChanged =
+      this._doc.artboards !== next.artboards &&
+      JSON.stringify(this._doc.artboards ?? null) !== JSON.stringify(next.artboards ?? null);
     const meta =
       this._doc.title !== next.title ||
       this._doc.journalPreset !== next.journalPreset ||
@@ -185,7 +279,9 @@ export class DocStore {
       this._doc.layers !== next.layers ||
       this._doc.captionPanelRefs !== next.captionPanelRefs ||
       this._doc.theme !== next.theme ||
-      motionChanged;
+      motionChanged ||
+      symbolsChanged ||
+      artboardsChanged;
     this._preview = null;
     if (!changed.length && !meta) {
       this.emit();

@@ -9,7 +9,6 @@ import {
   DEFAULT_DROP_SHADOW,
   diamondHead,
   dnaRenderOps,
-  ellipse,
   labwarePaths,
   membraneRenderOps,
   necessaryBarHead,
@@ -19,7 +18,7 @@ import {
   rect,
   type LocalOp,
   type LocalPath,
-  type RichPaint,
+  type RichPaint as BioRichPaint,
   type ShadowSpec,
 } from "../bio/primitives";
 import { hexToOklab, oklabToHex } from "../color/color";
@@ -37,18 +36,67 @@ import {
   mul,
   parentMap,
   poseMatrix,
+  sampleAtDistance,
+  sampleCmdsArcLength,
+  shapeOrPathLocalCmds,
   textLines,
   transformBox,
+  transformCmds,
+  union,
   worldBounds,
   worldMatrix,
+  wrapTextLines,
   type Mat,
   type ParentMap,
 } from "../scene/geometry";
 import { PT_TO_MM } from "../scene/registry";
-import type { Box, Cmd, ConnectorNode, FigSmithDocV1, Hex, Id, Paint, PathAnchor, Point, SceneNode, StrokeMarker, Theme, Well } from "../scene/types";
-import { buildBracketPath, buildCalloutPath, buildPolygonPath, buildStarPath } from "../scene/vectorMath";
+import { MAX_EXPANDED_NODES } from "../scene/validate";
+import type {
+  BlendMode,
+  Box,
+  Cmd,
+  ConnectorNode,
+  ExtraStroke,
+  FigSmithDocV1,
+  FillGradient,
+  FillPattern,
+  FillRule,
+  Hex,
+  Id,
+  NormRect,
+  Paint,
+  PatternKind,
+  Point,
+  PosedNode,
+  SceneNode,
+  ShapeNode,
+  StrokeMarker,
+  SymbolDef,
+  Theme,
+  VectorPathNode,
+  Well,
+} from "../scene/types";
 
-export type { RichPaint, ShadowSpec } from "../bio/primitives";
+export type { ShadowSpec } from "../bio/primitives";
+
+function ownGet<T>(map: Record<string, T> | undefined, key: string): T | undefined {
+  return map && Object.hasOwn(map, key) ? map[key] : undefined;
+}
+
+export type PatternPaintSpec = {
+  kind: "pattern";
+  patternKind: PatternKind;
+  color: Hex;
+  background?: Hex | null;
+  spacingMm: number;
+  strokePt: number;
+  opacity?: number;
+};
+
+export type LinearGradientPaint = Extract<BioRichPaint, { kind: "linear" }> & { gradientTransform?: Mat };
+export type RadialGradientPaint = Extract<BioRichPaint, { kind: "radial" }> & { gradientTransform?: Mat };
+export type HatchPaint = Extract<BioRichPaint, { kind: "hatch" }>;
+export type RichPaint = LinearGradientPaint | RadialGradientPaint | HatchPaint | PatternPaintSpec;
 
 export type PathDraw = {
   op: "path";
@@ -57,6 +105,7 @@ export type PathDraw = {
   fill: Hex | null;
   fillPaint?: RichPaint | null;
   fillOpacity?: number;
+  fillRule?: FillRule;
   stroke: Hex | null;
   strokePt: number;
   strokeOpacity?: number;
@@ -65,6 +114,7 @@ export type PathDraw = {
   dash?: number[];
   dashOffset?: number;
   shadow?: ShadowSpec | null;
+  blendMode?: BlendMode;
   ui?: boolean;
 };
 
@@ -75,6 +125,8 @@ export type SpriteDraw = {
   iconId: Id;
   box: { x: number; y: number; w: number; h: number };
   rotationDeg: number;
+  matrix?: Mat;
+  cropRect?: NormRect;
   flipX?: boolean;
   flipY?: boolean;
   recolor: RecolorSpec | null;
@@ -85,14 +137,33 @@ export type SpriteDraw = {
 };
 
 export type TextRunDraw = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: Hex; math: boolean };
-export type TextDraw = { op: "text"; id: Id; at: Point; rotationDeg: number; scale: number; fontPt: number; align: "left" | "center" | "right"; lines: TextRunDraw[][] };
+export type TextDraw = {
+  op: "text";
+  id: Id;
+  at: Point;
+  rotationDeg: number;
+  scale: number;
+  matrix?: Mat;
+  fontPt: number;
+  align: "left" | "center" | "right";
+  lines: TextRunDraw[][];
+  fontFamily?: string;
+  lineHeight?: number;
+  letterSpacingEm?: number;
+  haloHex?: Hex;
+  haloPt?: number;
+  textPath?: { cmds: Cmd[]; offset: number };
+  outlined?: boolean;
+};
 export type PushDraw = {
   op: "push";
   opacity: number;
   clip: Point[] | null;
   clipCmds?: Cmd[] | null;
+  clipRule?: FillRule;
   clipRect?: Box | null;
   shadow?: ShadowSpec | null;
+  blendMode?: BlendMode;
   groupId?: string;
   groupName?: string;
   isLayer?: boolean;
@@ -144,17 +215,26 @@ function txPath(m: Mat, cmds: Cmd[]): Cmd[] {
   });
 }
 
-function txPaint(m: Mat, p: RichPaint | null | undefined, scale: number): RichPaint | null | undefined {
+function txPaint(m: Mat, p: RichPaint | null | undefined, scale: number, useAffine = false): RichPaint | null | undefined {
   if (!p) return p;
   if (p.kind === "linear") {
+    if (useAffine && isNonUniformOrSkewed(m)) {
+      return { ...p, gradientTransform: p.gradientTransform ? mul(m, p.gradientTransform) : m };
+    }
     const a = apply(m, [p.x1, p.y1]);
     const b = apply(m, [p.x2, p.y2]);
     return { ...p, x1: a[0], y1: a[1], x2: b[0], y2: b[1] };
   }
   if (p.kind === "radial") {
+    if (useAffine && isNonUniformOrSkewed(m)) {
+      return { ...p, gradientTransform: p.gradientTransform ? mul(m, p.gradientTransform) : m };
+    }
     const c = apply(m, [p.cx, p.cy]);
     const f = apply(m, [p.fx ?? p.cx, p.fy ?? p.cy]);
     return { ...p, cx: c[0], cy: c[1], r: p.r * scale, fx: f[0], fy: f[1] };
+  }
+  if (p.kind === "pattern") {
+    return { ...p, spacingMm: p.spacingMm * scale, strokePt: p.strokePt * scale };
   }
   return { ...p, spacingMm: p.spacingMm * scale, strokePt: p.strokePt * scale };
 }
@@ -164,6 +244,163 @@ function rotationOf(m: Mat): number {
 }
 function scaleOf(m: Mat): number {
   return Math.hypot(m[0], m[1]);
+}
+function strokeScaleOf(m: Mat): number {
+  if (Math.abs(m[0] - m[3]) <= 1e-5 && Math.abs(m[1] + m[2]) <= 1e-5) return scaleOf(m);
+  const det = Math.abs(m[0] * m[3] - m[1] * m[2]);
+  return det > 1e-9 ? Math.sqrt(det) : scaleOf(m);
+}
+function isNonUniformOrSkewed(m: Mat): boolean {
+  return Math.abs(m[0] - m[3]) > 1e-5 || Math.abs(m[1] + m[2]) > 1e-5;
+}
+function hasNonUniformOrSkewPose(n: PosedNode): boolean {
+  return (
+    (n.scaleX !== undefined && Math.abs(n.scaleX - 1) > 1e-9) ||
+    (n.scaleY !== undefined && Math.abs(n.scaleY - 1) > 1e-9) ||
+    (n.skewXDeg !== undefined && Math.abs(n.skewXDeg) > 1e-9) ||
+    (n.skewYDeg !== undefined && Math.abs(n.skewYDeg) > 1e-9)
+  );
+}
+
+function lowerRichFill(
+  fill: Paint | null,
+  fillGradient: FillGradient | undefined,
+  fillPattern: FillPattern | undefined,
+  lb: Box,
+  m: Mat,
+  s: number,
+  paint: (p: Paint) => Hex,
+  useAffine = false,
+): { fill: Hex | null; fillPaint?: RichPaint | null } {
+  if (fillPattern) {
+    return {
+      fill: null,
+      fillPaint: {
+        kind: "pattern",
+        patternKind: fillPattern.kind,
+        color: paint(fillPattern.color),
+        background: fillPattern.background ? paint(fillPattern.background) : null,
+        spacingMm: fillPattern.spacingMm * s,
+        strokePt: (fillPattern.strokePt ?? 0.5) * s,
+      },
+    };
+  }
+  if (fillGradient) {
+    const keepLocalWithTransform = useAffine && isNonUniformOrSkewed(m);
+    if (fillGradient.kind === "linear") {
+      const cx = lb.x + lb.w * 0.5;
+      const cy = lb.y + lb.h * 0.5;
+      const rad = (fillGradient.angleDeg * Math.PI) / 180;
+      const dx = Math.cos(rad);
+      const dy = Math.sin(rad);
+      const halfLen = (Math.abs(dx) * lb.w + Math.abs(dy) * lb.h) * 0.5;
+      const x1Local = cx - dx * halfLen;
+      const y1Local = cy - dy * halfLen;
+      const x2Local = cx + dx * halfLen;
+      const y2Local = cy + dy * halfLen;
+      if (keepLocalWithTransform) {
+        return {
+          fill: null,
+          fillPaint: {
+            kind: "linear",
+            x1: x1Local,
+            y1: y1Local,
+            x2: x2Local,
+            y2: y2Local,
+            gradientTransform: m,
+            stops: fillGradient.stops.map((st) => ({
+              offset: st.offset,
+              color: paint(st.color),
+              opacity: st.opacity,
+            })),
+          },
+        };
+      }
+      const p1 = apply(m, [x1Local, y1Local]);
+      const p2 = apply(m, [x2Local, y2Local]);
+      return {
+        fill: null,
+        fillPaint: {
+          kind: "linear",
+          x1: p1[0],
+          y1: p1[1],
+          x2: p2[0],
+          y2: p2[1],
+          stops: fillGradient.stops.map((st) => ({
+            offset: st.offset,
+            color: paint(st.color),
+            opacity: st.opacity,
+          })),
+        },
+      };
+    }
+    const cxLocal = lb.x + (fillGradient.cx ?? 0.5) * lb.w;
+    const cyLocal = lb.y + (fillGradient.cy ?? 0.5) * lb.h;
+    const fxLocal = lb.x + (fillGradient.fx ?? fillGradient.cx ?? 0.5) * lb.w;
+    const fyLocal = lb.y + (fillGradient.fy ?? fillGradient.cy ?? 0.5) * lb.h;
+    const rLocal = (fillGradient.r ?? 0.5) * Math.max(lb.w, lb.h, 1e-4);
+    if (keepLocalWithTransform) {
+      return {
+        fill: null,
+        fillPaint: {
+          kind: "radial",
+          cx: cxLocal,
+          cy: cyLocal,
+          fx: fxLocal,
+          fy: fyLocal,
+          r: rLocal,
+          gradientTransform: m,
+          stops: fillGradient.stops.map((st) => ({
+            offset: st.offset,
+            color: paint(st.color),
+            opacity: st.opacity,
+          })),
+        },
+      };
+    }
+    const c = apply(m, [cxLocal, cyLocal]);
+    const f = apply(m, [fxLocal, fyLocal]);
+    return {
+      fill: null,
+      fillPaint: {
+        kind: "radial",
+        cx: c[0],
+        cy: c[1],
+        fx: f[0],
+        fy: f[1],
+        r: rLocal * s,
+        stops: fillGradient.stops.map((st) => ({
+          offset: st.offset,
+          color: paint(st.color),
+          opacity: st.opacity,
+        })),
+      },
+    };
+  }
+  return { fill: fill ? paint(fill) : null };
+}
+
+function localBoxInScope(doc: FigSmithDocV1, n: PosedNode, nodeMap: Record<Id, SceneNode>): Box {
+  if (nodeMap === doc.nodes || n.type !== "group") return localBox(doc, n);
+  if (n.panel) return { ...n.panel.frame };
+  if (n.clipChildId) {
+    const clipChild = ownGet(nodeMap, n.clipChildId);
+    if (clipChild && hasPose(clipChild)) {
+      return transformBox(poseMatrix(clipChild), localBoxInScope(doc, clipChild, nodeMap));
+    }
+  }
+  let acc: Box | null = null;
+  const sym = n.symbolRef ? ownGet(doc.symbols, n.symbolRef) : undefined;
+  if (sym) {
+    acc = { x: 0, y: 0, w: sym.widthMm, h: sym.heightMm };
+  }
+  for (const c of n.children) {
+    const child = ownGet(nodeMap, c);
+    if (!child || !hasPose(child)) continue;
+    const b = transformBox(poseMatrix(child), localBoxInScope(doc, child, nodeMap));
+    acc = acc ? union(acc, b) : b;
+  }
+  return acc ?? { x: 0, y: 0, w: 0, h: 0 };
 }
 
 export type Recolorer = (theme: Theme, overrides: Partial<Record<string, Hex>>) => RecolorSpec;
@@ -208,39 +445,6 @@ function worldTranslateMatrix(tx: number, ty: number): Mat {
   return tx === 0 && ty === 0 ? IDENTITY : [1, 0, 0, 1, tx, ty];
 }
 
-function animatedWorldMatrix(
-  doc: FigSmithDocV1,
-  id: Id,
-  pm: ParentMap,
-  motion: EvaluatedFrame | null,
-): Mat {
-  if (!motion) return worldMatrix(doc, id, pm);
-  const chain: SceneNode[] = [];
-  let cur: Id | null = id;
-  while (cur) {
-    const n: SceneNode | undefined = doc.nodes[cur];
-    if (!n) break;
-    chain.unshift(n);
-    cur = pm.get(cur)?.parent ?? null;
-  }
-  let m: Mat = IDENTITY;
-  for (const n of chain) {
-    if (!hasPose(n)) continue;
-    const base = mul(m, poseMatrix(n));
-    const nm = motion.nodes.get(n.id);
-    if (nm && (nm.translateMm[0] !== 0 || nm.translateMm[1] !== 0 || nm.scale !== 1 || nm.rotationDeg !== 0)) {
-      const lb = localBox(doc, n);
-      m = mul(
-        worldTranslateMatrix(nm.translateMm[0], nm.translateMm[1]),
-        mul(base, centerPivotAnimMatrix(lb, nm)),
-      );
-    } else {
-      m = base;
-    }
-  }
-  return m;
-}
-
 const PORT_ALIAS_ANIM: Record<string, string> = {
   N: "north", north: "N",
   E: "east", east: "E",
@@ -248,44 +452,13 @@ const PORT_ALIAS_ANIM: Record<string, string> = {
   W: "west", west: "W",
 };
 
-function animatedPortPoint(
-  doc: FigSmithDocV1,
-  id: Id,
-  port: Id,
-  pm: ParentMap,
-  motion: EvaluatedFrame,
-): Point | null {
-  const n = doc.nodes[id];
-  if (!n || !hasPose(n)) return null;
-  const b = localBox(doc, n);
-  const m = mul(animatedWorldMatrix(doc, id, pm, motion), localFlipMatrix(b, n.flipX, n.flipY));
-  let ports: { name: Id; point: Point }[];
-  if (n.type === "icon") {
-    const c = doc.attribution[n.iconId];
-    const vb = c?.viewBox ?? [128, 128];
-    const k = n.widthMm / vb[0];
-    const pList = c?.ports?.length
-      ? c.ports
-      : [
-          { name: "N", x: vb[0] / 2, y: 0 },
-          { name: "E", x: vb[0], y: vb[1] / 2 },
-          { name: "S", x: vb[0] / 2, y: vb[1] },
-          { name: "W", x: 0, y: vb[1] / 2 },
-        ];
-    ports = pList.map((p) => ({ name: p.name, point: apply(m, [p.x * k, p.y * k]) }));
-  } else {
-    ports = [
-      { name: "N", point: apply(m, [b.x + b.w / 2, b.y]) },
-      { name: "E", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
-      { name: "S", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
-      { name: "W", point: apply(m, [b.x, b.y + b.h / 2]) },
-    ];
-  }
-  const exact = ports.find((p) => p.name === port);
-  if (exact) return exact.point;
-  const alt = PORT_ALIAS_ANIM[port];
-  return alt ? ports.find((p) => p.name === alt)?.point ?? null : null;
-}
+type RenderScope = {
+  nodes: Record<Id, SceneNode>;
+  parents: ParentMap;
+  instanceMatrix: Mat;
+  rootGroupId?: Id;
+  parentScope?: RenderScope;
+};
 
 export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): LocalDraw[] {
   const motion = opts.motion ?? null;
@@ -296,14 +469,31 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
   const theme = doc.theme;
   const themeSig = `${theme.paletteId}:${theme.stroke}:${theme.slots.join(",")}`;
   const paint = (p: Paint) => resolvePaint(theme, p);
+  const symParentMaps = new Map<Id, ParentMap>();
+  const getSymbolParents = (sym: SymbolDef): ParentMap => {
+    let spm = symParentMaps.get(sym.id);
+    if (!spm) {
+      spm = new Map();
+      const walk = (id: Id, parent: Id | null) => {
+        spm!.set(id, { parent, layer: sym.id });
+        const node = ownGet(sym.nodes, id);
+        if (node?.type === "group") node.children.forEach((c) => walk(c, id));
+      };
+      sym.rootIds.forEach((r) => walk(r, null));
+      symParentMaps.set(sym.id, spm);
+    }
+    return spm;
+  };
+  const rootScope: RenderScope = { nodes: doc.nodes, parents: pm, instanceMatrix: IDENTITY };
+  let expandedNodes = 0;
 
-  const emitPath = (id: Id, m: Mat, p: LocalPath, scalePt: number) => {
+  const emitPath = (id: Id, m: Mat, p: LocalPath, scalePt: number, useAffine = false) => {
     out.push({
       op: "path",
       id,
       path: txPath(m, p.path),
       fill: p.fill,
-      fillPaint: txPaint(m, p.fillPaint, scalePt),
+      fillPaint: txPaint(m, p.fillPaint, scalePt, useAffine),
       fillOpacity: p.fillOpacity,
       stroke: p.stroke,
       strokePt: p.strokePt * scalePt,
@@ -314,17 +504,17 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
     });
   };
 
-  const emitPaths = (id: Id, m: Mat, paths: LocalPath[], scalePt: number) => {
-    for (const p of paths) emitPath(id, m, p, scalePt);
+  const emitPaths = (id: Id, m: Mat, paths: LocalPath[], scalePt: number, useAffine = false) => {
+    for (const p of paths) emitPath(id, m, p, scalePt, useAffine);
   };
 
-  const emitOps = (id: Id, m: Mat, ops: LocalOp[], scalePt: number) => {
+  const emitOps = (id: Id, m: Mat, ops: LocalOp[], scalePt: number, useAffine = false) => {
     for (const op of ops) {
       if (op.kind === "path") {
-        emitPath(id, m, op.path, scalePt);
+        emitPath(id, m, op.path, scalePt, useAffine);
       } else if (op.kind === "clip") {
         out.push({ op: "push", opacity: 1, clip: null, clipCmds: txPath(m, op.clipCmds) });
-        for (const p of op.paths) emitPath(id, m, p, scalePt);
+        for (const p of op.paths) emitPath(id, m, p, scalePt, useAffine);
         out.push({ op: "pop" });
       } else if (op.kind === "text") {
         const t = op.text;
@@ -342,15 +532,201 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
     }
   };
 
-  const drawNode = (id: Id, parent: Mat, inheritedVisible: boolean) => {
-    const n = doc.nodes[id];
+  const resolveNodeWorldMatrix = (
+    targetId: Id,
+    scope: RenderScope,
+  ): { node: SceneNode; matrix: Mat; nodeMap: Record<Id, SceneNode> } | null => {
+    let curScope: RenderScope | undefined = scope;
+    while (curScope) {
+      const target = ownGet(curScope.nodes, targetId);
+      if (target) {
+        const chain: SceneNode[] = [];
+        let cur: Id | null = targetId;
+        let hitRoot = curScope.rootGroupId === undefined;
+        while (cur) {
+          if (curScope.rootGroupId !== undefined && cur === curScope.rootGroupId) {
+            hitRoot = true;
+            break;
+          }
+          const node = ownGet(curScope.nodes, cur);
+          if (!node) break;
+          chain.unshift(node);
+          cur = curScope.parents.get(cur)?.parent ?? null;
+        }
+        if (hitRoot) {
+          const isRootDocScope = curScope.nodes === doc.nodes && curScope.rootGroupId === undefined;
+          let m = curScope.instanceMatrix;
+          for (const node of chain) {
+            if (!hasPose(node)) continue;
+            const lb = localBoxInScope(doc, node, curScope.nodes);
+            let nextM = mul(m, poseMatrix(node));
+            if (isRootDocScope && motion) {
+              const nm = motion.nodes.get(node.id);
+              if (nm && (nm.translateMm[0] !== 0 || nm.translateMm[1] !== 0 || nm.scale !== 1 || nm.rotationDeg !== 0)) {
+                nextM = mul(
+                  worldTranslateMatrix(nm.translateMm[0], nm.translateMm[1]),
+                  mul(nextM, centerPivotAnimMatrix(lb, nm)),
+                );
+              }
+            }
+            if (node.type === "group" && node.id !== targetId && (node.flipX || node.flipY)) {
+              nextM = mul(nextM, localFlipMatrix(lb, node.flipX, node.flipY));
+            }
+            m = nextM;
+          }
+          return { node: target, matrix: m, nodeMap: curScope.nodes };
+        }
+      }
+      curScope = curScope.parentScope;
+    }
+    return null;
+  };
+
+  const resolvePortPointInScope = (nodeId: Id, port: Id, scope: RenderScope): Point | null => {
+    const resolved = resolveNodeWorldMatrix(nodeId, scope);
+    if (!resolved || !hasPose(resolved.node)) return null;
+    const n = resolved.node;
+    const b = localBoxInScope(doc, n, resolved.nodeMap);
+    const m = mul(resolved.matrix, localFlipMatrix(b, n.flipX, n.flipY));
+    let ports: { name: Id; point: Point }[];
+    if (n.type === "icon") {
+      const c = ownGet(doc.attribution, n.iconId);
+      const vb = c?.viewBox ?? [128, 128];
+      const k = n.widthMm / vb[0];
+      const pList = c?.ports?.length
+        ? c.ports
+        : [
+            { name: "N", x: vb[0] / 2, y: 0 },
+            { name: "E", x: vb[0], y: vb[1] / 2 },
+            { name: "S", x: vb[0] / 2, y: vb[1] },
+            { name: "W", x: 0, y: vb[1] / 2 },
+          ];
+      ports = pList.map((p) => ({ name: p.name, point: apply(m, [p.x * k, p.y * k]) }));
+    } else {
+      ports = [
+        { name: "N", point: apply(m, [b.x + b.w / 2, b.y]) },
+        { name: "E", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
+        { name: "S", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
+        { name: "W", point: apply(m, [b.x, b.y + b.h / 2]) },
+      ];
+    }
+    const exact = ports.find((p) => p.name === port);
+    if (exact) return exact.point;
+    const alt = ownGet(PORT_ALIAS_ANIM, port);
+    return alt ? ports.find((p) => p.name === alt)?.point ?? null : null;
+  };
+
+  const resolvePathWorldCmds = (
+    pathId: Id,
+    scope: RenderScope,
+  ): { cmds: Cmd[]; closed: boolean } | null => {
+    const resolved = resolveNodeWorldMatrix(pathId, scope);
+    if (!resolved) return null;
+    const target = resolved.node;
+    if (target.type !== "vector_path" && target.type !== "shape") return null;
+    const tlb = localBoxInScope(doc, target, resolved.nodeMap);
+    const tm = mul(resolved.matrix, localFlipMatrix(tlb, target.flipX, target.flipY));
+    const localCmds = shapeOrPathLocalCmds(target);
+    const closed = target.type === "vector_path" ? target.closed : target.kind !== "line" && target.kind !== "bracket";
+    return { cmds: transformCmds(tm, localCmds), closed };
+  };
+
+  const emitExtraStrokes = (
+    id: Id,
+    worldCmds: Cmd[],
+    strokes: ExtraStroke[] | undefined,
+    underFill: boolean,
+    s: number,
+    cap?: "round" | "butt" | "square",
+    join?: "miter" | "round" | "bevel",
+  ) => {
+    if (!strokes || strokes.length === 0) return;
+    for (const es of strokes) {
+      if (Boolean(es.underFill) !== underFill) continue;
+      if (es.strokePt <= 0) continue;
+      out.push({
+        op: "path",
+        id,
+        path: worldCmds,
+        fill: null,
+        stroke: paint(es.stroke),
+        strokePt: es.strokePt * s,
+        strokeOpacity: es.opacity,
+        strokeCap: cap,
+        strokeJoin: join,
+        dash: es.dash && es.dash.length > 0 ? es.dash.map((v) => (v / PT_TO_MM) * s) : undefined,
+      });
+    }
+  };
+
+  const emitClipNodeStrokeOnly = (clipNode: ShapeNode | VectorPathNode, parent: Mat, nodeMap: Record<Id, SceneNode>) => {
+    if (!clipNode.visible) return;
+    const hasMainStroke = Boolean(clipNode.stroke && clipNode.strokePt > 0);
+    const hasExtra = Boolean(clipNode.extraStrokes?.some((es) => es.strokePt > 0));
+    if (!hasMainStroke && !hasExtra) return;
+    const clb = localBoxInScope(doc, clipNode, nodeMap);
+    const cPoseM = mul(parent, poseMatrix(clipNode));
+    const cFlipM = clipNode.flipX || clipNode.flipY ? localFlipMatrix(clb, clipNode.flipX, clipNode.flipY) : IDENTITY;
+    const cm = mul(cPoseM, cFlipM);
+    const cs = strokeScaleOf(cPoseM);
+    const worldCmds = txPath(cm, shapeOrPathLocalCmds(clipNode));
+    const cap = clipNode.type === "vector_path" ? (clipNode.lineCap ?? "round") : undefined;
+    const join = clipNode.type === "vector_path" ? (clipNode.lineJoin ?? "round") : undefined;
+    const clipBlend = clipNode.blendMode && clipNode.blendMode !== "normal" ? clipNode.blendMode : undefined;
+    const needsClipPush = clipNode.opacity < 1 || Boolean(clipBlend);
+    if (needsClipPush) {
+      out.push({ op: "push", opacity: clipNode.opacity, clip: null, blendMode: clipBlend });
+    }
+    emitExtraStrokes(clipNode.id, worldCmds, clipNode.extraStrokes, true, cs, cap, join);
+    if (hasMainStroke && clipNode.stroke) {
+      const dash =
+        clipNode.dash && clipNode.dash.length > 0
+          ? clipNode.dash.map((v) => v * cs)
+          : clipNode.type === "shape" && clipNode.strokeDash === "dashed"
+            ? [Math.max(3, clipNode.strokePt * 4.5) * cs, Math.max(2, clipNode.strokePt * 2.8) * cs]
+            : clipNode.type === "shape" && clipNode.strokeDash === "dotted"
+              ? [Math.max(0.4, clipNode.strokePt * 0.7) * cs, Math.max(2, clipNode.strokePt * 2.8) * cs]
+              : undefined;
+      out.push({
+        op: "path",
+        id: clipNode.id,
+        path: worldCmds,
+        fill: null,
+        stroke: paint(clipNode.stroke),
+        strokePt: clipNode.strokePt * cs,
+        strokeCap: cap,
+        strokeJoin: join,
+        dash,
+      });
+    }
+    emitExtraStrokes(clipNode.id, worldCmds, clipNode.extraStrokes, false, cs, cap, join);
+    if (needsClipPush) {
+      out.push({ op: "pop" });
+    }
+  };
+
+  const EMPTY_SYM_STACK = new Set<Id>();
+
+  const drawNode = (
+    id: Id,
+    parent: Mat,
+    inheritedVisible: boolean,
+    scope: RenderScope = rootScope,
+    symbolStack: ReadonlySet<Id> = EMPTY_SYM_STACK,
+    ancestorAffine = false,
+  ) => {
+    const nodeMap = scope.nodes;
+    const n = ownGet(nodeMap, id);
     if (!n) return;
+    if (expandedNodes >= MAX_EXPANDED_NODES) return;
+    expandedNodes++;
     const visible = inheritedVisible && n.visible;
     if (!visible) return;
-    const nm = motion?.nodes.get(id) ?? null;
+    const isRootDocScope = nodeMap === doc.nodes && scope.rootGroupId === undefined;
+    const nm = isRootDocScope ? (motion?.nodes.get(id) ?? null) : null;
     if (nm && !nm.visible) return;
 
-    const lb = hasPose(n) ? localBox(doc, n) : null;
+    const lb = hasPose(n) ? localBoxInScope(doc, n, nodeMap) : null;
     let poseM = hasPose(n) ? mul(parent, poseMatrix(n)) : parent;
     if (nm && hasPose(n) && lb) {
       if (nm.scale !== 1 || nm.rotationDeg !== 0) {
@@ -360,18 +736,28 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         poseM = mul(worldTranslateMatrix(nm.translateMm[0], nm.translateMm[1]), poseM);
       }
     }
+    const nodeHasAffine = ancestorAffine || (hasPose(n) && hasNonUniformOrSkewPose(n));
     const flipM = hasPose(n) && lb && (n.flipX || n.flipY) ? localFlipMatrix(lb, n.flipX, n.flipY) : IDENTITY;
     const m = hasPose(n) && n.type !== "icon" && n.type !== "text" && n.type !== "group" ? mul(poseM, flipM) : poseM;
-    const s = scaleOf(poseM);
+    const s = strokeScaleOf(poseM);
     const nodeShadow = hasPose(n) && n.shadow ? DEFAULT_DROP_SHADOW : null;
+    const nodeBlend = n.blendMode && n.blendMode !== "normal" ? n.blendMode : undefined;
     const effOpacity = n.opacity * (nm ? nm.opacity : 1);
     const hasClipBox = Boolean(hasPose(n) && lb && (lb.w > 0 || lb.h > 0));
     const activeClipRect = nm?.clipRect && nm.clipRect.progress < 0.999 && hasClipBox ? nm.clipRect : null;
     const needsRevealClip = !activeClipRect && Boolean(nm && nm.revealProgress < 0.999 && hasPose(n) && lb && lb.w > 0 && lb.h > 0);
-    const needsPush = effOpacity < 1 || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
+    const needsPush = effOpacity < 1 || Boolean(nodeBlend) || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
     const nodeFlatEditorial = nm?.styleOverride ? nm.styleOverride === "editorial" : flatEditorial;
 
-    if (needsPush) out.push({ op: "push", opacity: effOpacity, clip: null, shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null });
+    if (needsPush) {
+      out.push({
+        op: "push",
+        opacity: effOpacity,
+        clip: null,
+        shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null,
+        blendMode: nodeBlend,
+      });
+    }
     if (activeClipRect && lb) {
       const wb = transformBox(poseM, lb);
       const p = Math.max(0, Math.min(1, activeClipRect.progress));
@@ -406,7 +792,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
 
     switch (n.type) {
       case "icon": {
-        const credit = doc.attribution[n.iconId];
+        const credit = ownGet(doc.attribution, n.iconId);
         const vb = credit?.viewBox ?? [128, 128];
         const h = (n.widthMm * vb[1]) / vb[0];
         const tl = apply(poseM, [0, 0]);
@@ -422,20 +808,25 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         const tintAmt = !isProtectedVerbatim && !recolor && n.tintHex && n.tintAmount && n.tintAmount > 0 ? Math.min(0.25, n.tintAmount) : 0;
         const tintHex = tintAmt > 0 && n.tintHex ? n.tintHex : null;
         const key = `${n.iconId}:${credit?.sha256_norm ?? "none"}|${recolor ? Object.values(recolor).join("") : "orig"}${tintHex ? `|t:${tintHex}:${tintAmt.toFixed(3)}` : ""}`;
-        out.push({
+        const useMatrix = nodeHasAffine && isNonUniformOrSkewed(poseM);
+        const spriteDraw: SpriteDraw = {
           op: "sprite",
           id,
           key,
           iconId: n.iconId,
-          box: { x: tl[0], y: tl[1], w: n.widthMm * s, h: h * s },
+          box: useMatrix ? { x: tl[0], y: tl[1], w: n.widthMm, h } : { x: tl[0], y: tl[1], w: n.widthMm * s, h: h * s },
           rotationDeg: rotationOf(poseM),
-          flipX: n.flipX || undefined,
-          flipY: n.flipY || undefined,
+          flipX: useMatrix ? undefined : n.flipX || undefined,
+          flipY: useMatrix ? undefined : n.flipY || undefined,
           recolor,
           tintHex,
           tintAmount: tintAmt || undefined,
           shadow: nodeShadow,
-        });
+        };
+        if (useMatrix) {
+          spriteDraw.matrix = mul(poseM, localFlipMatrix({ x: 0, y: 0, w: n.widthMm, h }, n.flipX, n.flipY));
+        }
+        out.push(spriteDraw);
         break;
       }
       case "parametric_membrane": {
@@ -446,7 +837,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         );
         const emitted =
           nm && nm.drawProgress < 0.999 ? ops.slice(0, Math.max(1, Math.ceil(ops.length * nm.drawProgress))) : ops;
-        emitOps(id, m, emitted, s);
+        emitOps(id, m, emitted, s, nodeHasAffine);
         break;
       }
       case "parametric_dna": {
@@ -457,7 +848,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         );
         const emitted =
           nm && nm.drawProgress < 0.999 ? ops.slice(0, Math.max(1, Math.ceil(ops.length * nm.drawProgress))) : ops;
-        emitOps(id, m, emitted, s);
+        emitOps(id, m, emitted, s, nodeHasAffine);
         break;
       }
       case "microplate": {
@@ -474,33 +865,20 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
               flatEditorial: nodeFlatEditorial,
             }),
         );
-        emitOps(id, m, ops, s);
+        emitOps(id, m, ops, s, nodeHasAffine);
         break;
       }
       case "labware": {
         const lw = labwarePaths(n.kind, n.widthMm, n.heightMm, n.fraction, paint(n.liquid), theme.stroke);
         out.push({ op: "push", opacity: 1, clip: lw.clip.clip.map((p) => apply(m, p)) });
-        emitPaths(id, m, lw.clip.paths, s);
+        emitPaths(id, m, lw.clip.paths, s, nodeHasAffine);
         out.push({ op: "pop" });
-        emitPaths(id, m, lw.paths, s);
+        emitPaths(id, m, lw.paths, s, nodeHasAffine);
         break;
       }
       case "shape": {
-        const cornerR = n.cornerRadiusMm ?? n.radiusMm;
-        const path =
-          n.kind === "rect"
-            ? rect(0, 0, n.widthMm, n.heightMm, cornerR)
-            : n.kind === "ellipse"
-              ? ellipse(n.widthMm / 2, n.heightMm / 2, n.widthMm / 2, n.heightMm / 2)
-              : n.kind === "line"
-                ? polyline([[0, 0], [n.widthMm, n.heightMm]])
-                : n.kind === "polygon"
-                  ? anchorsToCmds(buildPolygonPath(n.sides ?? 6, n.widthMm, n.heightMm), true)
-                  : n.kind === "star"
-                    ? anchorsToCmds(buildStarPath(n.sides ?? 5, n.innerRadiusRatio ?? 0.45, n.widthMm, n.heightMm), true)
-                    : n.kind === "callout"
-                      ? anchorsToCmds(buildCalloutPath(n.widthMm, n.heightMm, cornerR > 0 ? cornerR : 2.5), true)
-                      : anchorsToCmds(buildBracketPath("curly", n.widthMm, n.heightMm), false);
+        const localCmds = shapeOrPathLocalCmds(n);
+        const worldCmds = txPath(m, localCmds);
         const dash =
           n.dash && n.dash.length > 0
             ? n.dash.map((v) => v * s)
@@ -509,37 +887,51 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
               : n.strokeDash === "dotted"
                 ? [Math.max(0.4, n.strokePt * 0.7) * s, Math.max(2, n.strokePt * 2.8) * s]
                 : undefined;
+        const canFill = n.kind !== "line" && n.kind !== "bracket";
+        const resolvedFill = canFill
+          ? lowerRichFill(n.fill, n.fillGradient, n.fillPattern, { x: 0, y: 0, w: n.widthMm, h: n.heightMm }, m, s, paint, nodeHasAffine)
+          : { fill: null, fillPaint: undefined };
+        emitExtraStrokes(id, worldCmds, n.extraStrokes, true, s);
         out.push({
           op: "path",
           id,
-          path: txPath(m, path),
-          fill: n.fill && n.kind !== "line" && n.kind !== "bracket" ? paint(n.fill) : null,
+          path: worldCmds,
+          fill: resolvedFill.fill,
+          fillPaint: resolvedFill.fillPaint,
           stroke: n.stroke && n.strokePt > 0 ? paint(n.stroke) : null,
           strokePt: n.strokePt * s,
           dash,
           shadow: nodeShadow,
         });
+        emitExtraStrokes(id, worldCmds, n.extraStrokes, false, s);
         break;
       }
       case "vector_path": {
         if (n.anchors.length === 0) break;
-        const localCmds = anchorsToCmds(n.anchors, n.closed);
+        const localCmds = shapeOrPathLocalCmds(n);
         const worldCmds = txPath(m, localCmds);
         const strokeHex = n.stroke && n.strokePt > 0 ? paint(n.stroke) : null;
-        const fillHex = n.fill ? paint(n.fill) : null;
         const effStrokePt = n.strokePt * s;
-        out.push({
+        const resolvedFill = lowerRichFill(n.fill, n.fillGradient, n.fillPattern, lb ?? { x: 0, y: 0, w: 1, h: 1 }, m, s, paint, nodeHasAffine);
+        const cap = n.lineCap ?? "round";
+        const join = n.lineJoin ?? "round";
+        emitExtraStrokes(id, worldCmds, n.extraStrokes, true, s, cap, join);
+        const pathDraw: PathDraw = {
           op: "path",
           id,
           path: worldCmds,
-          fill: fillHex,
+          fill: resolvedFill.fill,
+          fillPaint: resolvedFill.fillPaint,
           stroke: strokeHex,
           strokePt: effStrokePt,
-          strokeCap: n.lineCap ?? "round",
-          strokeJoin: n.lineJoin ?? "round",
+          strokeCap: cap,
+          strokeJoin: join,
           dash: n.dash && n.dash.length > 0 ? n.dash.map((v) => v * s) : undefined,
           shadow: nodeShadow,
-        });
+        };
+        if (n.fillRule) pathDraw.fillRule = n.fillRule;
+        out.push(pathDraw);
+        emitExtraStrokes(id, worldCmds, n.extraStrokes, false, s, cap, join);
         if (!n.closed && strokeHex && n.anchors.length >= 2) {
           const markerScale = Math.max(1.2, effStrokePt * PT_TO_MM * 3.2);
           if (n.markerStart && n.markerStart !== "none") {
@@ -572,29 +964,72 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
       case "text": {
-        const lines = textLines(n).map((line) =>
+        const rawLines = n.boxWidthMm ? wrapTextLines(n, n.boxWidthMm) : textLines(n);
+        const lines = rawLines.map((line) =>
           line.map((r) => ({ text: r.text, bold: r.bold, italic: r.italic, baseline: r.baseline, ink: paint(r.ink as Paint), math: MATH_RE.test(r.text) })),
         );
-        out.push({ op: "text", id, at: apply(poseM, [0, 0]), rotationDeg: rotationOf(poseM), scale: s, fontPt: n.fontPt, align: n.align, lines });
+        const textDraw: TextDraw = {
+          op: "text",
+          id,
+          at: apply(poseM, [0, 0]),
+          rotationDeg: rotationOf(poseM),
+          scale: s,
+          fontPt: n.fontPt,
+          align: n.align,
+          lines,
+        };
+        if (nodeHasAffine && isNonUniformOrSkewed(poseM)) textDraw.matrix = poseM;
+        if (n.fontFamily) textDraw.fontFamily = n.fontFamily;
+        if (n.lineHeight !== undefined) textDraw.lineHeight = n.lineHeight;
+        if (n.letterSpacingEm !== undefined) textDraw.letterSpacingEm = n.letterSpacingEm;
+        if (n.haloHex) {
+          textDraw.haloHex = n.haloHex;
+          textDraw.haloPt = n.haloPt ?? 1.5;
+        }
+        if (n.outlined) textDraw.outlined = true;
+        if (n.pathId) {
+          const resolved = resolvePathWorldCmds(n.pathId, scope);
+          if (resolved && resolved.cmds.length > 0) {
+            textDraw.textPath = { cmds: resolved.cmds, offset: n.pathOffset ?? 0 };
+          }
+        }
+        out.push(textDraw);
         break;
       }
       case "linked_panel": {
         const media = opts.mediaFor(n.sourceId);
         const tl = apply(poseM, [0, 0]);
+        const useMatrix = nodeHasAffine && isNonUniformOrSkewed(poseM);
+        let clipShapeCmds: Cmd[] | null = null;
+        if (n.clipShape === "circle") {
+          const r = Math.min(n.widthMm, n.heightMm) * 0.5;
+          clipShapeCmds = txPath(poseM, circle(n.widthMm * 0.5, n.heightMm * 0.5, r));
+        } else if (n.clipShape === "rounded_rect" && (n.clipRadiusMm ?? 0) > 0) {
+          const r = Math.min(n.clipRadiusMm ?? 0, n.widthMm * 0.5, n.heightMm * 0.5);
+          clipShapeCmds = txPath(poseM, rect(0, 0, n.widthMm, n.heightMm, r));
+        }
+        if (clipShapeCmds) {
+          out.push({ op: "push", opacity: 1, clip: null, clipCmds: clipShapeCmds });
+        }
         if (media) {
-          out.push({
+          const spriteDraw: SpriteDraw = {
             op: "sprite",
             id,
             key: `media|${media.sha256}`,
             iconId: "",
             media: media.sha256,
-            box: { x: tl[0], y: tl[1], w: n.widthMm * s, h: n.heightMm * s },
+            box: useMatrix ? { x: tl[0], y: tl[1], w: n.widthMm, h: n.heightMm } : { x: tl[0], y: tl[1], w: n.widthMm * s, h: n.heightMm * s },
             rotationDeg: rotationOf(poseM),
-            flipX: n.flipX || undefined,
-            flipY: n.flipY || undefined,
+            flipX: useMatrix ? undefined : n.flipX || undefined,
+            flipY: useMatrix ? undefined : n.flipY || undefined,
             recolor: null,
             shadow: nodeShadow,
-          });
+          };
+          if (useMatrix) {
+            spriteDraw.matrix = mul(poseM, localFlipMatrix({ x: 0, y: 0, w: n.widthMm, h: n.heightMm }, n.flipX, n.flipY));
+          }
+          if (n.cropRect) spriteDraw.cropRect = n.cropRect;
+          out.push(spriteDraw);
         } else {
           // Missing media: overlay-only placeholder (never exported, FIG-011 reports it).
           const hatch: Cmd[] = [];
@@ -602,15 +1037,207 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
           out.push({ op: "path", id, path: txPath(poseM, rect(0, 0, n.widthMm, n.heightMm)), fill: "#F1F5F9", stroke: "#94A3B8", strokePt: 0.5, ui: true });
           out.push({ op: "path", id, path: txPath(poseM, hatch), fill: null, stroke: "#CBD5E1", strokePt: 0.4, ui: true });
         }
+        if (clipShapeCmds) {
+          out.push({ op: "pop" });
+        }
+        if (n.zoomSource) {
+          const resolvedSrc = resolveNodeWorldMatrix(n.zoomSource.panelId, scope);
+          const srcNode = resolvedSrc?.node;
+          if (srcNode && srcNode.type === "linked_panel") {
+            const srcFlip = localFlipMatrix({ x: 0, y: 0, w: srcNode.widthMm, h: srcNode.heightMm }, srcNode.flipX, srcNode.flipY);
+            const srcM = mul(resolvedSrc.matrix, srcFlip);
+            const r = n.zoomSource.rectNorm;
+            const sTL = apply(srcM, [r.x * srcNode.widthMm, r.y * srcNode.heightMm]);
+            const sTR = apply(srcM, [(r.x + r.w) * srcNode.widthMm, r.y * srcNode.heightMm]);
+            const sBR = apply(srcM, [(r.x + r.w) * srcNode.widthMm, (r.y + r.h) * srcNode.heightMm]);
+            const sBL = apply(srcM, [r.x * srcNode.widthMm, (r.y + r.h) * srcNode.heightMm]);
+            const zStroke = paint(n.zoomSource.stroke ?? "stroke");
+            const zStrokePt = (n.zoomSource.strokePt ?? 0.75) * s;
+            // Source ROI indicator box
+            out.push({
+              op: "path",
+              id,
+              path: polyline([sTL, sTR, sBR, sBL], true),
+              fill: null,
+              stroke: zStroke,
+              strokePt: zStrokePt,
+            });
+            // Inset loupe border
+            const insetBorder = clipShapeCmds ?? txPath(poseM, rect(0, 0, n.widthMm, n.heightMm));
+            out.push({
+              op: "path",
+              id,
+              path: insetBorder,
+              fill: null,
+              stroke: zStroke,
+              strokePt: zStrokePt,
+            });
+            // Optional callout connector lines from source ROI to inset corners (projected onto circle rim when clipShape === "circle")
+            if (n.zoomSource.showCalloutLines !== false) {
+              const insetPoint = (localCorner: Point): Point => {
+                if (n.clipShape === "circle") {
+                  const lcx = n.widthMm * 0.5;
+                  const lcy = n.heightMm * 0.5;
+                  const lr = Math.min(n.widthMm, n.heightMm) * 0.5;
+                  const vx = localCorner[0] - lcx;
+                  const vy = localCorner[1] - lcy;
+                  const vlen = Math.hypot(vx, vy) || 1;
+                  return apply(poseM, [lcx + (vx / vlen) * lr, lcy + (vy / vlen) * lr]);
+                }
+                return apply(poseM, localCorner);
+              };
+              const dTL = insetPoint([0, 0]);
+              const dTR = insetPoint([n.widthMm, 0]);
+              const dBR = insetPoint([n.widthMm, n.heightMm]);
+              const dBL = insetPoint([0, n.heightMm]);
+              const sCx = (sTL[0] + sTR[0] + sBR[0] + sBL[0]) * 0.25;
+              const sCy = (sTL[1] + sTR[1] + sBR[1] + sBL[1]) * 0.25;
+              const dCx = (dTL[0] + dTR[0] + dBR[0] + dBL[0]) * 0.25;
+              const dCy = (dTL[1] + dTR[1] + dBR[1] + dBL[1]) * 0.25;
+              const dx = dCx - sCx;
+              const dy = dCy - sCy;
+              const roiPts: Point[] = [sTL, sTR, sBR, sBL];
+              let pairs: [Point, Point][];
+              if (dx >= Math.abs(dy)) {
+                const rightTwo = [...roiPts].sort((a, b) => b[0] - a[0]).slice(0, 2).sort((a, b) => a[1] - b[1]);
+                pairs = [[rightTwo[0], dTL], [rightTwo[1], dBL]];
+              } else if (-dx >= Math.abs(dy)) {
+                const leftTwo = [...roiPts].sort((a, b) => a[0] - b[0]).slice(0, 2).sort((a, b) => a[1] - b[1]);
+                pairs = [[leftTwo[0], dTR], [leftTwo[1], dBR]];
+              } else if (dy >= 0) {
+                const botTwo = [...roiPts].sort((a, b) => b[1] - a[1]).slice(0, 2).sort((a, b) => a[0] - b[0]);
+                pairs = [[botTwo[0], dTL], [botTwo[1], dTR]];
+              } else {
+                const topTwo = [...roiPts].sort((a, b) => a[1] - b[1]).slice(0, 2).sort((a, b) => a[0] - b[0]);
+                pairs = [[topTwo[0], dBL], [topTwo[1], dBR]];
+              }
+              for (const [p0, p1] of pairs) {
+                out.push({
+                  op: "path",
+                  id,
+                  path: polyline([p0, p1]),
+                  fill: null,
+                  stroke: zStroke,
+                  strokePt: zStrokePt,
+                });
+              }
+            }
+          }
+        }
         break;
       }
       case "group": {
         const gm = mul(poseM, flipM);
+
+        const emitGroupContent = (instGm: Mat, childScope: RenderScope) => {
+          // 1. Live symbol expansion (with cycle guard & shared node budget)
+          const sym = n.symbolRef ? ownGet(doc.symbols, n.symbolRef) : undefined;
+          if (sym && !symbolStack.has(sym.id)) {
+            if (expandedNodes >= MAX_EXPANDED_NODES) return;
+            const nextStack = new Set(symbolStack);
+            nextStack.add(sym.id);
+            const symScope: RenderScope = {
+              nodes: sym.nodes,
+              parents: getSymbolParents(sym),
+              instanceMatrix: instGm,
+              parentScope: childScope,
+            };
+            for (const rid of sym.rootIds) {
+              drawNode(rid, instGm, visible, symScope, nextStack, nodeHasAffine);
+            }
+          }
+          // 2. Group children (with optional Illustrator-style clipping mask)
+          const clipNode = n.clipChildId ? ownGet(nodeMap, n.clipChildId) : undefined;
+          if (n.clipChildId && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path")) {
+            const clb = localBoxInScope(doc, clipNode, nodeMap);
+            const cm = mul(instGm, mul(poseMatrix(clipNode), localFlipMatrix(clb, clipNode.flipX, clipNode.flipY)));
+            const clipCmds = txPath(cm, shapeOrPathLocalCmds(clipNode));
+            const clipRule = clipNode.type === "vector_path" ? clipNode.fillRule : undefined;
+            out.push({ op: "push", opacity: 1, clip: null, clipCmds, clipRule });
+            for (const c of n.children) {
+              if (c !== n.clipChildId) drawNode(c, instGm, visible, childScope, symbolStack, nodeHasAffine);
+            }
+            out.push({ op: "pop" });
+            emitClipNodeStrokeOnly(clipNode, instGm, nodeMap);
+          } else {
+            n.children.forEach((c) => drawNode(c, instGm, visible, childScope, symbolStack, nodeHasAffine));
+          }
+        };
+
+        const emitWithRepeat = (baseGm: Mat) => {
+          if (!n.repeat) {
+            emitGroupContent(baseGm, scope);
+            return;
+          }
+          const runRepeatInstance = (instGm: Mat): boolean => {
+            if (expandedNodes >= MAX_EXPANDED_NODES) return false;
+            const iterScope: RenderScope = {
+              nodes: scope.nodes,
+              parents: scope.parents,
+              instanceMatrix: instGm,
+              rootGroupId: n.id,
+              parentScope: scope,
+            };
+            emitGroupContent(instGm, iterScope);
+            return true;
+          };
+          if (n.repeat.kind === "radial") {
+            const count = n.repeat.count;
+            const radius = n.repeat.radiusMm;
+            const startDeg = n.repeat.startAngleDeg ?? 0;
+            const rotateItems = n.repeat.rotateItems ?? true;
+            for (let i = 0; i < count; i++) {
+              const angleDeg = startDeg + (360 * i) / count;
+              const rad = (angleDeg * Math.PI) / 180;
+              const tx = Math.cos(rad) * radius;
+              const ty = Math.sin(rad) * radius;
+              const itemM = poseMatrix({ originMm: [tx, ty], rotationDeg: rotateItems ? angleDeg : 0, scale: 1 });
+              if (!runRepeatInstance(mul(baseGm, itemM))) break;
+            }
+          } else if (n.repeat.kind === "grid") {
+            const { rows, cols, gapXMm, gapYMm } = n.repeat;
+            outerGrid: for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (!runRepeatInstance(mul(baseGm, [1, 0, 0, 1, c * gapXMm, r * gapYMm]))) break outerGrid;
+              }
+            }
+          } else if (n.repeat.kind === "path") {
+            const resolved = resolvePathWorldCmds(n.repeat.pathId, scope);
+            if (!resolved || resolved.cmds.length === 0) {
+              runRepeatInstance(baseGm);
+              return;
+            }
+            const sample = sampleCmdsArcLength(resolved.cmds);
+            const count = n.repeat.count;
+            const alignTangent = n.repeat.alignTangent ?? true;
+            const parentScale = strokeScaleOf(parent);
+            for (let i = 0; i < count; i++) {
+              const t = resolved.closed ? i / count : count > 1 ? i / (count - 1) : 0.5;
+              const pt = sampleAtDistance(sample, t * sample.length);
+              const instM: Mat = alignTangent
+                ? mul(
+                    poseMatrix({
+                      originMm: pt.point,
+                      rotationDeg: pt.angleDeg,
+                      scale: n.scale * parentScale,
+                      scaleX: n.scaleX,
+                      scaleY: n.scaleY,
+                      skewXDeg: n.skewXDeg,
+                      skewYDeg: n.skewYDeg,
+                    }),
+                    flipM,
+                  )
+                : [baseGm[0], baseGm[1], baseGm[2], baseGm[3], pt.point[0], pt.point[1]];
+              if (!runRepeatInstance(instM)) break;
+            }
+          }
+        };
+
         if (n.panel) {
           const f = n.panel.frame;
           out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: `Panel ${n.panel.letter}`, isLayer: true });
           out.push({ op: "push", opacity: 1, clip: [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map((p) => apply(poseM, p as Point)) });
-          n.children.forEach((c) => drawNode(c, gm, visible));
+          emitWithRepeat(gm);
           out.push({ op: "pop" });
           const at = apply(poseM, [f.x + n.panel.offsetMm[0], f.y + n.panel.offsetMm[1]]);
           const labelDim = nm ? nm.labelDimFactor : 1;
@@ -620,20 +1247,32 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
           out.push({ op: "pop" });
         } else {
           out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: n.name });
-          n.children.forEach((c) => drawNode(c, gm, visible));
+          emitWithRepeat(gm);
           out.push({ op: "pop" });
         }
         break;
       }
-      case "connector":
-        drawConnector(doc, n, pm, paint, out, motion, nm);
+      case "connector": {
+        const pa = resolvePortPointInScope(n.from.nodeId, n.from.port, scope);
+        const pb = resolvePortPointInScope(n.to.nodeId, n.to.port, scope);
+        if (pa && pb) {
+          const fromNode = resolveNodeWorldMatrix(n.from.nodeId, scope)?.node;
+          const toNode = resolveNodeWorldMatrix(n.to.nodeId, scope)?.node;
+          const raw = route(doc, n, pa, pb);
+          const a = fromNode?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
+          const b = toNode?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
+          const geo = a === raw.a && b === raw.b ? raw : route(doc, n, a, b);
+          drawConnectorWithGeo(doc, n, geo, pm, paint, out, motion, nm);
+        }
         break;
+      }
       case "scale_bar": {
-        const panel = doc.nodes[n.panelId];
-        const src = panel?.type === "linked_panel" ? doc.provenance[panel.sourceId] : undefined;
+        const resolvedPanel = resolveNodeWorldMatrix(n.panelId, scope);
+        const panel = resolvedPanel?.node;
+        const src = panel?.type === "linked_panel" ? ownGet(doc.provenance, panel.sourceId) : undefined;
         const media = src?.history[src.history.length - 1]?.media;
         if (!panel || panel.type !== "linked_panel" || !media?.umPerPx || !media.nativePx) break;
-        const pmx = animatedWorldMatrix(doc, panel.id, pm, motion);
+        const pmx = resolvedPanel.matrix;
         const wLocal = (n.lengthUm / media.umPerPx) * (panel.widthMm / media.nativePx[0]);
         const ink = paint(n.ink);
         const [ix, iy] = n.insetMm;
@@ -652,7 +1291,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
   for (const layer of doc.layers) {
     if (!layer.visible) continue;
     out.push({ op: "push", opacity: 1, clip: null, groupId: `layer-${layer.id}`, groupName: layer.name, isLayer: true });
-    for (const r of layer.roots) drawNode(r, IDENTITY, true);
+    for (const r of layer.roots) drawNode(r, IDENTITY, true, rootScope, EMPTY_SYM_STACK, false);
     out.push({ op: "pop" });
   }
   return out;
@@ -985,8 +1624,8 @@ function route(
   }
 
   // Auto curve: preserve port tangents when docked orthogonal ports differ in axis (e.g. S -> W)
-  const dirA = OUTWARD[c.from.port];
-  const dirB = OUTWARD[c.to.port];
+  const dirA = ownGet(OUTWARD, c.from.port);
+  const dirB = ownGet(OUTWARD, c.to.port);
   if (dirA && dirB && Math.abs(dirA[0] * dirB[0] + dirA[1] * dirB[1]) < 0.25) {
     const d = chord / 3;
     const c1: Point = [a[0] + dirA[0] * d, a[1] + dirA[1] * d];
@@ -1014,38 +1653,21 @@ export function connectorPath(
   if (!ends) return null;
   const raw = route(doc, c, ends[0], ends[1]);
   // 0.8 mm label stand-off so arrowheads and inhibition bars never collide with glyphs
-  const a = doc.nodes[c.from.nodeId]?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
-  const b = doc.nodes[c.to.nodeId]?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
+  const a = ownGet(doc.nodes, c.from.nodeId)?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
+  const b = ownGet(doc.nodes, c.to.nodeId)?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
   return a === raw.a && b === raw.b ? raw : route(doc, c, a, b);
 }
 
-function connectorPathAnimated(
+function drawConnectorWithGeo(
   doc: FigSmithDocV1,
   c: ConnectorNode,
-  pm: ParentMap,
-  motion: EvaluatedFrame | null,
-): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } | null {
-  if (!motion) return connectorPath(doc, c, pm);
-  const pa = animatedPortPoint(doc, c.from.nodeId, c.from.port, pm, motion);
-  const pb = animatedPortPoint(doc, c.to.nodeId, c.to.port, pm, motion);
-  if (!pa || !pb) return null;
-  const raw = route(doc, c, pa, pb);
-  const a = doc.nodes[c.from.nodeId]?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
-  const b = doc.nodes[c.to.nodeId]?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
-  return a === raw.a && b === raw.b ? raw : route(doc, c, a, b);
-}
-
-function drawConnector(
-  doc: FigSmithDocV1,
-  c: ConnectorNode,
+  geo: { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point },
   pm: ParentMap,
   paint: (p: Paint) => Hex,
   out: LocalDraw[],
   motion: EvaluatedFrame | null = null,
   nm: NodeMotionState | null = null,
 ) {
-  const geo = connectorPathAnimated(doc, c, pm, motion);
-  if (!geo) return;
   const ink = paint(c.stroke);
   // Publication 2.2 × 1.5 mm tip scale (scales gently when strokePt > 0.85)
   const tipLen = Math.max(2.1, Math.min(3.2, 2.2 * Math.max(1, c.strokePt / 0.75)));
@@ -1302,25 +1924,6 @@ function firstAfter(path: Cmd[], a: Point): Point {
     }
   }
   return [a[0] + 1, a[1]];
-}
-
-function anchorsToCmds(anchors: readonly PathAnchor[], closed: boolean): Cmd[] {
-  if (anchors.length === 0) return [];
-  const cmds: Cmd[] = [["M", anchors[0].x, anchors[0].y]];
-  const segCount = closed ? anchors.length : anchors.length - 1;
-  for (let i = 0; i < segCount; i++) {
-    const a = anchors[i];
-    const b = anchors[(i + 1) % anchors.length];
-    const hasOut = a.outX !== undefined && a.outY !== undefined && (Math.abs(a.outX - a.x) > 1e-6 || Math.abs(a.outY - a.y) > 1e-6);
-    const hasIn = b.inX !== undefined && b.inY !== undefined && (Math.abs(b.inX - b.x) > 1e-6 || Math.abs(b.inY - b.y) > 1e-6);
-    if (hasOut || hasIn) {
-      cmds.push(["C", a.outX ?? a.x, a.outY ?? a.y, b.inX ?? b.x, b.inY ?? b.y, b.x, b.y]);
-    } else {
-      cmds.push(["L", b.x, b.y]);
-    }
-  }
-  if (closed) cmds.push(["Z"]);
-  return cmds;
 }
 
 function emitStrokeMarker(

@@ -4,7 +4,7 @@ use figsmith_core::figsmith_bio::svg_emit::{Group, Node, PathCmd, PathData, Styl
 use figsmith_core::schema::{Baseline, TextAlign};
 use figsmith_core::spatial::Affine;
 
-use crate::display::{Ink, PathPrim, RunPrim, TextPrim};
+use crate::display::{Ink, PathPrim, RunPrim, TextPrim, TextStyle};
 use crate::geom::{self, Seg, P};
 
 /// A primitive in the bio group's own coordinate system.
@@ -86,6 +86,7 @@ fn prim(segs: Vec<Seg>, s: &Style) -> PathPrim {
         segs,
         // SVG default fill is black when unspecified.
         fill: ink(&s.fill, s.fill_opacity, base, Some("#000000")),
+        rich: None,
         stroke: ink(&s.stroke, s.stroke_opacity, base, None),
         width: s.stroke_width.unwrap_or(1.0),
         dash: s.dash.clone(),
@@ -154,6 +155,7 @@ pub fn flatten(g: &Group, outer: Affine, out: &mut Vec<Flat>) {
                             TextAnchor::End => TextAlign::Right,
                         },
                         at: [0.0, 0.0],
+                        style: TextStyle::default(),
                     },
                 ));
             }

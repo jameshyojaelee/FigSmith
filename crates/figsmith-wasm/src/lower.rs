@@ -5,20 +5,25 @@
 //! badge paints last. Parametric biology goes through `figsmith-bio` using the §1 adapter
 //! (k = 96/25.4 px/mm; evaluate in px, divide by k before world placement).
 
+use figsmith_core::appearance::{crop_placement, panel_clip, rich_fill, zoom_marks, RichFill};
 use figsmith_core::figsmith_bio::membrane::{build_bilayer, DockInterval, MembraneParams};
 use figsmith_core::figsmith_bio::microplate::PlateFormat;
 use figsmith_core::figsmith_bio::nucleic::{build_bdna, DnaParams, RungPalette};
 use figsmith_core::figsmith_bio::{BioTheme, Rgb, Spine as BioSpine};
+use figsmith_core::outline::{compound_path_segs, node_outline, shape_segs};
 use figsmith_core::schema::{
-    cubic_point, Baseline, BoxMm, ConnectorKind, FigSmithDocV1, IconStyle, Id, LabwareKind,
-    NormalizationTier, Route, ScaleUnit, SceneNode, ShapeKind, Spine, StrokeDash, StrokeMarker,
-    TextAlign, WellStatus, MM_PER_PT, PLATE_ASPECT,
+    cubic_point, Baseline, BlendMode, BoxMm, ConnectorKind, ExtraStroke, FigSmithDocV1,
+    FillGradient, FillPattern, GroupNode, IconStyle, Id, LabwareKind, LinkedPanelNode,
+    NormalizationTier, Paint, Route, ScaleUnit, SceneNode, ShapeKind, ShapeNode, Spine,
+    StrokeDash, StrokeMarker, TextAlign, TextNode, VectorPathNode, WellStatus, MM_PER_PT,
+    PLATE_ASPECT,
 };
 use figsmith_core::spatial::{icon_height, scale_bar_local_box, Affine, SceneGeometry};
+use figsmith_core::typeset::{explicit_lines, path_runs, LineRun};
 use kurbo::{CubicBez, Point as KPoint};
 
 use crate::bioflat::{self, Flat};
-use crate::display::{DisplayList, Ink, Item, PathPrim, RunPrim, TextPrim};
+use crate::display::{Clip, DisplayList, Ink, Item, PathPrim, RunPrim, TextPrim, TextStyle};
 use crate::geom::{self, Seg, P};
 use crate::recolor::recolor_spec;
 
@@ -29,13 +34,35 @@ struct Cx<'a> {
     doc: &'a FigSmithDocV1,
     geom: &'a SceneGeometry,
     items: Vec<Item>,
+    /// Number of panel frames clipping the current node.
+    frames: usize,
+    /// Accumulated opacity of the open groups.
+    opacity: f64,
+    /// Zoom marks waiting for the panel frames to close, since they join separate panels.
+    marks: Vec<Item>,
 }
 
+/// Lower `doc`; `geom` must be the geometry built from it (it carries expanded instances).
+/// Items of an instance are tagged with the page node that produced them.
 pub fn lower(doc: &FigSmithDocV1, geom: &SceneGeometry) -> DisplayList {
+    if let Some(x) = &geom.expanded {
+        let mut dl = lower_plain(&x.scene.doc, &x.geom);
+        for id in dl.items.iter_mut().filter_map(Item::id_mut) {
+            *id = x.scene.owner_of(id).clone();
+        }
+        return dl;
+    }
+    lower_plain(doc, geom)
+}
+
+fn lower_plain(doc: &FigSmithDocV1, geom: &SceneGeometry) -> DisplayList {
     let mut cx = Cx {
         doc,
         geom,
         items: Vec::new(),
+        frames: 0,
+        opacity: 1.0,
+        marks: Vec::new(),
     };
     for layer in &doc.layers {
         if !layer.visible {
@@ -80,23 +107,21 @@ fn rgb(h: &str) -> Rgb {
     Rgb::from_hex(h).unwrap_or(Rgb::new(0x23, 0x30, 0x44))
 }
 
-fn local_flip_affine(b: Option<BoxMm>, flip_x: bool, flip_y: bool) -> Affine {
-    if !flip_x && !flip_y {
-        return Affine::IDENTITY;
+pub(crate) fn run_prim(r: LineRun, fill: String) -> RunPrim {
+    RunPrim {
+        text: r.text,
+        bold: r.bold,
+        italic: r.italic,
+        baseline: r.baseline,
+        fill,
     }
-    let b = b.unwrap_or(BoxMm {
-        x: 0.0,
-        y: 0.0,
-        w: 0.0,
-        h: 0.0,
-    });
-    Affine {
-        a: if flip_x { -1.0 } else { 1.0 },
-        b: 0.0,
-        c: 0.0,
-        d: if flip_y { -1.0 } else { 1.0 },
-        e: if flip_x { 2.0 * b.x + b.w } else { 0.0 },
-        f: if flip_y { 2.0 * b.y + b.h } else { 0.0 },
+}
+
+fn push(opacity: f64, clip: Option<Clip>, blend: Option<BlendMode>) -> Item {
+    Item::Push {
+        opacity,
+        clip,
+        blend,
     }
 }
 
@@ -108,11 +133,13 @@ impl Cx<'_> {
     fn world_flipped(&self, nid: &Id, node: &SceneNode) -> Affine {
         let m = self.world(nid);
         if node.flip_x() || node.flip_y() {
-            m.then_local(&local_flip_affine(
-                self.geom.local.get(nid).copied(),
-                node.flip_x(),
-                node.flip_y(),
-            ))
+            let b = self.geom.local.get(nid).copied().unwrap_or(BoxMm {
+                x: 0.0,
+                y: 0.0,
+                w: 0.0,
+                h: 0.0,
+            });
+            m.then_local(&Affine::flip_in_box(&b, node.flip_x(), node.flip_y()))
         } else {
             m
         }
@@ -144,14 +171,25 @@ impl Cx<'_> {
         if !node.visible() || depth > 64 {
             return;
         }
-        let op = node.opacity();
-        let iso = op < 1.0;
-        if iso {
-            self.items.push(Item::Push {
-                opacity: op,
-                clip: None,
-            });
+        self.isolated(node, |cx| cx.content(nid, node, depth));
+    }
+
+    /// Paint `f` inside the node's own opacity and blend group, if it needs one.
+    fn isolated(&mut self, node: &SceneNode, f: impl FnOnce(&mut Self)) {
+        let (op, blend) = (node.opacity(), node.blend_mode());
+        let iso = op < 1.0 || blend.is_some();
+        if !iso {
+            return f(self);
         }
+        self.items.push(push(op, None, blend));
+        let outer = self.opacity;
+        self.opacity *= op;
+        f(self);
+        self.opacity = outer;
+        self.items.push(Item::Pop);
+    }
+
+    fn content(&mut self, nid: &Id, node: &SceneNode, depth: usize) {
         match node {
             SceneNode::Group(g) => {
                 let m = self.world(nid);
@@ -163,16 +201,16 @@ impl Cx<'_> {
                         m.apply([f.x + f.w, f.y + f.h]),
                         m.apply([f.x, f.y + f.h]),
                     ];
-                    self.items.push(Item::Push {
-                        opacity: 1.0,
-                        clip: Some(clip),
-                    });
+                    self.items.push(push(1.0, Some(Clip::Polygon(clip)), None));
+                    self.frames += 1;
                 }
-                for c in &g.children {
-                    self.visit(c, depth + 1);
-                }
+                self.children(g, depth);
                 if let Some(panel) = &g.panel {
                     self.items.push(Item::Pop);
+                    self.frames -= 1;
+                    if self.frames == 0 {
+                        self.items.append(&mut self.marks);
+                    }
                     let ink = self.doc.theme.stroke.as_str().to_owned();
                     self.items.push(Item::Text {
                         id: nid.clone(),
@@ -191,15 +229,318 @@ impl Cx<'_> {
                                 panel.frame.x + panel.offset_mm[0],
                                 panel.frame.y + panel.offset_mm[1],
                             ],
+                            style: TextStyle::default(),
                         },
                     });
                 }
             }
             _ => self.leaf(nid, node),
         }
-        if iso {
+    }
+
+    /// Children back to front. A clip child masks its siblings and paints only its strokes.
+    fn children(&mut self, g: &GroupNode, depth: usize) {
+        let mask = g.clip_child_id.as_ref().and_then(|c| {
+            let node = self.doc.nodes.get(c)?;
+            Some((c, node, node_outline(node)?))
+        });
+        let Some((clip_id, clip_node, outline)) = mask else {
+            for c in &g.children {
+                self.visit(c, depth + 1);
+            }
+            return;
+        };
+        let clip = Clip::Path {
+            segs: geom::map(&outline.segs, &self.world(clip_id)),
+            evenodd: outline.evenodd,
+        };
+        self.items.push(push(1.0, Some(clip), None));
+        for c in g.children.iter().filter(|c| *c != clip_id) {
+            self.visit(c, depth + 1);
+        }
+        self.items.push(Item::Pop);
+        if clip_node.visible() {
+            let m = self.world_flipped(clip_id, clip_node);
+            self.isolated(clip_node, |cx| match clip_node {
+                SceneNode::Shape(n) => cx.shape(clip_id, m, n, false),
+                SceneNode::VectorPath(n) => cx.vector_path(clip_id, m, n, false),
+                _ => {}
+            });
+        }
+    }
+
+    /// Appearance stack: under-fill strokes, fill and main stroke, then the other strokes.
+    fn stack(&mut self, nid: &Id, m: Affine, main: PathPrim, extra: &Option<Vec<ExtraStroke>>) {
+        let strokes = |under: bool| -> Vec<PathPrim> {
+            extra
+                .iter()
+                .flatten()
+                .filter(|e| e.under_fill.unwrap_or(false) == under)
+                .map(|e| PathPrim {
+                    fill: None,
+                    rich: None,
+                    stroke: Some(Ink {
+                        hex: hex(self.doc, &e.stroke),
+                        alpha: e.opacity.unwrap_or(1.0),
+                    }),
+                    width: e.stroke_pt * MM_PER_PT,
+                    dash: e.dash.clone().filter(|d| !d.is_empty()),
+                    ..main.clone()
+                })
+                .collect()
+        };
+        let (under, over) = (strokes(true), strokes(false));
+        for p in under {
+            self.path(nid, m, p);
+        }
+        // A bare extra stroke leaves nothing to paint for the main element.
+        if extra.is_none() || main.fill.is_some() || main.stroke.is_some() {
+            self.path(nid, m, main);
+        }
+        for p in over {
+            self.path(nid, m, p);
+        }
+    }
+
+    fn shape(&mut self, nid: &Id, m: Affine, n: &ShapeNode, filled: bool) {
+        let doc = self.doc;
+        let (fill, rich) = match n.kind {
+            ShapeKind::Line | ShapeKind::Bracket => (None, None),
+            _ if !filled => (None, None),
+            _ => self.fill(&n.fill, &n.fill_gradient, &n.fill_pattern, &BoxMm {
+                x: 0.0,
+                y: 0.0,
+                w: n.width_mm,
+                h: n.height_mm,
+            }),
+        };
+        let sw = n.stroke_pt * MM_PER_PT;
+        let dash = if let Some(d) = n.dash.as_ref().filter(|d| !d.is_empty()) {
+            Some(d.clone())
+        } else {
+            match n.stroke_dash {
+                Some(StrokeDash::Dashed) => Some(vec![3.0 * sw, 2.0 * sw]),
+                Some(StrokeDash::Dotted) => Some(vec![1.0 * sw, 2.0 * sw]),
+                Some(StrokeDash::Solid) | None => None,
+            }
+        };
+        let main = PathPrim {
+            segs: shape_segs(n),
+            fill,
+            rich,
+            stroke: if n.stroke_pt > 0.0 {
+                n.stroke.as_ref().map(|p| Ink::solid(hex(doc, p)))
+            } else {
+                None
+            },
+            width: sw,
+            dash,
+            evenodd: false,
+            round: true,
+            line_cap: None,
+            line_join: None,
+        };
+        self.stack(nid, m, main, &n.extra_strokes);
+    }
+
+    /// Flat ink (an approximation when the fill is rich) and the rich fill, if any.
+    fn fill(
+        &self,
+        flat: &Option<Paint>,
+        gradient: &Option<FillGradient>,
+        pattern: &Option<FillPattern>,
+        b: &BoxMm,
+    ) -> (Option<Ink>, Option<RichFill>) {
+        match rich_fill(&self.doc.theme, gradient.as_ref(), pattern.as_ref(), b) {
+            Some(r) => (Some(Ink::solid(r.flat_hex())), Some(r)),
+            None => (flat.as_ref().map(|p| Ink::solid(hex(self.doc, p))), None),
+        }
+    }
+
+    fn vector_path(&mut self, nid: &Id, m: Affine, n: &VectorPathNode, filled: bool) {
+        if n.anchors.is_empty() {
+            return;
+        }
+        let doc = self.doc;
+        let segs = compound_path_segs(n);
+        let sw = n.stroke_pt * MM_PER_PT;
+        let stroke_hex = if n.stroke_pt > 0.0 {
+            n.stroke.as_ref().map(|p| hex(doc, p))
+        } else {
+            None
+        };
+        let (fill, rich) = match n.local_bounds() {
+            Some(b) if filled => self.fill(&n.fill, &n.fill_gradient, &n.fill_pattern, &b),
+            _ => (None, None),
+        };
+        let dash = n.dash.as_ref().filter(|d| !d.is_empty()).cloned();
+        let main = PathPrim {
+            segs,
+            fill,
+            rich,
+            stroke: stroke_hex.as_ref().map(|c| Ink::solid(c.clone())),
+            width: sw,
+            dash,
+            evenodd: n.is_evenodd(),
+            round: true,
+            line_cap: n.line_cap,
+            line_join: n.line_join,
+        };
+        self.stack(nid, m, main, &n.extra_strokes);
+        if filled && !n.closed && n.anchors.len() >= 2 {
+            if let Some(color) = stroke_hex {
+                let scale = geom::affine_scale(&m);
+                let eff_sw = sw * scale;
+                let marker_scale = (eff_sw * 3.2).max(1.2);
+                if let Some(marker) = n.marker_start.filter(|mk| *mk != StrokeMarker::None)
+                {
+                    let a0 = &n.anchors[0];
+                    let a1 = &n.anchors[1];
+                    let tip = m.apply([a0.x, a0.y]);
+                    let from_local = match (a0.out_x, a0.out_y) {
+                        (Some(ox), Some(oy)) if (ox - a0.x).hypot(oy - a0.y) > 1e-4 => {
+                            [ox, oy]
+                        }
+                        _ => match (a1.in_x, a1.in_y) {
+                            (Some(ix), Some(iy))
+                                if (ix - a0.x).hypot(iy - a0.y) > 1e-4 =>
+                            {
+                                [ix, iy]
+                            }
+                            _ => [a1.x, a1.y],
+                        },
+                    };
+                    let from = m.apply(from_local);
+                    self.stroke_marker(nid, marker, (from, tip), (marker_scale, eff_sw), &color);
+                }
+                if let Some(marker) = n.marker_end.filter(|mk| *mk != StrokeMarker::None) {
+                    let last = &n.anchors[n.anchors.len() - 1];
+                    let prev = &n.anchors[n.anchors.len() - 2];
+                    let tip = m.apply([last.x, last.y]);
+                    let from_local = match (last.in_x, last.in_y) {
+                        (Some(ix), Some(iy))
+                            if (ix - last.x).hypot(iy - last.y) > 1e-4 =>
+                        {
+                            [ix, iy]
+                        }
+                        _ => match (prev.out_x, prev.out_y) {
+                            (Some(ox), Some(oy))
+                                if (ox - last.x).hypot(oy - last.y) > 1e-4 =>
+                            {
+                                [ox, oy]
+                            }
+                            _ => [prev.x, prev.y],
+                        },
+                    };
+                    let from = m.apply(from_local);
+                    self.stroke_marker(nid, marker, (from, tip), (marker_scale, eff_sw), &color);
+                }
+            }
+        }
+    }
+
+    fn linked_panel(&mut self, nid: &Id, m: Affine, n: &LinkedPanelNode) {
+        let doc = self.doc;
+        let media = doc
+            .provenance
+            .get(&n.source_id)
+            .and_then(|s| s.current())
+            .map(|e| (e.media.sha256.clone(), e.media.mime, e.media.native_px));
+        let at = crop_placement(n.crop_rect.as_ref(), n.width_mm, n.height_mm);
+        let clip = panel_clip(n).map(|segs| Clip::Path {
+            segs: geom::map(&segs, &m),
+            evenodd: false,
+        });
+        let clipped = clip.is_some();
+        if clipped {
+            self.items.push(push(1.0, clip, None));
+        }
+        self.items.push(Item::Image {
+            id: nid.clone(),
+            m: if n.crop_rect.is_some() {
+                m.then_local(&Affine::translate(at.x, at.y))
+            } else {
+                m
+            },
+            w: at.w,
+            h: at.h,
+            media,
+        });
+        if clipped {
             self.items.push(Item::Pop);
         }
+        let Some(zoom) = &n.zoom_source else { return };
+        let Some(SceneNode::LinkedPanel(src)) = doc.nodes.get(&zoom.panel_id) else {
+            return;
+        };
+        let marks = zoom_marks(zoom, src, &self.world(&zoom.panel_id), n, &m);
+        let ink = zoom
+            .stroke
+            .as_ref()
+            .map_or_else(|| doc.theme.stroke.as_str().to_owned(), |p| hex(doc, p));
+        let width = zoom.stroke_pt.unwrap_or(0.75) * MM_PER_PT * m.mean_scale();
+        let mut out: Vec<Item> = [marks.source_box, marks.border]
+            .into_iter()
+            .chain(marks.callouts.iter().map(|[a, b]| geom::line(*a, *b)))
+            .map(|segs| Item::Path {
+                id: nid.clone(),
+                m: Affine::IDENTITY,
+                p: PathPrim::stroke(segs, &ink, width),
+            })
+            .collect();
+        if self.frames == 0 {
+            self.items.append(&mut out);
+            return;
+        }
+        if self.opacity < 1.0 {
+            out.insert(0, push(self.opacity, None, None));
+            out.push(Item::Pop);
+        }
+        self.marks.append(&mut out);
+    }
+
+    fn text(&mut self, nid: &Id, m: Affine, n: &TextNode) {
+        let guide = self.geom.guide_path(self.doc, n);
+        let lines = match (&guide, self.geom.text_lines.get(nid)) {
+            // Text on a path is a single run of glyphs.
+            (Some(_), _) => vec![path_runs(n)],
+            (None, Some(l)) => l.clone(),
+            (None, None) => explicit_lines(n),
+        };
+        // The guide lives in page space, so the text does too.
+        let (m, k) = match guide {
+            Some(_) => (Affine::IDENTITY, m.mean_scale()),
+            None => (m, 1.0),
+        };
+        let lines = lines
+            .into_iter()
+            .map(|l| {
+                l.into_iter()
+                    .map(|r| {
+                        let fill = hex(self.doc, &r.ink);
+                        run_prim(r, fill)
+                    })
+                    .collect()
+            })
+            .collect();
+        self.items.push(Item::Text {
+            id: nid.clone(),
+            m,
+            t: TextPrim {
+                lines,
+                size: n.font_pt * MM_PER_PT * k,
+                align: n.align,
+                at: [0.0, 0.0],
+                style: TextStyle {
+                    family: n.font_family.clone(),
+                    line_height: n.line_height_em(),
+                    spacing: n.letter_spacing(),
+                    halo: n.halo().map(|(hex, w)| (hex.to_owned(), w * k)),
+                    path: guide.map(|g| (g, n.path_offset.unwrap_or(0.0))),
+                    outlined: n.outlined.unwrap_or(false),
+                },
+            },
+        });
     }
 
     fn leaf(&mut self, nid: &Id, node: &SceneNode) {
@@ -307,193 +648,14 @@ impl Cx<'_> {
             }
             SceneNode::Shape(n) => {
                 let m = self.world_flipped(nid, node);
-                let corner_r = n.corner_radius_mm.unwrap_or(n.radius_mm);
-                let segs = match n.kind {
-                    ShapeKind::Rect => {
-                        geom::rounded_rect(0.0, 0.0, n.width_mm, n.height_mm, corner_r)
-                    }
-                    ShapeKind::Ellipse => geom::ellipse(
-                        n.width_mm / 2.0,
-                        n.height_mm / 2.0,
-                        n.width_mm / 2.0,
-                        n.height_mm / 2.0,
-                    ),
-                    ShapeKind::Line => geom::line([0.0, 0.0], [n.width_mm, n.height_mm]),
-                    ShapeKind::Polygon => {
-                        geom::polygon(n.sides.unwrap_or(6), n.width_mm, n.height_mm)
-                    }
-                    ShapeKind::Star => geom::star(
-                        n.sides.unwrap_or(5),
-                        n.inner_radius_ratio.unwrap_or(0.45),
-                        n.width_mm,
-                        n.height_mm,
-                    ),
-                    ShapeKind::Callout => geom::callout(
-                        n.width_mm,
-                        n.height_mm,
-                        if corner_r > 0.0 { corner_r } else { 2.5 },
-                    ),
-                    ShapeKind::Bracket => geom::bracket_curly(n.width_mm, n.height_mm),
-                };
-                let fill = match n.kind {
-                    ShapeKind::Line | ShapeKind::Bracket => None,
-                    _ => n.fill.as_ref().map(|p| Ink::solid(hex(doc, p))),
-                };
-                let sw = n.stroke_pt * MM_PER_PT;
-                let dash = if let Some(d) = n.dash.as_ref().filter(|d| !d.is_empty()) {
-                    Some(d.clone())
-                } else {
-                    match n.stroke_dash {
-                        Some(StrokeDash::Dashed) => Some(vec![3.0 * sw, 2.0 * sw]),
-                        Some(StrokeDash::Dotted) => Some(vec![1.0 * sw, 2.0 * sw]),
-                        Some(StrokeDash::Solid) | None => None,
-                    }
-                };
-                self.path(
-                    nid,
-                    m,
-                    PathPrim {
-                        segs,
-                        fill,
-                        stroke: if n.stroke_pt > 0.0 {
-                            n.stroke.as_ref().map(|p| Ink::solid(hex(doc, p)))
-                        } else {
-                            None
-                        },
-                        width: sw,
-                        dash,
-                        evenodd: false,
-                        round: true,
-                        line_cap: None,
-                        line_join: None,
-                    },
-                );
+                self.shape(nid, m, n, true);
             }
             SceneNode::VectorPath(n) => {
-                if n.anchors.is_empty() {
-                    return;
-                }
                 let m = self.world_flipped(nid, node);
-                let segs = geom::vector_path_segs(&n.anchors, n.closed);
-                let sw = n.stroke_pt * MM_PER_PT;
-                let stroke_hex = if n.stroke_pt > 0.0 {
-                    n.stroke.as_ref().map(|p| hex(doc, p))
-                } else {
-                    None
-                };
-                let fill = n.fill.as_ref().map(|p| Ink::solid(hex(doc, p)));
-                let dash = n.dash.as_ref().filter(|d| !d.is_empty()).cloned();
-                self.path(
-                    nid,
-                    m,
-                    PathPrim {
-                        segs,
-                        fill,
-                        stroke: stroke_hex.as_ref().map(|c| Ink::solid(c.clone())),
-                        width: sw,
-                        dash,
-                        evenodd: false,
-                        round: true,
-                        line_cap: n.line_cap,
-                        line_join: n.line_join,
-                    },
-                );
-                if !n.closed && n.anchors.len() >= 2 {
-                    if let Some(color) = stroke_hex {
-                        let scale = geom::affine_scale(&m);
-                        let eff_sw = sw * scale;
-                        let marker_scale = (eff_sw * 3.2).max(1.2);
-                        if let Some(marker) = n.marker_start.filter(|mk| *mk != StrokeMarker::None)
-                        {
-                            let a0 = &n.anchors[0];
-                            let a1 = &n.anchors[1];
-                            let tip = m.apply([a0.x, a0.y]);
-                            let from_local = match (a0.out_x, a0.out_y) {
-                                (Some(ox), Some(oy)) if (ox - a0.x).hypot(oy - a0.y) > 1e-4 => {
-                                    [ox, oy]
-                                }
-                                _ => match (a1.in_x, a1.in_y) {
-                                    (Some(ix), Some(iy))
-                                        if (ix - a0.x).hypot(iy - a0.y) > 1e-4 =>
-                                    {
-                                        [ix, iy]
-                                    }
-                                    _ => [a1.x, a1.y],
-                                },
-                            };
-                            let from = m.apply(from_local);
-                            self.stroke_marker(nid, marker, (from, tip), (marker_scale, eff_sw), &color);
-                        }
-                        if let Some(marker) = n.marker_end.filter(|mk| *mk != StrokeMarker::None) {
-                            let last = &n.anchors[n.anchors.len() - 1];
-                            let prev = &n.anchors[n.anchors.len() - 2];
-                            let tip = m.apply([last.x, last.y]);
-                            let from_local = match (last.in_x, last.in_y) {
-                                (Some(ix), Some(iy))
-                                    if (ix - last.x).hypot(iy - last.y) > 1e-4 =>
-                                {
-                                    [ix, iy]
-                                }
-                                _ => match (prev.out_x, prev.out_y) {
-                                    (Some(ox), Some(oy))
-                                        if (ox - last.x).hypot(oy - last.y) > 1e-4 =>
-                                    {
-                                        [ox, oy]
-                                    }
-                                    _ => [prev.x, prev.y],
-                                },
-                            };
-                            let from = m.apply(from_local);
-                            self.stroke_marker(nid, marker, (from, tip), (marker_scale, eff_sw), &color);
-                        }
-                    }
-                }
+                self.vector_path(nid, m, n, true);
             }
-            SceneNode::Text(n) => {
-                let mut lines: Vec<Vec<RunPrim>> = vec![Vec::new()];
-                for r in &n.runs {
-                    for (i, part) in r.text.split('\n').enumerate() {
-                        if i > 0 {
-                            lines.push(Vec::new());
-                        }
-                        if !part.is_empty() {
-                            if let Some(line) = lines.last_mut() {
-                                line.push(RunPrim {
-                                    text: part.to_owned(),
-                                    bold: r.bold,
-                                    italic: r.italic,
-                                    baseline: r.baseline,
-                                    fill: hex(doc, &r.ink),
-                                });
-                            }
-                        }
-                    }
-                }
-                self.items.push(Item::Text {
-                    id: nid.clone(),
-                    m,
-                    t: TextPrim {
-                        lines,
-                        size: n.font_pt * MM_PER_PT,
-                        align: n.align,
-                        at: [0.0, 0.0],
-                    },
-                });
-            }
-            SceneNode::LinkedPanel(n) => {
-                let media = doc
-                    .provenance
-                    .get(&n.source_id)
-                    .and_then(|s| s.current())
-                    .map(|e| (e.media.sha256.clone(), e.media.mime, e.media.native_px));
-                self.items.push(Item::Image {
-                    id: nid.clone(),
-                    m,
-                    w: n.width_mm,
-                    h: n.height_mm,
-                    media,
-                });
-            }
+            SceneNode::Text(n) => self.text(nid, m, n),
+            SceneNode::LinkedPanel(n) => self.linked_panel(nid, m, n),
             SceneNode::Connector(c) => self.connector(nid, c),
             SceneNode::ScaleBar(b) => {
                 let Some(lb) = scale_bar_local_box(doc, b) else {
@@ -526,6 +688,7 @@ impl Cx<'_> {
                         size,
                         align: TextAlign::Center,
                         at: [lb.x + lb.w / 2.0, lb.y + sw + 0.905 * size],
+                        style: TextStyle::default(),
                     },
                 });
             }
@@ -575,6 +738,7 @@ impl Cx<'_> {
                 PathPrim {
                     segs: outline,
                     fill: fill.map(Ink::solid),
+                    rich: None,
                     stroke: Some(Ink::solid(ink.clone())),
                     width: wsw,
                     dash: None,
@@ -808,6 +972,7 @@ impl Cx<'_> {
                     size: font_mm,
                     align: TextAlign::Center,
                     at: [mid[0], mid[1] + font_mm * 0.35],
+                    style: TextStyle::default(),
                 },
             });
         }

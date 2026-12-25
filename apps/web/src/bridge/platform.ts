@@ -278,6 +278,34 @@ export type ExternalHandoffResult = {
   launched: boolean;
 };
 
+export const DEFAULT_SYSTEM_FONTS: readonly string[] = [
+  "Arimo",
+  "STIX Two Math",
+  "Helvetica",
+  "Arial",
+  "Georgia",
+  "Times New Roman",
+  "JetBrains Mono",
+  "Courier New",
+];
+
+const FONT_FAMILY_RE = /^[A-Za-z0-9 _.\-+]{1,64}$/;
+
+export async function listSystemFonts(): Promise<string[]> {
+  if (!isOsiMobileHost() && (await hasNativeCommands())) {
+    try {
+      const raw = await tauriInvoke<string[]>("list_system_fonts");
+      if (Array.isArray(raw) && raw.length > 0) {
+        const clean = raw.filter((f) => typeof f === "string" && FONT_FAMILY_RE.test(f) && f.trim().length > 0);
+        if (clean.length > 0) return clean;
+      }
+    } catch {
+      // Fall through to clean browser defaults
+    }
+  }
+  return [...DEFAULT_SYSTEM_FONTS];
+}
+
 export async function detectExternalVectorApps(): Promise<DetectedVectorApp[]> {
   if (isOsiMobileHost()) return [];
   if (!(await hasNativeCommands())) return [];

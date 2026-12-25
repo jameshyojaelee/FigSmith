@@ -1,12 +1,22 @@
-// Command Palette (⌘K), Keyboard Shortcuts Sheet (?), and Toast notification.
-import { Command as CommandIcon, Search, X } from "lucide-react";
+// Command Palette (⌘K), Keyboard Shortcuts Sheet (?), Toast notification,
+// and Pro Canvas SVG/HUD Overlays (Smart Guides, Alt-Hover mm Distances,
+// Key-Object Double Outline, Isolation Mode Banner, Pro Vector Tool Previews).
+import { Command as CommandIcon, Layers, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { drawerRows } from "../audit/presentation";
 import { searchIcons } from "../catalog/catalog";
+import type { Point } from "../scene/types";
 import * as A from "../state/actions";
 import { docStore, studio, useStudio } from "../state/studio";
 import { COMMANDS, shortcutLabel } from "./commands";
 import { useReport } from "./ReviewerSheet";
+import type { DistanceReadout, EqualSpacingGuide, SmartGuideLine } from "./smartGuides";
+import type {
+  FreeTransformPreviewGeometry,
+  KnifePreviewGeometry,
+  ScissorsHoverPreview,
+  ShapeBuilderPreviewGeometry,
+} from "./VectorToolEngine";
 
 type Entry = { key: string; title: string; hint: string; shortcut?: string; disabled: string | null; run: () => void };
 
@@ -241,5 +251,336 @@ export function Toast({ bottomOffset = 0, rightOffset = 0 }: { bottomOffset?: nu
     >
       {t.text}
     </div>
+  );
+}
+
+// =========================================================================================
+// Pro Illustrator Canvas Overlays (Smart Guides, Alt-Hover Distances, Key-Object,
+// Isolation Mode Breadcrumb Banner, and Scissors/Knife/Shape-Builder/Free-Transform)
+// =========================================================================================
+
+export function SmartGuidesOverlay({
+  guides,
+  equalSpacingGuides,
+  toScreen,
+}: {
+  guides: readonly SmartGuideLine[];
+  equalSpacingGuides: readonly EqualSpacingGuide[];
+  toScreen: (p: Point) => [number, number];
+}) {
+  if (guides.length === 0 && equalSpacingGuides.length === 0) return null;
+
+  return (
+    <g className="smart-guides-overlay" data-testid="smart-guides-overlay">
+      {guides.map((g, i) => {
+        const p1 = g.axis === "x" ? toScreen([g.posMm, g.fromMm]) : toScreen([g.fromMm, g.posMm]);
+        const p2 = g.axis === "x" ? toScreen([g.posMm, g.toMm]) : toScreen([g.toMm, g.posMm]);
+        const stroke = g.kind === "guide" ? "#38BDF8" : g.kind === "margin" ? "#D99B43" : "#DE7454";
+        return (
+          <g key={`sg-${i}`}>
+            <line x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke="#161513" strokeWidth={2.2} opacity={0.65} />
+            <line
+              x1={p1[0]}
+              y1={p1[1]}
+              x2={p2[0]}
+              y2={p2[1]}
+              stroke={stroke}
+              strokeWidth={1.1}
+              strokeDasharray={g.kind === "center" || g.kind === "margin" ? "4 3" : undefined}
+            />
+          </g>
+        );
+      })}
+
+      {equalSpacingGuides.map((eq, i) => {
+        const label = `${Number(eq.gapMm.toFixed(1))} mm`;
+        return (
+          <g key={`eq-${i}`} data-testid={`equal-spacing-guide-${i}`}>
+            {eq.spans.map((sp, si) => {
+              const a = eq.axis === "x" ? toScreen([sp.fromMm, sp.crossMm]) : toScreen([sp.crossMm, sp.fromMm]);
+              const b = eq.axis === "x" ? toScreen([sp.toMm, sp.crossMm]) : toScreen([sp.crossMm, sp.toMm]);
+              const mx = (a[0] + b[0]) / 2;
+              const my = (a[1] + b[1]) / 2;
+              const pillW = Math.max(36, label.length * 6 + 10);
+              return (
+                <g key={si}>
+                  <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#DE7454" strokeWidth={1.25} />
+                  {eq.axis === "x" ? (
+                    <>
+                      <line x1={a[0]} y1={a[1] - 4} x2={a[0]} y2={a[1] + 4} stroke="#DE7454" strokeWidth={1.25} />
+                      <line x1={b[0]} y1={b[1] - 4} x2={b[0]} y2={b[1] + 4} stroke="#DE7454" strokeWidth={1.25} />
+                    </>
+                  ) : (
+                    <>
+                      <line x1={a[0] - 4} y1={a[1]} x2={a[0] + 4} y2={a[1]} stroke="#DE7454" strokeWidth={1.25} />
+                      <line x1={b[0] - 4} y1={b[1]} x2={b[0] + 4} y2={b[1]} stroke="#DE7454" strokeWidth={1.25} />
+                    </>
+                  )}
+                  <rect x={mx - pillW / 2} y={my - 8} width={pillW} height={16} rx={4} fill="#DE7454" />
+                  <text
+                    x={mx}
+                    y={my + 3.5}
+                    textAnchor="middle"
+                    fontSize={9.5}
+                    fontWeight={600}
+                    fill="#FFFFFF"
+                    style={{ fontFamily: "var(--mono)" }}
+                  >
+                    {label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+export function AltDistancesOverlay({
+  distances,
+  toScreen,
+}: {
+  distances: readonly DistanceReadout[];
+  toScreen: (p: Point) => [number, number];
+}) {
+  if (distances.length === 0) return null;
+
+  return (
+    <g className="alt-distances-overlay" data-testid="alt-distances-overlay">
+      {distances.map((d, i) => {
+        const a = toScreen(d.fromMm);
+        const b = toScreen(d.toMm);
+        const mx = (a[0] + b[0]) / 2;
+        const my = (a[1] + b[1]) / 2;
+        const pillW = Math.max(40, d.label.length * 6.2 + 10);
+        return (
+          <g key={`altd-${i}`} data-testid={`alt-distance-${i}`}>
+            <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#161513" strokeWidth={2.4} opacity={0.65} />
+            <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#E06C68" strokeWidth={1.25} />
+            {d.axis === "x" ? (
+              <>
+                <line x1={a[0]} y1={a[1] - 4} x2={a[0]} y2={a[1] + 4} stroke="#E06C68" strokeWidth={1.25} />
+                <line x1={b[0]} y1={b[1] - 4} x2={b[0]} y2={b[1] + 4} stroke="#E06C68" strokeWidth={1.25} />
+              </>
+            ) : (
+              <>
+                <line x1={a[0] - 4} y1={a[1]} x2={a[0] + 4} y2={a[1]} stroke="#E06C68" strokeWidth={1.25} />
+                <line x1={b[0] - 4} y1={b[1]} x2={b[0] + 4} y2={b[1]} stroke="#E06C68" strokeWidth={1.25} />
+              </>
+            )}
+            <rect x={mx - pillW / 2} y={my - 8.5} width={pillW} height={17} rx={4} fill="#E06C68" />
+            <text
+              x={mx}
+              y={my + 3.5}
+              textAnchor="middle"
+              fontSize={9.5}
+              fontWeight={600}
+              fill="#FFFFFF"
+              style={{ fontFamily: "var(--mono)" }}
+            >
+              {d.label}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+export function KeyObjectOutlineOverlay({
+  pts,
+  toScreen,
+}: {
+  pts: Point[] | null;
+  toScreen: (p: Point) => [number, number];
+}) {
+  if (!pts || pts.length < 3) return null;
+  const polyStr = pts.map((q) => toScreen(q).join(",")).join(" ");
+  const [tx, ty] = toScreen(pts[0]);
+
+  return (
+    <g className="key-object-outline" data-testid="key-object-outline">
+      <polygon points={polyStr} fill="none" stroke="#FFFFFF" strokeWidth={5.5} opacity={0.9} />
+      <polygon points={polyStr} fill="none" stroke="var(--accent, #DE7454)" strokeWidth={3} />
+      <polygon points={polyStr} fill="none" stroke="#161513" strokeWidth={0.9} strokeDasharray="3 2" />
+      <g transform={`translate(${tx}, ${ty - 16})`}>
+        <rect x={0} y={0} width={34} height={14} rx={3} fill="var(--accent, #DE7454)" />
+        <text
+          x={17}
+          y={10.2}
+          textAnchor="middle"
+          fontSize={8.5}
+          fontWeight={700}
+          fill="#FFFFFF"
+          style={{ fontFamily: "var(--mono)" }}
+        >
+          KEY
+        </text>
+      </g>
+    </g>
+  );
+}
+
+export function IsolationModeBanner({
+  groupName,
+  onExit,
+}: {
+  groupName: string;
+  onExit: () => void;
+}) {
+  return (
+    <div
+      role="status"
+      aria-label={`Isolation Mode: Editing Group ${groupName}`}
+      data-testid="isolation-mode-banner"
+      onPointerDown={(e) => e.stopPropagation()}
+      style={{
+        position: "absolute",
+        top: 10,
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 18,
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "5px 10px 5px 12px",
+        borderRadius: 99,
+        background: "var(--panel)",
+        border: "1px solid var(--accent-border)",
+        boxShadow: "var(--shadow)",
+        color: "var(--text)",
+        fontSize: 12,
+        fontWeight: 500,
+      }}
+    >
+      <Layers size={13} style={{ color: "var(--accent-text)" }} />
+      <span>
+        Editing Group: <strong>{groupName}</strong>
+      </span>
+      <button
+        type="button"
+        className="secondary xs"
+        data-testid="exit-isolation-btn"
+        onClick={onExit}
+      >
+        Exit Isolation (Esc)
+      </button>
+    </div>
+  );
+}
+
+export function ProVectorToolOverlay({
+  scissors,
+  knife,
+  shapeBuilder,
+  freeTransform,
+  toScreen,
+}: {
+  scissors: ScissorsHoverPreview | null;
+  knife: KnifePreviewGeometry | null;
+  shapeBuilder: ShapeBuilderPreviewGeometry | null;
+  freeTransform: FreeTransformPreviewGeometry | null;
+  toScreen: (p: Point) => [number, number];
+}) {
+  return (
+    <g className="pro-vector-tool-overlay" data-testid="pro-vector-tool-overlay">
+      {scissors && (() => {
+        const [sx, sy] = toScreen(scissors.point);
+        return (
+          <g data-testid="scissors-preview">
+            <circle
+              cx={sx}
+              cy={sy}
+              r={6.5}
+              fill="none"
+              stroke={scissors.atAnchor ? "#D99B43" : "#DE7454"}
+              strokeWidth={1.6}
+            />
+            <circle cx={sx} cy={sy} r={2.8} fill="#FFFFFF" stroke="#DE7454" strokeWidth={1.3} />
+          </g>
+        );
+      })()}
+
+      {knife && knife.active && knife.points.length >= 2 && (
+        <polyline
+          data-testid="knife-preview"
+          points={knife.points.map((pt) => toScreen(pt).join(",")).join(" ")}
+          fill="none"
+          stroke="#E06C68"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={knife.straight ? "6 3" : "3 2"}
+        />
+      )}
+
+      {shapeBuilder && shapeBuilder.active && shapeBuilder.points.length >= 1 && (
+        <g data-testid="shape-builder-preview">
+          {shapeBuilder.points.length >= 2 && (
+            <polyline
+              points={shapeBuilder.points.map((pt) => toScreen(pt).join(",")).join(" ")}
+              fill="none"
+              stroke={shapeBuilder.mode === "punch" ? "#E06C68" : "#DE7454"}
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={shapeBuilder.mode === "punch" ? "4 3" : undefined}
+            />
+          )}
+          {(() => {
+            const last = toScreen(shapeBuilder.points[shapeBuilder.points.length - 1]);
+            return (
+              <circle
+                cx={last[0]}
+                cy={last[1]}
+                r={4.5}
+                fill={shapeBuilder.mode === "punch" ? "#E06C68" : "#DE7454"}
+                stroke="#FFFFFF"
+                strokeWidth={1.4}
+              />
+            );
+          })()}
+        </g>
+      )}
+
+      {freeTransform && (
+        <g data-testid="free-transform-preview">
+          <polygon
+            points={freeTransform.outline.map((pt) => toScreen(pt).join(",")).join(" ")}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={2.5}
+            opacity={0.8}
+          />
+          <polygon
+            points={freeTransform.outline.map((pt) => toScreen(pt).join(",")).join(" ")}
+            fill="none"
+            stroke="#DE7454"
+            strokeWidth={1.35}
+            strokeDasharray={freeTransform.mode === "skew" ? "4 2" : undefined}
+          />
+          {freeTransform.handles.map((h) => {
+            const [hx, hy] = toScreen(h.point);
+            const isCorner = h.id.length === 2;
+            const isActive = freeTransform.handle === h.id;
+            return (
+              <rect
+                key={h.id}
+                x={hx - 4}
+                y={hy - 4}
+                width={8}
+                height={8}
+                rx={isCorner ? 1.5 : 4}
+                fill={isActive ? "#DE7454" : "#FFFFFF"}
+                stroke="#DE7454"
+                strokeWidth={1.5}
+              />
+            );
+          })}
+        </g>
+      )}
+    </g>
   );
 }

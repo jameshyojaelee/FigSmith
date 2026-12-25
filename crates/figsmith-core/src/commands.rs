@@ -13,7 +13,7 @@ use crate::canon::{canonicalize_artboard_guide, canonicalize_path_anchor, round_
 use crate::error::{Failure, FailureCode};
 use crate::schema::{
     validate, Artboard, ArtboardGuide, FigSmithDocV1, Id, Layer, ParentRef, PathAnchor, Preset,
-    SceneNode, SceneTree, Source, Theme,
+    RepeatSpec, SceneNode, SceneTree, Source, SymbolDef, Theme,
 };
 use crate::spatial::{HeuristicTextMetrics, SceneGeometry, TextMetrics};
 
@@ -556,7 +556,8 @@ fn apply_edit(
                 // Indirect movement of locked descendants.
                 if (old.pose() != node.pose()
                     || old.flip_x() != node.flip_x()
-                    || old.flip_y() != node.flip_y())
+                    || old.flip_y() != node.flip_y()
+                    || repeat_of(old) != repeat_of(node))
                     && old.children().iter().any(|c| subtree_has_lock(base, c))
                 {
                     return Err(locked(&nid));
@@ -578,7 +579,24 @@ fn apply_edit(
                 return Err(locked(node_id));
             }
             cand.nodes.remove(node_id);
-            cand.provenance.remove(node_id);
+            let in_symbol = |d: &SymbolDef| d.nodes.contains_key(node_id);
+            if !cand.symbols.iter().flatten().any(|(_, d)| in_symbol(d)) {
+                cand.provenance.remove(node_id);
+            }
+            for (k, n) in &mut cand.nodes {
+                if detach(n, node_id) && base.nodes.contains_key(k) && tree.effective_locked(base, k)
+                {
+                    return Err(locked(k));
+                }
+            }
+            for d in cand.symbols.iter_mut().flat_map(|m| m.values_mut()) {
+                // A symbol node with the same ID shadows the page node inside that symbol.
+                if !d.nodes.contains_key(node_id) {
+                    d.nodes.values_mut().for_each(|n| {
+                        detach(n, node_id);
+                    });
+                }
+            }
             for l in &mut cand.layers {
                 l.roots.retain(|r| r != node_id);
             }
@@ -621,12 +639,60 @@ fn apply_edit(
     Ok(())
 }
 
+fn repeat_of(n: &SceneNode) -> Option<&RepeatSpec> {
+    match n {
+        SceneNode::Group(g) => g.repeat.as_ref(),
+        _ => None,
+    }
+}
+
+/// Drop optional references to a removed node (clip mask, guide path, zoom source).
+fn detach(n: &mut SceneNode, gone: &Id) -> bool {
+    match n {
+        SceneNode::Group(g) => {
+            let clip = g.clip_child_id.as_ref() == Some(gone);
+            let path = matches!(&g.repeat, Some(RepeatSpec::Path { path_id, .. }) if path_id == gone);
+            if clip {
+                g.clip_child_id = None;
+            }
+            if path {
+                g.repeat = None;
+            }
+            clip || path
+        }
+        SceneNode::Text(t) if t.path_id.as_ref() == Some(gone) => {
+            t.path_id = None;
+            t.path_offset = None;
+            true
+        }
+        SceneNode::LinkedPanel(l)
+            if l.zoom_source.as_ref().is_some_and(|z| &z.panel_id == gone) =>
+        {
+            l.zoom_source = None;
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Page nodes whose painted result depends on another page node.
+fn guide_dependency(n: &SceneNode) -> Option<&Id> {
+    match n {
+        SceneNode::Text(t) => t.path_id.as_ref(),
+        SceneNode::LinkedPanel(l) => l.zoom_source.as_ref().map(|z| &z.panel_id),
+        SceneNode::Group(g) => match &g.repeat {
+            Some(RepeatSpec::Path { path_id, .. }) => Some(path_id),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// Remove ledger entries no longer referenced (undo retains history via snapshots).
 fn prune_ledger(doc: &mut FigSmithDocV1) {
     let referenced: BTreeSet<Id> = doc
-        .nodes
-        .values()
-        .flat_map(|n| n.credit_ids().iter().cloned())
+        .all_nodes()
+        .flat_map(|(_, n)| n.credit_ids().iter().cloned())
         .collect();
     doc.attribution.retain(|k, _| referenced.contains(k));
 }
@@ -646,6 +712,15 @@ fn diff_changed(old: &FigSmithDocV1, new: &FigSmithDocV1, new_tree: &SceneTree) 
     if old.theme != new.theme {
         ids.extend(new.nodes.keys().cloned());
     }
+    if old.symbols != new.symbols {
+        // Symbols nest, so any definition change may repaint every placement.
+        ids.extend(
+            new.nodes
+                .iter()
+                .filter(|(_, n)| matches!(n, SceneNode::Group(g) if g.symbol_ref.is_some()))
+                .map(|(k, _)| k.clone()),
+        );
+    }
     // Derived dependencies: descendants of changed groups, connectors and bars, to a fixpoint.
     loop {
         let before = ids.len();
@@ -658,7 +733,10 @@ fn diff_changed(old: &FigSmithDocV1, new: &FigSmithDocV1, new_tree: &SceneTree) 
                     ids.contains(&c.from.node_id) || ids.contains(&c.to.node_id)
                 }
                 SceneNode::ScaleBar(b) => ids.contains(&b.panel_id),
-                _ => new_tree.ancestors(k).iter().any(|a| ids.contains(a)),
+                _ => {
+                    guide_dependency(n).is_some_and(|d| ids.contains(d))
+                        || new_tree.ancestors(k).iter().any(|a| ids.contains(a))
+                }
             };
             if dep {
                 ids.insert(k.clone());

@@ -7,7 +7,7 @@ import { assets } from "../bridge/assets";
 import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/catalog";
 import { recolorSvg } from "../color/recolor";
 import { JOURNAL_SPECS, PT_TO_MM } from "../scene/registry";
-import type { Cmd, FigSmithDocV1, Hex } from "../scene/types";
+import type { ArtboardSpec, Cmd, FigSmithDocV1, Hex, Id } from "../scene/types";
 import { tintSvg, type LocalDraw, type RichPaint, type ShadowSpec, type TextDraw } from "./displayList";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -52,10 +52,60 @@ async function inlineIcon(
   return { viewBox: vb, body };
 }
 
-function textSvg(d: TextDraw): string {
+function flattenLinesWithSpace(lines: TextDraw["lines"]): TextDraw["lines"][0] {
+  const out: TextDraw["lines"][0] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (i > 0 && out.length > 0 && line.length > 0) {
+      const prev = out[out.length - 1];
+      const next = line[0];
+      if (!/\s$/.test(prev.text) && !/^\s/.test(next.text)) {
+        out.push({ ...next, text: " " });
+      }
+    }
+    for (const r of line) out.push(r);
+  }
+  return out;
+}
+
+function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): string {
   const em = d.fontPt * PT_TO_MM;
+  const lh = d.lineHeight ?? 1.2;
   const anchor = d.align === "left" ? "start" : d.align === "center" ? "middle" : "end";
-  const tf = `translate(${n(d.at[0])} ${n(d.at[1])})${d.rotationDeg ? ` rotate(${n(d.rotationDeg)})` : ""}${d.scale !== 1 ? ` scale(${n(d.scale)})` : ""}`;
+  const fontFamily = d.fontFamily
+    ? `'${esc(d.fontFamily)}', Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif`
+    : `Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif`;
+  const lsEm = d.letterSpacingEm && Math.abs(d.letterSpacingEm) > 1e-6 ? d.letterSpacingEm : 0;
+  const outlinedAttr = d.outlined ? ' data-outlined="true"' : "";
+  const outlinedNote = d.outlined ? "<!-- figsmith:outlined-text-requires-rust-export -->" : "";
+
+  if (d.textPath && d.textPath.cmds.length > 0) {
+    const tpId = nextTextPathId();
+    defs.push(`<path id="${tpId}" d="${pathD(d.textPath.cmds)}" fill="none"/>`);
+    const haloAttrPath = d.haloHex
+      ? ` stroke="${d.haloHex}" stroke-width="${n((d.haloPt ?? 1.5) * PT_TO_MM * d.scale)}" stroke-linejoin="round" paint-order="stroke fill"`
+      : "";
+    let cur = 0;
+    const spans = flattenLinesWithSpace(d.lines)
+      .map((r) => {
+        const size = (r.baseline === "normal" ? em : em * 0.7) * d.scale;
+        const shift = (r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0) * d.scale;
+        const dy = shift - cur;
+        cur = shift;
+        const lsSpan = lsEm ? ` letter-spacing="${n(lsEm * size)}"` : "";
+        return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${r.ink}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
+      })
+      .join("");
+    const startOffset = d.textPath.offset > 0 ? ` startOffset="${n(d.textPath.offset * 100)}%"` : "";
+    return `${outlinedNote}<text font-family="${fontFamily}" text-anchor="${anchor}"${haloAttrPath}${outlinedAttr} xml:space="preserve"><textPath href="#${tpId}"${startOffset}>${spans}</textPath></text>`;
+  }
+
+  const haloAttr = d.haloHex
+    ? ` stroke="${d.haloHex}" stroke-width="${n((d.haloPt ?? 1.5) * PT_TO_MM)}" stroke-linejoin="round" paint-order="stroke fill"`
+    : "";
+  const tf = d.matrix
+    ? `matrix(${d.matrix.map(n).join(" ")})`
+    : `translate(${n(d.at[0])} ${n(d.at[1])})${d.rotationDeg ? ` rotate(${n(d.rotationDeg)})` : ""}${d.scale !== 1 ? ` scale(${n(d.scale)})` : ""}`;
   const lines = d.lines
     .map((line, li) => {
       let cur = 0; // running baseline shift inside the line
@@ -65,22 +115,53 @@ function textSvg(d: TextDraw): string {
           const shift = r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0;
           const dy = shift - cur;
           cur = shift;
-          return `<tspan font-size="${n(size)}"${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${r.ink}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
+          const lsSpan = lsEm ? ` letter-spacing="${n(lsEm * size)}"` : "";
+          return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${r.ink}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
         })
         .join("");
-      return `<tspan x="0" y="${n(li * em * 1.2)}">${spans}</tspan>`;
+      return `<tspan x="0" y="${n(li * em * lh)}">${spans}</tspan>`;
     })
     .join("");
-  return `<text transform="${tf}" font-family="Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif" text-anchor="${anchor}" xml:space="preserve">${lines}</text>`;
+  return `${outlinedNote}<text transform="${tf}" font-family="${fontFamily}" text-anchor="${anchor}"${haloAttr}${outlinedAttr} xml:space="preserve">${lines}</text>`;
 }
 
-export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { embedFonts?: string; transparent?: boolean } = {}): Promise<string> {
-  const ab = doc.artboard;
+export async function exportSvg(
+  doc: FigSmithDocV1,
+  list: LocalDraw[],
+  opts: { embedFonts?: string; transparent?: boolean; artboardId?: Id } = {},
+): Promise<string> {
+  let extraAb: ArtboardSpec | undefined;
+  if (opts.artboardId !== undefined) {
+    extraAb = doc.artboards?.find((a) => a.id === opts.artboardId);
+    if (!extraAb) {
+      throw new Error(`Unknown artboardId: "${opts.artboardId}"`);
+    }
+  }
+  const abOriginX = extraAb ? extraAb.originMm[0] : 0;
+  const abOriginY = extraAb ? extraAb.originMm[1] : 0;
+  const abW = extraAb ? extraAb.widthMm : doc.artboard.widthMm;
+  const abH = extraAb ? extraAb.heightMm : doc.artboard.heightMm;
+  const abBg = extraAb ? extraAb.backgroundHex : doc.artboard.backgroundHex;
   const defs: string[] = [];
   const body: string[] = [];
   const shadowIds = new Map<string, string>();
   const patIds = new Map<string, string>();
-  let clipN = 0, iconN = 0, gradN = 0, patN = 0, shN = 0;
+  const usedIds = new Set<string>();
+  let clipN = 0, iconN = 0, gradN = 0, patN = 0, shN = 0, tpN = 0;
+
+  const allocGroupId = (raw: string): string => {
+    let base = safeSvgId(raw);
+    if (base.startsWith("fs_") || /^i\d+_/.test(base)) base = `node_${base}`;
+    if (!usedIds.has(base)) {
+      usedIds.add(base);
+      return base;
+    }
+    let idx = 2;
+    while (usedIds.has(`${base}_${idx}`)) idx++;
+    const unique = `${base}_${idx}`;
+    usedIds.add(unique);
+    return unique;
+  };
 
   const ensureShadow = (sh: ShadowSpec): string => {
     const key = `${n(sh.dxMm)}|${n(sh.dyMm)}|${n(sh.blurMm)}|${sh.color}|${n(sh.opacity)}`;
@@ -108,7 +189,8 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
       const stops = p.stops
         .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${s.color}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
         .join("");
-      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(p.x1)}" y1="${n(p.y1)}" x2="${n(p.x2)}" y2="${n(p.y2)}">${stops}</linearGradient>`);
+      const gtAttr = p.gradientTransform ? ` gradientTransform="matrix(${p.gradientTransform.map(n).join(" ")})"` : "";
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(p.x1)}" y1="${n(p.y1)}" x2="${n(p.x2)}" y2="${n(p.y2)}"${gtAttr}>${stops}</linearGradient>`);
       return `url(#${id})`;
     }
     if (p.kind === "radial") {
@@ -117,9 +199,42 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
       const stops = p.stops
         .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${s.color}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
         .join("");
+      const gtAttr = p.gradientTransform ? ` gradientTransform="matrix(${p.gradientTransform.map(n).join(" ")})"` : "";
       defs.push(
-        `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(p.cx)}" cy="${n(p.cy)}" r="${n(Math.max(1e-4, p.r))}" fx="${n(fx)}" fy="${n(fy)}">${stops}</radialGradient>`,
+        `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(p.cx)}" cy="${n(p.cy)}" r="${n(Math.max(1e-4, p.r))}" fx="${n(fx)}" fy="${n(fy)}"${gtAttr}>${stops}</radialGradient>`,
       );
+      return `url(#${id})`;
+    }
+    if (p.kind === "pattern") {
+      const key = `pat|${p.patternKind}|${p.color}|${n(p.strokePt)}|${n(p.spacingMm)}|${p.background ?? ""}|${n(p.opacity ?? 1)}`;
+      let id = patIds.get(key);
+      if (!id) {
+        id = `fs_pat${++patN}`;
+        patIds.set(key, id);
+        const s = Math.max(0.25, p.spacingMm);
+        const sw = p.strokePt * PT_TO_MM;
+        const bg = p.background ? `<rect width="${n(s)}" height="${n(s)}" fill="${p.background}"/>` : "";
+        const sop = p.opacity !== undefined && p.opacity < 1 ? ` stroke-opacity="${n(p.opacity)}"` : "";
+        const fop = p.opacity !== undefined && p.opacity < 1 ? ` fill-opacity="${n(p.opacity)}"` : "";
+        let inner = "";
+        if (p.patternKind === "hatch45" || p.patternKind === "crosshatch") {
+          inner += `<path d="M0 ${n(s)} L${n(s)} 0 M${n(-s * 0.25)} ${n(s * 0.25)} L${n(s * 0.25)} ${n(-s * 0.25)} M${n(s * 0.75)} ${n(s * 1.25)} L${n(s * 1.25)} ${n(s * 0.75)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+        }
+        if (p.patternKind === "hatch135" || p.patternKind === "crosshatch") {
+          inner += `<path d="M0 0 L${n(s)} ${n(s)} M${n(s * 0.75)} ${n(-s * 0.25)} L${n(s * 1.25)} ${n(s * 0.25)} M${n(-s * 0.25)} ${n(s * 0.75)} L${n(s * 0.25)} ${n(s * 1.25)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+        }
+        if (p.patternKind === "horizontal") {
+          inner += `<line x1="0" y1="${n(s * 0.5)}" x2="${n(s)}" y2="${n(s * 0.5)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+        }
+        if (p.patternKind === "vertical") {
+          inner += `<line x1="${n(s * 0.5)}" y1="0" x2="${n(s * 0.5)}" y2="${n(s)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+        }
+        if (p.patternKind === "dots") {
+          const r = Math.max(sw * 0.75, s * 0.14);
+          inner += `<circle cx="${n(s * 0.5)}" cy="${n(s * 0.5)}" r="${n(r)}" fill="${p.color}"${fop}/>`;
+        }
+        defs.push(`<pattern id="${id}" width="${n(s)}" height="${n(s)}" patternUnits="userSpaceOnUse">${bg}${inner}</pattern>`);
+      }
       return `url(#${id})`;
     }
     // Hatch pattern (deduplicated by visual parameters, userSpaceOnUse)
@@ -146,17 +261,19 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
     switch (d.op) {
       case "push": {
         let attrs = "";
-        if (d.groupId) attrs += ` id="${esc(safeSvgId(d.groupId))}"`;
+        if (d.groupId) attrs += ` id="${esc(allocGroupId(d.groupId))}"`;
         if (d.groupName) attrs += ` data-name="${esc(d.groupName)}"`;
         if (d.isLayer) {
           attrs += ` inkscape:groupmode="layer"`;
           if (d.groupName) attrs += ` inkscape:label="${esc(d.groupName)}"`;
         }
         if (d.opacity < 1) attrs += ` opacity="${n(d.opacity)}"`;
+        if (d.blendMode && d.blendMode !== "normal") attrs += ` style="mix-blend-mode:${d.blendMode};isolation:isolate"`;
         if (d.shadow) attrs += ` filter="${ensureShadow(d.shadow)}"`;
         if (d.clipCmds && d.clipCmds.length) {
           const id = `fs_clip${++clipN}`;
-          defs.push(`<clipPath id="${id}"><path d="${pathD(d.clipCmds)}"/></clipPath>`);
+          const crAttr = d.clipRule === "evenodd" ? ' clip-rule="evenodd"' : "";
+          defs.push(`<clipPath id="${id}"><path d="${pathD(d.clipCmds)}"${crAttr}/></clipPath>`);
           attrs += ` clip-path="url(#${id})"`;
         } else if (d.clip) {
           const id = `fs_clip${++clipN}`;
@@ -173,6 +290,7 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
         if (d.ui) break; // overlay-only placeholders never export
         const fillVal = d.fillPaint ? emitPaintDef(d.fillPaint) : d.fill ?? "none";
         const fOp = d.fillOpacity !== undefined && d.fillOpacity < 1 ? ` fill-opacity="${n(d.fillOpacity)}"` : "";
+        const fillRuleAttr = d.fillRule === "evenodd" ? ' fill-rule="evenodd"' : "";
         const hasStroke = Boolean(d.stroke && d.strokePt > 0);
         const cap = d.strokeCap ?? "round";
         const join = d.strokeJoin ?? "round";
@@ -181,21 +299,42 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
           : "";
         const dashAttr = hasStroke && d.dash ? ` stroke-dasharray="${d.dash.map((x) => n(x * PT_TO_MM)).join(" ")}"` : "";
         const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";
-        body.push(`<path d="${pathD(d.path)}" fill="${fillVal}"${fOp}${strokeAttrs}${dashAttr}${filterAttr}/>`);
+        const blendAttr = d.blendMode && d.blendMode !== "normal" ? ` style="mix-blend-mode:${d.blendMode}"` : "";
+        body.push(`<path d="${pathD(d.path)}" fill="${fillVal}"${fillRuleAttr}${fOp}${strokeAttrs}${dashAttr}${filterAttr}${blendAttr}/>`);
         break;
       }
       case "sprite": {
-        const tfParts: string[] = [`translate(${n(d.box.x)} ${n(d.box.y)})`];
-        if (d.rotationDeg) tfParts.push(`rotate(${n(d.rotationDeg)})`);
-        if (d.flipX || d.flipY) {
-          tfParts.push(`translate(${n(d.flipX ? d.box.w : 0)} ${n(d.flipY ? d.box.h : 0)})`);
-          tfParts.push(`scale(${d.flipX ? -1 : 1} ${d.flipY ? -1 : 1})`);
+        let tfAttr: string;
+        if (d.matrix) {
+          tfAttr = `matrix(${d.matrix.map(n).join(" ")})`;
+        } else {
+          const tfParts: string[] = [`translate(${n(d.box.x)} ${n(d.box.y)})`];
+          if (d.rotationDeg) tfParts.push(`rotate(${n(d.rotationDeg)})`);
+          if (d.flipX || d.flipY) {
+            tfParts.push(`translate(${n(d.flipX ? d.box.w : 0)} ${n(d.flipY ? d.box.h : 0)})`);
+            tfParts.push(`scale(${d.flipX ? -1 : 1} ${d.flipY ? -1 : 1})`);
+          }
+          tfAttr = tfParts.join(" ");
         }
         const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";
-        const wrapOpen = `<g transform="${tfParts.join(" ")}"${filterAttr}>`;
+        const wrapOpen = `<g transform="${tfAttr}"${filterAttr}>`;
         if (d.media) {
           const blob = assets.get(d.media);
-          if (blob) body.push(`${wrapOpen}<image x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}" preserveAspectRatio="none" href="${await blobToDataUrl(blob)}"/></g>`);
+          if (blob) {
+            const href = await blobToDataUrl(blob);
+            if (d.cropRect) {
+              const cr = d.cropRect;
+              const cid = `fs_clip${++clipN}`;
+              defs.push(`<clipPath id="${cid}"><rect x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}"/></clipPath>`);
+              const iw = d.box.w / cr.w;
+              const ih = d.box.h / cr.h;
+              const ix = -cr.x * iw;
+              const iy = -cr.y * ih;
+              body.push(`${wrapOpen}<g clip-path="url(#${cid})"><image x="${n(ix)}" y="${n(iy)}" width="${n(iw)}" height="${n(ih)}" preserveAspectRatio="none" href="${href}"/></g></g>`);
+            } else {
+              body.push(`${wrapOpen}<image x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}" preserveAspectRatio="none" href="${href}"/></g>`);
+            }
+          }
           break;
         }
         const icon = await inlineIcon(d.iconId, d.recolor, d.tintHex, d.tintAmount, `i${++iconN}_`);
@@ -205,15 +344,24 @@ export async function exportSvg(doc: FigSmithDocV1, list: LocalDraw[], opts: { e
         break;
       }
       case "text":
-        body.push(textSvg(d));
+        body.push(textSvg(d, defs, () => `fs_tp${++tpN}`));
         break;
     }
   }
   const credits = creditText(doc);
   const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${doc.journalPreset}" title="${esc(doc.title)}"/>${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
   const style = opts.embedFonts ? `<style>${opts.embedFonts}</style>` : "";
-  const background = opts.transparent ? "" : `<rect x="0" y="0" width="${n(ab.widthMm)}" height="${n(ab.heightMm)}" fill="${ab.backgroundHex}"/>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(ab.widthMm)}mm" height="${n(ab.heightMm)}mm" viewBox="0 0 ${n(ab.widthMm)} ${n(ab.heightMm)}"><title>${esc(doc.title)}</title>${meta}<defs>${style}${defs.join("")}</defs>${background}${body.join("")}</svg>\n`;
+  const background = opts.transparent ? "" : `<rect x="${n(abOriginX)}" y="${n(abOriginY)}" width="${n(abW)}" height="${n(abH)}" fill="${abBg}"/>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(abW)}mm" height="${n(abH)}mm" viewBox="${n(abOriginX)} ${n(abOriginY)} ${n(abW)} ${n(abH)}"><title>${esc(doc.title)}</title>${meta}<defs>${style}${defs.join("")}</defs>${background}${body.join("")}</svg>\n`;
+}
+
+export async function exportArtboardSvg(
+  doc: FigSmithDocV1,
+  list: LocalDraw[],
+  artboardId: Id,
+  opts: { embedFonts?: string; transparent?: boolean } = {},
+): Promise<string> {
+  return exportSvg(doc, list, { ...opts, artboardId });
 }
 
 /** Pixel grid for a raster target: pixel presets are exact, others round mm × DPI / 25.4. */

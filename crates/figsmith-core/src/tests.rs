@@ -102,6 +102,20 @@ fn text(i: &str, x: f64, y: f64, pt: f64, s: &str) -> SceneNode {
         }],
         font_pt: pt,
         align: TextAlign::Left,
+        blend_mode: None,
+        scale_x: None,
+        scale_y: None,
+        skew_x_deg: None,
+        skew_y_deg: None,
+        font_family: None,
+        box_width_mm: None,
+        line_height: None,
+        letter_spacing_em: None,
+        path_id: None,
+        path_offset: None,
+        halo_hex: None,
+        halo_pt: None,
+        outlined: None,
     })
 }
 
@@ -141,6 +155,14 @@ fn shape(
         dash: None,
         sides: None,
         inner_radius_ratio: None,
+        blend_mode: None,
+        scale_x: None,
+        scale_y: None,
+        skew_x_deg: None,
+        skew_y_deg: None,
+        fill_gradient: None,
+        fill_pattern: None,
+        extra_strokes: None,
     })
 }
 
@@ -198,6 +220,11 @@ fn icon(i: &str, credit_id: &str, x: f64, y: f64, w: f64) -> SceneNode {
         overrides: BTreeMap::new(),
         tint_hex: None,
         tint_amount: None,
+        blend_mode: None,
+        scale_x: None,
+        scale_y: None,
+        skew_x_deg: None,
+        skew_y_deg: None,
     })
 }
 
@@ -224,6 +251,15 @@ fn panel_node(i: &str, x: f64, y: f64, w: f64, h: f64) -> SceneNode {
         source_id: id(i),
         width_mm: w,
         height_mm: h,
+        blend_mode: None,
+        scale_x: None,
+        scale_y: None,
+        skew_x_deg: None,
+        skew_y_deg: None,
+        crop_rect: None,
+        clip_shape: None,
+        clip_radius_mm: None,
+        zoom_source: None,
     })
 }
 
@@ -334,6 +370,7 @@ fn scale_bar(i: &str, panel: &str, um: f64) -> SceneNode {
         ink: paint("#FFFFFF"),
         stroke_pt: 1.0,
         font_pt: 7.0,
+        blend_mode: None,
     })
 }
 
@@ -353,6 +390,14 @@ fn group(i: &str, x: f64, y: f64, children: &[&str], panel: Option<Panel>) -> Sc
         shadow: false,
         children: children.iter().map(|c| id(c)).collect(),
         panel,
+        blend_mode: None,
+        scale_x: None,
+        scale_y: None,
+        skew_x_deg: None,
+        skew_y_deg: None,
+        clip_child_id: None,
+        symbol_ref: None,
+        repeat: None,
     })
 }
 
@@ -398,6 +443,7 @@ fn connector(i: &str, from: (&str, &str), to: (&str, &str), route: Route) -> Sce
         stroke_pt: 1.0,
         bend_mm: None,
         badge: None,
+        blend_mode: None,
     })
 }
 
@@ -446,6 +492,11 @@ fn all_types_doc() -> FigSmithDocV1 {
                 gap_mm: 2.0,
                 side: Side::Left,
             }],
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     add(
@@ -478,6 +529,11 @@ fn all_types_doc() -> FigSmithDocV1 {
             bp_per_turn: 10.5,
             rungs: true,
             strands: [paint("slot1"), paint("slot3")],
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     add(
@@ -492,6 +548,11 @@ fn all_types_doc() -> FigSmithDocV1 {
             origin_mm: [90.0, 10.0],
             rotation_deg: 0.0,
             scale: 1.0,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
             flip_x: false,
             flip_y: false,
             shadow: false,
@@ -531,6 +592,11 @@ fn all_types_doc() -> FigSmithDocV1 {
             height_mm: 20.0,
             fraction: 0.4,
             liquid: paint("slot4"),
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     add(
@@ -2702,6 +2768,11 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             head: paint("slot1"),
             tail: paint("stroke"),
             docks: vec![],
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     add(
@@ -2734,6 +2805,11 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             bp_per_turn: 10.5,
             rungs: true,
             strands: [paint("slot1"), paint("slot3")],
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     let cont_wells: Vec<Well> = (0..96)
@@ -2775,6 +2851,11 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             }),
             show_colorbar: None,
             units: None,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     let r_starter = run(&starter);
@@ -2845,6 +2926,14 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
                 label_pt: 8.0,
                 offset_mm: [1.5, 4.0],
             }),
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            clip_child_id: None,
+            symbol_ref: None,
+            repeat: None,
         }),
     );
     add(
@@ -2874,6 +2963,14 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
                 label_pt: 8.0,
                 offset_mm: [1.5, 4.0],
             }),
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            clip_child_id: None,
+            symbol_ref: None,
+            repeat: None,
         }),
     );
     let r_xpanel = run(&xpanel);
@@ -2919,6 +3016,11 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             }),
             show_colorbar: None,
             units: None,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     let r_rg = run(&rg_plate);
@@ -2968,6 +3070,11 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             }),
             show_colorbar: None,
             units: None,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         }),
     );
     let r_fake = run(&fake_cont);
@@ -3302,6 +3409,16 @@ fn sample_vector_path(i: &str) -> SceneNode {
         line_join: Some(PathLineJoin::Round),
         marker_start: Some(StrokeMarker::Circle),
         marker_end: Some(StrokeMarker::Arrow),
+        blend_mode: None,
+        scale_x: None,
+        scale_y: None,
+        skew_x_deg: None,
+        skew_y_deg: None,
+        fill_gradient: None,
+        fill_pattern: None,
+        extra_strokes: None,
+        subpaths: None,
+        fill_rule: None,
     })
 }
 
@@ -3505,6 +3622,14 @@ fn extended_shape_brush_kinds_and_optional_fields_roundtrip_and_validate() {
             dash: if idx == 0 { Some(vec![2.0, 1.0]) } else { None },
             sides,
             inner_radius_ratio: ratio,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            fill_gradient: None,
+            fill_pattern: None,
+            extra_strokes: None,
         };
         add(&mut doc, SceneNode::Shape(node));
     }

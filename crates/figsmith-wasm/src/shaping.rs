@@ -9,14 +9,21 @@ use std::sync::Arc;
 
 use figsmith_core::auditor::GlyphCoverage;
 use figsmith_core::schema::{BoxMm, TextNode, MM_PER_PT};
-use figsmith_core::spatial::{Affine, HeuristicTextMetrics, TextMetrics};
+use figsmith_core::spatial::{
+    area_text_extent, Affine, FaceQuery, HeuristicTextMetrics, TextMetrics,
+};
+use figsmith_core::typeset::layout_lines;
 use figsmith_export::figsmith_pdf::FontBundle;
+use skrifa::instance::{LocationRef, Size};
+use skrifa::attribute::Style;
+use skrifa::string::StringId;
 use skrifa::{FontRef, MetadataProvider};
 use usvg::tiny_skia_path::PathSegment;
 
 use crate::bioflat::normalize_hex;
-use crate::display::{RunPrim, TextPrim};
+use crate::display::{TextPrim, TextStyle};
 use crate::geom::{num, Seg};
+use crate::lower::run_prim;
 use crate::svg_out::text_element;
 
 /// Loaded font bundle plus raw face bytes for cmap lookups.
@@ -24,12 +31,44 @@ use crate::svg_out::text_element;
 pub struct Fonts {
     pub bundle: FontBundle,
     faces: Vec<Arc<Vec<u8>>>,
+    styles: Vec<FaceStyle>,
+}
+
+/// Family and style of one loaded face (same order as `Fonts::faces`).
+#[derive(Clone, Default)]
+struct FaceStyle {
+    family: String,
+    bold: bool,
+    italic: bool,
+}
+
+impl FaceStyle {
+    fn read(data: &[u8]) -> FaceStyle {
+        let Ok(f) = FontRef::new(data) else {
+            return FaceStyle::default();
+        };
+        let a = f.attributes();
+        FaceStyle {
+            family: f
+                .localized_strings(StringId::FAMILY_NAME)
+                .english_or_first()
+                .map(|s| s.to_string())
+                .unwrap_or_default(),
+            bold: a.weight.value() >= 600.0,
+            italic: a.style != Style::Normal,
+        }
+    }
 }
 
 impl Fonts {
     pub fn new(bundle: FontBundle) -> Fonts {
-        let faces = bundle.faces().iter().map(|f| f.data.clone()).collect();
-        Fonts { bundle, faces }
+        let faces: Vec<_> = bundle.faces().iter().map(|f| f.data.clone()).collect();
+        let styles = faces.iter().map(|d| FaceStyle::read(d)).collect();
+        Fonts {
+            bundle,
+            faces,
+            styles,
+        }
     }
 
     pub fn families(&self) -> Vec<String> {
@@ -45,42 +84,60 @@ impl Fonts {
         })
     }
 
+    /// Advance of one scalar in em: requested family, Arimo, then any face that has it.
+    fn advance_em(&self, ch: char, q: FaceQuery<'_>) -> f64 {
+        let em = |bytes: &[u8]| {
+            let f = FontRef::new(bytes).ok()?;
+            let gid = f.charmap().map(ch)?;
+            let (size, loc) = (Size::unscaled(), LocationRef::default());
+            let adv = f.glyph_metrics(size, loc).advance_width(gid)?;
+            Some(f64::from(adv) / f64::from(f.metrics(size, loc).units_per_em))
+        };
+        let family = |name: &str| {
+            let hits = || {
+                let both = self.styles.iter().zip(&self.faces);
+                both.filter(|(s, _)| s.family.eq_ignore_ascii_case(name))
+            };
+            // Exact style first, then whatever the family offers.
+            hits()
+                .find(|(s, _)| s.bold == q.bold && s.italic == q.italic)
+                .or_else(|| hits().next())
+                .and_then(|(_, d)| em(d))
+        };
+        q.family
+            .and_then(family)
+            .or_else(|| family("Arimo"))
+            .or_else(|| self.faces.iter().find_map(|d| em(d)))
+            .unwrap_or(0.6)
+    }
+
     /// Parse a one-text SVG in local units (1 user unit = 1 local unit; text at its anchor).
     fn parse_text(&self, t: &TextPrim) -> Option<usvg::Tree> {
         let svg = format!(
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\" viewBox=\"0 0 1 1\">{}</svg>",
-            text_element(t)
+            text_element(t, "fs-textpath")
         );
         self.bundle.parse_svg(&svg).ok()
     }
 }
 
-/// Text prim for a scene text node at its first-baseline anchor (local mm).
-pub fn node_text_prim(node: &TextNode) -> TextPrim {
-    let mut lines: Vec<Vec<RunPrim>> = vec![Vec::new()];
-    for r in &node.runs {
-        for (i, part) in r.text.split('\n').enumerate() {
-            if i > 0 {
-                lines.push(Vec::new());
-            }
-            if !part.is_empty() {
-                if let Some(l) = lines.last_mut() {
-                    l.push(RunPrim {
-                        text: part.to_owned(),
-                        bold: r.bold,
-                        italic: r.italic,
-                        baseline: r.baseline,
-                        fill: "#000000".into(),
-                    });
-                }
-            }
-        }
-    }
+/// Text prim for a scene text node at its first-baseline anchor (local mm); measurement only.
+pub fn node_text_prim(node: &TextNode, metrics: &dyn TextMetrics) -> TextPrim {
+    let lines = layout_lines(node, metrics)
+        .into_iter()
+        .map(|l| l.into_iter().map(|r| run_prim(r, "#000000".into())).collect())
+        .collect();
     TextPrim {
         lines,
         size: node.font_pt * MM_PER_PT,
         align: node.align,
         at: [0.0, 0.0],
+        style: TextStyle {
+            family: node.font_family.clone(),
+            line_height: node.line_height_em(),
+            spacing: node.letter_spacing(),
+            ..TextStyle::default()
+        },
     }
 }
 
@@ -92,18 +149,29 @@ pub struct ShapedMetrics<'a> {
 impl TextMetrics for ShapedMetrics<'_> {
     fn text_box(&self, node: &TextNode) -> BoxMm {
         let fallback = || HeuristicTextMetrics::default().text_box(node);
-        let Some(tree) = self.fonts.parse_text(&node_text_prim(node)) else {
+        let Some(tree) = self.fonts.parse_text(&node_text_prim(node, self)) else {
             return fallback();
         };
         match tree.root().abs_bounding_box() {
-            Some(r) if r.width() > 0.0 || r.height() > 0.0 => BoxMm {
-                x: r.left() as f64,
-                y: r.top() as f64,
-                w: r.width() as f64,
-                h: r.height() as f64,
-            },
+            Some(r) if r.width() > 0.0 || r.height() > 0.0 => {
+                let ink = BoxMm {
+                    x: r.left() as f64,
+                    y: r.top() as f64,
+                    w: r.width() as f64,
+                    h: r.height() as f64,
+                };
+                if node.box_width_mm.is_none() {
+                    return ink;
+                }
+                let (x, w) = area_text_extent(node, 0.0);
+                ink.union(&BoxMm { x, w, ..ink })
+            }
             _ => fallback(),
         }
+    }
+    fn advance_mm(&self, text: &str, font_pt: f64, face: FaceQuery<'_>) -> f64 {
+        let em = font_pt * MM_PER_PT;
+        text.chars().map(|c| self.fonts.advance_em(c, face)).sum::<f64>() * em
     }
     fn is_shaped(&self) -> bool {
         true

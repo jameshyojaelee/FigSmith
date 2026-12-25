@@ -1,6 +1,10 @@
 // World transforms, bounds and ports (§3). Coordinates in mm, y down, clockwise degrees.
-import type { Box, ConnectorNode, Credit, FigSmithDocV1, Id, Point, PosedNode, SceneNode, Spine } from "./types";
-import { pathBoundsMm } from "./vectorMath";
+import type { Box, Cmd, ConnectorNode, Credit, FigSmithDocV1, GroupNode, Id, PathAnchor, Point, PosedNode, SceneNode, ShapeNode, Spine, TextNode, VectorPathNode } from "./types";
+import { buildBracketPath, buildCalloutPath, buildPolygonPath, buildStarPath, pathBoundsMm } from "./vectorMath";
+
+function ownGet<T>(map: Record<string, T> | undefined, key: string): T | undefined {
+  return map && Object.hasOwn(map, key) ? map[key] : undefined;
+}
 
 export type Mat = [number, number, number, number, number, number]; // a b c d e f
 export const IDENTITY: Mat = [1, 0, 0, 1, 0, 0];
@@ -21,10 +25,35 @@ export function invert(m: Mat): Mat {
   const a = m[3] / det, b = -m[1] / det, c = -m[2] / det, d = m[0] / det;
   return [a, b, c, d, -(a * m[4] + c * m[5]), -(b * m[4] + d * m[5])];
 }
-export function poseMatrix(n: { originMm: Point; rotationDeg: number; scale: number }): Mat {
+export function poseMatrix(n: {
+  originMm: Point;
+  rotationDeg: number;
+  scale: number;
+  scaleX?: number;
+  scaleY?: number;
+  skewXDeg?: number;
+  skewYDeg?: number;
+}): Mat {
   const r = (n.rotationDeg * Math.PI) / 180;
-  const c = Math.cos(r) * n.scale, s = Math.sin(r) * n.scale;
-  return [c, s, -s, c, n.originMm[0], n.originMm[1]];
+  if (n.scaleX === undefined && n.scaleY === undefined && !n.skewXDeg && !n.skewYDeg) {
+    const c = Math.cos(r) * n.scale, s = Math.sin(r) * n.scale;
+    return [c, s, -s, c, n.originMm[0], n.originMm[1]];
+  }
+  const cos = Math.cos(r);
+  const sin = Math.sin(r);
+  const sx = n.scale * (n.scaleX ?? 1);
+  const sy = n.scale * (n.scaleY ?? 1);
+  const tx = n.skewXDeg ? Math.tan((n.skewXDeg * Math.PI) / 180) : 0;
+  const ty = n.skewYDeg ? Math.tan((n.skewYDeg * Math.PI) / 180) : 0;
+  // Translate(originMm) * Rotate(rotationDeg) * Skew(skewXDeg, skewYDeg) * Scale(sx, sy)
+  return [
+    (cos - sin * ty) * sx,
+    (sin + cos * ty) * sx,
+    (cos * tx - sin) * sy,
+    (sin * tx + cos) * sy,
+    n.originMm[0],
+    n.originMm[1],
+  ];
 }
 /** Minimum singular scale of the linear part (for effective pt). */
 export function minScale(m: Mat): number {
@@ -44,7 +73,7 @@ export function parentMap(doc: FigSmithDocV1): ParentMap {
   const map: ParentMap = new Map();
   const walk = (id: Id, parent: Id | null, layer: Id) => {
     map.set(id, { parent, layer });
-    const n = doc.nodes[id];
+    const n = ownGet(doc.nodes, id);
     if (n?.type === "group") n.children.forEach((c) => walk(c, id, layer));
   };
   doc.layers.forEach((l) => l.roots.forEach((r) => walk(r, null, l.id)));
@@ -56,7 +85,7 @@ export function paintOrder(doc: FigSmithDocV1): Id[] {
   const out: Id[] = [];
   const walk = (id: Id) => {
     out.push(id);
-    const n = doc.nodes[id];
+    const n = ownGet(doc.nodes, id);
     if (n?.type === "group") n.children.forEach(walk);
   };
   doc.layers.forEach((l) => l.roots.forEach(walk));
@@ -67,7 +96,7 @@ export function worldMatrix(doc: FigSmithDocV1, id: Id, pm: ParentMap = parentMa
   const chain: SceneNode[] = [];
   let cur: Id | null = id;
   while (cur) {
-    const n: SceneNode | undefined = doc.nodes[cur];
+    const n: SceneNode | undefined = ownGet(doc.nodes, cur);
     if (!n) break;
     chain.unshift(n);
     cur = pm.get(cur)?.parent ?? null;
@@ -138,8 +167,10 @@ export function measureText(text: string, fontPt: number, bold: boolean, italic:
 }
 
 /** Lines of a text node (explicit LF breaks), each a list of runs. */
-export function textLines(n: Extract<SceneNode, { type: "text" }>) {
-  const lines: { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: string }[][] = [[]];
+export type TextLineRun = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: string };
+
+export function textLines(n: TextNode): TextLineRun[][] {
+  const lines: TextLineRun[][] = [[]];
   for (const r of n.runs) {
     const parts = r.text.split("\n");
     parts.forEach((part, i) => {
@@ -149,26 +180,385 @@ export function textLines(n: Extract<SceneNode, { type: "text" }>) {
   }
   return lines;
 }
-export function textLocalBox(n: Extract<SceneNode, { type: "text" }>): Box {
+
+function measureRunWidthMm(
+  text: string,
+  fontPt: number,
+  bold: boolean,
+  italic: boolean,
+  baseline: "normal" | "sub" | "super",
+  letterSpacingEm = 0,
+): number {
+  const pt = baseline === "normal" ? fontPt : fontPt * 0.7;
+  const base = measureText(text, pt, bold, italic);
+  if (!letterSpacingEm || text.length === 0) return base;
+  return base + letterSpacingEm * (pt * (25.4 / 72)) * text.length;
+}
+
+/** Word-wrap lines of a text node to fit within `boxWidthMm` (preserving explicit LF breaks, run styles, and keeping cross-run words intact). */
+export function wrapTextLines(n: TextNode, boxWidthMm: number | undefined = n.boxWidthMm): TextLineRun[][] {
+  const rawLines = textLines(n);
+  if (!boxWidthMm || boxWidthMm <= 0) return rawLines;
+  const ls = n.letterSpacingEm ?? 0;
+  const out: TextLineRun[][] = [];
+
+  const pushMerged = (line: TextLineRun[], run: TextLineRun) => {
+    const prev = line[line.length - 1];
+    if (prev && prev.bold === run.bold && prev.italic === run.italic && prev.baseline === run.baseline && prev.ink === run.ink) {
+      prev.text += run.text;
+    } else {
+      line.push({ ...run });
+    }
+  };
+
+  type WrapAtom = { isSpace: boolean; runs: TextLineRun[]; widthMm: number };
+
+  for (const rawLine of rawLines) {
+    if (rawLine.length === 0) {
+      out.push([]);
+      continue;
+    }
+    const atoms: WrapAtom[] = [];
+    for (const r of rawLine) {
+      const tokens = r.text.split(/(\s+)/).filter((t) => t.length > 0);
+      for (const tok of tokens) {
+        const isSpace = /^\s+$/.test(tok);
+        const tokW = measureRunWidthMm(tok, n.fontPt, r.bold, r.italic, r.baseline, ls);
+        const seg: TextLineRun = { ...r, text: tok };
+        const prev = atoms[atoms.length - 1];
+        if (prev && prev.isSpace === isSpace) {
+          pushMerged(prev.runs, seg);
+          prev.widthMm += tokW;
+        } else {
+          atoms.push({ isSpace, runs: [seg], widthMm: tokW });
+        }
+      }
+    }
+
+    let curLine: TextLineRun[] = [];
+    let curW = 0;
+
+    for (const atom of atoms) {
+      if (curLine.length > 0 && !atom.isSpace && curW + atom.widthMm > boxWidthMm + 1e-6) {
+        // Trim trailing whitespace from finished line
+        while (curLine.length > 0 && /^\s+$/.test(curLine[curLine.length - 1].text)) {
+          curLine.pop();
+        }
+        if (curLine.length > 0) {
+          curLine[curLine.length - 1].text = curLine[curLine.length - 1].text.replace(/\s+$/, "");
+        }
+        out.push(curLine);
+        curLine = [];
+        curW = 0;
+      }
+      if (curLine.length === 0 && atom.isSpace) continue;
+      for (const seg of atom.runs) pushMerged(curLine, seg);
+      curW += atom.widthMm;
+    }
+    out.push(curLine);
+  }
+  return out;
+}
+
+export function textLocalBox(n: TextNode): Box {
   const em = n.fontPt * (25.4 / 72);
-  const lines = textLines(n);
+  const ls = n.letterSpacingEm ?? 0;
+  const lh = n.lineHeight ?? 1.2;
+  const lines = n.boxWidthMm ? wrapTextLines(n, n.boxWidthMm) : textLines(n);
   let w = 0;
   for (const line of lines) {
     let lw = 0;
-    for (const r of line) lw += measureText(r.text, r.baseline === "normal" ? n.fontPt : n.fontPt * 0.7, r.bold, r.italic);
+    for (const r of line) lw += measureRunWidthMm(r.text, n.fontPt, r.bold, r.italic, r.baseline, ls);
     w = Math.max(w, lw);
   }
-  const h = em * 1.2 * (lines.length - 1) + em * 1.0;
+  if (n.boxWidthMm) w = Math.max(w, n.boxWidthMm);
+  const h = em * lh * (lines.length - 1) + em * 1.0;
   const x = n.align === "left" ? 0 : n.align === "center" ? -w / 2 : -w;
   // Origin is the first baseline at the alignment anchor.
   return { x, y: -em * 0.8, w, h };
+}
+
+// ---- Path sampling (for Text-on-Path & Path Repeats) ----
+const CIRCLE_K = 0.5522847498;
+
+export function anchorsToPathCmds(anchors: readonly PathAnchor[], closed: boolean): Cmd[] {
+  if (anchors.length === 0) return [];
+  const cmds: Cmd[] = [["M", anchors[0].x, anchors[0].y]];
+  const segCount = closed ? anchors.length : anchors.length - 1;
+  for (let i = 0; i < segCount; i++) {
+    const a = anchors[i];
+    const b = anchors[(i + 1) % anchors.length];
+    const hasOut = a.outX !== undefined && a.outY !== undefined && (Math.abs(a.outX - a.x) > 1e-6 || Math.abs(a.outY - a.y) > 1e-6);
+    const hasIn = b.inX !== undefined && b.inY !== undefined && (Math.abs(b.inX - b.x) > 1e-6 || Math.abs(b.inY - b.y) > 1e-6);
+    if (hasOut || hasIn) {
+      cmds.push(["C", a.outX ?? a.x, a.outY ?? a.y, b.inX ?? b.x, b.inY ?? b.y, b.x, b.y]);
+    } else {
+      cmds.push(["L", b.x, b.y]);
+    }
+  }
+  if (closed) cmds.push(["Z"]);
+  return cmds;
+}
+
+export function shapeOrPathLocalCmds(n: ShapeNode | VectorPathNode): Cmd[] {
+  if (n.type === "vector_path") {
+    const cmds = anchorsToPathCmds(n.anchors, n.closed);
+    if (n.subpaths) {
+      for (const sp of n.subpaths) {
+        if (sp.anchors.length > 0) cmds.push(...anchorsToPathCmds(sp.anchors, sp.closed));
+      }
+    }
+    return cmds;
+  }
+  const w = n.widthMm;
+  const h = n.heightMm;
+  const cornerR = n.cornerRadiusMm ?? n.radiusMm;
+  switch (n.kind) {
+    case "rect": {
+      const r = Math.min(cornerR, w / 2, h / 2);
+      if (r <= 0) return [["M", 0, 0], ["L", w, 0], ["L", w, h], ["L", 0, h], ["Z"]];
+      const k = CIRCLE_K * r;
+      return [
+        ["M", r, 0], ["L", w - r, 0], ["C", w - r + k, 0, w, r - k, w, r],
+        ["L", w, h - r], ["C", w, h - r + k, w - r + k, h, w - r, h],
+        ["L", r, h], ["C", r - k, h, 0, h - r + k, 0, h - r],
+        ["L", 0, r], ["C", 0, r - k, r - k, 0, r, 0], ["Z"],
+      ];
+    }
+    case "ellipse": {
+      const cx = w / 2, cy = h / 2, rx = w / 2, ry = h / 2;
+      const kx = CIRCLE_K * rx, ky = CIRCLE_K * ry;
+      return [
+        ["M", cx + rx, cy],
+        ["C", cx + rx, cy + ky, cx + kx, cy + ry, cx, cy + ry],
+        ["C", cx - kx, cy + ry, cx - rx, cy + ky, cx - rx, cy],
+        ["C", cx - rx, cy - ky, cx - kx, cy - ry, cx, cy - ry],
+        ["C", cx + kx, cy - ry, cx + rx, cy - ky, cx + rx, cy],
+        ["Z"],
+      ];
+    }
+    case "line":
+      return [["M", 0, 0], ["L", w, h]];
+    case "polygon":
+      return anchorsToPathCmds(buildPolygonPath(n.sides ?? 6, w, h), true);
+    case "star":
+      return anchorsToPathCmds(buildStarPath(n.sides ?? 5, n.innerRadiusRatio ?? 0.45, w, h), true);
+    case "callout":
+      return anchorsToPathCmds(buildCalloutPath(w, h, cornerR > 0 ? cornerR : 2.5), true);
+    case "bracket":
+      return anchorsToPathCmds(buildBracketPath("curly", w, h), false);
+  }
+}
+
+export type PathArcSample = { pts: Point[]; cum: number[]; isJump?: boolean[]; length: number };
+
+export function sampleCmdsArcLength(cmds: readonly Cmd[], perCubic = 32): PathArcSample {
+  const pts: Point[] = [];
+  const isJump: boolean[] = [];
+  let cur: Point = [0, 0];
+  let subStart: Point = [0, 0];
+  for (const c of cmds) {
+    if (c[0] === "M") {
+      cur = [c[1], c[2]];
+      subStart = cur;
+      isJump.push(pts.length > 0);
+      pts.push(cur);
+    } else if (c[0] === "L") {
+      cur = [c[1], c[2]];
+      isJump.push(false);
+      pts.push(cur);
+    } else if (c[0] === "C") {
+      const p0 = cur, c1: Point = [c[1], c[2]], c2: Point = [c[3], c[4]], p3: Point = [c[5], c[6]];
+      for (let i = 1; i <= perCubic; i++) {
+        isJump.push(false);
+        pts.push(cubic(p0, c1, c2, p3, i / perCubic));
+      }
+      cur = p3;
+    } else if (c[0] === "Z") {
+      if (Math.hypot(subStart[0] - cur[0], subStart[1] - cur[1]) > 1e-6) {
+        isJump.push(false);
+        pts.push(subStart);
+        cur = subStart;
+      }
+    }
+  }
+  const cum: number[] = [];
+  if (pts.length > 0) cum.push(0);
+  for (let i = 1; i < pts.length; i++) {
+    const segLen = isJump[i] ? 0 : Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    cum.push(cum[i - 1] + segLen);
+  }
+  return { pts, cum, isJump, length: cum[cum.length - 1] ?? 0 };
+}
+
+export function sampleAtDistance(sample: PathArcSample, distMm: number): { point: Point; tangent: Point; angleDeg: number } {
+  if (sample.pts.length === 0) return { point: [0, 0], tangent: [1, 0], angleDeg: 0 };
+  if (sample.pts.length === 1 || sample.length <= 1e-9) return { point: sample.pts[0], tangent: [1, 0], angleDeg: 0 };
+  const d = Math.max(0, Math.min(sample.length, distMm));
+  let lo = 0, hi = sample.cum.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (sample.cum[mid] < d) lo = mid;
+    else hi = mid;
+  }
+  // Never interpolate across M (moveto) jumps or zero-length segments
+  if (sample.isJump?.[hi] || sample.cum[hi] - sample.cum[lo] <= 1e-12) {
+    let idx = hi;
+    while (idx < sample.pts.length - 1 && (sample.isJump?.[idx + 1] || sample.cum[idx + 1] - sample.cum[idx] <= 1e-12)) {
+      idx++;
+    }
+    if (idx < sample.pts.length - 1 && !sample.isJump?.[idx + 1] && sample.cum[idx + 1] - sample.cum[idx] > 1e-12) {
+      lo = idx;
+      hi = idx + 1;
+    } else {
+      idx = lo;
+      while (idx > 0 && (sample.isJump?.[idx] || sample.cum[idx] - sample.cum[idx - 1] <= 1e-12)) {
+        idx--;
+      }
+      if (idx > 0 && !sample.isJump?.[idx] && sample.cum[idx] - sample.cum[idx - 1] > 1e-12) {
+        lo = idx - 1;
+        hi = idx;
+      }
+    }
+  }
+  const seg = sample.cum[hi] - sample.cum[lo] || 1;
+  const f = Math.max(0, Math.min(1, (d - sample.cum[lo]) / seg));
+  const a = sample.pts[lo], b = sample.pts[hi];
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const tx = dx / len, ty = dy / len;
+  return {
+    point: [a[0] + dx * f, a[1] + dy * f],
+    tangent: [tx, ty],
+    angleDeg: (Math.atan2(ty, tx) * 180) / Math.PI,
+  };
+}
+
+export function transformCmds(m: Mat, cmds: readonly Cmd[]): Cmd[] {
+  return cmds.map((c) => {
+    if (c[0] === "Z") return c;
+    if (c[0] === "C") {
+      const a = apply(m, [c[1], c[2]]), b = apply(m, [c[3], c[4]]), d = apply(m, [c[5], c[6]]);
+      return ["C", a[0], a[1], b[0], b[1], d[0], d[1]];
+    }
+    const p = apply(m, [c[1], c[2]]);
+    return [c[0], p[0], p[1]];
+  });
+}
+
+/** Sample world-mm point and unit tangent along a VectorPathNode or ShapeNode at normalized t in [0, 1]. */
+export function samplePathPointAndTangent(
+  doc: FigSmithDocV1,
+  pathId: Id,
+  t: number,
+  pm: ParentMap = parentMap(doc),
+): { point: Point; tangent: Point; angleDeg: number; totalLengthMm: number } | null {
+  const n = ownGet(doc.nodes, pathId);
+  if (!n || (n.type !== "vector_path" && n.type !== "shape")) return null;
+  const lb = localBox(doc, n);
+  const m = mul(worldMatrix(doc, pathId, pm), localFlipMatrix(lb, n.flipX, n.flipY));
+  const worldCmds = transformCmds(m, shapeOrPathLocalCmds(n));
+  const sample = sampleCmdsArcLength(worldCmds);
+  const clamped = Math.max(0, Math.min(1, t));
+  const res = sampleAtDistance(sample, clamped * sample.length);
+  return { ...res, totalLengthMm: sample.length };
+}
+
+/** Single-instance local bounding box of a GroupNode (honoring panel, clipChildId, symbolRef, and children). */
+export function groupBaseLocalBox(doc: FigSmithDocV1, n: GroupNode): Box {
+  if (n.panel) return { ...n.panel.frame };
+  if (n.clipChildId) {
+    const clipChild = ownGet(doc.nodes, n.clipChildId);
+    if (clipChild && hasPose(clipChild)) {
+      return transformBox(poseMatrix(clipChild), localBox(doc, clipChild));
+    }
+  }
+  let acc: Box | null = null;
+  const sym = n.symbolRef ? ownGet(doc.symbols, n.symbolRef) : undefined;
+  if (sym) {
+    acc = { x: 0, y: 0, w: sym.widthMm, h: sym.heightMm };
+  }
+  for (const c of n.children) {
+    const child = ownGet(doc.nodes, c);
+    if (!child) continue;
+    const b = hasPose(child) ? transformBox(poseMatrix(child), localBox(doc, child)) : null;
+    if (b) acc = acc ? union(acc, b) : b;
+  }
+  return acc ?? { x: 0, y: 0, w: 0, h: 0 };
+}
+
+/** World-space instance matrices for a GroupNode with `repeat` (used by worldBounds and hitTest). */
+export function repeatInstanceWorldMatrices(
+  doc: FigSmithDocV1,
+  n: GroupNode,
+  pm: ParentMap = parentMap(doc),
+): Mat[] {
+  const base = groupBaseLocalBox(doc, n);
+  const wm = worldMatrix(doc, n.id, pm);
+  const gm = mul(wm, localFlipMatrix(base, n.flipX, n.flipY));
+  if (!n.repeat) return [gm];
+  const mats: Mat[] = [];
+  if (n.repeat.kind === "radial") {
+    const count = n.repeat.count;
+    const radius = n.repeat.radiusMm;
+    const startDeg = n.repeat.startAngleDeg ?? 0;
+    const rotateItems = n.repeat.rotateItems ?? true;
+    for (let i = 0; i < count; i++) {
+      const angleDeg = startDeg + (360 * i) / count;
+      const rad = (angleDeg * Math.PI) / 180;
+      const itemM = poseMatrix({ originMm: [Math.cos(rad) * radius, Math.sin(rad) * radius], rotationDeg: rotateItems ? angleDeg : 0, scale: 1 });
+      mats.push(mul(gm, itemM));
+    }
+  } else if (n.repeat.kind === "grid") {
+    const { rows, cols, gapXMm, gapYMm } = n.repeat;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        mats.push(mul(gm, [1, 0, 0, 1, c * gapXMm, r * gapYMm]));
+      }
+    }
+  } else if (n.repeat.kind === "path") {
+    const pathNode = ownGet(doc.nodes, n.repeat.pathId);
+    if (!pathNode || (pathNode.type !== "vector_path" && pathNode.type !== "shape")) return [gm];
+    const plb = localBox(doc, pathNode);
+    const pmMat = mul(worldMatrix(doc, pathNode.id, pm), localFlipMatrix(plb, pathNode.flipX, pathNode.flipY));
+    const worldCmds = transformCmds(pmMat, shapeOrPathLocalCmds(pathNode));
+    const closed = pathNode.type === "vector_path" ? pathNode.closed : pathNode.kind !== "line" && pathNode.kind !== "bracket";
+    const sample = sampleCmdsArcLength(worldCmds);
+    const count = n.repeat.count;
+    const alignTangent = n.repeat.alignTangent ?? true;
+    const pWorld = parentWorld(doc, n.id, pm);
+    const pScale = Math.hypot(pWorld[0], pWorld[1]);
+    const flipM = localFlipMatrix(base, n.flipX, n.flipY);
+    for (let i = 0; i < count; i++) {
+      const t = closed ? i / count : count > 1 ? i / (count - 1) : 0.5;
+      const pt = sampleAtDistance(sample, t * sample.length);
+      if (alignTangent) {
+        const instM = mul(
+          poseMatrix({
+            originMm: pt.point,
+            rotationDeg: pt.angleDeg,
+            scale: n.scale * pScale,
+            scaleX: n.scaleX,
+            scaleY: n.scaleY,
+            skewXDeg: n.skewXDeg,
+            skewYDeg: n.skewYDeg,
+          }),
+          flipM,
+        );
+        mats.push(instM);
+      } else {
+        mats.push([gm[0], gm[1], gm[2], gm[3], pt.point[0], pt.point[1]]);
+      }
+    }
+  }
+  return mats.length > 0 ? mats : [gm];
 }
 
 /** Local (pre-pose) bounding box of a posed node. */
 export function localBox(doc: FigSmithDocV1, n: PosedNode): Box {
   switch (n.type) {
     case "icon":
-      return { x: 0, y: 0, w: n.widthMm, h: iconHeight(n.widthMm, doc.attribution[n.iconId]) };
+      return { x: 0, y: 0, w: n.widthMm, h: iconHeight(n.widthMm, ownGet(doc.attribution, n.iconId)) };
     case "microplate":
       return { x: 0, y: 0, w: n.widthMm, h: n.widthMm * PLATE_ASPECT };
     case "labware":
@@ -176,8 +566,15 @@ export function localBox(doc: FigSmithDocV1, n: PosedNode): Box {
     case "linked_panel":
       return { x: 0, y: 0, w: n.widthMm, h: n.heightMm };
     case "vector_path": {
-      const b = pathBoundsMm(n.anchors, n.closed);
-      return { x: b.x, y: b.y, w: b.w, h: b.h };
+      let acc: Box = pathBoundsMm(n.anchors, n.closed);
+      if (n.subpaths && n.subpaths.length > 0) {
+        for (const sp of n.subpaths) {
+          if (sp.anchors.length === 0) continue;
+          const sb = pathBoundsMm(sp.anchors, sp.closed);
+          acc = n.anchors.length === 0 && acc.w === 0 && acc.h === 0 ? sb : union(acc, sb);
+        }
+      }
+      return { x: acc.x, y: acc.y, w: acc.w, h: acc.h };
     }
     case "text":
       return textLocalBox(n);
@@ -188,17 +585,8 @@ export function localBox(doc: FigSmithDocV1, n: PosedNode): Box {
       const b = boundsOf(s.pts);
       return { x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad };
     }
-    case "group": {
-      if (n.panel) return { ...n.panel.frame };
-      let acc: Box | null = null;
-      for (const c of n.children) {
-        const child = doc.nodes[c];
-        if (!child) continue;
-        const b = hasPose(child) ? transformBox(poseMatrix(child), localBox(doc, child)) : null;
-        if (b) acc = acc ? union(acc, b) : b;
-      }
-      return acc ?? { x: 0, y: 0, w: 0, h: 0 };
-    }
+    case "group":
+      return groupBaseLocalBox(doc, n);
   }
 }
 
@@ -251,12 +639,12 @@ export function localFlipMatrix(b: Box, flipX?: boolean, flipY?: boolean): Mat {
 
 /** Standard + manifest ports of a node in world mm. */
 export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: Id; point: Point }[] {
-  const n = doc.nodes[id];
+  const n = ownGet(doc.nodes, id);
   if (!n || !hasPose(n)) return [];
   const b = localBox(doc, n);
   const m = mul(worldMatrix(doc, id, pm), localFlipMatrix(b, n.flipX, n.flipY));
   if (n.type === "icon") {
-    const c = doc.attribution[n.iconId];
+    const c = ownGet(doc.attribution, n.iconId);
     const vb = c?.viewBox ?? [128, 128];
     const k = n.widthMm / vb[0];
     const ports = c?.ports?.length ? c.ports : [
@@ -276,7 +664,7 @@ export function portPoint(doc: FigSmithDocV1, id: Id, port: Id, pm?: ParentMap):
   const ports = nodePorts(doc, id, pm);
   const exact = ports.find((p) => p.name === port);
   if (exact) return exact.point;
-  const alt = PORT_ALIAS[port];
+  const alt = ownGet(PORT_ALIAS, port);
   return alt ? ports.find((p) => p.name === alt)?.point ?? null : null;
 }
 
@@ -288,7 +676,7 @@ export function connectorEnds(doc: FigSmithDocV1, c: ConnectorNode, pm?: ParentM
 
 /** World AABB of any node. */
 export function worldBounds(doc: FigSmithDocV1, id: Id, pm: ParentMap = parentMap(doc)): Box | null {
-  const n = doc.nodes[id];
+  const n = ownGet(doc.nodes, id);
   if (!n) return null;
   if (n.type === "connector") {
     const e = connectorEnds(doc, n, pm);
@@ -297,6 +685,47 @@ export function worldBounds(doc: FigSmithDocV1, id: Id, pm: ParentMap = parentMa
   if (n.type === "scale_bar") {
     const pb = worldBounds(doc, n.panelId, pm);
     return pb ? { x: pb.x, y: pb.y + pb.h - 6, w: Math.min(20, pb.w), h: 6 } : null;
+  }
+  if (n.type === "text" && n.pathId) {
+    const pathNode = ownGet(doc.nodes, n.pathId);
+    if (pathNode && (pathNode.type === "vector_path" || pathNode.type === "shape")) {
+      const plb = localBox(doc, pathNode);
+      const pmMat = mul(worldMatrix(doc, pathNode.id, pm), localFlipMatrix(plb, pathNode.flipX, pathNode.flipY));
+      const worldCmds = transformCmds(pmMat, shapeOrPathLocalCmds(pathNode));
+      const sample = sampleCmdsArcLength(worldCmds, 16);
+      const pb = boundsOf(sample.pts);
+      const em = n.fontPt * (25.4 / 72) * Math.max(0.01, minScale(worldMatrix(doc, id, pm)));
+      return { x: pb.x - em, y: pb.y - em, w: pb.w + 2 * em, h: pb.h + 2 * em };
+    }
+  }
+  if (n.type === "group") {
+    if (n.panel) {
+      return transformBox(worldMatrix(doc, id, pm), n.panel.frame);
+    }
+    if (n.clipChildId) {
+      const clipBox = worldBounds(doc, n.clipChildId, pm);
+      if (clipBox) return clipBox;
+    }
+    if (n.repeat) {
+      const base = groupBaseLocalBox(doc, n);
+      const mats = repeatInstanceWorldMatrices(doc, n, pm);
+      let acc: Box | null = null;
+      for (const im of mats) {
+        const b = transformBox(im, base);
+        acc = acc ? union(acc, b) : b;
+      }
+      return acc ?? transformBox(worldMatrix(doc, id, pm), base);
+    }
+    let acc: Box | null = null;
+    const sym = n.symbolRef ? ownGet(doc.symbols, n.symbolRef) : undefined;
+    if (sym) {
+      acc = transformBox(worldMatrix(doc, id, pm), { x: 0, y: 0, w: sym.widthMm, h: sym.heightMm });
+    }
+    for (const c of n.children) {
+      const cb = worldBounds(doc, c, pm);
+      if (cb) acc = acc ? union(acc, cb) : cb;
+    }
+    return acc ?? transformBox(worldMatrix(doc, id, pm), groupBaseLocalBox(doc, n));
   }
   return transformBox(worldMatrix(doc, id, pm), localBox(doc, n));
 }

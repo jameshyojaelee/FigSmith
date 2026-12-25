@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 import {
   checkForAppUpdate,
+  DEFAULT_SYSTEM_FONTS,
   installAppUpdate,
   type AppUpdateInfo,
   type FileSystemFileHandleLike,
@@ -29,6 +30,7 @@ import {
   type CuratedTemplateEntry,
   type StudioMode,
 } from "../templates/templates";
+import type { DistanceReadout, EqualSpacingGuide, SmartGuideLine } from "../ui/smartGuides";
 import { viewport } from "./viewport";
 
 export type Tool =
@@ -46,7 +48,11 @@ export type Tool =
   | "polygon"
   | "star"
   | "bracket"
-  | "callout";
+  | "callout"
+  | "scissors"
+  | "knife"
+  | "shape-builder"
+  | "free-transform";
 export type ExportHubTabId = "journal" | "illustrator" | "slides" | "archive";
 export type LeftTab = "icons" | "brushes" | "biosuite" | "layers" | "templates";
 export type InspectorTab = "design" | "canvas" | "layers";
@@ -151,6 +157,14 @@ export type StudioState = {
   updateProgress: UpdateProgressPayload | null;
   selectionBarDockedInInspector: boolean;
   recentDocs: RecentDocEntry[];
+  keyObjectId: Id | null;
+  isolatedGroupId: Id | null;
+  cmykSoftProof: boolean;
+  activeArtboardId: Id | null;
+  systemFonts: string[];
+  activeSmartGuides: SmartGuideLine[];
+  activeEqualSpacingGuides: EqualSpacingGuide[];
+  altDistances: DistanceReadout[];
 };
 
 function loadPref<T>(key: string, fallback: T): T {
@@ -286,6 +300,14 @@ let state: StudioState = {
   updateProgress: null,
   selectionBarDockedInInspector: false,
   recentDocs: loadPref<RecentDocEntry[]>("recentDocs", []),
+  keyObjectId: null,
+  isolatedGroupId: null,
+  cmykSoftProof: false,
+  activeArtboardId: null,
+  systemFonts: [...DEFAULT_SYSTEM_FONTS],
+  activeSmartGuides: [],
+  activeEqualSpacingGuides: [],
+  altDistances: [],
 };
 const listeners = new Set<() => void>();
 
@@ -364,6 +386,16 @@ export const studio = {
       } else if (selLen === 0 && state.inspectorTab === "design") {
         next.inspectorTab = "canvas";
       }
+    }
+    if ("selection" in patch && !("keyObjectId" in patch)) {
+      if (next.keyObjectId !== null && !(next.selection ?? []).includes(next.keyObjectId)) {
+        next.keyObjectId = null;
+      }
+    }
+    if ("proof" in patch && !("cmykSoftProof" in patch)) {
+      next.cmykSoftProof = next.proof === "cmyk";
+    } else if ("cmykSoftProof" in patch && !("proof" in patch)) {
+      next.proof = next.cmykSoftProof ? "cmyk" : state.proof === "cmyk" ? "off" : state.proof;
     }
     if (closingMotion || openingExport) {
       playbackStore.pause();
@@ -490,6 +522,12 @@ export function openDocInNewTab(
     started: true,
     reviewerOpen: false,
     editingText: null,
+    keyObjectId: null,
+    isolatedGroupId: null,
+    activeArtboardId: null,
+    activeSmartGuides: [],
+    activeEqualSpacingGuides: [],
+    altDistances: [],
     motionDockOpen: openMotionDock,
     motionSelectedBeatId: null,
     motionSelectedTrackNodeId: null,
@@ -533,6 +571,12 @@ export function switchTab(tabId: string, opts: { openMotionDock?: boolean } = {}
     saveState: target.saveState,
     reviewerOpen: false,
     editingText: null,
+    keyObjectId: null,
+    isolatedGroupId: null,
+    activeArtboardId: null,
+    activeSmartGuides: [],
+    activeEqualSpacingGuides: [],
+    altDistances: [],
     motionDockOpen: openMotionDock,
     motionSelectedBeatId: null,
     motionSelectedTrackNodeId: null,
@@ -568,6 +612,12 @@ export function closeTab(tabId: string) {
       selection: [],
       reviewerOpen: false,
       editingText: null,
+      keyObjectId: null,
+      isolatedGroupId: null,
+      activeArtboardId: null,
+      activeSmartGuides: [],
+      activeEqualSpacingGuides: [],
+      altDistances: [],
       motionDockOpen: false,
       motionSelectedBeatId: null,
       motionSelectedTrackNodeId: null,
@@ -594,6 +644,12 @@ export function closeTab(tabId: string) {
       fileHandle: nextTab.fileHandle,
       saveState: nextTab.saveState,
       editingText: null,
+      keyObjectId: null,
+      isolatedGroupId: null,
+      activeArtboardId: null,
+      activeSmartGuides: [],
+      activeEqualSpacingGuides: [],
+      altDistances: [],
       motionDockOpen: false,
       motionSelectedBeatId: null,
       motionSelectedTrackNodeId: null,

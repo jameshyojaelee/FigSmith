@@ -44,6 +44,105 @@ export type Preset =
 
 export type ArtboardGuide = { id: Id; axis: "x" | "y"; posMm: Mm };
 export type Artboard = { unit: "mm"; widthMm: Mm; heightMm: Mm; bleedMm: Mm; backgroundHex: "#FFFFFF" | "#0F172A"; guides?: ArtboardGuide[] };
+export type ArtboardSpec = {
+  id: Id;
+  name: string;
+  preset: Preset;
+  originMm: Point;
+  widthMm: Mm;
+  heightMm: Mm;
+  bleedMm: Mm;
+  backgroundHex: "#FFFFFF" | "#0F172A";
+  guides?: ArtboardGuide[];
+};
+
+export type BlendMode = "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten";
+
+export type GradientStop = {
+  offset: Unit;
+  color: Paint;
+  opacity?: Unit;
+};
+
+export type FillGradient =
+  | {
+      kind: "linear";
+      angleDeg: number;
+      stops: GradientStop[];
+    }
+  | {
+      kind: "radial";
+      cx?: Unit;
+      cy?: Unit;
+      fx?: Unit;
+      fy?: Unit;
+      r?: Unit;
+      stops: GradientStop[];
+    };
+
+export type PatternKind = "hatch45" | "hatch135" | "crosshatch" | "dots" | "horizontal" | "vertical";
+export type FillPattern = {
+  kind: PatternKind;
+  color: Paint;
+  background?: Paint | null;
+  spacingMm: Mm;
+  strokePt?: Pt;
+};
+
+export type ExtraStroke = {
+  stroke: Paint;
+  strokePt: Pt;
+  dash?: number[];
+  opacity?: Unit;
+  underFill?: boolean;
+};
+
+export type NormRect = { x: Unit; y: Unit; w: Unit; h: Unit };
+export type PanelClipShape = "rect" | "circle" | "rounded_rect";
+export type ZoomSource = {
+  panelId: Id;
+  rectNorm: NormRect;
+  showCalloutLines?: boolean;
+  stroke?: Paint;
+  strokePt?: Pt;
+};
+
+export type SubPath = {
+  anchors: PathAnchor[];
+  closed: boolean;
+};
+export type FillRule = "nonzero" | "evenodd";
+
+export type SymbolDef = {
+  id: Id;
+  name: string;
+  widthMm: Mm;
+  heightMm: Mm;
+  nodes: Record<Id, SceneNode>;
+  rootIds: Id[];
+};
+
+export type RepeatSpec =
+  | {
+      kind: "radial";
+      count: Int;
+      radiusMm: Mm;
+      startAngleDeg?: number;
+      rotateItems?: boolean;
+    }
+  | {
+      kind: "grid";
+      rows: Int;
+      cols: Int;
+      gapXMm: Mm;
+      gapYMm: Mm;
+    }
+  | {
+      kind: "path";
+      pathId: Id;
+      count: Int;
+      alignTangent?: boolean;
+    };
 
 export type JournalSpec = {
   id: Preset; widthMm: Mm; maxHeightMm: Mm; safeHeightMm: Mm; targetPx: Size | null;
@@ -63,10 +162,16 @@ export type FigSmithDocV1 = {
   attribution: Record<Id, Credit>; provenance: Record<Id, Source>;
   captionPanelRefs: string[] | null;
   motion?: Motion;
+  artboards?: ArtboardSpec[];
+  symbols?: Record<Id, SymbolDef>;
 };
 
-export type Base = { id: Id; name: string; visible: boolean; locked: boolean; opacity: Unit; creditIds: Id[] };
-export type Pose = { originMm: Point; rotationDeg: number; scale: number; flipX?: boolean; flipY?: boolean; shadow?: boolean };
+export type Base = { id: Id; name: string; visible: boolean; locked: boolean; opacity: Unit; creditIds: Id[]; blendMode?: BlendMode };
+export type Pose = {
+  originMm: Point; rotationDeg: number; scale: number;
+  scaleX?: number; scaleY?: number; skewXDeg?: number; skewYDeg?: number;
+  flipX?: boolean; flipY?: boolean; shadow?: boolean;
+};
 export type Segment = { c1: Point; c2: Point; end: Point };
 export type Spine = { start: Point; segments: Segment[]; closed: boolean };
 export type Endpoint = { nodeId: Id; port: Id };
@@ -109,7 +214,21 @@ export type ConnectorNode = Base & {
   route: "straight" | "orthogonal" | "curve"; stroke: Paint; strokePt: Pt;
   bendMm?: Mm; badge?: string;
 };
-export type TextNode = Base & Pose & { type: "text"; runs: Run[]; fontPt: Pt; align: "left" | "center" | "right" };
+export type TextNode = Base & Pose & {
+  type: "text";
+  runs: Run[];
+  fontPt: Pt;
+  align: "left" | "center" | "right";
+  fontFamily?: string;
+  boxWidthMm?: Mm;
+  lineHeight?: number;
+  letterSpacingEm?: number;
+  pathId?: Id;
+  pathOffset?: Unit;
+  haloHex?: Hex;
+  haloPt?: Pt;
+  outlined?: boolean;
+};
 export type PathAnchor = {
   x: Mm;
   y: Mm;
@@ -128,13 +247,18 @@ export type VectorPathNode = Base & Pose & {
   anchors: PathAnchor[];
   closed: boolean;
   fill: Paint | null;
+  fillGradient?: FillGradient;
+  fillPattern?: FillPattern;
   stroke: Paint | null;
   strokePt: Pt;
+  extraStrokes?: ExtraStroke[];
   dash?: number[];
   lineCap?: PathLineCap;
   lineJoin?: PathLineJoin;
   markerStart?: StrokeMarker;
   markerEnd?: StrokeMarker;
+  subpaths?: SubPath[];
+  fillRule?: FillRule;
 };
 
 export type ShapeKind = "rect" | "ellipse" | "line" | "polygon" | "star" | "callout" | "bracket";
@@ -146,16 +270,35 @@ export type ShapeNode = Base & Pose & {
   radiusMm: Mm;
   cornerRadiusMm?: Mm;
   fill: Paint | null;
+  fillGradient?: FillGradient;
+  fillPattern?: FillPattern;
   stroke: Paint | null;
   strokePt: Pt;
+  extraStrokes?: ExtraStroke[];
   strokeDash?: StrokeDash;
   dash?: number[];
   sides?: Int;
   innerRadiusRatio?: Unit;
 };
-export type LinkedPanelNode = Base & Pose & { type: "linked_panel"; sourceId: Id; widthMm: Mm; heightMm: Mm };
+export type LinkedPanelNode = Base & Pose & {
+  type: "linked_panel";
+  sourceId: Id;
+  widthMm: Mm;
+  heightMm: Mm;
+  cropRect?: NormRect;
+  clipShape?: PanelClipShape;
+  clipRadiusMm?: Mm;
+  zoomSource?: ZoomSource;
+};
 export type Panel = { frame: Box; letter: string; labelPt: Pt; offsetMm: Point };
-export type GroupNode = Base & Pose & { type: "group"; children: Id[]; panel: Panel | null };
+export type GroupNode = Base & Pose & {
+  type: "group";
+  children: Id[];
+  panel: Panel | null;
+  clipChildId?: Id;
+  symbolRef?: Id;
+  repeat?: RepeatSpec;
+};
 export type ScaleBarNode = Base & {
   type: "scale_bar"; panelId: Id; lengthUm: number; unit: "nm" | "µm" | "mm";
   corner: "tl" | "tr" | "bl" | "br"; insetMm: Point; ink: Paint; strokePt: Pt; fontPt: Pt;
@@ -207,7 +350,9 @@ export type Edit =
   | { op: "theme"; theme: Theme }
   | { op: "title"; title: string }
   | { op: "caption"; refs: string[] | null }
-  | { op: "motion"; motion: Motion | null };
+  | { op: "motion"; motion: Motion | null }
+  | { op: "symbols"; symbols: Record<Id, SymbolDef> | undefined }
+  | { op: "artboards"; artboards: ArtboardSpec[] | undefined };
 export type Camera = { world: Box; cssPx: Size; dpr: number };
 export type Cmd = ["M" | "L", number, number] | ["C", number, number, number, number, number, number] | ["Z"];
 export type Draw =

@@ -4,6 +4,7 @@ import { wasmRuntime } from "../bridge/engine";
 import { env } from "../bridge/platform";
 import { playbackStore } from "../motion/playbackStore";
 import { canEmbedSelection, describeBreakApart } from "../scene/breakApart";
+import { parentMap } from "../scene/geometry";
 import { JOURNAL_SPECS, PALETTE_LABEL, PRESET_LABEL } from "../scene/registry";
 import type { Palette, Preset } from "../scene/types";
 import * as A from "../state/actions";
@@ -126,7 +127,26 @@ export function buildCommands(): Command[] {
     { id: "copy-png", title: "Copy as 300-DPI PNG", group: "Edit", run: () => void A.copySelection("png_300dpi") },
     { id: "duplicate", title: "Duplicate", group: "Edit", keys: "Mod+D", run: A.duplicateSelection, disabled: needSel },
     { id: "delete", title: "Delete", group: "Edit", keys: "Backspace", run: A.deleteSelection, disabled: needSel },
-    { id: "select-all", title: "Select All", group: "Edit", keys: "Mod+A", run: () => studio.set({ selection: docStore.doc.layers.flatMap((l) => l.roots) }) },
+    {
+      id: "select-all",
+      title: "Select All",
+      group: "Edit",
+      keys: "Mod+A",
+      run: () => {
+        const d = docStore.doc;
+        const isoId = studio.get().isolatedGroupId;
+        const pm = parentMap(d);
+        if (isoId) {
+          const iso = d.nodes[isoId];
+          const candidates = iso?.type === "group" ? iso.children : [];
+          studio.set({ selection: candidates.filter((id) => A.isNodeEditableInScope(d, id, isoId, pm)) });
+        } else {
+          studio.set({
+            selection: d.layers.flatMap((l) => l.roots).filter((id) => A.isNodeEditableInScope(d, id, null, pm)),
+          });
+        }
+      },
+    },
     { id: "group", title: "Group Selection", group: "Arrange", keys: "Mod+G", run: () => void A.groupSelection(), disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects to group") },
     { id: "ungroup", title: "Ungroup Selection", group: "Arrange", keys: "Mod+Shift+G", run: () => void A.ungroupSelection(), disabled: needSel },
     { id: "bring-forward", title: "Arrange: Bring Forward", group: "Arrange", keys: "Mod+]", run: () => void A.arrangeSelection("forward"), disabled: needSel },
@@ -186,6 +206,329 @@ export function buildCommands(): Command[] {
     { id: "t-star", title: "Draw Star", group: "Tools", run: tool("star") },
     { id: "t-bracket", title: "Draw Scientific Bracket", group: "Tools", run: tool("bracket") },
     { id: "t-callout", title: "Draw Annotation Callout", group: "Tools", run: tool("callout") },
+    { id: "t-scissors", title: "Scissors tool (split path at point)", group: "Tools", keys: "Shift+C", run: tool("scissors") },
+    { id: "t-knife", title: "Knife tool (slice closed paths)", group: "Tools", keys: "Shift+K", run: tool("knife") },
+    { id: "t-shape-builder", title: "Shape Builder tool (merge & erase faces)", group: "Tools", keys: "Shift+M", run: tool("shape-builder") },
+    { id: "t-free-transform", title: "Free Transform tool (scale, rotate, skew)", group: "Tools", keys: "E", run: tool("free-transform") },
+    {
+      id: "make-compound-path",
+      title: "Make Compound Path",
+      group: "Vector",
+      keys: "Mod+8",
+      run: () => void A.makeCompoundPathFromSelection(),
+      disabled: () => {
+        const count = studio
+          .get()
+          .selection.filter((id) => {
+            const n = docStore.doc.nodes[id];
+            return n && !n.locked && (n.type === "vector_path" || n.type === "shape");
+          }).length;
+        return count >= 2 ? null : "Select 2+ shapes or paths";
+      },
+    },
+    {
+      id: "release-compound-path",
+      title: "Release Compound Path",
+      group: "Vector",
+      keys: "Mod+Alt+8",
+      run: () => void A.releaseCompoundPathFromSelection(),
+      disabled: () => {
+        const hasCompound = studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n?.type === "vector_path" && !n.locked && Boolean(n.subpaths && n.subpaths.length > 0);
+        });
+        return hasCompound ? null : "Select a compound path";
+      },
+    },
+    {
+      id: "offset-path-out",
+      title: "Offset Path (+2 mm Outward)",
+      group: "Vector",
+      run: () => void A.offsetSelectedPath(2, "round"),
+      disabled: () => {
+        const hasPath = studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n && !n.locked && (n.type === "vector_path" || n.type === "shape");
+        });
+        return hasPath ? null : "Select a shape or path";
+      },
+    },
+    {
+      id: "offset-path-in",
+      title: "Offset Path (−1 mm Inward)",
+      group: "Vector",
+      run: () => void A.offsetSelectedPath(-1, "round"),
+      disabled: () => {
+        const hasPath = studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n && !n.locked && (n.type === "vector_path" || n.type === "shape");
+        });
+        return hasPath ? null : "Select a shape or path";
+      },
+    },
+    {
+      id: "expand-stroke",
+      title: "Outline Stroke (Expand to Filled Path)",
+      group: "Vector",
+      run: () => void A.expandSelectedStroke(),
+      disabled: () => {
+        const hasStroked = studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n && !n.locked && (n.type === "vector_path" || n.type === "shape") && n.stroke !== null && n.strokePt > 0;
+        });
+        return hasStroked ? null : "Select a stroked shape or path";
+      },
+    },
+    {
+      id: "toggle-text-outlines",
+      title: "Toggle Create Text Outlines",
+      group: "Vector",
+      keys: "Mod+Shift+O",
+      run: () => void A.toggleSelectedTextOutlined(),
+      disabled: () => {
+        const hasText = studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n?.type === "text" && !n.locked;
+        });
+        return hasText ? null : "Select a text object";
+      },
+    },
+    {
+      id: "make-clipping-mask",
+      title: "Make Clipping Mask",
+      group: "Arrange",
+      keys: "Mod+7",
+      run: () => void A.makeClippingMask(),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects (top shape masks below)"),
+    },
+    {
+      id: "release-clipping-mask",
+      title: "Release Clipping Mask",
+      group: "Arrange",
+      keys: "Mod+Alt+7",
+      run: () => void A.releaseClippingMask(),
+      disabled: () => {
+        const hasClip = studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n?.type === "group" && !n.locked && n.clipChildId !== undefined;
+        });
+        return hasClip ? null : "Select a clipping mask group";
+      },
+    },
+    {
+      id: "set-key-object",
+      title: "Set Selection as Key Object",
+      group: "Arrange",
+      run: () => A.setKeyObject(studio.get().selection[0] ?? null),
+      disabled: needSel,
+    },
+    {
+      id: "clear-key-object",
+      title: "Clear Key Object",
+      group: "Arrange",
+      run: () => A.setKeyObject(null),
+      disabled: () => (studio.get().keyObjectId ? null : "No key object set"),
+    },
+    {
+      id: "align-key-left",
+      title: "Align Left to Key Object",
+      group: "Arrange",
+      run: () => void A.alignSelectionToKeyObject("left"),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "align-key-center-x",
+      title: "Align Center Horizontally to Key Object",
+      group: "Arrange",
+      run: () => void A.alignSelectionToKeyObject("centerX"),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "align-key-right",
+      title: "Align Right to Key Object",
+      group: "Arrange",
+      run: () => void A.alignSelectionToKeyObject("right"),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "align-key-top",
+      title: "Align Top to Key Object",
+      group: "Arrange",
+      run: () => void A.alignSelectionToKeyObject("top"),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "align-key-center-y",
+      title: "Align Middle Vertically to Key Object",
+      group: "Arrange",
+      run: () => void A.alignSelectionToKeyObject("centerY"),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "align-key-bottom",
+      title: "Align Bottom to Key Object",
+      group: "Arrange",
+      run: () => void A.alignSelectionToKeyObject("bottom"),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "dist-exact-x-4",
+      title: "Distribute Horizontally (4 mm Exact Gap)",
+      group: "Arrange",
+      run: () => void A.distributeSelectionWithExactGap("x", 4),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    {
+      id: "dist-exact-y-4",
+      title: "Distribute Vertically (4 mm Exact Gap)",
+      group: "Arrange",
+      run: () => void A.distributeSelectionWithExactGap("y", 4),
+      disabled: () => (studio.get().selection.length >= 2 ? null : "Select 2+ objects"),
+    },
+    { id: "select-same-fill", title: "Select Same Fill Color", group: "Arrange", run: () => void A.selectSameNodes("fill"), disabled: needSel },
+    { id: "select-same-stroke", title: "Select Same Stroke Color", group: "Arrange", run: () => void A.selectSameNodes("stroke"), disabled: needSel },
+    { id: "select-same-stroke-pt", title: "Select Same Stroke Weight", group: "Arrange", run: () => void A.selectSameNodes("strokePt"), disabled: needSel },
+    { id: "select-same-font-pt", title: "Select Same Font Size", group: "Arrange", run: () => void A.selectSameNodes("fontPt"), disabled: needSel },
+    { id: "select-same-font-family", title: "Select Same Font Family", group: "Arrange", run: () => void A.selectSameNodes("fontFamily"), disabled: needSel },
+    { id: "select-same-type", title: "Select Same Object Type", group: "Arrange", run: () => void A.selectSameNodes("type"), disabled: needSel },
+    {
+      id: "create-zoom-loupe",
+      title: "Create Zoom Loupe Inset (Center 35%)",
+      group: "Arrange",
+      run: () => {
+        const panelId = studio.get().selection.find((id) => docStore.doc.nodes[id]?.type === "linked_panel");
+        if (panelId) A.createZoomLoupe(panelId, { x: 0.325, y: 0.325, w: 0.35, h: 0.35 });
+      },
+      disabled: () =>
+        studio.get().selection.some((id) => docStore.doc.nodes[id]?.type === "linked_panel")
+          ? null
+          : "Select a linked image panel",
+    },
+    {
+      id: "enter-isolation-mode",
+      title: "Enter Group Isolation Mode",
+      group: "Arrange",
+      run: () => {
+        const gid = studio.get().selection.find((id) => docStore.doc.nodes[id]?.type === "group");
+        if (gid) A.enterIsolationMode(gid);
+      },
+      disabled: () =>
+        studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n?.type === "group" && !n.locked;
+        })
+          ? null
+          : "Select an unlocked group",
+    },
+    {
+      id: "exit-isolation-mode",
+      title: "Exit Group Isolation Mode",
+      group: "Arrange",
+      run: () => A.exitIsolationMode(),
+      disabled: () => (studio.get().isolatedGroupId ? null : "Not in isolation mode"),
+    },
+    {
+      id: "harmonize-colors-all",
+      title: "Recolor & Harmonize Document to Active Palette",
+      group: "Color",
+      run: () => void A.harmonizeColorsToActivePalette(),
+      disabled: needDoc,
+    },
+    {
+      id: "harmonize-colors-selection",
+      title: "Recolor & Harmonize Selection to Active Palette",
+      group: "Color",
+      run: () => void A.harmonizeColorsToActivePalette(studio.get().selection),
+      disabled: needSel,
+    },
+    {
+      id: "create-symbol",
+      title: "Create Live Symbol from Selection",
+      group: "Symbols & Repeats",
+      run: () => void A.createSymbolFromSelection(),
+      disabled: needSel,
+    },
+    {
+      id: "detach-symbol",
+      title: "Detach Selected Symbol Instance",
+      group: "Symbols & Repeats",
+      run: () => void A.detachSelectedSymbol(),
+      disabled: () =>
+        studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n?.type === "group" && !n.locked && n.symbolRef !== undefined;
+        })
+          ? null
+          : "Select a symbol instance",
+    },
+    {
+      id: "apply-radial-repeat",
+      title: "Apply Radial Repeat (6×, 12 mm radius)",
+      group: "Symbols & Repeats",
+      run: () => void A.applyRepeatToSelection({ kind: "radial", count: 6, radiusMm: 12, rotateItems: true }),
+      disabled: needSel,
+    },
+    {
+      id: "apply-grid-repeat",
+      title: "Apply Grid Repeat (2×3, 4 mm gap)",
+      group: "Symbols & Repeats",
+      run: () => void A.applyRepeatToSelection({ kind: "grid", rows: 2, cols: 3, gapXMm: 4, gapYMm: 4 }),
+      disabled: needSel,
+    },
+    {
+      id: "clear-repeat",
+      title: "Clear Parametric Repeat",
+      group: "Symbols & Repeats",
+      run: () => void A.clearRepeatFromSelection(),
+      disabled: () =>
+        studio.get().selection.some((id) => {
+          const n = docStore.doc.nodes[id];
+          return n?.type === "group" && !n.locked && n.repeat !== undefined;
+        })
+          ? null
+          : "Select a repeat group",
+    },
+    {
+      id: "add-artboard-current",
+      title: "Add Secondary Artboard (Current Preset)",
+      group: "Artboards",
+      run: () => void A.addSecondaryArtboard(docStore.doc.journalPreset),
+      disabled: needDoc,
+    },
+    {
+      id: "add-artboard-nature-1col",
+      title: "Add Secondary Artboard (Nature 1-Col)",
+      group: "Artboards",
+      run: () => void A.addSecondaryArtboard("nature-1col"),
+      disabled: needDoc,
+    },
+    {
+      id: "add-artboard-nature-2col",
+      title: "Add Secondary Artboard (Nature 2-Col)",
+      group: "Artboards",
+      run: () => void A.addSecondaryArtboard("nature-2col"),
+      disabled: needDoc,
+    },
+    {
+      id: "remove-active-artboard",
+      title: "Remove Active Secondary Artboard",
+      group: "Artboards",
+      run: () => {
+        const id = studio.get().activeArtboardId;
+        if (id && id !== "primary") A.removeSecondaryArtboard(id);
+      },
+      disabled: () => {
+        const id = studio.get().activeArtboardId;
+        return id && id !== "primary" ? null : "Select a secondary artboard";
+      },
+    },
+    {
+      id: "toggle-cmyk-soft-proof",
+      title: "Toggle CMYK Soft-Proof",
+      group: "View",
+      keys: "Mod+Shift+Y",
+      run: () => void A.toggleCmykSoftProof(),
+    },
     { id: "flip-h", title: "Flip Horizontal", group: "Arrange", run: () => void A.flipSelection("x"), disabled: needSel },
     { id: "flip-v", title: "Flip Vertical", group: "Arrange", run: () => void A.flipSelection("y"), disabled: needSel },
     { id: "rotate-cw", title: "Rotate +90° Clockwise", group: "Arrange", run: () => void A.rotateSelectionBy(90), disabled: needSel },
@@ -282,7 +625,8 @@ export function matches(e: KeyboardEvent, keys: string): boolean {
   if (key === "=" && (k === "=" || k === "+")) return true;
   if (key === "]" && (k === "]" || (shift && k === "}"))) return shift === e.shiftKey;
   if (key === "[" && (k === "[" || (shift && k === "{"))) return shift === e.shiftKey;
-  if (key.length === 1 && /[A-Z]/.test(key)) return k === key && shift === e.shiftKey;
+  if (/^[0-9]$/.test(key)) return (k === key || e.code === `Digit${key}`) && shift === e.shiftKey;
+  if (key.length === 1 && /[A-Z]/.test(key)) return (k === key || (alt && e.code === `Key${key}`)) && shift === e.shiftKey;
   if (key === "Backspace") return (k === "Backspace" || k === "Delete") && !e.shiftKey;
   return k === key && (key === "\\" || key === "/" || key === "-" || shift === e.shiftKey);
 }

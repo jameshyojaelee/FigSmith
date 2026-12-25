@@ -1,6 +1,22 @@
 // Hit testing, drag math and magnetic guides for the overlay layer.
 import { mm3 } from "../scene/canonical";
-import { apply, connectorEnds, corners, hasPose, invert, localBox, nodePorts, paintOrder, parentMap, parentWorld, worldBounds, worldMatrix, type ParentMap } from "../scene/geometry";
+import {
+  apply,
+  connectorEnds,
+  corners,
+  groupBaseLocalBox,
+  hasPose,
+  invert,
+  localBox,
+  nodePorts,
+  paintOrder,
+  parentMap,
+  parentWorld,
+  repeatInstanceWorldMatrices,
+  worldBounds,
+  worldMatrix,
+  type ParentMap,
+} from "../scene/geometry";
 import type { Box, FigSmithDocV1, Id, Point, SceneNode } from "../scene/types";
 
 /** Frontmost hit (children before parents). Locked/hidden layers are skipped. */
@@ -18,12 +34,35 @@ export function hitTest(doc: FigSmithDocV1, p: Point, tolMm: number): Id | null 
       continue;
     }
     if (n.type === "scale_bar") continue;
-    if (n.type === "group" && !n.panel) continue; // plain groups select via children
-    const inv = invert(worldMatrix(doc, id, pm));
-    const q = apply(inv, p);
-    const b = localBox(doc, n);
-    const t = tolMm * Math.hypot(inv[0], inv[1]);
-    if (q[0] >= b.x - t && q[0] <= b.x + b.w + t && q[1] >= b.y - t && q[1] <= b.y + b.h + t) {
+    if (n.type === "group" && !n.panel && !n.symbolRef && !n.repeat) continue; // plain groups select via children
+    let hit = false;
+    if (n.type === "group" && n.repeat) {
+      const base = groupBaseLocalBox(doc, n);
+      const mats = repeatInstanceWorldMatrices(doc, n, pm);
+      for (const im of mats) {
+        const inv = invert(im);
+        const q = apply(inv, p);
+        const t = tolMm * Math.hypot(inv[0], inv[1]);
+        if (q[0] >= base.x - t && q[0] <= base.x + base.w + t && q[1] >= base.y - t && q[1] <= base.y + base.h + t) {
+          hit = true;
+          break;
+        }
+      }
+    } else if (n.type === "text" && n.pathId) {
+      const wb = worldBounds(doc, id, pm);
+      if (wb && p[0] >= wb.x - tolMm && p[0] <= wb.x + wb.w + tolMm && p[1] >= wb.y - tolMm && p[1] <= wb.y + wb.h + tolMm) {
+        hit = true;
+      }
+    } else {
+      const inv = invert(worldMatrix(doc, id, pm));
+      const q = apply(inv, p);
+      const b = localBox(doc, n);
+      const t = tolMm * Math.hypot(inv[0], inv[1]);
+      if (q[0] >= b.x - t && q[0] <= b.x + b.w + t && q[1] >= b.y - t && q[1] <= b.y + b.h + t) {
+        hit = true;
+      }
+    }
+    if (hit) {
       // Bubble up to the outermost unlocked non-panel GroupNode (Illustrator group selection ergonomics)
       let top = id;
       let cur = pm.get(id)?.parent ?? null;
@@ -56,7 +95,7 @@ export function distToSeg(p: Point, a: Point, b: Point): number {
 export function worldOutline(doc: FigSmithDocV1, id: Id, pm?: ParentMap): Point[] | null {
   const n = doc.nodes[id];
   if (!n) return null;
-  if (!hasPose(n)) {
+  if (!hasPose(n) || (n.type === "group" && n.repeat) || (n.type === "text" && n.pathId)) {
     const b = worldBounds(doc, id, pm);
     return b ? corners(b) : null;
   }

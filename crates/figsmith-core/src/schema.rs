@@ -45,6 +45,26 @@ where
     crate::motion::Motion::deserialize(d).map(Some)
 }
 
+/// Deserialize an optional key whose explicit `null` is rejected, so every document has exactly
+/// one canonical wire form (used by all Pro Illustrator additions with `#[serde(default)]`).
+fn non_null<'de, D, T>(d: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(d).map(Some)
+}
+
+/// Deserialize an optional *and* nullable key, keeping "absent" (`None`) distinct from an
+/// explicit `null` (`Some(None)`) so canonical bytes round-trip.
+fn optional_nullable<'de, D, T>(d: D) -> Result<Option<Option<T>>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(d).map(Some)
+}
+
 fn is_false(b: &bool) -> bool {
     !*b
 }
@@ -136,6 +156,16 @@ pub fn is_valid_hex_color(s: &str) -> bool {
         && b[1..]
             .iter()
             .all(|c| c.is_ascii_digit() || (b'A'..=b'F').contains(c))
+}
+
+/// `fontFamily`: 1..=64 ASCII characters safe inside a quoted CSS family name and an XML attribute
+/// (same alphabet as the Web Studio).
+pub fn is_valid_font_family(s: &str) -> bool {
+    let n = s.chars().count();
+    (1..=64).contains(&n)
+        && !s.trim().is_empty()
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.' | '+'))
 }
 
 fn is_valid_paint(s: &str) -> bool {
@@ -331,6 +361,29 @@ literal_enum!(PathLineJoin {
     Bevel = "bevel",
 });
 literal_enum!(StrokeDash { Solid = "solid", Dashed = "dashed", Dotted = "dotted" });
+literal_enum!(
+    /// CSS-safe blend keywords (Pro Illustrator §1.1).
+    BlendMode {
+        Normal = "normal",
+        Multiply = "multiply",
+        Screen = "screen",
+        Overlay = "overlay",
+        Darken = "darken",
+        Lighten = "lighten",
+    }
+);
+literal_enum!(
+    PatternKind {
+        Hatch45 = "hatch45",
+        Hatch135 = "hatch135",
+        Crosshatch = "crosshatch",
+        Dots = "dots",
+        Horizontal = "horizontal",
+        Vertical = "vertical",
+    }
+);
+literal_enum!(PanelClipShape { Rect = "rect", Circle = "circle", RoundedRect = "rounded_rect" });
+literal_enum!(FillRule { Nonzero = "nonzero", Evenodd = "evenodd" });
 literal_enum!(ScaleUnit { Nm = "nm", Um = "\u{b5}m", Mm = "mm" });
 literal_enum!(Corner { Tl = "tl", Tr = "tr", Bl = "bl", Br = "br" });
 literal_enum!(
@@ -727,6 +780,34 @@ pub struct Layer {
     pub roots: Vec<Id>,
 }
 
+/// Secondary artboard (Pro Illustrator §6.1).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArtboardSpec {
+    pub id: Id,
+    pub name: String,
+    pub preset: Preset,
+    pub origin_mm: Point,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub bleed_mm: f64,
+    pub background_hex: Background,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub guides: Option<Vec<ArtboardGuide>>,
+}
+
+/// Live symbol definition (Pro Illustrator §6.2).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SymbolDef {
+    pub id: Id,
+    pub name: String,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub nodes: BTreeMap<Id, SceneNode>,
+    pub root_ids: Vec<Id>,
+}
+
 /// The canonical V1 scene document.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -749,6 +830,20 @@ pub struct FigSmithDocV1 {
         deserialize_with = "non_null_motion"
     )]
     pub motion: Option<crate::motion::Motion>,
+    /// Additional artboards; [`FigSmithDocV1::artboard`] stays artboard 0 at `[0, 0]`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "non_null"
+    )]
+    pub artboards: Option<Vec<ArtboardSpec>>,
+    /// Live symbol definitions referenced by [`GroupNode::symbol_ref`].
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "non_null"
+    )]
+    pub symbols: Option<BTreeMap<Id, SymbolDef>>,
 }
 
 impl FigSmithDocV1 {
@@ -775,6 +870,8 @@ impl FigSmithDocV1 {
             provenance: BTreeMap::new(),
             caption_panel_refs: None,
             motion: None,
+            artboards: None,
+            symbols: None,
         }
     }
 
@@ -784,6 +881,20 @@ impl FigSmithDocV1 {
 
     pub fn node(&self, id: &str) -> Option<&SceneNode> {
         self.nodes.get(id)
+    }
+
+    pub fn symbol(&self, id: &Id) -> Option<&SymbolDef> {
+        self.symbols.as_ref()?.get(id)
+    }
+
+    /// Every persisted node: the page plus all symbol definitions.
+    pub fn all_nodes(&self) -> impl Iterator<Item = (&Id, &SceneNode)> {
+        self.nodes.iter().chain(
+            self.symbols
+                .iter()
+                .flat_map(|m| m.values())
+                .flat_map(|d| d.nodes.iter()),
+        )
     }
 }
 
@@ -905,6 +1016,147 @@ pub struct Panel {
     pub offset_mm: Point,
 }
 
+/// One gradient color stop (Pro Illustrator §1.2).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct GradientStop {
+    pub offset: f64,
+    pub color: Paint,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub opacity: Option<f64>,
+}
+
+/// Linear or radial gradient fill. Radial coordinates are relative to the node's local bounds.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum FillGradient {
+    Linear {
+        /// 0 = left to right, 90 = top to bottom.
+        angle_deg: f64,
+        stops: Vec<GradientStop>,
+    },
+    Radial {
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        cx: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        cy: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fx: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fy: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        r: Option<f64>,
+        stops: Vec<GradientStop>,
+    },
+}
+
+impl FillGradient {
+    pub fn stops(&self) -> &[GradientStop] {
+        match self {
+            FillGradient::Linear { stops, .. } | FillGradient::Radial { stops, .. } => stops,
+        }
+    }
+}
+
+/// Tiled pattern fill (Pro Illustrator §1.3).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FillPattern {
+    pub kind: PatternKind,
+    pub color: Paint,
+    /// Absent and explicit `null` both mean "no background" but are kept distinct on the wire.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "optional_nullable"
+    )]
+    pub background: Option<Option<Paint>>,
+    pub spacing_mm: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub stroke_pt: Option<f64>,
+}
+
+/// Additional appearance-stack stroke (Pro Illustrator §1.4).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ExtraStroke {
+    pub stroke: Paint,
+    pub stroke_pt: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub dash: Option<Vec<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub opacity: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub under_fill: Option<bool>,
+}
+
+/// Rectangle normalized to a panel's box.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NormRect {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+}
+
+/// Magnified source region of a zoom inset (Pro Illustrator §2.2).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoomSource {
+    pub panel_id: Id,
+    pub rect_norm: NormRect,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub show_callout_lines: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub stroke: Option<Paint>,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub stroke_pt: Option<f64>,
+}
+
+/// Parametric repeat of a group's content (Pro Illustrator §6.3).
+///
+/// Conventions shared with the Web Studio, all in the group's own coordinate frame:
+/// * `Radial`: item `i` sits at angle `start + 360·i/count` (0 = east, clockwise) on `radiusMm`
+///   around the group origin and is rotated by that angle unless `rotateItems` is `false`.
+/// * `Grid`: `gapXMm`/`gapYMm` are the column/row *pitch* (origin to origin).
+/// * `Path`: items replace the group's origin and are spread by arc length over the target's
+///   outline: `i/count` when it is closed, `i/(count-1)` when open.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum RepeatSpec {
+    Radial {
+        count: u32,
+        radius_mm: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        start_angle_deg: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        rotate_items: Option<bool>,
+    },
+    Grid {
+        rows: u32,
+        cols: u32,
+        gap_x_mm: f64,
+        gap_y_mm: f64,
+    },
+    Path {
+        path_id: Id,
+        count: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        align_tangent: Option<bool>,
+    },
+}
+
 macro_rules! node_struct {
     ($(#[$doc:meta])* $name:ident, pose { $($(#[$fm:meta])* $f:ident : $t:ty),* $(,)? }) => {
         $(#[$doc])*
@@ -926,6 +1178,16 @@ macro_rules! node_struct {
             pub flip_y: bool,
             #[serde(default, skip_serializing_if = "is_false")]
             pub shadow: bool,
+            #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+            pub blend_mode: Option<BlendMode>,
+            #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+            pub scale_x: Option<f64>,
+            #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+            pub scale_y: Option<f64>,
+            #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+            pub skew_x_deg: Option<f64>,
+            #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+            pub skew_y_deg: Option<f64>,
             $($(#[$fm])* pub $f: $t,)*
         }
     };
@@ -940,6 +1202,8 @@ macro_rules! node_struct {
             pub locked: bool,
             pub opacity: f64,
             pub credit_ids: Vec<Id>,
+            #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+            pub blend_mode: Option<BlendMode>,
             $($(#[$fm])* pub $f: $t,)*
         }
     };
@@ -1041,11 +1305,29 @@ node_struct!(
     }
 );
 node_struct!(
-    /// Rich text label (explicit LF breaks, no auto-wrap).
+    /// Rich text label (explicit LF breaks; wraps only when `boxWidthMm` is set).
     TextNode, pose {
         runs: Vec<Run>,
         font_pt: f64,
         align: TextAlign,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        font_family: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        box_width_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        line_height: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        letter_spacing_em: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        path_id: Option<Id>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        path_offset: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        halo_hex: Option<HexColor>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        halo_pt: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        outlined: Option<bool>,
     }
 );
 /// Single cubic Bézier anchor on a [`VectorPathNode`] (coordinates in mm relative to `origin_mm`).
@@ -1064,6 +1346,14 @@ pub struct PathAnchor {
     pub out_y: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub smooth: Option<bool>,
+}
+
+/// Extra contour of a compound [`VectorPathNode`] (Pro Illustrator §3).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SubPath {
+    pub anchors: Vec<PathAnchor>,
+    pub closed: bool,
 }
 
 node_struct!(
@@ -1088,6 +1378,12 @@ node_struct!(
         sides: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         inner_radius_ratio: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fill_gradient: Option<FillGradient>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fill_pattern: Option<FillPattern>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        extra_strokes: Option<Vec<ExtraStroke>>,
     }
 );
 /// Alias matching the Pro Vector expansion contract (`BrushNode` == `ShapeNode`).
@@ -1113,76 +1409,107 @@ node_struct!(
         marker_start: Option<StrokeMarker>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         marker_end: Option<StrokeMarker>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fill_gradient: Option<FillGradient>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fill_pattern: Option<FillPattern>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        extra_strokes: Option<Vec<ExtraStroke>>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        subpaths: Option<Vec<SubPath>>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        fill_rule: Option<FillRule>,
     }
 );
 /// Alias matching the Pro Vector expansion contract.
 pub type VectorPath = VectorPathNode;
 
 impl VectorPathNode {
-    /// Exact tight local bounding box (mm) of this cubic Bézier path, solving `B'(t) = 0` per axis.
+    /// The primary contour followed by every compound `subpaths` contour.
+    pub fn contours(&self) -> impl Iterator<Item = (&[PathAnchor], bool)> {
+        std::iter::once((self.anchors.as_slice(), self.closed)).chain(
+            self.subpaths
+                .iter()
+                .flatten()
+                .map(|sp| (sp.anchors.as_slice(), sp.closed)),
+        )
+    }
+
+    pub fn is_evenodd(&self) -> bool {
+        self.fill_rule == Some(FillRule::Evenodd)
+    }
+
+    /// Exact tight local bounding box (mm) over all contours, solving `B'(t) = 0` per axis.
     pub fn local_bounds(&self) -> Option<BoxMm> {
-        if self.anchors.is_empty() {
-            return None;
-        }
-        let mut min_x = f64::INFINITY;
-        let mut min_y = f64::INFINITY;
-        let mut max_x = f64::NEG_INFINITY;
-        let mut max_y = f64::NEG_INFINITY;
-        let mut include = |x: f64, y: f64| {
-            min_x = min_x.min(x);
-            min_y = min_y.min(y);
-            max_x = max_x.max(x);
-            max_y = max_y.max(y);
-        };
-        for a in &self.anchors {
-            include(a.x, a.y);
-        }
-        let n = self.anchors.len();
-        let seg_count = if self.closed && n >= 2 { n } else { n.saturating_sub(1) };
-        for i in 0..seg_count {
-            let a = &self.anchors[i];
-            let b = &self.anchors[(i + 1) % n];
-            let p0 = [a.x, a.y];
-            let c1 = [a.out_x.unwrap_or(a.x), a.out_y.unwrap_or(a.y)];
-            let c2 = [b.in_x.unwrap_or(b.x), b.in_y.unwrap_or(b.y)];
-            let p3 = [b.x, b.y];
-            for axis in 0..2 {
-                // Derivative of cubic Bézier: 3 * (at^2 + 2bt + c) = 0
-                let qa = -p0[axis] + 3.0 * c1[axis] - 3.0 * c2[axis] + p3[axis];
-                let qb = 2.0 * (p0[axis] - 2.0 * c1[axis] + c2[axis]);
-                let qc = c1[axis] - p0[axis];
-                let mut roots = [f64::NAN; 2];
-                let mut rcount = 0usize;
-                if qa.abs() < 1e-12 {
-                    if qb.abs() > 1e-12 {
-                        roots[0] = -qc / qb;
-                        rcount = 1;
-                    }
-                } else {
-                    let disc = qb * qb - 4.0 * qa * qc;
-                    if disc >= 0.0 {
-                        let s = disc.sqrt();
-                        roots[0] = (-qb - s) / (2.0 * qa);
-                        roots[1] = (-qb + s) / (2.0 * qa);
-                        rcount = 2;
-                    }
+        self.contours()
+            .filter_map(|(anchors, closed)| contour_bounds(anchors, closed))
+            .reduce(|a, b| a.union(&b))
+    }
+}
+
+fn contour_bounds(anchors: &[PathAnchor], closed: bool) -> Option<BoxMm> {
+    if anchors.is_empty() {
+        return None;
+    }
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    let mut include = |x: f64, y: f64| {
+        min_x = min_x.min(x);
+        min_y = min_y.min(y);
+        max_x = max_x.max(x);
+        max_y = max_y.max(y);
+    };
+    for a in anchors {
+        include(a.x, a.y);
+    }
+    let n = anchors.len();
+    let seg_count = if closed && n >= 2 { n } else { n.saturating_sub(1) };
+    for i in 0..seg_count {
+        let a = &anchors[i];
+        let b = &anchors[(i + 1) % n];
+        let p0 = [a.x, a.y];
+        let c1 = [a.out_x.unwrap_or(a.x), a.out_y.unwrap_or(a.y)];
+        let c2 = [b.in_x.unwrap_or(b.x), b.in_y.unwrap_or(b.y)];
+        let p3 = [b.x, b.y];
+        for axis in 0..2 {
+            // Derivative of cubic Bézier: 3 * (at^2 + 2bt + c) = 0
+            let qa = -p0[axis] + 3.0 * c1[axis] - 3.0 * c2[axis] + p3[axis];
+            let qb = 2.0 * (p0[axis] - 2.0 * c1[axis] + c2[axis]);
+            let qc = c1[axis] - p0[axis];
+            let mut roots = [f64::NAN; 2];
+            let mut rcount = 0usize;
+            if qa.abs() < 1e-12 {
+                if qb.abs() > 1e-12 {
+                    roots[0] = -qc / qb;
+                    rcount = 1;
                 }
-                for &t in &roots[..rcount] {
-                    if t > 0.0 && t < 1.0 {
-                        let pt = cubic_point(p0, c1, c2, p3, t);
-                        include(pt[0], pt[1]);
-                    }
+            } else {
+                let disc = qb * qb - 4.0 * qa * qc;
+                if disc >= 0.0 {
+                    let s = disc.sqrt();
+                    roots[0] = (-qb - s) / (2.0 * qa);
+                    roots[1] = (-qb + s) / (2.0 * qa);
+                    rcount = 2;
+                }
+            }
+            for &t in &roots[..rcount] {
+                if t > 0.0 && t < 1.0 {
+                    let pt = cubic_point(p0, c1, c2, p3, t);
+                    include(pt[0], pt[1]);
                 }
             }
         }
-        Some(BoxMm {
-            x: min_x,
-            y: min_y,
-            w: (max_x - min_x).max(0.0),
-            h: (max_y - min_y).max(0.0),
-        })
     }
+    Some(BoxMm {
+        x: min_x,
+        y: min_y,
+        w: (max_x - min_x).max(0.0),
+        h: (max_y - min_y).max(0.0),
+    })
 }
+
 node_struct!(
     /// BioSuite (or local raster) linked panel.
     LinkedPanelNode,
@@ -1190,6 +1517,14 @@ node_struct!(
         source_id: Id,
         width_mm: f64,
         height_mm: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        crop_rect: Option<NormRect>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        clip_shape: Option<PanelClipShape>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        clip_radius_mm: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        zoom_source: Option<ZoomSource>,
     }
 );
 node_struct!(
@@ -1198,6 +1533,12 @@ node_struct!(
         children: Vec<Id>,
         #[serde(deserialize_with = "nullable")]
         panel: Option<Panel>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        clip_child_id: Option<Id>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        symbol_ref: Option<Id>,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+        repeat: Option<RepeatSpec>,
     }
 );
 node_struct!(
@@ -1282,12 +1623,51 @@ macro_rules! each_posed {
     };
 }
 
-/// `Pose = {originMm, rotationDeg, scale}`.
+/// `Pose = {originMm, rotationDeg, scale}` plus optional non-uniform scale and shear.
+///
+/// Effective axis scales are `scale * scaleX.unwrap_or(1)` and `scale * scaleY.unwrap_or(1)`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pose {
     pub origin_mm: Point,
     pub rotation_deg: f64,
     pub scale: f64,
+    pub scale_x: Option<f64>,
+    pub scale_y: Option<f64>,
+    pub skew_x_deg: Option<f64>,
+    pub skew_y_deg: Option<f64>,
+}
+
+impl Pose {
+    /// Pose without non-uniform scale or shear.
+    pub fn uniform(origin_mm: Point, rotation_deg: f64, scale: f64) -> Pose {
+        Pose {
+            origin_mm,
+            rotation_deg,
+            scale,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+        }
+    }
+
+    /// True when only the uniform V1 `scale` applies.
+    pub fn is_uniform(&self) -> bool {
+        self.scale_x.is_none()
+            && self.scale_y.is_none()
+            && self.skew_x_deg.is_none()
+            && self.skew_y_deg.is_none()
+    }
+
+    /// Smallest linear magnification of this pose: `scale` when uniform, else the minimum
+    /// singular value, so audits of squeezed type and strokes stay conservative.
+    pub fn min_scale(&self) -> f64 {
+        if self.is_uniform() {
+            self.scale
+        } else {
+            crate::spatial::pose_affine(self).singular_values().0
+        }
+    }
 }
 
 impl SceneNode {
@@ -1308,6 +1688,10 @@ impl SceneNode {
     }
     pub fn credit_ids(&self) -> &[Id] {
         each_node!(self, n => &n.credit_ids)
+    }
+    /// Blend mode, with the no-op `normal` reported as `None`.
+    pub fn blend_mode(&self) -> Option<BlendMode> {
+        each_node!(self, n => n.blend_mode).filter(|b| *b != BlendMode::Normal)
     }
     pub fn set_visible(&mut self, v: bool) {
         each_node!(self, n => n.visible = v)
@@ -1336,10 +1720,27 @@ impl SceneNode {
         }
     }
     pub fn pose(&self) -> Option<Pose> {
-        each_posed!(self, n => Some(Pose { origin_mm: n.origin_mm, rotation_deg: n.rotation_deg, scale: n.scale }), None)
+        each_posed!(self, n => Some(Pose {
+            origin_mm: n.origin_mm,
+            rotation_deg: n.rotation_deg,
+            scale: n.scale,
+            scale_x: n.scale_x,
+            scale_y: n.scale_y,
+            skew_x_deg: n.skew_x_deg,
+            skew_y_deg: n.skew_y_deg,
+        }), None)
     }
     pub fn set_pose(&mut self, p: Pose) -> bool {
-        each_posed!(self, n => { n.origin_mm = p.origin_mm; n.rotation_deg = p.rotation_deg; n.scale = p.scale; true }, false)
+        each_posed!(self, n => {
+            n.origin_mm = p.origin_mm;
+            n.rotation_deg = p.rotation_deg;
+            n.scale = p.scale;
+            n.scale_x = p.scale_x;
+            n.scale_y = p.scale_y;
+            n.skew_x_deg = p.skew_x_deg;
+            n.skew_y_deg = p.skew_y_deg;
+            true
+        }, false)
     }
     pub fn flip_x(&self) -> bool {
         each_posed!(self, n => n.flip_x, false)
@@ -1704,7 +2105,10 @@ fn is_letter_label(s: &str) -> bool {
 }
 
 struct V<'a> {
+    /// Node namespace being checked: the page, or a symbol wrapped as a one-layer document.
     doc: &'a FigSmithDocV1,
+    /// The persisted document, which owns the ledgers and the symbol table.
+    root: &'a FigSmithDocV1,
 }
 
 type VResult = Result<(), Failure>;
@@ -1776,6 +2180,201 @@ impl<'a> V<'a> {
         Ok(())
     }
 
+    /// Finite number in [lo, hi] (exclusive of `lo` when `above`) with ≤`dp` decimals.
+    fn range(&self, p: &str, v: f64, lo: f64, hi: f64, above: bool, dp: u32) -> VResult {
+        self.finite(p, v)?;
+        if v < lo || v > hi || (above && v <= lo) || !has_max_dp(v, dp) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+    /// Short display name without control characters.
+    fn name(&self, p: &str, v: &str) -> VResult {
+        if v.chars().count() > 120 || v.chars().any(|c| c.is_control()) {
+            return Err(fail(p));
+        }
+        Ok(())
+    }
+
+    fn guides(&self, p: &str, guides: &[ArtboardGuide]) -> VResult {
+        if guides.len() > 256 {
+            return Err(fail(p));
+        }
+        let mut ids = BTreeSet::new();
+        for (i, g) in guides.iter().enumerate() {
+            if !ids.insert(&g.id) {
+                return Err(fail(format!("{p}/{i}/id")));
+            }
+            self.coord(&format!("{p}/{i}/posMm"), g.pos_mm)?;
+        }
+        Ok(())
+    }
+
+    fn norm_rect(&self, p: &str, r: &NormRect) -> VResult {
+        self.unit(&format!("{p}/x"), r.x)?;
+        self.unit(&format!("{p}/y"), r.y)?;
+        self.range(&format!("{p}/w"), r.w, 0.0, 1.0, true, 6)?;
+        self.range(&format!("{p}/h"), r.h, 0.0, 1.0, true, 6)?;
+        if r.x + r.w > 1.0001 {
+            return Err(fail(format!("{p}/w")));
+        }
+        if r.y + r.h > 1.0001 {
+            return Err(fail(format!("{p}/h")));
+        }
+        Ok(())
+    }
+
+    fn gradient(&self, p: &str, g: &FillGradient) -> VResult {
+        match g {
+            FillGradient::Linear { angle_deg, .. } => {
+                self.range(&format!("{p}/angleDeg"), *angle_deg, -180.0, 360.0, false, 3)?;
+            }
+            FillGradient::Radial {
+                cx, cy, fx, fy, r, ..
+            } => {
+                for (k, v) in [("cx", cx), ("cy", cy), ("fx", fx), ("fy", fy)] {
+                    if let Some(v) = v {
+                        self.unit(&format!("{p}/{k}"), *v)?;
+                    }
+                }
+                if let Some(r) = r {
+                    self.range(&format!("{p}/r"), *r, 0.0, 1.0, true, 6)?;
+                }
+            }
+        }
+        let stops = g.stops();
+        if !(2..=16).contains(&stops.len()) {
+            return Err(fail(format!("{p}/stops")));
+        }
+        for (i, s) in stops.iter().enumerate() {
+            self.unit(&format!("{p}/stops/{i}/offset"), s.offset)?;
+            if i > 0 && s.offset < stops[i - 1].offset {
+                return Err(fail(format!("{p}/stops/{i}/offset")));
+            }
+            if let Some(o) = s.opacity {
+                self.unit(&format!("{p}/stops/{i}/opacity"), o)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Rich appearance fields shared by `Shape` and `VectorPath`.
+    fn appearance(
+        &self,
+        p: &str,
+        gradient: &Option<FillGradient>,
+        pattern: &Option<FillPattern>,
+        extra: &Option<Vec<ExtraStroke>>,
+    ) -> VResult {
+        if let Some(g) = gradient {
+            self.gradient(&format!("{p}/fillGradient"), g)?;
+        }
+        if let Some(f) = pattern {
+            self.range(
+                &format!("{p}/fillPattern/spacingMm"),
+                f.spacing_mm,
+                0.0,
+                20.0,
+                true,
+                3,
+            )?;
+            if let Some(v) = f.stroke_pt {
+                self.pt(&format!("{p}/fillPattern/strokePt"), v)?;
+            }
+        }
+        let extra = extra.as_deref().unwrap_or_default();
+        if extra.len() > 8 {
+            return Err(fail(format!("{p}/extraStrokes")));
+        }
+        for (i, e) in extra.iter().enumerate() {
+            let ep = format!("{p}/extraStrokes/{i}");
+            self.pt(&format!("{ep}/strokePt"), e.stroke_pt)?;
+            if let Some(o) = e.opacity {
+                self.unit(&format!("{ep}/opacity"), o)?;
+            }
+            let dash = e.dash.as_deref().unwrap_or_default();
+            if dash.len() > 16 {
+                return Err(fail(format!("{ep}/dash")));
+            }
+            for (j, d) in dash.iter().enumerate() {
+                self.range(&format!("{ep}/dash/{j}"), *d, 0.001, 1000.0, false, 3)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn anchors(&self, p: &str, anchors: &[PathAnchor]) -> VResult {
+        if anchors.len() < 2 || anchors.len() > 4096 {
+            return Err(fail(p));
+        }
+        for (i, a) in anchors.iter().enumerate() {
+            let ap = format!("{p}/{i}");
+            self.coord(&format!("{ap}/x"), a.x)?;
+            self.coord(&format!("{ap}/y"), a.y)?;
+            for (k, v) in [
+                ("inX", a.in_x),
+                ("inY", a.in_y),
+                ("outX", a.out_x),
+                ("outY", a.out_y),
+            ] {
+                if let Some(v) = v {
+                    self.coord(&format!("{ap}/{k}"), v)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// A `Shape` or `VectorPath` in this namespace, else on the page (symbols may follow page
+    /// paths).
+    fn guide_path(&self, p: &str, id: &Id) -> VResult {
+        match self.doc.nodes.get(id).or_else(|| self.root.nodes.get(id)) {
+            Some(SceneNode::Shape(_) | SceneNode::VectorPath(_)) => Ok(()),
+            _ => Err(fail(p)),
+        }
+    }
+
+    fn repeat(&self, p: &str, r: &RepeatSpec) -> VResult {
+        match r {
+            RepeatSpec::Radial {
+                count,
+                radius_mm,
+                start_angle_deg,
+                ..
+            } => {
+                if !(2..=64).contains(count) {
+                    return Err(fail(format!("{p}/count")));
+                }
+                self.mm(&format!("{p}/radiusMm"), *radius_mm, 0.0, MAX_ABS_MM, false)?;
+                if let Some(a) = start_angle_deg {
+                    self.range(&format!("{p}/startAngleDeg"), *a, -180.0, 360.0, false, 3)?;
+                }
+            }
+            RepeatSpec::Grid {
+                rows,
+                cols,
+                gap_x_mm,
+                gap_y_mm,
+            } => {
+                if !(1..=32).contains(rows) {
+                    return Err(fail(format!("{p}/rows")));
+                }
+                if !(1..=32).contains(cols) || rows * cols > 256 {
+                    return Err(fail(format!("{p}/cols")));
+                }
+                self.mm(&format!("{p}/gapXMm"), *gap_x_mm, -1000.0, 1000.0, false)?;
+                self.mm(&format!("{p}/gapYMm"), *gap_y_mm, -1000.0, 1000.0, false)?;
+            }
+            RepeatSpec::Path { path_id, count, .. } => {
+                self.guide_path(&format!("{p}/pathId"), path_id)?;
+                if !(2..=64).contains(count) {
+                    return Err(fail(format!("{p}/count")));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn base(&self, p: &str, key: &Id, n: &SceneNode) -> VResult {
         if n.id() != key {
             return Err(fail(format!("{p}/id")));
@@ -1783,7 +2382,7 @@ impl<'a> V<'a> {
         self.unit(&format!("{p}/opacity"), n.opacity())?;
         let cids = n.credit_ids();
         for (i, c) in cids.iter().enumerate() {
-            if !self.doc.attribution.contains_key(c) {
+            if !self.root.attribution.contains_key(c) {
                 return Err(fail(format!("{p}/creditIds/{i}")));
             }
             if i > 0 && cids[i - 1].as_str().as_bytes() >= c.as_str().as_bytes() {
@@ -1796,6 +2395,22 @@ impl<'a> V<'a> {
             self.other(&format!("{p}/scale"), pose.scale)?;
             if pose.scale <= 0.0 || pose.scale > 10_000.0 {
                 return Err(fail(format!("{p}/scale")));
+            }
+            for (k, v) in [("scaleX", pose.scale_x), ("scaleY", pose.scale_y)] {
+                if let Some(v) = v {
+                    self.range(&format!("{p}/{k}"), v, 0.0, 1000.0, true, 6)?;
+                }
+            }
+            for (k, v) in [("skewXDeg", pose.skew_x_deg), ("skewYDeg", pose.skew_y_deg)] {
+                if let Some(v) = v {
+                    self.range(&format!("{p}/{k}"), v, -80.0, 80.0, false, 3)?;
+                }
+            }
+            // Two shears together can flatten or mirror the node; keep the Web Studio's bound.
+            if let (Some(x), Some(y)) = (pose.skew_x_deg, pose.skew_y_deg) {
+                if 1.0 - x.to_radians().tan() * y.to_radians().tan() <= 0.05 {
+                    return Err(fail(p));
+                }
             }
         }
         Ok(())
@@ -1956,7 +2571,8 @@ impl<'a> V<'a> {
                     if sid != key {
                         return Err(fail(format!("{p}/sourceId")));
                     }
-                    let src = doc
+                    let src = self
+                        .root
                         .provenance
                         .get(sid)
                         .ok_or_else(|| fail(format!("{p}/sourceId")))?;
@@ -2001,7 +2617,7 @@ impl<'a> V<'a> {
                     if !tree.same_scope(&e.node_id, key) {
                         return Err(fail(format!("{ep}/nodeId")));
                     }
-                    if !node_has_port(doc, target, e.port.as_str()) {
+                    if !node_has_port(self.root, target, e.port.as_str()) {
                         return Err(fail(format!("{ep}/port")));
                     }
                 }
@@ -2018,6 +2634,29 @@ impl<'a> V<'a> {
                     if r.text.chars().count() > 4096 {
                         return Err(fail(format!("{p}/runs/{i}/text")));
                     }
+                }
+                if let Some(f) = &x.font_family {
+                    if !is_valid_font_family(f) {
+                        return Err(fail(format!("{p}/fontFamily")));
+                    }
+                }
+                if let Some(w) = x.box_width_mm {
+                    self.mm(&format!("{p}/boxWidthMm"), w, 0.0, MAX_ABS_MM, true)?;
+                }
+                if let Some(v) = x.line_height {
+                    self.range(&format!("{p}/lineHeight"), v, 0.8, 3.0, false, 6)?;
+                }
+                if let Some(v) = x.letter_spacing_em {
+                    self.range(&format!("{p}/letterSpacingEm"), v, -0.2, 1.0, false, 6)?;
+                }
+                if let Some(id) = &x.path_id {
+                    self.guide_path(&format!("{p}/pathId"), id)?;
+                }
+                if let Some(v) = x.path_offset {
+                    self.unit(&format!("{p}/pathOffset"), v)?;
+                }
+                if let Some(v) = x.halo_pt {
+                    self.pt(&format!("{p}/haloPt"), v)?;
                 }
             }
             SceneNode::Shape(x) => {
@@ -2093,35 +2732,30 @@ impl<'a> V<'a> {
                         return Err(fail(format!("{p}/innerRadiusRatio")));
                     }
                 }
-                let visible_stroke = x.stroke.is_some() && x.stroke_pt > 0.0;
+                self.appearance(&p, &x.fill_gradient, &x.fill_pattern, &x.extra_strokes)?;
+                let visible_stroke = (x.stroke.is_some() && x.stroke_pt > 0.0)
+                    || x.extra_strokes.as_ref().is_some_and(|e| !e.is_empty());
                 let ok = match x.kind {
                     ShapeKind::Line => visible_stroke,
-                    _ => x.fill.is_some() || visible_stroke,
+                    _ => {
+                        x.fill.is_some()
+                            || x.fill_gradient.is_some()
+                            || x.fill_pattern.is_some()
+                            || visible_stroke
+                    }
                 };
                 if !ok {
                     return Err(fail(format!("{p}/stroke")));
                 }
             }
             SceneNode::VectorPath(x) => {
-                if x.anchors.len() < 2 || x.anchors.len() > 4096 {
-                    return Err(fail(format!("{p}/anchors")));
+                self.anchors(&format!("{p}/anchors"), &x.anchors)?;
+                let subs = x.subpaths.as_deref().unwrap_or_default();
+                if subs.len() > 64 {
+                    return Err(fail(format!("{p}/subpaths")));
                 }
-                for (i, a) in x.anchors.iter().enumerate() {
-                    let ap = format!("{p}/anchors/{i}");
-                    self.coord(&format!("{ap}/x"), a.x)?;
-                    self.coord(&format!("{ap}/y"), a.y)?;
-                    if let Some(v) = a.in_x {
-                        self.coord(&format!("{ap}/inX"), v)?;
-                    }
-                    if let Some(v) = a.in_y {
-                        self.coord(&format!("{ap}/inY"), v)?;
-                    }
-                    if let Some(v) = a.out_x {
-                        self.coord(&format!("{ap}/outX"), v)?;
-                    }
-                    if let Some(v) = a.out_y {
-                        self.coord(&format!("{ap}/outY"), v)?;
-                    }
+                for (i, sp) in subs.iter().enumerate() {
+                    self.anchors(&format!("{p}/subpaths/{i}/anchors"), &sp.anchors)?;
                 }
                 self.finite(&format!("{p}/strokePt"), x.stroke_pt)?;
                 if !(0.0..=10_000.0).contains(&x.stroke_pt) || !has_max_dp(x.stroke_pt, 3) {
@@ -2142,20 +2776,42 @@ impl<'a> V<'a> {
                         return Err(fail(format!("{p}/dash")));
                     }
                 }
-                let visible_stroke = x.stroke.is_some() && x.stroke_pt > 0.0;
-                if x.fill.is_none() && !visible_stroke {
+                self.appearance(&p, &x.fill_gradient, &x.fill_pattern, &x.extra_strokes)?;
+                let visible_stroke = (x.stroke.is_some() && x.stroke_pt > 0.0)
+                    || x.extra_strokes.as_ref().is_some_and(|e| !e.is_empty());
+                if x.fill.is_none()
+                    && x.fill_gradient.is_none()
+                    && x.fill_pattern.is_none()
+                    && !visible_stroke
+                {
                     return Err(fail(format!("{p}/stroke")));
                 }
             }
             SceneNode::LinkedPanel(x) => {
                 self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
                 self.mm(&format!("{p}/heightMm"), x.height_mm, 0.0, MAX_ABS_MM, true)?;
-                if &x.source_id != key || !doc.provenance.contains_key(&x.source_id) {
+                if &x.source_id != key || !self.root.provenance.contains_key(&x.source_id) {
                     return Err(fail(format!("{p}/sourceId")));
                 }
-                let src = &doc.provenance[&x.source_id];
+                let src = &self.root.provenance[&x.source_id];
                 if src.selector.kind == SelectorKind::Plate {
                     return Err(fail(format!("/provenance/{key}/selector/kind")));
+                }
+                if let Some(c) = &x.crop_rect {
+                    self.norm_rect(&format!("{p}/cropRect"), c)?;
+                }
+                if let Some(r) = x.clip_radius_mm {
+                    self.mm(&format!("{p}/clipRadiusMm"), r, 0.0, MAX_ABS_MM, false)?;
+                }
+                if let Some(z) = &x.zoom_source {
+                    let zp = format!("{p}/zoomSource");
+                    if !matches!(doc.nodes.get(&z.panel_id), Some(SceneNode::LinkedPanel(_))) {
+                        return Err(fail(format!("{zp}/panelId")));
+                    }
+                    self.norm_rect(&format!("{zp}/rectNorm"), &z.rect_norm)?;
+                    if let Some(v) = z.stroke_pt {
+                        self.pt(&format!("{zp}/strokePt"), v)?;
+                    }
                 }
             }
             SceneNode::Group(x) => {
@@ -2189,6 +2845,24 @@ impl<'a> V<'a> {
                             }
                         }
                     }
+                }
+                if let Some(c) = &x.clip_child_id {
+                    if !x.children.contains(c)
+                        || !matches!(
+                            doc.nodes.get(c),
+                            Some(SceneNode::Shape(_) | SceneNode::VectorPath(_))
+                        )
+                    {
+                        return Err(fail(format!("{p}/clipChildId")));
+                    }
+                }
+                if let Some(sym) = &x.symbol_ref {
+                    if self.root.symbol(sym).is_none() {
+                        return Err(fail(format!("{p}/symbolRef")));
+                    }
+                }
+                if let Some(rep) = &x.repeat {
+                    self.repeat(&format!("{p}/repeat"), rep)?;
                 }
             }
             SceneNode::ScaleBar(x) => {
@@ -2239,12 +2913,14 @@ impl<'a> V<'a> {
 
     fn source(&self, key: &Id, s: &Source) -> VResult {
         let p = format!("/provenance/{key}");
-        let owner = self.doc.nodes.get(key);
-        let owned = match owner {
-            Some(SceneNode::LinkedPanel(lp)) => &lp.source_id == key,
-            Some(SceneNode::Microplate(mp)) => mp.source_id.as_ref() == Some(key),
-            _ => false,
-        };
+        let owned = self.root.all_nodes().any(|(id, n)| {
+            id == key
+                && match n {
+                    SceneNode::LinkedPanel(lp) => &lp.source_id == key,
+                    SceneNode::Microplate(mp) => mp.source_id.as_ref() == Some(key),
+                    _ => false,
+                }
+        });
         if !owned {
             return Err(fail(p));
         }
@@ -2386,22 +3062,13 @@ pub fn spine_arc_length(s: &Spine) -> f64 {
 
 /// Validate the base document against §§1–4 (excluding `motion`).
 pub fn validate_without_motion(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
-    let v = V { doc };
+    let v = V { doc, root: doc };
     // Artboard
     let a = &doc.artboard;
     v.mm("/artboard/widthMm", a.width_mm, 0.0, MAX_ABS_MM, true)?;
     v.mm("/artboard/heightMm", a.height_mm, 0.0, MAX_ABS_MM, true)?;
     v.mm("/artboard/bleedMm", a.bleed_mm, 0.0, MAX_ABS_MM, false)?;
-    if a.guides.len() > 256 {
-        return Err(fail("/artboard/guides"));
-    }
-    let mut guide_ids = BTreeSet::new();
-    for (i, g) in a.guides.iter().enumerate() {
-        if !guide_ids.insert(g.id.clone()) {
-            return Err(fail(format!("/artboard/guides/{i}/id")));
-        }
-        v.coord(&format!("/artboard/guides/{i}/posMm"), g.pos_mm)?;
-    }
+    v.guides("/artboard/guides", &a.guides)?;
     if doc.title.chars().count() > 4096 {
         return Err(fail("/title"));
     }
@@ -2425,11 +3092,12 @@ pub fn validate_without_motion(doc: &FigSmithDocV1) -> Result<SceneTree, Failure
     for (k, n) in &doc.nodes {
         v.node(&tree, k, n)?;
     }
+    validate_artboards(&v, doc)?;
+    validate_symbols(doc)?;
     // Ledger contains referenced records only.
     let referenced: BTreeSet<&Id> = doc
-        .nodes
-        .values()
-        .flat_map(|n| n.credit_ids().iter())
+        .all_nodes()
+        .flat_map(|(_, n)| n.credit_ids().iter())
         .collect();
     for (k, c) in &doc.attribution {
         v.credit(k, c)?;
@@ -2440,7 +3108,114 @@ pub fn validate_without_motion(doc: &FigSmithDocV1) -> Result<SceneTree, Failure
     for (k, s) in &doc.provenance {
         v.source(k, s)?;
     }
+    // Nested instances multiply; refuse documents whose expanded scene exceeds the budgets.
+    if let Some(x) = crate::instances::expand(doc)? {
+        SceneTree::build(&x.doc).map_err(|f| Failure::new(f.code, "/nodes"))?;
+    }
     Ok(tree)
+}
+
+fn validate_artboards(v: &V, doc: &FigSmithDocV1) -> VResult {
+    let boards = doc.artboards.as_deref().unwrap_or_default();
+    if boards.len() > 64 {
+        return Err(fail("/artboards"));
+    }
+    let mut ids = BTreeSet::new();
+    for (i, b) in boards.iter().enumerate() {
+        let p = format!("/artboards/{i}");
+        if !ids.insert(&b.id) {
+            return Err(fail(format!("{p}/id")));
+        }
+        v.name(&format!("{p}/name"), &b.name)?;
+        v.point(&format!("{p}/originMm"), b.origin_mm)?;
+        v.mm(&format!("{p}/widthMm"), b.width_mm, 0.0, MAX_ABS_MM, true)?;
+        v.mm(&format!("{p}/heightMm"), b.height_mm, 0.0, MAX_ABS_MM, true)?;
+        v.mm(&format!("{p}/bleedMm"), b.bleed_mm, 0.0, MAX_ABS_MM, false)?;
+        v.guides(
+            &format!("{p}/guides"),
+            b.guides.as_deref().unwrap_or_default(),
+        )?;
+    }
+    Ok(())
+}
+
+/// Symbol definitions obey every node rule, inside their own namespace.
+fn validate_symbols(doc: &FigSmithDocV1) -> VResult {
+    let Some(symbols) = &doc.symbols else {
+        return Ok(());
+    };
+    for (key, def) in symbols {
+        let sp = format!("/symbols/{key}");
+        if &def.id != key {
+            return Err(fail(format!("{sp}/id")));
+        }
+        let mut scope = FigSmithDocV1::new_empty(
+            doc.document_id.clone(),
+            "",
+            doc.journal_preset,
+            doc.artboard.height_mm,
+        );
+        scope.nodes = def.nodes.clone();
+        scope.layers[0].roots = def.root_ids.clone();
+        let v = V {
+            doc: &scope,
+            root: doc,
+        };
+        v.name(&format!("{sp}/name"), &def.name)?;
+        v.mm(&format!("{sp}/widthMm"), def.width_mm, 0.0, MAX_ABS_MM, true)?;
+        v.mm(&format!("{sp}/heightMm"), def.height_mm, 0.0, MAX_ABS_MM, true)?;
+        let check = || -> VResult {
+            let tree = SceneTree::build(&scope)?;
+            scope.nodes.iter().try_for_each(|(k, n)| v.node(&tree, k, n))
+        };
+        check().map_err(|mut f| {
+            if let Some(rest) = f.pointer.strip_prefix("/layers/0/roots") {
+                f.pointer = format!("{sp}/rootIds{rest}");
+            } else if f.pointer.starts_with("/nodes") {
+                f.pointer = format!("{sp}{}", f.pointer);
+            }
+            f
+        })?;
+    }
+    // Reject recursion: depth-first over symbol → symbol references. `order` lists definitions
+    // after everything they place.
+    fn visit<'a>(
+        symbols: &'a BTreeMap<Id, SymbolDef>,
+        def: &'a SymbolDef,
+        open: &mut Vec<&'a Id>,
+        done: &mut BTreeSet<&'a Id>,
+        order: &mut Vec<&'a SymbolDef>,
+    ) -> VResult {
+        open.push(&def.id);
+        for (nid, n) in &def.nodes {
+            let SceneNode::Group(g) = n else { continue };
+            let Some(next) = g.symbol_ref.as_ref().and_then(|r| symbols.get(r)) else {
+                continue;
+            };
+            if open.contains(&&next.id) {
+                return Err(fail(format!("/symbols/{}/nodes/{nid}/symbolRef", def.id)));
+            }
+            if !done.contains(&next.id) {
+                visit(symbols, next, open, done, order)?;
+            }
+        }
+        open.pop();
+        done.insert(&def.id);
+        order.push(def);
+        Ok(())
+    }
+    let mut done = BTreeSet::new();
+    let mut order = Vec::new();
+    for def in symbols.values() {
+        if !done.contains(&def.id) {
+            visit(symbols, def, &mut Vec::new(), &mut done, &mut order)?;
+        }
+    }
+    // Unused definitions count too, as in the Web Studio.
+    match crate::instances::oversized_symbol(&order) {
+        Some(id) => Err(Failure::new(FailureCode::Limit, format!("/symbols/{id}"))),
+        None => Ok(()),
+    }
 }
 
 /// Validate an entire document against §§1–4 including `motion`. Returns the first violation

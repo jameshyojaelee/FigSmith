@@ -6,10 +6,14 @@ use std::collections::BTreeMap;
 
 use rstar::{RTree, RTreeObject, AABB};
 
+use crate::instances::{expand, Expansion};
+use crate::outline::{map, page_outline, ArcSampler, Seg};
 use crate::schema::{
     cubic_point, BoxMm, Corner, FigSmithDocV1, Id, Point, Pose, Route, SceneNode, SceneTree, Spine,
     TextAlign, TextNode, MM_PER_PT, PLATE_ASPECT, STANDARD_PORTS,
 };
+
+use crate::typeset::{layout_lines, path_text, LineRun, PathTextLayout};
 
 // ---------------------------------------------------------------------------------------------
 // Affine algebra
@@ -62,6 +66,16 @@ impl Affine {
             ..Self::IDENTITY
         }
     }
+    /// Mirror around the center of a local box (keeps the box invariant).
+    pub fn flip_in_box(b: &BoxMm, flip_x: bool, flip_y: bool) -> Affine {
+        Affine {
+            a: if flip_x { -1.0 } else { 1.0 },
+            d: if flip_y { -1.0 } else { 1.0 },
+            e: if flip_x { 2.0 * b.x + b.w } else { 0.0 },
+            f: if flip_y { 2.0 * b.y + b.h } else { 0.0 },
+            ..Self::IDENTITY
+        }
+    }
     /// `self × o` (apply `o` first).
     pub fn then_local(&self, o: &Affine) -> Affine {
         Affine {
@@ -100,6 +114,10 @@ impl Affine {
             f: -(b * self.e + d * self.f),
         })
     }
+    /// Mean magnification `sqrt(|det|)`, used for stroke widths and tile sizes.
+    pub fn mean_scale(&self) -> f64 {
+        (self.a * self.d - self.b * self.c).abs().sqrt()
+    }
     /// Singular values (min, max) of the linear part.
     pub fn singular_values(&self) -> (f64, f64) {
         let (a, b, c, d) = (self.a, self.b, self.c, self.d);
@@ -122,11 +140,43 @@ impl Affine {
     }
 }
 
-/// `translate(origin) × rotate(clockwise) × scale` (§3).
+/// `translate(origin) × rotate(clockwise) × skew(skewX, skewY) × scale(sx, sy)` (§3, Pro §5).
+///
+/// The shear is the single matrix `[1 tan(skewX); tan(skewY) 1]` (not two chained shears), which
+/// is what the Web Studio paints. With no non-uniform fields this is exactly the V1 algebra.
 pub fn pose_affine(p: &Pose) -> Affine {
-    Affine::translate(p.origin_mm[0], p.origin_mm[1])
-        .then_local(&Affine::rotate_deg(p.rotation_deg))
-        .then_local(&Affine::scale(p.scale))
+    let base = Affine::translate(p.origin_mm[0], p.origin_mm[1])
+        .then_local(&Affine::rotate_deg(p.rotation_deg));
+    if p.is_uniform() {
+        return base.then_local(&Affine::scale(p.scale));
+    }
+    let tan = |deg: Option<f64>| deg.unwrap_or(0.0).to_radians().tan();
+    base.then_local(&Affine {
+        b: tan(p.skew_y_deg),
+        c: tan(p.skew_x_deg),
+        ..Affine::IDENTITY
+    })
+    .then_local(&Affine {
+        a: p.scale * p.scale_x.unwrap_or(1.0),
+        d: p.scale * p.scale_y.unwrap_or(1.0),
+        ..Affine::IDENTITY
+    })
+}
+
+/// Exact inverse of [`pose_affine`] for any affine (`skewY` is always folded into the rotation).
+/// Mirrored maps yield a negative `scaleY`; derived scenes use this, persisted poses never do.
+pub fn affine_pose(m: &Affine) -> Pose {
+    let sx = m.a.hypot(m.b);
+    let (rotation, sx) = if sx > 0.0 { (m.b.atan2(m.a), sx) } else { (0.0, 0.0) };
+    let (s, c) = rotation.sin_cos();
+    // R⁻¹ × linear part is upper triangular: [sx, tan(skewX)·sy; 0, sy].
+    let sy = c * m.d - s * m.c;
+    let shear = c * m.c + s * m.d;
+    let mut p = Pose::uniform([m.e, m.f], rotation.to_degrees(), 1.0);
+    p.scale_x = Some(sx);
+    p.scale_y = Some(sy);
+    p.skew_x_deg = Some(if sy == 0.0 { 0.0 } else { (shear / sy).atan().to_degrees() });
+    p
 }
 
 /// AABB of a point set.
@@ -166,6 +216,32 @@ pub trait TextMetrics {
     fn text_box(&self, node: &TextNode) -> BoxMm;
     /// True when boxes come from real shaping (required for FIG-005 completeness).
     fn is_shaped(&self) -> bool;
+    /// Advance (mm) of a single-line string at `font_pt`, excluding letter spacing. Drives word
+    /// wrap and text on a path; the default is the [`HeuristicTextMetrics`] mean advance.
+    fn advance_mm(&self, text: &str, font_pt: f64, _face: FaceQuery<'_>) -> f64 {
+        text.chars().count() as f64 * MEAN_ADVANCE_EM * font_pt * MM_PER_PT
+    }
+}
+
+/// Typeface requested for a run; engines fall back to Arimo for families they lack.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct FaceQuery<'a> {
+    pub family: Option<&'a str>,
+    pub bold: bool,
+    pub italic: bool,
+}
+
+const MEAN_ADVANCE_EM: f64 = 0.55;
+
+/// Widen an area-text box to its declared `boxWidthMm`, keeping the alignment anchor at x = 0.
+pub fn area_text_extent(node: &TextNode, content_width: f64) -> (f64, f64) {
+    let w = node.box_width_mm.map_or(content_width, |b| b.max(content_width));
+    let x = match node.align {
+        TextAlign::Left => 0.0,
+        TextAlign::Center => -w / 2.0,
+        TextAlign::Right => -w,
+    };
+    (x, w)
 }
 
 /// Deterministic non-shaping estimate (fixed advance per scalar). Used for interactive
@@ -181,7 +257,7 @@ impl Default for HeuristicTextMetrics {
     fn default() -> Self {
         // Arimo-like vertical metrics; 0.55 em mean advance.
         Self {
-            advance_em: 0.55,
+            advance_em: MEAN_ADVANCE_EM,
             ascent_em: 0.905,
             descent_em: 0.212,
         }
@@ -194,24 +270,35 @@ pub fn text_lines(node: &TextNode) -> Vec<usize> {
     joined.split('\n').map(|l| l.chars().count()).collect()
 }
 
+fn wrapped_line_chars(node: &TextNode, metrics: &dyn TextMetrics) -> Vec<usize> {
+    if node.box_width_mm.is_none() {
+        return text_lines(node);
+    }
+    layout_lines(node, metrics)
+        .iter()
+        .map(|l| l.iter().map(|r| r.text.chars().count()).sum())
+        .collect()
+}
+
 impl TextMetrics for HeuristicTextMetrics {
     fn text_box(&self, node: &TextNode) -> BoxMm {
         let em = node.font_pt * MM_PER_PT;
-        let lines = text_lines(node);
+        let lines = wrapped_line_chars(node, self);
         let max_chars = lines.iter().copied().max().unwrap_or(0) as f64;
-        let w = max_chars * self.advance_em * em;
+        let content = max_chars * (self.advance_em + node.letter_spacing()) * em;
         let n = lines.len().max(1) as f64;
         let top = -self.ascent_em * em;
-        let h = self.ascent_em * em + (n - 1.0) * 1.2 * em + self.descent_em * em;
-        let x = match node.align {
-            TextAlign::Left => 0.0,
-            TextAlign::Center => -w / 2.0,
-            TextAlign::Right => -w,
-        };
+        let h = self.ascent_em * em
+            + (n - 1.0) * node.line_height_em() * em
+            + self.descent_em * em;
+        let (x, w) = area_text_extent(node, content);
         BoxMm { x, y: top, w, h }
     }
     fn is_shaped(&self) -> bool {
         false
+    }
+    fn advance_mm(&self, text: &str, font_pt: f64, _face: FaceQuery<'_>) -> f64 {
+        text.chars().count() as f64 * self.advance_em * font_pt * MM_PER_PT
     }
 }
 
@@ -230,6 +317,21 @@ pub struct SceneGeometry {
     pub bounds: BTreeMap<Id, BoxMm>,
     /// Connector routes in world mm (polyline, or 4 Bézier points for `curve`).
     pub routes: BTreeMap<Id, Vec<Point>>,
+    /// Wrapped lines of area text (`boxWidthMm`), so renderers without a shaper agree with it.
+    pub text_lines: BTreeMap<Id, Vec<Vec<LineRun>>>,
+    /// Glyph placement of text on a path.
+    pub path_text: BTreeMap<Id, PathTextLayout>,
+    /// Expanded scene when symbols or repeats are present. `bounds` and `routes` above already
+    /// include every instance; `world` and `local` stay those of the authored nodes.
+    pub expanded: Option<Box<ExpandedScene>>,
+}
+
+/// Symbols and repeats resolved to plain nodes, with their own geometry.
+#[derive(Debug, Clone)]
+pub struct ExpandedScene {
+    pub scene: Expansion,
+    pub tree: SceneTree,
+    pub geom: SceneGeometry,
 }
 
 fn spine_box(s: &Spine) -> Option<BoxMm> {
@@ -285,7 +387,9 @@ pub fn scale_bar_local_box(
     let media = &doc.provenance.get(&panel.source_id)?.current()?.media;
     let um_per_px = media.um_per_px?;
     let native = media.native_px?;
-    let w = bar.length_um / um_per_px * panel.width_mm / native[0] as f64;
+    // A crop magnifies the image: only the visible fraction of its pixels spans the panel.
+    let visible = panel.crop_rect.map_or(1.0, |c| c.w);
+    let w = bar.length_um / um_per_px * panel.width_mm / (native[0] as f64 * visible);
     let h = bar.stroke_pt * MM_PER_PT + bar.font_pt * MM_PER_PT * 1.2;
     let [ix, iy] = bar.inset_mm;
     let (x, y) = match bar.corner {
@@ -303,6 +407,39 @@ impl SceneGeometry {
         doc: &FigSmithDocV1,
         tree: &SceneTree,
         metrics: &dyn TextMetrics,
+    ) -> SceneGeometry {
+        let mut g = Self::build_plain(doc, tree, metrics, &BTreeMap::new());
+        // `validate` already proved the expansion possible; an unvalidated document that cannot
+        // be expanded simply keeps its authored geometry.
+        let Ok(Some(scene)) = expand(doc) else {
+            return g;
+        };
+        let Ok(etree) = SceneTree::build(&scene.doc) else {
+            return g;
+        };
+        let geom = Self::build_plain(&scene.doc, &etree, metrics, &scene.symbol_boxes);
+        for nid in &tree.order {
+            match geom.bounds.get(nid) {
+                Some(b) => g.bounds.insert(nid.clone(), *b),
+                None => g.bounds.remove(nid),
+            };
+            if let Some(r) = geom.routes.get(nid) {
+                g.routes.insert(nid.clone(), r.clone());
+            }
+        }
+        g.expanded = Some(Box::new(ExpandedScene {
+            scene,
+            tree: etree,
+            geom,
+        }));
+        g
+    }
+
+    fn build_plain(
+        doc: &FigSmithDocV1,
+        tree: &SceneTree,
+        metrics: &dyn TextMetrics,
+        symbol_boxes: &BTreeMap<Id, BoxMm>,
     ) -> SceneGeometry {
         let mut g = SceneGeometry::default();
         // Pass 1: transforms (parents precede children in paint order).
@@ -322,6 +459,27 @@ impl SceneGeometry {
             if let Some(lb) = local_box(doc, node, metrics) {
                 g.local.insert(nid.clone(), lb);
                 g.bounds.insert(nid.clone(), t.map_box(&lb));
+            }
+        }
+        // Text layout; guide paths may follow the text in paint order, hence a separate pass.
+        for nid in &tree.order {
+            let SceneNode::Text(t) = &doc.nodes[nid] else {
+                continue;
+            };
+            if t.box_width_mm.is_some() {
+                g.text_lines.insert(nid.clone(), layout_lines(t, metrics));
+            }
+            if let Some(path) = g.guide_path(doc, t) {
+                let layout = path_text(
+                    t,
+                    &ArcSampler::new(&path),
+                    g.world[nid].mean_scale(),
+                    metrics,
+                );
+                if let Some(b) = layout.glyphs.iter().copied().reduce(|a, b| a.union(&b)) {
+                    g.bounds.insert(nid.clone(), b);
+                }
+                g.path_text.insert(nid.clone(), layout);
             }
         }
         // Pass 2: derived scale bars (need panel world transforms).
@@ -344,6 +502,7 @@ impl SceneGeometry {
                     grp.children
                         .iter()
                         .filter_map(|c| g.bounds.get(c).copied())
+                        .chain(symbol_boxes.get(nid).map(|b| t.map_box(b)))
                         .reduce(|a, b| a.union(&b))
                 };
                 if let Some(b) = b {
@@ -367,6 +526,13 @@ impl SceneGeometry {
             }
         }
         g
+    }
+
+    /// Page-space guide path of a text node flowing along `pathId`.
+    pub fn guide_path(&self, doc: &FigSmithDocV1, t: &TextNode) -> Option<Vec<Seg>> {
+        let pid = t.path_id.as_ref()?;
+        let outline = page_outline(doc, pid)?;
+        Some(map(&outline.segs, self.world.get(pid)?))
     }
 }
 

@@ -8,18 +8,26 @@
 pub use figsmith_bio;
 pub use figsmith_svg;
 
+pub mod appearance;
 pub mod auditor;
 pub mod biosuite;
 pub mod canon;
 pub mod color;
 pub mod commands;
 pub mod error;
+pub mod instances;
 pub mod io;
 pub mod motion;
+pub mod outline;
 pub mod pack;
 pub mod schema;
 pub mod spatial;
+pub mod typeset;
 
+#[cfg(test)]
+mod pro_fixtures;
+#[cfg(test)]
+mod pro_tests;
 #[cfg(test)]
 mod tests;
 

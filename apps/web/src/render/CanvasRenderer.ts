@@ -6,10 +6,44 @@ import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/cata
 import { recolorSvg } from "../color/recolor";
 import { paintMotionBackdrop, paintMotionHud, type HudViewportRect } from "../motion/hudPainter";
 import type { EvaluatedFrame } from "../motion/types";
+import { invert, sampleAtDistance, sampleCmdsArcLength, transformCmds } from "../scene/geometry";
 import { PT_TO_MM } from "../scene/registry";
-import type { Artboard, Cmd, Hex } from "../scene/types";
+import type { Artboard, ArtboardSpec, BlendMode, Cmd, Hex } from "../scene/types";
 import { tintSvg, type LocalDraw, type PathDraw, type RecolorSpec, type ShadowSpec, type SpriteDraw, type TextDraw } from "./displayList";
 import { SpriteCache, cacheCapFor, lodFor } from "./spriteCache";
+
+const BLEND_TO_GCO: Record<BlendMode, GlobalCompositeOperation> = {
+  normal: "source-over",
+  multiply: "multiply",
+  screen: "screen",
+  overlay: "overlay",
+  darken: "darken",
+  lighten: "lighten",
+};
+
+function flattenLinesWithSpace(lines: TextDraw["lines"]): TextDraw["lines"][0] {
+  const out: TextDraw["lines"][0] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (i > 0 && out.length > 0 && line.length > 0) {
+      const prev = out[out.length - 1];
+      const next = line[0];
+      if (!/\s$/.test(prev.text) && !/^\s/.test(next.text)) {
+        out.push({ ...next, text: " " });
+      }
+    }
+    for (const r of line) out.push(r);
+  }
+  return out;
+}
+
+type BlendGroupFrame = {
+  parentCtx: CanvasRenderingContext2D;
+  offscreen: HTMLCanvasElement | OffscreenCanvas;
+  blendMode: BlendMode;
+  opacity: number;
+  shadow: ShadowSpec | null;
+};
 
 export type CameraState = { cx: number; cy: number; zoom: number }; // world center (mm), zoom 1 = 96 CSS px/in
 export const BASE_PX_PER_MM = 96 / 25.4;
@@ -113,6 +147,7 @@ export class CanvasRenderer {
   private dirty = false;
   private list: LocalDraw[] = [];
   private artboard: Artboard | null = null;
+  private extraArtboards: ArtboardSpec[] = [];
   private sources = new Map<string, SpriteSource>();
   private settleTimer = 0;
   private interacting = false;
@@ -173,9 +208,10 @@ export class CanvasRenderer {
     this.invalidate();
   }
 
-  setScene(list: LocalDraw[], artboard: Artboard): void {
+  setScene(list: LocalDraw[], artboard: Artboard, extraArtboards?: ArtboardSpec[]): void {
     this.list = list;
     this.artboard = artboard;
+    this.extraArtboards = extraArtboards ?? [];
     this.registerSpriteSources(list);
     this.invalidate();
   }
@@ -261,6 +297,7 @@ export class CanvasRenderer {
     cam: CameraState,
     motionHud?: EvaluatedFrame | null,
     viewportRect?: HudViewportRect | null,
+    extraArtboards?: ArtboardSpec[],
   ): void {
     if (this.raf) {
       cancelAnimationFrame(this.raf);
@@ -269,6 +306,7 @@ export class CanvasRenderer {
     this.dirty = false;
     this.list = list;
     this.artboard = artboard;
+    if (extraArtboards !== undefined) this.extraArtboards = extraArtboards;
     this.camera = { ...cam, zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom)) };
     this.registerSpriteSources(list);
     this.renderFrame(motionHud ?? null, viewportRect ?? null);
@@ -308,17 +346,41 @@ export class CanvasRenderer {
     this.renderFrame(null, null);
   };
 
+  private createOffscreen(
+    w: number,
+    h: number,
+  ): { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: CanvasRenderingContext2D } | null {
+    if (w <= 0 || h <= 0) return null;
+    try {
+      if (typeof document !== "undefined" && typeof document.createElement === "function") {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const octx = c.getContext("2d");
+        if (octx) return { canvas: c, ctx: octx };
+      }
+      if (typeof OffscreenCanvas !== "undefined") {
+        const c = new OffscreenCanvas(w, h);
+        const octx = c.getContext("2d") as unknown as CanvasRenderingContext2D | null;
+        if (octx) return { canvas: c, ctx: octx };
+      }
+    } catch {
+      // Fall back gracefully in headless/node test environments
+    }
+    return null;
+  }
+
   private renderFrame(motionHud: EvaluatedFrame | null, viewportRectCss: HudViewportRect | null): void {
     const t0 = performance.now();
-    const ctx = this.ctx;
+    const rootCtx = this.ctx;
     const k = this.pxPerMm * this.dpr;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    rootCtx.setTransform(1, 0, 0, 1, 0, 0);
+    rootCtx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     const ab = this.artboard;
     if (motionHud && ab) {
       paintMotionBackdrop(
-        ctx,
+        rootCtx,
         motionHud.backdrop,
         this.canvas.width,
         this.canvas.height,
@@ -329,47 +391,115 @@ export class CanvasRenderer {
       );
     }
 
-    ctx.setTransform(k, 0, 0, k, (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr, (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr);
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
+    rootCtx.setTransform(k, 0, 0, k, (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr, (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr);
+    rootCtx.lineJoin = "round";
+    rootCtx.lineCap = "round";
     if (ab) {
-      ctx.fillStyle = ab.backgroundHex;
-      ctx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
+      rootCtx.fillStyle = ab.backgroundHex;
+      rootCtx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
+    }
+    for (const eab of this.extraArtboards) {
+      rootCtx.fillStyle = eab.backgroundHex;
+      rootCtx.fillRect(
+        eab.originMm[0] - eab.bleedMm,
+        eab.originMm[1] - eab.bleedMm,
+        eab.widthMm + 2 * eab.bleedMm,
+        eab.heightMm + 2 * eab.bleedMm,
+      );
     }
     let draws = 0;
-    for (const d of this.list) {
-      draws++;
-      switch (d.op) {
-        case "push":
-          ctx.save();
-          if (d.opacity < 1) ctx.globalAlpha *= d.opacity;
-          if (d.shadow) applyShadow(ctx, d.shadow, k);
-          if (d.clipRect) {
-            ctx.beginPath();
-            ctx.rect(d.clipRect.x, d.clipRect.y, Math.max(0, d.clipRect.w), Math.max(0, d.clipRect.h));
-            ctx.clip();
-          } else if (d.clipCmds && d.clipCmds.length) {
-            ctx.clip(buildPath2D(d.clipCmds), "nonzero");
-          } else if (d.clip) {
-            ctx.beginPath();
-            d.clip.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-            ctx.closePath();
-            ctx.clip();
-          }
-          break;
-        case "pop":
-          ctx.restore();
-          break;
-        case "path":
-          this.drawPath(d, k);
-          break;
-        case "sprite":
-          this.drawSprite(d, k);
-          break;
-        case "text":
-          this.drawText(d);
-          break;
+    const pushStack: (BlendGroupFrame | null)[] = [];
+    const applyPushClip = (targetCtx: CanvasRenderingContext2D, d: Extract<LocalDraw, { op: "push" }>) => {
+      if (d.clipRect) {
+        targetCtx.beginPath();
+        targetCtx.rect(d.clipRect.x, d.clipRect.y, Math.max(0, d.clipRect.w), Math.max(0, d.clipRect.h));
+        targetCtx.clip();
+      } else if (d.clipCmds && d.clipCmds.length) {
+        targetCtx.clip(buildPath2D(d.clipCmds), d.clipRule ?? "nonzero");
+      } else if (d.clip) {
+        targetCtx.beginPath();
+        d.clip.forEach((p, i) => (i ? targetCtx.lineTo(p[0], p[1]) : targetCtx.moveTo(p[0], p[1])));
+        targetCtx.closePath();
+        targetCtx.clip();
       }
+    };
+
+    try {
+      for (const d of this.list) {
+        draws++;
+        switch (d.op) {
+          case "push": {
+            const activeCtx = this.ctx;
+            if (d.blendMode && d.blendMode !== "normal") {
+              const off = this.createOffscreen(this.canvas.width, this.canvas.height);
+              if (off) {
+                activeCtx.save();
+                applyPushClip(activeCtx, d);
+                if (typeof activeCtx.getTransform === "function") {
+                  off.ctx.setTransform(activeCtx.getTransform());
+                } else {
+                  off.ctx.setTransform(
+                    k,
+                    0,
+                    0,
+                    k,
+                    (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr,
+                    (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr,
+                  );
+                }
+                off.ctx.lineJoin = activeCtx.lineJoin;
+                off.ctx.lineCap = activeCtx.lineCap;
+                pushStack.push({
+                  parentCtx: activeCtx,
+                  offscreen: off.canvas,
+                  blendMode: d.blendMode,
+                  opacity: d.opacity,
+                  shadow: d.shadow ?? null,
+                });
+                this.ctx = off.ctx;
+                break;
+              }
+            }
+            pushStack.push(null);
+            activeCtx.save();
+            if (d.opacity < 1) activeCtx.globalAlpha *= d.opacity;
+            if (d.blendMode && d.blendMode !== "normal") activeCtx.globalCompositeOperation = BLEND_TO_GCO[d.blendMode];
+            if (d.shadow) applyShadow(activeCtx, d.shadow, k);
+            applyPushClip(activeCtx, d);
+            break;
+          }
+          case "pop": {
+            const frame = pushStack.pop();
+            if (frame) {
+              this.ctx = frame.parentCtx;
+              frame.parentCtx.save();
+              frame.parentCtx.setTransform(1, 0, 0, 1, 0, 0);
+              if (frame.opacity < 1) frame.parentCtx.globalAlpha *= frame.opacity;
+              frame.parentCtx.globalCompositeOperation = BLEND_TO_GCO[frame.blendMode];
+              if (frame.shadow) applyShadow(frame.parentCtx, frame.shadow, k);
+              frame.parentCtx.drawImage(frame.offscreen as CanvasImageSource, 0, 0);
+              frame.parentCtx.restore();
+              frame.parentCtx.restore();
+              frame.offscreen.width = 0;
+              frame.offscreen.height = 0;
+            } else {
+              this.ctx.restore();
+            }
+            break;
+          }
+          case "path":
+            this.drawPath(d, k);
+            break;
+          case "sprite":
+            this.drawSprite(d, k);
+            break;
+          case "text":
+            this.drawText(d);
+            break;
+        }
+      }
+    } finally {
+      this.ctx = rootCtx;
     }
     if (motionHud) {
       const backingVp: HudViewportRect | null = viewportRectCss
@@ -380,7 +510,7 @@ export class CanvasRenderer {
             h: viewportRectCss.h * this.dpr,
           }
         : null;
-      paintMotionHud(ctx, motionHud, {
+      paintMotionHud(rootCtx, motionHud, {
         widthPx: this.canvas.width,
         heightPx: this.canvas.height,
         pxPerMm: k,
@@ -401,34 +531,57 @@ export class CanvasRenderer {
     const hasFill = Boolean(d.fillPaint || d.fill);
     const hasStroke = Boolean(d.stroke && d.strokePt > 0);
     if (!hasFill && !hasStroke) return;
+    const rule = d.fillRule ?? "nonzero";
+    const hasBlend = Boolean(d.blendMode && d.blendMode !== "normal");
+    if (hasBlend && d.blendMode) {
+      ctx.save();
+      ctx.globalCompositeOperation = BLEND_TO_GCO[d.blendMode];
+    }
 
     if (hasFill) {
       const fOp = d.fillOpacity ?? 1;
-      const needsSave = hasShadow || fOp < 1 || d.fillPaint?.kind === "hatch";
+      const fp = d.fillPaint;
+      const gradTx = fp && (fp.kind === "linear" || fp.kind === "radial") ? fp.gradientTransform : undefined;
+      const needsSave = hasShadow || fOp < 1 || fp?.kind === "hatch" || fp?.kind === "pattern" || Boolean(gradTx);
       if (needsSave) ctx.save();
       if (hasShadow) applyShadow(ctx, d.shadow, k);
       if (fOp < 1) ctx.globalAlpha *= fOp;
 
-      const fp = d.fillPaint;
       if (fp?.kind === "linear") {
-        const g = ctx.createLinearGradient(fp.x1, fp.y1, fp.x2, fp.y2);
-        for (const st of fp.stops) g.addColorStop(st.offset, hexToRgba(st.color, st.opacity ?? 1));
-        ctx.fillStyle = g;
-        ctx.fill(p, "nonzero");
+        if (gradTx) {
+          ctx.transform(gradTx[0], gradTx[1], gradTx[2], gradTx[3], gradTx[4], gradTx[5]);
+          const g = ctx.createLinearGradient(fp.x1, fp.y1, fp.x2, fp.y2);
+          for (const st of fp.stops) g.addColorStop(st.offset, hexToRgba(st.color, st.opacity ?? 1));
+          ctx.fillStyle = g;
+          ctx.fill(buildPath2D(transformCmds(invert(gradTx), d.path)), rule);
+        } else {
+          const g = ctx.createLinearGradient(fp.x1, fp.y1, fp.x2, fp.y2);
+          for (const st of fp.stops) g.addColorStop(st.offset, hexToRgba(st.color, st.opacity ?? 1));
+          ctx.fillStyle = g;
+          ctx.fill(p, rule);
+        }
       } else if (fp?.kind === "radial") {
         const fx = fp.fx ?? fp.cx, fy = fp.fy ?? fp.cy;
-        const g = ctx.createRadialGradient(fx, fy, 0, fp.cx, fp.cy, Math.max(1e-4, fp.r));
-        for (const st of fp.stops) g.addColorStop(st.offset, hexToRgba(st.color, st.opacity ?? 1));
-        ctx.fillStyle = g;
-        ctx.fill(p, "nonzero");
+        if (gradTx) {
+          ctx.transform(gradTx[0], gradTx[1], gradTx[2], gradTx[3], gradTx[4], gradTx[5]);
+          const g = ctx.createRadialGradient(fx, fy, 0, fp.cx, fp.cy, Math.max(1e-4, fp.r));
+          for (const st of fp.stops) g.addColorStop(st.offset, hexToRgba(st.color, st.opacity ?? 1));
+          ctx.fillStyle = g;
+          ctx.fill(buildPath2D(transformCmds(invert(gradTx), d.path)), rule);
+        } else {
+          const g = ctx.createRadialGradient(fx, fy, 0, fp.cx, fp.cy, Math.max(1e-4, fp.r));
+          for (const st of fp.stops) g.addColorStop(st.offset, hexToRgba(st.color, st.opacity ?? 1));
+          ctx.fillStyle = g;
+          ctx.fill(p, rule);
+        }
       } else if (fp?.kind === "hatch") {
         if (fp.background) {
           ctx.fillStyle = fp.background;
-          ctx.fill(p, "nonzero");
+          ctx.fill(p, rule);
         }
         // Reset shadow before drawing internal hatch lines
         ctx.shadowColor = "transparent";
-        ctx.clip(p, "nonzero");
+        ctx.clip(p, rule);
         const b = cmdBounds(d.path);
         const span = Math.max(b.x1 - b.x0, b.y1 - b.y0) + fp.spacingMm * 2;
         const step = Math.max(0.25, fp.spacingMm);
@@ -444,9 +597,63 @@ export class CanvasRenderer {
           }
         }
         ctx.stroke();
+      } else if (fp?.kind === "pattern") {
+        if (fp.background) {
+          ctx.fillStyle = fp.background;
+          ctx.fill(p, rule);
+        }
+        ctx.shadowColor = "transparent";
+        ctx.clip(p, rule);
+        const b = cmdBounds(d.path);
+        const step = Math.max(0.25, fp.spacingMm);
+        const sw = fp.strokePt * PT_TO_MM;
+        const col = hexToRgba(fp.color, fp.opacity ?? 1);
+        if (fp.patternKind === "dots") {
+          const r = Math.max(sw * 0.75, step * 0.14);
+          ctx.fillStyle = col;
+          const xStart = Math.floor(b.x0 / step) * step + step * 0.5;
+          const yStart = Math.floor(b.y0 / step) * step + step * 0.5;
+          for (let y = yStart; y <= b.y1 + step; y += step) {
+            for (let x = xStart; x <= b.x1 + step; x += step) {
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = sw;
+          ctx.beginPath();
+          if (fp.patternKind === "horizontal") {
+            const yStart = Math.floor(b.y0 / step) * step + step * 0.5;
+            for (let y = yStart; y <= b.y1 + step; y += step) {
+              ctx.moveTo(b.x0 - step, y);
+              ctx.lineTo(b.x1 + step, y);
+            }
+          } else if (fp.patternKind === "vertical") {
+            const xStart = Math.floor(b.x0 / step) * step + step * 0.5;
+            for (let x = xStart; x <= b.x1 + step; x += step) {
+              ctx.moveTo(x, b.y0 - step);
+              ctx.lineTo(x, b.y1 + step);
+            }
+          } else {
+            const span = Math.max(b.x1 - b.x0, b.y1 - b.y0) + step * 2;
+            for (let t = -span; t <= span * 2; t += step) {
+              if (fp.patternKind === "hatch45" || fp.patternKind === "crosshatch") {
+                ctx.moveTo(b.x0 + t, b.y0 - step);
+                ctx.lineTo(b.x0 + t - span, b.y0 + span - step);
+              }
+              if (fp.patternKind === "hatch135" || fp.patternKind === "crosshatch") {
+                ctx.moveTo(b.x0 + t - span, b.y0 - step);
+                ctx.lineTo(b.x0 + t, b.y0 + span - step);
+              }
+            }
+          }
+          ctx.stroke();
+        }
       } else if (d.fill) {
         ctx.fillStyle = d.fill;
-        ctx.fill(p, "nonzero");
+        ctx.fill(p, rule);
       }
       if (needsSave) ctx.restore();
     }
@@ -468,11 +675,15 @@ export class CanvasRenderer {
       ctx.lineDashOffset = 0;
       if (needsSave) ctx.restore();
     }
+    if (hasBlend) ctx.restore();
   }
 
   private drawSprite(d: SpriteDraw, k: number) {
     const ctx = this.ctx;
-    const longest = Math.max(d.box.w, d.box.h) * k;
+    const worldW = d.matrix ? d.box.w * Math.hypot(d.matrix[0], d.matrix[1]) : d.box.w;
+    const worldH = d.matrix ? d.box.h * Math.hypot(d.matrix[2], d.matrix[3]) : d.box.h;
+    const cropBoost = d.cropRect ? 1 / Math.max(0.1, Math.min(d.cropRect.w, d.cropRect.h)) : 1;
+    const longest = Math.max(worldW, worldH) * k * cropBoost;
     const lod = lodFor(longest);
     const exact = this.cache.get(d.key, lod);
     let bmp = exact;
@@ -488,14 +699,34 @@ export class CanvasRenderer {
     }
     ctx.save();
     if (d.shadow) applyShadow(ctx, d.shadow, k);
-    ctx.translate(d.box.x, d.box.y);
-    if (d.rotationDeg) ctx.rotate((d.rotationDeg * Math.PI) / 180);
-    if (d.flipX || d.flipY) {
-      ctx.translate(d.flipX ? d.box.w : 0, d.flipY ? d.box.h : 0);
-      ctx.scale(d.flipX ? -1 : 1, d.flipY ? -1 : 1);
+    if (d.matrix) {
+      ctx.transform(d.matrix[0], d.matrix[1], d.matrix[2], d.matrix[3], d.matrix[4], d.matrix[5]);
+    } else {
+      ctx.translate(d.box.x, d.box.y);
+      if (d.rotationDeg) ctx.rotate((d.rotationDeg * Math.PI) / 180);
+      if (d.flipX || d.flipY) {
+        ctx.translate(d.flipX ? d.box.w : 0, d.flipY ? d.box.h : 0);
+        ctx.scale(d.flipX ? -1 : 1, d.flipY ? -1 : 1);
+      }
     }
-    if (bmp) ctx.drawImage(bmp, 0, 0, d.box.w, d.box.h);
-    else {
+    if (bmp) {
+      if (d.cropRect) {
+        const cr = d.cropRect;
+        ctx.drawImage(
+          bmp,
+          cr.x * bmp.width,
+          cr.y * bmp.height,
+          cr.w * bmp.width,
+          cr.h * bmp.height,
+          0,
+          0,
+          d.box.w,
+          d.box.h,
+        );
+      } else {
+        ctx.drawImage(bmp, 0, 0, d.box.w, d.box.h);
+      }
+    } else {
       ctx.fillStyle = "rgba(148,163,184,0.18)";
       ctx.fillRect(0, 0, d.box.w, d.box.h);
     }
@@ -505,29 +736,101 @@ export class CanvasRenderer {
   private drawText(d: TextDraw) {
     const ctx = this.ctx;
     const em = d.fontPt * PT_TO_MM;
+    const lh = d.lineHeight ?? 1.2;
+    const lsEm = d.letterSpacingEm ?? 0;
+    const family = d.fontFamily ? `'${d.fontFamily}', Arimo, 'STIX Two Math', sans-serif` : `Arimo, 'STIX Two Math', sans-serif`;
+    const fontFor = (r: TextDraw["lines"][0][0]) => {
+      const size = r.baseline === "normal" ? em : em * 0.7;
+      return `${r.italic ? "italic " : ""}${r.bold ? "700" : "400"} ${size}px ${family}`;
+    };
+
+    if (d.textPath && d.textPath.cmds.length > 0) {
+      const sample = sampleCmdsArcLength(d.textPath.cmds);
+      if (sample.length <= 1e-6) return;
+      ctx.save();
+      ctx.textBaseline = "alphabetic";
+      const flatRuns = flattenLinesWithSpace(d.lines);
+      let totalWorldW = 0;
+      if (d.align !== "left") {
+        for (const r of flatRuns) {
+          const size = r.baseline === "normal" ? em : em * 0.7;
+          ctx.font = fontFor(r);
+          totalWorldW += (ctx.measureText(r.text).width + lsEm * size * r.text.length) * d.scale;
+        }
+      }
+      let dist = d.textPath.offset * sample.length - (d.align === "center" ? totalWorldW * 0.5 : d.align === "right" ? totalWorldW : 0);
+      for (const r of flatRuns) {
+        const size = r.baseline === "normal" ? em : em * 0.7;
+        const shift = r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0;
+        ctx.font = fontFor(r);
+        for (const ch of r.text) {
+          const advLocal = ctx.measureText(ch).width + lsEm * size;
+          const advWorld = advLocal * d.scale;
+          const midDist = dist + advWorld * 0.5;
+          if (midDist >= 0 && midDist <= sample.length) {
+            const pt = sampleAtDistance(sample, midDist);
+            ctx.save();
+            ctx.translate(pt.point[0], pt.point[1]);
+            ctx.rotate((pt.angleDeg * Math.PI) / 180);
+            if (d.scale !== 1) ctx.scale(d.scale, d.scale);
+            if (d.haloHex) {
+              ctx.strokeStyle = d.haloHex;
+              ctx.lineWidth = (d.haloPt ?? 1.5) * PT_TO_MM;
+              ctx.lineJoin = "round";
+              ctx.strokeText(ch, -advLocal * 0.5, shift);
+            }
+            ctx.fillStyle = r.ink;
+            ctx.fillText(ch, -advLocal * 0.5, shift);
+            ctx.restore();
+          }
+          dist += advWorld;
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
-    ctx.translate(d.at[0], d.at[1]);
-    if (d.rotationDeg) ctx.rotate((d.rotationDeg * Math.PI) / 180);
-    if (d.scale !== 1) ctx.scale(d.scale, d.scale);
+    if (d.matrix) {
+      ctx.transform(d.matrix[0], d.matrix[1], d.matrix[2], d.matrix[3], d.matrix[4], d.matrix[5]);
+    } else {
+      ctx.translate(d.at[0], d.at[1]);
+      if (d.rotationDeg) ctx.rotate((d.rotationDeg * Math.PI) / 180);
+      if (d.scale !== 1) ctx.scale(d.scale, d.scale);
+    }
     ctx.textBaseline = "alphabetic";
     d.lines.forEach((line, li) => {
-      const font = (r: TextDraw["lines"][0][0]) => {
-        const size = r.baseline === "normal" ? em : em * 0.7;
-        return `${r.italic ? "italic " : ""}${r.bold ? "700" : "400"} ${size}px Arimo, "STIX Two Math", sans-serif`;
-      };
       let width = 0;
       for (const r of line) {
-        ctx.font = font(r);
-        width += ctx.measureText(r.text).width;
+        const size = r.baseline === "normal" ? em : em * 0.7;
+        ctx.font = fontFor(r);
+        width += ctx.measureText(r.text).width + (lsEm !== 0 ? lsEm * size * r.text.length : 0);
       }
       let x = d.align === "left" ? 0 : d.align === "center" ? -width / 2 : -width;
-      const y = li * em * 1.2;
+      const y = li * em * lh;
       for (const r of line) {
-        ctx.font = font(r);
-        ctx.fillStyle = r.ink;
+        const size = r.baseline === "normal" ? em : em * 0.7;
+        ctx.font = fontFor(r);
         const shift = r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0;
-        ctx.fillText(r.text, x, y + shift);
-        x += ctx.measureText(r.text).width;
+        const paintRunAt = (txt: string, px: number) => {
+          if (d.haloHex) {
+            ctx.strokeStyle = d.haloHex;
+            ctx.lineWidth = (d.haloPt ?? 1.5) * PT_TO_MM;
+            ctx.lineJoin = "round";
+            ctx.strokeText(txt, px, y + shift);
+          }
+          ctx.fillStyle = r.ink;
+          ctx.fillText(txt, px, y + shift);
+        };
+        if (Math.abs(lsEm) > 1e-6) {
+          for (const ch of r.text) {
+            paintRunAt(ch, x);
+            x += ctx.measureText(ch).width + lsEm * size;
+          }
+        } else {
+          paintRunAt(r.text, x);
+          x += ctx.measureText(r.text).width;
+        }
       }
     });
     ctx.restore();

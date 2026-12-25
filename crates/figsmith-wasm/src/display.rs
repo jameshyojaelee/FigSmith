@@ -1,7 +1,10 @@
 //! Ordered world display list: the single lowering result consumed by both the SVG writer
 //! (export) and the §5 `Frame` serializer, so screen and print share one geometry.
 
-use figsmith_core::schema::{Baseline, HashHex, Id, Mime, PathLineCap, PathLineJoin, TextAlign};
+use figsmith_core::appearance::RichFill;
+use figsmith_core::schema::{
+    Baseline, BlendMode, HashHex, Id, Mime, PathLineCap, PathLineJoin, TextAlign,
+};
 use figsmith_core::spatial::Affine;
 
 use crate::geom::Seg;
@@ -28,6 +31,8 @@ impl Ink {
 pub struct PathPrim {
     pub segs: Vec<Seg>,
     pub fill: Option<Ink>,
+    /// Gradient or pattern that replaces `fill`, which then holds its flat approximation.
+    pub rich: Option<RichFill>,
     pub stroke: Option<Ink>,
     /// Stroke width in local units.
     pub width: f64,
@@ -43,6 +48,7 @@ impl PathPrim {
         PathPrim {
             segs,
             fill: Some(Ink::solid(hex)),
+            rich: None,
             stroke: None,
             width: 0.0,
             dash: None,
@@ -56,6 +62,7 @@ impl PathPrim {
         PathPrim {
             segs,
             fill: None,
+            rich: None,
             stroke: Some(Ink::solid(hex)),
             width,
             dash: None,
@@ -69,6 +76,7 @@ impl PathPrim {
         PathPrim {
             segs,
             fill: Some(Ink::solid(fill)),
+            rich: None,
             stroke: Some(Ink::solid(stroke)),
             width,
             dash: None,
@@ -89,7 +97,37 @@ pub struct RunPrim {
     pub fill: String,
 }
 
-/// Positioned text (explicit LF lines, 1.2 em advance, Arimo then STIX Two Math).
+/// Rich typography; the default reproduces plain V1 text.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextStyle {
+    /// Preferred family ahead of the bundled stack.
+    pub family: Option<String>,
+    /// Line advance in em.
+    pub line_height: f64,
+    /// Letter spacing in em.
+    pub spacing: f64,
+    /// Knockout color and width (local units) painted behind the glyphs.
+    pub halo: Option<(String, f64)>,
+    /// Guide path in local units and start offset (0..=1).
+    pub path: Option<(Vec<Seg>, f64)>,
+    /// Emit glyph outlines instead of live text when fonts are available.
+    pub outlined: bool,
+}
+
+impl Default for TextStyle {
+    fn default() -> Self {
+        TextStyle {
+            family: None,
+            line_height: figsmith_core::typeset::DEFAULT_LINE_HEIGHT,
+            spacing: 0.0,
+            halo: None,
+            path: None,
+            outlined: false,
+        }
+    }
+}
+
+/// Positioned text (laid-out lines, Arimo then STIX Two Math).
 #[derive(Debug, Clone, PartialEq)]
 pub struct TextPrim {
     pub lines: Vec<Vec<RunPrim>>,
@@ -98,14 +136,25 @@ pub struct TextPrim {
     pub align: TextAlign,
     /// First-baseline alignment anchor in local units.
     pub at: [f64; 2],
+    pub style: TextStyle,
+}
+
+/// World-space clip region.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Clip {
+    /// Panel frame.
+    Polygon(Vec<[f64; 2]>),
+    /// Clipping mask or panel shape.
+    Path { segs: Vec<Seg>, evenodd: bool },
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Item {
-    /// Isolated group: opacity and optional world-space polygon clip.
+    /// Isolated group: opacity, optional world-space clip and blend mode.
     Push {
         opacity: f64,
-        clip: Option<Vec<[f64; 2]>>,
+        clip: Option<Clip>,
+        blend: Option<BlendMode>,
     },
     Pop,
     Path {
@@ -139,6 +188,15 @@ pub enum Item {
 
 impl Item {
     pub fn id(&self) -> Option<&Id> {
+        match self {
+            Item::Path { id, .. }
+            | Item::Text { id, .. }
+            | Item::Icon { id, .. }
+            | Item::Image { id, .. } => Some(id),
+            Item::Push { .. } | Item::Pop => None,
+        }
+    }
+    pub fn id_mut(&mut self) -> Option<&mut Id> {
         match self {
             Item::Path { id, .. }
             | Item::Text { id, .. }

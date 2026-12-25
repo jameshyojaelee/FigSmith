@@ -556,6 +556,10 @@ fn sanitize_prop_value(prop: &str, val: &str) -> String {
 }
 
 fn normalize_illustrator_font_family(raw: &str) -> String {
+    // A family chosen on a FigSmith text node stays first: Illustrator may have it installed.
+    if let Some(chosen) = raw.strip_suffix(", Arimo, 'STIX Two Math'") {
+        return format!("{chosen}, Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif");
+    }
     let lower = raw.to_ascii_lowercase();
     if lower.contains("stix") {
         "Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif".to_string()
@@ -778,6 +782,19 @@ fn qualified_attr_name(ns: Option<&str>, local: &str) -> Option<String> {
     }
 }
 
+/// Marks a live `<text>` whose stroke is a halo meant to sit behind the glyphs.
+const HALO_ATTR: &str = "data-halo";
+
+/// Which rendition of an element is being written. A haloed `<text>` is written twice.
+#[derive(Clone, Copy, PartialEq)]
+enum Rendition {
+    Only,
+    /// Lower copy: carries the halo stroke and keeps the IDs.
+    Halo,
+    /// Upper copy: glyph fills only. IDs in here would repeat those of the lower copy.
+    Fill,
+}
+
 fn serialize_node(
     node: Node<'_, '_>,
     style_rules: &[CssRule],
@@ -785,6 +802,18 @@ fn serialize_node(
     out: &mut String,
     in_text: bool,
     depth: usize,
+) -> Result<(), String> {
+    serialize_element(node, style_rules, opts, out, in_text, depth, Rendition::Only)
+}
+
+fn serialize_element(
+    node: Node<'_, '_>,
+    style_rules: &[CssRule],
+    opts: &IllustratorSvgOptions,
+    out: &mut String,
+    in_text: bool,
+    depth: usize,
+    copy: Rendition,
 ) -> Result<(), String> {
     if depth > MAX_XML_DEPTH {
         return Err(format!("SVG XML nesting depth exceeded {MAX_XML_DEPTH}"));
@@ -804,7 +833,25 @@ fn serialize_node(
             if is_blocked_element_tag(tag) {
                 return Ok(());
             }
-            let attrs = build_resolved_attributes(node, style_rules, opts);
+            // Illustrator ignores `paint-order` and would stroke a halo over its own glyphs, so
+            // the halo goes into a separate copy underneath.
+            let halo = tag == "text" && node.has_attribute(HALO_ATTR);
+            let copy = if halo && copy == Rendition::Only {
+                serialize_element(node, style_rules, opts, out, in_text, depth, Rendition::Halo)?;
+                Rendition::Fill
+            } else {
+                copy
+            };
+            let mut attrs = build_resolved_attributes(node, style_rules, opts);
+            if halo {
+                attrs.remove(HALO_ATTR);
+                if copy == Rendition::Fill {
+                    attrs.retain(|k, _| !k.starts_with("stroke"));
+                }
+            }
+            if copy == Rendition::Fill {
+                attrs.remove("id");
+            }
             let is_text_el = in_text || tag == "text" || tag == "tspan";
             out.push('<');
             out.push_str(tag);
@@ -828,7 +875,7 @@ fn serialize_node(
             }
             out.push('>');
             for child in node.children() {
-                serialize_node(child, style_rules, opts, out, is_text_el, depth + 1)?;
+                serialize_element(child, style_rules, opts, out, is_text_el, depth + 1, copy)?;
             }
             out.push_str("</");
             out.push_str(tag);
@@ -1303,5 +1350,24 @@ mod tests {
         deep.push_str("</svg>");
         let deep_err = export_illustrator_svg(&deep, &IllustratorSvgOptions::default()).unwrap_err();
         assert!(deep_err.contains("depth"), "got {deep_err}");
+    }
+
+    #[test]
+    fn halo_split_keeps_every_id_unique() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="layer-a"><text id="t" x="1" y="5" stroke="#FF0000" stroke-width="1" fill="#000000" data-halo="true"><tspan id="s">A</tspan></text></g></svg>"##;
+        let opts = IllustratorSvgOptions {
+            width_mm: 10.0,
+            height_mm: 10.0,
+            ..Default::default()
+        };
+        let out = export_illustrator_svg(svg, &opts).unwrap();
+        assert_eq!(out.matches("<text ").count(), 2, "{out}");
+        for id in [" id=\"t\"", " id=\"s\""] {
+            assert_eq!(out.matches(id).count(), 1, "{id} in {out}");
+        }
+        // The halo copy comes first and is the one that keeps the ID.
+        let (halo, fill) = (out.find("<text ").unwrap(), out.rfind("<text ").unwrap());
+        assert!(out[halo..fill].contains("stroke=\"#FF0000\"") && out[halo..fill].contains(" id=\"t\""));
+        assert!(!out[fill..].contains("stroke") && !out.contains("data-halo"));
     }
 }

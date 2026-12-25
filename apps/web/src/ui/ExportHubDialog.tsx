@@ -31,9 +31,16 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildAttributionMarkdown, ccBy3Banner, creditsInUse, gateLabel, isZeroAttributionSpdx } from "../audit/presentation";
-import { copyText, downloadBlob, modKey } from "../bridge/platform";
+import { engine } from "../bridge/engine";
+import { copyText, downloadBlob, modKey, saveFile } from "../bridge/platform";
+import { auditDocumentCmykGamut } from "../color/cmyk";
+import { exportArtboardSvg } from "../render/exportFigure";
 import { JOURNAL_SPECS, PRESET_LABEL } from "../scene/registry";
-import type { FigSmithDocV1, Report } from "../scene/types";
+import type { FigSmithDocV1, Hex, Id, Report } from "../scene/types";
+import * as A from "../state/actions";
+import { computeAllArtboards } from "../state/proActions";
+import { studio, useStudio } from "../state/studio";
+import { Picker, type PickerOption } from "./Picker";
 
 export type ExportHubTab = "journal" | "illustrator" | "slides" | "archive";
 
@@ -220,6 +227,9 @@ export function ExportHubDialog({
   const [rasterSlideDpi, setRasterSlideDpi] = useState<300 | 600>(300);
   const [jpegQuality, setJpegQuality] = useState(92);
   const [webpQuality, setWebpQuality] = useState(90);
+  /** Secondary artboard for Clean SVG export; null is the primary artboard. */
+  const [selectedArtboardId, setSelectedArtboardId] = useState<Id | null>(null);
+  const cmykSoftProof = useStudio((s) => s.cmykSoftProof || s.proof === "cmyk");
 
   // Action feedback state
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -268,6 +278,63 @@ export function ExportHubDialog({
   );
   const ccBy3 = useMemo(() => ccBy3Banner(doc), [doc]);
   const latexSnippet = useMemo(() => buildLatexSnippet(doc), [doc]);
+  const cmykFindings = useMemo(() => auditDocumentCmykGamut(doc), [doc]);
+  const allArtboards = useMemo(() => computeAllArtboards(doc), [doc]);
+  const hasSecondaryArtboards = (doc.artboards?.length ?? 0) > 0;
+  // Resolved on every render, so an artboard deleted meanwhile can never be exported.
+  const secondaryArtboard = doc.artboards?.find((ab) => ab.id === selectedArtboardId) ?? null;
+  const artboardPickerOptions = useMemo<PickerOption<string>[]>(
+    () =>
+      allArtboards.map((ab) => ({
+        value: ab.id,
+        label: ab.id === "primary" ? `${ab.name} (Primary)` : ab.name,
+        badge: `${ab.widthMm}×${ab.heightMm} mm`,
+      })),
+    [allArtboards],
+  );
+
+  // Artboard IDs repeat across documents ("artboard-2"), so a new document always starts at primary.
+  useEffect(() => setSelectedArtboardId(null), [doc.documentId]);
+  useEffect(() => {
+    if (selectedArtboardId !== null && !doc.artboards?.some((ab) => ab.id === selectedArtboardId)) {
+      setSelectedArtboardId(null);
+    }
+  }, [doc.artboards, selectedArtboardId]);
+
+  const exportCleanSvg = async (): Promise<ExportOutcome> => {
+    if (!secondaryArtboard) return onExport({ format: "svg" });
+    const list = engine.frame(doc, A.mediaFor, studio.get().renderStyle);
+    const svgText = await exportArtboardSvg(doc, list, secondaryArtboard.id);
+    const stem = slugifyFileStem(`${doc.title || "figure"}-${secondaryArtboard.name}`);
+    const attributionMarkdown = buildAttributionMarkdown(doc, doc.title || "figure");
+    const saved = await saveFile(new Blob([svgText], { type: "image/svg+xml" }), `${stem}.svg`, "svg", null, {
+      attributionMarkdown,
+    });
+    if (saved.kind === "cancelled") return { status: "cancelled" };
+    // Same rule as the primary export: native saves write the credits next to the figure,
+    // browser saves cannot, so the credits go to Downloads.
+    if (attributionMarkdown && (saved.kind === "download" || saved.handle)) {
+      downloadBlob(new Blob([attributionMarkdown], { type: "text/markdown" }), `${saved.name}.ATTRIBUTION.md`);
+    }
+    return saved.kind === "disk"
+      ? { status: "done" }
+      : {
+          status: "downloaded",
+          message: `Downloaded ${saved.name} (${secondaryArtboard.widthMm}×${secondaryArtboard.heightMm} mm).`,
+        };
+  };
+  const cleanSvgDoneText = secondaryArtboard ? `Exported ${secondaryArtboard.name} as SVG.` : "Exported Clean SVG.";
+
+  const handleHarmonizeCmyk = () => {
+    if (cmykFindings.length === 0) return;
+    const map: Record<Hex, Hex> = {};
+    for (const f of cmykFindings) {
+      map[f.hex] = f.proofHex;
+    }
+    if (A.globalRecolor(map, undefined, "Snap Out-of-Gamut Colors to CMYK")) {
+      setFeedback({ kind: "ok", text: `Snapped ${cmykFindings.length} out-of-gamut color(s) into coated-CMYK press gamut.` });
+    }
+  };
 
   const detectedById = useMemo(() => {
     const map = new Map<ExternalVectorAppId, DetectedVectorApp>();
@@ -288,6 +355,11 @@ export function ExportHubDialog({
   const slideW = computePixels(doc.artboard.widthMm, rasterSlideDpi);
   const slideH = computePixels(doc.artboard.heightMm, rasterSlideDpi);
   const isBusy = busyKey !== null;
+  // PDF, EPS, PNG, and TIFF can only draw the primary artboard.
+  const primaryOnlyBlocked = secondaryArtboard !== null;
+  const primaryOnlyTitle = primaryOnlyBlocked
+    ? "Exports the primary artboard only. Set SVG Artboard back to primary to use this format."
+    : undefined;
 
   const runAction = async (key: string, label: string, fn: () => Promise<ExportOutcome>) => {
     if (isBusy) return;
@@ -612,6 +684,143 @@ export function ExportHubDialog({
                 </div>
               </div>
 
+              {/* CMYK Press Gamut Check Banner */}
+              <div
+                className="card"
+                data-testid="export-hub-cmyk-banner"
+                style={{
+                  padding: "10px 12px",
+                  background:
+                    cmykFindings.length === 0
+                      ? "color-mix(in srgb, var(--green) 8%, var(--lift))"
+                      : "color-mix(in srgb, var(--amber) 10%, var(--lift))",
+                  borderColor:
+                    cmykFindings.length === 0
+                      ? "color-mix(in srgb, var(--green) 26%, transparent)"
+                      : "color-mix(in srgb, var(--amber) 32%, transparent)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                }}
+              >
+                <div className="row" style={{ gap: 8, justifyContent: "space-between", flexWrap: "wrap" }}>
+                  <div className="row" style={{ gap: 7, minWidth: 0 }}>
+                    {cmykFindings.length === 0 ? (
+                      <CheckCircle2 size={15} style={{ color: "var(--green)", flex: "none" }} />
+                    ) : (
+                      <AlertTriangle size={15} style={{ color: "var(--amber)", flex: "none" }} />
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <div className="row" style={{ gap: 6, justifyContent: "flex-start" }}>
+                        <strong style={{ fontSize: 12 }}>CMYK Press Gamut Check</strong>
+                        {cmykFindings.length === 0 ? (
+                          <span className="tag green" data-testid="cmyk-gamut-status">
+                            All colors in CMYK gamut
+                          </span>
+                        ) : (
+                          <span className="tag amber" data-testid="cmyk-gamut-status">
+                            {cmykFindings.length} out-of-gamut color{cmykFindings.length === 1 ? "" : "s"}
+                          </span>
+                        )}
+                      </div>
+                      {cmykFindings.length > 0 && (
+                        <div className="row" style={{ gap: 4, justifyContent: "flex-start", marginTop: 4, flexWrap: "wrap" }}>
+                          {cmykFindings.slice(0, 6).map((f) => (
+                            <span
+                              key={f.hex}
+                              className="tag mono"
+                              title={`${f.hex} → ${f.proofHex} (ΔE ${f.deltaE.toFixed(2)})`}
+                              style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                            >
+                              <span
+                                style={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: 2,
+                                  background: f.hex,
+                                  border: "1px solid var(--rim)",
+                                }}
+                              />
+                              {f.hex}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="row" style={{ gap: 6 }}>
+                    <button
+                      type="button"
+                      className={`secondary xs ${cmykSoftProof ? "active" : ""}`}
+                      data-testid="export-hub-cmyk-proof-toggle"
+                      onClick={() => A.toggleCmykSoftProof()}
+                    >
+                      CMYK Soft-Proof: {cmykSoftProof ? "On" : "Off"}
+                    </button>
+                    {cmykFindings.length > 0 && (
+                      <button
+                        type="button"
+                        className="primary xs"
+                        data-testid="export-hub-cmyk-harmonize-btn"
+                        disabled={isBusy}
+                        onClick={handleHarmonizeCmyk}
+                      >
+                        Harmonize / Soft-Proof
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Multi-Artboard Selector (shown when document defines secondary artboards) */}
+              {hasSecondaryArtboards && (
+                <div
+                  className="card row"
+                  data-testid="export-hub-artboard-selector"
+                  style={{ padding: "9px 12px", gap: 10, flexWrap: "wrap" }}
+                >
+                  <div style={{ minWidth: 120 }}>
+                    <strong style={{ fontSize: 12 }}>SVG Artboard:</strong>
+                    <small className="muted" style={{ display: "block" }}>
+                      {allArtboards.length} artboards in document
+                    </small>
+                  </div>
+                  <div className="grow" style={{ minWidth: 180 }}>
+                    <Picker
+                      ariaLabel="SVG artboard"
+                      triggerTestId="export-artboard-picker"
+                      value={secondaryArtboard?.id ?? "primary"}
+                      options={artboardPickerOptions}
+                      disabled={isBusy}
+                      onChange={(id) => setSelectedArtboardId(id === "primary" ? null : id)}
+                    />
+                  </div>
+                  <span className="tag" data-testid="export-artboard-scope-badge">
+                    Applies to Clean SVG export
+                  </span>
+                  {secondaryArtboard && (
+                    <button
+                      type="button"
+                      className="secondary sm"
+                      data-testid="export-btn-selected-artboard-svg"
+                      disabled={isBusy}
+                      onClick={() =>
+                        void runAction("artboard-svg", cleanSvgDoneText, exportCleanSvg)
+                      }
+                    >
+                      {busyKey === "artboard-svg" ? <Loader2 size={13} className="spin" /> : <Download size={13} />}
+                      Export Artboard SVG
+                    </button>
+                  )}
+                  {secondaryArtboard && (
+                    <small className="muted" data-testid="export-artboard-scope-note" style={{ flexBasis: "100%" }}>
+                      PDF, EPS, PNG, and TIFF are off while a secondary artboard is selected. The Illustrator and Slides tabs
+                      always use the primary artboard.
+                    </small>
+                  )}
+                </div>
+              )}
+
               {/* 1. Type-42 PDF */}
               <div className="card" data-testid="export-card-pdf" style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                 <div className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
@@ -630,7 +839,8 @@ export function ExportHubDialog({
                     type="button"
                     className="primary sm"
                     data-testid="export-btn-pdf"
-                    disabled={isBusy}
+                    disabled={isBusy || primaryOnlyBlocked}
+                    title={primaryOnlyTitle}
                     onClick={() =>
                       void runAction(
                         "pdf",
@@ -693,7 +903,9 @@ export function ExportHubDialog({
                   </div>
                   <div className="row" style={{ justifyContent: "space-between", gap: 8 }}>
                     <span className="mono muted" style={{ fontSize: 11 }}>
-                      {widthMmStr}×{heightMmStr} mm
+                      {secondaryArtboard
+                        ? `${secondaryArtboard.name} · ${formatMm(secondaryArtboard.widthMm)}×${formatMm(secondaryArtboard.heightMm)} mm`
+                        : `${widthMmStr}×${heightMmStr} mm`}
                     </span>
                     <button
                       type="button"
@@ -701,7 +913,7 @@ export function ExportHubDialog({
                       data-testid="export-btn-svg"
                       disabled={isBusy}
                       onClick={() =>
-                        void runAction("svg", "Exported Clean SVG.", () => onExport({ format: "svg" }))
+                        void runAction("svg", cleanSvgDoneText, exportCleanSvg)
                       }
                     >
                       {busyKey === "svg" ? <Loader2 size={13} className="spin" /> : <Download size={13} />}
@@ -747,7 +959,8 @@ export function ExportHubDialog({
                         type="button"
                         className="secondary sm"
                         data-testid="export-btn-eps"
-                        disabled={isBusy}
+                        disabled={isBusy || primaryOnlyBlocked}
+                        title={primaryOnlyTitle}
                         onClick={() =>
                           void runAction(
                             "eps",
@@ -824,7 +1037,8 @@ export function ExportHubDialog({
                         type="button"
                         className="secondary sm"
                         data-testid="export-btn-png"
-                        disabled={isBusy}
+                        disabled={isBusy || primaryOnlyBlocked}
+                        title={primaryOnlyTitle}
                         onClick={() =>
                           void runAction(
                             "png",
@@ -859,7 +1073,8 @@ export function ExportHubDialog({
                       type="button"
                       className="secondary sm"
                       data-testid="export-btn-tiff"
-                      disabled={isBusy}
+                      disabled={isBusy || primaryOnlyBlocked}
+                      title={primaryOnlyTitle}
                       onClick={() =>
                         void runAction("tiff", "Exported PLOS-PACE LZW TIFF (≤ 10 MB).", () =>
                           onExport({ format: "tiff", dpi: 600, maxMb: 10 }),

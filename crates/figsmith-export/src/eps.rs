@@ -337,12 +337,116 @@ fn collect_clip_rules(group: &usvg::Group, out: &mut Vec<FillRule>) {
     }
 }
 
+/// ID prefixes of the pattern fills FigSmith itself defines (CLI and WASM lowering).
+const OWN_PATTERNS: [&str; 2] = ["figsmith-paint-", "fs-paint-"];
+/// Beyond this many drawn nodes (tiles × nodes per tile) the fill becomes a flat color.
+const MAX_TILES: f64 = 20_000.0;
+
+/// Nodes painted by a group, itself excluded.
+fn node_count(group: &usvg::Group) -> usize {
+    let inner = |n: &Node| match n {
+        Node::Group(g) => node_count(g),
+        Node::Text(t) => node_count(t.flattened()),
+        Node::Path(_) | Node::Image(_) => 0,
+    };
+    group.children().iter().map(|n| 1 + inner(n)).sum()
+}
+
+/// Paint a FigSmith pattern fill as clipped vector tiles. Returns false for every other paint,
+/// which keeps its previous handling.
+fn emit_tiled_fill(
+    path: &usvg::Path,
+    fill: &usvg::Fill,
+    opacity: f32,
+    ctx: &EpsContext,
+    out: &mut String,
+) -> bool {
+    let Paint::Pattern(p) = fill.paint() else {
+        return false;
+    };
+    if !OWN_PATTERNS.iter().any(|x| p.id().starts_with(x)) || !path.is_visible() {
+        return false;
+    }
+    let eff_opacity = opacity * fill.opacity().get();
+    let (tw, th) = (p.rect().width(), p.rect().height());
+    let tileable = tw.is_finite() && th.is_finite() && tw > 1e-6 && th > 1e-6;
+    if !tileable || eff_opacity.is_nan() || eff_opacity <= 0.0 {
+        return false;
+    }
+    let Some(b) = p
+        .transform()
+        .invert()
+        .and_then(|inv| path.data().bounds().transform(inv))
+    else {
+        return false;
+    };
+    // Tile indices stay in f64 until the budget holds: a cast would saturate on extreme ratios.
+    let span = |lo: f32, hi: f32, origin: f32, step: f32| {
+        let at = |v: f32| (f64::from(v) - f64::from(origin)) / f64::from(step);
+        (at(lo).floor(), at(hi).ceil())
+    };
+    let (x0, x1) = span(b.left(), b.right(), p.rect().x(), tw);
+    let (y0, y1) = span(b.top(), b.bottom(), p.rect().y(), th);
+    if ![x0, x1, y0, y1].iter().all(|v| v.is_finite()) || x1 <= x0 || y1 <= y0 {
+        return false;
+    }
+    let drawn = (x1 - x0) * (y1 - y0) * node_count(p.root()).max(1) as f64;
+    if !drawn.is_finite() || drawn > MAX_TILES {
+        return false;
+    }
+    let (x0, x1, y0, y1) = (x0 as i64, x1 as i64, y0 as i64, y1 as i64);
+    out.push_str("gsave\nnewpath\n");
+    emit_path_geometry(path.data(), None, out);
+    out.push_str(match fill.rule() {
+        FillRule::NonZero => "clip newpath\n",
+        FillRule::EvenOdd => "eoclip newpath\n",
+    });
+    emit_concat(out, p.transform());
+    let mut ctx = EpsContext {
+        color_space: ctx.color_space,
+        backdrop: ctx.backdrop,
+    };
+    for j in y0..y1 {
+        for i in x0..x1 {
+            let (tx, ty) = (p.rect().x() + i as f32 * tw, p.rect().y() + j as f32 * th);
+            out.push_str("gsave\n");
+            emit_concat(out, Transform::from_translate(tx, ty));
+            let _ = writeln!(
+                out,
+                "newpath 0 0 moveto {w} 0 lineto {w} {h} lineto 0 {h} lineto closepath clip newpath",
+                w = fmt_ps(tw as f64),
+                h = fmt_ps(th as f64)
+            );
+            emit_group(p.root(), eff_opacity, &mut ctx, out);
+            out.push_str("grestore\n");
+        }
+    }
+    out.push_str("grestore\n");
+    true
+}
+
+/// Dominant flat color of a tile too dense to draw.
+fn pattern_fallback_rgb(p: &usvg::Pattern) -> Option<[u8; 3]> {
+    if !OWN_PATTERNS.iter().any(|x| p.id().starts_with(x)) {
+        return None;
+    }
+    p.root().children().iter().find_map(|n| match n {
+        Node::Path(q) => q
+            .fill()
+            .map(|f| f.paint())
+            .or_else(|| q.stroke().map(|s| s.paint()))
+            .and_then(paint_to_rgb),
+        _ => None,
+    })
+}
+
 fn emit_path(path: &usvg::Path, group_opacity: f32, ctx: &EpsContext, out: &mut String) {
     if !path.is_visible() {
         return;
     }
 
-    let fill_rgb = path.fill().and_then(|f| {
+    let tiled = path.fill().is_some_and(|f| emit_tiled_fill(path, f, group_opacity, ctx, out));
+    let fill_rgb = path.fill().filter(|_| !tiled).and_then(|f| {
         let a = (group_opacity * f.opacity().get()).clamp(0.0, 1.0);
         if a <= 0.0 {
             return None;
@@ -575,7 +679,7 @@ fn paint_to_rgb(paint: &Paint) -> Option<[u8; 3]> {
         Paint::Color(c) => Some([c.red, c.green, c.blue]),
         Paint::LinearGradient(lg) => gradient_fallback_rgb(lg.stops()),
         Paint::RadialGradient(rg) => gradient_fallback_rgb(rg.stops()),
-        Paint::Pattern(_) => None,
+        Paint::Pattern(p) => pattern_fallback_rgb(p),
     }
 }
 
@@ -802,5 +906,53 @@ mod tests {
         let a = eps_from_tree(&tree, &opts).unwrap();
         let b = eps_from_tree(&tree, &opts).unwrap();
         assert_eq!(a, b);
+    }
+
+    fn pattern_eps(pattern: &str, rect: &str) -> String {
+        let svg = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="fs-paint-1" patternUnits="userSpaceOnUse" {pattern}</pattern></defs><rect {rect} fill="url(#fs-paint-1)"/></svg>"##
+        );
+        eps_string_from_tree(&parse_svg(&svg), &EpsOptions::new(100.0, 100.0)).unwrap()
+    }
+
+    /// Translations of the tiles, in emission order.
+    fn tiles(eps: &str) -> Vec<[f64; 2]> {
+        // Each tile saves the state first; the pattern's own transform follows the clip.
+        let lines: Vec<&str> = eps.lines().collect();
+        lines
+            .windows(2)
+            .filter(|w| w[0] == "gsave")
+            .filter_map(|w| w[1].strip_prefix('[')?.strip_suffix("] concat"))
+            .filter_map(|l| {
+                let v: Vec<f64> = l.split(' ').map(|n| n.parse().unwrap()).collect();
+                (v[..4] == [1.0, 0.0, 0.0, 1.0]).then(|| [v[4], v[5]])
+            })
+            .collect()
+    }
+
+    #[test]
+    fn pattern_tiles_start_at_the_pattern_origin() {
+        let dot = r##"x="3" y="2" width="10" height="10"><rect width="4" height="4" fill="#0000FF"/>"##;
+        let eps = pattern_eps(dot, r#"x="13" y="12" width="20" height="10""#);
+        assert_eq!(tiles(&eps), [[13.0, 12.0], [23.0, 12.0]], "{eps}");
+    }
+
+    #[test]
+    fn degenerate_transparent_and_oversized_patterns_are_not_tiled() {
+        let area = r#"width="100" height="100""#;
+        let cell = |size: &str, nodes: usize| {
+            let r = r##"<rect width="0.4" height="0.4" fill="#0000FF"/>"##.repeat(nodes);
+            format!(r#"width="{size}" height="{size}">{r}"#)
+        };
+        // 100 x 100 tiles fit the budget with two nodes each, not with three.
+        assert_eq!(tiles(&pattern_eps(&cell("1", 2), area)).len(), 10_000);
+        let dense = pattern_eps(&cell("1", 3), area);
+        assert!(tiles(&dense).is_empty() && dense.contains("fill\n"));
+        // Tile indices beyond i64 must not wrap into a small count.
+        for size in ["0.0000005", "1e-30"] {
+            assert!(tiles(&pattern_eps(&cell(size, 1), area)).is_empty(), "{size}");
+        }
+        let clear = pattern_eps(&cell("1", 1), r#"width="100" height="100" fill-opacity="0""#);
+        assert!(tiles(&clear).is_empty() && !clear.contains("0.0000 0.0000 1.0000 setrgbcolor"));
     }
 }

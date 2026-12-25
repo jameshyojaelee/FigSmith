@@ -12,6 +12,7 @@ pub mod bridge;
 pub mod clipboard;
 pub mod copilot;
 pub mod error;
+pub mod fonts;
 pub mod interop_handoff;
 pub mod macos;
 pub mod menu;
@@ -749,6 +750,7 @@ pub fn run() {
             commands::export_illustrator_svg,
             commands::check_for_app_update,
             commands::install_app_update,
+            fonts::list_system_fonts,
             interop_handoff::detect_external_vector_apps,
             interop_handoff::interop_handoff_svg_to_external_app,
             motion_export::motion_export_probe,

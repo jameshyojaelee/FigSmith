@@ -451,7 +451,7 @@ export function App() {
   // Global keymap
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
+      if (e.isComposing || e.defaultPrevented) return;
       const st = studio.get();
       if (
         st.paletteOpen ||
@@ -467,9 +467,14 @@ export function App() {
         st.shortcutsOpen
       )
         return;
-      if (document.querySelector('[data-picker-open="true"]')) return;
+      if (document.querySelector('[data-modal-open], [data-picker-open="true"]')) return;
       const typing = isTyping(e);
       if (e.key === "Escape") {
+        if (typing) return;
+        if (st.isolatedGroupId !== null) {
+          A.exitIsolationMode();
+          return;
+        }
         if (st.aiDrawerOpen) {
           studio.set({ aiDrawerOpen: false });
           requestAnimationFrame(() => document.getElementById("personal-ai-trigger")?.focus());
@@ -477,7 +482,7 @@ export function App() {
         }
         if (st.shortcutsOpen) return studio.set({ shortcutsOpen: false });
         if (st.browserOpen && layout.left.mode !== "browser") return studio.set({ browserOpen: false });
-        studio.set({ selection: [], tool: "select" });
+        studio.set({ selection: [], tool: "select", altDistances: [] });
         docStore.preview(null);
         return;
       }

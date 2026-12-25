@@ -91,6 +91,7 @@ import { docStore, studio, useDoc, useStudio, type InspectorTab, type Proof } fr
 import { PathPreview } from "./PathPreview";
 import { Picker, type PickerOption } from "./Picker";
 import { formatJournalBadge } from "./PlateBuilderDialog";
+import { ProInspectorSections, RichTypographyProControls } from "./ProInspectorSections";
 import { LicenseTag } from "./ReviewerSheet";
 import { TransformInspector, type AlignReference } from "./TransformInspector";
 
@@ -338,10 +339,17 @@ function DesignTab({ nodes }: { nodes: SceneNode[] }) {
     if (edits.length) A.commit(edits, label);
   };
 
+  const updatePosedNodes = (mutator: (n: (typeof posed)[0]) => SceneNode, label: string) => {
+    const edits = posed.filter((n) => !n.locked).map((n) => ({ op: "put" as const, node: mutator(n) }));
+    if (edits.length) A.commit(edits, label);
+  };
+  const firstPosed = posed[0];
+
   return (
     <>
       {hasPosed && <TransformSection nodes={nodes} />}
       {single && <ContextualDesign node={single} />}
+      <ProInspectorSections nodes={nodes} doc={docStore.doc} />
       {hasPosed && (
         <section className="insp-section" data-testid="design-transform-inspector">
           <TransformInspector
@@ -352,6 +360,48 @@ function DesignTab({ nodes }: { nodes: SceneNode[] }) {
             canPathfinder={canPathfinder}
             flipX={posed.some((n) => Boolean(n.flipX))}
             flipY={posed.some((n) => Boolean(n.flipY))}
+            scaleX={firstPosed?.scaleX ?? 1}
+            scaleY={firstPosed?.scaleY ?? 1}
+            skewXDeg={firstPosed?.skewXDeg ?? 0}
+            skewYDeg={firstPosed?.skewYDeg ?? 0}
+            onChangeScaleX={(v) =>
+              updatePosedNodes((n) => {
+                const next = { ...n };
+                if (Math.abs(v - 1) < 1e-4) delete next.scaleX;
+                else next.scaleX = roundAway(v, 4);
+                return next;
+              }, "Scale X")
+            }
+            onChangeScaleY={(v) =>
+              updatePosedNodes((n) => {
+                const next = { ...n };
+                if (Math.abs(v - 1) < 1e-4) delete next.scaleY;
+                else next.scaleY = roundAway(v, 4);
+                return next;
+              }, "Scale Y")
+            }
+            onChangeSkewX={(deg) =>
+              updatePosedNodes((n) => {
+                const sy = n.skewYDeg ?? 0;
+                const prod = Math.tan((deg * Math.PI) / 180) * Math.tan((sy * Math.PI) / 180);
+                if (!(1 - prod > 0.055)) return n;
+                const next = { ...n };
+                if (Math.abs(deg) < 1e-4) delete next.skewXDeg;
+                else next.skewXDeg = roundAway(deg, 3);
+                return next;
+              }, "Skew X")
+            }
+            onChangeSkewY={(deg) =>
+              updatePosedNodes((n) => {
+                const sx = n.skewXDeg ?? 0;
+                const prod = Math.tan((sx * Math.PI) / 180) * Math.tan((deg * Math.PI) / 180);
+                if (!(1 - prod > 0.055)) return n;
+                const next = { ...n };
+                if (Math.abs(deg) < 1e-4) delete next.skewYDeg;
+                else next.skewYDeg = roundAway(deg, 3);
+                return next;
+              }, "Skew Y")
+            }
             alignTo={alignTo}
             onAlignToChange={setAlignTo}
             onFlipHorizontal={() => void A.flipSelection("x")}
@@ -1275,6 +1325,8 @@ function TypographyDesign({ node }: { node: TextNode }) {
       >
         Edit text inline (double-click)
       </button>
+
+      <RichTypographyProControls node={node} doc={d} />
     </section>
   );
 }
@@ -2121,7 +2173,7 @@ function CanvasTab() {
         <ToggleSwitch label="1 mm artboard grid" checked={showGrid} testId="canvas-grid-toggle" onChange={(v) => studio.set({ showGrid: v })} />
         <ToggleSwitch label="Snap to objects & edges" checked={snapEnabled} testId="canvas-snap-toggle" onChange={(v) => studio.set({ snapEnabled: v })} />
 
-        <h4 style={{ marginTop: 10, marginBottom: 6 }}>CVD soft-proof (view only)</h4>
+        <h4 style={{ marginTop: 10, marginBottom: 6 }}>CVD &amp; CMYK soft-proof (view only)</h4>
         <div className="segment" role="group" aria-label="CVD soft proof" data-testid="canvas-cvd-proof">
           {(
             [
@@ -2129,12 +2181,14 @@ function CanvasTab() {
               ["protanopia", "Protan"],
               ["deuteranopia", "Deutan"],
               ["grayscale", "Gray"],
+              ["cmyk", "CMYK"],
             ] as [Proof, string][]
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               className={proof === id ? "active" : ""}
+              data-testid={`proof-btn-${id}`}
               onClick={() => studio.set({ proof: id })}
             >
               {label}

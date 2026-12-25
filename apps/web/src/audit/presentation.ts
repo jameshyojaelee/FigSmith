@@ -88,11 +88,19 @@ export function isCreditModified(c: Credit): boolean {
   return c.normalization_tier !== "PreserveVerbatimSanitized";
 }
 
-/** Distinct placed assets per license, including hidden layers and nested groups. */
+/** Distinct placed assets per license, including hidden layers, nested groups, and symbols. */
 export function creditsInUse(doc: FigSmithDocV1): Credit[] {
   const ids = new Set<Id>();
   for (const n of Object.values(doc.nodes)) n.creditIds.forEach((c) => ids.add(c));
-  return [...ids].sort().map((id) => doc.attribution[id]).filter(Boolean);
+  if (doc.symbols) {
+    for (const sym of Object.values(doc.symbols)) {
+      for (const n of Object.values(sym.nodes)) n.creditIds.forEach((c) => ids.add(c));
+    }
+  }
+  return [...ids]
+    .sort()
+    .map((id) => (Object.hasOwn(doc.attribution, id) ? doc.attribution[id] : undefined))
+    .filter((c): c is Credit => Boolean(c));
 }
 
 /** Non-dismissible CC-BY-3.0 banner state (R-17): count distinct assets. */

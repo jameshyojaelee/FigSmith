@@ -363,8 +363,11 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
     }
   }
 
-  // FIG-010 licenses & credits (hidden placements included)
-  const allNodes = Object.values(doc.nodes);
+  // FIG-010 licenses & credits (hidden placements & symbol nodes included)
+  const allNodes: SceneNode[] = [
+    ...Object.values(doc.nodes),
+    ...Object.values(doc.symbols ?? {}).flatMap((sym) => Object.values(sym.nodes)),
+  ];
   if (!allNodes.some((n) => n.creditIds.length)) set("FIG-010", "not_applicable");
   else {
     set("FIG-010", "complete");

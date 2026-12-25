@@ -1816,6 +1816,13 @@ function finalizeAttributionLedger(doc: FigSmithDocV1): void {
   for (const n of Object.values(doc.nodes)) {
     for (const c of n.creditIds) referenced.add(c);
   }
+  if (doc.symbols) {
+    for (const sym of Object.values(doc.symbols)) {
+      for (const n of Object.values(sym.nodes)) {
+        for (const c of n.creditIds) referenced.add(c);
+      }
+    }
+  }
   const ledger: Record<Id, Credit> = {};
   for (const cid of [...referenced].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
     if (doc.attribution[cid]) ledger[cid] = doc.attribution[cid];
@@ -2077,6 +2084,12 @@ function ungroupNodeInWork(
   removedIds: Id[],
   warnings: string[],
 ): boolean {
+  if (group.symbolRef || group.repeat) {
+    warnings.push(
+      `Skipped ungrouping “${group.name}” because it has an active symbol instance or repeat; detach the symbol or clear the repeat first.`,
+    );
+    return false;
+  }
   const gb = localBox(work, group);
   const flipM = localFlipMatrix(gb, group.flipX, group.flipY);
   const gm = mul(poseMatrix(group), flipM);

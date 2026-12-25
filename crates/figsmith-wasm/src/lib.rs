@@ -145,9 +145,15 @@ struct SessionAssets<'a> {
     icons: &'a BTreeMap<HashHex, Vec<u8>>,
     media: &'a BTreeMap<HashHex, Vec<u8>>,
     packs: &'a [FsPack],
+    #[cfg(feature = "export")]
+    fonts: Option<&'a Fonts>,
 }
 
 impl AssetSource for SessionAssets<'_> {
+    #[cfg(feature = "export")]
+    fn outline_text(&self, text: &str) -> Option<String> {
+        figsmith_export::svg::outline_text_markup(&self.fonts?.bundle, text)
+    }
     fn icon_svg(&self, digest: &HashHex) -> Option<&[u8]> {
         if let Some(b) = self.icons.get(digest) {
             return Some(b.as_slice());
@@ -581,6 +587,8 @@ impl WasmSession {
             icons: &self.icons,
             media: &self.media,
             packs: &self.packs,
+            #[cfg(feature = "export")]
+            fonts: self.fonts.as_ref(),
         }
     }
 
@@ -1335,7 +1343,12 @@ pub fn mime_str(m: Mime) -> &'static str {
 }
 
 #[cfg(test)]
+#[path = "../../figsmith-core/src/pro_fixtures.rs"]
+mod pro_fixtures;
+
+#[cfg(test)]
 mod tests {
+    use super::pro_fixtures as pro;
     use super::*;
     use std::path::PathBuf;
 
@@ -2544,5 +2557,146 @@ mod tests {
         };
         let cropped = crop_png_tile(&buf, &tile).expect("indexed PNG crop must succeed");
         assert_eq!(figsmith_core::io::png_dimensions(&cropped), Some((4, 4)));
+    }
+
+    fn open_doc(sess: &mut WasmSession, doc: &Value) {
+        let bytes = serde_json::to_vec(doc).unwrap();
+        let file = json!({ "index": 0, "bytes": bytes.len(), "sha256": sha256_hex(&bytes), "mime": "application/json" });
+        let req = make_req(1, "pro", 0, 1, "open", json!({ "file": file, "assets": [] }));
+        let v: Value = serde_json::from_str(&sess.dispatch_wire(&req, &[bytes]).json).unwrap();
+        assert_eq!(v["ok"], true, "{v}");
+    }
+
+    #[cfg(feature = "export")]
+    fn raster(fonts: &Fonts, svg: &str) -> Vec<u8> {
+        let (w, h) = pro::raster();
+        let tree = fonts.bundle.parse_svg(svg).expect("svg parses");
+        let pix = figsmith_export::raster::render_pixmap(&tree, w, h).expect("renders");
+        figsmith_export::raster::flatten_rgb8(&pix, [255; 3])
+    }
+
+    #[cfg(feature = "export")]
+    #[test]
+    fn t20_pro_fields_render_the_probed_pixels_and_encode() {
+        let mut sess = WasmSession::new();
+        load_bundled_fonts(&mut sess);
+        for case in pro::cases() {
+            open_doc(&mut sess, &case.doc);
+            let doc = sess.session.as_ref().unwrap().document();
+            let fonts = sess.fonts.as_ref().unwrap();
+            let dl = lower::lower(doc, &sess.spatial.as_ref().unwrap().geometry);
+            let svg = to_svg(&dl, &sess.assets());
+            assert_eq!(svg, to_svg(&dl, &sess.assets()), "{} is deterministic", case.name);
+            let w = pro::raster().0 as usize;
+            pro::check(&case, &raster(fonts, &svg), w);
+            let target = |format| Target { format, dpi: None };
+            let clean = crate::export::encode(doc, &svg, target(TargetFormat::Svg), fonts).unwrap();
+            pro::check(&case, &raster(fonts, std::str::from_utf8(&clean.bytes).unwrap()), w);
+            let pdf = crate::export::encode(doc, &svg, target(TargetFormat::Pdf), fonts).unwrap();
+            assert!(crate::export::format_ok(target(TargetFormat::Pdf), &pdf.bytes));
+        }
+    }
+
+    #[test]
+    fn t21_frames_and_hits_address_page_nodes_for_every_instance() {
+        for case in pro::cases() {
+            let mut sess = WasmSession::new();
+            open_doc(&mut sess, &case.doc);
+            let params = json!({ "camera": { "world": { "x": 0, "y": 0, "w": 183, "h": 100 },
+                "cssPx": [1830, 1000], "dpr": 1 }, "selected": [] });
+            let req = make_req(2, "pro", 0, 1, "frame", params);
+            let v: Value = serde_json::from_str(&sess.dispatch_wire(&req, &[]).json).unwrap();
+            assert_eq!(v["ok"], true, "{}: {v}", case.name);
+            let nodes = case.doc["nodes"].as_object().unwrap();
+            for d in v["result"]["draw"].as_array().unwrap() {
+                if let Some(id) = d["id"].as_str() {
+                    assert!(nodes.contains_key(id), "{}: {id} is not a page node", case.name);
+                }
+            }
+            if case.name == "repeats" {
+                let n = |id: &str| {
+                    let draws = v["result"]["draw"].as_array().unwrap();
+                    draws.iter().filter(|d| d["id"] == id && d["op"] == "path").count()
+                };
+                assert_eq!((n("petal"), n("cell"), n("bead")), (4, 6, 3));
+                let req = make_req(3, "pro", 0, 1, "hit", json!({ "at": [103, 30], "toleranceMm": 0.5 }));
+                let h: Value = serde_json::from_str(&sess.dispatch_wire(&req, &[]).json).unwrap();
+                assert_eq!(h["result"]["ids"], json!(["grid"]), "the last cell selects its group");
+            }
+        }
+    }
+
+    #[cfg(feature = "export")]
+    #[test]
+    fn t22_linked_panels_crop_clip_and_zoom() {
+        let side = 200u32;
+        let mut buf = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut buf, side, side);
+            enc.set_color(png::ColorType::Rgb);
+            let mut px = Vec::new();
+            for y in 0..side {
+                for x in 0..side {
+                    px.extend(match (x < side / 2, y < side / 2) {
+                        (true, true) => [255, 0, 0],
+                        (false, true) => [0, 255, 0],
+                        (true, false) => [0, 0, 255],
+                        (false, false) => [0, 0, 0],
+                    });
+                }
+            }
+            enc.write_header().unwrap().write_image_data(&px).unwrap();
+        }
+        let sha = sha256_hex(&buf);
+        let case = pro::panel_case(&sha, buf.len() as u64, side);
+        let mut sess = WasmSession::new();
+        load_bundled_fonts(&mut sess);
+        sess.media.insert(HashHex::new(sha).unwrap(), buf);
+        let doc: FigSmithDocV1 = serde_json::from_value(case.doc.clone()).unwrap();
+        let tree = figsmith_core::schema::validate(&doc).unwrap();
+        let fonts = sess.fonts.as_ref().unwrap();
+        let index = SpatialIndex::build(&doc, &tree, &ShapedMetrics { fonts });
+        let svg = to_svg(&lower::lower(&doc, &index.geometry), &sess.assets());
+        pro::check(&case, &raster(fonts, &svg), pro::raster().0 as usize);
+    }
+
+    #[cfg(feature = "export")]
+    #[test]
+    fn t23_outlined_text_leaves_no_live_text() {
+        let mut sess = WasmSession::new();
+        load_bundled_fonts(&mut sess);
+        let doc = pro::scene(
+            vec![pro::text("t", 10.0, 30.0, "Ink", 40.0, json!({"outlined": true, "haloHex": "#FF0000"}))],
+            json!({}),
+        );
+        open_doc(&mut sess, &doc);
+        let d = sess.session.as_ref().unwrap().document();
+        let svg = to_svg(&lower::lower(d, &sess.spatial.as_ref().unwrap().geometry), &sess.assets());
+        assert!(!svg.contains("<text") && svg.contains("stroke=\"#FF0000\"") && svg.contains("fill=\"#000000\""));
+    }
+
+    #[test]
+    fn t24_lines_of_text_on_a_path_join_with_one_space() {
+        let mut sess = WasmSession::new();
+        let doc = pro::scene(
+            vec![
+                pro::path("rail", &[[10.0, 50.0], [170.0, 50.0]], false, json!({})),
+                pro::text("t", 0.0, 0.0, "ab\ncd", 10.0, json!({"pathId": "rail"})),
+            ],
+            json!({}),
+        );
+        open_doc(&mut sess, &doc);
+        let d = sess.session.as_ref().unwrap().document();
+        let dl = lower::lower(d, &sess.spatial.as_ref().unwrap().geometry);
+        let lines = dl.items.iter().find_map(|i| match i {
+            crate::display::Item::Text { t, .. } => Some(t.lines.clone()),
+            _ => None,
+        });
+        let text: Vec<String> = lines
+            .unwrap()
+            .iter()
+            .map(|l| l.iter().map(|r| r.text.as_str()).collect())
+            .collect();
+        assert_eq!(text, ["ab cd"]);
     }
 }

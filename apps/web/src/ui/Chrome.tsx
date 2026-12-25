@@ -13,6 +13,7 @@ import {
   CircleHelp,
   Clapperboard,
   Clock3,
+  Combine,
   Dna,
   FileUp,
   FlaskConical,
@@ -31,6 +32,7 @@ import {
   MoreHorizontal,
   MousePointer,
   MousePointer2,
+  MoveDiagonal,
   MoveUpRight,
   Network,
   PanelLeft,
@@ -42,9 +44,11 @@ import {
   Redo2,
   RefreshCw,
   Ruler,
+  Scissors,
   Search,
   ShieldCheck,
   ShieldHalf,
+  Slice,
   Square,
   Star,
   Sun,
@@ -877,6 +881,58 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
             </button>
           </RichTooltip>
 
+          <RichTooltip id="scissors" placement="bottom">
+            <button
+              type="button"
+              className={`icon ${tool === "scissors" ? "active" : ""}`}
+              aria-label="Scissors (⇧C)"
+              aria-pressed={tool === "scissors"}
+              data-testid="tool-scissors"
+              onClick={() => setTool("scissors")}
+            >
+              <Scissors size={15} />
+            </button>
+          </RichTooltip>
+
+          <RichTooltip id="knife" placement="bottom">
+            <button
+              type="button"
+              className={`icon ${tool === "knife" ? "active" : ""}`}
+              aria-label="Knife (⇧K)"
+              aria-pressed={tool === "knife"}
+              data-testid="tool-knife"
+              onClick={() => setTool("knife")}
+            >
+              <Slice size={15} />
+            </button>
+          </RichTooltip>
+
+          <RichTooltip id="shape-builder" placement="bottom">
+            <button
+              type="button"
+              className={`icon ${tool === "shape-builder" ? "active" : ""}`}
+              aria-label="Shape Builder (⇧M)"
+              aria-pressed={tool === "shape-builder"}
+              data-testid="tool-shape-builder"
+              onClick={() => setTool("shape-builder")}
+            >
+              <Combine size={15} />
+            </button>
+          </RichTooltip>
+
+          <RichTooltip id="free-transform" placement="bottom">
+            <button
+              type="button"
+              className={`icon ${tool === "free-transform" ? "active" : ""}`}
+              aria-label="Free Transform (E)"
+              aria-pressed={tool === "free-transform"}
+              data-testid="tool-free-transform"
+              onClick={() => setTool("free-transform")}
+            >
+              <MoveDiagonal size={15} />
+            </button>
+          </RichTooltip>
+
           <div className="menu-anchor">
             <RichTooltip id="plate" placement="bottom">
               <button
@@ -927,6 +983,18 @@ export function CanvasRibbon({ layout }: { layout: StudioLayout }) {
               </button>
               <button type="button" role="menuitem" onClick={() => setTool("eyedropper")}>
                 <Pipette size={14} /> Eyedropper <kbd className="ml-auto">I</kbd>
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("scissors")}>
+                <Scissors size={14} /> Scissors <kbd className="ml-auto">⇧C</kbd>
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("knife")}>
+                <Slice size={14} /> Knife <kbd className="ml-auto">⇧K</kbd>
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("shape-builder")}>
+                <Combine size={14} /> Shape Builder <kbd className="ml-auto">⇧M</kbd>
+              </button>
+              <button type="button" role="menuitem" onClick={() => setTool("free-transform")}>
+                <MoveDiagonal size={14} /> Free Transform <kbd className="ml-auto">E</kbd>
               </button>
               <hr />
               <button type="button" role="menuitem" onClick={() => (A.addBrush("rect"), close())}>

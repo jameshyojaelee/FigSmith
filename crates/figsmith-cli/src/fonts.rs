@@ -10,8 +10,9 @@
 use std::sync::OnceLock;
 
 use figsmith_core::auditor::GlyphCoverage;
-use figsmith_core::schema::{Baseline, BoxMm, TextAlign, TextNode, MM_PER_PT};
-use figsmith_core::spatial::TextMetrics;
+use figsmith_core::schema::{Baseline, BoxMm, TextNode, MM_PER_PT};
+use figsmith_core::spatial::{area_text_extent, FaceQuery, TextMetrics};
+use figsmith_core::typeset::{layout_lines, line_width};
 use figsmith_pdf::FontBundle;
 use skrifa::instance::{LocationRef, Size};
 use skrifa::{FontRef, MetadataProvider};
@@ -116,6 +117,16 @@ pub fn advance_em(c: char, bold: bool, italic: bool) -> f64 {
         .unwrap_or(0.6)
 }
 
+/// Advance of one scalar in em for a requested face: only the bundled math family differs from
+/// the default Arimo → STIX Two Math order.
+fn face_advance_em(c: char, face: FaceQuery<'_>) -> f64 {
+    let math = face
+        .family
+        .filter(|f| f.eq_ignore_ascii_case(figsmith_pdf::fonts::MATH_FAMILY))
+        .and_then(|_| faces().math.advance_em(c));
+    math.unwrap_or_else(|| advance_em(c, face.bold, face.italic))
+}
+
 /// Width in mm of a plain single-line string at `font_pt`.
 pub fn string_width_mm(s: &str, font_pt: f64, bold: bool) -> f64 {
     s.chars().map(|c| advance_em(c, bold, false)).sum::<f64>() * font_pt * MM_PER_PT
@@ -134,7 +145,14 @@ pub struct ShapedMetrics;
 impl ShapedMetrics {
     /// Per-line widths in mm.
     pub fn line_widths(node: &TextNode) -> Vec<f64> {
+        if node.box_width_mm.is_some() {
+            return layout_lines(node, &ShapedMetrics)
+                .iter()
+                .map(|l| line_width(node, l, &ShapedMetrics))
+                .collect();
+        }
         let em = node.font_pt * MM_PER_PT;
+        let spacing = node.letter_spacing();
         let mut lines = vec![0.0f64];
         for run in &node.runs {
             let k = match run.baseline {
@@ -145,7 +163,12 @@ impl ShapedMetrics {
                 if c == '\n' {
                     lines.push(0.0);
                 } else if let Some(last) = lines.last_mut() {
-                    *last += advance_em(c, run.bold, run.italic) * em * k;
+                    let face = FaceQuery {
+                        family: node.font_family.as_deref(),
+                        bold: run.bold,
+                        italic: run.italic,
+                    };
+                    *last += (face_advance_em(c, face) + spacing) * em * k;
                 }
             }
         }
@@ -165,16 +188,15 @@ impl TextMetrics for ShapedMetrics {
         let top_extra = if has_super { 0.35 * em } else { 0.0 };
         let bottom_extra = if has_sub { 0.2 * em } else { 0.0 };
         let top = -asc * em - top_extra;
-        let h = asc * em + top_extra + (n - 1.0) * 1.2 * em + desc * em + bottom_extra;
-        let x = match node.align {
-            TextAlign::Left => 0.0,
-            TextAlign::Center => -w / 2.0,
-            TextAlign::Right => -w,
-        };
+        let h = asc * em + top_extra + (n - 1.0) * node.line_height_em() * em + desc * em + bottom_extra;
+        let (x, w) = area_text_extent(node, w);
         BoxMm { x, y: top, w, h }
     }
     fn is_shaped(&self) -> bool {
         true
+    }
+    fn advance_mm(&self, text: &str, font_pt: f64, face: FaceQuery<'_>) -> f64 {
+        text.chars().map(|c| face_advance_em(c, face)).sum::<f64>() * font_pt * MM_PER_PT
     }
 }
 

@@ -21,6 +21,7 @@ import {
   Shapes,
 } from "lucide-react";
 import { useState } from "react";
+import { Picker, type PickerOption } from "./Picker";
 import { RichTooltip } from "./RichTooltip";
 import type { PathLineCap, PathLineJoin, StrokeMarker } from "./VectorToolEngine";
 
@@ -95,6 +96,16 @@ export interface TransformInspectorProps {
   onAlign?: (op: AlignOperation, reference: AlignReference) => void;
   onPathfinder?: (op: PathfinderOperation) => void;
   onConvertToPath?: () => void;
+
+  // Non-Uniform Scale & Shear (bounded to validate.ts limits with singularity guard)
+  scaleX?: number;
+  scaleY?: number;
+  skewXDeg?: number;
+  skewYDeg?: number;
+  onChangeScaleX?: (v: number) => void;
+  onChangeScaleY?: (v: number) => void;
+  onChangeSkewX?: (deg: number) => void;
+  onChangeSkewY?: (deg: number) => void;
 
   // Object / Expand & Embed
   showExpandEmbed?: boolean;
@@ -257,6 +268,79 @@ const btnActive: React.CSSProperties = {
   color: "var(--text)",
 };
 
+/** Parse a typed numeric draft. Blank or non-numeric text is null, never 0 (`Number("") === 0`). */
+export function parseNumericDraft(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Scale / skew field that commits only what the user typed. Focus, Tab, blur, and Enter on an
+ * untouched field do nothing, so the first node's value never overwrites a mixed selection.
+ */
+function TransformNumInput({
+  label,
+  title,
+  ariaLabel,
+  testId,
+  value,
+  places,
+  step,
+  min,
+  max,
+  unit,
+  disabled,
+  onCommit,
+}: {
+  label: string;
+  title: string;
+  ariaLabel: string;
+  testId: string;
+  value: number;
+  places: number;
+  step: number;
+  min: number;
+  max: number;
+  unit: string;
+  disabled: boolean;
+  onCommit: (v: number) => void;
+}) {
+  // A canvas click changes the selection before this field blurs, so the draft keeps the
+  // commit callback of the selection it was typed for.
+  const [draft, setDraft] = useState<{ raw: string; onCommit: (v: number) => void } | null>(null);
+  const commitDraft = () => {
+    if (!draft) return;
+    setDraft(null);
+    const n = parseNumericDraft(draft.raw);
+    if (n !== null) draft.onCommit(n);
+  };
+  return (
+    <label className="field" title={title}>
+      <span className="k">{label}</span>
+      <input
+        type="number"
+        data-testid={testId}
+        aria-label={ariaLabel}
+        step={step}
+        min={min}
+        max={max}
+        value={draft?.raw ?? String(Number(value.toFixed(places)))}
+        disabled={disabled}
+        onChange={(e) => setDraft({ raw: e.target.value, onCommit })}
+        onBlur={commitDraft}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") commitDraft();
+          if (e.key === "Escape") setDraft(null);
+        }}
+      />
+      <span className="u">{unit}</span>
+    </label>
+  );
+}
+
 export interface TransformInspectorViewProps extends TransformInspectorProps {
   alignRef: AlignReference;
   onSelectAlignRef: (ref: AlignReference) => void;
@@ -303,6 +387,14 @@ export function TransformInspectorView({
   onAlign,
   onPathfinder,
   onConvertToPath,
+  scaleX = 1,
+  scaleY = 1,
+  skewXDeg = 0,
+  skewYDeg = 0,
+  onChangeScaleX,
+  onChangeScaleY,
+  onChangeSkewX,
+  onChangeSkewY,
   showExpandEmbed = false,
   canBreakApart = false,
   breakApartKind = "none",
@@ -349,7 +441,35 @@ export function TransformInspectorView({
   const canEditMarkerStart = hasSelection && Boolean(onChangeMarkerStart);
   const canEditMarkerEnd = hasSelection && Boolean(onChangeMarkerEnd);
   const canEditCornerRadius = hasSelection && Boolean(onChangeCornerRadius);
+  const canEditScaleSkew = hasSelection && Boolean(onChangeScaleX || onChangeScaleY || onChangeSkewX || onChangeSkewY);
   const canEditActiveSwatch = hasSelection && Boolean(swatchTarget === "fill" ? onChangeFill : onChangeStroke);
+
+  const markerPickerOptions: PickerOption<StrokeMarker>[] = STROKE_MARKER_OPTIONS.map((m) => ({
+    value: m.id,
+    label: m.label,
+  }));
+
+  const isValidSkewPair = (sxDeg: number, syDeg: number): boolean => {
+    if (!Number.isFinite(sxDeg) || !Number.isFinite(syDeg)) return false;
+    if (sxDeg < -80 || sxDeg > 80 || syDeg < -80 || syDeg > 80) return false;
+    const prod = Math.tan((sxDeg * Math.PI) / 180) * Math.tan((syDeg * Math.PI) / 180);
+    return 1 - prod > 0.055;
+  };
+
+  const commitScale = (n: number, cb?: (v: number) => void) => {
+    cb?.(Math.max(0.01, Math.min(1000, Math.round(n * 1000) / 1000)));
+  };
+
+  const commitSkew = (axis: "x" | "y", n: number) => {
+    const clamped = Math.max(-80, Math.min(80, Math.round(n * 100) / 100));
+    if (axis === "x") {
+      if (!isValidSkewPair(clamped, skewYDeg)) return;
+      onChangeSkewX?.(clamped);
+    } else {
+      if (!isValidSkewPair(skewXDeg, clamped)) return;
+      onChangeSkewY?.(clamped);
+    }
+  };
   const pathfinderEnabled = !disabled && (canPathfinder ?? selectionCount >= 2);
   const distributeEnabled = !disabled && (alignRef === "artboard" ? selectionCount >= 1 : selectionCount >= 3);
   const alignEnabled = !disabled && (alignRef === "artboard" ? selectionCount >= 1 : selectionCount >= 2);
@@ -440,6 +560,68 @@ export function TransformInspectorView({
             <span style={{ fontSize: 10.5 }}>+90°</span>
           </button>
         </div>
+
+        {/* Non-Uniform Scale & Shear (validate.ts bounds + singularity guard) */}
+        {canEditScaleSkew && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6, marginTop: 8 }} data-testid="non-uniform-scale-skew">
+            <TransformNumInput
+              label="Scale X"
+              title="Horizontal Scale Factor (0.01 – 1000)"
+              ariaLabel="Scale X"
+              testId="input-scale-x"
+              value={scaleX}
+              places={3}
+              step={0.05}
+              min={0.01}
+              max={1000}
+              unit="×"
+              disabled={!hasSelection || !onChangeScaleX}
+              onCommit={(n) => commitScale(n, onChangeScaleX)}
+            />
+            <TransformNumInput
+              label="Scale Y"
+              title="Vertical Scale Factor (0.01 – 1000)"
+              ariaLabel="Scale Y"
+              testId="input-scale-y"
+              value={scaleY}
+              places={3}
+              step={0.05}
+              min={0.01}
+              max={1000}
+              unit="×"
+              disabled={!hasSelection || !onChangeScaleY}
+              onCommit={(n) => commitScale(n, onChangeScaleY)}
+            />
+            <TransformNumInput
+              label="Skew X"
+              title="Horizontal Shear / Skew (−80° to 80°)"
+              ariaLabel="Skew X degrees"
+              testId="input-skew-x"
+              value={skewXDeg}
+              places={2}
+              step={1}
+              min={-80}
+              max={80}
+              unit="°"
+              disabled={!hasSelection || !onChangeSkewX}
+              onCommit={(n) => commitSkew("x", n)}
+            />
+            <TransformNumInput
+              label="Skew Y"
+              title="Vertical Shear / Skew (−80° to 80°)"
+              ariaLabel="Skew Y degrees"
+              testId="input-skew-y"
+              value={skewYDeg}
+              places={2}
+              step={1}
+              min={-80}
+              max={80}
+              unit="°"
+              disabled={!hasSelection || !onChangeSkewY}
+              onCommit={(n) => commitSkew("y", n)}
+            />
+          </div>
+        )}
       </section>
 
       {/* 2. Align & Distribute (8-button compact grid + Selection/Artboard toggle) */}
@@ -715,56 +897,30 @@ export function TransformInspectorView({
           </div>
         </div>
 
-        {/* Start & End Markers */}
+        {/* Start & End Markers (accessible Picker, zero native <select>) */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={subHeadStyle}>Start Marker</span>
-            <select
-              data-testid="marker-start-select"
-              aria-label="Start marker"
+            <Picker
+              ariaLabel="Start marker"
+              triggerTestId="marker-start-select"
               value={markerStart}
+              options={markerPickerOptions}
               disabled={!canEditMarkerStart}
-              style={{
-                background: "var(--lift)",
-                color: "var(--text)",
-                border: "1px solid var(--rim)",
-                borderRadius: 5,
-                padding: "4px 6px",
-                fontSize: 11,
-              }}
-              onChange={(e) => onChangeMarkerStart?.(e.target.value as StrokeMarker)}
-            >
-              {STROKE_MARKER_OPTIONS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              onChange={(m) => onChangeMarkerStart?.(m)}
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={subHeadStyle}>End Marker</span>
-            <select
-              data-testid="marker-end-select"
-              aria-label="End marker"
+            <Picker
+              ariaLabel="End marker"
+              triggerTestId="marker-end-select"
               value={markerEnd}
+              options={markerPickerOptions}
               disabled={!canEditMarkerEnd}
-              style={{
-                background: "var(--lift)",
-                color: "var(--text)",
-                border: "1px solid var(--rim)",
-                borderRadius: 5,
-                padding: "4px 6px",
-                fontSize: 11,
-              }}
-              onChange={(e) => onChangeMarkerEnd?.(e.target.value as StrokeMarker)}
-            >
-              {STROKE_MARKER_OPTIONS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(m) => onChangeMarkerEnd?.(m)}
+            />
+          </div>
         </div>
 
         {/* Corner Radius Slider (0-20 mm) */}

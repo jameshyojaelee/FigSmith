@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use figsmith_core::figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
 use figsmith_core::schema::{Baseline, HashHex, Mime, TextAlign};
 
-use crate::display::{DisplayList, Ink, Item, PathPrim, TextPrim};
+use crate::display::{Clip, DisplayList, Ink, Item, PathPrim, TextPrim};
 use crate::geom::{base64, esc, num, svg_d, svg_matrix};
 use crate::recolor::{recolor_svg, RecolorSpec};
 
@@ -17,6 +17,10 @@ use crate::recolor::{recolor_svg, RecolorSpec};
 pub trait AssetSource {
     fn icon_svg(&self, digest: &HashHex) -> Option<&[u8]>;
     fn media(&self, digest: &HashHex) -> Option<&[u8]>;
+    /// Glyph outlines of an SVG `<text>` fragment, or `None` without fonts.
+    fn outline_text(&self, _text: &str) -> Option<String> {
+        None
+    }
 }
 
 /// Font stack written into every `<text>`: bundled Arimo, then STIX Two Math fallback.
@@ -50,8 +54,126 @@ fn attrs(body: &str) -> Vec<(String, String)> {
     out
 }
 
-/// Re-root a sanitized SVG document so it fills the local box `(0,0,w,h)`.
-pub fn nest_svg(svg: &str, w: f64, h: f64) -> Option<String> {
+/// `url(#id)` references with `prefix` inserted; other URLs are kept. The quote may be a literal
+/// or, inside an attribute, a character reference.
+fn scope_urls(s: &str, prefix: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(at) = rest.find("url(") {
+        let (head, tail) = rest.split_at(at + 4);
+        out.push_str(head);
+        let mut target = tail.trim_start();
+        for quote in ["\"", "'", "&quot;", "&apos;", "&#34;", "&#39;"] {
+            target = target.strip_prefix(quote).unwrap_or(target);
+        }
+        let target = target.trim_start();
+        out.push_str(&tail[..tail.len() - target.len()]);
+        rest = match target.strip_prefix('#') {
+            Some(id) => {
+                out.push('#');
+                out.push_str(prefix);
+                id
+            }
+            None => target,
+        };
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Style sheet with every `#id` selector and `url(#id)` prefixed (comments are dropped). Hex
+/// colors only occur in declarations, so they are never mistaken for selectors.
+fn scope_css(css: &str, prefix: &str) -> String {
+    let mut plain = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some((head, tail)) = rest.split_once("/*") {
+        plain.push_str(head);
+        rest = tail.split_once("*/").map_or("", |(_, t)| t);
+    }
+    plain.push_str(rest);
+    // Rule preludes are the pieces that end in an opening brace.
+    plain
+        .split_inclusive(['{', '}', ';'])
+        .map(|part| match part.ends_with('{') {
+            true => part.replace('#', &format!("#{prefix}")),
+            false => scope_urls(part, prefix),
+        })
+        .collect()
+}
+
+/// Prefix every ID of a sanitized SVG document and every internal reference to one: `url(#…)`,
+/// `href`/`xlink:href`, ARIA ID lists and `<style>` rules. Text content is never touched.
+fn scope_ids(svg: &str, prefix: &str) -> String {
+    let mut out = String::with_capacity(svg.len() + 64);
+    let mut rest = svg;
+    let mut in_style = false;
+    while let Some(lt) = rest.find('<') {
+        let (text, tag) = rest.split_at(lt);
+        out.push_str(&if in_style { scope_css(text, prefix) } else { text.to_owned() });
+        in_style = false;
+        // Declarations, comments and CDATA pass through; attributes may contain a raw `>`.
+        let special = [("<!--", "-->"), ("<![CDATA[", "]]>"), ("<?", "?>"), ("</", ">"), ("<!", ">")];
+        if let Some((_, close)) = special.iter().find(|(open, _)| tag.starts_with(open)) {
+            let end = tag.find(close).map_or(tag.len(), |e| e + close.len());
+            out.push_str(&tag[..end]);
+            rest = &tag[end..];
+            continue;
+        }
+        let name_end = tag[1..]
+            .find(|c: char| c.is_whitespace() || c == '>' || c == '/')
+            .map_or(tag.len(), |e| e + 1);
+        let is_style = &tag[1..name_end] == "style";
+        out.push_str(&tag[..name_end]);
+        rest = &tag[name_end..];
+        loop {
+            let Some(at) = rest.find(['>', '"', '\'']) else {
+                out.push_str(rest);
+                return out;
+            };
+            let quote = rest.as_bytes()[at] as char;
+            if quote == '>' {
+                in_style = is_style && !rest[..at].ends_with('/');
+                out.push_str(&rest[..=at]);
+                rest = &rest[at + 1..];
+                break;
+            }
+            let name = rest[..at].trim_end().trim_end_matches('=').trim();
+            out.push_str(&rest[..=at]);
+            let after = &rest[at + 1..];
+            let end = after.find(quote).unwrap_or(after.len());
+            let value = &after[..end];
+            match name {
+                "id" => {
+                    out.push_str(prefix);
+                    out.push_str(value);
+                }
+                "href" | "xlink:href" if value.trim_start().starts_with('#') => {
+                    out.push('#');
+                    out.push_str(prefix);
+                    out.push_str(&value.trim_start()[1..]);
+                }
+                "aria-labelledby" | "aria-describedby" => {
+                    let ids: Vec<String> =
+                        value.split_whitespace().map(|i| format!("{prefix}{i}")).collect();
+                    out.push_str(&ids.join(" "));
+                }
+                _ => out.push_str(&scope_urls(value, prefix)),
+            }
+            rest = &after[end..];
+            if let Some(tail) = rest.strip_prefix(quote) {
+                out.push(quote);
+                rest = tail;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Re-root a sanitized SVG document so it fills the local box `(0,0,w,h)`. `prefix` must be
+/// unique per instance: it keeps the document's IDs apart from every other one on the page.
+pub fn nest_svg(svg: &str, w: f64, h: f64, prefix: &str) -> Option<String> {
+    let svg = &scope_ids(svg, prefix);
     let start = svg.find("<svg")?;
     let close = svg[start..].find('>')? + start;
     let self_closing = svg[..close].ends_with('/');
@@ -103,9 +225,25 @@ fn ink_attrs(s: &mut String, name: &str, ink: &Option<Ink>) {
     }
 }
 
-fn write_path(s: &mut String, m: &figsmith_core::spatial::Affine, p: &PathPrim) {
+fn write_path(
+    s: &mut String,
+    m: &figsmith_core::spatial::Affine,
+    p: &PathPrim,
+    paint_n: &mut usize,
+) {
+    let paint = p.rich.as_ref().map(|r| {
+        *paint_n += 1;
+        let id = format!("fs-paint-{paint_n}");
+        let _ = writeln!(s, "<defs>{}</defs>", r.def_svg(&id, m));
+        id
+    });
     let _ = write!(s, "<path transform=\"{}\" d=\"{}\"", svg_matrix(m), svg_d(&p.segs));
-    ink_attrs(s, "fill", &p.fill);
+    match paint {
+        Some(id) => {
+            let _ = write!(s, " fill=\"url(#{id})\"");
+        }
+        None => ink_attrs(s, "fill", &p.fill),
+    }
     if p.evenodd {
         s.push_str(" fill-rule=\"evenodd\"");
     }
@@ -136,25 +274,62 @@ fn write_path(s: &mut String, m: &figsmith_core::spatial::Affine, p: &PathPrim) 
     s.push_str("/>\n");
 }
 
+/// `font-family` stack: the requested family ahead of the bundled pair.
+fn font_stack(family: Option<&str>) -> String {
+    match family {
+        Some(f) if f != "Arimo" => format!("'{f}', {FONT_FAMILY}"),
+        _ => FONT_FAMILY.to_owned(),
+    }
+}
+
 /// One `<text>` with absolutely positioned line tspans (§8: "SVG uses physical mm and
-/// positioned tspans").
-pub fn text_element(t: &TextPrim) -> String {
+/// positioned tspans"), or a `<textPath>` along a guide defined as `path_id`.
+pub fn text_element(t: &TextPrim, path_id: &str) -> String {
     let anchor = match t.align {
         TextAlign::Left => "start",
         TextAlign::Center => "middle",
         TextAlign::Right => "end",
     };
-    let mut s = format!(
-        "<text font-family=\"{}\" font-size=\"{}\" text-anchor=\"{}\" xml:space=\"preserve\">",
-        esc(FONT_FAMILY),
+    let style = &t.style;
+    let mut s = String::new();
+    if let Some((segs, _)) = &style.path {
+        let _ = write!(
+            s,
+            "<defs><path id=\"{path_id}\" d=\"{}\"/></defs>",
+            svg_d(segs)
+        );
+    }
+    let _ = write!(
+        s,
+        "<text font-family=\"{}\" font-size=\"{}\" text-anchor=\"{}\"",
+        esc(&font_stack(style.family.as_deref())),
         num(t.size),
         anchor
     );
+    if style.spacing != 0.0 {
+        let _ = write!(s, " letter-spacing=\"{}\"", num(style.spacing * t.size));
+    }
+    if let Some((hex, w)) = &style.halo {
+        // `data-halo` lets writers for hosts without `paint-order` split the element.
+        let _ = write!(
+            s,
+            " stroke=\"{hex}\" stroke-width=\"{}\" stroke-linejoin=\"round\" paint-order=\"stroke fill\" data-halo=\"true\"",
+            num(*w)
+        );
+    }
+    s.push_str(" xml:space=\"preserve\">");
+    if let Some((_, offset)) = &style.path {
+        let _ = write!(
+            s,
+            "<textPath href=\"#{path_id}\" startOffset=\"{}%\">",
+            num(offset * 100.0)
+        );
+    }
     for (i, line) in t.lines.iter().enumerate() {
-        let y = t.at[1] + i as f64 * 1.2 * t.size;
+        let y = t.at[1] + i as f64 * style.line_height * t.size;
         for (j, r) in line.iter().enumerate() {
             s.push_str("<tspan");
-            if j == 0 {
+            if j == 0 && style.path.is_none() {
                 let _ = write!(s, " x=\"{}\" y=\"{}\"", num(t.at[0]), num(y));
             }
             if r.bold {
@@ -163,27 +338,27 @@ pub fn text_element(t: &TextPrim) -> String {
             if r.italic {
                 s.push_str(" font-style=\"italic\"");
             }
-            match r.baseline {
-                Baseline::Normal => {}
-                Baseline::Sub => {
-                    let _ = write!(
-                        s,
-                        " font-size=\"{}\" baseline-shift=\"{}\"",
-                        num(0.7 * t.size),
-                        num(-0.2 * t.size)
-                    );
-                }
-                Baseline::Super => {
-                    let _ = write!(
-                        s,
-                        " font-size=\"{}\" baseline-shift=\"{}\"",
-                        num(0.7 * t.size),
-                        num(0.35 * t.size)
-                    );
+            let shift = match r.baseline {
+                Baseline::Normal => None,
+                Baseline::Sub => Some(-0.2),
+                Baseline::Super => Some(0.35),
+            };
+            if let Some(dy) = shift {
+                let _ = write!(
+                    s,
+                    " font-size=\"{}\" baseline-shift=\"{}\"",
+                    num(0.7 * t.size),
+                    num(dy * t.size)
+                );
+                if style.spacing != 0.0 {
+                    let _ = write!(s, " letter-spacing=\"{}\"", num(style.spacing * 0.7 * t.size));
                 }
             }
             let _ = write!(s, " fill=\"{}\">{}</tspan>", r.fill, esc(&r.text));
         }
+    }
+    if style.path.is_some() {
+        s.push_str("</textPath>");
     }
     s.push_str("</text>");
     s
@@ -216,16 +391,34 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
         dl.background
     );
     let mut clip_n = 0usize;
+    let mut paint_n = 0usize;
+    let mut path_n = 0usize;
+    // Instances of embedded SVG, icons and media alike.
+    let mut nest_n = 0usize;
+    let mut nest = |svg: String, w: f64, h: f64| {
+        nest_n += 1;
+        nest_svg(&svg, w, h, &format!("fs-i{nest_n}-"))
+    };
     for it in &dl.items {
         match it {
-            Item::Push { opacity, clip } => {
-                if let Some(poly) = clip {
+            Item::Push {
+                opacity,
+                clip,
+                blend,
+            } => {
+                if let Some(clip) = clip {
                     clip_n += 1;
-                    let d = svg_d(&crate::geom::polyline(poly, true));
-                    // World-space clip polygon defined just before its group.
+                    let (d, rule) = match clip {
+                        Clip::Polygon(poly) => (svg_d(&crate::geom::polyline(poly, true)), ""),
+                        Clip::Path { segs, evenodd } => (
+                            svg_d(segs),
+                            if *evenodd { " clip-rule=\"evenodd\"" } else { "" },
+                        ),
+                    };
+                    // World-space clip region defined just before its group.
                     let _ = write!(
                         s,
-                        "<defs><clipPath id=\"fs-clip-{clip_n}\" clipPathUnits=\"userSpaceOnUse\"><path d=\"{d}\"/></clipPath></defs>\n<g clip-path=\"url(#fs-clip-{clip_n})\""
+                        "<defs><clipPath id=\"fs-clip-{clip_n}\" clipPathUnits=\"userSpaceOnUse\"><path d=\"{d}\"{rule}/></clipPath></defs>\n<g clip-path=\"url(#fs-clip-{clip_n})\""
                     );
                 } else {
                     s.push_str("<g");
@@ -233,12 +426,23 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
                 if *opacity < 1.0 {
                     let _ = write!(s, " opacity=\"{}\"", num(*opacity));
                 }
+                if let Some(b) = blend {
+                    let _ = write!(s, " style=\"mix-blend-mode:{}\"", b.as_str());
+                }
                 s.push_str(">\n");
             }
             Item::Pop => s.push_str("</g>\n"),
-            Item::Path { m, p, .. } => write_path(&mut s, m, p),
+            Item::Path { m, p, .. } => write_path(&mut s, m, p, &mut paint_n),
             Item::Text { m, t, .. } => {
-                let _ = writeln!(s, "<g transform=\"{}\">{}</g>", svg_matrix(m), text_element(t));
+                if t.style.path.is_some() {
+                    path_n += 1;
+                }
+                let live = text_element(t, &format!("fs-textpath-{path_n}"));
+                let markup = match t.style.outlined {
+                    true => assets.outline_text(&live).unwrap_or(live),
+                    false => live,
+                };
+                let _ = writeln!(s, "<g transform=\"{}\">{markup}</g>", svg_matrix(m));
             }
             Item::Icon {
                 m,
@@ -252,7 +456,7 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
                     .as_ref()
                     .and_then(|d| assets.icon_svg(d))
                     .and_then(|b| prepare_svg(b, recolor.as_ref()))
-                    .and_then(|svg| nest_svg(&svg, *w, *h));
+                    .and_then(|svg| nest(svg, *w, *h));
                 match nested {
                     Some(n) => {
                         let _ = writeln!(s, "<g transform=\"{}\">{}</g>", svg_matrix(m), n);
@@ -275,7 +479,7 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
                             base64(b)
                         );
                     }
-                    Some((b, Mime::Svg)) => match prepare_svg(b, None).and_then(|x| nest_svg(&x, *w, *h)) {
+                    Some((b, Mime::Svg)) => match prepare_svg(b, None).and_then(|x| nest(x, *w, *h)) {
                         Some(n) => {
                             let _ = writeln!(s, "<g transform=\"{}\">{}</g>", svg_matrix(m), n);
                         }
@@ -288,4 +492,121 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
     }
     s.push_str("</svg>\n");
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use figsmith_core::schema::id;
+    use figsmith_core::sha256_hex;
+    use figsmith_core::spatial::Affine;
+
+    const ICON: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="root" viewBox="0 0 10 10"><style>#a, rect#b { fill: #abcdef; stroke: url(#a) }</style><defs><linearGradient id="a"><stop offset="0" stop-color="#ff0000"/></linearGradient><clipPath id="fs-clip-1"><rect id="b" width="10" height="10"/></clipPath></defs><g clip-path="url('#fs-clip-1')"><use xlink:href="#b" style="fill:url(#a)"/><text>id="a" url(#a)</text></g></svg>"##;
+
+    struct One(HashHex);
+    impl AssetSource for One {
+        fn icon_svg(&self, d: &HashHex) -> Option<&[u8]> {
+            (*d == self.0).then_some(ICON.as_bytes())
+        }
+        fn media(&self, d: &HashHex) -> Option<&[u8]> {
+            self.icon_svg(d)
+        }
+    }
+
+    #[test]
+    fn scoping_rewrites_ids_and_references_but_not_colors_or_text() {
+        let s = scope_ids(ICON, "p-");
+        for want in [
+            r#"id="p-root""#,
+            "#p-a, rect#p-b { fill: #abcdef; stroke: url(#p-a) }",
+            r#"<linearGradient id="p-a">"#,
+            r##"stop-color="#ff0000""##,
+            r#"clip-path="url('#p-fs-clip-1')""#,
+            r##"xlink:href="#p-b" style="fill:url(#p-a)""##,
+            r#"<text>id="a" url(#a)</text>"#,
+        ] {
+            assert!(s.contains(want), "{want} missing in {s}");
+        }
+        assert_eq!(scope_ids(&s, ""), s, "an empty prefix is the identity");
+        assert_eq!(scope_urls("url(&quot;#x&quot;) url( '#y' ) url(data:a#b)", "p-"),
+            "url(&quot;#p-x&quot;) url( '#p-y' ) url(data:a#b)");
+        assert_eq!(scope_css("/* #x{ */#a/* ; */{fill:#abc}@media print{#a{r:1}}", "p-"),
+            "#p-a{fill:#abc}@media print{#p-a{r:1}}");
+        // Unterminated markup is copied, never looped over or indexed out of range.
+        for bad in ["<", "<svg", "<svg id=\"a", "<!-- x", "a<b c='", "<style>#a{", "<style>/* x"] {
+            scope_ids(bad, "p-");
+        }
+    }
+
+    #[test]
+    fn style_rules_survive_the_sanitizer_escaping() {
+        let raw = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>#a &gt; #b { fill: url("#c") } #a &amp; #b { r: 1 }</style><g id="a"><rect id="b" width="1" height="1"/></g><linearGradient id="c"/></svg>"##;
+        let clean = prepare_svg(raw.as_bytes(), None).unwrap();
+        let nested = nest_svg(&clean, 10.0, 10.0, "p-").unwrap();
+        let css = nested.replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
+        assert!(css.contains("#p-a & #p-b {"), "{nested}");
+        assert!(css.contains("#p-a > #p-b { fill: url(\"#p-c\") }"), "{nested}");
+    }
+
+    #[test]
+    fn nested_documents_never_share_ids_with_each_other_or_the_page() {
+        let digest = HashHex::new(sha256_hex(ICON.as_bytes())).unwrap();
+        let icon = || Item::Icon {
+            id: id("i"),
+            m: Affine::IDENTITY,
+            w: 10.0,
+            h: 10.0,
+            digest: Some(digest.clone()),
+            recolor: None,
+        };
+        let square = crate::geom::rect(0.0, 0.0, 10.0, 10.0);
+        let dl = DisplayList {
+            width_mm: 50.0,
+            height_mm: 50.0,
+            background: "#FFFFFF".into(),
+            items: vec![
+                Item::Push {
+                    opacity: 1.0,
+                    clip: Some(Clip::Path { segs: square, evenodd: false }),
+                    blend: None,
+                },
+                icon(),
+                icon(),
+                Item::Image {
+                    id: id("m"),
+                    m: Affine::IDENTITY,
+                    w: 10.0,
+                    h: 10.0,
+                    media: Some((digest.clone(), Mime::Svg, None)),
+                },
+                Item::Pop,
+            ],
+        };
+        let svg = to_svg(&dl, &One(digest.clone()));
+        assert_eq!(svg.matches("<svg x=").count(), 3, "{svg}");
+        // `<text>` content is escaped, so every match is an attribute.
+        let ids: Vec<&str> = svg.split(" id=\"").skip(1).filter_map(|s| s.split('"').next()).collect();
+        let unique: std::collections::BTreeSet<&&str> = ids.iter().collect();
+        assert_eq!(ids.len(), 3 * 4 + 1);
+        assert_eq!(unique.len(), ids.len(), "{ids:?}");
+        for n in 1..=3 {
+            assert!(svg.contains(&format!("url('#fs-i{n}-fs-clip-1')")), "{svg}");
+        }
+    }
+
+    #[test]
+    fn haloed_text_is_marked_for_writers_without_paint_order() {
+        let text = |halo: Option<(String, f64)>| TextPrim {
+            lines: Vec::new(),
+            size: 4.0,
+            align: TextAlign::Left,
+            at: [0.0, 0.0],
+            style: crate::display::TextStyle {
+                halo,
+                ..Default::default()
+            },
+        };
+        assert!(text_element(&text(Some(("#FFFFFF".into(), 1.0))), "p").contains(" data-halo=\"true\""));
+        assert!(!text_element(&text(None), "p").contains("data-halo"));
+    }
 }

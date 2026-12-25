@@ -18,9 +18,11 @@ use crate::color::{
 };
 use crate::commands::{Changed, Edit, Session};
 use crate::error::{Failure, FailureCode};
+use crate::instances::Expansion;
 use crate::schema::{
-    panel_letter, App, BoxMm, FigSmithDocV1, HashHex, HexColor, Id, Mime, Modality, Preset,
-    SceneNode, SceneTree, Selector, ShapeKind, TextNode,
+    panel_letter, App, BlendMode, BoxMm, FigSmithDocV1, HashHex, HexColor, Id,
+    LinkedPanelNode, Mime, Modality, NormRect, ParentRef, PatternKind, Preset, SceneNode, SceneTree,
+    Selector, ShapeKind, TextNode, Theme,
 };
 use crate::spatial::{
     route_polyline, scale_bar_local_box, HeuristicTextMetrics, SceneGeometry, TextMetrics,
@@ -337,7 +339,9 @@ fn metric(
 }
 
 struct Ctx<'a> {
+    /// Audited scene: the document, with symbols and repeats expanded.
     doc: &'a FigSmithDocV1,
+    expansion: Option<&'a Expansion>,
     tree: SceneTree,
     geom: SceneGeometry,
     shaped: bool,
@@ -378,20 +382,79 @@ impl<'a> Ctx<'a> {
     }
     fn editable(&self, nid: &Id) -> bool {
         !self.tree.effective_locked(self.doc, nid)
+            && !self.expansion.is_some_and(|x| x.foreign.contains(nid))
     }
-    /// Accumulated uniform scale (product of pose scales up the chain).
+    /// Accumulated scale (product of the smallest pose magnifications up the chain).
     fn scale(&self, nid: &Id) -> f64 {
-        let mut s = self
-            .doc
-            .nodes
-            .get(nid)
-            .and_then(|n| n.pose())
-            .map(|p| p.scale)
-            .unwrap_or(1.0);
-        for a in self.tree.ancestors(nid) {
-            s *= self.doc.nodes[&a].pose().map(|p| p.scale).unwrap_or(1.0);
+        chain_scale(self.doc, &self.tree, nid)
+    }
+    /// Page node to report for a node of the audited scene.
+    fn page_id(&self, nid: &Id) -> Id {
+        self.expansion.map_or(nid, |x| x.owner_of(nid)).clone()
+    }
+    /// Magnification along the node's own x and y axes.
+    fn axis_scales(&self, nid: &Id) -> (f64, f64) {
+        axis_scales(self.doc, &self.tree, &self.geom, nid)
+    }
+    /// True for a clip child, whose fill is never painted.
+    fn is_mask(&self, nid: &Id) -> bool {
+        match self.tree.parent.get(nid) {
+            Some(ParentRef::Group(g)) => {
+                matches!(&self.doc.nodes[g], SceneNode::Group(g) if g.clip_child_id.as_ref() == Some(nid))
+            }
+            _ => false,
         }
-        s
+    }
+    /// Page bounds of the clipping masks above a node, with the masking group.
+    fn masks(&self, nid: &Id) -> Vec<(Id, BoxMm)> {
+        let mut below = nid.clone();
+        let mut out = Vec::new();
+        for a in self.tree.ancestors(nid) {
+            if let SceneNode::Group(g) = &self.doc.nodes[&a] {
+                if let Some(c) = g.clip_child_id.as_ref().filter(|c| **c != below) {
+                    if let Some(b) = self.geom.bounds.get(c) {
+                        out.push((a.clone(), *b));
+                    }
+                }
+            }
+            below = a;
+        }
+        out
+    }
+    /// Page bounds after clipping masks; `None` when the node is masked out entirely.
+    fn painted_bounds(&self, nid: &Id) -> Option<BoxMm> {
+        let mut b = *self.geom.bounds.get(nid)?;
+        for (_, m) in self.masks(nid) {
+            b = clip_box(&b, &m)?;
+        }
+        Some(b)
+    }
+    /// True when this node and its ancestors composite normally at full opacity.
+    fn covers(&self, nid: &Id) -> bool {
+        self.tree.effective_opacity(self.doc, nid) >= 1.0
+            && std::iter::once(nid.clone())
+                .chain(self.tree.ancestors(nid))
+                .all(|n| {
+                    self.doc.nodes[&n]
+                        .blend_mode()
+                        .is_none_or(|b| b == BlendMode::Normal)
+                })
+    }
+    /// Page nodes a provenance record belongs to.
+    fn source_nodes(&self, key: &Id) -> Vec<Id> {
+        if self.doc.nodes.contains_key(key) {
+            return vec![key.clone()];
+        }
+        self.doc
+            .nodes
+            .iter()
+            .filter(|(_, n)| match n {
+                SceneNode::LinkedPanel(p) => &p.source_id == key,
+                SceneNode::Microplate(m) => m.source_id.as_ref() == Some(key),
+                _ => false,
+            })
+            .map(|(k, _)| k.clone())
+            .collect()
     }
     fn order(&self) -> Vec<Id> {
         self.tree.order.clone()
@@ -400,7 +463,110 @@ impl<'a> Ctx<'a> {
         self.doc.theme.resolve(p)
     }
     fn current_media(&self, nid: &Id) -> Option<&crate::schema::Evidence> {
-        self.doc.provenance.get(nid).and_then(|s| s.current())
+        // Copies of a panel share the provenance record of the original.
+        let key = match self.doc.nodes.get(nid) {
+            Some(SceneNode::LinkedPanel(p)) => &p.source_id,
+            _ => nid,
+        };
+        self.doc.provenance.get(key).and_then(|s| s.current())
+    }
+}
+
+fn chain_scale(doc: &FigSmithDocV1, tree: &SceneTree, nid: &Id) -> f64 {
+    let own = |n: &Id| {
+        doc.nodes
+            .get(n)
+            .and_then(|n| n.pose())
+            .map_or(1.0, |p| p.min_scale())
+    };
+    tree.ancestors(nid)
+        .iter()
+        .fold(own(nid), |s, a| s * own(a))
+}
+
+fn axis_scales(
+    doc: &FigSmithDocV1,
+    tree: &SceneTree,
+    geom: &SceneGeometry,
+    nid: &Id,
+) -> (f64, f64) {
+    let uniform = |n: &Id| {
+        doc.nodes
+            .get(n)
+            .and_then(|n| n.pose())
+            .is_none_or(|p| p.is_uniform())
+    };
+    match geom.world.get(nid) {
+        Some(m) if !(uniform(nid) && tree.ancestors(nid).iter().all(uniform)) => {
+            (m.a.hypot(m.b), m.c.hypot(m.d))
+        }
+        _ => {
+            let s = chain_scale(doc, tree, nid);
+            (s, s)
+        }
+    }
+}
+
+fn clip_box(a: &BoxMm, b: &BoxMm) -> Option<BoxMm> {
+    let (x, y) = (a.x.max(b.x), a.y.max(b.y));
+    let (w, h) = (a.max_x().min(b.max_x()) - x, a.max_y().min(b.max_y()) - y);
+    (w > 0.0 && h > 0.0).then_some(BoxMm { x, y, w, h })
+}
+
+/// Visible fraction of the artwork along each axis.
+fn crop_of(p: &LinkedPanelNode) -> (f64, f64) {
+    p.crop_rect.map_or((1.0, 1.0), |c| (c.w, c.h))
+}
+
+/// What the fill of a closed shape actually paints.
+#[derive(Default)]
+struct PaintedFill {
+    /// Color that identifies a category; gradients encode none.
+    category: Option<HexColor>,
+    /// Every color that may be visible.
+    colors: Vec<HexColor>,
+    /// Hides whatever lies below it.
+    opaque: bool,
+}
+
+fn painted_fill(theme: &Theme, n: &SceneNode) -> PaintedFill {
+    let (fill, gradient, pattern) = match n {
+        SceneNode::Shape(s) if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) => {
+            (&s.fill, &s.fill_gradient, &s.fill_pattern)
+        }
+        SceneNode::VectorPath(v) => (&v.fill, &v.fill_gradient, &v.fill_pattern),
+        _ => return PaintedFill::default(),
+    };
+    if let Some(p) = pattern {
+        let ink = theme.resolve(&p.color);
+        let ground = p.background.iter().flatten().map(|b| theme.resolve(b));
+        let colors: Vec<HexColor> = std::iter::once(ink.clone()).chain(ground).collect();
+        PaintedFill {
+            category: Some(ink),
+            opaque: colors.len() > 1,
+            colors,
+        }
+    } else if let Some(g) = gradient {
+        let visible = |o: Option<f64>| o.unwrap_or(1.0) > 0.0;
+        PaintedFill {
+            category: None,
+            colors: g
+                .stops()
+                .iter()
+                .filter(|s| visible(s.opacity))
+                .map(|s| theme.resolve(&s.color))
+                .collect(),
+            opaque: g.stops().iter().all(|s| s.opacity.unwrap_or(1.0) >= 1.0),
+        }
+    } else if let Some(f) = fill {
+        let h = theme.resolve(f);
+        PaintedFill {
+            category: Some(h.clone()),
+            colors: vec![h],
+            opaque: true,
+        }
+    } else {
+        PaintedFill::default()
     }
 }
 
@@ -416,7 +582,17 @@ pub fn audit(
         Some(m) => (m, m.is_shaped()),
         None => (&heuristic, false),
     };
-    let geom = SceneGeometry::build(doc, &tree, metrics);
+    let mut geom = SceneGeometry::build(doc, &tree, metrics);
+    let expanded = geom.expanded.take();
+    let (doc, tree, geom, expansion) = match &expanded {
+        Some(x) => (
+            &x.scene.doc,
+            x.tree.clone(),
+            x.geom.clone(),
+            Some(&x.scene),
+        ),
+        None => (doc, tree, geom, None),
+    };
     let visible_set: BTreeSet<Id> = tree
         .order
         .iter()
@@ -425,6 +601,7 @@ pub fn audit(
         .collect();
     let mut cx = Ctx {
         doc,
+        expansion,
         tree,
         geom,
         shaped,
@@ -452,7 +629,17 @@ pub fn audit(
     Ok(finish(cx))
 }
 
-fn finish(cx: Ctx<'_>) -> Report {
+fn finish(mut cx: Ctx<'_>) -> Report {
+    // Instances report the page node users can select.
+    if cx.expansion.is_some() {
+        let mut raw = std::mem::take(&mut cx.raw);
+        for r in &mut raw {
+            for n in &mut r.nodes {
+                *n = cx.page_id(n);
+            }
+        }
+        cx.raw = raw;
+    }
     // Merge: one finding per rule/code/unique sorted node set; keep worst metric per name.
     type MergeKey = (Rule, &'static str, Vec<String>);
     type MergeVal = (
@@ -611,8 +798,9 @@ fn linked_svg_panels(cx: &Ctx<'_>) -> Vec<(Id, HashHex, f64)> {
             };
             let Some(ev) = src.current() else { continue };
             if ev.media.mime == Mime::Svg && cx.visible(&nid) {
-                let fit =
-                    (p.width_mm / src.render.width_mm).min(p.height_mm / src.render.height_mm);
+                let (cw, ch) = crop_of(p);
+                let fit = (p.width_mm / (src.render.width_mm * cw))
+                    .min(p.height_mm / (src.render.height_mm * ch));
                 out.push((nid.clone(), ev.media.sha256.clone(), fit * cx.scale(&nid)));
             }
         }
@@ -622,7 +810,7 @@ fn linked_svg_panels(cx: &Ctx<'_>) -> Vec<(Id, HashHex, f64)> {
 
 fn type_check(cx: &mut Ctx<'_>, rule: Rule, nid: &Id, eff: f64, editable: bool) {
     let min = cx.doc.spec().min_font_pt;
-    let fix = if editable {
+    let fix = if editable && eff > 0.0 {
         Some(FixAction::FontFloor)
     } else {
         None
@@ -734,6 +922,25 @@ fn fig002(cx: &mut Ctx<'_>) {
     let svgs = linked_svg_panels(cx);
     if texts.is_empty() && svgs.is_empty() {
         return mark_applicable(cx, Rule::Fig002, false);
+    }
+    for (nid, t) in &texts {
+        let portable = |f: &str| PORTABLE_FAMILIES.contains(&f.trim().to_ascii_lowercase().as_str());
+        if t.font_family.as_deref().is_some_and(|f| !portable(f)) {
+            cx.push(
+                Rule::Fig002,
+                Severity::Warning,
+                "FAMILY",
+                vec![nid.clone()],
+                vec![metric(
+                    "nonportableFamilies",
+                    1.0,
+                    MetricUnit::Count,
+                    Relation::Gt,
+                    Some(0.0),
+                )],
+                None,
+            );
+        }
     }
     match cx.inputs.glyphs {
         None if !texts.is_empty() => cx.incomplete(Rule::Fig002, Reason::MissingEngine),
@@ -848,8 +1055,9 @@ fn fig003(cx: &mut Ctx<'_>) {
             continue;
         };
         any = true;
-        let s = cx.scale(&nid);
-        let (dx, dy) = raster_dpi(px, p.width_mm * s, p.height_mm * s);
+        let (sx, sy) = cx.axis_scales(&nid);
+        let (cw, ch) = crop_of(p);
+        let (dx, dy) = raster_dpi(px, p.width_mm * sx / cw, p.height_mm * sy / ch);
         let dmin = dx.min(dy);
         let editable = cx.editable(&nid);
         if lt(dmin, spec.min_dpi as f64) {
@@ -935,9 +1143,10 @@ fn fig003(cx: &mut Ctx<'_>) {
                 continue;
             }
             any = true;
-            let s = cx.scale(&nid);
+            let (sx, sy) = cx.axis_scales(&nid);
+            let (cw, ch) = crop_of(p);
             for px in art.embedded_rasters {
-                let (dx, dy) = raster_dpi(px, p.width_mm * s, p.height_mm * s);
+                let (dx, dy) = raster_dpi(px, p.width_mm * sx / cw, p.height_mm * sy / ch);
                 let dmin = dx.min(dy);
                 if lt(dmin, spec.min_dpi as f64) {
                     cx.push(
@@ -1023,19 +1232,12 @@ fn fig004(cx: &mut Ctx<'_>) {
         let theme = &cx.doc.theme;
         let mut node_fills: Vec<HexColor> = Vec::new();
         match &cx.doc.nodes[&nid] {
-            SceneNode::Shape(s) if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) => {
-                if let Some(f) = &s.fill {
-                    let h = theme.resolve(f);
-                    record("categorical", h.clone(), &nid);
-                    node_fills.push(h);
+            n @ (SceneNode::Shape(_) | SceneNode::VectorPath(_)) if !cx.is_mask(&nid) => {
+                let f = painted_fill(theme, n);
+                if let Some(h) = f.category {
+                    record("categorical", h, &nid);
                 }
-            }
-            SceneNode::VectorPath(vp) => {
-                if let Some(f) = &vp.fill {
-                    let h = theme.resolve(f);
-                    record("categorical", h.clone(), &nid);
-                    node_fills.push(h);
-                }
+                node_fills.extend(f.colors);
             }
             SceneNode::Labware(l) => {
                 let h = theme.resolve(&l.liquid);
@@ -1231,7 +1433,7 @@ fn fig004(cx: &mut Ctx<'_>) {
             if !(r || g) {
                 return None;
             }
-            cx.geom.bounds.get(n).map(|b| (n, r, g, *b))
+            cx.painted_bounds(n).map(|b| (n, r, g, b))
         })
         .collect();
     let mut rg_pairs = Vec::new();
@@ -1276,12 +1478,26 @@ fn panel_frame_of(cx: &Ctx<'_>, nid: &Id) -> Option<(Id, BoxMm)> {
 /// FIG-005 text overlap, clipping and obscuring.
 fn fig005(cx: &mut Ctx<'_>) {
     let order = cx.order();
-    let texts: Vec<(usize, Id, BoxMm)> = order
+    // Text on a path is tested glyph by glyph: its overall box covers mostly empty space.
+    let texts: Vec<(usize, Id, BoxMm, Vec<BoxMm>)> = order
         .iter()
         .enumerate()
         .filter(|(_, n)| matches!(cx.doc.nodes[*n], SceneNode::Text(_)) && cx.visible(n))
-        .filter_map(|(i, n)| cx.geom.bounds.get(n).map(|b| (i, n.clone(), *b)))
+        .filter_map(|(i, n)| {
+            let b = cx.painted_bounds(n)?;
+            let parts = match cx.geom.path_text.get(n) {
+                Some(l) if !l.glyphs.is_empty() => l.glyphs.clone(),
+                _ => vec![b],
+            };
+            Some((i, n.clone(), b, parts))
+        })
         .collect();
+    let overlap = |a: &[BoxMm], b: &[BoxMm]| -> f64 {
+        a.iter()
+            .map(|x| b.iter().map(|y| x.intersection_area(y)).sum::<f64>())
+            .sum()
+    };
+    let area = |a: &[BoxMm]| a.iter().map(|x| x.area()).sum::<f64>();
     if texts.is_empty() {
         return mark_applicable(cx, Rule::Fig005, false);
     }
@@ -1291,9 +1507,9 @@ fn fig005(cx: &mut Ctx<'_>) {
     }
     for i in 0..texts.len() {
         for j in (i + 1)..texts.len() {
-            let (a, b) = (&texts[i].2, &texts[j].2);
-            let inter = a.intersection_area(b);
-            let union = a.area() + b.area() - inter;
+            let (a, b) = (&texts[i].3, &texts[j].3);
+            let inter = overlap(a, b);
+            let union = area(a) + area(b) - inter;
             let iou = if union > 0.0 { inter / union } else { 0.0 };
             if gt(inter, 0.25) || gt(iou, 0.02) {
                 cx.push(
@@ -1316,7 +1532,40 @@ fn fig005(cx: &mut Ctx<'_>) {
             }
         }
     }
-    for (idx, nid, b) in &texts {
+    for (idx, nid, b, parts) in &texts {
+        let whole = cx.geom.bounds[nid];
+        let mut cut: Vec<(Vec<Id>, f64)> = cx
+            .masks(nid)
+            .into_iter()
+            .map(|(g, m)| {
+                let over = (m.x - whole.x)
+                    .max(whole.max_x() - m.max_x())
+                    .max(m.y - whole.y)
+                    .max(whole.max_y() - m.max_y());
+                (vec![nid.clone(), g], over)
+            })
+            .collect();
+        if let Some(l) = cx.geom.path_text.get(nid) {
+            cut.push((vec![nid.clone()], l.overflow));
+        }
+        for (nodes, over) in cut {
+            if gt(over, 0.2) {
+                cx.push(
+                    Rule::Fig005,
+                    Severity::Error,
+                    "CLIP",
+                    nodes,
+                    vec![metric(
+                        "overflow",
+                        over,
+                        MetricUnit::Mm,
+                        Relation::Gt,
+                        Some(0.2),
+                    )],
+                    None,
+                );
+            }
+        }
         if let Some((pid, frame)) = panel_frame_of(cx, nid) {
             let over = (frame.x - b.x)
                 .max(b.max_x() - frame.max_x())
@@ -1340,22 +1589,19 @@ fn fig005(cx: &mut Ctx<'_>) {
             }
         }
         for (k, other) in order.iter().enumerate().skip(idx + 1) {
-            let has_opaque_fill = match &cx.doc.nodes[other] {
-                SceneNode::Shape(s) => {
-                    !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) && s.fill.is_some()
-                }
-                SceneNode::VectorPath(vp) => vp.closed && vp.fill.is_some(),
-                _ => false,
-            };
-            if !has_opaque_fill
+            let n = &cx.doc.nodes[other];
+            let closed = !matches!(n, SceneNode::VectorPath(vp) if !vp.closed);
+            if !closed
+                || !painted_fill(&cx.doc.theme, n).opaque
+                || cx.is_mask(other)
                 || !cx.visible(other)
-                || cx.tree.effective_opacity(cx.doc, other) < 1.0
+                || !cx.covers(other)
             {
                 continue;
             }
             let _ = k;
-            if let Some(sb) = cx.geom.bounds.get(other) {
-                let inter = sb.intersection_area(b);
+            if let Some(sb) = cx.painted_bounds(other) {
+                let inter = overlap(&[sb], parts);
                 if gt(inter, 0.25) {
                     cx.push(
                         Rule::Fig005,
@@ -1466,7 +1712,7 @@ fn fig006(cx: &mut Ctx<'_>) {
             text_unshaped = true;
             continue;
         }
-        let Some(b) = cx.geom.bounds.get(&nid) else {
+        let Some(b) = cx.painted_bounds(&nid) else {
             continue;
         };
         let over = (page.x - b.x)
@@ -1531,7 +1777,10 @@ fn fig007(cx: &mut Ctx<'_>) {
         .map(|(_, p)| p.0.clone())
         .collect();
     if !wrong.is_empty() {
-        let editable = panels.iter().all(|p| cx.editable(&p.0));
+        // Copies share one letter, so resequencing cannot repair them.
+        let editable = panels
+            .iter()
+            .all(|p| cx.editable(&p.0) && cx.page_id(&p.0) == p.0);
         let n = wrong.len() as f64;
         cx.push(
             Rule::Fig007,
@@ -1595,33 +1844,25 @@ fn fig007(cx: &mut Ctx<'_>) {
     mark_applicable(cx, Rule::Fig007, true);
 }
 
-/// Topmost earlier-painted flat fill under `at`, or the artboard. `None` = unknown (raster/art).
-fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<HexColor> {
+/// Colors of the topmost earlier-painted fill under `at` (several for a gradient or pattern), or
+/// the artboard. `None` = unknown (raster/art, or translucent paint).
+fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<Vec<HexColor>> {
     for nid in cx.tree.order[..upto].iter().rev() {
         if !cx.visible(nid) {
             continue;
         }
-        let Some(b) = cx.geom.bounds.get(nid) else {
+        let Some(b) = cx.painted_bounds(nid) else {
             continue;
         };
         if !b.contains_point(at) {
             continue;
         }
         match &cx.doc.nodes[nid] {
-            SceneNode::Shape(s) if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) => {
-                if let Some(f) = &s.fill {
-                    if cx.tree.effective_opacity(cx.doc, nid) >= 1.0 {
-                        return Some(cx.resolve(f));
-                    }
-                    return None;
-                }
-            }
-            SceneNode::VectorPath(vp) if vp.closed => {
-                if let Some(f) = &vp.fill {
-                    if cx.tree.effective_opacity(cx.doc, nid) >= 1.0 {
-                        return Some(cx.resolve(f));
-                    }
-                    return None;
+            SceneNode::VectorPath(vp) if !vp.closed => {}
+            n @ (SceneNode::Shape(_) | SceneNode::VectorPath(_)) if !cx.is_mask(nid) => {
+                let f = painted_fill(&cx.doc.theme, n);
+                if !f.colors.is_empty() {
+                    return (f.opaque && cx.covers(nid)).then_some(f.colors);
                 }
             }
             SceneNode::LinkedPanel(_)
@@ -1631,7 +1872,33 @@ fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<HexColor> {
             _ => {}
         }
     }
-    Some(cx.doc.artboard.background_hex.hex())
+    Some(vec![cx.doc.artboard.background_hex.hex()])
+}
+
+/// Additional appearance strokes in effective points: extra strokes, pattern lines, zoom marks.
+fn secondary_strokes(cx: &Ctx<'_>, nid: &Id) -> Vec<f64> {
+    let (extra, pattern) = match &cx.doc.nodes[nid] {
+        SceneNode::Shape(s) => (&s.extra_strokes, &s.fill_pattern),
+        SceneNode::VectorPath(v) => (&v.extra_strokes, &v.fill_pattern),
+        SceneNode::LinkedPanel(p) => {
+            let zoom = p.zoom_source.iter();
+            return zoom
+                .map(|z| z.stroke_pt.unwrap_or(0.75) * cx.scale(nid))
+                .collect();
+        }
+        _ => return Vec::new(),
+    };
+    let lines = pattern
+        .iter()
+        .filter(|p| p.kind != PatternKind::Dots && !cx.is_mask(nid))
+        .map(|p| p.stroke_pt.unwrap_or(0.5));
+    extra
+        .iter()
+        .flatten()
+        .map(|e| e.stroke_pt)
+        .chain(lines)
+        .map(|w| w * cx.scale(nid))
+        .collect()
 }
 
 /// FIG-008 hairline strokes and text contrast.
@@ -1660,13 +1927,14 @@ fn fig008(cx: &mut Ctx<'_>) {
             SceneNode::ScaleBar(b) => Some(b.stroke_pt * cx.scale(&b.panel_id)),
             _ => None,
         };
-        if let Some(w) = stroke {
+        // `StrokeFloor` sets the main stroke only, so secondary strokes offer no fix.
+        let widths = stroke
+            .map(|w| (w, editable && w > 0.0))
+            .into_iter()
+            .chain(secondary_strokes(cx, nid).into_iter().map(|w| (w, false)));
+        for (w, fixable) in widths.collect::<Vec<_>>() {
             any = true;
-            let fix = if editable {
-                Some(FixAction::StrokeFloor)
-            } else {
-                None
-            };
+            let fix = fixable.then_some(FixAction::StrokeFloor);
             if lt(w, 0.25) {
                 cx.push(
                     Rule::Fig008,
@@ -1701,15 +1969,26 @@ fn fig008(cx: &mut Ctx<'_>) {
         }
         if let SceneNode::Text(t) = &cx.doc.nodes[nid] {
             any = true;
-            let at = cx.geom.world[nid].apply([0.0, 0.0]);
-            match background_at(cx, idx, at) {
+            let at = match cx.geom.path_text.get(nid).and_then(|l| l.glyphs.first()) {
+                Some(g) => g.center(),
+                None => cx.geom.world[nid].apply([0.0, 0.0]),
+            };
+            // A halo is the glyphs' immediate surround whatever lies beneath.
+            let ground = match &t.halo_hex {
+                Some(h) => Some(vec![h.clone()]),
+                None => background_at(cx, idx, at),
+            };
+            match ground {
                 None => cx.incomplete(Rule::Fig008, Reason::Unsupported),
                 Some(bg) => {
                     let worst = t
                         .runs
                         .iter()
                         .filter(|r| !r.text.trim().is_empty())
-                        .map(|r| contrast_ratio(&cx.resolve(&r.ink), &bg))
+                        .flat_map(|r| {
+                            let ink = cx.resolve(&r.ink);
+                            bg.iter().map(move |b| contrast_ratio(&ink, b))
+                        })
                         .fold(f64::INFINITY, f64::min);
                     if worst.is_finite() {
                         if lt(worst, 3.0) {
@@ -1820,7 +2099,9 @@ fn fig009(cx: &mut Ctx<'_>) {
                     matches!(&cx.doc.nodes[b], SceneNode::ScaleBar(sb) if sb.panel_id == p.id)
                         && cx.visible(b)
                 });
-                if !((has_bar && calibrated) || ev.media.embedded_bar_verified) {
+                // A crop can cut away or magnify a bar burned into the pixels.
+                let embedded = ev.media.embedded_bar_verified && p.crop_rect.is_none();
+                if !((has_bar && calibrated) || embedded) {
                     cx.push(
                         Rule::Fig009,
                         Severity::Error,
@@ -1961,7 +2242,7 @@ fn fig011(cx: &mut Ctx<'_>) {
         let media = res.media(&ev.media.sha256);
         let obs = res.source(&src.selector);
         let st = check_staleness(src, &obs, media);
-        let node = vec![k.clone()];
+        let node = cx.source_nodes(k);
         match media {
             MediaObservation::Mismatch => cx.push(
                 Rule::Fig011,
@@ -2014,6 +2295,7 @@ fn fig012(cx: &mut Ctx<'_>) {
     let mut any = false;
     for (k, src) in &cx.doc.provenance.clone() {
         let Some(ev) = src.current() else { continue };
+        let node = cx.source_nodes(k);
         match &ev.audit {
             None if src.selector.app != App::Local => {
                 any = true;
@@ -2032,7 +2314,7 @@ fn fig012(cx: &mut Ctx<'_>) {
                         Rule::Fig012,
                         Severity::Error,
                         "UPSTREAM_ERROR",
-                        vec![k.clone()],
+                        node.clone(),
                         vec![metric(
                             "upstreamFindings",
                             errs as f64,
@@ -2048,7 +2330,7 @@ fn fig012(cx: &mut Ctx<'_>) {
                         Rule::Fig012,
                         Severity::Warning,
                         "UPSTREAM_WARNING",
-                        vec![k.clone()],
+                        node,
                         vec![metric(
                             "upstreamFindings",
                             warns as f64,
@@ -2065,36 +2347,125 @@ fn fig012(cx: &mut Ctx<'_>) {
     mark_applicable(cx, Rule::Fig012, any);
 }
 
+/// Placement identity: the page node that shows a panel and the panel's provenance key. Repeat
+/// instances share it; two groups placing one symbol do not.
+type Placement = (Id, Id);
+
+fn placement(cx: &Ctx<'_>, nid: &Id) -> Option<Placement> {
+    match cx.doc.nodes.get(nid)? {
+        SceneNode::LinkedPanel(p) => Some((cx.page_id(nid), p.source_id.clone())),
+        _ => None,
+    }
+}
+
+fn same_rect(a: &NormRect, b: &NormRect) -> bool {
+    [(a.x, b.x), (a.y, b.y), (a.w, b.w), (a.h, b.h)]
+        .iter()
+        .all(|(a, b)| (a - b).abs() <= 1e-6)
+}
+
+/// Region shown by a panel that declares itself a zoom inset of another one.
+struct Inset {
+    source: Placement,
+    rect: NormRect,
+    crop: NormRect,
+}
+
+/// `nid` as a legitimate inset: a strict crop of the very image its callout points at, on a
+/// `zoomSource` chain that ends at a root panel. Cycles have no original, so they never qualify.
+fn declared_inset(cx: &Ctx<'_>, nid: &Id) -> Option<Inset> {
+    let panel = |n: &Id| match cx.doc.nodes.get(n) {
+        Some(SceneNode::LinkedPanel(p)) => Some(p),
+        _ => None,
+    };
+    let me = panel(nid)?;
+    let zoom = me.zoom_source.as_ref()?;
+    let crop = me.crop_rect.filter(|c| c.w < 1.0 - 1e-6 || c.h < 1.0 - 1e-6)?;
+    let hash = |n: &Id| cx.current_media(n).map(|e| &e.media.sha256);
+    if hash(nid)? != hash(&zoom.panel_id)? {
+        return None;
+    }
+    // Showing exactly what the source shows is a copy, not a magnification.
+    if panel(&zoom.panel_id)?.crop_rect.is_some_and(|c| same_rect(&c, &crop)) {
+        return None;
+    }
+    let mut seen = BTreeSet::from([nid]);
+    let mut next = Some(&zoom.panel_id);
+    while let Some(n) = next {
+        if !seen.insert(n) {
+            return None;
+        }
+        next = panel(n)?.zoom_source.as_ref().map(|z| &z.panel_id);
+    }
+    Some(Inset {
+        source: placement(cx, &zoom.panel_id)?,
+        rect: zoom.rect_norm,
+        crop,
+    })
+}
+
+/// Sets of panels among `ids` (all showing one file) that duplicate each other. A declared inset
+/// is represented by its source, so it only conflicts with insets of the same region.
+fn duplicate_sets(cx: &Ctx<'_>, ids: &[Id]) -> Vec<BTreeSet<Id>> {
+    let mut originals = BTreeSet::new();
+    let mut regions: Vec<(BTreeSet<Id>, Vec<Inset>)> = Vec::new();
+    for id in ids {
+        let Some(inset) = declared_inset(cx, id) else {
+            originals.insert(id.clone());
+            continue;
+        };
+        let same = |o: &Inset| {
+            same_rect(&o.crop, &inset.crop)
+                || (o.source == inset.source && same_rect(&o.rect, &inset.rect))
+        };
+        let (hit, mut rest): (Vec<_>, Vec<_>) =
+            regions.into_iter().partition(|(_, m)| m.iter().any(same));
+        let mut merged = (BTreeSet::from([id.clone()]), vec![inset]);
+        for (ids, members) in hit {
+            merged.0.extend(ids);
+            merged.1.extend(members);
+        }
+        rest.push(merged);
+        regions = rest;
+    }
+    std::iter::once(originals)
+        .chain(regions.into_iter().map(|(ids, _)| ids))
+        .filter(|s| s.len() > 1)
+        .collect()
+}
+
 /// FIG-013 duplication screening of raster panels.
 fn fig013(cx: &mut Ctx<'_>) {
+    // Every distinct placement is screened; only repeat instances of one placement collapse.
     let mut rasters: Vec<(Id, HashHex)> = Vec::new();
-    for (k, n) in &cx.doc.nodes {
-        if let SceneNode::LinkedPanel(p) = n {
-            if let Some(ev) = cx
-                .doc
-                .provenance
-                .get(&p.source_id)
-                .and_then(|s| s.current())
-            {
-                if ev.media.mime == Mime::Png {
-                    rasters.push((k.clone(), ev.media.sha256.clone()));
-                }
-            }
+    let mut placements: BTreeSet<Placement> = BTreeSet::new();
+    for k in cx.doc.nodes.keys() {
+        let Some(at) = placement(cx, k) else { continue };
+        let Some(media) = cx.current_media(k).map(|e| &e.media) else {
+            continue;
+        };
+        if media.mime == Mime::Png && placements.insert(at) {
+            rasters.push((k.clone(), media.sha256.clone()));
         }
     }
-    if rasters.is_empty() {
+    let any = !rasters.is_empty();
+    if !any {
         return mark_applicable(cx, Rule::Fig013, false);
     }
     let mut by_hash: BTreeMap<&HashHex, Vec<Id>> = BTreeMap::new();
     for (k, h) in &rasters {
         by_hash.entry(h).or_default().push(k.clone());
     }
-    for ids in by_hash.values().filter(|v| v.len() > 1) {
+    let duplicates: Vec<BTreeSet<Id>> = by_hash
+        .values()
+        .flat_map(|ids| duplicate_sets(cx, ids))
+        .collect();
+    for ids in &duplicates {
         cx.push(
             Rule::Fig013,
             Severity::Error,
             "DUPLICATE",
-            ids.clone(),
+            ids.iter().cloned().collect(),
             vec![metric(
                 "score",
                 1.0,
@@ -2135,7 +2506,19 @@ fn fig013(cx: &mut Ctx<'_>) {
                     None,
                 );
             }
+            let hash_of: BTreeMap<&Id, &HashHex> = rasters.iter().map(|(k, h)| (k, h)).collect();
             for f in sc.scan(&rasters) {
+                // Scanners see bytes only: reuse of one file that the scene declares as a zoom
+                // inset was cleared above. Seams and matches between files always stand.
+                let ids: BTreeSet<&Id> = f.node_ids.iter().collect();
+                let files: BTreeSet<_> = ids.iter().map(|n| hash_of.get(n)).collect();
+                let one_file = ids.len() > 1 && files.len() == 1 && !files.contains(&None);
+                if !f.seam
+                    && one_file
+                    && !duplicates.iter().any(|d| ids.iter().all(|n| d.contains(*n)))
+                {
+                    continue;
+                }
                 let code = if f.seam { "SEAM" } else { "DUPLICATE" };
                 cx.push(
                     Rule::Fig013,
@@ -2288,7 +2671,9 @@ fn fig015(cx: &mut Ctx<'_>) {
             Some([w, h]) => (w as f64, h as f64),
             None => (src.render.width_mm, src.render.height_mm),
         };
-        let ratio = (p.width_mm / nw) / (p.height_mm / nh);
+        let (sx, sy) = cx.axis_scales(&nid);
+        let (cw, ch) = crop_of(p);
+        let ratio = (p.width_mm / (nw * cw)) / (p.height_mm / (nh * ch)) * (sx / sy);
         let d = (ratio - 1.0).abs();
         if gt(d, 0.03) {
             cx.push(
@@ -2420,18 +2805,13 @@ pub fn apply_fixes(
     }
     let spec = doc.spec();
     let tree = SceneTree::build(&doc)?;
-    let scale = |nid: &Id| -> f64 {
-        let mut s = doc
-            .nodes
-            .get(nid)
-            .and_then(|n| n.pose())
-            .map(|p| p.scale)
-            .unwrap_or(1.0);
-        for a in tree.ancestors(nid) {
-            s *= doc.nodes[&a].pose().map(|p| p.scale).unwrap_or(1.0);
-        }
-        s
+    // Same magnifications the audit saw: authored IDs name the first instance once expanded.
+    let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+    let (sdoc, stree, sgeom) = match &geom.expanded {
+        Some(x) => (&x.scene.doc, &x.tree, &x.geom),
+        None => (&doc, &tree, &geom),
     };
+    let scale = |nid: &Id| chain_scale(sdoc, stree, nid);
     let wanted: BTreeSet<&Id> = fix_ids.iter().collect();
     let mut nodes: BTreeMap<Id, SceneNode> = BTreeMap::new();
     let mut found = 0usize;
@@ -2505,7 +2885,6 @@ pub fn apply_fixes(
             }
             FixAction::Resequence => {
                 let mut panels: Vec<(Id, BoxMm)> = Vec::new();
-                let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
                 for nid in &tree.order {
                     if let Some(SceneNode::Group(g)) = doc.nodes.get(nid) {
                         if let Some(p) = &g.panel {
@@ -2549,7 +2928,10 @@ pub fn apply_fixes(
                             .and_then(|s| s.current())
                             .and_then(|e| e.media.native_px)
                         {
-                            p.height_mm = round_dp(p.width_mm * h as f64 / w as f64, 3);
+                            let (sx, sy) = axis_scales(sdoc, stree, sgeom, nid);
+                            let (cw, ch) = crop_of(p);
+                            let native = p.width_mm * h as f64 / w as f64;
+                            p.height_mm = round_dp(native * (ch / cw) * (sx / sy), 3);
                         }
                     }
                     nodes.insert(nid.clone(), n);

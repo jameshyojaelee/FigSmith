@@ -297,6 +297,76 @@ pub fn clean_svg_from_tree(
     Ok(out)
 }
 
+/// Path coordinate; a non-finite one must not leak `NaN` or `inf` into markup.
+fn fmt4(v: f32) -> String {
+    if v.is_finite() {
+        format!("{v:.4}")
+    } else {
+        "0".into()
+    }
+}
+
+/// Replace an SVG `<text>` fragment (plus any `<defs>` it needs) by glyph outlines in the same
+/// coordinates. Strokes become separate paths beneath the fills, so no `paint-order` is needed.
+pub fn outline_text_markup(fonts: &figsmith_pdf::FontBundle, text: &str) -> Option<String> {
+    fn hex(p: &usvg::Paint) -> Option<String> {
+        match p {
+            usvg::Paint::Color(c) => Some(format!("#{:02X}{:02X}{:02X}", c.red, c.green, c.blue)),
+            _ => None,
+        }
+    }
+    use fmt4 as num;
+    fn walk(g: &usvg::Group, strokes: &mut String, fills: &mut String) {
+        use std::fmt::Write as _;
+        use usvg::tiny_skia_path::PathSegment as S;
+        for n in g.children() {
+            match n {
+                usvg::Node::Group(c) => walk(c, strokes, fills),
+                usvg::Node::Text(t) => walk(t.flattened(), strokes, fills),
+                usvg::Node::Path(p) => {
+                    let Some(data) = p.data().clone().transform(p.abs_transform()) else {
+                        continue;
+                    };
+                    let mut d = String::new();
+                    for s in data.segments() {
+                        let _ = match s {
+                            S::MoveTo(a) => write!(d, "M{} {}", num(a.x), num(a.y)),
+                            S::LineTo(a) => write!(d, "L{} {}", num(a.x), num(a.y)),
+                            S::QuadTo(a, b) => {
+                                write!(d, "Q{} {} {} {}", num(a.x), num(a.y), num(b.x), num(b.y))
+                            }
+                            S::CubicTo(a, b, c) => write!(
+                                d,
+                                "C{} {} {} {} {} {}",
+                                num(a.x), num(a.y), num(b.x), num(b.y), num(c.x), num(c.y)
+                            ),
+                            S::Close => write!(d, "Z"),
+                        };
+                    }
+                    if let Some((s, h)) = p.stroke().and_then(|s| Some((s, hex(s.paint())?))) {
+                        let _ = write!(
+                            strokes,
+                            "<path d=\"{d}\" fill=\"none\" stroke=\"{h}\" stroke-width=\"{}\" stroke-linejoin=\"round\"/>",
+                            num(s.width().get())
+                        );
+                    }
+                    if let Some(h) = p.fill().and_then(|f| hex(f.paint())) {
+                        let _ = write!(fills, "<path d=\"{d}\" fill=\"{h}\"/>");
+                    }
+                }
+                usvg::Node::Image(_) => {}
+            }
+        }
+    }
+    let svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\" viewBox=\"0 0 1 1\">{text}</svg>"
+    );
+    let tree = fonts.parse_svg(&svg).ok()?;
+    let (mut strokes, mut fills) = (String::new(), String::new());
+    walk(tree.root(), &mut strokes, &mut fills);
+    (!fills.is_empty()).then_some(strokes + &fills)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -327,5 +397,13 @@ mod tests {
         )
         .unwrap_err();
         assert!(matches!(fallback_err, ExportError::Svg(_)));
+    }
+
+    #[test]
+    fn outline_coordinates_are_always_finite_numbers() {
+        for v in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(fmt4(v), "0");
+        }
+        assert_eq!(fmt4(-1.25), "-1.2500");
     }
 }

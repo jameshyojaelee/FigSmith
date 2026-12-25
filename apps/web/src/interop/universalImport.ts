@@ -8,6 +8,11 @@
 
 import { crc32 } from "../motion/zipStore";
 import type { GroupNode, Hex, Paint, Point, Run, SceneNode, ShapeNode, TextNode } from "../scene/types";
+import {
+  importVectorPdf,
+  type PdfSceneNode,
+  type PdfVectorImportOptions,
+} from "./pdfVectorImport";
 
 export const PT_TO_MM = 25.4 / 72;
 export const MM_TO_PT = 72 / 25.4;
@@ -2863,6 +2868,72 @@ export interface PdfMetadataReport {
   fallbackHint: string | null;
 }
 
+export interface PdfVectorImportEnvelope {
+  ok: boolean;
+  nodes: PdfSceneNode[];
+  widthMm: number;
+  heightMm: number;
+  pageCount: number;
+  pathCount: number;
+  textCount: number;
+  warnings: string[];
+  usedFallback: boolean;
+  error: string | null;
+}
+
+/**
+ * Route vector PDFs through the pure-TS `importVectorPdf` interpreter, returning a
+ * clean fallback envelope when 0 vector nodes are extracted or the PDF cannot be decoded.
+ */
+export function parsePdfToNodes(
+  input: Uint8Array | ArrayBuffer | string,
+  options: PdfVectorImportOptions = {},
+): PdfVectorImportEnvelope {
+  const bytes = toBytes(input) ?? new Uint8Array(0);
+  try {
+    const res = importVectorPdf(bytes, options);
+    if (res.nodes.length > 0) {
+      return {
+        ok: true,
+        nodes: res.nodes,
+        widthMm: res.widthMm,
+        heightMm: res.heightMm,
+        pageCount: res.stats.pageCount,
+        pathCount: res.stats.pathCount,
+        textCount: res.stats.textCount,
+        warnings: res.stats.warnings,
+        usedFallback: false,
+        error: null,
+      };
+    }
+    return {
+      ok: false,
+      nodes: [],
+      widthMm: res.widthMm,
+      heightMm: res.heightMm,
+      pageCount: res.stats.pageCount,
+      pathCount: 0,
+      textCount: 0,
+      warnings: res.stats.warnings,
+      usedFallback: true,
+      error: null,
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      nodes: [],
+      widthMm: 0,
+      heightMm: 0,
+      pageCount: 0,
+      pathCount: 0,
+      textCount: 0,
+      warnings: [],
+      usedFallback: true,
+      error: e instanceof Error ? e.message : String(e),
+    };
+  }
+}
+
 /** Inspect PDF physical MediaBox dimensions (mm), page count, and stream/font complexity. */
 export function inspectPdfMetadata(input: Uint8Array | ArrayBuffer | string): PdfMetadataReport {
   const bytes = toBytes(input) ?? new Uint8Array(0);
@@ -2924,29 +2995,34 @@ export function inspectPdfMetadata(input: Uint8Array | ArrayBuffer | string): Pd
   const hasXObjects = /\/XObject\b|\/Subtype\s*\/Image\b|\/Subtype\s*\/Form\b|\/Shading\b/.test(text);
   const isIllustratorHybrid = /Adobe Illustrator|AIPrivateData|%AI\d+/.test(text);
 
+  // Probe the native vector PDF importer so vector PDFs (including compressed / CID-font plots)
+  // route cleanly to editable vectors while raster-only / unreadable PDFs keep raster fallback.
+  const vecProbe = parsePdfToNodes(bytes);
   const needsFallback = hasEmbeddedFonts || hasXObjects || /\/FlateDecode\b/.test(text);
+  const canImportNativeVector = vecProbe.ok || !needsFallback;
+
   const fallbackReasons: string[] = [];
   if (hasEmbeddedFonts) fallbackReasons.push("embedded CID/Type0 fonts");
   if (hasXObjects) fallbackReasons.push("raster/form XObjects");
   if (/\/FlateDecode\b/.test(text)) fallbackReasons.push("compressed PDF streams");
 
-  const fallbackHint = needsFallback
-    ? `Detected ${fallbackReasons.join(", ")}. Render via OS/browser PDF engine or desktop vector rasterizer for 100% typographic fidelity.`
-    : null;
+  const fallbackHint = canImportNativeVector
+    ? vecProbe.warnings[0] ?? null
+    : `Detected ${fallbackReasons.join(", ")}. Render via OS/browser PDF engine or desktop vector rasterizer for 100% typographic fidelity.`;
 
   return {
     valid: true,
     pdfVersion,
-    pageCount,
-    widthMm: pages[0]?.widthMm ?? 0,
-    heightMm: pages[0]?.heightMm ?? 0,
+    pageCount: vecProbe.ok && vecProbe.pageCount > 0 ? vecProbe.pageCount : pageCount,
+    widthMm: vecProbe.ok && vecProbe.widthMm > 0 ? vecProbe.widthMm : (pages[0]?.widthMm ?? 0),
+    heightMm: vecProbe.ok && vecProbe.heightMm > 0 ? vecProbe.heightMm : (pages[0]?.heightMm ?? 0),
     pages,
-    hasVectorStreams,
-    hasTextStreams,
+    hasVectorStreams: hasVectorStreams || vecProbe.pathCount > 0,
+    hasTextStreams: hasTextStreams || vecProbe.textCount > 0,
     hasEmbeddedFonts,
     hasXObjects,
     isIllustratorHybrid,
-    importRecommendation: needsFallback ? "browser-raster-fallback" : "native-vector",
+    importRecommendation: canImportNativeVector ? "native-vector" : "browser-raster-fallback",
     fallbackHint,
   };
 }

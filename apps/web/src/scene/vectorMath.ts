@@ -1998,3 +1998,601 @@ export function booleanPaths(
   const contours = booleanPathsMulti(a, b, op, options);
   return contours[0] ?? [];
 }
+
+// -----------------------------------------------------------------------------
+// Polyline Flattening & Line/Cubic Intersection
+// -----------------------------------------------------------------------------
+
+export interface FlattenedPath {
+  points: Vec2[];
+  /** Parallel to `points`: true where the vertex is an authored anchor (not a curve sample). */
+  isAnchor: boolean[];
+}
+
+/**
+ * Adaptively flatten a path to a polyline whose deviation from the true curve stays within
+ * `flatnessMm`. Coincident neighbours are dropped; closed rings carry no duplicate end vertex.
+ */
+export function flattenPath(
+  anchors: readonly PathAnchor[],
+  closed: boolean,
+  flatnessMm = 0.01,
+): FlattenedPath {
+  const n = anchors.length;
+  const points: Vec2[] = [];
+  const isAnchor: boolean[] = [];
+  if (n === 0) return { points, isAnchor };
+
+  const push = (p: Vec2, anchor: boolean) => {
+    const last = points.length - 1;
+    if (last >= 0 && dist(points[last], p) <= 1e-6) {
+      if (anchor) isAnchor[last] = true;
+      return;
+    }
+    points.push(p);
+    isAnchor.push(anchor);
+  };
+
+  push([anchors[0].x, anchors[0].y], true);
+  const segCount = closed && n >= 2 ? n : n - 1;
+  for (let i = 0; i < segCount; i++) {
+    const [p0, c1, c2, p3] = segmentControls(anchors[i], anchors[(i + 1) % n]);
+    const samples: Vec2[] = [];
+    if (isSegmentStraight(p0, c1, c2, p3)) {
+      samples.push(p3);
+    } else {
+      // Bisect once up front: an S-shaped or looping cubic can have both controls near the chord.
+      const { left, right } = splitCubicAt(p0, c1, c2, p3, 0.5);
+      flattenCubicAdaptive(left[0], left[1], left[2], left[3], flatnessMm, samples);
+      flattenCubicAdaptive(right[0], right[1], right[2], right[3], flatnessMm, samples);
+    }
+    samples.forEach((p, k) => push(p, k === samples.length - 1));
+  }
+  while (closed && points.length > 1 && dist(points[0], points[points.length - 1]) <= 1e-6) {
+    points.pop();
+    isAnchor.pop();
+  }
+  return { points, isAnchor };
+}
+
+/** Real roots of `a t^3 + b t^2 + c t + d` inside `[lo, hi]`, ascending, found by bracketing between extrema. */
+function cubicRootsInRange(a: number, b: number, c: number, d: number, lo: number, hi: number, tol: number): number[] {
+  const f = (t: number) => ((a * t + b) * t + c) * t + d;
+  const stops: number[] = [lo];
+  const qa = 3 * a;
+  const qb = 2 * b;
+  if (Math.abs(qa) < 1e-14) {
+    if (Math.abs(qb) > 1e-14) stops.push(-c / qb);
+  } else {
+    const disc = qb * qb - 4 * qa * c;
+    if (disc >= 0) {
+      const s = Math.sqrt(disc);
+      stops.push((-qb - s) / (2 * qa), (-qb + s) / (2 * qa));
+    }
+  }
+  stops.push(hi);
+  const brackets = stops.filter((t) => t >= lo && t <= hi).sort((x, y) => x - y);
+  const roots: number[] = [];
+  const add = (t: number) => {
+    if (!roots.some((r) => Math.abs(r - t) < 1e-9)) roots.push(t);
+  };
+  for (const t of brackets) if (Math.abs(f(t)) <= tol) add(t);
+  for (let i = 0; i < brackets.length - 1; i++) {
+    let x0 = brackets[i];
+    let x1 = brackets[i + 1];
+    const f0 = f(x0);
+    if (f0 * f(x1) >= 0 || Math.abs(f0) <= tol || Math.abs(f(x1)) <= tol) continue;
+    for (let k = 0; k < 60; k++) {
+      const mid = (x0 + x1) / 2;
+      if (f(mid) * f0 > 0) x0 = mid;
+      else x1 = mid;
+    }
+    add((x0 + x1) / 2);
+  }
+  return roots.sort((x, y) => x - y);
+}
+
+/**
+ * Intersections of the straight segment `a -> b` with a cubic Bézier.
+ * `s` runs along the segment and `t` along the curve, both in `[0, 1]`.
+ */
+export function intersectSegmentCubic(
+  a: Vec2,
+  b: Vec2,
+  p0: Vec2,
+  c1: Vec2,
+  c2: Vec2,
+  p3: Vec2,
+  tolMm = 1e-6,
+): Array<{ s: number; t: number; point: Vec2 }> {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-12) return [];
+  // Degree-elevate straight segments so their parameter is linear in t.
+  const straight = isSegmentStraight(p0, c1, c2, p3);
+  const q1: Vec2 = straight ? [p0[0] + (p3[0] - p0[0]) / 3, p0[1] + (p3[1] - p0[1]) / 3] : c1;
+  const q2: Vec2 = straight ? [p0[0] + (2 * (p3[0] - p0[0])) / 3, p0[1] + (2 * (p3[1] - p0[1])) / 3] : c2;
+  const h = (p: Vec2) => ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / len;
+  const h0 = h(p0);
+  const h1 = h(q1);
+  const h2 = h(q2);
+  const h3 = h(p3);
+  // Curve lies along the segment's line: neighbouring segments report the shared vertices.
+  if (Math.max(Math.abs(h0), Math.abs(h1), Math.abs(h2), Math.abs(h3)) <= tolMm) return [];
+  const roots = cubicRootsInRange(-h0 + 3 * h1 - 3 * h2 + h3, 3 * h0 - 6 * h1 + 3 * h2, 3 * (h1 - h0), h0, 0, 1, tolMm);
+  const out: Array<{ s: number; t: number; point: Vec2 }> = [];
+  for (const t of roots) {
+    const point = evalCubic(p0, q1, q2, p3, t);
+    const s = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (len * len);
+    if (s < -tolMm / len || s > 1 + tolMm / len) continue;
+    out.push({ s: Math.max(0, Math.min(1, s)), t, point });
+  }
+  return out;
+}
+
+// -----------------------------------------------------------------------------
+// N-Region Boolean Arrangement
+// -----------------------------------------------------------------------------
+
+export interface PolygonRegion {
+  rings: ReadonlyArray<readonly Vec2[]>;
+  fillRule: "nonzero" | "evenodd";
+}
+
+/** Upper bound on input edges for one arrangement (keeps the UI thread responsive). */
+export const MAX_REGION_EDGES = 200_000;
+
+/** Signed crossings of rings around a point (nonzero winding number). */
+export function windingNumber(pt: Vec2, rings: ReadonlyArray<readonly Vec2[]>): number {
+  let w = 0;
+  for (const ring of rings) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[j];
+      const b = ring[i];
+      if (a[1] <= pt[1] === b[1] <= pt[1]) continue;
+      const x = a[0] + ((pt[1] - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+      if (x > pt[0]) w += b[1] > a[1] ? 1 : -1;
+    }
+  }
+  return w;
+}
+
+export function pointInRegion(pt: Vec2, region: PolygonRegion): boolean {
+  const w = windingNumber(pt, region.rings);
+  return region.fillRule === "evenodd" ? w % 2 !== 0 : w !== 0;
+}
+
+/**
+ * Boolean combination of any number of (possibly holed, self-overlapping) polygon regions.
+ *
+ * `keep` receives one inside/outside flag per region and decides whether that cell belongs to
+ * the result. Returns every boundary contour, largest first; outer contours have positive
+ * {@link polygonSignedArea}, holes negative, so the set fills correctly under either fill rule.
+ *
+ * Unlike {@link booleanPathsMulti} (one simple ring per operand) this keeps holes across chained
+ * operations. Side classification reads winding numbers off the snapped planar graph itself, so
+ * there is no sampling offset to tune for coincident or nearly coincident edges.
+ */
+export function combineRegions(
+  regions: readonly PolygonRegion[],
+  keep: (inside: readonly boolean[]) => boolean,
+): Vec2[][] {
+  const TOL = 1e-5;
+
+  // Snapped vertex registry
+  const verts: Vec2[] = [];
+  const cells = new Map<string, number[]>();
+  const CELL = TOL * 4;
+  const vertexId = (p: Vec2): number => {
+    const cx = Math.floor(p[0] / CELL);
+    const cy = Math.floor(p[1] / CELL);
+    for (let ix = cx - 1; ix <= cx + 1; ix++) {
+      for (let iy = cy - 1; iy <= cy + 1; iy++) {
+        const bucket = cells.get(`${ix},${iy}`);
+        if (!bucket) continue;
+        for (const id of bucket) if (dist(verts[id], p) <= TOL) return id;
+      }
+    }
+    const id = verts.length;
+    verts.push([p[0], p[1]]);
+    const key = `${cx},${cy}`;
+    const bucket = cells.get(key);
+    if (bucket) bucket.push(id);
+    else cells.set(key, [id]);
+    return id;
+  };
+
+  interface InEdge {
+    u: number;
+    v: number;
+    region: number;
+    cuts: number[];
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+  }
+  const edges: InEdge[] = [];
+  regions.forEach((region, r) => {
+    for (const ring of region.rings) {
+      const ids = ring.map(vertexId);
+      for (let i = 0; i < ids.length; i++) {
+        const u = ids[i];
+        const v = ids[(i + 1) % ids.length];
+        if (u === v) continue;
+        const a = verts[u];
+        const b = verts[v];
+        edges.push({
+          u, v, region: r, cuts: [],
+          minX: Math.min(a[0], b[0]) - TOL, maxX: Math.max(a[0], b[0]) + TOL,
+          minY: Math.min(a[1], b[1]) - TOL, maxY: Math.max(a[1], b[1]) + TOL,
+        });
+        if (edges.length > MAX_REGION_EDGES) {
+          throw new Error(`Path is too complex for this operation (more than ${MAX_REGION_EDGES} edges).`);
+        }
+      }
+    }
+  });
+  if (edges.length === 0) return [];
+
+  // Split edges at every crossing, T-junction and overlap endpoint
+  edges.sort((p, q) => p.minX - q.minX);
+  const touch = (e: InEdge, id: number) => {
+    if (id !== e.u && id !== e.v && perpDistToSegment(verts[id], verts[e.u], verts[e.v]) <= TOL) e.cuts.push(id);
+  };
+  for (let i = 0; i < edges.length; i++) {
+    const e = edges[i];
+    for (let j = i + 1; j < edges.length && edges[j].minX <= e.maxX; j++) {
+      const f = edges[j];
+      if (f.minY > e.maxY || f.maxY < e.minY) continue;
+      touch(e, f.u);
+      touch(e, f.v);
+      touch(f, e.u);
+      touch(f, e.v);
+      if (e.u === f.u || e.u === f.v || e.v === f.u || e.v === f.v) continue;
+      const a = verts[e.u];
+      const b = verts[e.v];
+      const c = verts[f.u];
+      const d = verts[f.v];
+      const rx = b[0] - a[0];
+      const ry = b[1] - a[1];
+      const sx = d[0] - c[0];
+      const sy = d[1] - c[1];
+      const den = rx * sy - ry * sx;
+      if (den === 0) continue;
+      const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den;
+      const w = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
+      if (t <= 0 || t >= 1 || w <= 0 || w >= 1) continue;
+      const id = vertexId([a[0] + rx * t, a[1] + ry * t]);
+      if (id !== e.u && id !== e.v) e.cuts.push(id);
+      if (id !== f.u && id !== f.v) f.cuts.push(id);
+    }
+  }
+
+  // Undirected planar edges (lo < hi) with the net traversal count per region
+  interface PlanarEdge {
+    lo: number;
+    hi: number;
+    net: Map<number, number>;
+  }
+  const planar = new Map<string, PlanarEdge>();
+  for (const e of edges) {
+    const a = verts[e.u];
+    const dx = verts[e.v][0] - a[0];
+    const dy = verts[e.v][1] - a[1];
+    const along = (id: number) => (verts[id][0] - a[0]) * dx + (verts[id][1] - a[1]) * dy;
+    const chain = [e.u, ...e.cuts.sort((p, q) => along(p) - along(q)), e.v];
+    for (let k = 0; k < chain.length - 1; k++) {
+      const u = chain[k];
+      const v = chain[k + 1];
+      if (u === v) continue;
+      const lo = Math.min(u, v);
+      const hi = Math.max(u, v);
+      const key = `${lo}|${hi}`;
+      let pe = planar.get(key);
+      if (!pe) {
+        pe = { lo, hi, net: new Map() };
+        planar.set(key, pe);
+      }
+      pe.net.set(e.region, (pe.net.get(e.region) ?? 0) + (u === lo ? 1 : -1));
+    }
+  }
+  const graph = [...planar.values()].filter((pe) => {
+    for (const [r, c] of pe.net) if (c === 0) pe.net.delete(r);
+    return pe.net.size > 0;
+  });
+
+  // Banded indexes so each ray only visits edges it can cross
+  const buildBands = (axis: 0 | 1) => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const pe of graph) {
+      lo = Math.min(lo, verts[pe.lo][axis], verts[pe.hi][axis]);
+      hi = Math.max(hi, verts[pe.lo][axis], verts[pe.hi][axis]);
+    }
+    const count = Math.max(1, Math.min(2048, Math.ceil(graph.length / 4)));
+    const size = Math.max(1e-9, (hi - lo) / count);
+    const bandOf = (v: number) => Math.max(0, Math.min(count - 1, Math.floor((v - lo) / size)));
+    const bands: PlanarEdge[][] = Array.from({ length: count }, () => []);
+    for (const pe of graph) {
+      const b0 = bandOf(verts[pe.lo][axis]);
+      const b1 = bandOf(verts[pe.hi][axis]);
+      for (let b = Math.min(b0, b1); b <= Math.max(b0, b1); b++) bands[b].push(pe);
+    }
+    return (v: number) => bands[bandOf(v)];
+  };
+  const bandY = buildBands(1);
+  const bandX = buildBands(0);
+
+  const winding = new Int32Array(regions.length);
+  const flags = (): boolean => {
+    const inside: boolean[] = new Array(regions.length);
+    for (let r = 0; r < regions.length; r++) {
+      inside[r] = regions[r].fillRule === "evenodd" ? winding[r] % 2 !== 0 : winding[r] !== 0;
+    }
+    return keep(inside);
+  };
+
+  interface HalfEdge {
+    from: number;
+    to: number;
+    angle: number;
+    used: boolean;
+  }
+  const boundary: HalfEdge[] = [];
+  const outgoing = new Map<number, HalfEdge[]>();
+  for (const pe of graph) {
+    const a = verts[pe.lo];
+    const b = verts[pe.hi];
+    const mx = (a[0] + b[0]) / 2;
+    const my = (a[1] + b[1]) / 2;
+    const steep = Math.abs(b[1] - a[1]) >= Math.abs(b[0] - a[0]);
+    // Cast along +x for steep edges and +y for shallow ones; `across` is the fixed coordinate.
+    const across = steep ? 1 : 0;
+    const along = steep ? 0 : 1;
+    const fixed = steep ? my : mx;
+    const start = steep ? mx : my;
+    winding.fill(0);
+    for (const other of steep ? bandY(my) : bandX(mx)) {
+      if (other === pe) continue;
+      const p = verts[other.lo];
+      const q = verts[other.hi];
+      if (p[across] <= fixed === q[across] <= fixed) continue;
+      const hit = p[along] + ((fixed - p[across]) / (q[across] - p[across])) * (q[along] - p[along]);
+      if (hit <= start) continue;
+      const sign = q[across] > p[across] === steep ? 1 : -1;
+      for (const [r, c] of other.net) winding[r] += sign * c;
+    }
+    const farSide = flags(); // +x (steep) or +y (shallow) side: does not see this edge
+    const ownSign = b[across] > a[across] === steep ? 1 : -1;
+    for (const [r, c] of pe.net) winding[r] += ownSign * c;
+    const nearSide = flags();
+    if (farSide === nearSide) continue;
+    // Direct the edge so the kept side is on its left (positive-area orientation).
+    // Steep edge pointing +y has its left on -x; shallow edge pointing +x has its left on +y.
+    const forward = steep ? b[1] > a[1] === nearSide : b[0] > a[0] === farSide;
+    const from = forward ? pe.lo : pe.hi;
+    const to = forward ? pe.hi : pe.lo;
+    const he: HalfEdge = {
+      from, to, used: false,
+      angle: Math.atan2(verts[to][1] - verts[from][1], verts[to][0] - verts[from][0]),
+    };
+    boundary.push(he);
+    const list = outgoing.get(from);
+    if (list) list.push(he);
+    else outgoing.set(from, [he]);
+  }
+
+  // Trace loops, hugging the interior (left) side at pinch vertices
+  const rings: Vec2[][] = [];
+  for (const first of boundary) {
+    if (first.used) continue;
+    const loop: Vec2[] = [];
+    let cur: HalfEdge | null = first;
+    let closedLoop = false;
+    while (cur) {
+      cur.used = true;
+      loop.push(verts[cur.from]);
+      const back = Math.atan2(verts[cur.from][1] - verts[cur.to][1], verts[cur.from][0] - verts[cur.to][0]);
+      let next: HalfEdge | null = null;
+      let bestTurn = Infinity;
+      for (const cand of outgoing.get(cur.to) ?? []) {
+        if (cand.used && cand !== first) continue;
+        let turn = back - cand.angle;
+        while (turn <= 1e-12) turn += 2 * Math.PI;
+        while (turn > 2 * Math.PI + 1e-12) turn -= 2 * Math.PI;
+        if (turn < bestTurn) {
+          bestTurn = turn;
+          next = cand;
+        }
+      }
+      closedLoop = next === first;
+      cur = closedLoop ? null : next;
+    }
+    if (!closedLoop) continue;
+    const cleaned = cleanupCollinear(loop);
+    if (cleaned.length >= 3 && Math.abs(polygonSignedArea(cleaned)) > 1e-5) rings.push(cleaned);
+  }
+  rings.sort((p, q) => Math.abs(polygonSignedArea(q)) - Math.abs(polygonSignedArea(p)));
+  return rings;
+}
+
+// -----------------------------------------------------------------------------
+// Stroke Geometry
+// -----------------------------------------------------------------------------
+
+export interface StrokeOutlineOptions {
+  /** Half the stroke width (mm). */
+  halfWidthMm: number;
+  cap: PathLineCap;
+  join: PathLineJoin;
+  /** Miter length / stroke width ratio above which a miter falls back to a bevel. */
+  miterLimit?: number;
+  flatnessMm?: number;
+}
+
+/**
+ * Cover a stroked polyline with positively oriented convex pieces (segment quads, joins, caps).
+ * The stroke's area is their nonzero union; pass them as one region to {@link combineRegions}.
+ */
+export function strokePieces(path: FlattenedPath, closed: boolean, opts: StrokeOutlineOptions): Vec2[][] {
+  const { halfWidthMm: hw, cap, join } = opts;
+  const miterLimit = opts.miterLimit ?? 10;
+  const flatness = opts.flatnessMm ?? 0.01;
+  const pts = path.points;
+  const n = pts.length;
+  const pieces: Vec2[][] = [];
+  if (hw <= 0 || n === 0) return pieces;
+
+  const add = (ring: Vec2[]) => {
+    const area = polygonSignedArea(ring);
+    if (Math.abs(area) < 1e-12) return;
+    pieces.push(area > 0 ? ring : ring.reverse());
+  };
+  const maxStep = 2 * Math.acos(Math.max(0, 1 - Math.min(1, flatness / hw)));
+  /** Fan from `from` to `to` (radians) around `c`, vertices on the true circle. */
+  const fan = (c: Vec2, from: number, to: number): Vec2[] => {
+    const steps = Math.max(1, Math.ceil(Math.abs(to - from) / Math.max(0.05, Math.min(Math.PI / 6, maxStep))));
+    const arc: Vec2[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = from + ((to - from) * i) / steps;
+      arc.push([c[0] + hw * Math.cos(a), c[1] + hw * Math.sin(a)]);
+    }
+    return arc;
+  };
+
+  if (n === 1) {
+    const [x, y] = pts[0];
+    if (cap === "round") add(fan(pts[0], 0, 2 * Math.PI).slice(0, -1));
+    else if (cap === "square") add([[x - hw, y - hw], [x + hw, y - hw], [x + hw, y + hw], [x - hw, y + hw]]);
+    return pieces;
+  }
+
+  const segCount = closed && n > 2 ? n : n - 1;
+  const dir: Vec2[] = [];
+  for (let i = 0; i < segCount; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % n];
+    const len = dist(a, b);
+    const d: Vec2 = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    dir.push(d);
+    const ox = -d[1] * hw;
+    const oy = d[0] * hw;
+    add([[a[0] + ox, a[1] + oy], [b[0] + ox, b[1] + oy], [b[0] - ox, b[1] - oy], [a[0] - ox, a[1] - oy]]);
+  }
+
+  const addJoin = (v: Vec2, d0: Vec2, d1: Vec2, authored: boolean) => {
+    const cross = d0[0] * d1[1] - d0[1] * d1[0];
+    const dot = d0[0] * d1[0] + d0[1] * d1[1];
+    const turn = Math.atan2(cross, dot);
+    if (Math.abs(turn) < 1e-9) return;
+    // The gap opens on the side away from the turn.
+    const side = turn > 0 ? -1 : 1;
+    const p0: Vec2 = [v[0] - d0[1] * hw * side, v[1] + d0[0] * hw * side];
+    const p1: Vec2 = [v[0] - d1[1] * hw * side, v[1] + d1[0] * hw * side];
+    // Gentle turns between curve samples are mitered (the tip lies on the smooth offset's tangents);
+    // sharp turns are corners whether authored or created where contours cross.
+    const isCorner = Math.abs(turn) > (authored ? Math.PI / 12 : Math.PI / 6);
+    const kind: PathLineJoin = isCorner ? join : "miter";
+    if (kind === "round") {
+      const a0 = Math.atan2(p0[1] - v[1], p0[0] - v[0]);
+      add([v, ...fan(v, a0, a0 + turn)]);
+      return;
+    }
+    const cosHalf = Math.cos(turn / 2);
+    if (kind === "miter" && cosHalf > 1e-6 && 1 / cosHalf <= miterLimit) {
+      const mx = (p0[0] + p1[0]) / 2 - v[0];
+      const my = (p0[1] + p1[1]) / 2 - v[1];
+      const k = 1 / (cosHalf * cosHalf);
+      add([v, p0, [v[0] + mx * k, v[1] + my * k], p1]);
+      return;
+    }
+    add([v, p0, p1]);
+  };
+  if (closed && n > 2) {
+    for (let i = 0; i < n; i++) addJoin(pts[i], dir[(i - 1 + n) % n], dir[i], path.isAnchor[i]);
+    return pieces;
+  }
+  for (let i = 1; i < segCount; i++) addJoin(pts[i], dir[i - 1], dir[i], path.isAnchor[i]);
+
+  const addCap = (v: Vec2, d: Vec2) => {
+    // `d` points outward from the path end
+    if (cap === "round") {
+      const a = Math.atan2(d[1], d[0]);
+      add(fan(v, a - Math.PI / 2, a + Math.PI / 2));
+    } else if (cap === "square") {
+      const ox = -d[1] * hw;
+      const oy = d[0] * hw;
+      const ex = d[0] * hw;
+      const ey = d[1] * hw;
+      add([
+        [v[0] + ox, v[1] + oy], [v[0] + ox + ex, v[1] + oy + ey],
+        [v[0] - ox + ex, v[1] - oy + ey], [v[0] - ox, v[1] - oy],
+      ]);
+    }
+  };
+  addCap(pts[0], [-dir[0][0], -dir[0][1]]);
+  addCap(pts[n - 1], dir[segCount - 1]);
+  return pieces;
+}
+
+/** One painted dash. `closed` only when the paint runs unbroken around a closed path. */
+export interface DashPiece extends FlattenedPath {
+  closed: boolean;
+}
+
+/**
+ * Split a flattened path into its painted dashes (`dashMm` alternates on/off lengths). On a closed
+ * path, paint that runs through the start vertex stays one dash, so it is joined there, not capped.
+ */
+export function dashPath(path: FlattenedPath, closed: boolean, dashMm: readonly number[], maxDashes = 4096): DashPiece[] {
+  if (path.points.length === 0) return [];
+  const pattern = dashMm.length % 2 === 1 ? [...dashMm, ...dashMm] : [...dashMm];
+  const period = pattern.reduce((s, v) => s + v, 0);
+  if (pattern.length === 0 || !(period > 0)) return [{ ...path, closed }];
+  const pts = closed && path.points.length > 1 ? [...path.points, path.points[0]] : path.points;
+  const anchors = closed ? [...path.isAnchor, path.isAnchor[0]] : path.isAnchor;
+  const out: DashPiece[] = [];
+  let idx = 0;
+  let left = pattern[0];
+  let cur: DashPiece | null = { points: [pts[0]], isAnchor: [false], closed: false };
+  const extend = (p: Vec2, anchor: boolean) => {
+    if (!cur || dist(cur.points[cur.points.length - 1], p) <= 1e-9) return;
+    cur.points.push(p);
+    cur.isAnchor.push(anchor);
+  };
+  const flush = () => {
+    if (cur) out.push(cur);
+    if (out.length > maxDashes) throw new Error(`Dash pattern yields more than ${maxDashes} dashes.`);
+    cur = null;
+  };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const len = dist(a, b);
+    let pos = 0;
+    while (len - pos > left) {
+      pos += left;
+      const p: Vec2 = [a[0] + ((b[0] - a[0]) * pos) / len, a[1] + ((b[1] - a[1]) * pos) / len];
+      if (cur) {
+        extend(p, false);
+        flush();
+      } else {
+        cur = { points: [p], isAnchor: [false], closed: false };
+      }
+      idx = (idx + 1) % pattern.length;
+      left = pattern[idx];
+    }
+    left -= len - pos;
+    extend(b, anchors[i + 1]);
+  }
+  if (closed && cur) {
+    if (out.length === 0) return [{ ...path, closed: true }]; // the first dash never ended
+    // The path starts painted, so the last dash runs on into the first
+    out[0] = { points: [...cur.points, ...out[0].points.slice(1)], isAnchor: [...cur.isAnchor, ...out[0].isAnchor.slice(1)], closed: false };
+    return out;
+  }
+  flush();
+  return out;
+}

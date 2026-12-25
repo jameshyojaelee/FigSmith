@@ -5,8 +5,8 @@ import { mm3, roundAway } from "./canonical";
 import { iconHeight, parentMap } from "./geometry";
 import { JOURNAL_SPECS, artboardFor, themeFor } from "./registry";
 import type {
-  ColorEncoding, ColorRamp, ConnectorKind, ConnectorNode, Edit, FigSmithDocV1, GroupNode, IconNode, Id, LabwareKind, LabwareNode, MicroplateNode,
-  Paint, ParametricDnaNode, ParametricMembraneNode, PathAnchor, PathLineCap, PathLineJoin, PlateFormat, Point, Preset, Run, SceneNode, ShapeNode, Spine, StrokeMarker, TextNode, VectorPathNode, Well,
+  ArtboardSpec, BlendMode, ColorEncoding, ColorRamp, ConnectorKind, ConnectorNode, Edit, ExtraStroke, FigSmithDocV1, FillGradient, FillPattern, FillRule, GroupNode, IconNode, Id, LabwareKind, LabwareNode, MicroplateNode,
+  Paint, ParametricDnaNode, ParametricMembraneNode, PathAnchor, PathLineCap, PathLineJoin, PlateFormat, Point, Preset, RepeatSpec, Run, SceneNode, ShapeNode, Spine, StrokeMarker, SubPath, TextNode, VectorPathNode, Well,
 } from "./types";
 import type { CatalogIcon } from "../catalog/catalog";
 
@@ -97,10 +97,39 @@ export function makeLabware(doc: FigSmithDocV1, origin: Point, kind: LabwareKind
   const [w, h] = kind === "dish" ? [22, 8] : kind === "flask" ? [14, 18] : kind === "beaker" ? [12, 14] : kind === "syringe" ? [5, 22] : [7, 20];
   return { ...base(id), ...pose(origin), type: "labware", kind, widthMm: w, heightMm: h, fraction: 0.55, liquid: "slot1" };
 }
-export function makeText(doc: FigSmithDocV1, origin: Point, runs: Run[] | string, fontPt?: number, align: TextNode["align"] = "left"): TextNode {
+export function makeText(
+  doc: FigSmithDocV1,
+  origin: Point,
+  runs: Run[] | string,
+  fontPt?: number,
+  align: TextNode["align"] = "left",
+  opts?: {
+    fontFamily?: string;
+    boxWidthMm?: number;
+    lineHeight?: number;
+    letterSpacingEm?: number;
+    pathId?: Id;
+    pathOffset?: number;
+    haloHex?: string;
+    haloPt?: number;
+    outlined?: boolean;
+    blendMode?: BlendMode;
+  },
+): TextNode {
   const id = uniqueId(doc, "text");
   const r: Run[] = typeof runs === "string" ? [{ text: runs, bold: false, italic: false, baseline: "normal", ink: "#000000" }] : runs;
-  return { ...base(id), ...pose(origin), type: "text", runs: r, fontPt: fontPt ?? JOURNAL_SPECS[doc.journalPreset].bodyPt, align };
+  const node: TextNode = { ...base(id), ...pose(origin), type: "text", runs: r, fontPt: fontPt ?? JOURNAL_SPECS[doc.journalPreset].bodyPt, align };
+  if (opts?.fontFamily) node.fontFamily = opts.fontFamily;
+  if (opts?.boxWidthMm !== undefined) node.boxWidthMm = mm3(opts.boxWidthMm);
+  if (opts?.lineHeight !== undefined) node.lineHeight = opts.lineHeight;
+  if (opts?.letterSpacingEm !== undefined) node.letterSpacingEm = opts.letterSpacingEm;
+  if (opts?.pathId) node.pathId = opts.pathId;
+  if (opts?.pathOffset !== undefined) node.pathOffset = opts.pathOffset;
+  if (opts?.haloHex) node.haloHex = opts.haloHex.toUpperCase();
+  if (opts?.haloPt !== undefined) node.haloPt = opts.haloPt;
+  if (opts?.outlined !== undefined) node.outlined = opts.outlined;
+  if (opts?.blendMode && opts.blendMode !== "normal") node.blendMode = opts.blendMode;
+  return node;
 }
 export function makeShape(
   doc: FigSmithDocV1,
@@ -108,7 +137,19 @@ export function makeShape(
   kind: ShapeNode["kind"],
   w: number,
   h: number,
-  opts?: { sides?: number; innerRadiusRatio?: number; cornerRadiusMm?: number; fill?: Paint | null; stroke?: Paint | null; strokePt?: number; dash?: number[] },
+  opts?: {
+    sides?: number;
+    innerRadiusRatio?: number;
+    cornerRadiusMm?: number;
+    fill?: Paint | null;
+    fillGradient?: FillGradient;
+    fillPattern?: FillPattern;
+    stroke?: Paint | null;
+    strokePt?: number;
+    extraStrokes?: ExtraStroke[];
+    dash?: number[];
+    blendMode?: BlendMode;
+  },
 ): ShapeNode {
   const id = uniqueId(doc, kind);
   const defaultFill = kind === "line" || kind === "bracket" ? null : "#F1F5F9";
@@ -130,7 +171,11 @@ export function makeShape(
     node.innerRadiusRatio = opts?.innerRadiusRatio ?? 0.45;
   }
   if (opts?.cornerRadiusMm !== undefined && opts.cornerRadiusMm > 0) node.cornerRadiusMm = mm3(opts.cornerRadiusMm);
+  if (opts?.fillGradient) node.fillGradient = opts.fillGradient;
+  if (opts?.fillPattern) node.fillPattern = opts.fillPattern;
+  if (opts?.extraStrokes && opts.extraStrokes.length > 0) node.extraStrokes = opts.extraStrokes;
   if (opts?.dash && opts.dash.length > 0) node.dash = opts.dash;
+  if (opts?.blendMode && opts.blendMode !== "normal") node.blendMode = opts.blendMode;
   return node;
 }
 
@@ -142,13 +187,19 @@ export function makeVectorPath(
     name?: string;
     closed?: boolean;
     fill?: Paint | null;
+    fillGradient?: FillGradient;
+    fillPattern?: FillPattern;
     stroke?: Paint | null;
     strokePt?: number;
+    extraStrokes?: ExtraStroke[];
     dash?: number[];
     lineCap?: PathLineCap;
     lineJoin?: PathLineJoin;
     markerStart?: StrokeMarker;
     markerEnd?: StrokeMarker;
+    subpaths?: SubPath[];
+    fillRule?: FillRule;
+    blendMode?: BlendMode;
   },
 ): VectorPathNode {
   const id = uniqueId(doc, "path");
@@ -180,11 +231,19 @@ export function makeVectorPath(
     stroke: opts?.stroke !== undefined ? normPaint(opts.stroke) : "stroke",
     strokePt: opts?.strokePt ?? 1.0,
   };
+  if (opts?.fillGradient) node.fillGradient = opts.fillGradient;
+  if (opts?.fillPattern) node.fillPattern = opts.fillPattern;
+  if (opts?.extraStrokes && opts.extraStrokes.length > 0) node.extraStrokes = opts.extraStrokes;
   if (opts?.dash && opts.dash.length > 0) node.dash = opts.dash.map((d) => mm3(d));
   if (opts?.lineCap) node.lineCap = opts.lineCap;
   if (opts?.lineJoin) node.lineJoin = opts.lineJoin;
   if (opts?.markerStart && opts.markerStart !== "none") node.markerStart = opts.markerStart;
   if (opts?.markerEnd && opts.markerEnd !== "none") node.markerEnd = opts.markerEnd;
+  if (opts?.subpaths && opts.subpaths.length > 0) {
+    node.subpaths = opts.subpaths.map((sp) => ({ anchors: sp.anchors.map(normAnchor), closed: sp.closed }));
+  }
+  if (opts?.fillRule) node.fillRule = opts.fillRule;
+  if (opts?.blendMode && opts.blendMode !== "normal") node.blendMode = opts.blendMode;
   return node;
 }
 export function makeConnector(
@@ -213,6 +272,38 @@ export function makeConnector(
 export function makePanel(doc: FigSmithDocV1, origin: Point, w: number, h: number, letter: string): GroupNode {
   const id = uniqueId(doc, "panel");
   return { ...base(id), ...pose(origin), type: "group", children: [], panel: { frame: { x: 0, y: 0, w: mm3(w), h: mm3(h) }, letter, labelPt: JOURNAL_SPECS[doc.journalPreset].labelPt, offsetMm: [1.5, 4] } };
+}
+
+export function makeSymbolInstance(
+  doc: FigSmithDocV1,
+  symbolRef: Id,
+  origin: Point,
+  opts?: { repeat?: RepeatSpec; name?: string },
+): GroupNode {
+  const id = uniqueId(doc, "sym");
+  const node: GroupNode = { ...base(id), name: opts?.name ?? id, ...pose(origin), type: "group", children: [], panel: null, symbolRef };
+  if (opts?.repeat) node.repeat = opts.repeat;
+  return node;
+}
+
+export function makeArtboardSpec(
+  id: Id,
+  name: string,
+  originMm: Point,
+  preset: Preset = "nature-2col",
+  heightMm = 135,
+): ArtboardSpec {
+  const ab = artboardFor(preset, heightMm);
+  return {
+    id,
+    name,
+    preset,
+    originMm: [mm3(originMm[0]), mm3(originMm[1])],
+    widthMm: ab.widthMm,
+    heightMm: ab.heightMm,
+    bleedMm: ab.bleedMm,
+    backgroundHex: ab.backgroundHex,
+  };
 }
 
 /** Row-major multi-panel plate (create_journal_plate semantics). */

@@ -1,5 +1,8 @@
 // Illustrator-grade interactive vector tool state machine & pointer/keyboard controller.
 // Pure, framework-agnostic TypeScript module matching PRO_EXPANSION_CONTRACT.md.
+import { nearestPointOnNode, type PathLikeNode } from "../scene/compoundOps";
+import { apply, IDENTITY, invert, localFlipMatrix, poseMatrix, type Mat } from "../scene/geometry";
+import type { Box, Pose } from "../scene/types";
 
 export type Point2D = [number, number];
 
@@ -53,7 +56,11 @@ export type VectorToolId =
   | "shape_star"
   | "shape_rounded_rect"
   | "shape_bracket"
-  | "shape_callout";
+  | "shape_callout"
+  | "scissors"
+  | "knife"
+  | "shape_builder"
+  | "free_transform";
 
 export interface PointerModifiers {
   shift?: boolean;
@@ -104,6 +111,57 @@ export interface ShapeDrawPreviewGeometry {
   cornerRadiusMm: number;
   anchors: PathAnchor[];
   closed: boolean;
+}
+
+/** Where the scissors would cut if clicked now. */
+export interface ScissorsHoverPreview {
+  nodeId: string;
+  point: Point2D;
+  /** The cut lands on an existing anchor. */
+  atAnchor: boolean;
+}
+
+export interface KnifePreviewGeometry {
+  active: boolean;
+  points: Point2D[];
+  /** Alt held: the cut is one straight line. */
+  straight: boolean;
+}
+
+export interface ShapeBuilderPreviewGeometry {
+  active: boolean;
+  mode: "merge" | "punch";
+  points: Point2D[];
+}
+
+export type FreeTransformHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
+export type FreeTransformMode = "move" | "scale" | "skew" | "rotate";
+
+/** Path target for Scissors with optional parent world matrix (`IDENTITY` for top-level nodes). */
+export type ScissorsCutTarget = PathLikeNode & { parentMatrix?: Mat };
+
+/** Node and local box (scene/geometry.ts `localBox`) for Free Transform. */
+export interface FreeTransformTarget extends Pose {
+  id: string;
+  locked?: boolean;
+  localBox: Box;
+  /** Parent group/panel world matrix (`IDENTITY` for top-level nodes). */
+  parentMatrix?: Mat;
+}
+
+/** Validator-safe pose fields to spread onto the node. */
+export type PosePatch = Pick<Pose, "originMm" | "rotationDeg"> &
+  Required<Pick<Pose, "scaleX" | "scaleY">> &
+  Partial<Pick<Pose, "skewXDeg" | "skewYDeg">>;
+
+export interface FreeTransformPreviewGeometry {
+  active: boolean;
+  nodeId: string;
+  mode: FreeTransformMode | null;
+  handle: FreeTransformHandle | null;
+  handles: Array<{ id: FreeTransformHandle; point: Point2D }>;
+  /** Transformed corners: nw, ne, se, sw. */
+  outline: [Point2D, Point2D, Point2D, Point2D];
 }
 
 export type DirectSelectHit =
@@ -211,6 +269,16 @@ export type VectorToolAction =
   | { kind: "commit_path"; node: VectorPathNodeSpec; meta?: { shapeKind?: ShapeDrawKind; sides?: number; innerRadiusRatio?: number; cornerRadiusMm?: number } }
   | { kind: "update_path"; node: VectorPathNodeSpec; commit: boolean }
   | { kind: "eyedropper_sample"; patch: EyedropperStylePatch }
+  /** Run `scissorsSplitAtPoint` on the node. */
+  | { kind: "scissors_cut"; nodeId: string; pointMm: Point2D }
+  /** Run `knifeSlicePath` on each selected (or crossed) node. */
+  | { kind: "knife_cut"; polylineMm: Point2D[] }
+  /** Run `shapeBuilderMerge` on the selected nodes. */
+  | { kind: "shape_builder_merge"; polylineMm: Point2D[] }
+  /** Run `shapeBuilderPunch` on the selected nodes. */
+  | { kind: "shape_builder_punch"; pointMm: Point2D }
+  /** Spread `patch` onto the node; preview while `commit` is false. */
+  | { kind: "free_transform"; nodeId: string; patch: PosePatch; commit: boolean }
   | { kind: "cancel" };
 
 export interface ToolPointerContext {
@@ -222,6 +290,10 @@ export interface ToolPointerContext {
   hoveredNode?: SampleableNode | null;
   /** Optional document theme for resolving slot1..slot6 paints in Eyedropper. */
   theme?: PaletteThemeLike | null;
+  /** Paths the scissors may cut (each with optional `parentMatrix`), back to front. */
+  cutTargets?: readonly ScissorsCutTarget[];
+  /** Node being free-transformed (with optional `parentMatrix`). */
+  transformTarget?: FreeTransformTarget | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -239,6 +311,10 @@ function dist(a: Point2D, b: Point2D): number {
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
+}
+
+function isFinitePoint(p: Point2D): boolean {
+  return Number.isFinite(p[0]) && Number.isFinite(p[1]);
 }
 
 /** Constrain vector (from -> to) to the nearest 45-degree increment while keeping length. */
@@ -1005,10 +1081,180 @@ export const VECTOR_TOOL_SHORTCUTS: Readonly<Record<string, VectorToolId>> = {
   b: "pencil",
   a: "direct_select",
   i: "eyedropper",
+  e: "free_transform",
 };
 
-export function toolForShortcut(key: string): VectorToolId | null {
-  return VECTOR_TOOL_SHORTCUTS[key.toLowerCase()] ?? null;
+/** Illustrator's ⇧-letter tools. */
+export const VECTOR_TOOL_SHIFT_SHORTCUTS: Readonly<Record<string, VectorToolId>> = {
+  c: "scissors",
+  k: "knife",
+  m: "shape_builder",
+};
+
+/** Tool for a key press; undefined modifiers behave as a plain, unmodified key. */
+export function toolForShortcut(key: string, mods: PointerModifiers = {}): VectorToolId | null {
+  if (mods.meta || mods.ctrl || mods.alt) return null;
+  const table = mods.shift ? VECTOR_TOOL_SHIFT_SHORTCUTS : VECTOR_TOOL_SHORTCUTS;
+  const k = key.toLowerCase();
+  return Object.hasOwn(table, k) ? table[k] : null;
+}
+
+// ---------------------------------------------------------------------------
+// Free Transform Math (Pure)
+// ---------------------------------------------------------------------------
+
+/** Handle positions as fractions of the local box. */
+const HANDLE_FRACTIONS: ReadonlyArray<readonly [FreeTransformHandle, number, number]> = [
+  ["nw", 0, 0], ["n", 0.5, 0], ["ne", 1, 0], ["e", 1, 0.5], ["se", 1, 1], ["s", 0.5, 1], ["sw", 0, 1], ["w", 0, 0.5],
+];
+
+const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
+
+function targetToParent(t: FreeTransformTarget, local: Point2D): Point2D {
+  return apply(poseMatrix(t), apply(localFlipMatrix(t.localBox, t.flipX, t.flipY), local));
+}
+
+function targetToWorld(t: FreeTransformTarget, local: Point2D): Point2D {
+  const inParent = targetToParent(t, local);
+  return t.parentMatrix ? apply(t.parentMatrix, inParent) : inParent;
+}
+
+/** Handle positions of a target in world mm (accounting for `parentMatrix` when set). */
+export function freeTransformHandles(t: FreeTransformTarget): Array<{ id: FreeTransformHandle; point: Point2D }> {
+  const b = t.localBox;
+  return HANDLE_FRACTIONS.map(([id, fx, fy]) => ({ id, point: targetToWorld(t, [b.x + b.w * fx, b.y + b.h * fy]) }));
+}
+
+/**
+ * Pose after dragging from `start` to `now` (both in the target's parent-local mm frame).
+ * - scale: opposite handle stays fixed; `shift` keeps proportions, `alt` scales about the centre
+ * - skew: an edge handle slides along its own edge; `alt` skews about the centre
+ * - rotate: about the centre; `shift` snaps to 45°
+ * - move: `shift` constrains to 45° directions
+ * Returns null when the pose would be degenerate or not finite (the caller keeps the last good one).
+ */
+export function freeTransformPose(
+  t: FreeTransformTarget,
+  mode: FreeTransformMode,
+  handle: FreeTransformHandle | null,
+  start: Point2D,
+  now: Point2D,
+  mods: PointerModifiers = {},
+): PosePatch | null {
+  if (!isFinitePoint(start) || !isFinitePoint(now)) return null;
+  const b = t.localBox;
+  const next = {
+    originMm: [t.originMm[0], t.originMm[1]] as Point2D,
+    rotationDeg: t.rotationDeg,
+    scaleX: t.scaleX ?? 1,
+    scaleY: t.scaleY ?? 1,
+    skewXDeg: t.skewXDeg ?? 0,
+    skewYDeg: t.skewYDeg ?? 0,
+  };
+  /** Local point that must not move. */
+  let pivot: Point2D = [b.x + b.w / 2, b.y + b.h / 2];
+
+  if (mode === "move") {
+    const to = mods.shift ? constrainAngle45(start, now) : now;
+    next.originMm = [next.originMm[0] + to[0] - start[0], next.originMm[1] + to[1] - start[1]];
+  } else if (mode === "rotate") {
+    const c = targetToParent(t, pivot);
+    const a0 = Math.atan2(start[1] - c[1], start[0] - c[0]);
+    const a1 = Math.atan2(now[1] - c[1], now[0] - c[0]);
+    let deg = t.rotationDeg + ((a1 - a0) * 180) / Math.PI;
+    if (mods.shift) deg = Math.round(deg / 45) * 45;
+    next.rotationDeg = deg;
+  } else {
+    const spec = HANDLE_FRACTIONS.find(([id]) => id === handle);
+    if (!spec) return null;
+    const [, fx, fy] = spec;
+    const grab: Point2D = [b.x + b.w * fx, b.y + b.h * fy];
+    if (!mods.alt) pivot = [b.x + b.w * (1 - fx), b.y + b.h * (1 - fy)];
+    const flip = localFlipMatrix(b, t.flipX, t.flipY);
+    const g = apply(flip, grab);
+    const p = apply(flip, pivot);
+    const arm: Point2D = [g[0] - p[0], g[1] - p[1]];
+    const grabParent = targetToParent(t, grab);
+    const pivotParent = targetToParent(t, pivot);
+    // Where the handle should end up, relative to the pivot (keeps the initial grab offset)
+    const goal: Point2D = [grabParent[0] + now[0] - start[0] - pivotParent[0], grabParent[1] + now[1] - start[1] - pivotParent[1]];
+    if (mode === "scale") {
+      const unscaled = invert(poseMatrix({ ...t, originMm: [0, 0], scaleX: 1, scaleY: 1 }));
+      const q = apply(unscaled, goal);
+      const movesX = fx !== 0.5 && Math.abs(arm[0]) > 1e-9;
+      const movesY = fy !== 0.5 && Math.abs(arm[1]) > 1e-9;
+      if (!movesX && !movesY) return null;
+      let kx = movesX ? q[0] / arm[0] / next.scaleX : 1;
+      let ky = movesY ? q[1] / arm[1] / next.scaleY : 1;
+      if (mods.shift) {
+        const k = !movesY ? kx : !movesX ? ky : Math.abs(kx - 1) > Math.abs(ky - 1) ? kx : ky;
+        kx = k;
+        ky = k;
+      }
+      // Stop at a sliver instead of crossing over into a mirrored pose
+      next.scaleX = clamp(next.scaleX * Math.max(kx, 0.01), 0.0001, 1000);
+      next.scaleY = clamp(next.scaleY * Math.max(ky, 0.01), 0.0001, 1000);
+    } else {
+      const unrotated = invert(poseMatrix({ originMm: [0, 0], rotationDeg: t.rotationDeg, scale: 1 }));
+      const q = apply(unrotated, goal);
+      const deg = (v: number) => clamp((Math.atan(v) * 180) / Math.PI, -80, 80);
+      const alongX = fx === 0.5 && Math.abs(arm[1]) > 1e-9;
+      const alongY = fy === 0.5 && Math.abs(arm[0]) > 1e-9;
+      if (alongX) next.skewXDeg = deg(q[0] / (arm[1] * t.scale * next.scaleY));
+      else if (alongY) next.skewYDeg = deg(q[1] / (arm[0] * t.scale * next.scaleX));
+      else return null;
+    }
+  }
+
+  next.scaleX = round6(next.scaleX);
+  next.scaleY = round6(next.scaleY);
+  next.skewXDeg = round3(next.skewXDeg);
+  next.skewYDeg = round3(next.skewYDeg);
+  next.rotationDeg = round3(((((next.rotationDeg + 180) % 360) + 360) % 360) - 180);
+  if (next.rotationDeg >= 180) next.rotationDeg -= 360;
+  const shear = Math.tan((next.skewXDeg * Math.PI) / 180) * Math.tan((next.skewYDeg * Math.PI) / 180);
+  if (!(1 - shear > 0.06)) return null; // validate.ts rejects near-singular skews at 0.05
+
+  if (mode !== "move") {
+    // Solve for the origin last so the pivot holds despite rounding of the other fields
+    const want = targetToParent(t, pivot);
+    const got = targetToParent({ ...t, ...next, originMm: [0, 0] }, pivot);
+    next.originMm = [want[0] - got[0], want[1] - got[1]];
+  }
+  const { skewXDeg, skewYDeg, ...patch } = next;
+  const originMm: Point2D = [round3(next.originMm[0]), round3(next.originMm[1])];
+  if (![...originMm, next.rotationDeg, next.scaleX, next.scaleY, skewXDeg, skewYDeg].every(Number.isFinite)) return null;
+  return {
+    ...patch,
+    originMm,
+    ...(skewXDeg !== 0 || t.skewXDeg !== undefined ? { skewXDeg } : {}),
+    ...(skewYDeg !== 0 || t.skewYDeg !== undefined ? { skewYDeg } : {}),
+  };
+}
+
+/** Pick the drag mode under the world pointer: a handle (⌘/Ctrl on an edge skews), inside to move, just outside a corner to rotate. */
+export function hitFreeTransform(
+  t: FreeTransformTarget,
+  pt: Point2D,
+  tolMm: number,
+  mods: PointerModifiers = {},
+): { mode: FreeTransformMode; handle: FreeTransformHandle | null } | null {
+  if (!isFinitePoint(pt)) return null;
+  const parentMat = t.parentMatrix ?? IDENTITY;
+  const det = parentMat[0] * parentMat[3] - parentMat[1] * parentMat[2];
+  if (Math.abs(det) < 1e-12) return null;
+  const handles = freeTransformHandles(t).map((h) => ({ ...h, d: dist(h.point, pt) })).sort((a, b) => a.d - b.d);
+  const near = handles[0];
+  if (near.d <= tolMm) {
+    const edge = near.id.length === 1;
+    return { mode: edge && (mods.meta || mods.ctrl) ? "skew" : "scale", handle: near.id };
+  }
+  const b = t.localBox;
+  const ptParent = t.parentMatrix ? apply(invert(parentMat), pt) : pt;
+  const local = apply(localFlipMatrix(b, t.flipX, t.flipY), apply(invert(poseMatrix(t)), ptParent));
+  if (local[0] >= b.x && local[0] <= b.x + b.w && local[1] >= b.y && local[1] <= b.y + b.h) return { mode: "move", handle: null };
+  const corner = handles.find((h) => h.id.length === 2);
+  return corner && corner.d <= tolMm * 4 ? { mode: "rotate", handle: null } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1047,6 +1293,20 @@ interface ShapeDragInternalState {
   cornerRadiusMm: number;
   constrainAspect: boolean;
   fromCenter: boolean;
+}
+
+interface FreehandDragState {
+  points: Point2D[];
+  straight: boolean;
+}
+
+interface FreeTransformDragState {
+  target: FreeTransformTarget;
+  invParent: Mat;
+  mode: FreeTransformMode;
+  handle: FreeTransformHandle | null;
+  startParentMm: Point2D;
+  patch: PosePatch | null;
 }
 
 function shapeKindFromTool(tool: VectorToolId): ShapeDrawKind | null {
@@ -1105,6 +1365,11 @@ export class VectorToolEngine {
   private starInnerRatio = 0.45;
   private roundedCornerMm = 2.5;
   private shapeDrag: ShapeDragInternalState | null = null;
+
+  private scissorsHover: ScissorsHoverPreview | null = null;
+  private knife: FreehandDragState | null = null;
+  private shapeBuilder: { mode: "merge" | "punch"; points: Point2D[] } | null = null;
+  private transformDrag: FreeTransformDragState | null = null;
 
   constructor(options: VectorToolOptions = {}) {
     this.closeThresholdMm = options.closeThresholdMm ?? 2.2;
@@ -1176,6 +1441,10 @@ export class VectorToolEngine {
     this.directDrag = null;
     this.shapeDrag = null;
     this.hoveredEyedropperSample = null;
+    this.scissorsHover = null;
+    this.knife = null;
+    this.shapeBuilder = null;
+    this.transformDrag = null;
   }
 
   // ----------------- Live Preview Getters -----------------
@@ -1246,13 +1515,62 @@ export class VectorToolEngine {
     };
   }
 
+  getScissorsPreview(): ScissorsHoverPreview | null {
+    return this.scissorsHover ? { ...this.scissorsHover } : null;
+  }
+
+  getKnifePreview(): KnifePreviewGeometry {
+    return {
+      active: this.knife !== null,
+      points: this.knife?.points.map((p): Point2D => [p[0], p[1]]) ?? [],
+      straight: this.knife?.straight ?? false,
+    };
+  }
+
+  getShapeBuilderPreview(): ShapeBuilderPreviewGeometry {
+    return {
+      active: this.shapeBuilder !== null,
+      mode: this.shapeBuilder?.mode ?? "merge",
+      points: this.shapeBuilder?.points.map((p): Point2D => [p[0], p[1]]) ?? [],
+    };
+  }
+
+  /** Handles and outline to draw; during a drag they follow the pending pose. */
+  getFreeTransformPreview(target: FreeTransformTarget | null = null): FreeTransformPreviewGeometry | null {
+    const drag = this.transformDrag;
+    const base = drag?.target ?? target;
+    if (!base) return null;
+    const posed: FreeTransformTarget = { ...base, ...drag?.patch };
+    const handles = freeTransformHandles(posed);
+    const at = (id: FreeTransformHandle) => handles.find((h) => h.id === id)!.point;
+    return {
+      active: drag !== null,
+      nodeId: base.id,
+      mode: drag?.mode ?? null,
+      handle: drag?.handle ?? null,
+      handles,
+      outline: [at("nw"), at("ne"), at("se"), at("sw")],
+    };
+  }
+
   // ----------------- Pointer & Keyboard Events -----------------
 
   onPointerDown(ptMm: Point2D, mods: PointerModifiers = {}, ctx: ToolPointerContext = {}): VectorToolAction {
+    if (!Number.isFinite(ptMm[0]) || !Number.isFinite(ptMm[1])) return { kind: "none" };
     if (this.tool === "pen") return this.penPointerDown(ptMm, mods);
     if (this.tool === "pencil") return this.pencilPointerDown(ptMm);
     if (this.tool === "direct_select") return this.directSelectPointerDown(ptMm, mods, ctx);
     if (this.tool === "eyedropper") return this.eyedropperPointerDown(ctx);
+    if (this.tool === "scissors") return this.scissorsPointerDown(ptMm, ctx);
+    if (this.tool === "knife") {
+      this.knife = { points: [[round3(ptMm[0]), round3(ptMm[1])]], straight: Boolean(mods.alt) };
+      return { kind: "preview" };
+    }
+    if (this.tool === "shape_builder") {
+      this.shapeBuilder = { mode: mods.alt ? "punch" : "merge", points: [[round3(ptMm[0]), round3(ptMm[1])]] };
+      return { kind: "preview" };
+    }
+    if (this.tool === "free_transform") return this.freeTransformPointerDown(ptMm, mods, ctx);
 
     const shapeKind = shapeKindFromTool(this.tool);
     if (shapeKind) return this.shapePointerDown(shapeKind, ptMm, mods);
@@ -1260,24 +1578,41 @@ export class VectorToolEngine {
   }
 
   onPointerMove(ptMm: Point2D, mods: PointerModifiers = {}, ctx: ToolPointerContext = {}): VectorToolAction {
+    if (!Number.isFinite(ptMm[0]) || !Number.isFinite(ptMm[1])) return { kind: "none" };
     if (this.tool === "pen") return this.penPointerMove(ptMm, mods);
     if (this.tool === "pencil") return this.pencilPointerMove(ptMm);
     if (this.tool === "direct_select") return this.directSelectPointerMove(ptMm, mods);
     if (this.tool === "eyedropper") return this.eyedropperPointerMove(ctx);
+    if (this.tool === "scissors") return this.scissorsPointerMove(ptMm, ctx);
+    if (this.tool === "knife") return this.knifePointerMove(ptMm, mods);
+    if (this.tool === "shape_builder") return this.shapeBuilderPointerMove(ptMm);
+    if (this.tool === "free_transform") return this.freeTransformPointerMove(ptMm, mods);
 
     if (this.shapeDrag?.active) return this.shapePointerMove(ptMm, mods);
     return { kind: "none" };
   }
 
   onPointerUp(ptMm: Point2D, mods: PointerModifiers = {}, ctx: ToolPointerContext = {}): VectorToolAction {
+    if (!Number.isFinite(ptMm[0]) || !Number.isFinite(ptMm[1])) return { kind: "none" };
     if (this.tool === "pen") return this.penPointerUp(ptMm, mods);
     if (this.tool === "pencil") return this.pencilPointerUp(ptMm);
     if (this.tool === "direct_select") return this.directSelectPointerUp(ptMm, mods, ctx);
+    if (this.tool === "knife") return this.knifePointerUp(ptMm, mods);
+    if (this.tool === "shape_builder") return this.shapeBuilderPointerUp(ptMm);
+    if (this.tool === "free_transform") return this.freeTransformPointerUp(ptMm, mods);
     if (this.shapeDrag?.active) return this.shapePointerUp(ptMm, mods);
     return { kind: "none" };
   }
 
   onKeyDown(key: string, mods: PointerModifiers = {}, ctx: ToolPointerContext = {}): VectorToolAction {
+    if (key === "Escape") {
+      this.scissorsHover = null;
+      if (this.shapeDrag?.active || this.pencil.active || this.knife || this.shapeBuilder || this.transformDrag) {
+        this.resetTransient();
+        return { kind: "cancel" };
+      }
+    }
+
     // Live sides/points adjustment during shape drag (Adobe Illustrator parity!)
     if (this.shapeDrag?.active && (this.shapeDrag.kind === "polygon" || this.shapeDrag.kind === "star")) {
       if (key === "ArrowUp") {
@@ -1292,10 +1627,6 @@ export class VectorToolEngine {
         else this.starPoints = this.shapeDrag.sides;
         return { kind: "preview" };
       }
-      if (key === "Escape") {
-        this.shapeDrag = null;
-        return { kind: "cancel" };
-      }
     }
 
     if (this.tool === "pen") {
@@ -1307,8 +1638,11 @@ export class VectorToolEngine {
         if (this.pen.anchors.length >= 2) {
           return this.commitPenPath(false);
         }
-        this.resetTransient();
-        return { kind: "cancel" };
+        if (this.pen.anchors.length > 0) {
+          this.resetTransient();
+          return { kind: "cancel" };
+        }
+        return { kind: "none" };
       }
       if ((key === "Backspace" || key === "Delete") && this.pen.anchors.length > 0) {
         this.pen.anchors.pop();
@@ -1330,9 +1664,12 @@ export class VectorToolEngine {
         }
       }
       if (key === "Escape") {
-        this.selectedAnchors.clear();
-        this.directDrag = null;
-        return { kind: "cancel" };
+        if (this.selectedAnchors.size > 0 || this.directDrag !== null) {
+          this.selectedAnchors.clear();
+          this.directDrag = null;
+          return { kind: "cancel" };
+        }
+        return { kind: "none" };
       }
     }
 
@@ -1653,6 +1990,136 @@ export class VectorToolEngine {
     this.lastEyedropperSample = patch;
     this.hoveredEyedropperSample = patch;
     return { kind: "eyedropper_sample", patch };
+  }
+
+  // ----------------- Scissors Implementation -----------------
+
+  private scissorsSnap(ptMm: Point2D, ctx: ToolPointerContext): ScissorsHoverPreview | null {
+    const targets: readonly ScissorsCutTarget[] =
+      ctx.cutTargets ?? (ctx.targetPath ? [ctx.targetPath as unknown as ScissorsCutTarget] : []);
+    let bestDist = ctx.hitToleranceMm ?? this.hitToleranceMm;
+    let best: ScissorsHoverPreview | null = null;
+    for (const node of targets) {
+      if (node.locked) continue;
+      const parentMat = node.parentMatrix ?? IDENTITY;
+      const det = parentMat[0] * parentMat[3] - parentMat[1] * parentMat[2];
+      if (Math.abs(det) < 1e-12) continue;
+      const invParent = invert(parentMat);
+      const localPt = apply(invParent, ptMm);
+      const invScale = Math.max(
+        Math.hypot(invParent[0], invParent[1]),
+        Math.hypot(invParent[2], invParent[3]),
+      );
+      const localTol = bestDist * invScale;
+      const snap = nearestPointOnNode(node, localPt);
+      if (!snap || !(snap.distMm <= localTol + 1e-9)) continue;
+      const worldSnap = apply(parentMat, snap.point);
+      const worldDist = dist(worldSnap, ptMm);
+      // Later targets are in front, so they win ties
+      if (!(worldDist <= bestDist + 1e-9)) continue;
+      bestDist = worldDist;
+      best = {
+        nodeId: node.id,
+        point: [round3(worldSnap[0]), round3(worldSnap[1])],
+        atAnchor: snap.anchorIndex !== null,
+      };
+    }
+    return best;
+  }
+
+  private scissorsPointerMove(ptMm: Point2D, ctx: ToolPointerContext): VectorToolAction {
+    this.scissorsHover = this.scissorsSnap(ptMm, ctx);
+    return { kind: "preview" };
+  }
+
+  private scissorsPointerDown(ptMm: Point2D, ctx: ToolPointerContext): VectorToolAction {
+    const snap = this.scissorsSnap(ptMm, ctx);
+    this.scissorsHover = null;
+    return snap ? { kind: "scissors_cut", nodeId: snap.nodeId, pointMm: snap.point } : { kind: "none" };
+  }
+
+  // ----------------- Knife Implementation -----------------
+
+  private knifePointerMove(ptMm: Point2D, mods: PointerModifiers): VectorToolAction {
+    if (!this.knife) return { kind: "none" };
+    const { points } = this.knife;
+    const p: Point2D = [round3(ptMm[0]), round3(ptMm[1])];
+    if (mods.alt) {
+      this.knife = { points: [points[0], mods.shift ? constrainAngle45(points[0], p) : p], straight: true };
+    } else {
+      this.knife.straight = false;
+      if (dist(points[points.length - 1], p) >= 0.25) points.push(p);
+    }
+    return { kind: "preview" };
+  }
+
+  private knifePointerUp(ptMm: Point2D, mods: PointerModifiers): VectorToolAction {
+    if (!this.knife) return { kind: "none" };
+    this.knifePointerMove(ptMm, mods);
+    const { points, straight } = this.knife;
+    this.knife = null;
+    const end: Point2D = [round3(ptMm[0]), round3(ptMm[1])];
+    if (!straight && dist(points[points.length - 1], end) > 0) points.push(end);
+    const polylineMm = simplifyRDP(points, 0.05);
+    const length = polylineMm.reduce((s, p, i) => (i ? s + dist(polylineMm[i - 1], p) : 0), 0);
+    return !(length >= 0.5) ? { kind: "cancel" } : { kind: "knife_cut", polylineMm };
+  }
+
+  // ----------------- Shape Builder Implementation -----------------
+
+  private shapeBuilderPointerMove(ptMm: Point2D): VectorToolAction {
+    if (!this.shapeBuilder) return { kind: "none" };
+    const { points } = this.shapeBuilder;
+    const p: Point2D = [round3(ptMm[0]), round3(ptMm[1])];
+    if (dist(points[points.length - 1], p) >= 0.25) points.push(p);
+    return { kind: "preview" };
+  }
+
+  private shapeBuilderPointerUp(ptMm: Point2D): VectorToolAction {
+    if (!this.shapeBuilder) return { kind: "none" };
+    this.shapeBuilderPointerMove(ptMm);
+    const { mode, points } = this.shapeBuilder;
+    this.shapeBuilder = null;
+    if (mode === "punch") return { kind: "shape_builder_punch", pointMm: points[0] };
+    return { kind: "shape_builder_merge", polylineMm: points };
+  }
+
+  // ----------------- Free Transform Implementation -----------------
+
+  private freeTransformPointerDown(ptMm: Point2D, mods: PointerModifiers, ctx: ToolPointerContext): VectorToolAction {
+    const target = ctx.transformTarget;
+    if (!target || target.locked) return { kind: "none" };
+    const parentMat = target.parentMatrix ?? IDENTITY;
+    const det = parentMat[0] * parentMat[3] - parentMat[1] * parentMat[2];
+    if (Math.abs(det) < 1e-12) return { kind: "none" };
+    const hit = hitFreeTransform(target, ptMm, ctx.hitToleranceMm ?? this.hitToleranceMm, mods);
+    if (!hit) return { kind: "none" };
+    const invParent = invert(parentMat);
+    const startParentMm = apply(invParent, ptMm);
+    this.transformDrag = { target, invParent, ...hit, startParentMm, patch: null };
+    return { kind: "preview" };
+  }
+
+  private freeTransformPointerMove(ptMm: Point2D, mods: PointerModifiers): VectorToolAction {
+    const drag = this.transformDrag;
+    if (!drag) return { kind: "none" };
+    const nowParentMm = apply(drag.invParent, ptMm);
+    drag.patch = freeTransformPose(drag.target, drag.mode, drag.handle, drag.startParentMm, nowParentMm, mods) ?? drag.patch;
+    return drag.patch
+      ? { kind: "free_transform", nodeId: drag.target.id, patch: drag.patch, commit: false }
+      : { kind: "preview" };
+  }
+
+  private freeTransformPointerUp(ptMm: Point2D, mods: PointerModifiers): VectorToolAction {
+    const drag = this.transformDrag;
+    if (!drag) return { kind: "none" };
+    const nowParentMm = apply(drag.invParent, ptMm);
+    const moved = drag.patch !== null || dist(nowParentMm, drag.startParentMm) > 1e-6;
+    if (moved) this.freeTransformPointerMove(ptMm, mods);
+    this.transformDrag = null;
+    return drag.patch
+      ? { kind: "free_transform", nodeId: drag.target.id, patch: drag.patch, commit: true }
+      : { kind: "cancel" };
   }
 
   // ----------------- Shape Drag-Draw Implementation -----------------

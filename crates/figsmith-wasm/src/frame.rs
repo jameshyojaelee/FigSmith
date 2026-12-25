@@ -4,12 +4,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use figsmith_core::canon::to_canonical_bytes;
-use figsmith_core::schema::{BoxMm, FigSmithDocV1, HashHex, Id, Mime, SceneNode, MM_PER_PT};
+use figsmith_core::schema::{cubic_point, BoxMm, FigSmithDocV1, HashHex, Id, Mime, SceneNode, MM_PER_PT};
 use figsmith_core::sha256_hex;
 use figsmith_core::spatial::{node_ports, Affine, SceneGeometry, SpatialIndex};
 use serde_json::{json, Value};
 
-use crate::display::{DisplayList, Item, PathPrim};
+use crate::display::{Clip, DisplayList, Item, PathPrim};
 use crate::geom::{self, affine_rotation_deg, affine_scale, Seg};
 use crate::recolor::RecolorSpec;
 use crate::rpc::{BaselineOut, Camera, Draw, Frame, PortOut, WorldBox};
@@ -127,6 +127,25 @@ fn path_draws(out: &mut Vec<Draw>, id: &Id, m: &Affine, p: &PathPrim) {
     }
 }
 
+/// Clip outline as one polygon (contours are joined by zero-width bridges).
+fn flatten(segs: &[Seg]) -> Vec<[f64; 2]> {
+    const CHORDS: usize = 16;
+    let mut out: Vec<[f64; 2]> = Vec::new();
+    for s in segs {
+        match s {
+            Seg::M(p) | Seg::L(p) => out.push(*p),
+            Seg::C(a, b, c) => {
+                let p0 = out.last().copied().unwrap_or(*a);
+                out.extend(
+                    (1..=CHORDS).map(|i| cubic_point(p0, *a, *b, *c, i as f64 / CHORDS as f64)),
+                );
+            }
+            Seg::Z => {}
+        }
+    }
+    out
+}
+
 fn intersects(a: &WorldBox, b: &WorldBox) -> bool {
     a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h
 }
@@ -157,15 +176,24 @@ pub fn build_frame(dl: &DisplayList, fi: &FrameInputs<'_>, reg: &mut Registry) -
             }
         }
         match it {
-            Item::Push { opacity, clip } => draw.push(Draw::Push {
+            Item::Push { opacity, clip, .. } => draw.push(Draw::Push {
                 opacity: *opacity,
-                clip: clip.clone(),
+                clip: clip.as_ref().map(|c| match c {
+                    Clip::Polygon(p) => p.clone(),
+                    Clip::Path { segs, .. } => flatten(segs),
+                }),
             }),
             Item::Pop => draw.push(Draw::Pop),
             Item::Path { id, m, p } => path_draws(&mut draw, id, m, p),
             Item::Text { id, m, t } => {
                 if let Some(o) = fi.outliner {
-                    for (segs, hex) in o.outline(t) {
+                    let glyphs = o.outline(t);
+                    if let Some((hex, w)) = &t.style.halo {
+                        for (segs, _) in &glyphs {
+                            path_draws(&mut draw, id, m, &PathPrim::stroke(segs.clone(), hex, *w));
+                        }
+                    }
+                    for (segs, hex) in glyphs {
                         path_draws(&mut draw, id, m, &PathPrim::fill(segs, &hex));
                     }
                 }

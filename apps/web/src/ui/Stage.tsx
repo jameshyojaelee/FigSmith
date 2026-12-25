@@ -15,37 +15,58 @@ import { BASE_PX_PER_MM, CanvasRenderer, canvasMeasurer } from "../render/Canvas
 import { buildDisplayList } from "../render/displayList";
 import { mm3, roundAway } from "../scene/canonical";
 import { insertEdits, makeConnector, makeDna, makeMembrane, makePanel, makeText } from "../scene/factory";
-import { hasPose, nodePorts, parentMap, setTextMeasurer, union, worldBounds } from "../scene/geometry";
+import { hasPose, localBox, nodePorts, paintOrder, parentMap, parentWorld, setTextMeasurer, union, worldBounds } from "../scene/geometry";
+import type { PathLikeNode } from "../scene/compoundOps";
 import { JOURNAL_SPECS } from "../scene/registry";
 import type { Box, Edit, Id, Point, SceneNode, VectorPathNode } from "../scene/types";
 import { fitSmoothCubicPath, nearestPointOnCubic, splitCubicAt } from "../scene/vectorMath";
 import {
   addArtboardGuide,
+  applyKnifeCut,
+  applyScissorsCut,
+  applyShapeBuilderMerge,
+  applyShapeBuilderPunch,
   breakApartSelectionAction,
   commit,
   commitVectorPath,
   copyForIllustratorAction,
   deleteSelection,
   duplicateSelection,
+  enterIsolationMode,
+  exitIsolationMode,
   importExternalSvg,
+  isNodeEditableInScope,
   mediaFor,
   openFilePayload,
   pasteIllustratorSvg,
   placeIcon,
   removeArtboardGuide,
+  setActiveArtboard,
+  setKeyObject,
   updateArtboardGuide,
   updateNode,
 } from "../state/actions";
+import { computeAllArtboards } from "../state/proActions";
 import { docStore, studio, toast, useDoc, useStudio, type Tool } from "../state/studio";
 import { useViewport, viewport } from "../state/viewport";
-import { hitTest, movedNode, nearestPort, panelAt, snap, toLocal, worldOutline, type Guide } from "./interaction";
-import { RulersOverlay, RULER_SIZE_PX, snapToGuides } from "./RulersOverlay";
+import { hitTest, movedNode, nearestPort, panelAt, toLocal, worldOutline } from "./interaction";
+import {
+  AltDistancesOverlay,
+  IsolationModeBanner,
+  KeyObjectOutlineOverlay,
+  ProVectorToolOverlay,
+  SmartGuidesOverlay,
+} from "./Overlays";
+import { RulersOverlay, RULER_SIZE_PX } from "./RulersOverlay";
+import { computeSmartSnap, measureAltHoverDistances } from "./smartGuides";
 import { TextEditor } from "./TextEditor";
 import {
   applyStylePatch,
   nodeLocalToWorld,
   VectorToolEngine,
+  type FreeTransformTarget,
   type SampleableNode,
+  type ScissorsCutTarget,
   type VectorPathNodeSpec,
   type VectorToolAction,
   type VectorToolId,
@@ -69,13 +90,21 @@ function toVectorToolId(tool: Tool): VectorToolId | null {
       return "shape_bracket";
     case "callout":
       return "shape_callout";
+    case "scissors":
+      return "scissors";
+    case "knife":
+      return "knife";
+    case "shape-builder":
+      return "shape_builder";
+    case "free-transform":
+      return "free_transform";
     default:
       return null;
   }
 }
 
 type Drag =
-  | { kind: "move"; start: Point; ids: Id[]; moved: boolean }
+  | { kind: "move"; start: Point; ids: Id[]; moved: boolean; clickedHit?: Id; wasAlreadyMultiSelected?: boolean }
   | { kind: "pan"; last: [number, number] }
   | { kind: "marquee"; start: Point; now: Point; additive: boolean }
   | { kind: "resize"; id: Id; start: Point; box: Box; corner: number }
@@ -139,7 +168,14 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const showRulers = useStudio((s) => s.showRulers);
   const snapEnabled = useStudio((s) => s.snapEnabled);
   const proof = useStudio((s) => s.proof);
+  const cmykSoftProof = useStudio((s) => s.cmykSoftProof);
   const showOriginal = useStudio((s) => s.showOriginal);
+  const keyObjectId = useStudio((s) => s.keyObjectId);
+  const isolatedGroupId = useStudio((s) => s.isolatedGroupId);
+  const activeArtboardId = useStudio((s) => s.activeArtboardId);
+  const activeSmartGuides = useStudio((s) => s.activeSmartGuides);
+  const activeEqualSpacingGuides = useStudio((s) => s.activeEqualSpacingGuides);
+  const altDistances = useStudio((s) => s.altDistances);
   const editingText = useStudio((s) => s.editingText);
   const focusBox = useStudio((s) => s.focusBox);
   const motionDockOpen = useStudio((s) => s.motionDockOpen);
@@ -149,7 +185,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const cssH = useViewport((v) => v.cssH);
   const pointerMm = useViewport((v) => v.pointerMm);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [guides, setGuides] = useState<Guide[]>([]);
+  const dragRef = useRef<Drag | null>(null);
+  dragRef.current = drag;
   const [hover, setHover] = useState<Id | null>(null);
   const [space, setSpace] = useState(false);
   const [dropPanel, setDropPanel] = useState<Id | null>(null);
@@ -225,13 +262,17 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       ve.resetTransient();
     }
     const selNode = selection.length === 1 ? doc.nodes[selection[0]] : undefined;
-    if (vectorToolId === "direct_select" && selNode?.type === "vector_path") {
+    if (
+      vectorToolId === "direct_select" &&
+      selNode?.type === "vector_path" &&
+      isNodeEditableInScope(doc, selNode.id, isolatedGroupId)
+    ) {
       ve.setDirectSelectTarget(selNode as unknown as VectorPathNodeSpec);
-    } else if (vectorToolId !== "direct_select") {
+    } else if (vectorToolId !== "direct_select" || !selNode || !isNodeEditableInScope(doc, selNode.id, isolatedGroupId)) {
       ve.setDirectSelectTarget(null);
     }
     setVectorTick((t) => (t + 1) % 1e9);
-  }, [vectorToolId, selection, doc]);
+  }, [vectorToolId, selection, doc, isolatedGroupId]);
 
   // --- renderer lifecycle ---
   useEffect(() => {
@@ -428,7 +469,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         setCreditSlateVisible(false);
       }
       r.setAnimating(false);
-      r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard);
+      r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard, doc.artboards);
     }
   }, [doc, assetTick, renderStyle, hasActiveMotion, compiledMotionPlan, framingRect]);
 
@@ -590,8 +631,35 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   // Space-pan + SVG clipboard paste (Space guarded when MotionDock is open so Space plays/pauses!)
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (isTyping(e) || document.querySelector('[data-modal-open="true"], [data-picker-open="true"]')) return;
-      const vt = toVectorToolId(studio.get().tool);
+      const st = studio.get();
+      if (
+        isTyping(e) ||
+        st.paletteOpen ||
+        st.editingText ||
+        st.libraryOpen ||
+        st.plateBuilderOpen ||
+        st.reviewerOpen ||
+        st.biosuiteOpen ||
+        st.updateDialogOpen ||
+        st.motionExportOpen ||
+        st.guidebookOpen ||
+        st.exportHubOpen ||
+        st.shortcutsOpen ||
+        document.querySelector('[data-modal-open], [data-picker-open="true"]')
+      ) {
+        return;
+      }
+      if (e.key === "Escape" && dragRef.current !== null) {
+        e.preventDefault();
+        e.stopPropagation();
+        setDrag(null);
+        docStore.preview(null);
+        if (st.activeSmartGuides.length > 0 || st.activeEqualSpacingGuides.length > 0) {
+          studio.set({ activeSmartGuides: [], activeEqualSpacingGuides: [] });
+        }
+        return;
+      }
+      const vt = toVectorToolId(st.tool);
       const ve = vectorEngineRef.current;
       if (vt && ve && ["Enter", "Escape", "Backspace", "Delete", "ArrowUp", "ArrowDown"].includes(e.key)) {
         const curK = BASE_PX_PER_MM * viewport.get().camera.zoom;
@@ -608,7 +676,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           return;
         }
       }
-      if (studio.get().motionDockOpen) return;
+      if (st.motionDockOpen) return;
       if (e.code === "Space") {
         const target = e.target as HTMLElement | null;
         if (
@@ -621,7 +689,12 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         e.preventDefault();
       }
     };
-    const up = (e: KeyboardEvent) => e.code === "Space" && setSpace(false);
+    const up = (e: KeyboardEvent) => {
+      if (e.code === "Space") setSpace(false);
+      if (e.key === "Alt" && studio.get().altDistances.length > 0) {
+        studio.set({ altDistances: [] });
+      }
+    };
     const onPaste = (e: ClipboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.isContentEditable || target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
@@ -645,11 +718,11 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         void pasteIllustratorSvg(plain);
       }
     };
-    window.addEventListener("keydown", down);
+    window.addEventListener("keydown", down, true);
     window.addEventListener("keyup", up);
     window.addEventListener("paste", onPaste);
     return () => {
-      window.removeEventListener("keydown", down);
+      window.removeEventListener("keydown", down, true);
       window.removeEventListener("keyup", up);
       window.removeEventListener("paste", onPaste);
     };
@@ -681,7 +754,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     }
     if (action.kind === "update_path") {
       const existing = d.nodes[action.node.id];
-      if (!existing || existing.type !== "vector_path") return;
+      if (!existing || existing.type !== "vector_path" || !isNodeEditableInScope(d, action.node.id, studio.get().isolatedGroupId)) return;
       const updated: VectorPathNode = {
         ...existing,
         anchors: action.node.anchors.map((a) => ({
@@ -720,24 +793,113 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       toast(`Sampled ${color} from ${action.patch.sourceNodeId}. Select an object first to apply styles.`);
       return;
     }
+    if (action.kind === "scissors_cut") {
+      applyScissorsCut(action.nodeId, action.pointMm);
+      return;
+    }
+    if (action.kind === "knife_cut") {
+      applyKnifeCut(action.polylineMm);
+      return;
+    }
+    if (action.kind === "shape_builder_merge") {
+      applyShapeBuilderMerge(action.polylineMm);
+      return;
+    }
+    if (action.kind === "shape_builder_punch") {
+      applyShapeBuilderPunch(action.pointMm);
+      return;
+    }
+    if (action.kind === "free_transform") {
+      const existing = d.nodes[action.nodeId];
+      if (!existing || !hasPose(existing) || !isNodeEditableInScope(d, action.nodeId, studio.get().isolatedGroupId)) return;
+      const updated = {
+        ...existing,
+        originMm: action.patch.originMm,
+        rotationDeg: action.patch.rotationDeg,
+        scaleX: action.patch.scaleX,
+        scaleY: action.patch.scaleY,
+        ...(action.patch.skewXDeg !== undefined ? { skewXDeg: action.patch.skewXDeg } : {}),
+        ...(action.patch.skewYDeg !== undefined ? { skewYDeg: action.patch.skewYDeg } : {}),
+      } as SceneNode;
+      if (!action.commit) {
+        docStore.preview([{ op: "put", node: updated }]);
+      } else {
+        docStore.preview(null);
+        updateNode(updated, "Free transform");
+      }
+      return;
+    }
     if (action.kind === "cancel") {
       docStore.preview(null);
     }
   };
 
-  const makeVectorCtx = (d: typeof docStore.doc, worldPt: Point) => {
+  const buildTransformTarget = (d: typeof docStore.doc, pmLocal?: ReturnType<typeof parentMap>): FreeTransformTarget | null => {
     const sel = studio.get().selection;
-    const targetNode = sel.length === 1 && d.nodes[sel[0]]?.type === "vector_path"
-      ? (d.nodes[sel[0]] as unknown as VectorPathNodeSpec)
-      : null;
+    if (sel.length !== 1) return null;
+    const pmUse = pmLocal ?? parentMap(d);
+    const n = d.nodes[sel[0]];
+    if (!n || !hasPose(n) || !isNodeEditableInScope(d, n.id, studio.get().isolatedGroupId, pmUse)) return null;
+    return {
+      id: n.id,
+      locked: n.locked,
+      originMm: n.originMm,
+      rotationDeg: n.rotationDeg,
+      scale: n.scale,
+      scaleX: n.scaleX,
+      scaleY: n.scaleY,
+      skewXDeg: n.skewXDeg,
+      skewYDeg: n.skewYDeg,
+      flipX: n.flipX,
+      flipY: n.flipY,
+      localBox: localBox(d, n),
+      parentMatrix: parentWorld(d, n.id, pmUse),
+    };
+  };
+
+  const makeVectorCtx = (d: typeof docStore.doc, worldPt: Point) => {
+    const pmLocal = parentMap(d);
+    const isoId = studio.get().isolatedGroupId;
+    const sel = studio.get().selection;
+    const selId = sel.length === 1 ? sel[0] : null;
+    const targetNode =
+      selId && d.nodes[selId]?.type === "vector_path" && isNodeEditableInScope(d, selId, isoId, pmLocal)
+        ? (d.nodes[selId] as unknown as VectorPathNodeSpec)
+        : null;
     const hid = hitTest(d, worldPt, 4 / k);
     const hoveredNode = hid ? ((d.nodes[hid] as unknown as SampleableNode) ?? null) : null;
+    const cutTargets: ScissorsCutTarget[] = paintOrder(d)
+      .filter((id) => isNodeEditableInScope(d, id, isoId, pmLocal))
+      .map((id) => d.nodes[id])
+      .filter((n): n is PathLikeNode => Boolean(n && (n.type === "vector_path" || n.type === "shape")))
+      .map((n) => ({ ...n, parentMatrix: parentWorld(d, n.id, pmLocal) }));
     return {
       hitToleranceMm: 5 / k,
       targetPath: targetNode,
       hoveredNode,
       theme: d.theme,
+      cutTargets,
+      transformTarget: buildTransformTarget(d, pmLocal),
     };
+  };
+
+  const hitTestRespectingIsolation = (d: typeof docStore.doc, p: Point, tolMm: number): Id | null => {
+    const isoId = studio.get().isolatedGroupId;
+    if (!isoId || !d.nodes[isoId] || d.nodes[isoId].type !== "group") {
+      return hitTest(d, p, tolMm);
+    }
+    const pmLocal = parentMap(d);
+    const order = paintOrder(d).reverse();
+    for (const id of order) {
+      if (!isNodeEditableInScope(d, id, isoId, pmLocal)) continue;
+      const n = d.nodes[id];
+      if (!n || n.type === "scale_bar") continue;
+      const wb = worldBounds(d, id, pmLocal);
+      if (wb && p[0] >= wb.x - tolMm && p[0] <= wb.x + wb.w + tolMm && p[1] >= wb.y - tolMm && p[1] <= wb.y + wb.h + tolMm) {
+        return id;
+      }
+    }
+    return null;
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -785,15 +947,22 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     if (vectorToolId && vectorEngineRef.current) {
       const ve = vectorEngineRef.current;
       if (vectorToolId === "direct_select") {
+        const pmLocal = parentMap(d);
+        const isoId = studio.get().isolatedGroupId;
         const curSel = studio.get().selection;
         const curNode = curSel.length === 1 ? d.nodes[curSel[0]] : undefined;
-        if (!curNode || curNode.type !== "vector_path") {
-          const hid = hitTest(d, p, 4 / k);
-          if (hid && d.nodes[hid]?.type === "vector_path") {
-            studio.set({ selection: [hid] });
-            ve.setDirectSelectTarget(d.nodes[hid] as unknown as VectorPathNodeSpec);
-          } else if (hid) {
-            studio.set({ selection: [hid] });
+        const curEditable = Boolean(curNode && curNode.type === "vector_path" && isNodeEditableInScope(d, curNode.id, isoId, pmLocal));
+        if (!curEditable) {
+          const hid = hitTestRespectingIsolation(d, p, 4 / k);
+          if (hid && isNodeEditableInScope(d, hid, isoId, pmLocal)) {
+            if (d.nodes[hid]?.type === "vector_path") {
+              studio.set({ selection: [hid] });
+              ve.setDirectSelectTarget(d.nodes[hid] as unknown as VectorPathNodeSpec);
+            } else {
+              studio.set({ selection: [hid] });
+              return;
+            }
+          } else {
             return;
           }
         }
@@ -823,9 +992,11 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       if (commit(insertEdits(d, node, parent), "Add text")) studio.set({ selection: [node.id], editingText: node.id, tool: "select" });
       return;
     }
-    const hit = hitTest(d, p, (e.pointerType === "touch" ? 8 : 4) / k);
+    const hit = hitTestRespectingIsolation(d, p, (e.pointerType === "touch" ? 8 : 4) / k);
     if (tool === "connector") {
-      if (!hit || !hasPose(d.nodes[hit])) return toast("Start a connector on an object's port.", "info");
+      if (!hit || !hasPose(d.nodes[hit]) || !isNodeEditableInScope(d, hit, studio.get().isolatedGroupId)) {
+        return toast("Start a connector on an object's port.", "info");
+      }
       const port = nearestPort(d, hit, p);
       if (port) setDrag({ kind: "connect", from: hit, fromPort: port.name, start: port.point, now: p });
       return;
@@ -853,15 +1024,73 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     }
 
     if (!hit) {
-      if (!e.shiftKey) studio.set({ selection: [] });
+      // Clicking outside isolated group exits isolation mode cleanly
+      const isoId = studio.get().isolatedGroupId;
+      if (isoId) {
+        const isoBox = worldBounds(d, isoId);
+        const insideIso =
+          isoBox && p[0] >= isoBox.x && p[0] <= isoBox.x + isoBox.w && p[1] >= isoBox.y && p[1] <= isoBox.y + isoBox.h;
+        if (!insideIso) {
+          exitIsolationMode();
+          return;
+        }
+      }
+      // Clicking on any artboard selects it as the active artboard
+      const clickedAb = computeAllArtboards(d).find(
+        (abSpec) =>
+          p[0] >= abSpec.originMm[0] &&
+          p[0] <= abSpec.originMm[0] + abSpec.widthMm &&
+          p[1] >= abSpec.originMm[1] &&
+          p[1] <= abSpec.originMm[1] + abSpec.heightMm,
+      );
+      if (clickedAb && clickedAb.id !== studio.get().activeArtboardId) {
+        setActiveArtboard(clickedAb.id);
+      }
+      if (!e.shiftKey) studio.set({ selection: [], altDistances: [] });
       return setDrag({ kind: "marquee", start: p, now: p, additive: e.shiftKey });
     }
-    let sel = studio.get().selection;
+
+    const prevSel = studio.get().selection;
+    const wasAlreadyMultiSelected = prevSel.length >= 2 && prevSel.includes(hit) && !e.shiftKey;
+
+    // Alt+click on an already-selected node immediately pins it as Key Object
+    if (e.altKey && wasAlreadyMultiSelected) {
+      setKeyObject(hit);
+      return;
+    }
+
+    let sel = prevSel;
     if (e.shiftKey) sel = sel.includes(hit) ? sel.filter((x) => x !== hit) : [...sel, hit];
     else if (!sel.includes(hit)) sel = [hit];
-    studio.set({ selection: sel });
-    if (e.detail === 2 && d.nodes[hit]?.type === "text") return studio.set({ editingText: hit });
-    setDrag({ kind: "move", start: p, ids: sel.filter((id) => !d.nodes[id]?.locked), moved: false });
+    studio.set({ selection: sel, altDistances: [] });
+    setDrag({
+      kind: "move",
+      start: p,
+      ids: sel.filter((id) => !d.nodes[id]?.locked),
+      moved: false,
+      clickedHit: hit,
+      wasAlreadyMultiSelected,
+    });
+  };
+
+  const onDoubleClick = (e: React.MouseEvent) => {
+    if (tool !== "select" || space) return;
+    if (playbackStore.getState().playing) return;
+    const d = docStore.doc;
+    const p = toWorld(e);
+    const hit = hitTestRespectingIsolation(d, p, 4 / k);
+    if (!hit) return;
+    const node = d.nodes[hit];
+    if (!node || node.locked) return;
+    if (!isNodeEditableInScope(d, hit, studio.get().isolatedGroupId)) return;
+    setDrag(null);
+    if (node.type === "text") {
+      studio.set({ selection: [hit], editingText: hit });
+      return;
+    }
+    if (node.type === "group") {
+      enterIsolationMode(hit);
+    }
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -917,7 +1146,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       return;
     }
     if (!drag) {
-      if (tool === "select" || tool === "connector") setHover(hitTest(docStore.doc, p, 4 / k));
+      const hoveredId = tool === "select" || tool === "connector" ? hitTestRespectingIsolation(docStore.doc, p, 4 / k) : null;
+      if (tool === "select" || tool === "connector") setHover(hoveredId);
+      const curSel = studio.get().selection;
+      if (e.altKey && curSel.length > 0 && tool === "select") {
+        const readouts = measureAltHoverDistances(docStore.doc, curSel, hoveredId);
+        studio.set({ altDistances: readouts });
+      } else if (studio.get().altDistances.length > 0) {
+        studio.set({ altDistances: [] });
+      }
       return;
     }
     const d = docStore.doc;
@@ -942,10 +1179,12 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         setDrag({ ...drag, now: p, points: nextPoints });
         return;
       }
-      case "connect":
+      case "connect": {
         setDrag({ ...drag, now: p });
-        setHover(hitTest(d, p, 4 / k));
+        const ch = hitTestRespectingIsolation(d, p, 4 / k);
+        setHover(ch && isNodeEditableInScope(d, ch, studio.get().isolatedGroupId, pm) ? ch : null);
         return;
+      }
       case "move": {
         let dw: Point = [p[0] - drag.start[0], p[1] - drag.start[1]];
         if (!drag.moved && Math.hypot(dw[0], dw[1]) * k < 3) return;
@@ -956,33 +1195,27 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
           const b = worldBounds(d, id, pm);
           if (b) box = box ? union(box, b) : b;
         }
-        let g: Guide[] = [];
         if (box && snapEnabled && !(e.metaKey || e.ctrlKey)) {
-          const movedBox = { ...box, x: box.x + dw[0], y: box.y + dw[1] };
-          const s = snap(d, movedBox, new Set(ids), 4 / k, pm);
-          dw = [dw[0] + s.dx, dw[1] + s.dy];
-          g = s.guides;
-          const artGuides = d.artboard.guides ?? [];
-          if (artGuides.length > 0) {
-            const tol = 4 / k;
-            const gx = snapToGuides(movedBox.x + s.dx, artGuides, tol, "x");
-            if (gx.guide) {
-              dw = [dw[0] + gx.deltaMm, dw[1]];
-              g = [...g, { axis: "x", at: gx.guide.posMm, from: 0, to: d.artboard.heightMm }];
-            }
-            const gy = snapToGuides(movedBox.y + s.dy, artGuides, tol, "y");
-            if (gy.guide) {
-              dw = [dw[0], dw[1] + gy.deltaMm];
-              g = [...g, { axis: "y", at: gy.guide.posMm, from: 0, to: d.artboard.widthMm }];
-            }
+          const activeAbId = studio.get().activeArtboardId;
+          const activeAbSpec = activeAbId ? computeAllArtboards(d).find((abSpec) => abSpec.id === activeAbId) : undefined;
+          const activeAbBox: Box | undefined = activeAbSpec
+            ? { x: activeAbSpec.originMm[0], y: activeAbSpec.originMm[1], w: activeAbSpec.widthMm, h: activeAbSpec.heightMm }
+            : undefined;
+          const smart = computeSmartSnap(d, ids, dw, 4 / k, activeAbBox);
+          dw = smart.snappedDeltaMm;
+          const snapKey = smart.guides.map((x) => `${x.axis}:${x.posMm.toFixed(1)}`).sort().join("|");
+          if (snapKey && snapKey !== lastGuideSnapKeyRef.current) {
+            void osiPlatform.triggerHaptic("selection");
           }
+          lastGuideSnapKeyRef.current = snapKey;
+          studio.set({
+            activeSmartGuides: smart.guides,
+            activeEqualSpacingGuides: smart.equalSpacingGuides,
+          });
+        } else if (studio.get().activeSmartGuides.length > 0 || studio.get().activeEqualSpacingGuides.length > 0) {
+          lastGuideSnapKeyRef.current = "";
+          studio.set({ activeSmartGuides: [], activeEqualSpacingGuides: [] });
         }
-        const snapKey = g.map((x) => `${x.axis}:${x.at.toFixed(1)}`).sort().join("|");
-        if (snapKey && snapKey !== lastGuideSnapKeyRef.current) {
-          void osiPlatform.triggerHaptic("selection");
-        }
-        lastGuideSnapKeyRef.current = snapKey;
-        setGuides(g);
         const edits: Edit[] = ids.map((id) => ({ op: "put", node: movedNode(d, d.nodes[id], dw, pm) }));
         docStore.preview(edits);
         if (!drag.moved) setDrag({ ...drag, moved: true });
@@ -1047,6 +1280,10 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       case "move":
       case "resize":
       case "rotate": {
+        if (drag.kind === "move" && !drag.moved && drag.wasAlreadyMultiSelected && drag.clickedHit) {
+          setKeyObject(drag.clickedHit);
+          break;
+        }
         if (v !== d) {
           const changed = Object.keys(v.nodes).filter((id) => v.nodes[id] !== d.nodes[id]);
           const edits: Edit[] = changed.map((id) => ({ op: "put", node: v.nodes[id] }));
@@ -1059,17 +1296,26 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         const b = normBox(drag.start, drag.now);
         if (b.w * k > 3 || b.h * k > 3) {
           const pm = parentMap(d);
+          const isoId = studio.get().isolatedGroupId;
           const hits = Object.keys(d.nodes).filter((id) => {
+            if (!isNodeEditableInScope(d, id, isoId, pm)) return false;
             const n = d.nodes[id];
             if (n.type === "group" && !n.panel) return false;
             const nb = worldBounds(d, id, pm);
+            const parentId = pm.get(id)?.parent ?? null;
             return (
               nb &&
               nb.x >= b.x &&
               nb.y >= b.y &&
               nb.x + nb.w <= b.x + b.w &&
               nb.y + nb.h <= b.y + b.h &&
-              !(pm.get(id)?.parent && d.nodes[pm.get(id)!.parent!]?.type === "group" && hitsParent(d, pm.get(id)!.parent!, b))
+              !(
+                parentId &&
+                parentId !== isoId &&
+                isNodeEditableInScope(d, parentId, isoId, pm) &&
+                d.nodes[parentId]?.type === "group" &&
+                hitsParent(d, parentId, b)
+              )
             );
           });
           studio.set({ selection: drag.additive ? [...new Set([...studio.get().selection, ...hits])] : hits });
@@ -1077,9 +1323,11 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         break;
       }
       case "connect": {
-        const target = hitTest(d, p, 4 / k);
+        const pm = parentMap(d);
+        const isoId = studio.get().isolatedGroupId;
+        const rawTarget = hitTestRespectingIsolation(d, p, 4 / k);
+        const target = rawTarget && isNodeEditableInScope(d, rawTarget, isoId, pm) ? rawTarget : null;
         if (target && target !== drag.from && hasPose(d.nodes[target])) {
-          const pm = parentMap(d);
           const pa = pm.get(drag.from)?.parent ?? null;
           const pb = pm.get(target)?.parent ?? null;
           if (pa !== pb) toast("Connector endpoints must share a parent (same panel or page).", "warn");
@@ -1135,7 +1383,9 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       }
     }
     setDrag(null);
-    setGuides([]);
+    if (studio.get().activeSmartGuides.length > 0 || studio.get().activeEqualSpacingGuides.length > 0) {
+      studio.set({ activeSmartGuides: [], activeEqualSpacingGuides: [] });
+    }
   };
 
   const onDragOver = (e: React.DragEvent) => {
@@ -1210,10 +1460,14 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const editing = editingText ? doc.nodes[editingText] : undefined;
 
   const ab = doc.artboard;
+  const allArtboards = useMemo(() => computeAllArtboards(doc), [doc]);
   const [pLeft, pTop] = toScreen([-ab.bleedMm, -ab.bleedMm]);
-  const [pRight, pBottom] = toScreen([ab.widthMm + ab.bleedMm, ab.heightMm + ab.bleedMm]);
   const [zeroX, zeroY] = toScreen([0, 0]);
   const [endX, endY] = toScreen([ab.widthMm, ab.heightMm]);
+  const isolatedGroup = isolatedGroupId ? doc.nodes[isolatedGroupId] : undefined;
+  const isolatedBox = isolatedGroup?.type === "group" ? worldBounds(doc, isolatedGroup.id, pm) : null;
+  const keyObjPts = keyObjectId && selection.includes(keyObjectId) ? worldOutline(doc, keyObjectId, pm) : null;
+  const isCmykProof = (cmykSoftProof || proof === "cmyk") && !showOriginal;
 
   const edgeTicks = useMemo(() => {
     const W = ab.widthMm;
@@ -1267,27 +1521,68 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onDoubleClick={onDoubleClick}
         onPointerLeave={() => {
           viewport.set({ pointerMm: null });
           setPenHoverPt(null);
+          if (studio.get().altDistances.length > 0) studio.set({ altDistances: [] });
         }}
         onDragOver={onDragOver}
         onDragLeave={() => setDropPanel(null)}
         onDrop={onDrop}
       >
-        {!hasActiveMotion && (
-          <div
-            className="paper-shadow"
-            aria-hidden="true"
-            style={{
-              left: pLeft,
-              top: pTop,
-              width: Math.max(0, pRight - pLeft),
-              height: Math.max(0, pBottom - pTop),
-            }}
-          />
-        )}
-        <canvas ref={canvasRef} className="paint" />
+        {!hasActiveMotion &&
+          allArtboards.map((abSpec) => {
+            const [abL, abT] = toScreen([abSpec.originMm[0] - abSpec.bleedMm, abSpec.originMm[1] - abSpec.bleedMm]);
+            const [abR, abB] = toScreen([
+              abSpec.originMm[0] + abSpec.widthMm + abSpec.bleedMm,
+              abSpec.originMm[1] + abSpec.heightMm + abSpec.bleedMm,
+            ]);
+            const isActiveAb = (activeArtboardId ?? "primary") === abSpec.id;
+            return (
+              <div key={abSpec.id}>
+                <div
+                  className="paper-shadow"
+                  aria-hidden="true"
+                  style={{
+                    left: abL,
+                    top: abT,
+                    width: Math.max(0, abR - abL),
+                    height: Math.max(0, abB - abT),
+                    outline: allArtboards.length > 1 && isActiveAb ? "1.5px solid var(--accent-border)" : undefined,
+                  }}
+                />
+                {allArtboards.length > 1 && (
+                  <button
+                    type="button"
+                    data-testid={`artboard-header-${abSpec.id}`}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => setActiveArtboard(abSpec.id)}
+                    style={{
+                      position: "absolute",
+                      left: abL,
+                      top: Math.max(4, abT - 24),
+                      zIndex: 4,
+                      padding: "2px 7px",
+                      fontSize: 10.5,
+                      fontWeight: isActiveAb ? 600 : 500,
+                      borderRadius: 4,
+                      background: isActiveAb ? "var(--accent-soft)" : "var(--panel)",
+                      border: `1px solid ${isActiveAb ? "var(--accent-border)" : "var(--line)"}`,
+                      color: isActiveAb ? "var(--accent-text)" : "var(--muted)",
+                    }}
+                  >
+                    {abSpec.name} · {abSpec.widthMm}×{abSpec.heightMm} mm
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        <canvas
+          ref={canvasRef}
+          className="paint"
+          style={isCmykProof ? { filter: "saturate(0.84) contrast(0.96)" } : undefined}
+        />
         <canvas ref={proofRef} className="proof" aria-hidden="true" />
         <svg className="overlay" aria-hidden="true" style={{ pointerEvents: "none" }}>
           {/* Edge scale ticks outside paper (hidden when full draggable mm rulers are active) */}
@@ -1404,47 +1699,35 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               </g>
             ))}
 
-          {guides.map((g, i) =>
-            g.axis === "x" ? (
-              <g key={i}>
-                <line
-                  x1={toScreen([g.at, g.from])[0]}
-                  y1={toScreen([g.at, g.from])[1]}
-                  x2={toScreen([g.at, g.to])[0]}
-                  y2={toScreen([g.at, g.to])[1]}
-                  stroke="#161513"
-                  strokeWidth={2.5}
-                />
-                <line
-                  x1={toScreen([g.at, g.from])[0]}
-                  y1={toScreen([g.at, g.from])[1]}
-                  x2={toScreen([g.at, g.to])[0]}
-                  y2={toScreen([g.at, g.to])[1]}
-                  stroke="var(--focus)"
-                  strokeWidth={1}
-                />
+          {/* Isolation Mode dim backdrop around non-member art */}
+          {!hideCanvasOverlays && isolatedBox && (() => {
+            const [ix0, iy0] = toScreen([isolatedBox.x - 1.5, isolatedBox.y - 1.5]);
+            const [ix1, iy1] = toScreen([isolatedBox.x + isolatedBox.w + 1.5, isolatedBox.y + isolatedBox.h + 1.5]);
+            const iw = Math.max(4, ix1 - ix0);
+            const ih = Math.max(4, iy1 - iy0);
+            return (
+              <g className="isolation-dim-overlay" data-testid="isolation-dim-overlay">
+                <rect x={0} y={0} width={cssW} height={Math.max(0, iy0)} fill="#161513" fillOpacity={0.36} />
+                <rect x={0} y={iy1} width={cssW} height={Math.max(0, cssH - iy1)} fill="#161513" fillOpacity={0.36} />
+                <rect x={0} y={iy0} width={Math.max(0, ix0)} height={ih} fill="#161513" fillOpacity={0.36} />
+                <rect x={ix1} y={iy0} width={Math.max(0, cssW - ix1)} height={ih} fill="#161513" fillOpacity={0.36} />
+                <rect x={ix0} y={iy0} width={iw} height={ih} fill="none" stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="5 3" />
               </g>
-            ) : (
-              <g key={i}>
-                <line
-                  x1={toScreen([g.from, g.at])[0]}
-                  y1={toScreen([g.from, g.at])[1]}
-                  x2={toScreen([g.to, g.at])[0]}
-                  y2={toScreen([g.to, g.at])[1]}
-                  stroke="#161513"
-                  strokeWidth={2.5}
-                />
-                <line
-                  x1={toScreen([g.from, g.at])[0]}
-                  y1={toScreen([g.from, g.at])[1]}
-                  x2={toScreen([g.to, g.at])[0]}
-                  y2={toScreen([g.to, g.at])[1]}
-                  stroke="var(--focus)"
-                  strokeWidth={1}
-                />
-              </g>
-            ),
-          )}
+            );
+          })()}
+
+          {/* Key-Object thicker double outline */}
+          {!hideCanvasOverlays && keyObjPts && <KeyObjectOutlineOverlay pts={keyObjPts} toScreen={toScreen} />}
+
+          {/* Live Smart Guides + Equal-Spacing Gap Pills */}
+          <SmartGuidesOverlay
+            guides={activeSmartGuides}
+            equalSpacingGuides={activeEqualSpacingGuides}
+            toScreen={toScreen}
+          />
+
+          {/* Alt-hover mm distance readouts */}
+          <AltDistancesOverlay distances={altDistances} toScreen={toScreen} />
 
           {!hideCanvasOverlays &&
             portNodes.flatMap((id) =>
@@ -1676,6 +1959,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
                         </g>
                       );
                     })}
+                  <ProVectorToolOverlay
+                    scissors={ve.getScissorsPreview()}
+                    knife={ve.getKnifePreview()}
+                    shapeBuilder={ve.getShapeBuilderPreview()}
+                    freeTransform={
+                      vectorToolId === "free_transform" ? ve.getFreeTransformPreview(buildTransformTarget(doc, pm)) : null
+                    }
+                    toScreen={toScreen}
+                  />
                 </g>
               );
             })()}
@@ -1928,6 +2220,9 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         )}
       </div>
 
+      {isolatedGroup?.type === "group" && (
+        <IsolationModeBanner groupName={isolatedGroup.name} onExit={exitIsolationMode} />
+      )}
       {proof !== "off" && <ProofLabel />}
     </div>
   );

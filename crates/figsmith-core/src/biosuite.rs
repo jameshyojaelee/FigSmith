@@ -103,7 +103,7 @@ pub enum Sensitivity {
 /// public schematic content without user text or bound values.
 pub fn pixel_sensitivity(doc: &FigSmithDocV1) -> Vec<Sensitivity> {
     let mut out = Vec::new();
-    for (id, n) in &doc.nodes {
+    for (id, n) in doc.all_nodes() {
         match n {
             SceneNode::LinkedPanel(_) => out.push(Sensitivity::LinkedPanel(id.clone())),
             SceneNode::Microplate(m)

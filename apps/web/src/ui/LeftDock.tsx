@@ -3,7 +3,7 @@
 // 24 px filter pills (All, Cells, Immunity, Receptors, DNA & RNA, Organelles / Microbes, Animals & Organs,
 // Labware, Molecules, Clinical), 2-column 114×90 neutral stage tiles (#23201C dark / #F4F1EA light),
 // pinned Expand Full Library button, and 44 px collapsed rail.
-import { Maximize2, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
+import { Bookmark, ChevronDown, ChevronRight, LayoutGrid, Maximize2, Plus, RefreshCw, Search, ShieldCheck, Trash2, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useWasmStatus, wasmRuntime } from "../bridge/engine";
 import type { Hit } from "../bridge/rpcTypes";
@@ -24,11 +24,25 @@ import {
   type CatalogIcon,
   type IconCategoryId,
 } from "../catalog/catalog";
+import { PRESET_LABEL } from "../scene/registry";
+import type { Preset } from "../scene/types";
 import * as A from "../state/actions";
-import { studio, useStudio } from "../state/studio";
+import { computeAllArtboards } from "../state/proActions";
+import { studio, useDoc, useStudio } from "../state/studio";
+import { viewport } from "../state/viewport";
 import { COMMANDS, shortcutLabel } from "./commands";
+import { Picker, type PickerOption } from "./Picker";
 import { RichTooltip } from "./RichTooltip";
 import { VirtualizedIconGrid } from "./VirtualizedIconGrid";
+
+const ARTBOARD_PRESET_OPTIONS: PickerOption<Preset>[] = [
+  { value: "nature-2col", label: PRESET_LABEL["nature-2col"] ?? "Nature 2-col" },
+  { value: "nature-1col", label: PRESET_LABEL["nature-1col"] ?? "Nature 1-col" },
+  { value: "cell-2col", label: PRESET_LABEL["cell-2col"] ?? "Cell 2-col" },
+  { value: "science-2col", label: PRESET_LABEL["science-2col"] ?? "Science 2-col" },
+  { value: "cell-graphical-abstract", label: PRESET_LABEL["cell-graphical-abstract"] ?? "Graphical Abstract" },
+  { value: "nih-r01", label: PRESET_LABEL["nih-r01"] ?? "NIH R01" },
+];
 
 export function LeftDock({ floating = false }: { floating?: boolean }) {
   const q = useStudio((s) => s.iconQuery);
@@ -37,7 +51,14 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
   const zeroOnly = useStudio((s) => s.zeroOnly);
   const focusedId = useStudio((s) => s.iconFocusedId);
   const leftWidth = useStudio((s) => s.leftWidth);
+  const activeArtboardId = useStudio((s) => s.activeArtboardId);
+  const doc = useDoc().doc;
   const gridCols = floating ? 2 : leftWidth >= 440 ? 4 : leftWidth >= 340 ? 3 : 2;
+  const symbolsList = useMemo(() => Object.values(doc.symbols ?? {}), [doc.symbols]);
+  const artboardsList = useMemo(() => computeAllArtboards(doc), [doc]);
+  const [symbolsOpen, setSymbolsOpen] = useState(symbolsList.length > 0);
+  const [artboardsOpen, setArtboardsOpen] = useState(artboardsList.length > 1);
+  const [newAbPreset, setNewAbPreset] = useState<Preset>("nature-1col");
 
   const dq = useDeferredValue(q);
   const catalogVer = useCatalogVersion();
@@ -262,6 +283,183 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
           enableDrag
         />
       )}
+
+      {/* Collapsible Symbols & Multi-Artboards Pro Sections */}
+      <div
+        style={{
+          borderTop: "1px solid var(--line)",
+          padding: "6px 10px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 6,
+          flex: "none",
+          maxHeight: 220,
+          overflowY: "auto",
+        }}
+      >
+        {/* Symbols Section */}
+        <div data-testid="left-symbols-section">
+          <button
+            type="button"
+            className="row"
+            style={{ width: "100%", padding: "3px 2px", fontSize: 11.5 }}
+            aria-expanded={symbolsOpen}
+            data-testid="toggle-symbols-section"
+            onClick={() => setSymbolsOpen((v) => !v)}
+          >
+            <span className="row" style={{ gap: 5, justifyContent: "flex-start" }}>
+              {symbolsOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+              <Bookmark size={12} style={{ color: "var(--accent-text)" }} />
+              <strong>Symbols</strong>
+            </span>
+            <span className="tag mono">{symbolsList.length}</span>
+          </button>
+          {symbolsOpen && (
+            <div className="stack" style={{ gap: 4, marginTop: 5 }}>
+              {symbolsList.length === 0 ? (
+                <small className="muted" style={{ fontSize: 10.5 }}>
+                  Select artwork and click Create Symbol in Inspector.
+                </small>
+              ) : (
+                symbolsList.map((sym) => (
+                  <div
+                    key={sym.id}
+                    data-testid={`symbol-item-${sym.id}`}
+                    className="row"
+                    style={{
+                      padding: "4px 6px",
+                      borderRadius: 5,
+                      background: "var(--lift)",
+                      border: "1px solid var(--line)",
+                      gap: 6,
+                    }}
+                  >
+                    <div className="grow" style={{ minWidth: 0 }}>
+                      <div className="truncate" style={{ fontSize: 11.5, fontWeight: 500 }}>
+                        {sym.name}
+                      </div>
+                      <small className="mono muted" style={{ fontSize: 9.5 }}>
+                        {sym.widthMm}×{sym.heightMm} mm
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      className="secondary xs"
+                      data-testid={`place-symbol-${sym.id}`}
+                      onClick={() => A.placeSymbolInstance(sym.id)}
+                    >
+                      <Plus size={11} /> Place
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Artboards Section */}
+        <div data-testid="left-artboards-section" style={{ borderTop: "1px solid var(--line)", paddingTop: 5 }}>
+          <button
+            type="button"
+            className="row"
+            style={{ width: "100%", padding: "3px 2px", fontSize: 11.5 }}
+            aria-expanded={artboardsOpen}
+            data-testid="toggle-artboards-section"
+            onClick={() => setArtboardsOpen((v) => !v)}
+          >
+            <span className="row" style={{ gap: 5, justifyContent: "flex-start" }}>
+              {artboardsOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+              <LayoutGrid size={12} style={{ color: "var(--secondary-accent)" }} />
+              <strong>Artboards</strong>
+            </span>
+            <span className="tag mono">{artboardsList.length}</span>
+          </button>
+          {artboardsOpen && (
+            <div className="stack" style={{ gap: 5, marginTop: 5 }}>
+              {artboardsList.map((ab) => {
+                const isActive = (activeArtboardId ?? "primary") === ab.id;
+                return (
+                  <div
+                    key={ab.id}
+                    data-testid={`artboard-item-${ab.id}`}
+                    className="row"
+                    style={{
+                      padding: "4px 6px",
+                      borderRadius: 5,
+                      background: isActive ? "var(--accent-soft)" : "var(--lift)",
+                      border: `1px solid ${isActive ? "var(--accent-border)" : "var(--line)"}`,
+                      gap: 5,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="grow"
+                      style={{
+                        justifyContent: "flex-start",
+                        padding: 0,
+                        textAlign: "left",
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                        gap: 1,
+                      }}
+                      onClick={() => {
+                        A.setActiveArtboard(ab.id);
+                        const cam = viewport.get().camera;
+                        viewport.set({
+                          camera: {
+                            ...cam,
+                            cx: ab.originMm[0] + ab.widthMm / 2,
+                            cy: ab.originMm[1] + ab.heightMm / 2,
+                          },
+                          fitMode: false,
+                        });
+                      }}
+                    >
+                      <span className="truncate" style={{ fontSize: 11.5, fontWeight: isActive ? 600 : 500, maxWidth: "100%" }}>
+                        {ab.name}
+                      </span>
+                      <small className="mono muted" style={{ fontSize: 9.5 }}>
+                        {ab.widthMm}×{ab.heightMm} mm
+                      </small>
+                    </button>
+                    {ab.id !== "primary" && (
+                      <button
+                        type="button"
+                        className="icon xs"
+                        aria-label={`Delete artboard ${ab.name}`}
+                        data-testid={`delete-artboard-${ab.id}`}
+                        onClick={() => A.removeSecondaryArtboard(ab.id)}
+                      >
+                        <Trash2 size={11} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div className="row" style={{ gap: 4, marginTop: 2 }}>
+                <div className="grow">
+                  <Picker
+                    ariaLabel="New artboard preset"
+                    triggerTestId="add-artboard-preset-picker"
+                    value={newAbPreset}
+                    options={ARTBOARD_PRESET_OPTIONS}
+                    onChange={setNewAbPreset}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="secondary xs"
+                  data-testid="add-artboard-btn"
+                  onClick={() => A.addSecondaryArtboard(newAbPreset)}
+                >
+                  <Plus size={11} /> Add
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Pinned Expand Full Library footer */}
       <div className="lib-rail-foot">

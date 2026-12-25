@@ -1,6 +1,11 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { scissorsSplitAtPoint } from "../../scene/compoundOps";
+import { emptyDoc } from "../../scene/factory";
+import { apply, invert, poseMatrix } from "../../scene/geometry";
+import type { GroupNode, ShapeNode, VectorPathNode } from "../../scene/types";
+import { isNodeEditableInScope } from "../../state/actions";
 import {
   RULER_SIZE_PX,
   RulersOverlay,
@@ -26,12 +31,14 @@ import {
   evalCubic,
   sampleNodeStyle,
   toolForShortcut,
+  type FreeTransformTarget,
   type PathAnchor,
   type SampleableNode,
+  type ScissorsCutTarget,
   type VectorPathNodeSpec,
 } from "../VectorToolEngine";
 
-// Helper to recursively find a React element by data-testid in a rendered element tree.
+// Helper to recursively find a React element by data-testid or Picker triggerTestId in a rendered element tree.
 function findByTestId(node: React.ReactNode, testId: string): React.ReactElement<Record<string, unknown>> | null {
   if (!node || typeof node !== "object") return null;
   if (Array.isArray(node)) {
@@ -43,7 +50,7 @@ function findByTestId(node: React.ReactNode, testId: string): React.ReactElement
   }
   if (React.isValidElement(node)) {
     const props = node.props as Record<string, unknown>;
-    if (props["data-testid"] === testId) {
+    if (props["data-testid"] === testId || props["triggerTestId"] === testId) {
       return node as React.ReactElement<Record<string, unknown>>;
     }
     if (props.children) {
@@ -588,7 +595,10 @@ describe("TransformInspector — Callbacks & Controls", () => {
     const html = renderToStaticMarkup(React.createElement(TransformInspector, baseProps));
     expect(html).toContain('data-testid="transform-inspector"');
     expect(html).toContain("Convert Shape to Editable Bézier Path");
-    expect(html).toContain("T-Bar Inhibition");
+    expect(html).toContain('data-testid="marker-start-select"');
+    expect(html).toContain('data-testid="marker-end-select"');
+    expect(html).toContain('role="combobox"');
+    expect(html).not.toContain("<select");
     expect(html).not.toMatch(/#34D399|#10B981|#38BDF8/i);
 
     // 2. Direct React element tree interaction for every callback
@@ -613,6 +623,16 @@ describe("TransformInspector — Callbacks & Controls", () => {
       const handler = el!.props.onChange as ((e: { target: { value: string } }) => void) | undefined;
       expect(handler, `missing onChange on ${testId}`).toBeTypeOf("function");
       handler!({ target: { value } });
+    };
+
+    const pick = (triggerTestId: string, value: string) => {
+      const el = findByTestId(tree, triggerTestId);
+      expect(el, `missing picker ${triggerTestId}`).not.toBeNull();
+      const options = el!.props.options as Array<{ value: string; label: string }> | undefined;
+      expect(options?.some((o) => o.value === "tbar" && o.label === "T-Bar Inhibition")).toBe(true);
+      const handler = el!.props.onChange as ((v: string) => void) | undefined;
+      expect(handler, `missing Picker onChange on ${triggerTestId}`).toBeTypeOf("function");
+      handler!(value);
     };
 
     // Quick transform
@@ -649,9 +669,9 @@ describe("TransformInspector — Callbacks & Controls", () => {
     expect(onChangeLineCap).toHaveBeenCalledWith("square");
     click("line-join-bevel");
     expect(onChangeLineJoin).toHaveBeenCalledWith("bevel");
-    change("marker-start-select", "circle");
+    pick("marker-start-select", "circle");
     expect(onChangeMarkerStart).toHaveBeenCalledWith("circle");
-    change("marker-end-select", "tbar");
+    pick("marker-end-select", "tbar");
     expect(onChangeMarkerEnd).toHaveBeenCalledWith("tbar");
     change("corner-radius-slider", "8.5");
     expect(onChangeCornerRadius).toHaveBeenCalledWith(8.5);
@@ -663,5 +683,226 @@ describe("TransformInspector — Callbacks & Controls", () => {
     expect(onChangeFill).toHaveBeenCalledWith(EDITORIAL_SWATCHES[0].hex);
     click(`swatch-okabe-${OKABE_ITO_SWATCHES[2].hex.slice(1)}`);
     expect(onChangeFill).toHaveBeenCalledWith(OKABE_ITO_SWATCHES[2].hex);
+  });
+});
+
+describe("VectorToolEngine — Grouped / Paneled Scissors & Free Transform + Shortcuts", () => {
+  it("maps Shift+C to scissors and leaves bare C unmapped (reserved for Connector)", () => {
+    expect(toolForShortcut("c")).toBeNull();
+    expect(toolForShortcut("C")).toBeNull();
+    expect(toolForShortcut("c", { shift: true })).toBe("scissors");
+    expect(toolForShortcut("C", { shift: true })).toBe("scissors");
+    expect(toolForShortcut("k", { shift: true })).toBe("knife");
+    expect(toolForShortcut("m", { shift: true })).toBe("shape_builder");
+  });
+
+  it("Scissors snaps and emits world mm accurately on a node inside a translated, rotated, and scaled parent group", () => {
+    // Parent group translated [30, 40], rotated 90°, scaled 2x:
+    // apply(parentMatrix, [x, y]) = [30 - 2*y, 40 + 2*x]
+    const parentMatrix = poseMatrix({ originMm: [30, 40], rotationDeg: 90, scale: 2 });
+    const groupedPath: VectorPathNode = {
+      id: "vp_grouped",
+      name: "Grouped Line",
+      type: "vector_path",
+      originMm: [5, 0],
+      rotationDeg: 0,
+      scale: 1,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      creditIds: [],
+      anchors: [
+        { x: 0, y: 0, smooth: false },
+        { x: 10, y: 0, smooth: false },
+      ],
+      closed: false,
+      fill: null,
+      stroke: "#233044",
+      strokePt: 1,
+    };
+    const cutTarget: ScissorsCutTarget = { ...groupedPath, parentMatrix };
+
+    // In parent-local space the segment is (5,0) -> (15,0) with midpoint (10,0).
+    // In world space that maps to (30, 50) -> (30, 70) with midpoint (30, 60).
+    const engine = new VectorToolEngine();
+    engine.setTool("scissors");
+    const ctx = { cutTargets: [cutTarget], hitToleranceMm: 1 };
+
+    // Hover 0.8 mm off the world segment -> within 1 mm world tolerance
+    engine.onPointerMove([30.8, 60], {}, ctx);
+    const hover = engine.getScissorsPreview();
+    expect(hover).toEqual({ nodeId: "vp_grouped", point: [30, 60], atAnchor: false });
+
+    // Hover 1.5 mm off the world segment -> outside 1 mm world tolerance
+    engine.onPointerMove([31.5, 60], {}, ctx);
+    expect(engine.getScissorsPreview()).toBeNull();
+
+    // Hover near endpoint anchor (30, 70)
+    engine.onPointerMove([30.4, 70], {}, ctx);
+    expect(engine.getScissorsPreview()).toEqual({ nodeId: "vp_grouped", point: [30, 70], atAnchor: true });
+
+    // Click near midpoint -> emits world mm [30, 60]
+    const action = engine.onPointerDown([30.6, 60], {}, ctx);
+    expect(action).toEqual({ kind: "scissors_cut", nodeId: "vp_grouped", pointMm: [30, 60] });
+
+    // Converting emitted world point back into parent-local splits the path cleanly into 2 equal halves
+    if (action.kind === "scissors_cut") {
+      const localCutPt = apply(invert(parentMatrix), action.pointMm);
+      expect(localCutPt[0]).toBeCloseTo(10, 3);
+      expect(localCutPt[1]).toBeCloseTo(0, 3);
+      const pieces = scissorsSplitAtPoint(groupedPath, localCutPt);
+      expect(pieces).toHaveLength(2);
+    }
+
+    // Also verify scale-down parent (0.5x) accepts 0.8 mm world distance (1.6 mm parent-local)
+    const shrunkParent = poseMatrix({ originMm: [10, 10], rotationDeg: 0, scale: 0.5 });
+    const shrunkTarget: ScissorsCutTarget = { ...groupedPath, parentMatrix: shrunkParent };
+    // World segment: (12.5, 10) -> (17.5, 10), midpoint (15, 10)
+    engine.onPointerMove([15, 10.8], {}, { cutTargets: [shrunkTarget], hitToleranceMm: 1 });
+    expect(engine.getScissorsPreview()).toEqual({ nodeId: "vp_grouped", point: [15, 10], atAnchor: false });
+  });
+
+  it("Free Transform maps pointer & preview handles accurately through a translated, rotated, and scaled parent group", () => {
+    // Parent group translated [40, 20], rotated 90°, scaled 2x:
+    // apply(parentMatrix, [x, y]) = [40 - 2*y, 20 + 2*x]
+    const parentMatrix = poseMatrix({ originMm: [40, 20], rotationDeg: 90, scale: 2 });
+    const target: FreeTransformTarget = {
+      id: "child_rect",
+      originMm: [10, 5],
+      rotationDeg: 0,
+      scale: 1,
+      localBox: { x: 0, y: 0, w: 10, h: 6 },
+      parentMatrix,
+    };
+
+    const engine = new VectorToolEngine();
+    engine.setTool("free_transform");
+
+    // 1. Preview corners & handles are in world mm:
+    // parent-local nw=(10,5), ne=(20,5), se=(20,11), sw=(10,11)
+    // world: nw=(30,40), ne=(30,60), se=(18,60), sw=(18,40)
+    const idlePreview = engine.getFreeTransformPreview(target);
+    expect(idlePreview).not.toBeNull();
+    expect(idlePreview!.outline[0][0]).toBeCloseTo(30, 3);
+    expect(idlePreview!.outline[0][1]).toBeCloseTo(40, 3);
+    expect(idlePreview!.outline[2][0]).toBeCloseTo(18, 3);
+    expect(idlePreview!.outline[2][1]).toBeCloseTo(60, 3);
+
+    // 2. Grab SE handle in world mm (18, 60) and drag to world (6, 80) (= parent-local (30, 17)):
+    // This doubles both width (10->20) and height (6->12) while keeping NW fixed at parent-local (10, 5) / world (30, 40).
+    const ctx = { transformTarget: target, hitToleranceMm: 1 };
+    const down = engine.onPointerDown([18, 60], {}, ctx);
+    expect(down.kind).toBe("preview");
+
+    const move = engine.onPointerMove([6, 80], {}, ctx);
+    expect(move.kind).toBe("free_transform");
+    if (move.kind === "free_transform") {
+      expect(move.commit).toBe(false);
+      expect(move.patch.originMm[0]).toBeCloseTo(10, 3);
+      expect(move.patch.originMm[1]).toBeCloseTo(5, 3);
+      expect(move.patch.scaleX).toBeCloseTo(2, 3);
+      expect(move.patch.scaleY).toBeCloseTo(2, 3);
+    }
+
+    // Active preview handles track the dragged world corner directly
+    const activePreview = engine.getFreeTransformPreview(target);
+    expect(activePreview!.active).toBe(true);
+    expect(activePreview!.outline[0][0]).toBeCloseTo(30, 3);
+    expect(activePreview!.outline[0][1]).toBeCloseTo(40, 3);
+    expect(activePreview!.outline[2][0]).toBeCloseTo(6, 3);
+    expect(activePreview!.outline[2][1]).toBeCloseTo(80, 3);
+
+    const up = engine.onPointerUp([6, 80], {}, ctx);
+    expect(up.kind).toBe("free_transform");
+    if (up.kind === "free_transform") {
+      expect(up.commit).toBe(true);
+      expect(up.patch.scaleX).toBeCloseTo(2, 3);
+      expect(up.patch.scaleY).toBeCloseTo(2, 3);
+    }
+
+    // 3. Move inside the transformed box: center is parent-local (15, 8) -> world (24, 50).
+    // Dragging by world delta (+10, -4) equals parent-local delta (-2, -5).
+    engine.onPointerDown([24, 50], {}, ctx);
+    const moved = engine.onPointerUp([34, 46], {}, ctx);
+    expect(moved.kind).toBe("free_transform");
+    if (moved.kind === "free_transform") {
+      expect(moved.patch.originMm[0]).toBeCloseTo(8, 3);
+      expect(moved.patch.originMm[1]).toBeCloseTo(0, 3);
+    }
+  });
+});
+
+describe("isNodeEditableInScope — Isolation, Locks & Hidden Layers", () => {
+  it("enforces node/ancestor/layer locks, visibility, and strict descendant checks in isolation mode", () => {
+    const d = emptyDoc("scope-test", "nature-2col", 100, "Scope Test");
+    const makeRect = (id: string, extra: Partial<ShapeNode> = {}): ShapeNode => ({
+      id,
+      name: id,
+      type: "shape",
+      kind: "rect",
+      originMm: [0, 0],
+      rotationDeg: 0,
+      scale: 1,
+      widthMm: 10,
+      heightMm: 10,
+      radiusMm: 0,
+      fill: "#DE7454",
+      stroke: "#233044",
+      strokePt: 1,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      creditIds: [],
+      ...extra,
+    });
+    const makeGroup = (id: string, children: string[], extra: Partial<GroupNode> = {}): GroupNode => ({
+      id,
+      name: id,
+      type: "group",
+      originMm: [0, 0],
+      rotationDeg: 0,
+      scale: 1,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      creditIds: [],
+      children,
+      panel: null,
+      ...extra,
+    });
+
+    d.nodes["r_open"] = makeRect("r_open");
+    d.nodes["r_locked"] = makeRect("r_locked", { locked: true });
+    d.nodes["r_hidden"] = makeRect("r_hidden", { visible: false });
+    d.nodes["r_in_iso"] = makeRect("r_in_iso");
+    d.nodes["r_in_iso_locked"] = makeRect("r_in_iso_locked", { locked: true });
+    d.nodes["r_in_sub_locked"] = makeRect("r_in_sub_locked");
+    d.nodes["g_sub_locked"] = makeGroup("g_sub_locked", ["r_in_sub_locked"], { locked: true });
+    d.nodes["g_iso"] = makeGroup("g_iso", ["r_in_iso", "r_in_iso_locked", "g_sub_locked"]);
+    d.nodes["r_on_locked_layer"] = makeRect("r_on_locked_layer");
+    d.nodes["r_on_hidden_layer"] = makeRect("r_on_hidden_layer");
+
+    d.layers = [
+      { id: "layer-1", name: "Main", visible: true, locked: false, roots: ["r_open", "r_locked", "r_hidden", "g_iso"] },
+      { id: "layer-2", name: "Locked", visible: true, locked: true, roots: ["r_on_locked_layer"] },
+      { id: "layer-3", name: "Hidden", visible: false, locked: false, roots: ["r_on_hidden_layer"] },
+    ];
+
+    // Outside isolation mode
+    expect(isNodeEditableInScope(d, "r_open", null)).toBe(true);
+    expect(isNodeEditableInScope(d, "r_locked", null)).toBe(false);
+    expect(isNodeEditableInScope(d, "r_hidden", null)).toBe(false);
+    expect(isNodeEditableInScope(d, "r_in_iso", null)).toBe(true);
+    expect(isNodeEditableInScope(d, "r_in_sub_locked", null)).toBe(false);
+    expect(isNodeEditableInScope(d, "r_on_locked_layer", null)).toBe(false);
+    expect(isNodeEditableInScope(d, "r_on_hidden_layer", null)).toBe(false);
+    expect(isNodeEditableInScope(d, "missing", null)).toBe(false);
+
+    // Inside isolation mode on g_iso: ONLY unlocked visible strict descendants of g_iso are editable
+    expect(isNodeEditableInScope(d, "g_iso", "g_iso")).toBe(false);
+    expect(isNodeEditableInScope(d, "r_open", "g_iso")).toBe(false);
+    expect(isNodeEditableInScope(d, "r_in_iso", "g_iso")).toBe(true);
+    expect(isNodeEditableInScope(d, "r_in_iso_locked", "g_iso")).toBe(false);
+    expect(isNodeEditableInScope(d, "r_in_sub_locked", "g_iso")).toBe(false);
   });
 });

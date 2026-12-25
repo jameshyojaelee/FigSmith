@@ -12,6 +12,7 @@ import {
   downloadBlob,
   env,
   handoffSvgToExternalApp,
+  listSystemFonts,
   openFile,
   saveFile,
   setNativePrivacyTier,
@@ -40,6 +41,7 @@ import {
   exportSvgToHighDpiJpeg,
   exportSvgToWebp,
 } from "../interop/universalExport";
+import { importVectorPdf } from "../interop/pdfVectorImport";
 import {
   buildEditablePlotNodes,
   decodeTiffToPngDataUrl,
@@ -60,6 +62,18 @@ import {
   type BreakApartResult,
   type LinkedSourceResolution,
 } from "../scene/breakApart";
+import {
+  expandStroke,
+  knifeSlicePath,
+  makeCompoundPath,
+  offsetPath,
+  releaseCompoundPath,
+  scissorsSplitAtPoint,
+  shapeBuilderMerge,
+  shapeBuilderPunch,
+  VectorOpError,
+  type PathLikeNode,
+} from "../scene/compoundOps";
 import { mm3, roundAway } from "../scene/canonical";
 import {
   emptyDoc,
@@ -77,32 +91,57 @@ import {
   reseatDockEdits,
   uniqueId,
 } from "../scene/factory";
-import { apply as applyMat, hasPose, parentMap, poseMatrix, worldBounds } from "../scene/geometry";
-import { artboardFor, JOURNAL_SPECS, PT_TO_MM, themeFor } from "../scene/registry";
+import { apply as applyMat, hasPose, invert, paintOrder, parentMap, poseMatrix, worldBounds, worldMatrix, type ParentMap } from "../scene/geometry";
+import { artboardFor, JOURNAL_SPECS, PALETTE_LABEL, PT_TO_MM, themeFor } from "../scene/registry";
 import { generateJournalPlate, type PlateGeneratorConfig } from "../templates/plateGenerator";
 import { applyEdits } from "../scene/store";
 import type {
   ArtboardGuide,
+  ArtboardSpec,
   Edit,
   FigSmithDocV1,
   Finding,
   GroupNode,
+  Hex,
   IconNode,
   Id,
   LabwareKind,
   LinkedPanelNode,
+  NormRect,
   Paint,
   Palette,
+  PanelClipShape,
   PathAnchor,
+  PathLineJoin,
   PlateFormat,
   Point,
   Preset,
+  RepeatSpec,
   Report,
   SceneNode,
   ShapeNode,
   Source,
+  TextNode,
   VectorPathNode,
 } from "../scene/types";
+import {
+  addArtboardSpec,
+  buildApplyRepeatEdits,
+  buildCreateSymbolEdits,
+  buildDetachSymbolEdits,
+  buildExactGapDistributeEdits,
+  buildGlobalRecolorWithSymbols,
+  buildInstantiateSymbolEdits,
+  buildKeyObjectAlignEdits,
+  buildMakeClippingMaskEdits,
+  buildPaletteHarmonizeMap,
+  buildReleaseClippingMaskEdits,
+  buildZoomLoupeEdits,
+  extractDocumentColors,
+  selectSame,
+  type KeyObjectAlignMode,
+  type SelectSameCriterion,
+} from "./proActions";
 import {
   booleanPaths,
   buildBracketPath,
@@ -851,6 +890,17 @@ function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<st
       stroke,
       strokePt,
     };
+    const fullVp = raw as VectorPathNode;
+    if (fullVp.blendMode) node.blendMode = fullVp.blendMode;
+    if (fullVp.scaleX !== undefined) node.scaleX = fullVp.scaleX;
+    if (fullVp.scaleY !== undefined) node.scaleY = fullVp.scaleY;
+    if (fullVp.skewXDeg !== undefined) node.skewXDeg = fullVp.skewXDeg;
+    if (fullVp.skewYDeg !== undefined) node.skewYDeg = fullVp.skewYDeg;
+    if (fullVp.fillGradient) node.fillGradient = fullVp.fillGradient;
+    if (fullVp.fillPattern) node.fillPattern = fullVp.fillPattern;
+    if (fullVp.extraStrokes && fullVp.extraStrokes.length > 0) node.extraStrokes = fullVp.extraStrokes;
+    if (fullVp.subpaths && fullVp.subpaths.length > 0) node.subpaths = fullVp.subpaths;
+    if (fullVp.fillRule) node.fillRule = fullVp.fillRule;
     if (vp.dash && vp.dash.length > 0) node.dash = vp.dash.filter((v) => v > 0.001).slice(0, 32).map((v) => mm3(v));
     if (vp.lineCap) node.lineCap = vp.lineCap;
     if (vp.lineJoin) node.lineJoin = vp.lineJoin;
@@ -873,7 +923,7 @@ function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<st
         stroke = "#1A1917";
         strokePt = 0.75;
       }
-    } else if (fill === null && (stroke === null || strokePt <= 0)) {
+    } else if (fill === null && !sh.fillGradient && !sh.fillPattern && (stroke === null || strokePt <= 0)) {
       stroke = "#1A1917";
       strokePt = 0.75;
     }
@@ -893,6 +943,14 @@ function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<st
       stroke,
       strokePt,
     };
+    if (sh.blendMode) node.blendMode = sh.blendMode;
+    if (sh.scaleX !== undefined) node.scaleX = sh.scaleX;
+    if (sh.scaleY !== undefined) node.scaleY = sh.scaleY;
+    if (sh.skewXDeg !== undefined) node.skewXDeg = sh.skewXDeg;
+    if (sh.skewYDeg !== undefined) node.skewYDeg = sh.skewYDeg;
+    if (sh.fillGradient) node.fillGradient = sh.fillGradient;
+    if (sh.fillPattern) node.fillPattern = sh.fillPattern;
+    if (sh.extraStrokes && sh.extraStrokes.length > 0) node.extraStrokes = sh.extraStrokes;
     if (sh.strokeDash) node.strokeDash = sh.strokeDash;
     if (sh.dash && sh.dash.length > 0) node.dash = sh.dash.filter((v) => v > 0.001).slice(0, 32).map((v) => mm3(v));
     if (sh.cornerRadiusMm && sh.cornerRadiusMm > 0) node.cornerRadiusMm = mm3(Math.min(sh.cornerRadiusMm, maxR));
@@ -901,7 +959,7 @@ function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<st
     return node;
   }
   if (raw.type === "text") {
-    const tx = raw as Extract<SceneNode, { type: "text" }>;
+    const tx = raw as TextNode;
     const runs = tx.runs
       .filter((r) => r.text && r.text.length > 0)
       .map((r) => ({
@@ -912,7 +970,7 @@ function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<st
         ink: normalizeImportedPaint(r.ink) ?? "#1A1917",
       }));
     if (runs.length === 0) return null;
-    return {
+    const node: TextNode = {
       ...baseFields,
       originMm: [mm3(tx.originMm[0]), mm3(tx.originMm[1])],
       rotationDeg: roundAway(((((tx.rotationDeg ?? 0) + 180) % 360) + 360) % 360 - 180, 3),
@@ -922,6 +980,21 @@ function sanitizeImportedNode(raw: SceneNode | VectorPathNodeSpec, idMap: Map<st
       fontPt: Math.max(2, roundAway(tx.fontPt ?? 7, 3)),
       align: tx.align ?? "left",
     };
+    if (tx.blendMode) node.blendMode = tx.blendMode;
+    if (tx.scaleX !== undefined) node.scaleX = tx.scaleX;
+    if (tx.scaleY !== undefined) node.scaleY = tx.scaleY;
+    if (tx.skewXDeg !== undefined) node.skewXDeg = tx.skewXDeg;
+    if (tx.skewYDeg !== undefined) node.skewYDeg = tx.skewYDeg;
+    if (tx.fontFamily && /^[A-Za-z0-9 _.\-+]{1,64}$/.test(tx.fontFamily) && tx.fontFamily.trim().length > 0) {
+      node.fontFamily = tx.fontFamily;
+    }
+    if (tx.boxWidthMm !== undefined && tx.boxWidthMm > 0) node.boxWidthMm = mm3(tx.boxWidthMm);
+    if (tx.lineHeight !== undefined) node.lineHeight = tx.lineHeight;
+    if (tx.letterSpacingEm !== undefined) node.letterSpacingEm = tx.letterSpacingEm;
+    if (tx.haloHex) node.haloHex = tx.haloHex;
+    if (tx.haloPt !== undefined && tx.haloPt > 0) node.haloPt = tx.haloPt;
+    if (tx.outlined) node.outlined = true;
+    return node;
   }
   if (raw.type === "group") {
     const g = raw as GroupNode;
@@ -1238,6 +1311,38 @@ export async function openFilePayload(file: File, handle: import("../bridge/plat
 
   if (detected.kind === "pdf") {
     ensureActiveStudioDoc(file.name.replace(/\.pdf$/i, "") || "Imported PDF");
+    const idPrefix =
+      file.name
+        .replace(/\.pdf$/i, "")
+        .replace(/[^A-Za-z0-9_-]+/g, "-")
+        .replace(/^[^A-Za-z0-9]+/, "")
+        .slice(0, 32) || "pdf";
+    let vectorErr: string | null = null;
+    try {
+      const pdfRes = importVectorPdf(bytes, { idPrefix });
+      if (pdfRes.nodes.length > 0) {
+        const nodesMap: Record<Id, SceneNode> = {};
+        const rootIds: Id[] = [];
+        for (const n of pdfRes.nodes) {
+          nodesMap[n.id] = n;
+          rootIds.push(n.id);
+        }
+        const inserted = insertImportedNodeTree(nodesMap, rootIds, `Import PDF ${file.name}`);
+        if (inserted.length > 0) {
+          const summary = `Imported ${pdfRes.stats.pathCount} paths & ${pdfRes.stats.textCount} text nodes from ${file.name} (${pdfRes.stats.pageCount} page${pdfRes.stats.pageCount === 1 ? "" : "s"}).`;
+          if (pdfRes.stats.warnings.length > 0) {
+            toast(`${summary} Note: ${pdfRes.stats.warnings[0]}`, "warn");
+          } else {
+            toast(summary);
+          }
+          return;
+        }
+      }
+    } catch (e) {
+      vectorErr = e instanceof Error ? e.message : String(e);
+    }
+
+    // Fallback: try Adobe AI stream extraction, then inspect metadata for honest guidance.
     const meta = inspectPdfMetadata(bytes);
     const aiRes = await extractAdobeAiVectorStream(bytes);
     if (aiRes.ok && aiRes.nodes.length > 0) {
@@ -1249,8 +1354,13 @@ export async function openFilePayload(file: File, handle: import("../bridge/plat
       }
       insertImportedNodeTree(nodesMap, rootIds, `Import ${file.name}`);
       toast(`Extracted ${aiRes.nodes.length} editable vector paths from PDF (${meta.pageCount} page${meta.pageCount === 1 ? "" : "s"}).`);
+    } else if (vectorErr) {
+      toast(`PDF vector import fallback: ${vectorErr}`, "warn");
     } else {
-      toast(`Inspected PDF (${meta.pageCount} page${meta.pageCount === 1 ? "" : "s"}); export to SVG from your PDF tool for full layer fidelity.`, "warn");
+      toast(
+        `No editable vector nodes found in ${file.name} (${meta.pageCount} page${meta.pageCount === 1 ? "" : "s"}); export to SVG or PNG for raster-only PDFs.`,
+        "warn",
+      );
     }
     return;
   }
@@ -1661,13 +1771,29 @@ export function groupSelection(): GroupNode | null {
 export function ungroupSelection(): Id[] {
   const d = doc();
   const pm = parentMap(d);
-  const groups = studio
+  const candidateGroups = studio
     .get()
     .selection.map((id) => d.nodes[id])
     .filter((n): n is GroupNode => !!n && n.type === "group" && n.panel === null && !n.locked);
+
+  const guardedSymbol = candidateGroups.filter((g) => g.symbolRef !== undefined);
+  const guardedRepeat = candidateGroups.filter((g) => g.repeat !== undefined);
+  const groups = candidateGroups.filter((g) => g.symbolRef === undefined && g.repeat === undefined);
+
   if (!groups.length) {
-    toast("Select a group to ungroup (panel frames cannot be ungrouped).", "warn");
+    if (guardedSymbol.length > 0 && guardedRepeat.length > 0) {
+      toast("Detach symbol and clear repeat before ungrouping.", "warn");
+    } else if (guardedSymbol.length > 0) {
+      toast("Symbol instances cannot be ungrouped directly — use Detach Symbol first.", "warn");
+    } else if (guardedRepeat.length > 0) {
+      toast("Repeat groups cannot be ungrouped directly — use Clear Repeat first.", "warn");
+    } else {
+      toast("Select a group to ungroup (panel frames cannot be ungrouped).", "warn");
+    }
     return [];
+  }
+  if (guardedSymbol.length > 0 || guardedRepeat.length > 0) {
+    toast("Skipped symbol/repeat groups (detach symbol or clear repeat first).", "warn");
   }
 
   const edits: Edit[] = [];
@@ -2838,4 +2964,900 @@ export async function shareActiveDocumentMobile(): Promise<void> {
   } catch {
     studio.set({ exportHubOpen: true, exportHubTab: "journal" });
   }
+}
+
+// ============================================================================
+// Pro Illustrator Actions: Select Same, Global Recolor, Key-Object Align,
+// Clipping Masks, Zoom Loupe, Symbols, Parametric Repeats, Compound Paths,
+// Offset, Outline Stroke, Shape Builder, Scissors, Knife, Text Outlines,
+// Isolation Mode, Multi-Artboards, CMYK Soft-Proof & System Fonts.
+// ============================================================================
+
+function uniqueSymbolId(d: FigSmithDocV1, base = "sym"): Id {
+  const cleanBase = base.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^[^A-Za-z0-9]+/, "").slice(0, 48) || "sym";
+  let idx = 1;
+  while (
+    Object.hasOwn(d.nodes, `${cleanBase}-${idx}`) ||
+    (d.symbols && Object.hasOwn(d.symbols, `${cleanBase}-${idx}`))
+  ) {
+    idx++;
+  }
+  return `${cleanBase}-${idx}`;
+}
+
+function spliceParentEdits(
+  workDoc: FigSmithDocV1,
+  targetId: Id,
+  insertIds: readonly Id[],
+  replaceTarget: boolean,
+): Edit[] {
+  const pm = parentMap(workDoc);
+  const meta = pm.get(targetId);
+  if (!meta) return [];
+  const spliceList = (list: readonly Id[]): Id[] => {
+    const next = [...list];
+    const idx = next.indexOf(targetId);
+    if (idx >= 0) {
+      next.splice(replaceTarget ? idx : idx + 1, replaceTarget ? 1 : 0, ...insertIds);
+    } else {
+      next.push(...insertIds);
+    }
+    return next;
+  };
+  if (meta.parent !== null) {
+    const pg = workDoc.nodes[meta.parent];
+    if (!pg || pg.type !== "group") return [];
+    return [{ op: "put", node: { ...pg, children: spliceList(pg.children) } }];
+  }
+  return [
+    {
+      op: "layers",
+      layers: workDoc.layers.map((l) => (l.id === meta.layer ? { ...l, roots: spliceList(l.roots) } : l)),
+    },
+  ];
+}
+
+function worldPointToParentFrame(d: FigSmithDocV1, parentId: Id | null, pt: Point): Point {
+  if (parentId === null) return pt;
+  const inv = invert(worldMatrix(d, parentId));
+  return applyMat(inv, pt);
+}
+
+export function selectSameNodes(criterion: SelectSameCriterion): Id[] {
+  const d = doc();
+  const seedId = studio.get().selection[0];
+  if (!seedId || !d.nodes[seedId]) {
+    toast("Select an object first to match.", "warn");
+    return [];
+  }
+  const matched = selectSame(d, seedId, criterion);
+  studio.set({ selection: matched });
+  toast(`Selected ${matched.length} object${matched.length === 1 ? "" : "s"} (same ${criterion}).`);
+  return matched;
+}
+
+export function globalRecolor(
+  colorMap: Record<Hex, Hex>,
+  scopeNodeIds?: Id[],
+  label = "Global Recolor Artwork",
+): boolean {
+  const d = doc();
+  const { edits, symbols } = buildGlobalRecolorWithSymbols(d, colorMap, scopeNodeIds);
+  const symbolsChanged =
+    d.symbols !== undefined &&
+    JSON.stringify(d.symbols) !== JSON.stringify(symbols);
+  const allEdits: Edit[] = symbolsChanged
+    ? [{ op: "symbols", symbols }, ...edits]
+    : edits;
+  if (allEdits.length === 0) {
+    toast("No matching unlocked colors to recolor.", "info");
+    return false;
+  }
+  if (commit(allEdits, label)) {
+    const note = symbolsChanged
+      ? `Recolored ${edits.length} object${edits.length === 1 ? "" : "s"} and symbols.`
+      : `Recolored ${edits.length} object${edits.length === 1 ? "" : "s"}.`;
+    toast(note);
+    return true;
+  }
+  return false;
+}
+
+export function harmonizeColorsToActivePalette(scopeNodeIds?: Id[]): boolean {
+  const d = doc();
+  const entries = extractDocumentColors(d, scopeNodeIds);
+  if (entries.length === 0) {
+    toast("No recolorable colors found in scope.", "info");
+    return false;
+  }
+  const map = buildPaletteHarmonizeMap(
+    entries.map((e) => e.hex),
+    d.theme.paletteId,
+  );
+  const paletteName = PALETTE_LABEL[d.theme.paletteId] ?? d.theme.paletteId;
+  return globalRecolor(map, scopeNodeIds, `Harmonize Colors (${paletteName})`);
+}
+
+export function setKeyObject(id: Id | null): void {
+  if (id === null) {
+    studio.set({ keyObjectId: null });
+    toast("Cleared key object.");
+    return;
+  }
+  const n = doc().nodes[id];
+  if (!n) {
+    toast("Key object not found.", "warn");
+    return;
+  }
+  const curSel = studio.get().selection;
+  const nextSel = curSel.includes(id) ? curSel : [...curSel, id];
+  studio.set({ selection: nextSel, keyObjectId: id });
+  toast(`Key object set: ${n.name}.`);
+}
+
+export function alignSelectionToKeyObject(mode: KeyObjectAlignMode): boolean {
+  const d = doc();
+  const sel = studio.get().selection;
+  const keyId = studio.get().keyObjectId ?? sel[0] ?? null;
+  if (!keyId || sel.length < 2) {
+    toast("Select at least 2 objects to align to a key object.", "warn");
+    return false;
+  }
+  const edits = buildKeyObjectAlignEdits(d, sel, keyId, mode);
+  if (edits.length === 0) {
+    toast("Selection is already aligned to the key object.", "info");
+    return false;
+  }
+  if (commit(edits, `Align ${mode} to Key Object`)) {
+    toast(`Aligned ${edits.length} object${edits.length === 1 ? "" : "s"} to key object (${mode}).`);
+    return true;
+  }
+  return false;
+}
+
+export function distributeSelectionWithExactGap(axis: "x" | "y", gapMm: number): boolean {
+  const d = doc();
+  const sel = studio.get().selection;
+  if (sel.length < 2) {
+    toast("Select at least 2 objects to distribute with an exact gap.", "warn");
+    return false;
+  }
+  const edits = buildExactGapDistributeEdits(d, sel, studio.get().keyObjectId, axis, gapMm);
+  if (edits.length === 0) {
+    toast(`Objects already spaced at ${gapMm} mm.`, "info");
+    return false;
+  }
+  const dir = axis === "x" ? "Horizontally" : "Vertically";
+  if (commit(edits, `Distribute ${dir} (${gapMm} mm gap)`)) {
+    toast(`Distributed ${dir.toLowerCase()} with ${gapMm} mm gap.`);
+    return true;
+  }
+  return false;
+}
+
+export function makeClippingMask(): Id | null {
+  const d = doc();
+  const groupId = uniqueId(d, "clip-group");
+  const edits = buildMakeClippingMaskEdits(d, studio.get().selection, groupId);
+  if (edits.length === 0) {
+    toast("Select at least 2 unlocked objects with a shape or vector path on top to create a clipping mask.", "warn");
+    return null;
+  }
+  if (commit(edits, "Make Clipping Mask")) {
+    studio.set({ selection: [groupId] });
+    toast("Created clipping mask.");
+    return groupId;
+  }
+  return null;
+}
+
+export function releaseClippingMask(): boolean {
+  const d = doc();
+  const maskedGroups = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is GroupNode => Boolean(n && n.type === "group" && !n.locked && n.clipChildId !== undefined));
+  if (maskedGroups.length === 0) {
+    toast("Select a clipping mask group to release.", "warn");
+    return false;
+  }
+  let work = d;
+  const allEdits: Edit[] = [];
+  const nextSelection: Id[] = [];
+  for (const g of maskedGroups) {
+    const step = buildReleaseClippingMaskEdits(work, g.id);
+    if (step.length === 0) continue;
+    allEdits.push(...step);
+    work = applyEdits(work, step, creditFor);
+    if (work.nodes[g.id]) nextSelection.push(g.id);
+    else nextSelection.push(...g.children.filter((cid) => Boolean(work.nodes[cid])));
+  }
+  if (allEdits.length === 0) return false;
+  if (commit(allEdits, "Release Clipping Mask")) {
+    studio.set({ selection: nextSelection });
+    toast("Released clipping mask.");
+    return true;
+  }
+  return false;
+}
+
+export function createZoomLoupe(
+  sourcePanelId: Id,
+  rectNorm: NormRect,
+  clipShape?: PanelClipShape,
+): Id | null {
+  const d = doc();
+  const src = d.nodes[sourcePanelId];
+  if (!src || src.type !== "linked_panel") {
+    toast("Select a linked image panel to create a zoom loupe inset.", "warn");
+    return null;
+  }
+  const insetId = uniqueId(d, "zoom-inset");
+  const insetWidthMm = mm3(Math.max(12, Math.min(40, src.widthMm * 0.55)));
+  let insetX = src.originMm[0] + src.widthMm + 6;
+  if (insetX + insetWidthMm > d.artboard.widthMm) {
+    insetX = Math.max(2, src.originMm[0] - insetWidthMm - 6);
+  }
+  const insetY = src.originMm[1];
+  const edits = buildZoomLoupeEdits(
+    d,
+    sourcePanelId,
+    rectNorm,
+    [mm3(insetX), mm3(insetY)],
+    insetWidthMm,
+    insetId,
+    clipShape,
+  );
+  if (edits.length === 0) {
+    toast("Could not create zoom loupe inset (check source panel provenance and crop bounds).", "warn");
+    return null;
+  }
+  if (commit(edits, "Create Zoom Loupe Inset")) {
+    studio.set({ selection: [insetId], tool: "select" });
+    toast("Created zoom loupe inset with callout links.");
+    return insetId;
+  }
+  return null;
+}
+
+export function createSymbolFromSelection(name?: string): Id | null {
+  const d = doc();
+  const sel = studio.get().selection;
+  if (sel.length === 0) {
+    toast("Select one or more objects to create a live symbol.", "warn");
+    return null;
+  }
+  const symbolId = uniqueSymbolId(d, "symbol");
+  const instanceGroupId = uniqueId(d, "sym-inst");
+  const fallbackName = sel.length === 1 ? d.nodes[sel[0]]?.name : undefined;
+  const symbolName = name?.trim() || fallbackName || symbolId;
+  const { symbols, edits } = buildCreateSymbolEdits(d, sel, symbolId, symbolName, instanceGroupId);
+  if (edits.length === 0) {
+    toast("Could not create symbol (selection must be unlocked with no external references).", "warn");
+    return null;
+  }
+  // Apply `{ op: "symbols" }` before `{ op: "remove" }` edits so provenance/credits referenced inside the symbol stay intact.
+  if (commit([{ op: "symbols", symbols }, ...edits], `Create Symbol “${symbolName}”`)) {
+    studio.set({ selection: [instanceGroupId] });
+    toast(`Created live symbol “${symbolName}”.`);
+    return symbolId;
+  }
+  return null;
+}
+
+export function placeSymbolInstance(symbolId: Id, originMm?: Point): Id | null {
+  const d = doc();
+  const sym = d.symbols?.[symbolId];
+  if (!sym) {
+    toast("Symbol not found.", "warn");
+    return null;
+  }
+  const origin = originMm ?? placement(sym.widthMm, sym.heightMm).origin;
+  const instanceGroupId = uniqueId(d, "sym-inst");
+  const edits = buildInstantiateSymbolEdits(d, symbolId, origin, instanceGroupId);
+  if (edits.length === 0) return null;
+  if (commit(edits, `Place Symbol “${sym.name}”`)) {
+    studio.set({ selection: [instanceGroupId], tool: "select" });
+    toast(`Placed symbol “${sym.name}”.`);
+    return instanceGroupId;
+  }
+  return null;
+}
+
+export function detachSelectedSymbol(): boolean {
+  const d = doc();
+  const instances = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is GroupNode => Boolean(n && n.type === "group" && !n.locked && n.symbolRef !== undefined));
+  if (instances.length === 0) {
+    toast("Select a symbol instance to detach.", "warn");
+    return false;
+  }
+  let work = d;
+  const allEdits: Edit[] = [];
+  for (const g of instances) {
+    const used = new Set<Id>(Object.keys(work.nodes));
+    const step = buildDetachSymbolEdits(work, g.id, (base) => {
+      const prefix = base.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^[^A-Za-z0-9]+/, "").slice(0, 40) || "node";
+      let candidate = uniqueId(work, prefix);
+      let idx = 1;
+      while (used.has(candidate)) {
+        candidate = `${prefix}-${idx++}`;
+      }
+      used.add(candidate);
+      return candidate;
+    });
+    if (step.length === 0) continue;
+    allEdits.push(...step);
+    work = applyEdits(work, step, creditFor);
+  }
+  if (allEdits.length === 0) return false;
+  if (commit(allEdits, "Detach Symbol Instance")) {
+    toast(`Detached ${instances.length} symbol instance${instances.length === 1 ? "" : "s"} into editable objects.`);
+    return true;
+  }
+  return false;
+}
+
+export function applyRepeatToSelection(repeat: RepeatSpec): Id | null {
+  const d = doc();
+  const sel = studio.get().selection;
+  const groupId = uniqueId(d, "repeat-group");
+  const edits = buildApplyRepeatEdits(d, sel, repeat, groupId);
+  if (edits.length === 0) {
+    toast("Select at least one unlocked object to apply a repeat.", "warn");
+    return null;
+  }
+  const updatedExisting =
+    edits.length === 1 && edits[0].op === "put" && edits[0].node.type === "group"
+      ? edits[0].node.id
+      : groupId;
+  const kindLabel = repeat.kind.charAt(0).toUpperCase() + repeat.kind.slice(1);
+  if (commit(edits, `Apply ${kindLabel} Repeat`)) {
+    studio.set({ selection: [updatedExisting] });
+    toast(`Applied ${repeat.kind} repeat.`);
+    return updatedExisting;
+  }
+  return null;
+}
+
+export function clearRepeatFromSelection(): boolean {
+  const d = doc();
+  const repeatGroups = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is GroupNode => Boolean(n && n.type === "group" && !n.locked && n.repeat !== undefined));
+  if (repeatGroups.length === 0) {
+    toast("Select a repeat group to clear its repeat.", "warn");
+    return false;
+  }
+  const edits: Edit[] = repeatGroups.map((g) => {
+    const next: GroupNode = { ...g };
+    delete next.repeat;
+    return { op: "put", node: next };
+  });
+  if (commit(edits, "Clear Parametric Repeat")) {
+    toast("Cleared parametric repeat.");
+    return true;
+  }
+  return false;
+}
+
+export function makeCompoundPathFromSelection(): Id | null {
+  const d = doc();
+  const pm = parentMap(d);
+  const selSet = new Set(studio.get().selection);
+  const ordered = paintOrder(d)
+    .filter((id) => selSet.has(id))
+    .map((id) => d.nodes[id])
+    .filter((n): n is PathLikeNode => Boolean(n && !n.locked && (n.type === "vector_path" || n.type === "shape")));
+  if (ordered.length < 2) {
+    toast("Select at least 2 unlocked shapes or vector paths to make a compound path.", "warn");
+    return null;
+  }
+  const firstMeta = pm.get(ordered[0].id);
+  if (!firstMeta || !ordered.every((n) => pm.get(n.id)?.parent === firstMeta.parent && pm.get(n.id)?.layer === firstMeta.layer)) {
+    toast("Compound path objects must belong to the same layer or group.", "warn");
+    return null;
+  }
+  const id = uniqueId(d, "compound");
+  let compound: VectorPathNode;
+  try {
+    compound = makeCompoundPath(ordered, id, "evenodd");
+  } catch (e) {
+    toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+    return null;
+  }
+  const spliceEdits = spliceParentEdits(d, ordered[ordered.length - 1].id, [compound.id], true);
+  const edits: Edit[] = [
+    { op: "put", node: compound },
+    ...spliceEdits,
+    ...ordered.map((n) => ({ op: "remove" as const, nodeId: n.id })),
+  ];
+  if (commit(edits, "Make Compound Path")) {
+    studio.set({ selection: [compound.id], tool: "select" });
+    toast("Created compound path (even-odd fill rule).");
+    return compound.id;
+  }
+  return null;
+}
+
+export function releaseCompoundPathFromSelection(): Id[] {
+  const d = doc();
+  const compounds = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is VectorPathNode => Boolean(n && n.type === "vector_path" && !n.locked && n.subpaths && n.subpaths.length > 0));
+  if (compounds.length === 0) {
+    toast("Select a compound path with subpaths to release.", "warn");
+    return [];
+  }
+  let work = d;
+  const allEdits: Edit[] = [];
+  const releasedIds: Id[] = [];
+  for (const cp of compounds) {
+    const used = new Set<Id>(Object.keys(work.nodes));
+    let pieces: VectorPathNode[];
+    try {
+      pieces = releaseCompoundPath(cp, () => {
+        let nid = uniqueId(work, "path");
+        let idx = 1;
+        while (used.has(nid)) nid = `path-${idx++}`;
+        used.add(nid);
+        return nid;
+      });
+    } catch (e) {
+      toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+      continue;
+    }
+    const pieceIds = pieces.map((p) => p.id);
+    const step: Edit[] = [
+      ...pieces.map((p) => ({ op: "put" as const, node: p })),
+      ...spliceParentEdits(work, cp.id, pieceIds, true),
+      { op: "remove", nodeId: cp.id },
+    ];
+    allEdits.push(...step);
+    work = applyEdits(work, step, creditFor);
+    releasedIds.push(...pieceIds);
+  }
+  if (allEdits.length === 0) return [];
+  if (commit(allEdits, "Release Compound Path")) {
+    studio.set({ selection: releasedIds, tool: "select" });
+    toast(`Released compound path into ${releasedIds.length} editable paths.`);
+    return releasedIds;
+  }
+  return [];
+}
+
+export function offsetSelectedPath(offsetMm: number, join: PathLineJoin = "miter"): Id[] {
+  const d = doc();
+  const targets = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is PathLikeNode => Boolean(n && !n.locked && (n.type === "vector_path" || n.type === "shape")));
+  if (targets.length === 0) {
+    toast("Select a shape or vector path to offset.", "warn");
+    return [];
+  }
+  let work = d;
+  const allEdits: Edit[] = [];
+  const createdIds: Id[] = [];
+  for (const n of targets) {
+    const nid = uniqueId(work, "offset");
+    let res: VectorPathNode | null;
+    try {
+      res = offsetPath(n, offsetMm, join, 4, nid);
+    } catch (e) {
+      toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+      continue;
+    }
+    if (!res) continue;
+    const step: Edit[] = [
+      { op: "put", node: res },
+      ...spliceParentEdits(work, n.id, [res.id], false),
+    ];
+    allEdits.push(...step);
+    work = applyEdits(work, step, creditFor);
+    createdIds.push(res.id);
+  }
+  if (createdIds.length === 0) {
+    toast("Offset consumed the selected shape (try a smaller inward offset).", "warn");
+    return [];
+  }
+  const sign = offsetMm >= 0 ? "+" : "";
+  if (commit(allEdits, `Offset Path (${sign}${offsetMm} mm)`)) {
+    studio.set({ selection: createdIds, tool: "select" });
+    toast(`Created ${createdIds.length} offset path${createdIds.length === 1 ? "" : "s"} (${sign}${offsetMm} mm).`);
+    return createdIds;
+  }
+  return [];
+}
+
+export function expandSelectedStroke(): Id[] {
+  const d = doc();
+  const targets = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter(
+      (n): n is PathLikeNode =>
+        Boolean(n && !n.locked && (n.type === "vector_path" || n.type === "shape") && n.stroke !== null && n.strokePt > 0),
+    );
+  if (targets.length === 0) {
+    toast("Select a stroked shape or vector path to outline its stroke.", "warn");
+    return [];
+  }
+  let work = d;
+  const allEdits: Edit[] = [];
+  const createdIds: Id[] = [];
+  const nextSelection: Id[] = [];
+  for (const n of targets) {
+    const outlineId = uniqueId(work, "stroke-outline");
+    let outlined: VectorPathNode | null;
+    try {
+      outlined = expandStroke(n, outlineId);
+    } catch (e) {
+      toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+      continue;
+    }
+    if (!outlined) continue;
+    const canFillNode = n.type === "vector_path" || (n.kind !== "line" && n.kind !== "bracket");
+    const hasVisibleFill =
+      canFillNode && (n.fill !== null || n.fillGradient !== undefined || n.fillPattern !== undefined);
+
+    let step: Edit[];
+    if (hasVisibleFill) {
+      // Preserve a filled copy without stroke underneath the newly expanded stroke outline.
+      const fillCopy = { ...n, stroke: null, strokePt: 0 } as SceneNode;
+      step = [
+        { op: "put", node: fillCopy },
+        { op: "put", node: outlined },
+        ...spliceParentEdits(work, n.id, [outlined.id], false),
+      ];
+      nextSelection.push(n.id, outlined.id);
+    } else {
+      step = [
+        { op: "put", node: outlined },
+        ...spliceParentEdits(work, n.id, [outlined.id], true),
+        { op: "remove", nodeId: n.id },
+      ];
+      nextSelection.push(outlined.id);
+    }
+    allEdits.push(...step);
+    work = applyEdits(work, step, creditFor);
+    createdIds.push(outlined.id);
+  }
+  if (createdIds.length === 0) return [];
+  if (commit(allEdits, "Outline Stroke")) {
+    studio.set({ selection: nextSelection, tool: "select" });
+    toast(`Outlined ${createdIds.length} stroke${createdIds.length === 1 ? "" : "s"} into filled vector path${createdIds.length === 1 ? "" : "s"}.`);
+    return createdIds;
+  }
+  return [];
+}
+
+export function applyShapeBuilderMerge(dragPolylineMm: readonly Point[]): Id | null {
+  const d = doc();
+  const pm = parentMap(d);
+  const selSet = new Set(studio.get().selection);
+  const ordered = paintOrder(d)
+    .filter((id) => selSet.has(id))
+    .map((id) => d.nodes[id])
+    .filter((n): n is PathLikeNode => Boolean(n && !n.locked && (n.type === "vector_path" || n.type === "shape")));
+  if (ordered.length === 0) {
+    toast("Select shapes or paths before dragging with Shape Builder.", "warn");
+    return null;
+  }
+  const parentId = pm.get(ordered[0].id)?.parent ?? null;
+  const sameParent = ordered.filter((n) => (pm.get(n.id)?.parent ?? null) === parentId);
+  const localPoly = dragPolylineMm.map((pt) => worldPointToParentFrame(d, parentId, pt));
+  const mergedId = uniqueId(d, "merged");
+  let res: ReturnType<typeof shapeBuilderMerge>;
+  try {
+    res = shapeBuilderMerge(sameParent, localPoly, mergedId);
+  } catch (e) {
+    toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+    return null;
+  }
+  if (!res || !res.merged) return null;
+
+  const anchorTargetId = sameParent[sameParent.length - 1].id;
+  const edits: Edit[] = [
+    { op: "put", node: res.merged },
+    ...spliceParentEdits(d, anchorTargetId, [res.merged.id], false),
+    ...res.updated.map((u) => ({ op: "put" as const, node: u })),
+    ...res.removedIds.map((rid) => ({ op: "remove" as const, nodeId: rid })),
+  ];
+  if (commit(edits, "Shape Builder Merge")) {
+    const removedSet = new Set(res.removedIds);
+    const remaining = studio.get().selection.filter((id) => !removedSet.has(id));
+    studio.set({ selection: [...remaining, res.merged.id] });
+    return res.merged.id;
+  }
+  return null;
+}
+
+export function applyShapeBuilderPunch(clickPtMm: Point): boolean {
+  const d = doc();
+  const pm = parentMap(d);
+  const selSet = new Set(studio.get().selection);
+  const ordered = paintOrder(d)
+    .filter((id) => selSet.has(id))
+    .map((id) => d.nodes[id])
+    .filter((n): n is PathLikeNode => Boolean(n && !n.locked && (n.type === "vector_path" || n.type === "shape")));
+  if (ordered.length === 0) {
+    toast("Select shapes or paths before Alt-clicking with Shape Builder.", "warn");
+    return false;
+  }
+  const parentId = pm.get(ordered[0].id)?.parent ?? null;
+  const sameParent = ordered.filter((n) => (pm.get(n.id)?.parent ?? null) === parentId);
+  const localPt = worldPointToParentFrame(d, parentId, clickPtMm);
+  let res: ReturnType<typeof shapeBuilderPunch>;
+  try {
+    res = shapeBuilderPunch(sameParent, localPt);
+  } catch (e) {
+    toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+    return false;
+  }
+  if (!res || (res.updated.length === 0 && res.removedIds.length === 0)) return false;
+
+  const edits: Edit[] = [
+    ...res.updated.map((u) => ({ op: "put" as const, node: u })),
+    ...res.removedIds.map((rid) => ({ op: "remove" as const, nodeId: rid })),
+  ];
+  if (commit(edits, "Shape Builder Erase")) {
+    const removedSet = new Set(res.removedIds);
+    studio.set({ selection: studio.get().selection.filter((id) => !removedSet.has(id)) });
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Returns `true` ONLY when `nodeId` exists, is unlocked and visible, its owning layer is visible
+ * and unlocked, no ancestor group is locked or hidden, and (when `isolatedGroupId` is active)
+ * `nodeId` is a strict descendant of `isolatedGroupId`.
+ */
+export function isNodeEditableInScope(
+  d: FigSmithDocV1,
+  nodeId: Id,
+  isolatedGroupId: Id | null,
+  pm: ParentMap = parentMap(d),
+): boolean {
+  const node = d.nodes[nodeId];
+  if (!node || node.locked || node.visible === false) return false;
+  const meta = pm.get(nodeId);
+  if (!meta) return false;
+  const layer = d.layers.find((l) => l.id === meta.layer);
+  if (!layer || !layer.visible || layer.locked) return false;
+
+  let cur: Id | null = meta.parent;
+  let insideIsolated = false;
+  while (cur !== null) {
+    const ancestor = d.nodes[cur];
+    if (!ancestor || ancestor.locked || ancestor.visible === false) return false;
+    if (isolatedGroupId !== null && cur === isolatedGroupId) {
+      insideIsolated = true;
+    }
+    cur = pm.get(cur)?.parent ?? null;
+  }
+
+  if (isolatedGroupId !== null) {
+    const isoNode = d.nodes[isolatedGroupId];
+    if (!isoNode || isoNode.type !== "group") return false;
+    if (!insideIsolated) return false;
+  }
+
+  return true;
+}
+
+export function applyScissorsCut(nodeId: Id, worldPtMm: Point): Id[] {
+  const d = doc();
+  const pm = parentMap(d);
+  const isoId = studio.get().isolatedGroupId;
+  const n = d.nodes[nodeId];
+  if (!n || (n.type !== "vector_path" && n.type !== "shape") || !isNodeEditableInScope(d, nodeId, isoId, pm)) {
+    toast("Click an unlocked shape or vector path to cut with Scissors.", "warn");
+    return [];
+  }
+  const parentId = pm.get(nodeId)?.parent ?? null;
+  const localPt = worldPointToParentFrame(d, parentId, worldPtMm);
+  const used = new Set<Id>(Object.keys(d.nodes));
+  let pieces: VectorPathNode[];
+  try {
+    pieces = scissorsSplitAtPoint(n, localPt, () => {
+      let nid = uniqueId(d, "path");
+      let idx = 1;
+      while (used.has(nid)) nid = `path-${idx++}`;
+      used.add(nid);
+      return nid;
+    });
+  } catch (e) {
+    toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+    return [];
+  }
+  if (pieces.length === 0) {
+    toast("Click along a path segment or interior anchor to cut.", "info");
+    return [];
+  }
+  const extraIds = pieces.slice(1).map((p) => p.id);
+  const edits: Edit[] = [
+    ...pieces.map((p) => ({ op: "put" as const, node: p })),
+    ...(extraIds.length > 0 ? spliceParentEdits(d, nodeId, extraIds, false) : []),
+  ];
+  if (commit(edits, "Scissors Cut")) {
+    const ids = pieces.map((p) => p.id);
+    studio.set({ selection: ids });
+    toast(`Cut path into ${ids.length} piece${ids.length === 1 ? "" : "s"}.`);
+    return ids;
+  }
+  return [];
+}
+
+export function applyKnifeCut(cutPolylineMm: readonly Point[]): Id[] {
+  const d = doc();
+  if (cutPolylineMm.length < 2) return [];
+  const pm = parentMap(d);
+  const isoId = studio.get().isolatedGroupId;
+  const selNodes = studio
+    .get()
+    .selection.filter((id) => isNodeEditableInScope(d, id, isoId, pm))
+    .map((id) => d.nodes[id])
+    .filter((n): n is PathLikeNode => Boolean(n && (n.type === "vector_path" || n.type === "shape")));
+
+  const targets: PathLikeNode[] =
+    selNodes.length > 0
+      ? selNodes
+      : paintOrder(d)
+          .filter((id) => isNodeEditableInScope(d, id, isoId, pm))
+          .map((id) => d.nodes[id])
+          .filter((n): n is PathLikeNode => Boolean(n && (n.type === "vector_path" || n.type === "shape")));
+
+  if (targets.length === 0) return [];
+
+  let work = d;
+  const allEdits: Edit[] = [];
+  const slicedIds: Id[] = [];
+  for (const n of targets) {
+    const parentId = pm.get(n.id)?.parent ?? null;
+    const localPoly = cutPolylineMm.map((pt) => worldPointToParentFrame(d, parentId, pt));
+    const used = new Set<Id>(Object.keys(work.nodes));
+    let pieces: VectorPathNode[];
+    try {
+      pieces = knifeSlicePath(n, localPoly, () => {
+        let nid = uniqueId(work, "slice");
+        let idx = 1;
+        while (used.has(nid)) nid = `slice-${idx++}`;
+        used.add(nid);
+        return nid;
+      });
+    } catch (e) {
+      toast(e instanceof VectorOpError ? e.message : String(e), "warn");
+      continue;
+    }
+    if (pieces.length === 0) continue;
+    const extraIds = pieces.slice(1).map((p) => p.id);
+    const step: Edit[] = [
+      ...pieces.map((p) => ({ op: "put" as const, node: p })),
+      ...(extraIds.length > 0 ? spliceParentEdits(work, n.id, extraIds, false) : []),
+    ];
+    allEdits.push(...step);
+    work = applyEdits(work, step, creditFor);
+    slicedIds.push(...pieces.map((p) => p.id));
+  }
+  if (allEdits.length === 0) return [];
+  if (commit(allEdits, "Knife Slice")) {
+    studio.set({ selection: slicedIds });
+    toast(`Sliced into ${slicedIds.length} closed piece${slicedIds.length === 1 ? "" : "s"}.`);
+    return slicedIds;
+  }
+  return [];
+}
+
+export function toggleSelectedTextOutlined(): boolean {
+  const d = doc();
+  const texts = studio
+    .get()
+    .selection.map((id) => d.nodes[id])
+    .filter((n): n is TextNode => Boolean(n && n.type === "text" && !n.locked));
+  if (texts.length === 0) {
+    toast("Select a text object to toggle Create Outlines.", "warn");
+    return false;
+  }
+  const nextOutlined = texts.some((t) => !t.outlined);
+  const edits: Edit[] = texts.map((t) => {
+    const next: TextNode = { ...t };
+    if (nextOutlined) next.outlined = true;
+    else delete next.outlined;
+    return { op: "put", node: next };
+  });
+  if (commit(edits, nextOutlined ? "Create Text Outlines" : "Restore Editable Text")) {
+    toast(
+      nextOutlined
+        ? `Outlined ${texts.length} text object${texts.length === 1 ? "" : "s"} for vector export.`
+        : `Restored ${texts.length} text object${texts.length === 1 ? "" : "s"} to live editable text.`,
+    );
+    return true;
+  }
+  return false;
+}
+
+export function enterIsolationMode(groupId: Id): boolean {
+  const g = doc().nodes[groupId];
+  if (!g || g.type !== "group" || g.locked) {
+    toast("Select an unlocked group to enter Isolation Mode.", "warn");
+    return false;
+  }
+  studio.set({ isolatedGroupId: groupId, selection: [] });
+  toast(`Entered Isolation Mode: ${g.name} (Esc to exit).`);
+  return true;
+}
+
+export function exitIsolationMode(): void {
+  const prevId = studio.get().isolatedGroupId;
+  if (prevId === null) return;
+  const stillExists = Boolean(doc().nodes[prevId]);
+  studio.set({
+    isolatedGroupId: null,
+    selection: stillExists ? [prevId] : [],
+  });
+  toast("Exited Isolation Mode.");
+}
+
+export function addSecondaryArtboard(preset: Preset, name?: string): ArtboardSpec | null {
+  const d = doc();
+  const spec = addArtboardSpec(d, preset, name);
+  const next = [...(d.artboards ?? []), spec];
+  if (commit([{ op: "artboards", artboards: next }], `Add Artboard “${spec.name}”`)) {
+    studio.set({ activeArtboardId: spec.id });
+    toast(`Added artboard “${spec.name}” (${spec.widthMm}×${spec.heightMm} mm).`);
+    return spec;
+  }
+  return null;
+}
+
+export function removeSecondaryArtboard(id: Id): boolean {
+  if (id === "primary") {
+    toast("The primary artboard cannot be removed.", "warn");
+    return false;
+  }
+  const d = doc();
+  const cur = d.artboards ?? [];
+  const next = cur.filter((ab) => ab.id !== id);
+  if (next.length === cur.length) return false;
+  if (commit([{ op: "artboards", artboards: next.length > 0 ? next : undefined }], "Remove Secondary Artboard")) {
+    if (studio.get().activeArtboardId === id) {
+      studio.set({ activeArtboardId: null });
+    }
+    toast("Removed secondary artboard.");
+    return true;
+  }
+  return false;
+}
+
+export function setActiveArtboard(id: Id | null): void {
+  if (id !== null && id !== "primary") {
+    const exists = (doc().artboards ?? []).some((ab) => ab.id === id);
+    if (!exists) return;
+  }
+  studio.set({ activeArtboardId: id });
+}
+
+export function toggleCmykSoftProof(): boolean {
+  const next = !studio.get().cmykSoftProof;
+  studio.set({
+    cmykSoftProof: next,
+    proof: next ? "cmyk" : studio.get().proof === "cmyk" ? "off" : studio.get().proof,
+  });
+  toast(next ? "CMYK Soft-Proof enabled (print gamut estimate)." : "CMYK Soft-Proof off.");
+  return next;
+}
+
+let systemFontsPromise: Promise<string[]> | null = null;
+export function loadSystemFonts(): Promise<string[]> {
+  systemFontsPromise ??= listSystemFonts().then((fonts) => {
+    studio.set({ systemFonts: fonts });
+    return fonts;
+  });
+  return systemFontsPromise;
 }

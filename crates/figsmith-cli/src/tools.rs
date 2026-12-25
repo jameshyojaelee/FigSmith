@@ -474,6 +474,14 @@ impl Harness {
                             label_pt,
                             offset_mm: [1.5, 4.0],
                         }),
+                        blend_mode: None,
+                        scale_x: None,
+                        scale_y: None,
+                        skew_x_deg: None,
+                        skew_y_deg: None,
+                        clip_child_id: None,
+                        symbol_ref: None,
+                        repeat: None,
                     }),
                 );
                 doc.layers[0].roots.push(gid.clone());
@@ -672,6 +680,11 @@ impl Harness {
             overrides: BTreeMap::new(),
             tint_hex: None,
             tint_amount: None,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![credit], None)
     }
@@ -703,6 +716,11 @@ impl Harness {
             head: de(&a["head"])?,
             tail: de(&a["tail"])?,
             docks: vec![],
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -839,6 +857,11 @@ impl Harness {
             bp_per_turn: 10.5,
             rungs: a["rungs"].as_bool().unwrap_or(true),
             strands,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -990,6 +1013,11 @@ impl Harness {
             color_ramp: None,
             show_colorbar: None,
             units: None,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, source, vec![], None)
     }
@@ -1015,6 +1043,11 @@ impl Harness {
             height_mm: a["heightMm"].as_f64().unwrap_or_default(),
             fraction: a["fraction"].as_f64().unwrap_or_default(),
             liquid: de(&a["liquid"])?,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -1058,6 +1091,14 @@ impl Harness {
                 .and_then(Value::as_u64)
                 .and_then(|v| u32::try_from(v).ok()),
             inner_radius_ratio: a.get("innerRadiusRatio").and_then(Value::as_f64),
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            fill_gradient: None,
+            fill_pattern: None,
+            extra_strokes: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -1081,6 +1122,20 @@ impl Harness {
             runs: de::<Vec<Run>>(&a["runs"])?,
             font_pt: a["fontPt"].as_f64().unwrap_or_default(),
             align: de::<TextAlign>(&a["align"])?,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            font_family: None,
+            box_width_mm: None,
+            line_height: None,
+            letter_spacing_em: None,
+            path_id: None,
+            path_offset: None,
+            halo_hex: None,
+            halo_pt: None,
+            outlined: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -1134,6 +1189,7 @@ impl Harness {
             stroke_pt: a["strokePt"].as_f64().unwrap_or(0.5),
             bend_mm: None,
             badge: None,
+            blend_mode: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], parent)
     }
@@ -1178,6 +1234,7 @@ impl Harness {
             ink: de(&a["ink"])?,
             stroke_pt: a["strokePt"].as_f64().unwrap_or(0.5),
             font_pt: a["fontPt"].as_f64().unwrap_or(7.0),
+            blend_mode: None,
         };
         // Room check: the bar box must fit inside the panel.
         let mut probe = doc.clone();
@@ -1233,6 +1290,15 @@ impl Harness {
             source_id: nid,
             width_mm: w,
             height_mm: h,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            crop_rect: None,
+            clip_shape: None,
+            clip_radius_mm: None,
+            zoom_source: None,
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, Some(source), vec![], None)
     }

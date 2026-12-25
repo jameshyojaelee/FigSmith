@@ -91,6 +91,14 @@ export type McpToolActivityEvent = {
   rev: number | null;
 };
 
+export type CopilotStreamEvent = {
+  requestId: string;
+  kind: "status" | "tool_start" | "delta" | "done" | "error";
+  phase?: string | null;
+  tool?: string | null;
+  text?: string | null;
+};
+
 export type CopilotPromptRequest = {
   provider: CopilotProviderId | string;
   prompt: string;
@@ -439,8 +447,14 @@ export async function syncNativeActiveDocument(docJson: string, rev: number): Pr
   }
 }
 
-export async function runCopilotPrompt(request: CopilotPromptRequest): Promise<CopilotPromptResponse> {
-  return await tauriInvoke<CopilotPromptResponse>("copilot_run_prompt", { request });
+export async function runCopilotPrompt(
+  request: CopilotPromptRequest,
+  requestId?: string,
+): Promise<CopilotPromptResponse> {
+  return await tauriInvoke<CopilotPromptResponse>("copilot_run_prompt", {
+    request,
+    ...(requestId ? { requestId } : {}),
+  });
 }
 
 // ---- Native Desktop Motion Video Export IPC (Tauri v2 raw binary frame streaming) ----

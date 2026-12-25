@@ -35,8 +35,8 @@ use crate::clipboard::{
 };
 use crate::copilot::{
     default_cli_search_dirs, detect_providers_in_dirs, is_animate_mode, locate_figure_harness_skill,
-    run_copilot_prompt_with_mcp, CopilotPromptRequest, CopilotPromptResponse,
-    CopilotProvidersReport, McpLaunchAuth,
+    run_copilot_prompt_with_mcp_streaming, CopilotPromptRequest, CopilotPromptResponse,
+    CopilotProvidersReport, CopilotStreamEvent, McpLaunchAuth,
 };
 use crate::error::DesktopError;
 use crate::macos::{
@@ -269,11 +269,14 @@ pub mod commands {
 
     #[tauri::command]
     pub async fn copilot_run_prompt(
+        window: tauri::WebviewWindow,
         privacy: State<'_, PrivacyState>,
         runtime: State<'_, DesktopRuntimeInfo>,
         bridge: State<'_, ManagedRuntimeBridge>,
         request: CopilotPromptRequest,
+        request_id: Option<String>,
     ) -> Result<CopilotPromptResponse, DesktopError> {
+        use tauri::Emitter as _;
         let server_tier = privacy.get()?;
         let animate_mode = is_animate_mode(request.mode.as_deref())?;
         let mcp_url = runtime.mcp_http_url.clone();
@@ -344,10 +347,16 @@ pub mod commands {
             extra_scrub_secrets,
         };
 
+        let stream_window = window.clone();
+        let on_stream_event: Arc<dyn Fn(CopilotStreamEvent) + Send + Sync> = Arc::new(move |ev| {
+            let _ = stream_window.emit("figsmith:copilot-stream", ev);
+        });
+        let req_id_for_run = request_id.clone();
+
         let mut resp = tauri::async_runtime::spawn_blocking(move || {
             let dirs = default_cli_search_dirs();
             let skill = locate_figure_harness_skill();
-            run_copilot_prompt_with_mcp(
+            run_copilot_prompt_with_mcp_streaming(
                 &request,
                 server_tier,
                 &mcp_url,
@@ -355,6 +364,8 @@ pub mod commands {
                 audit_dir.as_deref(),
                 &dirs,
                 &mcp_auth,
+                req_id_for_run.as_deref(),
+                Some(on_stream_event),
             )
         })
         .await

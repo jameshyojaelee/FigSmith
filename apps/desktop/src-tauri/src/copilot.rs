@@ -17,9 +17,10 @@ use crate::privacy::{append_privacy_audit_log, PrivacyAuditRecord, PrivacyTier};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
@@ -897,6 +898,298 @@ fn sanitize_user_prompt_for_tier(user_prompt: &str, tier: PrivacyTier) -> String
         .to_string()
 }
 
+/// Incremental live progress / token event emitted during `copilot_run_prompt`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopilotStreamEvent {
+    pub request_id: String,
+    /// `"status"` | `"tool_start"` | `"delta"` | `"done"` | `"error"`
+    pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tool: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+enum ClaudeStreamLine {
+    TextDelta(String),
+    ThinkingDelta,
+    ToolUseStart(String),
+    AssistantSnapshot(String),
+    Result { text: String },
+    Control,
+    PlainText,
+}
+
+fn parse_claude_stream_line(raw_line: &str) -> ClaudeStreamLine {
+    let trimmed = raw_line.trim();
+    if trimmed.is_empty() {
+        return ClaudeStreamLine::PlainText;
+    }
+    if !trimmed.starts_with('{') {
+        return ClaudeStreamLine::PlainText;
+    }
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) else {
+        return ClaudeStreamLine::PlainText;
+    };
+    let Some(frame_type) = val.get("type").and_then(|v| v.as_str()) else {
+        return ClaudeStreamLine::PlainText;
+    };
+    match frame_type {
+        "stream_event" => {
+            let Some(event) = val.get("event") else {
+                return ClaudeStreamLine::Control;
+            };
+            match event.get("type").and_then(|v| v.as_str()) {
+                Some("content_block_delta") => {
+                    let Some(delta) = event.get("delta") else {
+                        return ClaudeStreamLine::Control;
+                    };
+                    match delta.get("type").and_then(|v| v.as_str()) {
+                        Some("text_delta") => delta
+                            .get("text")
+                            .and_then(|v| v.as_str())
+                            .filter(|s| !s.is_empty())
+                            .map(|s| ClaudeStreamLine::TextDelta(s.to_string()))
+                            .unwrap_or(ClaudeStreamLine::Control),
+                        Some("thinking_delta") => ClaudeStreamLine::ThinkingDelta,
+                        _ => ClaudeStreamLine::Control,
+                    }
+                }
+                Some("content_block_start") => {
+                    let Some(cb) = event.get("content_block") else {
+                        return ClaudeStreamLine::Control;
+                    };
+                    if cb.get("type").and_then(|v| v.as_str()) == Some("tool_use") {
+                        if let Some(name) = cb.get("name").and_then(|v| v.as_str()) {
+                            if !name.is_empty() {
+                                return ClaudeStreamLine::ToolUseStart(name.to_string());
+                            }
+                        }
+                    }
+                    ClaudeStreamLine::Control
+                }
+                _ => ClaudeStreamLine::Control,
+            }
+        }
+        "assistant" => {
+            if let Some(blocks) = val
+                .get("message")
+                .and_then(|m| m.get("content"))
+                .and_then(|c| c.as_array())
+            {
+                let mut combined = String::new();
+                for block in blocks {
+                    if block.get("type").and_then(|v| v.as_str()) == Some("text") {
+                        if let Some(text) = block.get("text").and_then(|v| v.as_str()) {
+                            combined.push_str(text);
+                        }
+                    }
+                }
+                if !combined.is_empty() {
+                    return ClaudeStreamLine::AssistantSnapshot(combined);
+                }
+            }
+            ClaudeStreamLine::Control
+        }
+        "result" => ClaudeStreamLine::Result {
+            text: val
+                .get("result")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string(),
+        },
+        "system" | "user" | "rate_limit_event" => ClaudeStreamLine::Control,
+        _ => ClaudeStreamLine::PlainText,
+    }
+}
+
+fn push_bounded(out: &mut String, piece: &str, limit: usize) {
+    let remaining = limit.saturating_sub(out.len());
+    if remaining == 0 || piece.is_empty() {
+        return;
+    }
+    if piece.len() <= remaining {
+        out.push_str(piece);
+    } else {
+        let mut end = remaining;
+        while end > 0 && !piece.is_char_boundary(end) {
+            end -= 1;
+        }
+        out.push_str(&piece[..end]);
+    }
+}
+
+fn read_stdout_streaming<R: Read>(
+    reader: R,
+    limit: usize,
+    claude_ndjson: bool,
+    request_id: String,
+    mcp_auth: McpLaunchAuth,
+    on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
+) -> String {
+    let mut buf_reader = BufReader::new(reader);
+    let mut raw_line = String::new();
+    let mut streamed = String::new();
+    let mut plain_buf = String::new();
+    let mut saw_claude_frame = false;
+    let mut saw_text_delta = false;
+    let mut needs_turn_break = false;
+    let mut in_thinking = false;
+    let mut last_assistant: Option<String> = None;
+    let mut final_result: Option<String> = None;
+
+    let emit = |ev: CopilotStreamEvent| {
+        if let Some(cb) = &on_event {
+            cb(ev);
+        }
+    };
+
+    loop {
+        raw_line.clear();
+        match buf_reader.read_line(&mut raw_line) {
+            Ok(0) => break,
+            Ok(_) => {
+                if claude_ndjson {
+                    match parse_claude_stream_line(&raw_line) {
+                        ClaudeStreamLine::TextDelta(delta) => {
+                            saw_claude_frame = true;
+                            saw_text_delta = true;
+                            in_thinking = false;
+                            let safe_delta = scrub_secrets(delta, &mcp_auth);
+                            let mut emit_chunk = String::new();
+                            if needs_turn_break
+                                && !streamed.is_empty()
+                                && !streamed.ends_with('\n')
+                            {
+                                push_bounded(&mut streamed, "\n\n", limit);
+                                emit_chunk.push_str("\n\n");
+                            }
+                            needs_turn_break = false;
+                            push_bounded(&mut streamed, &safe_delta, limit);
+                            emit_chunk.push_str(&safe_delta);
+                            if !emit_chunk.is_empty() {
+                                emit(CopilotStreamEvent {
+                                    request_id: request_id.clone(),
+                                    kind: "delta".to_string(),
+                                    phase: Some("Responding…".to_string()),
+                                    tool: None,
+                                    text: Some(emit_chunk),
+                                });
+                            }
+                        }
+                        ClaudeStreamLine::ThinkingDelta => {
+                            saw_claude_frame = true;
+                            if !in_thinking {
+                                in_thinking = true;
+                                emit(CopilotStreamEvent {
+                                    request_id: request_id.clone(),
+                                    kind: "status".to_string(),
+                                    phase: Some("Reasoning…".to_string()),
+                                    tool: None,
+                                    text: None,
+                                });
+                            }
+                        }
+                        ClaudeStreamLine::ToolUseStart(name) => {
+                            saw_claude_frame = true;
+                            in_thinking = false;
+                            needs_turn_break = true;
+                            let clean_name = name
+                                .strip_prefix("mcp__figsmith__")
+                                .unwrap_or(&name)
+                                .to_string();
+                            emit(CopilotStreamEvent {
+                                request_id: request_id.clone(),
+                                kind: "tool_start".to_string(),
+                                phase: Some(format!("Running {clean_name}…")),
+                                tool: Some(clean_name),
+                                text: None,
+                            });
+                        }
+                        ClaudeStreamLine::AssistantSnapshot(text) => {
+                            saw_claude_frame = true;
+                            last_assistant = Some(scrub_secrets(text, &mcp_auth));
+                        }
+                        ClaudeStreamLine::Result { text } => {
+                            saw_claude_frame = true;
+                            if !text.is_empty() {
+                                final_result = Some(scrub_secrets(text, &mcp_auth));
+                            }
+                        }
+                        ClaudeStreamLine::Control => {
+                            saw_claude_frame = true;
+                        }
+                        ClaudeStreamLine::PlainText => {
+                            let safe = scrub_secrets(raw_line.clone(), &mcp_auth);
+                            push_bounded(&mut plain_buf, &safe, limit);
+                            if !saw_claude_frame && !safe.is_empty() {
+                                emit(CopilotStreamEvent {
+                                    request_id: request_id.clone(),
+                                    kind: "delta".to_string(),
+                                    phase: Some("Responding…".to_string()),
+                                    tool: None,
+                                    text: Some(safe),
+                                });
+                            }
+                        }
+                    }
+                } else {
+                    let safe = scrub_secrets(raw_line.clone(), &mcp_auth);
+                    push_bounded(&mut plain_buf, &safe, limit);
+                    if !safe.is_empty() {
+                        emit(CopilotStreamEvent {
+                            request_id: request_id.clone(),
+                            kind: "delta".to_string(),
+                            phase: Some("Responding…".to_string()),
+                            tool: None,
+                            text: Some(safe),
+                        });
+                    }
+                }
+            }
+            Err(_) => break,
+        }
+    }
+
+    if claude_ndjson && saw_claude_frame {
+        if !saw_text_delta {
+            if let Some(ref res) = final_result {
+                if !res.is_empty() {
+                    emit(CopilotStreamEvent {
+                        request_id: request_id.clone(),
+                        kind: "delta".to_string(),
+                        phase: Some("Responding…".to_string()),
+                        tool: None,
+                        text: Some(res.clone()),
+                    });
+                }
+            } else if let Some(ref snap) = last_assistant {
+                if !snap.is_empty() {
+                    emit(CopilotStreamEvent {
+                        request_id: request_id.clone(),
+                        kind: "delta".to_string(),
+                        phase: Some("Responding…".to_string()),
+                        tool: None,
+                        text: Some(snap.clone()),
+                    });
+                }
+            }
+        }
+        if !streamed.trim().is_empty() {
+            streamed
+        } else if let Some(res) = final_result.filter(|s| !s.trim().is_empty()) {
+            res
+        } else {
+            last_assistant.unwrap_or_default()
+        }
+    } else {
+        plain_buf
+    }
+}
+
 fn read_bounded<R: Read>(mut reader: R, limit: usize) -> String {
     let mut buf = Vec::new();
     let mut chunk = [0u8; 4096];
@@ -946,6 +1239,34 @@ pub fn run_copilot_prompt_with_mcp(
     audit_dir: Option<&Path>,
     search_dirs: &[PathBuf],
     mcp_auth: &McpLaunchAuth,
+) -> Result<CopilotPromptResponse, DesktopError> {
+    run_copilot_prompt_with_mcp_streaming(
+        req,
+        server_tier,
+        mcp_http_url,
+        skill_path,
+        audit_dir,
+        search_dirs,
+        mcp_auth,
+        None,
+        None,
+    )
+}
+
+/// Streaming variant of [`run_copilot_prompt_with_mcp`] that runs Claude Code CLI with
+/// `--output-format stream-json --verbose --include-partial-messages` and forwards live
+/// thinking/tool/token events to `on_event` after secret scrubbing.
+#[allow(clippy::too_many_arguments)]
+pub fn run_copilot_prompt_with_mcp_streaming(
+    req: &CopilotPromptRequest,
+    server_tier: PrivacyTier,
+    mcp_http_url: &str,
+    skill_path: Option<&Path>,
+    audit_dir: Option<&Path>,
+    search_dirs: &[PathBuf],
+    mcp_auth: &McpLaunchAuth,
+    request_id: Option<&str>,
+    on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
 ) -> Result<CopilotPromptResponse, DesktopError> {
     let provider = CopilotProvider::parse(&req.provider)?;
     let animate_mode = is_animate_mode(req.mode.as_deref())?;
@@ -1051,6 +1372,13 @@ pub fn run_copilot_prompt_with_mcp(
     let mut exec_args = base_args.clone();
     match provider {
         CopilotProvider::Claude => {
+            // Enable live NDJSON streaming for Claude Code CLI while preserving `base_args`
+            // compatibility for dry-run inspection and tests.
+            if let Some(pos) = exec_args.windows(2).position(|w| w == ["--output-format", "text"]) {
+                exec_args[pos + 1] = "stream-json".to_string();
+                exec_args.insert(pos + 2, "--verbose".to_string());
+                exec_args.insert(pos + 3, "--include-partial-messages".to_string());
+            }
             // Unconditional tool & session hardening even if bearer_token is absent (`#53 #11`).
             exec_args.push("--no-session-persistence".to_string());
             exec_args.push("--tools".to_string());
@@ -1166,12 +1494,39 @@ pub fn run_copilot_prompt_with_mcp(
         ))
     })?;
 
+    let req_id_owned = request_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("copilot-stream")
+        .to_string();
+    if let Some(cb) = &on_event {
+        cb(CopilotStreamEvent {
+            request_id: req_id_owned.clone(),
+            kind: "status".to_string(),
+            phase: Some("Thinking…".to_string()),
+            tool: None,
+            text: None,
+        });
+    }
+
     // Spawn stdout/stderr draining readers and stdin writer thread BEFORE timeout loop so large
     // stdin payloads or chatty children can never deadlock on OS pipe buffers (`SEC-11`, `H5`).
-    let stdout_handle = child
-        .stdout
-        .take()
-        .map(|r| thread::spawn(move || read_bounded(r, MAX_OUTPUT_BYTES)));
+    let claude_ndjson = provider == CopilotProvider::Claude;
+    let stream_cb = on_event.clone();
+    let stream_req_id = req_id_owned.clone();
+    let stream_auth = mcp_auth.clone();
+    let stdout_handle = child.stdout.take().map(|r| {
+        thread::spawn(move || {
+            read_stdout_streaming(
+                r,
+                MAX_OUTPUT_BYTES,
+                claude_ndjson,
+                stream_req_id,
+                stream_auth,
+                stream_cb,
+            )
+        })
+    });
     let stderr_handle = child
         .stderr
         .take()
@@ -1226,6 +1581,16 @@ pub fn run_copilot_prompt_with_mcp(
         "nonzero_exit"
     };
     log_copilot_audit(audit_dir, effective_tier, provider, outcome);
+
+    if let Some(cb) = &on_event {
+        cb(CopilotStreamEvent {
+            request_id: req_id_owned,
+            kind: "done".to_string(),
+            phase: None,
+            tool: None,
+            text: None,
+        });
+    }
 
     drop(mcp_fixture);
 
@@ -1919,5 +2284,77 @@ mod tests {
         )
         .unwrap();
         assert!(ollama_build.stdout.contains("HOST:http://127.0.0.1:11434"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn claude_stream_json_emits_thinking_tool_deltas_and_clean_stdout() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let secret = "deadbeefcafebabe0123456789abcdef";
+
+        make_mock_exec(
+            dir.path(),
+            "claude",
+            r#"#!/bin/sh
+echo '{"type":"system","subtype":"init"}'
+echo '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"planning"}}}'
+echo '{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"tool_use","name":"mcp__figsmith__create_journal_plate"}}}'
+echo '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Built figure "}}}'
+echo '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"safely with deadbeefcafebabe0123456789abcdef."}}}'
+echo '{"type":"result","subtype":"success","is_error":false,"result":"Built figure safely with deadbeefcafebabe0123456789abcdef."}'
+"#,
+        );
+
+        let auth = McpLaunchAuth {
+            bearer_token: Some(secret.to_string()),
+            runtime_dir: Some(runtime_dir.clone()),
+            extra_scrub_secrets: Vec::new(),
+        };
+        let req = CopilotPromptRequest {
+            provider: "claude".to_string(),
+            prompt: "Build a CRISPRi schematic".to_string(),
+            model: Some("claude-sonnet-5-5".to_string()),
+            effort: Some("high".to_string()),
+            privacy_tier: None,
+            has_image_attachment: false,
+            timeout_ms: Some(15_000),
+            active_doc_json: None,
+            active_doc_rev: None,
+            dry_run: false,
+            mode: None,
+            motion_brief: None,
+        };
+
+        let events = Arc::new(std::sync::Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let events_sink = Arc::clone(&events);
+        let res = run_copilot_prompt_with_mcp_streaming(
+            &req,
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            Some(&runtime_dir),
+            &[dir.path().to_path_buf()],
+            &auth,
+            Some("req-42"),
+            Some(Arc::new(move |ev| {
+                events_sink.lock().unwrap().push(ev);
+            })),
+        )
+        .unwrap();
+
+        assert_eq!(res.exit_code, Some(0));
+        assert_eq!(res.stdout, "Built figure safely with [REDACTED].");
+        assert!(!res.stdout.contains(secret));
+        assert!(!res.stdout.contains("stream_event"));
+
+        let captured = events.lock().unwrap();
+        assert!(captured.iter().all(|e| e.request_id == "req-42"));
+        assert!(captured.iter().any(|e| e.kind == "status" && e.phase.as_deref() == Some("Thinking…")));
+        assert!(captured.iter().any(|e| e.kind == "status" && e.phase.as_deref() == Some("Reasoning…")));
+        assert!(captured.iter().any(|e| e.kind == "tool_start" && e.tool.as_deref() == Some("create_journal_plate")));
+        assert!(captured.iter().any(|e| e.kind == "delta" && e.text.as_deref() == Some("Built figure ")));
+        assert!(captured.iter().all(|e| !e.text.as_deref().unwrap_or("").contains(secret)));
+        assert_eq!(captured.last().map(|e| e.kind.as_str()), Some("done"));
     }
 }

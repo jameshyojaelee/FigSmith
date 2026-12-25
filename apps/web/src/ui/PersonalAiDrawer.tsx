@@ -13,6 +13,7 @@ import {
   type CopilotMotionBrief,
   type CopilotProviderId,
   type CopilotProviderInfo,
+  type CopilotStreamEvent,
   type DesktopRuntimeInfo,
   type McpToolActivityEvent,
   type PrivacyTier,
@@ -106,9 +107,13 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const [prefs, setPrefs] = useState<CopilotPrefs>(() => loadCopilotPrefs());
   const [prompt, setPrompt] = useState("");
   const [running, setRunning] = useState(false);
+  const [streamPhase, setStreamPhase] = useState<string>("Thinking…");
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
   const [liveActivity, setLiveActivity] = useState<{ count: number; lastTool: string; ok: boolean } | null>(null);
   const [output, setOutput] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const activeRequestIdRef = useRef<string | null>(null);
+  const outputRef = useRef<HTMLPreElement | null>(null);
 
   // Animate mode structured brief state (resets per active document tab)
   const [animPreset, setAnimPreset] = useState<MotionPreset>(snap.doc.motion?.preset ?? "tweet-16x9");
@@ -232,14 +237,57 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
 
   useEffect(() => {
     if (!open || !env.isTauri) return;
-    return listenTauriEvent<McpToolActivityEvent>("figsmith:mcp-tool-activity", (ev) => {
+    const stopMcp = listenTauriEvent<McpToolActivityEvent>("figsmith:mcp-tool-activity", (ev) => {
       setLiveActivity((cur) => ({
         count: (cur?.count ?? 0) + 1,
         lastTool: ev.tool,
         ok: ev.ok,
       }));
+      setStreamPhase(`Running ${ev.tool}…`);
     });
+    const stopStream = listenTauriEvent<CopilotStreamEvent>("figsmith:copilot-stream", (ev) => {
+      if (!activeRequestIdRef.current || ev.requestId !== activeRequestIdRef.current) return;
+      if (ev.kind === "status" && ev.phase) {
+        setStreamPhase(ev.phase);
+      } else if (ev.kind === "tool_start") {
+        const label = ev.tool ? `Running ${ev.tool}…` : (ev.phase ?? "Running tool…");
+        setStreamPhase(label);
+        if (ev.tool) {
+          setLiveActivity((cur) => ({
+            count: cur?.count ?? 0,
+            lastTool: ev.tool!,
+            ok: true,
+          }));
+        }
+      } else if (ev.kind === "delta" && ev.text) {
+        setStreamPhase("Responding…");
+        setOutput((cur) => (cur ?? "") + ev.text);
+      }
+    });
+    return () => {
+      stopMcp();
+      stopStream();
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (!running) {
+      setElapsedMs(0);
+      return;
+    }
+    const started = performance.now();
+    setElapsedMs(0);
+    const id = window.setInterval(() => {
+      setElapsedMs(Math.max(0, performance.now() - started));
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  useEffect(() => {
+    if (running && outputRef.current) {
+      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    }
+  }, [output, running]);
 
   const providerOptions = useMemo<PickerOption<CopilotProviderId>[]>(
     () =>
@@ -343,24 +391,29 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
 
     if (mcpConnected && runtime) {
       const runKey = `copilot-${Date.now().toString(36)}`;
+      activeRequestIdRef.current = runKey;
       setRunning(true);
+      setStreamPhase(isAnimateMode ? "Reading scene…" : "Thinking…");
       setLiveActivity({ count: 0, lastTool: isAnimateMode ? "reading scene…" : "connecting…", ok: true });
       setOutput(null);
       setActiveCopilotRunKey(runKey);
       try {
         const activeDocJson = st.hasActiveDoc ? encodeCanonical(d) : null;
-        const res = await runCopilotPrompt({
-          provider: selectedProvider,
-          prompt: enrichedPrompt,
-          model: effectiveModel,
-          effort: selectedEffort,
-          privacyTier,
-          hasImageAttachment,
-          activeDocJson,
-          activeDocRev: st.hasActiveDoc ? docStore.rev : null,
-          mode: isAnimateMode ? "animate" : "build",
-          motionBrief,
-        });
+        const res = await runCopilotPrompt(
+          {
+            provider: selectedProvider,
+            prompt: enrichedPrompt,
+            model: effectiveModel,
+            effort: selectedEffort,
+            privacyTier,
+            hasImageAttachment,
+            activeDocJson,
+            activeDocRev: st.hasActiveDoc ? docStore.rev : null,
+            mode: isAnimateMode ? "animate" : "build",
+            motionBrief,
+          },
+          runKey,
+        );
         const modified = res.modifiedDocs ?? [];
         for (const ev of modified) {
           applyMcpDocSync(ev, runKey);
@@ -391,6 +444,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         setOutput(msg);
         toast(msg, "error");
       } finally {
+        activeRequestIdRef.current = null;
         setActiveCopilotRunKey(null);
         setRunning(false);
       }
@@ -479,6 +533,12 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       <div className="ai-header">
         {drawerMode === "animate" ? <Clapperboard size={15} className="accent" /> : <Terminal size={15} />}
         <strong className="grow truncate">Copilot &amp; MCP</strong>
+        {running && (
+          <span className="ai-working-pill" data-testid="ai-working-pill">
+            <span className="ai-working-dot" aria-hidden="true" />
+            Working · {(elapsedMs / 1000).toFixed(1)}s
+          </span>
+        )}
         <span className={`tag ${mcpConnected ? "green" : ""}`} data-testid="mcp-bridge-badge">
           {badgeLabel}
         </span>
@@ -843,12 +903,32 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                   : "Copy Brief"}
             </button>
           </div>
-          {running && liveActivity && (
-            <small className="mono" style={{ display: "block", marginTop: 8, opacity: 0.85 }} data-testid="ai-live-activity">
-              Live MCP · {liveActivity.count} tool {liveActivity.count === 1 ? "call" : "calls"} · {liveActivity.lastTool}
-            </small>
+          {running && (
+            <div className="ai-thinking-bar" role="status" aria-live="polite" data-testid="ai-live-activity">
+              <span className="ai-thinking-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span className="ai-thinking-phase truncate">
+                <strong>{activeProvider?.displayName ?? selectedProvider}</strong> · {streamPhase}
+                {liveActivity && liveActivity.count > 0
+                  ? ` · ${liveActivity.count} MCP ${liveActivity.count === 1 ? "call" : "calls"}`
+                  : ""}
+              </span>
+              <span className="ai-thinking-timer mono">{(elapsedMs / 1000).toFixed(1)}s</span>
+            </div>
           )}
-          {output && <pre className="ai-output">{output}</pre>}
+          {output && (
+            <pre
+              ref={outputRef}
+              className={`ai-output${running ? " ai-output-streaming" : ""}`}
+              data-testid="ai-copilot-output"
+            >
+              {output}
+              {running && <span className="ai-stream-cursor" aria-hidden="true" />}
+            </pre>
+          )}
         </section>
 
         <section className="insp-section">

@@ -347,12 +347,12 @@ fn decode_png_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
     match frame.color_type {
         png::ColorType::Rgba => rgba.extend_from_slice(raw),
         png::ColorType::Rgb => {
-            for px in raw.chunks_exact(3) {
+            for px in raw.as_chunks::<3>().0 {
                 rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
             }
         }
         png::ColorType::GrayscaleAlpha => {
-            for px in raw.chunks_exact(2) {
+            for px in raw.as_chunks::<2>().0 {
                 rgba.extend_from_slice(&[px[0], px[0], px[0], px[1]]);
             }
         }
@@ -394,7 +394,7 @@ fn decode_jpeg_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
     let n_px = (w as usize) * (h as usize);
     let mut rgba = Vec::with_capacity(rgba_len);
     if pixels.len() == n_px * 3 {
-        for px in pixels.chunks_exact(3) {
+        for px in pixels.as_chunks::<3>().0 {
             rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
         }
     } else if pixels.len() == n_px {
@@ -402,7 +402,7 @@ fn decode_jpeg_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
             rgba.extend_from_slice(&[g, g, g, 255]);
         }
     } else if pixels.len() == n_px * 4 {
-        for px in pixels.chunks_exact(4) {
+        for px in pixels.as_chunks::<4>().0 {
             // CMYK JPEG (0 = full ink or inverted Adobe CMYK): convert conservatively to RGB.
             let c = px[0] as f32 / 255.0;
             let m = px[1] as f32 / 255.0;
@@ -483,7 +483,7 @@ fn decode_webp_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
         Ok((w, h, raw))
     } else {
         let mut rgba = Vec::with_capacity(rgba_len);
-        for px in raw.chunks_exact(3) {
+        for px in raw.as_chunks::<3>().0 {
             rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
         }
         if rgba.len() != rgba_len {
@@ -547,7 +547,7 @@ fn emit_raster_image(
 
     let eff_opacity = opacity.clamp(0.0, 1.0);
     let mut col = 0usize;
-    for px in rgba.chunks_exact(4) {
+    for px in rgba.as_chunks::<4>().0 {
         let a = (px[3] as f32 / 255.0) * eff_opacity;
         let rgb = blend_rgb([px[0], px[1], px[2]], a, ctx.backdrop);
         match ctx.color_space {

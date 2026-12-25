@@ -195,8 +195,9 @@ fn parse_svg_color(raw: &str) -> Option<HexColor> {
 }
 
 fn parse_inline_style_props(style: &str) -> Vec<(String, String)> {
+    let clean = strip_css_block_comments(style);
     let mut out = Vec::new();
-    for decl in style.split(';') {
+    for decl in clean.split(';') {
         if let Some((k, v)) = decl.split_once(':') {
             let key = k.trim().to_ascii_lowercase();
             let val = v.trim().to_owned();
@@ -206,6 +207,88 @@ fn parse_inline_style_props(style: &str) -> Vec<(String, String)> {
         }
     }
     out
+}
+
+struct StyleRule {
+    selectors: Vec<String>,
+    props: Vec<(String, String)>,
+    matched_any: bool,
+}
+
+fn parse_css_rules(css: &str) -> Vec<StyleRule> {
+    let clean = strip_css_block_comments(css);
+    let mut rules = Vec::new();
+    let mut rest = clean.as_str();
+    while let Some(open) = rest.find('{') {
+        let sel_part = rest[..open].trim();
+        let after = &rest[open + 1..];
+        let Some(close) = after.find('}') else {
+            break;
+        };
+        let body = &after[..close];
+        let props = parse_inline_style_props(body);
+        if !props.is_empty() {
+            let selectors: Vec<String> = sel_part
+                .split(',')
+                .map(|s| s.trim().to_owned())
+                .filter(|s| !s.is_empty())
+                .collect();
+            if !selectors.is_empty() {
+                rules.push(StyleRule {
+                    selectors,
+                    props,
+                    matched_any: false,
+                });
+            }
+        }
+        rest = &after[close + 1..];
+    }
+    rules
+}
+
+fn selector_matches_node(selector: &str, node: roxmltree::Node<'_, '_>, tag_l: &str) -> bool {
+    // Match the rightmost compound token (supports `*`, `tag`, `.class`, `#id`, `tag.class`,
+    // `tag#id`, and descendant chains like `g .lbl`).
+    let token = selector
+        .split(|c: char| c.is_ascii_whitespace() || matches!(c, '>' | '+' | '~'))
+        .rfind(|s| !s.is_empty())
+        .unwrap_or("");
+    if token.is_empty() || token == "*" {
+        return !token.is_empty();
+    }
+    let token = token.split(':').next().unwrap_or(token);
+    if token.is_empty() || token.contains('[') {
+        return false;
+    }
+    // Split compound selector into optional leading tag + `.class` / `#id` parts.
+    let mut parts = Vec::new();
+    let mut cur_start = 0usize;
+    let bytes = token.as_bytes();
+    for (idx, &b) in bytes.iter().enumerate() {
+        if idx > 0 && (b == b'.' || b == b'#') {
+            parts.push(&token[cur_start..idx]);
+            cur_start = idx;
+        }
+    }
+    parts.push(&token[cur_start..]);
+
+    for part in parts {
+        if let Some(cls) = part.strip_prefix('.') {
+            let has_cls = node
+                .attribute("class")
+                .is_some_and(|c| c.split_ascii_whitespace().any(|w| w == cls));
+            if !has_cls {
+                return false;
+            }
+        } else if let Some(id_want) = part.strip_prefix('#') {
+            if node.attribute("id") != Some(id_want) {
+                return false;
+            }
+        } else if part != "*" && !tag_l.eq_ignore_ascii_case(part) {
+            return false;
+        }
+    }
+    true
 }
 
 /// Extract `(sx, sy)` magnification factors from an SVG `transform` attribute (`scale`, `matrix`,
@@ -282,7 +365,7 @@ fn decode_base64_clean(input: &str) -> Option<Vec<u8>> {
         .bytes()
         .filter(|b| !b.is_ascii_whitespace())
         .collect();
-    if clean.is_empty() || clean.len() % 4 != 0 || clean.len() > 64 * 1024 * 1024 {
+    if clean.is_empty() || !clean.len().is_multiple_of(4) || clean.len() > 64 * 1024 * 1024 {
         return None;
     }
     let val = |b: u8| -> Option<u8> {
@@ -296,7 +379,7 @@ fn decode_base64_clean(input: &str) -> Option<Vec<u8>> {
         }
     };
     let mut out = Vec::with_capacity((clean.len() / 4) * 3);
-    for (idx, chunk) in clean.chunks_exact(4).enumerate() {
+    for (idx, chunk) in clean.as_chunks::<4>().0.iter().enumerate() {
         let is_last = idx + 1 == clean.len() / 4;
         let a = val(chunk[0])?;
         let b = val(chunk[1])?;
@@ -499,6 +582,21 @@ where
         _ => {}
     };
 
+    // Collect `<style>` rules before DFS so matching rules are evaluated with each element's
+    // cumulative CTM scale (`ctm_min`).
+    let mut style_rules: Vec<StyleRule> = Vec::new();
+    for node in doc.descendants().filter(|n| n.is_element()) {
+        if node.tag_name().name().eq_ignore_ascii_case("style") {
+            let mut css_raw = String::new();
+            for t in node.children().filter(|c| c.is_text()) {
+                if let Some(txt) = t.text() {
+                    css_raw.push_str(txt);
+                }
+            }
+            style_rules.extend(parse_css_rules(&css_raw));
+        }
+    }
+
     // DFS with cumulative CTM scale `(sx, sy)` across SVG groups and elements.
     let mut stack: Vec<(roxmltree::Node<'_, '_>, f64, f64, bool)> = vec![(root, 1.0, 1.0, false)];
     while let Some((node, parent_sx, parent_sy, in_defs)) = stack.pop() {
@@ -517,23 +615,23 @@ where
             );
 
         if tag_l == "style" {
-            let mut css_raw = String::new();
-            for t in node.children().filter(|c| c.is_text()) {
-                if let Some(txt) = t.text() {
-                    css_raw.push_str(txt);
-                }
-            }
-            let css = strip_css_block_comments(&css_raw);
-            for block in css.split('{').skip(1) {
-                let body = block.split('}').next().unwrap_or("");
-                for (k, v) in parse_inline_style_props(body) {
-                    record_prop(&k, &v, 1.0);
-                }
-            }
             continue;
         }
 
         if !next_in_defs {
+            for rule in &mut style_rules {
+                if rule
+                    .selectors
+                    .iter()
+                    .any(|sel| selector_matches_node(sel, node, &tag_l))
+                {
+                    rule.matched_any = true;
+                    for (k, v) in &rule.props {
+                        record_prop(k, v, ctm_min);
+                    }
+                }
+            }
+
             for attr in node.attributes() {
                 let name_l = attr.name().to_ascii_lowercase();
                 if name_l == "style" {
@@ -587,6 +685,15 @@ where
         let children: Vec<_> = node.children().filter(|c| c.is_element()).collect();
         for child in children.into_iter().rev() {
             stack.push((child, sx, sy, next_in_defs));
+        }
+    }
+
+    // Conservatively inspect any complex/unmatched `<style>` rules at `ctm_min = 1.0`.
+    for rule in &style_rules {
+        if !rule.matched_any {
+            for (k, v) in &rule.props {
+                record_prop(k, v, 1.0);
+            }
         }
     }
 

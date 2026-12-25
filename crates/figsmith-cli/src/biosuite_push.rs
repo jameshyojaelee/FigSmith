@@ -574,22 +574,23 @@ pub fn process_verified_panel_push(
         .as_ref()
         .map(|e| e.media.sha256.as_str());
     let mut declared_raw_hashes: Vec<&str> = Vec::new();
-    for h_opt in [
+    for h in [
         req.panel.sha256.as_deref(),
         req.panel.raw_sha256.as_deref(),
         ev_sha,
-    ] {
-        if let Some(h) = h_opt {
-            if !is_valid_hash(h) {
-                return err_outcome(
-                    422,
-                    "422 Unprocessable Entity",
-                    "INVALID_INPUT",
-                    "Declared panel SHA-256 must be 64 lowercase hex digits",
-                );
-            }
-            declared_raw_hashes.push(h);
+    ]
+    .into_iter()
+    .flatten()
+    {
+        if !is_valid_hash(h) {
+            return err_outcome(
+                422,
+                "422 Unprocessable Entity",
+                "INVALID_INPUT",
+                "Declared panel SHA-256 must be 64 lowercase hex digits",
+            );
         }
+        declared_raw_hashes.push(h);
     }
     if declared_raw_hashes.is_empty() {
         return err_outcome(
@@ -860,27 +861,54 @@ pub fn process_verified_panel_push(
                 }
             }
             let svg_native_px = if contract == "osi.panel.svg-raster/1" {
-                if osi_clean.raster_dimensions.len() == 1 {
-                    let [ew, eh] = osi_clean.raster_dimensions[0];
-                    for npx in [
-                        req.panel.native_px,
-                        req.panel.evidence.as_ref().and_then(|e| e.media.native_px),
-                    ]
-                    .into_iter()
-                    .flatten()
-                    {
-                        if npx != [ew, eh] {
-                            return err_outcome(
-                                422,
-                                "422 Unprocessable Entity",
-                                "INVALID_INPUT",
-                                "Embedded raster dimensions do not match declared nativePx",
-                            );
-                        }
+                if osi_clean.raster_dimensions.is_empty() {
+                    return err_outcome(
+                        422,
+                        "422 Unprocessable Entity",
+                        "INVALID_INPUT",
+                        "osi.panel.svg-raster/1 payload must embed at least one valid raster <image>",
+                    );
+                }
+                for npx in [
+                    req.panel.native_px,
+                    req.panel.evidence.as_ref().and_then(|e| e.media.native_px),
+                ]
+                .into_iter()
+                .flatten()
+                {
+                    if !osi_clean.raster_dimensions.contains(&npx) {
+                        return err_outcome(
+                            422,
+                            "422 Unprocessable Entity",
+                            "INVALID_INPUT",
+                            "Embedded raster dimensions do not match declared nativePx",
+                        );
                     }
-                    if let Some(cal) = &req.panel.calibration {
-                        if let Some(rw) = cal.rendered_width_px {
-                            if rw != ew {
+                }
+                if let Some(cal) = &req.panel.calibration {
+                    match (cal.rendered_width_px, cal.rendered_height_px) {
+                        (Some(rw), Some(rh)) => {
+                            if !osi_clean.raster_dimensions.contains(&[rw, rh]) {
+                                return err_outcome(
+                                    422,
+                                    "422 Unprocessable Entity",
+                                    "INVALID_INPUT",
+                                    "Embedded raster dimensions do not match calibration.renderedWidthPx/renderedHeightPx",
+                                );
+                            }
+                            if let Some(npx) = req.panel.native_px {
+                                if npx != [rw, rh] {
+                                    return err_outcome(
+                                        422,
+                                        "422 Unprocessable Entity",
+                                        "INVALID_INPUT",
+                                        "Declared nativePx conflicts with calibration.renderedWidthPx/renderedHeightPx",
+                                    );
+                                }
+                            }
+                        }
+                        (Some(rw), None) => {
+                            if !osi_clean.raster_dimensions.iter().any(|[ew, _]| *ew == rw) {
                                 return err_outcome(
                                     422,
                                     "422 Unprocessable Entity",
@@ -889,8 +917,8 @@ pub fn process_verified_panel_push(
                                 );
                             }
                         }
-                        if let Some(rh) = cal.rendered_height_px {
-                            if rh != eh {
+                        (None, Some(rh)) => {
+                            if !osi_clean.raster_dimensions.iter().any(|[_, eh]| *eh == rh) {
                                 return err_outcome(
                                     422,
                                     "422 Unprocessable Entity",
@@ -899,6 +927,7 @@ pub fn process_verified_panel_push(
                                 );
                             }
                         }
+                        (None, None) => {}
                     }
                 }
                 req.panel

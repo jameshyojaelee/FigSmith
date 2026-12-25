@@ -182,8 +182,8 @@ fn safe_value(name: &str, value: &str) -> bool {
         || value.chars().any(char::is_control)
         || value.contains("/*")
         || (value.contains('/') && name != "font")
-        || value.matches('"').count() % 2 != 0
-        || value.matches('\'').count() % 2 != 0
+        || !value.matches('"').count().is_multiple_of(2)
+        || !value.matches('\'').count().is_multiple_of(2)
     {
         return false;
     }
@@ -337,7 +337,7 @@ fn expansion(target: Node<'_, '_>) -> usize {
 
 fn decode_base64_std(input: &str) -> Option<Vec<u8>> {
     let bytes = input.as_bytes();
-    if bytes.is_empty() || bytes.len() % 4 != 0 {
+    if bytes.is_empty() || !bytes.len().is_multiple_of(4) {
         return None;
     }
     let val = |b: u8| -> Option<u8> {
@@ -351,7 +351,7 @@ fn decode_base64_std(input: &str) -> Option<Vec<u8>> {
         }
     };
     let mut out = Vec::with_capacity((bytes.len() / 4) * 3);
-    for (idx, chunk) in bytes.chunks_exact(4).enumerate() {
+    for (idx, chunk) in bytes.as_chunks::<4>().0.iter().enumerate() {
         let is_last = idx + 1 == bytes.len() / 4;
         let a = val(chunk[0])?;
         let b = val(chunk[1])?;
@@ -406,7 +406,25 @@ fn sanitize_png_bytes(bytes: &[u8]) -> Option<(Vec<u8>, [u32; 2])> {
     let stripped = validate_and_strip_png(bytes).ok()?;
     let w = u32::from_be_bytes([stripped[16], stripped[17], stripped[18], stripped[19]]);
     let h = u32::from_be_bytes([stripped[20], stripped[21], stripped[22], stripped[23]]);
-    if w == 0 || h == 0 || (w as u64) * (h as u64) > 32_000_000 {
+    let bit_depth = stripped[24] as u64;
+    let color_type = stripped[25];
+    let spp: u64 = match (color_type, bit_depth) {
+        (0, 1 | 2 | 4 | 8 | 16) => 1,
+        (2, 8 | 16) => 3,
+        (3, 1 | 2 | 4 | 8) => 1,
+        (4, 8 | 16) => 2,
+        (6, 8 | 16) => 4,
+        _ => return None,
+    };
+    if w == 0 || h == 0 {
+        return None;
+    }
+    // Bound decoded scanline buffer bytes (including 1 filter byte per row) to <= 32 MiB,
+    // matching osi-core and FlowCyto (blocks 16-bit RGBA decompression bombs).
+    let bits_per_row = (w as u64).checked_mul(spp)?.checked_mul(bit_depth)?;
+    let row_bytes = bits_per_row.div_ceil(8).checked_add(1)?;
+    let decoded_bytes = row_bytes.checked_mul(h as u64)?;
+    if decoded_bytes > 32 * 1024 * 1024 {
         return None;
     }
     Some((stripped, [w, h]))
@@ -790,6 +808,38 @@ fn has_active_content_in_doc(doc: &Document<'_>) -> bool {
     false
 }
 
+fn has_disallowed_doctype(svg: &str) -> bool {
+    let bytes = svg.as_bytes();
+    let mut i = 0usize;
+    let mut seen = 0usize;
+    while i + 9 <= bytes.len() {
+        if bytes[i] == b'<'
+            && bytes[i + 1] == b'!'
+            && bytes[i + 2..i + 9].eq_ignore_ascii_case(b"DOCTYPE")
+        {
+            seen += 1;
+            if seen > 1 {
+                return true;
+            }
+            let Some(rel_end) = bytes[i..].iter().position(|&b| b == b'>') else {
+                return true;
+            };
+            let decl = &svg[i..i + rel_end + 1];
+            // Reject internal DTD subsets (`[`), entities, or non-SVG DOCTYPEs.
+            if decl.contains('[')
+                || decl.len() < 13
+                || !decl.as_bytes()[..13].eq_ignore_ascii_case(b"<!DOCTYPE svg")
+            {
+                return true;
+            }
+            i += rel_end + 1;
+            continue;
+        }
+        i += 1;
+    }
+    false
+}
+
 /// Canonicalize `bytes` with `osi-core::svg_firewall::sanitize_svg`'s exact XML emitter.
 pub fn sanitize_osi_svg(bytes: impl AsRef<[u8]>) -> Result<OsiSanitizedSvg, OsiSvgError> {
     let bytes = bytes.as_ref();
@@ -804,7 +854,9 @@ pub fn sanitize_osi_svg(bytes: impl AsRef<[u8]>) -> Result<OsiSanitizedSvg, OsiS
     if root.tag_name().name() != "svg" || root.tag_name().namespace().is_some_and(|ns| ns != SVG) {
         return Err(OsiSvgError::InvalidSvg);
     }
-    let had_active_content = has_active_content_in_doc(&doc);
+    let had_active_content = has_active_content_in_doc(&doc)
+        || doc.descendants().any(|n| n.is_pi())
+        || has_disallowed_doctype(svg);
     let mut writer = Writer {
         out: String::with_capacity(svg.len()),
         dropped: BTreeSet::new(),

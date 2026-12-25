@@ -885,10 +885,12 @@ body.resizing-row * {
 .canvas-ribbon {
   grid-column: 1 / -1;
   height: var(--ribbon);
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 0 8px;
+  gap: 1px;
+  padding: 0 6px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   position: relative;
@@ -896,11 +898,11 @@ body.resizing-row * {
   overflow: visible;
 }
 .canvas-ribbon .icon {
-  width: 26px;
-  height: 26px;
+  width: 25px;
+  height: 25px;
 }
 .canvas-ribbon .divider {
-  margin: 0 2px;
+  margin: 0 1px;
 }
 .canvas-ribbon.compact {
   gap: 1px;
@@ -983,7 +985,8 @@ body.resizing-row * {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
   flex-shrink: 0;
 }
 

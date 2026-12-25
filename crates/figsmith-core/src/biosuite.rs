@@ -816,19 +816,27 @@ pub fn verify_osi_handoff_v2_bytes(
                 None => CleanDigestStatus::ComputedOnIngest,
             };
             let svg_native_px = if env.payload_contract == "osi.panel.svg-raster/1" {
-                if osi_clean.raster_dimensions.len() == 1 {
-                    let [ew, eh] = osi_clean.raster_dimensions[0];
-                    if let Some(cal) = &env.calibration {
-                        if let Some(rw) = cal.rendered_width_px {
-                            if rw != ew {
+                if osi_clean.raster_dimensions.is_empty() {
+                    return Err(Failure::invalid("/payload"));
+                }
+                if let Some(cal) = &env.calibration {
+                    match (cal.rendered_width_px, cal.rendered_height_px) {
+                        (Some(rw), Some(rh)) => {
+                            if !osi_clean.raster_dimensions.contains(&[rw, rh]) {
                                 return Err(Failure::invalid("/calibration/renderedWidthPx"));
                             }
                         }
-                        if let Some(rh) = cal.rendered_height_px {
-                            if rh != eh {
+                        (Some(rw), None) => {
+                            if !osi_clean.raster_dimensions.iter().any(|[ew, _]| *ew == rw) {
+                                return Err(Failure::invalid("/calibration/renderedWidthPx"));
+                            }
+                        }
+                        (None, Some(rh)) => {
+                            if !osi_clean.raster_dimensions.iter().any(|[_, eh]| *eh == rh) {
                                 return Err(Failure::invalid("/calibration/renderedHeightPx"));
                             }
                         }
+                        (None, None) => {}
                     }
                 }
                 match env.calibration.as_ref().and_then(|c| {

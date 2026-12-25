@@ -125,9 +125,22 @@ pub fn rgb_to_cmyk_gcr(r: u8, g: u8, b: u8, params: GcrParams) -> Cmyk {
     let m0 = 1.0 - (g as f64 / 255.0);
     let y0 = 1.0 - (b as f64 / 255.0);
 
-    let bg = params.black_generation.clamp(0.0, 1.0);
-    let ucr = params.ucr_amount.clamp(0.0, 1.0);
-    let tac = params.max_ink_coverage.clamp(1.0, 4.0);
+    let std_p = GcrParams::standard();
+    let bg = if params.black_generation.is_finite() {
+        params.black_generation.clamp(0.0, 1.0)
+    } else {
+        std_p.black_generation
+    };
+    let ucr = if params.ucr_amount.is_finite() {
+        params.ucr_amount.clamp(0.0, 1.0)
+    } else {
+        std_p.ucr_amount
+    };
+    let tac = if params.max_ink_coverage.is_finite() {
+        params.max_ink_coverage.clamp(1.0, 4.0)
+    } else {
+        std_p.max_ink_coverage
+    };
 
     let k_max = c0.min(m0).min(y0);
     let k = (k_max * bg).clamp(0.0, 1.0);
@@ -303,7 +316,8 @@ pub fn encode_jpeg_rgb8(
 }
 
 /// Encode packed RGB8 pixels into a 4-channel press-ready Adobe CMYK baseline JPEG
-/// (JFIF APP0 DPI + Adobe APP14 `transform = 0`, inverted CMYK convention).
+/// (EXIF APP1 DPI + Adobe APP14 `transform = 0`, inverted CMYK convention; omits JFIF APP0
+/// per JFIF 1.02 §4 which restricts JFIF to 1- and 3-component frames).
 pub fn encode_jpeg_cmyk8(
     rgb: &[u8],
     width_px: u32,
@@ -312,6 +326,12 @@ pub fn encode_jpeg_cmyk8(
     quality: u8,
     gcr: GcrParams,
 ) -> Result<Vec<u8>, ExportError> {
+    if !gcr.black_generation.is_finite()
+        || !gcr.ucr_amount.is_finite()
+        || !gcr.max_ink_coverage.is_finite()
+    {
+        return Err(ExportError::InvalidSize("GcrParams fields must be finite".into()));
+    }
     validate_jpeg_dims_and_dpi(width_px, height_px, dpi)?;
     crate::raster::check_raster_budget(width_px, height_px)?;
     let expected_len = (width_px as usize)
@@ -326,7 +346,7 @@ pub fn encode_jpeg_cmyk8(
 
     let mut out = Vec::with_capacity((expected_len / 6).saturating_add(1024));
     out.extend_from_slice(&[0xFF, 0xD8]);
-    write_jfif_app0(&mut out, dpi as u16);
+    write_exif_dpi_app1(&mut out, dpi);
     write_adobe_app14_cmyk(&mut out);
     write_dqt(&mut out, 0, &luma_q);
     write_sof0(
@@ -438,11 +458,13 @@ pub fn inject_jfif_dpi(jpeg: &[u8], dpi: u32) -> Result<Vec<u8>, ExportError> {
     Ok(patched)
 }
 
-/// Read `(x_dpi, y_dpi)` from a JPEG's JFIF APP0 header when `units == 1` (dots per inch).
+/// Read `(x_dpi, y_dpi)` from a JPEG's JFIF APP0 header (`units == 1`) or EXIF APP1 IFD0
+/// (`ResolutionUnit == 2`, used by JFIF-free 4-channel Adobe CMYK JPEGs).
 pub fn read_jfif_dpi(jpeg: &[u8]) -> Option<(u16, u16)> {
     if jpeg.len() < 20 || jpeg[0] != 0xFF || jpeg[1] != 0xD8 {
         return None;
     }
+    let mut exif_dpi: Option<(u16, u16)> = None;
     let mut pos = 2usize;
     while pos + 4 <= jpeg.len() {
         if jpeg[pos] != 0xFF {
@@ -477,9 +499,123 @@ pub fn read_jfif_dpi(jpeg: &[u8]) -> Option<(u16, u16)> {
             }
             return None;
         }
+        if marker == 0xE1 && seg_len >= 16 && &jpeg[pos + 2..pos + 8] == b"Exif\0\0" {
+            if let Some(d) = parse_exif_dpi(&jpeg[pos + 8..pos + seg_len]) {
+                exif_dpi = Some(d);
+            }
+        }
         pos += seg_len;
     }
-    None
+    exif_dpi
+}
+
+fn parse_exif_dpi(tiff: &[u8]) -> Option<(u16, u16)> {
+    if tiff.len() < 8 {
+        return None;
+    }
+    let be = match &tiff[0..2] {
+        b"MM" => true,
+        b"II" => false,
+        _ => return None,
+    };
+    let r16 = |off: usize| -> Option<u16> {
+        let s = tiff.get(off..off + 2)?;
+        Some(if be {
+            u16::from_be_bytes([s[0], s[1]])
+        } else {
+            u16::from_le_bytes([s[0], s[1]])
+        })
+    };
+    let r32 = |off: usize| -> Option<u32> {
+        let s = tiff.get(off..off + 4)?;
+        Some(if be {
+            u32::from_be_bytes([s[0], s[1], s[2], s[3]])
+        } else {
+            u32::from_le_bytes([s[0], s[1], s[2], s[3]])
+        })
+    };
+    if r16(2)? != 42 {
+        return None;
+    }
+    let ifd0 = r32(4)? as usize;
+    let count = r16(ifd0)? as usize;
+    let mut x_dpi: Option<u16> = None;
+    let mut y_dpi: Option<u16> = None;
+    let mut unit: u16 = 2; // EXIF default is inches
+    for i in 0..count.min(64) {
+        let e = ifd0 + 2 + i * 12;
+        if e + 12 > tiff.len() {
+            break;
+        }
+        let tag = r16(e)?;
+        let ty = r16(e + 2)?;
+        let cnt = r32(e + 4)?;
+        match tag {
+            0x011A | 0x011B if ty == 5 && cnt == 1 => {
+                let off = r32(e + 8)? as usize;
+                let num = r32(off)?;
+                let den = r32(off + 4)?;
+                if let Some(q) = num.checked_div(den) {
+                    let v = q.min(u16::MAX as u32) as u16;
+                    if tag == 0x011A {
+                        x_dpi = Some(v);
+                    } else {
+                        y_dpi = Some(v);
+                    }
+                }
+            }
+            0x0128 if ty == 3 && cnt == 1 => {
+                unit = r16(e + 8)?;
+            }
+            _ => {}
+        }
+    }
+    if unit == 2 {
+        Some((x_dpi?, y_dpi?))
+    } else {
+        None
+    }
+}
+
+fn write_exif_dpi_app1(out: &mut Vec<u8>, dpi: u32) {
+    // Big-endian TIFF inside EXIF APP1: 8-byte header + 2-byte count + 3*12 IFD0 + 4-byte nextIFD
+    // + 16 bytes for two RATIONAL values (XResolution, YResolution) = 64 bytes TIFF, +6 "Exif\0\0" = 70 bytes.
+    let mut tiff = Vec::with_capacity(64);
+    tiff.extend_from_slice(b"MM");
+    tiff.extend_from_slice(&42u16.to_be_bytes());
+    tiff.extend_from_slice(&8u32.to_be_bytes()); // IFD0 offset = 8
+    tiff.extend_from_slice(&3u16.to_be_bytes()); // 3 entries
+    let x_off: u32 = 8 + 2 + 3 * 12 + 4; // 50
+    let y_off: u32 = x_off + 8; // 58
+    // 0x011A XResolution (RATIONAL, count=1, offset=50)
+    tiff.extend_from_slice(&0x011Au16.to_be_bytes());
+    tiff.extend_from_slice(&5u16.to_be_bytes());
+    tiff.extend_from_slice(&1u32.to_be_bytes());
+    tiff.extend_from_slice(&x_off.to_be_bytes());
+    // 0x011B YResolution (RATIONAL, count=1, offset=58)
+    tiff.extend_from_slice(&0x011Bu16.to_be_bytes());
+    tiff.extend_from_slice(&5u16.to_be_bytes());
+    tiff.extend_from_slice(&1u32.to_be_bytes());
+    tiff.extend_from_slice(&y_off.to_be_bytes());
+    // 0x0128 ResolutionUnit (SHORT, count=1, value=2 inches)
+    tiff.extend_from_slice(&0x0128u16.to_be_bytes());
+    tiff.extend_from_slice(&3u16.to_be_bytes());
+    tiff.extend_from_slice(&1u32.to_be_bytes());
+    tiff.extend_from_slice(&2u16.to_be_bytes());
+    tiff.extend_from_slice(&0u16.to_be_bytes());
+    // Next IFD offset = 0
+    tiff.extend_from_slice(&0u32.to_be_bytes());
+    // XResolution & YResolution RATIONALs: dpi / 1
+    tiff.extend_from_slice(&dpi.to_be_bytes());
+    tiff.extend_from_slice(&1u32.to_be_bytes());
+    tiff.extend_from_slice(&dpi.to_be_bytes());
+    tiff.extend_from_slice(&1u32.to_be_bytes());
+
+    let seg_len = (2 + 6 + tiff.len()) as u16;
+    out.extend_from_slice(&[0xFF, 0xE1]);
+    out.extend_from_slice(&seg_len.to_be_bytes());
+    out.extend_from_slice(b"Exif\0\0");
+    out.extend_from_slice(&tiff);
 }
 
 fn validate_jpeg_dims_and_dpi(w: u32, h: u32, dpi: u32) -> Result<(), ExportError> {
@@ -1407,7 +1543,7 @@ mod tests {
     }
 
     #[test]
-    fn cmyk_jpeg_emits_adobe_app14_and_jfif_dpi() {
+    fn cmyk_jpeg_emits_adobe_app14_and_exif_dpi_without_jfif_app0() {
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#C85A3A"/></svg>"##;
         let tree = parse_svg(svg);
         let opts = RasterOptions::new(
@@ -1422,6 +1558,9 @@ mod tests {
             },
         );
         let out = cmyk_jpeg_from_tree(&tree, &opts, 92, GcrParams::offset_coated()).unwrap();
+        // JFIF 1.02 §4 forbids JFIF APP0 on 4-component CMYK frames; DPI lives in EXIF APP1
+        assert!(!out.bytes.windows(7).any(|w| w == b"\xFF\xE0\x00\x10JFIF\0"));
+        assert!(out.bytes.windows(10).any(|w| w == b"\xFF\xE1\x00\x4AExif\0\0"));
         assert_eq!(read_jfif_dpi(&out.bytes), Some((300, 300)));
         // Adobe APP14 marker present (9 bytes: FF EE 00 0E "Adobe")
         assert!(out.bytes.windows(9).any(|w| w == b"\xFF\xEE\x00\x0EAdobe"));
@@ -1429,6 +1568,16 @@ mod tests {
         let decoded = decode_via_resvg("image/jpeg", &out.bytes, 16, 16);
         let px = decoded.pixel(8, 8).unwrap();
         assert_eq!(px.alpha(), 255);
+
+        // Non-finite GcrParams never propagate NaN into channels or encode silent mid-gray
+        let nan_gcr = GcrParams {
+            black_generation: f64::NAN,
+            ucr_amount: f64::INFINITY,
+            max_ink_coverage: f64::NEG_INFINITY,
+        };
+        let cmyk = rgb_to_cmyk_gcr(200, 90, 60, nan_gcr);
+        assert!(cmyk.c.is_finite() && cmyk.m.is_finite() && cmyk.y.is_finite() && cmyk.k.is_finite());
+        assert!(encode_jpeg_cmyk8(&vec![128u8; 16 * 16 * 3], 16, 16, 300, 90, nan_gcr).is_err());
     }
 
     #[test]

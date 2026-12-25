@@ -1229,17 +1229,20 @@ pub fn execute(cli: Cli) -> i32 {
                     return 1;
                 }
             }
-            if as_json || out.is_none() {
-                println!("{}", String::from_utf8_lossy(&pretty));
-            } else {
-                println!(
-                    "osi.preflight/1 {}: preset={} passed={} status={:?} -> {}",
-                    file.display(),
-                    report.evaluated_preset.id,
-                    report.passed,
-                    report.status,
-                    out.as_ref().unwrap().display()
-                );
+            match (as_json, out.as_ref()) {
+                (false, Some(out_path)) => {
+                    println!(
+                        "osi.preflight/1 {}: preset={} passed={} status={:?} -> {}",
+                        file.display(),
+                        report.evaluated_preset.id,
+                        report.passed,
+                        report.status,
+                        out_path.display()
+                    );
+                }
+                _ => {
+                    println!("{}", String::from_utf8_lossy(&pretty));
+                }
             }
             if report.passed {
                 0

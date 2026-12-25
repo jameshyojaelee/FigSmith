@@ -342,19 +342,10 @@ pub struct OsiPreflightReportV1 {
     pub reviewer_audit: PreflightReviewerAuditSummary,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct PreflightOptions {
     pub require_handoff_v2: bool,
     pub redact_sensitive: bool,
-}
-
-impl Default for PreflightOptions {
-    fn default() -> Self {
-        Self {
-            require_handoff_v2: false,
-            redact_sensitive: false,
-        }
-    }
 }
 
 fn is_achromatic_or_okabe_ito(hex: &HexColor) -> bool {

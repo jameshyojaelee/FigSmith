@@ -144,12 +144,13 @@ fn read_u32_be(buf: &[u8], off: usize) -> Option<u32> {
 }
 
 fn decode_utf16_be(bytes: &[u8]) -> Option<String> {
-    if bytes.len() < 2 || bytes.len() % 2 != 0 {
+    if bytes.len() < 2 || !bytes.len().is_multiple_of(2) {
         return None;
     }
-    let units: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|c| u16::from_be_bytes([c[0], c[1]]))
+    let (chunks, _) = bytes.as_chunks::<2>();
+    let units: Vec<u16> = chunks
+        .iter()
+        .map(|&c| u16::from_be_bytes(c))
         .collect();
     String::from_utf16(&units).ok()
 }
@@ -235,14 +236,14 @@ fn read_sfnt_family_at<R: Read + Seek>(reader: &mut R, sfnt_offset: u64) -> Opti
     let mut dir = vec![0u8; num_tables * 16];
     reader.read_exact(&mut dir).ok()?;
 
-    for i in 0..num_tables {
-        let entry = &dir[i * 16..(i + 1) * 16];
+    let (entries, _) = dir.as_chunks::<16>();
+    for entry in entries {
         if &entry[0..4] != b"name" {
             continue;
         }
         let table_offset = read_u32_be(entry, 8)? as u64;
         let table_len = read_u32_be(entry, 12)? as usize;
-        if table_len < 6 || table_len > MAX_NAME_TABLE_BYTES {
+        if !(6..=MAX_NAME_TABLE_BYTES).contains(&table_len) {
             return None;
         }
         reader.seek(SeekFrom::Start(table_offset)).ok()?;
@@ -274,11 +275,11 @@ pub fn extract_families_from_reader<R: Read + Seek>(reader: &mut R) -> Vec<Strin
             return Vec::new();
         }
         let mut out = Vec::new();
-        for i in 0..count {
-            if let Some(off) = read_u32_be(&offsets_raw, i * 4) {
-                if let Some(name) = read_sfnt_family_at(reader, off as u64) {
-                    out.push(name);
-                }
+        let (off_chunks, _) = offsets_raw.as_chunks::<4>();
+        for &chunk in off_chunks {
+            let off = u32::from_be_bytes(chunk);
+            if let Some(name) = read_sfnt_family_at(reader, off as u64) {
+                out.push(name);
             }
         }
         return out;

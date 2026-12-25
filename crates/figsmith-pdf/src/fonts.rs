@@ -283,7 +283,8 @@ impl FontBundle {
         };
 
         let opts = usvg::roxmltree::ParsingOptions {
-            allow_dtd: true,
+            allow_dtd: !svg.contains("<!ENTITY"),
+            nodes_limit: 500_000,
             ..Default::default()
         };
         let Ok(doc) = usvg::roxmltree::Document::parse_with_options(svg, opts) else {
@@ -300,12 +301,22 @@ impl FontBundle {
             {
                 continue;
             }
-            let range = node.range();
-            let raw = &svg[range.clone()];
-            if raw.starts_with("<![CDATA[") {
+            let start = node.range().start;
+            let end = if let Some(next) = node.next_sibling() {
+                next.range().start
+            } else {
+                let p_end = parent.range().end;
+                svg.get(start..p_end)
+                    .and_then(|tail| tail.rfind("</").map(|rel| start + rel))
+                    .unwrap_or(node.range().end)
+            };
+            if end < start || end > svg.len() {
                 continue;
             }
-            if let Some(rewritten) = wrap_math_runs(raw, &needs_math) {
+            let range = start..end;
+            let raw = &svg[range.clone()];
+            let normalized = normalize_cdata_in_raw_text(raw);
+            if let Some(rewritten) = wrap_math_runs(&normalized, &needs_math) {
                 edits.push((range, rewritten));
             }
         }
@@ -381,6 +392,36 @@ fn decode_entity(s: &str) -> Option<(Option<char>, usize)> {
         _ => None,
     };
     Some((c, end + 1))
+}
+
+/// Replace any `<![CDATA[...]]>` segments inside a raw XML text slice with XML-escaped plain text
+/// so `wrap_math_runs` never injects `<tspan>` markup inside a CDATA block and still isolates
+/// fallback math glyphs inside pure or mixed CDATA text nodes.
+fn normalize_cdata_in_raw_text(raw: &str) -> Cow<'_, str> {
+    if !raw.contains("<![CDATA[") {
+        return Cow::Borrowed(raw);
+    }
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while let Some(start) = rest.find("<![CDATA[") {
+        out.push_str(&rest[..start]);
+        let after_open = &rest[start + 9..];
+        let Some(end) = after_open.find("]]>") else {
+            out.push_str(&rest[start..]);
+            return Cow::Owned(out);
+        };
+        for ch in after_open[..end].chars() {
+            match ch {
+                '&' => out.push_str("&amp;"),
+                '<' => out.push_str("&lt;"),
+                '>' => out.push_str("&gt;"),
+                _ => out.push(ch),
+            }
+        }
+        rest = &after_open[end + 3..];
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
 }
 
 fn wrap_math_runs(raw: &str, needs_math: &dyn Fn(char) -> bool) -> Option<String> {

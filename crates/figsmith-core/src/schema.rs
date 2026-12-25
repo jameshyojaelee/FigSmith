@@ -97,9 +97,9 @@ macro_rules! string_newtype {
                 }
             }
         }
-        impl TryFrom<&str> for $name {
-            type Error = String;
-            fn try_from(s: &str) -> Result<Self, String> {
+        impl std::str::FromStr for $name {
+            type Err = String;
+            fn from_str(s: &str) -> Result<Self, Self::Err> {
                 Self::try_from(s.to_owned())
             }
         }

@@ -12,9 +12,7 @@ on:
         default: ''
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -175,6 +173,8 @@ jobs:
     name: Create Draft Release
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       tag: ${{ steps.release_tag.outputs.tag }}
     steps:
@@ -247,14 +247,17 @@ jobs:
 
       - name: Build static figsmith HPC CLI binary
         shell: bash
+        env:
+          TARGET_TRIPLE: ${{ matrix.target }}
+          ARCHIVE_NAME: ${{ matrix.archive }}
         run: |
           set -euo pipefail
-          cargo build --release -p figsmith-cli --bin figsmith --target "${{ matrix.target }}"
-          BIN_PATH="target/${{ matrix.target }}/release/figsmith"
+          cargo build --release -p figsmith-cli --bin figsmith --target "$TARGET_TRIPLE"
+          BIN_PATH="target/${TARGET_TRIPLE}/release/figsmith"
           file "$BIN_PATH"
-          tar -czf "${{ matrix.archive }}" -C "target/${{ matrix.target }}/release" figsmith
-          SIZE=$(wc -c < "${{ matrix.archive }}")
-          echo "${{ matrix.archive }} size: ${SIZE} bytes"
+          tar -czf "$ARCHIVE_NAME" -C "target/${TARGET_TRIPLE}/release" figsmith
+          SIZE=$(wc -c < "$ARCHIVE_NAME")
+          echo "${ARCHIVE_NAME} size: ${SIZE} bytes"
           if [ "$SIZE" -ge 36700160 ]; then
             echo "HARD FAIL (R-05): HPC tarball exceeds 35 MB (${SIZE} bytes)" >&2
             exit 1
@@ -517,6 +520,10 @@ jobs:
     if: ${{ !github.event.repository.private && github.ref == 'refs/heads/main' }}
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

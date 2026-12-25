@@ -860,6 +860,47 @@ pub fn process_verified_panel_push(
                 }
             }
             let svg_native_px = if contract == "osi.panel.svg-raster/1" {
+                if osi_clean.raster_dimensions.len() == 1 {
+                    let [ew, eh] = osi_clean.raster_dimensions[0];
+                    for npx in [
+                        req.panel.native_px,
+                        req.panel.evidence.as_ref().and_then(|e| e.media.native_px),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    {
+                        if npx != [ew, eh] {
+                            return err_outcome(
+                                422,
+                                "422 Unprocessable Entity",
+                                "INVALID_INPUT",
+                                "Embedded raster dimensions do not match declared nativePx",
+                            );
+                        }
+                    }
+                    if let Some(cal) = &req.panel.calibration {
+                        if let Some(rw) = cal.rendered_width_px {
+                            if rw != ew {
+                                return err_outcome(
+                                    422,
+                                    "422 Unprocessable Entity",
+                                    "INVALID_INPUT",
+                                    "Embedded raster width does not match calibration.renderedWidthPx",
+                                );
+                            }
+                        }
+                        if let Some(rh) = cal.rendered_height_px {
+                            if rh != eh {
+                                return err_outcome(
+                                    422,
+                                    "422 Unprocessable Entity",
+                                    "INVALID_INPUT",
+                                    "Embedded raster height does not match calibration.renderedHeightPx",
+                                );
+                            }
+                        }
+                    }
+                }
                 req.panel
                     .native_px
                     .filter(|px| px[0] > 0 && px[1] > 0)

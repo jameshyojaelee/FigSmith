@@ -17,10 +17,7 @@ use figsmith_core::auditor::{LinkedArtInspector, Rule, Target};
 use figsmith_core::biosuite::PrivacyPolicy;
 use figsmith_core::figsmith_svg::firewall::validate_and_strip_png;
 use figsmith_core::figsmith_svg::osi_canonical::{checked_osi_svg_for_contract, sanitize_osi_svg};
-use figsmith_core::schema::{
-    id, Corner, FigSmithDocV1, Paint, Preset, ScaleBarNode, ScaleUnit, SceneNode, ShapeKind,
-    ShapeNode,
-};
+use figsmith_core::schema::{id, FigSmithDocV1, Paint, Preset, SceneNode, ShapeKind, ShapeNode};
 use figsmith_core::sha256_hex;
 use figsmith_core::spatial::scale_bar_local_box;
 use figsmith_pdf::mm_to_pt;
@@ -383,6 +380,136 @@ fn loop10_1_cross_studio_10_of_10_osi_core_svg_cleansha256_parity_png_strip_and_
         &h_mutex,
     );
     assert_eq!(push_res.status_code, 200, "{}", push_res.json_body);
+
+    // Gate C Regression 1 (`#135`): Pushing an SVG containing `<script>` or `onload=` under
+    // `protocol: "osi-handoff-v2"` MUST fail closed (`422 FORBIDDEN`), never strip-and-insert!
+    let xss_svg = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><rect width="10" height="10" onload="alert(1)"/></svg>"#;
+    let xss_sanitized = sanitize_osi_svg(xss_svg).unwrap();
+    assert!(xss_sanitized.had_active_content);
+    assert!(checked_osi_svg_for_contract(xss_svg, "osi.panel.svg/1").is_err());
+    let xss_push = process_verified_panel_push(
+        &serde_json::to_vec(&json!({
+            "protocol": "osi-handoff-v2",
+            "requestId": "req-xss-v2",
+            "documentId": "svg-raster-cal",
+            "baseRev": 1,
+            "nodeId": "xss_v2",
+            "layerId": "main",
+            "originMm": [8.0, 10.0],
+            "panel": {
+                "fromApp": "flowcyto",
+                "payloadContract": "osi.panel.svg/1",
+                "mimeType": "image/svg+xml",
+                "bodyBase64": base64::engine::general_purpose::STANDARD.encode(xss_svg),
+                "rawSha256": xss_sanitized.raw_sha256,
+                "cleanSha256": xss_sanitized.clean_sha256
+            }
+        }))
+        .unwrap(),
+        &replays,
+        &h_mutex,
+    );
+    assert_eq!(
+        xss_push.status_code, 422,
+        "active <script>/onload= must be rejected under osi-handoff-v2: {}",
+        xss_push.json_body
+    );
+    assert!(xss_push.json_body.contains("FORBIDDEN"));
+
+    // Gate C Regression 3 (`#135`): `osi.panel.svg-raster/1` with mismatched
+    // `calibration.renderedWidthPx`/`renderedHeightPx` vs embedded 180x160 raster MUST be rejected
+    // in both `ingest_osi_handoff_v2_with_options` (`verify-handoff`) and `process_verified_panel_push`!
+    let svg_raster_bad_cal_dir = td.path().join("svg_raster_bad_cal");
+    fs::create_dir_all(svg_raster_bad_cal_dir.join("payload")).unwrap();
+    fs::write(svg_raster_bad_cal_dir.join("payload/micro.svg"), f4_raw).unwrap();
+    fs::write(
+        svg_raster_bad_cal_dir.join("envelope.json"),
+        serde_json::to_vec(&json!({
+            "schemaVersion": "osi-handoff-v2",
+            "handoffId": "99999999-1111-4222-8333-000000000009",
+            "fromApp": "pixelogy",
+            "toApp": "figsmith",
+            "payloadContract": "osi.panel.svg-raster/1",
+            "mimeType": "image/svg+xml",
+            "label": "Bad Cal SVG Raster",
+            "artifactId": "01950000-0000-7000-8000-999999999909",
+            "fileName": "micro.svg",
+            "sizeBytes": f4_raw.len(),
+            "rawSha256": f4_clean.raw_sha256,
+            "cleanSha256": f4_clean.clean_sha256,
+            "calibration": {
+                "status": "measured",
+                "umPerPx": 0.5,
+                "renderedWidthPx": 9999,
+                "renderedHeightPx": 9999
+            },
+            "provenance": { "sourceSha256": f4_clean.raw_sha256, "rawInputSha256s": [] },
+            "createdAtIso": "2026-12-25T11:20:00Z"
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(
+        ingest_osi_handoff_v2_with_options(&svg_raster_bad_cal_dir, true, false).is_err(),
+        "mismatched calibration.renderedWidthPx on osi.panel.svg-raster/1 must fail closed"
+    );
+    let bad_cal_push = process_verified_panel_push(
+        &serde_json::to_vec(&json!({
+            "protocol": "osi-handoff-v2",
+            "requestId": "req-f4-bad-cal",
+            "documentId": "svg-raster-cal",
+            "baseRev": 1,
+            "nodeId": "svg_micro_bad",
+            "layerId": "main",
+            "originMm": [8.0, 10.0],
+            "panel": {
+                "fromApp": "pixelogy",
+                "payloadContract": "osi.panel.svg-raster/1",
+                "mimeType": "image/svg+xml",
+                "bodyBase64": base64::engine::general_purpose::STANDARD.encode(f4_raw),
+                "rawSha256": f4_clean.raw_sha256,
+                "cleanSha256": f4_clean.clean_sha256,
+                "calibration": {
+                    "status": "measured",
+                    "umPerPx": 0.5,
+                    "renderedWidthPx": 9999,
+                    "renderedHeightPx": 9999
+                }
+            }
+        }))
+        .unwrap(),
+        &replays,
+        &h_mutex,
+    );
+    assert_eq!(bad_cal_push.status_code, 422);
+
+    // Gate C Regression 2 (`#135`): Calling MCP `add_scale_bar` tool directly on the pushed
+    // calibrated `osi.panel.svg-raster/1` panel (`svg_micro`) MUST succeed!
+    {
+        let mut h = h_mutex.lock().unwrap();
+        let sb_res = h
+            .call(
+                "add_scale_bar",
+                &json!({
+                    "documentId": "svg-raster-cal",
+                    "rev": 1,
+                    "nodeId": "sb_mcp",
+                    "layerId": "main",
+                    "panelId": "svg_micro",
+                    "lengthUm": 20.0,
+                    "unit": "µm",
+                    "corner": "br",
+                    "insetMm": [3.0, 3.0],
+                    "ink": "#111827",
+                    "strokePt": 1.0,
+                    "fontPt": 7.5
+                }),
+            )
+            .unwrap()
+            .expect("MCP add_scale_bar must accept calibrated osi.panel.svg-raster/1 panel");
+        assert_eq!(sb_res.json["rev"], json!(2));
+    }
+
     let mut doc = h_mutex
         .lock()
         .unwrap()
@@ -390,35 +517,19 @@ fn loop10_1_cross_studio_10_of_10_osi_core_svg_cleansha256_parity_png_strip_and_
         .unwrap()
         .doc
         .clone();
-    // Mark modality Microscopy and attach a 20 µm ScaleBarNode -> `scale_bar_local_box` & `FIG-009` must PASS!
+    // Mark modality Microscopy and verify the MCP-inserted `sb_mcp` ScaleBarNode passes `FIG-009`!
     doc.provenance
         .get_mut(&id("svg_micro"))
         .unwrap()
         .history[0]
         .modality = figsmith_core::schema::Modality::Fluorescence;
-    let sb = ScaleBarNode {
-        id: id("sb1"),
-        name: "20 um".into(),
-        visible: true,
-        locked: false,
-        opacity: 1.0,
-        credit_ids: vec![],
-        panel_id: id("svg_micro"),
-        length_um: 20.0,
-        unit: ScaleUnit::Um,
-        corner: Corner::Br,
-        inset_mm: [3.0, 3.0],
-        ink: Paint::new("#111827").unwrap(),
-        stroke_pt: 1.0,
-        font_pt: 7.5,
-        blend_mode: None,
+    let SceneNode::ScaleBar(sb_mcp) = &doc.nodes[&id("sb_mcp")] else {
+        panic!("expected SceneNode::ScaleBar from MCP add_scale_bar");
     };
-    let sb_box = scale_bar_local_box(&doc, &sb).expect("scale_bar_local_box on svg-raster");
+    let sb_box = scale_bar_local_box(&doc, sb_mcp).expect("scale_bar_local_box on svg-raster");
     // 180 px * 0.5 um/px = 90 um total width across 45 mm -> 20 um = 10.0 mm bar!
     assert!((sb_box.w - 10.0).abs() < 1e-6, "expected 10.0 mm scale bar, got {sb_box:?}");
-    doc.layers[0].roots.push(id("sb1"));
-    doc.nodes.insert(id("sb1"), SceneNode::ScaleBar(sb));
-    let audit_rep = engine::run_audit(&doc, 1, Target::pdf(), &ws, None, true).unwrap();
+    let audit_rep = engine::run_audit(&doc, 2, Target::pdf(), &ws, None, true).unwrap();
     assert!(
         !audit_rep.codes(Rule::Fig009).contains(&"NO_BAR")
             && !audit_rep.codes(Rule::Fig009).contains(&"BAD_BAR"),

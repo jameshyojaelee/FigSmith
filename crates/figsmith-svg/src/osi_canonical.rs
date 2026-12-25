@@ -40,6 +40,7 @@ pub struct OsiSanitizedSvg {
     pub has_raster: bool,
     pub raster_dimensions: Vec<[u32; 2]>,
     pub stripped_bytes: usize,
+    pub had_active_content: bool,
 }
 
 impl OsiSanitizedSvg {
@@ -718,6 +719,77 @@ fn collect_kept_elements<'a, 'i>(
     Ok(())
 }
 
+fn has_active_content_in_doc(doc: &Document<'_>) -> bool {
+    const ACTIVE_TAGS: &[&str] = &[
+        "script",
+        "handler",
+        "animate",
+        "animatemotion",
+        "animatetransform",
+        "animatecolor",
+        "set",
+        "mpath",
+        "iframe",
+        "object",
+        "embed",
+        "applet",
+        "frame",
+        "frameset",
+        "form",
+        "input",
+        "button",
+        "select",
+        "textarea",
+        "audio",
+        "video",
+        "canvas",
+        "base",
+        "meta",
+        "link",
+    ];
+    for node in doc.descendants().filter(Node::is_element) {
+        let tag_lower = node.tag_name().name().to_ascii_lowercase();
+        if ACTIVE_TAGS.contains(&tag_lower.as_str()) {
+            return true;
+        }
+        if tag_lower == "style" {
+            for txt in node.children().filter_map(|c| c.text()) {
+                let compact: String = txt
+                    .chars()
+                    .filter(|c| !c.is_ascii_whitespace() && !c.is_ascii_control())
+                    .map(|c| c.to_ascii_lowercase())
+                    .collect();
+                if compact.contains("javascript:")
+                    || compact.contains("vbscript:")
+                    || compact.contains("data:text/html")
+                    || compact.contains("expression(")
+                {
+                    return true;
+                }
+            }
+        }
+        for attr in node.attributes() {
+            let key_lower = attr.name().to_ascii_lowercase();
+            if key_lower.starts_with("on") {
+                return true;
+            }
+            let val_compact: String = attr
+                .value()
+                .chars()
+                .filter(|c| !c.is_ascii_whitespace() && !c.is_ascii_control())
+                .map(|c| c.to_ascii_lowercase())
+                .collect();
+            if val_compact.contains("javascript:")
+                || val_compact.contains("vbscript:")
+                || val_compact.contains("data:text/html")
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// Canonicalize `bytes` with `osi-core::svg_firewall::sanitize_svg`'s exact XML emitter.
 pub fn sanitize_osi_svg(bytes: impl AsRef<[u8]>) -> Result<OsiSanitizedSvg, OsiSvgError> {
     let bytes = bytes.as_ref();
@@ -732,6 +804,7 @@ pub fn sanitize_osi_svg(bytes: impl AsRef<[u8]>) -> Result<OsiSanitizedSvg, OsiS
     if root.tag_name().name() != "svg" || root.tag_name().namespace().is_some_and(|ns| ns != SVG) {
         return Err(OsiSvgError::InvalidSvg);
     }
+    let had_active_content = has_active_content_in_doc(&doc);
     let mut writer = Writer {
         out: String::with_capacity(svg.len()),
         dropped: BTreeSet::new(),
@@ -759,18 +832,25 @@ pub fn sanitize_osi_svg(bytes: impl AsRef<[u8]>) -> Result<OsiSanitizedSvg, OsiS
         has_raster: writer.has_raster,
         raster_dimensions: writer.raster_dimensions,
         stripped_bytes,
+        had_active_content,
     })
 }
 
 /// Validate and canonicalize an `osi-handoff-v2` SVG payload (`osi.panel.svg/1` or
-/// `osi.panel.svg-raster/1`), refusing lossy `dropped_visuals`, refusing embedded rasters in
-/// `osi.panel.svg/1`, and running `figsmith_svg::firewall::sanitize_and_validate` as a secondary
-/// defense-in-depth security check while preserving exact `osi-core` `clean` XML & `clean_sha256`.
+/// `osi.panel.svg-raster/1`), refusing active `<script>`/`on*=`/SMIL/script-URI content,
+/// refusing lossy `dropped_visuals`, refusing embedded rasters in `osi.panel.svg/1`, and running
+/// `figsmith_svg::firewall::sanitize_and_validate` as a secondary defense-in-depth security check
+/// while preserving exact `osi-core` `clean` XML & `clean_sha256`.
 pub fn checked_osi_svg_for_contract(
     raw_bytes: &[u8],
     payload_contract: &str,
 ) -> Result<OsiSanitizedSvg, OsiSvgError> {
     let clean = sanitize_osi_svg(raw_bytes)?;
+    if clean.had_active_content {
+        return Err(OsiSvgError::SecurityFirewall(
+            "active script, event handler, SMIL animation, or script URI forbidden".to_owned(),
+        ));
+    }
     if !clean.dropped_visuals.is_empty() {
         return Err(OsiSvgError::DroppedVisuals(
             clean.dropped_visuals.join(", "),

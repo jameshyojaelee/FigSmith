@@ -1211,7 +1211,10 @@ impl Harness {
             .and_then(|s| s.current())
             .map(|e| e.media.clone())
             .ok_or_else(|| Failure::invalid("/panelId"))?;
-        if media.mime != Mime::Png || media.um_per_px.is_none() || media.native_px.is_none() {
+        if !matches!(media.mime, Mime::Png | Mime::Svg)
+            || media.um_per_px.is_none()
+            || media.native_px.is_none()
+        {
             return Err(Failure::invalid("/panelId").into());
         }
         if media.embedded_bar_verified {

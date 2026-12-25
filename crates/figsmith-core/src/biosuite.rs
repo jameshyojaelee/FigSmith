@@ -816,6 +816,21 @@ pub fn verify_osi_handoff_v2_bytes(
                 None => CleanDigestStatus::ComputedOnIngest,
             };
             let svg_native_px = if env.payload_contract == "osi.panel.svg-raster/1" {
+                if osi_clean.raster_dimensions.len() == 1 {
+                    let [ew, eh] = osi_clean.raster_dimensions[0];
+                    if let Some(cal) = &env.calibration {
+                        if let Some(rw) = cal.rendered_width_px {
+                            if rw != ew {
+                                return Err(Failure::invalid("/calibration/renderedWidthPx"));
+                            }
+                        }
+                        if let Some(rh) = cal.rendered_height_px {
+                            if rh != eh {
+                                return Err(Failure::invalid("/calibration/renderedHeightPx"));
+                            }
+                        }
+                    }
+                }
                 match env.calibration.as_ref().and_then(|c| {
                     match (c.rendered_width_px, c.rendered_height_px) {
                         (Some(rw), Some(rh)) if rw > 0 && rh > 0 => Some([rw, rh]),

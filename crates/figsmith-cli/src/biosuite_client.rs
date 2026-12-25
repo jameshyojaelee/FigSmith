@@ -11,14 +11,20 @@ use std::path::Path;
 use std::time::Duration;
 
 use base64::Engine as _;
-use figsmith_core::biosuite::{parse_descriptor, Peer, PeerDescriptor};
+pub use figsmith_core::biosuite::{
+    is_valid_biosuite_token, is_valid_handoff_file_name, parse_descriptor,
+    summarize_document_linked_panels, verify_osi_handoff_v2_bytes, CalibrationVerificationStatus,
+    CleanDigestStatus, DocumentPanelVerificationSummary, LinkedPanelVerificationItem,
+    OsiHandoffCalibration, OsiHandoffPanelVerificationSummary, OsiHandoffProvenance,
+    OsiHandoffStyleContract, OsiHandoffV2Envelope, Peer, PeerDescriptor, OSI_HANDOFF_V2_SCHEMA,
+};
 use figsmith_core::schema::{App, Evidence, Mime, RenderSpec, Selector};
 use figsmith_core::{sha256_hex, Failure, FailureCode};
 use serde::{Deserialize, Serialize};
 
 pub const PULL_PROTOCOL: &str = "biosuite-panel-pull-v1";
-pub const OSI_HANDOFF_V2_SCHEMA: &str = "osi-handoff-v2";
-const MAX_METADATA: usize = 4 * 1024 * 1024;
+pub const MAX_ENVELOPE_BYTES: u64 = 64 * 1024;
+const MAX_DESCRIPTOR_BYTES: u64 = 64 * 1024;
 const MAX_MEDIA: usize = 32 * 1024 * 1024;
 const MAX_TOTAL: usize = 47 * 1024 * 1024;
 
@@ -58,26 +64,42 @@ fn unavailable() -> Failure {
     Failure::new(FailureCode::Unavailable, "")
 }
 
-/// Read and verify a peer's discovery descriptor under `home`, including live-PID verification
-/// (`P0-FS-4`) and dynamic loopback port reading (no hardcoded single-port assumption).
+/// Read and verify a peer's discovery descriptor under `home`, checking `home`, intermediate
+/// parent directories, and the leaf descriptor against symlinks (`O_NOFOLLOW | O_NONBLOCK`,
+/// `<= 64 KiB`), owner/mode `0600`, live-PID verification (`P0-FS-4`), and header-safe tokens (`P0-FS-1`).
 pub fn discover(peer: Peer, home: &Path) -> Result<PeerDescriptor, Failure> {
-    let path = home.join(peer.descriptor_path());
-    let md = std::fs::symlink_metadata(&path).map_err(|_| unavailable())?;
-    if md.file_type().is_symlink() || !md.is_file() {
-        return Err(Failure::new(FailureCode::Forbidden, ""));
-    }
+    let path = crate::workspace::Workspace::reject_symlinks_under(
+        home,
+        Path::new(peer.descriptor_path()),
+        "/descriptor",
+    )?;
+    let f = crate::workspace::Workspace::open_regular_no_follow(&path, "/descriptor")
+        .map_err(|e| match e.code {
+            FailureCode::Forbidden => e,
+            _ => unavailable(),
+        })?;
+    let md = f.metadata().map_err(|_| unavailable())?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
-        let home_uid = std::fs::metadata(home).map(|m| m.uid()).ok();
-        if Some(md.uid()) != home_uid || md.mode() & 0o077 != 0 {
+        let home_md = std::fs::symlink_metadata(home).map_err(|_| unavailable())?;
+        if home_md.file_type().is_symlink() || !home_md.is_dir() {
+            return Err(Failure::new(FailureCode::Forbidden, ""));
+        }
+        if md.uid() != home_md.uid() || md.mode() & 0o077 != 0 {
             return Err(Failure::new(FailureCode::Forbidden, ""));
         }
     }
-    if md.len() > MAX_METADATA as u64 {
+    if md.len() > MAX_DESCRIPTOR_BYTES {
         return Err(Failure::new(FailureCode::Limit, ""));
     }
-    let bytes = std::fs::read(&path).map_err(|_| unavailable())?;
+    let mut bytes = Vec::with_capacity(md.len() as usize);
+    f.take(MAX_DESCRIPTOR_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| unavailable())?;
+    if bytes.len() as u64 > MAX_DESCRIPTOR_BYTES {
+        return Err(Failure::new(FailureCode::Limit, ""));
+    }
     let d = parse_descriptor(peer, &bytes)?;
     if d.port < 1024 {
         return Err(Failure::new(FailureCode::Forbidden, ""));
@@ -88,8 +110,17 @@ pub fn discover(peer: Peer, home: &Path) -> Result<PeerDescriptor, Failure> {
     Ok(d)
 }
 
-/// Minimal HTTP/1.1 exchange over a literal loopback socket.
+/// Minimal HTTP/1.1 exchange over a literal loopback socket with defense-in-depth CRLF guard (`P0-FS-1`).
 fn http(port: u16, method: &str, path: &str, token: &str, body: Option<&[u8]>) -> Result<(u16, Vec<u8>), Failure> {
+    if !is_valid_biosuite_token(token)
+        || method.is_empty()
+        || !method.bytes().all(|b| b.is_ascii_uppercase())
+        || path.is_empty()
+        || !path.starts_with('/')
+        || !path.bytes().all(|b| (0x21..=0x7E).contains(&b))
+    {
+        return Err(Failure::new(FailureCode::Forbidden, "/token"));
+    }
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(2)).map_err(|_| unavailable())?;
     let _ = s.set_read_timeout(Some(Duration::from_secs(60)));
@@ -225,179 +256,144 @@ pub fn verify_transfer(t: &Transfer, selector: &Selector, render: &RenderSpec) -
     })
 }
 
-/// Closed `osi-handoff-v2` Vault envelope ingested by FigSmith (`<Vault>/Handoff/<uuid>/envelope.json`).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OsiHandoffV2Envelope {
-    pub schema_version: String,
-    pub handoff_id: String,
-    pub from_app: String,
-    pub to_app: String,
-    pub payload_contract: String,
-    pub mime_type: String,
-    pub label: String,
-    pub artifact_id: String,
-    pub file_name: String,
-    pub size_bytes: u64,
-    pub raw_sha256: String,
-    #[serde(default)]
-    pub clean_sha256: Option<String>,
-    #[serde(default)]
-    pub calibration: Option<OsiHandoffCalibration>,
-    pub provenance: OsiHandoffProvenance,
-    pub created_at_iso: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OsiHandoffCalibration {
-    #[serde(default)]
-    pub um_per_px: Option<f64>,
-    #[serde(default)]
-    pub um_per_exported_px: Option<f64>,
-    #[serde(default)]
-    pub status: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OsiHandoffProvenance {
-    pub source_sha256: String,
-    #[serde(default)]
-    pub raw_input_sha256s: Vec<String>,
-    #[serde(default)]
-    pub repro_script_sha256: Option<String>,
-    #[serde(default)]
-    pub run_id: Option<String>,
-    #[serde(default)]
-    pub design_ref: Option<String>,
-}
-
-/// Verify and ingest an `osi-handoff-v2` Vault handoff directory, sanitizing SVGs to `clean_xml`
-/// and writing `<handoff_dir>/receipts/figsmith.json` atomically.
+/// Verify and ingest an `osi-handoff-v2` Vault handoff directory, sanitizing SVGs to `clean_xml`,
+/// enforcing bounded `O_NOFOLLOW | O_NONBLOCK` non-symlink reads/writes, and writing
+/// `<handoff_dir>/receipts/figsmith.json` atomically (`P0-FS-1`).
 pub fn ingest_osi_handoff_v2(handoff_dir: &Path) -> Result<(OsiHandoffV2Envelope, Verified), Failure> {
-    let env_path = handoff_dir.join("envelope.json");
-    let env_bytes = std::fs::read(&env_path).map_err(|_| Failure::new(FailureCode::NotFound, "/envelope.json"))?;
-    let env: OsiHandoffV2Envelope = serde_json::from_slice(&env_bytes).map_err(|_| Failure::invalid("/envelope.json"))?;
-    if env.schema_version != OSI_HANDOFF_V2_SCHEMA {
+    let (env, verified, _summary) =
+        ingest_osi_handoff_v2_with_options(handoff_dir, false, true)?;
+    Ok((env, verified))
+}
+
+/// Same as [`ingest_osi_handoff_v2`] while also returning the structured
+/// [`OsiHandoffPanelVerificationSummary`].
+pub fn ingest_osi_handoff_v2_with_summary(
+    handoff_dir: &Path,
+) -> Result<(OsiHandoffV2Envelope, Verified, OsiHandoffPanelVerificationSummary), Failure> {
+    ingest_osi_handoff_v2_with_options(handoff_dir, false, true)
+}
+
+/// Configurable `osi-handoff-v2` verifier & ingester (`require_declared_clean_sha256` enforces
+/// mandatory `cleanSha256` on SVG contracts; `write_receipt` controls `receipts/figsmith.json`).
+pub fn ingest_osi_handoff_v2_with_options(
+    handoff_dir: &Path,
+    require_declared_clean_sha256: bool,
+    write_receipt: bool,
+) -> Result<(OsiHandoffV2Envelope, Verified, OsiHandoffPanelVerificationSummary), Failure> {
+    let dir_md = std::fs::symlink_metadata(handoff_dir)
+        .map_err(|_| Failure::new(FailureCode::NotFound, "/handoffDir"))?;
+    if dir_md.file_type().is_symlink() || !dir_md.is_dir() {
+        return Err(Failure::new(FailureCode::Forbidden, "/handoffDir"));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let euid = unsafe { libc::geteuid() };
+        if dir_md.uid() != euid {
+            return Err(Failure::new(FailureCode::Forbidden, "/handoffDir"));
+        }
+    }
+
+    let env_path = crate::workspace::Workspace::reject_symlinks_under(
+        handoff_dir,
+        Path::new("envelope.json"),
+        "/envelope.json",
+    )?;
+    let env_bytes = crate::workspace::Workspace::read_regular_no_follow_bounded(
+        &env_path,
+        MAX_ENVELOPE_BYTES,
+        "/envelope.json",
+    )?;
+
+    // Parse closed envelope BEFORE accessing payload/<fileName> on disk.
+    let strict_val = figsmith_core::canon::parse_strict(&env_bytes)
+        .map_err(|_| Failure::invalid("/envelope.json"))?;
+    let pre_env: OsiHandoffV2Envelope =
+        serde_json::from_value(strict_val).map_err(|_| Failure::invalid("/envelope.json"))?;
+    if pre_env.schema_version != OSI_HANDOFF_V2_SCHEMA {
         return Err(Failure::invalid("/schemaVersion"));
     }
-    if env.file_name.is_empty()
-        || env.file_name.contains('/')
-        || env.file_name.contains('\\')
-        || env.file_name.contains("..")
-        || env.file_name == "envelope.json"
-        || env.file_name == "handoff.json"
-    {
+    if !is_valid_handoff_file_name(&pre_env.file_name) {
         return Err(Failure::invalid("/fileName"));
     }
-    let payload_path = handoff_dir.join("payload").join(&env.file_name);
-    let md = std::fs::symlink_metadata(&payload_path).map_err(|_| Failure::new(FailureCode::NotFound, "/payload"))?;
-    if md.file_type().is_symlink() || !md.is_file() || md.len() > MAX_MEDIA as u64 {
+
+    let payload_dir = handoff_dir.join("payload");
+    let payload_dir_md = std::fs::symlink_metadata(&payload_dir)
+        .map_err(|_| Failure::new(FailureCode::NotFound, "/payload"))?;
+    if payload_dir_md.file_type().is_symlink() || !payload_dir_md.is_dir() {
         return Err(Failure::new(FailureCode::Forbidden, "/payload"));
     }
-    let raw_bytes = std::fs::read(&payload_path).map_err(|_| Failure::new(FailureCode::Io, "/payload"))?;
-    let raw_sha = sha256_hex(&raw_bytes);
-    if raw_sha != env.raw_sha256 || raw_bytes.len() as u64 != env.size_bytes {
-        return Err(Failure::new(FailureCode::HashMismatch, "/rawSha256"));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if payload_dir_md.uid() != unsafe { libc::geteuid() } {
+            return Err(Failure::new(FailureCode::Forbidden, "/payload"));
+        }
     }
 
-    let (mime, final_bytes, clean_sha, native_px) = match env.payload_contract.as_str() {
-        "osi.panel.svg/1" | "osi.panel.svg-raster/1" => {
-            let text = std::str::from_utf8(&raw_bytes).map_err(|_| Failure::invalid("/payload"))?;
-            let cfg = figsmith_core::figsmith_svg::firewall::FirewallConfig {
-                allow_embedded_raster: env.payload_contract == "osi.panel.svg-raster/1",
-                ..Default::default()
-            };
-            let prepass = figsmith_core::figsmith_svg::firewall::sanitize_and_validate(text, &cfg)
-                .map_err(|_| Failure::new(FailureCode::Forbidden, "/payload"))?;
-            let clean = prepass.clean_xml.into_bytes();
-            let csha = sha256_hex(&clean);
-            if let Some(expected_clean) = &env.clean_sha256 {
-                if expected_clean != &csha {
-                    return Err(Failure::new(FailureCode::HashMismatch, "/cleanSha256"));
+    let rel_payload = Path::new("payload").join(&pre_env.file_name);
+    let payload_path = crate::workspace::Workspace::reject_symlinks_under(
+        handoff_dir,
+        &rel_payload,
+        "/payload",
+    )?;
+    let raw_bytes = crate::workspace::Workspace::read_regular_no_follow_bounded(
+        &payload_path,
+        MAX_MEDIA as u64,
+        "/payload",
+    )?;
+
+    let (env, evidence, final_bytes, summary) = verify_osi_handoff_v2_bytes(
+        &env_bytes,
+        &raw_bytes,
+        require_declared_clean_sha256,
+    )?;
+
+    if write_receipt {
+        let receipts_dir = handoff_dir.join("receipts");
+        match std::fs::symlink_metadata(&receipts_dir) {
+            Ok(rmd) => {
+                if rmd.file_type().is_symlink() || !rmd.is_dir() {
+                    return Err(Failure::new(FailureCode::Forbidden, "/receipts"));
+                }
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::MetadataExt;
+                    if rmd.uid() != unsafe { libc::geteuid() } {
+                        return Err(Failure::new(FailureCode::Forbidden, "/receipts"));
+                    }
                 }
             }
-            (Mime::Svg, clean, csha, None)
-        }
-        "osi.panel.png/1" => {
-            let (w, h) = figsmith_core::io::png_dimensions(&raw_bytes)
-                .ok_or_else(|| Failure::invalid("/payload"))?;
-            if (w as u64) * (h as u64) > figsmith_core::io::MAX_IMAGE_PIXELS {
-                return Err(Failure::new(FailureCode::Limit, "/payload"));
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                crate::workspace::create_private_dir(&receipts_dir)
+                    .map_err(|_| Failure::new(FailureCode::Forbidden, "/receipts"))?;
             }
-            (Mime::Png, raw_bytes, raw_sha.clone(), Some([w, h]))
+            Err(_) => return Err(Failure::new(FailureCode::Io, "/receipts")),
         }
-        "osi.plate/1" => {
-            let _: serde_json::Value = serde_json::from_slice(&raw_bytes)
-                .map_err(|_| Failure::invalid("/payload"))?;
-            (Mime::Json, raw_bytes, raw_sha.clone(), None)
+
+        let receipt_path = receipts_dir.join("figsmith.json");
+        if let Ok(fmd) = std::fs::symlink_metadata(&receipt_path) {
+            if fmd.file_type().is_symlink() || !fmd.is_file() {
+                return Err(Failure::new(FailureCode::Forbidden, "/receipts/figsmith.json"));
+            }
         }
-        _ => return Err(Failure::invalid("/payloadContract")),
-    };
-
-    // Canonical um_per_px: prefer umPerExportedPx on downsized rasters; never fabricate 1.0.
-    let um_per_px = env
-        .calibration
-        .as_ref()
-        .and_then(|c| c.um_per_exported_px.or(c.um_per_px))
-        .filter(|v| v.is_finite() && *v > 0.0);
-
-    let source_sha256 = figsmith_core::schema::HashHex::new(env.provenance.source_sha256.clone())
-        .map_err(|_| Failure::invalid("/provenance/sourceSha256"))?;
-    let mut raw_input_sha256s = Vec::with_capacity(env.provenance.raw_input_sha256s.len());
-    for h in &env.provenance.raw_input_sha256s {
-        raw_input_sha256s.push(
-            figsmith_core::schema::HashHex::new(h.clone())
-                .map_err(|_| Failure::invalid("/provenance/rawInputSha256s"))?,
-        );
-    }
-    let repro_script_sha256 = env
-        .provenance
-        .repro_script_sha256
-        .as_ref()
-        .map(|h| {
-            figsmith_core::schema::HashHex::new(h.clone())
-                .map_err(|_| Failure::invalid("/provenance/reproScriptSha256"))
-        })
-        .transpose()?;
-
-    let evidence = Evidence {
-        source_sha256,
-        raw_input_sha256s,
-        repro_script_sha256,
-        app_version: format!("osi-handoff-v2:{}", env.from_app),
-        modality: if mime == Mime::Png {
-            figsmith_core::schema::Modality::Other
-        } else {
-            figsmith_core::schema::Modality::Plot
-        },
-        audit: None,
-        media: figsmith_core::schema::Media {
-            mime,
-            sha256: figsmith_core::schema::HashHex::new(clean_sha.clone())
-                .map_err(|_| Failure::invalid("/cleanSha256"))?,
-            bytes: final_bytes.len() as u64,
-            native_px,
-            um_per_px,
-            embedded_bar_verified: false,
-        },
-    };
-
-    // Write atomic consumer receipt under `<handoff_dir>/receipts/figsmith.json`
-    let receipt_path = handoff_dir.join("receipts").join("figsmith.json");
-    let receipt = serde_json::json!({
-        "consumer": "figsmith",
-        "handoffId": env.handoff_id,
-        "artifactId": env.artifact_id,
-        "rawSha256": raw_sha,
-        "cleanSha256": clean_sha,
-        "status": "accepted",
-    });
-    if let Ok(bytes) = serde_json::to_vec_pretty(&receipt) {
-        let _ = crate::workspace::atomic_write(&receipt_path, &bytes);
+        let receipt = serde_json::json!({
+            "consumer": "figsmith",
+            "handoffId": env.handoff_id,
+            "artifactId": env.artifact_id,
+            "rawSha256": summary.raw_sha256,
+            "cleanSha256": summary.clean_sha256,
+            "status": "accepted",
+            "verification": summary,
+        });
+        let bytes = serde_json::to_vec_pretty(&receipt)
+            .map_err(|_| Failure::new(FailureCode::Io, "/receipts/figsmith.json"))?;
+        crate::workspace::atomic_write(&receipt_path, &bytes)
+            .map_err(|_| Failure::new(FailureCode::Forbidden, "/receipts/figsmith.json"))?;
     }
 
+    let raw_sha = summary.raw_sha256.clone();
+    let clean_sha = summary.clean_sha256.clone();
     Ok((
         env,
         Verified {
@@ -406,6 +402,7 @@ pub fn ingest_osi_handoff_v2(handoff_dir: &Path) -> Result<(OsiHandoffV2Envelope
             raw_sha256: raw_sha,
             clean_sha256: clean_sha,
         },
+        summary,
     ))
 }
 

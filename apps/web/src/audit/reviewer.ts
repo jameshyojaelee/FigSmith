@@ -7,7 +7,7 @@ import { contrastRatio, deltaE2000, hexToLab, hexToOklab, isGreen, isRed, oklabT
 import { resolvePaint } from "../render/displayList";
 import { connectorEnds, interArea, intersects, minScale, parentMap, paintOrder, union, worldBounds, worldMatrix, type ParentMap } from "../scene/geometry";
 import { JOURNAL_SPECS } from "../scene/registry";
-import type { Box, Check, CheckReason, FigSmithDocV1, Finding, Fix, GroupNode, Hex, Id, Metric, Point, Report, Rule, SceneNode, Severity, Target } from "../scene/types";
+import type { Box, Check, CheckReason, FigSmithDocV1, Finding, Fix, GroupNode, Hex, Id, Metric, Point, RemediationHint, Report, Rule, SceneNode, Severity, Target } from "../scene/types";
 
 export const RULES: Rule[] = ["FIG-001", "FIG-002", "FIG-003", "FIG-004", "FIG-005", "FIG-006", "FIG-007", "FIG-008", "FIG-009", "FIG-010", "FIG-011", "FIG-012", "FIG-013", "FIG-014", "FIG-015"];
 
@@ -122,16 +122,59 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
     };
 
     const touchEntries: { id: Id; hasRed: boolean; hasGreen: boolean; box: Box }[] = [];
+    const strokeRgReds = new Set<Id>();
+    const strokeRgGreens = new Set<Id>();
     let anyColored = false;
 
     for (const n of nodes) {
       if (!n.visible) continue;
       const nodeFills: Hex[] = [];
+      const isAchromaticStroke = (hex: Hex): boolean => {
+        const na = parseInt(hex.slice(1), 16);
+        const r = (na >> 16) & 255;
+        const g = (na >> 8) & 255;
+        const b = na & 255;
+        return Math.max(r, g, b) - Math.min(r, g, b) <= 45;
+      };
       switch (n.type) {
-        case "shape":
-          if (n.kind !== "line" && n.fill) {
+        case "shape": {
+          const hasFill = n.kind !== "line" && n.kind !== "bracket" && Boolean(n.fill);
+          if (hasFill && n.fill) {
             const h = resolvePaint(doc.theme, n.fill);
             recordEncoding("categorical", h, n.id);
+            nodeFills.push(h);
+          }
+          if (n.strokePt > 0 && n.stroke) {
+            const h = resolvePaint(doc.theme, n.stroke);
+            if (isRed(h)) strokeRgReds.add(n.id);
+            if (isGreen(h)) strokeRgGreens.add(n.id);
+            if (!hasFill && !isAchromaticStroke(h)) recordEncoding(`stroke:shape:${n.kind}`, h, n.id);
+            nodeFills.push(h);
+          }
+          break;
+        }
+        case "vector_path": {
+          const hasFill = Boolean(n.fill);
+          if (n.fill) {
+            const h = resolvePaint(doc.theme, n.fill);
+            recordEncoding("categorical", h, n.id);
+            nodeFills.push(h);
+          }
+          if (n.strokePt > 0 && n.stroke) {
+            const h = resolvePaint(doc.theme, n.stroke);
+            if (isRed(h)) strokeRgReds.add(n.id);
+            if (isGreen(h)) strokeRgGreens.add(n.id);
+            if (!hasFill && !isAchromaticStroke(h)) recordEncoding("stroke:vector_path", h, n.id);
+            nodeFills.push(h);
+          }
+          break;
+        }
+        case "connector":
+          if (n.strokePt > 0 && n.stroke) {
+            const h = resolvePaint(doc.theme, n.stroke);
+            if (isRed(h)) strokeRgReds.add(n.id);
+            if (isGreen(h)) strokeRgGreens.add(n.id);
+            if (!isAchromaticStroke(h)) recordEncoding(`stroke:connector:${n.kind}`, h, n.id);
             nodeFills.push(h);
           }
           break;
@@ -254,6 +297,10 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
           if (!intersects(grow(a.box), grow(b.box))) continue;
           add({ rule: "FIG-004", severity: sev, code: "RED_GREEN", nodeIds: [a.id, b.id].sort(), metrics: [], fixAction: null });
         }
+      }
+      if (strokeRgReds.size > 0 && strokeRgGreens.size > 0) {
+        const ids = [...new Set([...strokeRgReds, ...strokeRgGreens])].sort();
+        add({ rule: "FIG-004", severity: sev, code: "RED_GREEN", nodeIds: ids, metrics: [], fixAction: null });
       }
     }
   }
@@ -466,10 +513,22 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
     }
     if (crossings > 4) add({ rule: "FIG-015", severity: "warning", code: "CROSSINGS", nodeIds: [...crossIds].sort(), metrics: [{ name: "crossings", value: crossings, unit: "count", relation: "gt", limit: 4 }], fixAction: null });
     if (doc.captionPanelRefs) {
-      const letters = new Set(groups.map((g) => g.panel!.letter));
+      const visibleGroups = groups.filter((g) => g.visible);
+      const letterCounts = new Map<string, Id[]>();
+      for (const g of visibleGroups) {
+        const l = g.panel!.letter;
+        letterCounts.set(l, [...(letterCounts.get(l) ?? []), g.id]);
+      }
       const refs = new Set(doc.captionPanelRefs);
-      const diff = [...letters].filter((l) => !refs.has(l)).length + [...refs].filter((l) => !letters.has(l)).length;
-      if (diff) add({ rule: "FIG-015", severity: "warning", code: "CAPTION", nodeIds: [], metrics: [{ name: "mismatched_refs", value: diff, unit: "count", relation: "observed", limit: null }], fixAction: null });
+      const missingIds: Id[] = [];
+      let dupExtra = 0;
+      for (const [l, ids] of letterCounts.entries()) {
+        if (!refs.has(l)) missingIds.push(...ids);
+        if (ids.length > 1) dupExtra += ids.length - 1;
+      }
+      const dangling = [...refs].filter((l) => !letterCounts.has(l)).length;
+      const diff = missingIds.length + dangling + dupExtra;
+      if (diff) add({ rule: "FIG-015", severity: "warning", code: "CAPTION", nodeIds: missingIds, metrics: [{ name: "mismatched_refs", value: diff, unit: "count", relation: "observed", limit: null }], fixAction: null });
     }
   }
 
@@ -516,6 +575,7 @@ function finalize(doc: FigSmithDocV1, rev: number, target: Target, drafts: Draft
     ordinal++;
     const action = draftByFinding.get(f)?.fixAction ?? null;
     if (action) f.fix = { id: `fix-${f.rule.slice(4)}-${ordinal}`, action };
+    f.remediation = buildRemediationHint(doc, target, f);
   }
   const checks: Check[] = RULES.map((rule) => {
     const s = status.get(rule) ?? { s: "not_applicable" as const, reason: null };
@@ -537,12 +597,178 @@ export function panelLetter(i: number, letterCase: "lower" | "upper"): string {
   return letterCase === "upper" ? s.toUpperCase() : s;
 }
 
-/** Panel groups in row-major order by world top, left, ID. */
+/** Panel groups in row-major order by world top (0.25 mm row tolerance matching FIG-007 GRID), left, ID. */
 export function panelSequence(doc: FigSmithDocV1, pm: ParentMap = parentMap(doc)): GroupNode[] {
-  const gs = Object.values(doc.nodes).filter((n): n is GroupNode => n.type === "group" && n.panel !== null);
-  const withB = gs.map((g) => ({ g, b: worldBounds(doc, g.id, pm)! }));
-  withB.sort((a, b) => (Math.abs(a.b.y - b.b.y) > 3.5 ? a.b.y - b.b.y : Math.abs(a.b.x - b.b.x) > 1e-6 ? a.b.x - b.b.x : a.g.id < b.g.id ? -1 : 1));
-  return withB.map((x) => x.g);
+  const gs = Object.values(doc.nodes).filter((n): n is GroupNode => n.type === "group" && n.panel !== null && n.visible);
+  const withB = gs.map((g) => ({ g, b: worldBounds(doc, g.id, pm)! })).filter((x) => Boolean(x.b));
+  withB.sort((a, b) => (a.b.y !== b.b.y ? a.b.y - b.b.y : a.b.x !== b.b.x ? a.b.x - b.b.x : a.g.id < b.g.id ? -1 : 1));
+  const rows: { anchorY: number; items: typeof withB }[] = [];
+  for (const item of withB) {
+    const last = rows[rows.length - 1];
+    if (last && Math.abs(item.b.y - last.anchorY) <= 0.25 + 1e-9) {
+      last.items.push(item);
+    } else {
+      rows.push({ anchorY: item.b.y, items: [item] });
+    }
+  }
+  const out: GroupNode[] = [];
+  for (const row of rows) {
+    row.items.sort((a, b) => (Math.abs(a.b.x - b.b.x) > 1e-9 ? a.b.x - b.b.x : a.b.y !== b.b.y ? a.b.y - b.b.y : a.g.id < b.g.id ? -1 : 1));
+    for (const item of row.items) out.push(item.g);
+  }
+  return out;
+}
+
+export function buildRemediationHint(doc: FigSmithDocV1, target: Target, f: Finding): RemediationHint {
+  const spec = JOURNAL_SPECS[doc.journalPreset];
+  const autoFixable = Boolean(f.fix);
+  switch (f.rule) {
+    case "FIG-001":
+      return {
+        autoFixable,
+        tool: autoFixable ? "apply_audit_fixes" : "update_node",
+        parameter: "fontPt",
+        suggestedValue: spec.minFontPt + 1,
+        hint: autoFixable
+          ? `Apply auto-fix ${f.fix!.id} to raise fontPt to >= ${spec.minFontPt + 1} pt.`
+          : `Set fontPt >= ${spec.minFontPt + 1} pt (accounting for group scale) to clear the ${spec.minFontPt} pt preset floor.`,
+      };
+    case "FIG-002":
+      return {
+        autoFixable: false,
+        tool: "update_node",
+        parameter: "fontFamily",
+        suggestedValue: "Arimo",
+        hint: "Use bundled portable fonts (Arimo or STIX Two Math) for full glyph coverage.",
+      };
+    case "FIG-003":
+      return f.code === "STRETCH"
+        ? {
+            autoFixable,
+            tool: autoFixable ? "apply_audit_fixes" : "update_node",
+            parameter: "heightMm",
+            suggestedValue: f.fix?.id ?? null,
+            hint: "Restore isotropic native aspect ratio (<= 2% X/Y DPI difference) on the raster panel.",
+          }
+        : {
+            autoFixable: false,
+            tool: "link_biosuite_panel",
+            parameter: "dpi",
+            suggestedValue: f.code === "LINE_DPI" ? 600 : spec.minDpi,
+            hint: `Re-export raster source at >= ${f.code === "LINE_DPI" ? 600 : spec.minDpi} DPI or reduce physical panel dimensions.`,
+          };
+    case "FIG-004":
+      return {
+        autoFixable: false,
+        tool: "apply_theme",
+        parameter: "paletteId",
+        suggestedValue: "okabe-ito",
+        hint: "Apply Okabe-Ito CVD-safe palette (paletteId=\"okabe-ito\") or separate red/green categorical fills and strokes.",
+      };
+    case "FIG-005":
+      return {
+        autoFixable: false,
+        tool: "update_node",
+        parameter: "originMm",
+        suggestedValue: null,
+        hint: "Reposition overlapping or clipped text labels so glyph clearance is >= 0.2 mm.",
+      };
+    case "FIG-006":
+      return {
+        autoFixable: false,
+        tool: f.code === "OUTSIDE" ? "update_node" : "create_journal_plate",
+        parameter: f.code === "WIDTH" ? "widthMm" : f.code === "OUTSIDE" ? "originMm" : "heightMm",
+        suggestedValue: f.code === "WIDTH" ? spec.widthMm : f.code === "CAPTION_SPACE" ? spec.safeHeightMm : spec.maxHeightMm,
+        hint: `Adjust artboard or node bounds to fit ${doc.journalPreset} (${spec.widthMm} x <= ${spec.maxHeightMm} mm).`,
+      };
+    case "FIG-007":
+      return {
+        autoFixable,
+        tool: autoFixable ? "apply_audit_fixes" : "align_distribute",
+        parameter: f.code === "GRID" ? "action" : "panel.letter",
+        suggestedValue: f.fix?.id ?? "align_top",
+        hint: autoFixable
+          ? `Apply auto-fix ${f.fix!.id} to resequence row-major panel badges at ${spec.labelPt} pt.`
+          : "Align panel frames within <= 0.25 mm row/column tolerance.",
+      };
+    case "FIG-008":
+      return f.code.includes("CONTRAST")
+        ? {
+            autoFixable: false,
+            tool: "update_node",
+            parameter: "haloHex",
+            suggestedValue: doc.artboard.backgroundHex,
+            hint: `Increase text-to-background contrast (>= 4.5:1) or add haloHex="${doc.artboard.backgroundHex}".`,
+          }
+        : {
+            autoFixable,
+            tool: autoFixable ? "apply_audit_fixes" : "update_node",
+            parameter: "strokePt",
+            suggestedValue: 0.5,
+            hint: "Raise stroke weight to >= 0.5 pt effective print width.",
+          };
+    case "FIG-009":
+      return {
+        autoFixable: false,
+        tool: "add_scale_bar",
+        parameter: "lengthUm",
+        suggestedValue: null,
+        hint: "Attach a calibrated microscopy scale bar (positive finite umPerPx + nativePx) that fits within the panel.",
+      };
+    case "FIG-010":
+      return {
+        autoFixable: false,
+        tool: "generate_attribution_credit",
+        parameter: "attribution",
+        suggestedValue: null,
+        hint: "Include the generated SPDX attribution ledger lines in the manuscript figure legend.",
+      };
+    case "FIG-011":
+      return {
+        autoFixable: false,
+        tool: "refresh_linked_panels",
+        parameter: "nodeIds",
+        suggestedValue: f.nodeIds,
+        hint: "Refresh linked panels to re-verify SHA-256 media integrity and upstream source provenance.",
+      };
+    case "FIG-012":
+      return {
+        autoFixable: false,
+        tool: "refresh_linked_panels",
+        parameter: "nodeIds",
+        suggestedValue: f.nodeIds,
+        hint: "Resolve upstream scientific QC findings in the source studio and refresh the linked panel.",
+      };
+    case "FIG-013":
+      return {
+        autoFixable: false,
+        tool: "update_node",
+        parameter: "zoomSource",
+        suggestedValue: f.nodeIds,
+        hint: "Replace duplicate raster media or declare zoomSource + strict cropRect for intentional zoom insets.",
+      };
+    case "FIG-014":
+      return {
+        autoFixable: false,
+        tool: "export_figure",
+        parameter: "target",
+        suggestedValue: doc.journalPreset === "plos-pace" ? { format: "tiff", dpi: 300 } : target,
+        hint: `Select a ${doc.journalPreset}-compliant target format and DPI within the venue file-size cap.`,
+      };
+    case "FIG-015":
+      return {
+        autoFixable: false,
+        tool: f.code === "CROSSINGS" ? "connect_nodes" : "update_node",
+        parameter: f.code === "DISTORTION" ? "heightMm" : f.code === "CAPTION" ? "captionPanelRefs" : "route",
+        suggestedValue: f.code === "CROSSINGS" ? "orthogonal" : null,
+        hint:
+          f.code === "DISTORTION"
+            ? "Restore native aspect ratio (<= 3% distortion) on the plot panel."
+            : f.code === "CAPTION"
+              ? "Synchronize captionPanelRefs 1:1 with visible unique panel letters."
+              : "Reroute connectors orthogonally or reorder nodes to keep crossings <= 4.",
+      };
+  }
 }
 
 function panelFrameOf(doc: FigSmithDocV1, id: Id, pm: ParentMap): Box | null {

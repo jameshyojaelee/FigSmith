@@ -176,6 +176,18 @@ pub enum Commands {
         #[command(subcommand)]
         op: MotionOp,
     },
+    /// Verify an `osi-handoff-v2` Vault panel directory and print its structured verification summary.
+    VerifyHandoff {
+        dir: PathBuf,
+        /// Require explicit `cleanSha256` on `osi.panel.svg/1` and `osi.panel.svg-raster/1` envelopes.
+        #[arg(long)]
+        strict_clean_sha256: bool,
+        /// Verify read-only without writing `<dir>/receipts/figsmith.json`.
+        #[arg(long)]
+        no_receipt: bool,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -1074,6 +1086,50 @@ pub fn execute(cli: Cli) -> i32 {
                 } else {
                     4
                 }
+            }
+        },
+
+        Commands::VerifyHandoff {
+            dir,
+            strict_clean_sha256,
+            no_receipt,
+            json: as_json,
+        } => match biosuite_client::ingest_osi_handoff_v2_with_options(
+            &dir,
+            strict_clean_sha256,
+            !no_receipt,
+        ) {
+            Ok((_env, _verified, summary)) => {
+                if as_json {
+                    println!("{}", serde_json::to_string_pretty(&summary).unwrap());
+                } else {
+                    println!(
+                        "osi-handoff-v2 verified: handoff={} from={} contract={} cleanSha256={} ({:?}) calibration={:?}",
+                        summary.handoff_id,
+                        summary.from_app,
+                        summary.payload_contract,
+                        summary.clean_sha256,
+                        summary.clean_digest_status,
+                        summary.calibration_status
+                    );
+                }
+                0
+            }
+            Err(f) => {
+                if as_json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&json!({
+                            "ok": false,
+                            "code": f.code.as_str(),
+                            "pointer": f.pointer,
+                        }))
+                        .unwrap()
+                    );
+                } else {
+                    eprintln!("Error: {} ({})", f.code.as_str(), f.pointer);
+                }
+                1
             }
         },
     }

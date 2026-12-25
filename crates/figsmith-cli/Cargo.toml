@@ -23,6 +23,8 @@ thiserror.workspace = true
 sha2.workspace = true
 kurbo.workspace = true
 tiny-skia.workspace = true
+roxmltree.workspace = true
+zune-jpeg = "0.5"
 # Same skrifa already linked by figsmith-pdf: shaped advance metrics + cmap coverage (FIG-001/002/005).
 skrifa = { version = "0.50", default-features = false, features = ["std"] }
 # Single Rust MCP registry (Ruling R-07): stdio + Streamable HTTP, no auth/reqwest/TLS features.

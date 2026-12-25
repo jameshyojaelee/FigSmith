@@ -135,6 +135,17 @@ pub struct Fix {
     pub action: FixAction,
 }
 
+/// Concrete, actionable remediation hint for every `FIG-001..FIG-015` finding (Loop 5 upgrade).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RemediationHint {
+    pub auto_fixable: bool,
+    pub tool: Option<String>,
+    pub parameter: Option<String>,
+    pub suggested_value: Option<serde_json::Value>,
+    pub hint: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Finding {
@@ -147,6 +158,8 @@ pub struct Finding {
     pub metrics: Vec<Metric>,
     #[serde(deserialize_with = "crate::schema::nullable")]
     pub fix: Option<Fix>,
+    #[serde(default)]
+    pub remediation: Option<RemediationHint>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -233,6 +246,15 @@ pub trait GlyphCoverage {
     fn missing_glyphs(&self, text: &str, bold: bool, italic: bool) -> Vec<char>;
 }
 
+/// Rendered sub-box fraction (`0..=1` of the SVG viewport) and native pixel size for an
+/// `<image>` inside an `osi.panel.svg-raster/1` linked SVG (`P1-FS-4`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EmbeddedRasterBox {
+    pub px: [u32; 2],
+    pub frac_w: f64,
+    pub frac_h: f64,
+}
+
 /// Text, color, stroke, and embedded-raster metadata found inside a linked SVG rendition
 /// (`FIG-001`, `FIG-002`, `FIG-003`, `FIG-004`, `FIG-008`), at the rendition's native size.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -243,6 +265,7 @@ pub struct LinkedArt {
     pub colors: Vec<HexColor>,
     pub min_stroke_pt: Option<f64>,
     pub embedded_rasters: Vec<[u32; 2]>,
+    pub embedded_raster_boxes: Vec<EmbeddedRasterBox>,
 }
 
 pub trait LinkedArtInspector {
@@ -713,6 +736,7 @@ fn finish(mut cx: Ctx<'_>) -> Report {
                 id: Id::new("pending").expect("id"),
                 action: a,
             }),
+            remediation: None,
         };
         match sev {
             Severity::Error => errors.push(f),
@@ -731,6 +755,13 @@ fn finish(mut cx: Ctx<'_>) -> Report {
         if let Some(fix) = &mut f.fix {
             fix.id = Id::new(format!("fix-{:03}-{}", f.rule.number(), ordinal)).expect("fix id");
         }
+        f.remediation = Some(remediation_hint_for_finding(
+            cx.doc,
+            &cx.tree,
+            &cx.geom,
+            cx.target,
+            f,
+        ));
     }
     let checks: Vec<Check> = Rule::ALL
         .iter()
@@ -1034,9 +1065,131 @@ pub fn raster_dpi(px: [u32; 2], world_w_mm: f64, world_h_mm: f64) -> (f64, f64) 
     )
 }
 
-/// FIG-003 embedded raster DPI and aspect.
-fn fig003(cx: &mut Ctx<'_>) {
+fn check_raster_box_dpi_and_stretch(
+    cx: &mut Ctx<'_>,
+    nid: &Id,
+    px: [u32; 2],
+    world_w_mm: f64,
+    world_h_mm: f64,
+    modality: Modality,
+    editable_isotropic: bool,
+) {
     let spec = cx.doc.spec();
+    let valid_inputs = px[0] > 0
+        && px[1] > 0
+        && world_w_mm.is_finite()
+        && world_w_mm > 0.0
+        && world_h_mm.is_finite()
+        && world_h_mm > 0.0;
+    if !valid_inputs {
+        cx.push(
+            Rule::Fig003,
+            Severity::Error,
+            "LOW_DPI",
+            vec![nid.clone()],
+            vec![metric(
+                "dpi",
+                0.0,
+                MetricUnit::Dpi,
+                Relation::Lt,
+                Some(spec.min_dpi as f64),
+            )],
+            None,
+        );
+        return;
+    }
+    let (dx, dy) = raster_dpi(px, world_w_mm, world_h_mm);
+    if !dx.is_finite() || !dy.is_finite() || dx <= 0.0 || dy <= 0.0 {
+        cx.push(
+            Rule::Fig003,
+            Severity::Error,
+            "LOW_DPI",
+            vec![nid.clone()],
+            vec![metric(
+                "dpi",
+                0.0,
+                MetricUnit::Dpi,
+                Relation::Lt,
+                Some(spec.min_dpi as f64),
+            )],
+            None,
+        );
+        return;
+    }
+    let dmin = dx.min(dy);
+    if lt(dmin, spec.min_dpi as f64) {
+        cx.push(
+            Rule::Fig003,
+            Severity::Error,
+            "LOW_DPI",
+            vec![nid.clone()],
+            vec![metric(
+                "dpi",
+                dmin,
+                MetricUnit::Dpi,
+                Relation::Lt,
+                Some(spec.min_dpi as f64),
+            )],
+            None,
+        );
+    }
+    let stretch = (dx / dy - 1.0).abs();
+    if !stretch.is_finite() || gt(stretch, 0.02) {
+        cx.push(
+            Rule::Fig003,
+            Severity::Error,
+            "STRETCH",
+            vec![nid.clone()],
+            vec![metric(
+                "stretch",
+                if stretch.is_finite() { stretch } else { 1.0 },
+                MetricUnit::Ratio,
+                Relation::Gt,
+                Some(0.02),
+            )],
+            if editable_isotropic {
+                Some(FixAction::Isotropic)
+            } else {
+                None
+            },
+        );
+    }
+    if cx.doc.journal_preset == Preset::PlosPace && gt(dx.max(dy), 600.0) {
+        cx.push(
+            Rule::Fig003,
+            Severity::Error,
+            "PLOS_HIGH",
+            vec![nid.clone()],
+            vec![metric(
+                "dpi",
+                dx.max(dy),
+                MetricUnit::Dpi,
+                Relation::Gt,
+                Some(600.0),
+            )],
+            None,
+        );
+    }
+    if modality == Modality::Plot && lt(dmin, 600.0) {
+        cx.push(
+            Rule::Fig003,
+            Severity::Warning,
+            "LINE_DPI",
+            vec![nid.clone()],
+            vec![metric(
+                "dpi",
+                dmin,
+                MetricUnit::Dpi,
+                Relation::Lt,
+                Some(600.0),
+            )],
+            None,
+        );
+    }
+}
+
+/// FIG-003 embedded raster DPI and aspect (`P1-FS-2`, `P1-FS-4`).
+fn fig003(cx: &mut Ctx<'_>) {
     let mut any = false;
     for nid in cx.order() {
         let SceneNode::LinkedPanel(p) = &cx.doc.nodes[&nid] else {
@@ -1051,118 +1204,106 @@ fn fig003(cx: &mut Ctx<'_>) {
         if ev.media.mime != Mime::Png {
             continue;
         }
+        any = true;
         let Some(px) = ev.media.native_px else {
+            cx.incomplete(Rule::Fig003, Reason::MissingSource);
             continue;
         };
-        any = true;
         let (sx, sy) = cx.axis_scales(&nid);
         let (cw, ch) = crop_of(p);
-        let (dx, dy) = raster_dpi(px, p.width_mm * sx / cw, p.height_mm * sy / ch);
-        let dmin = dx.min(dy);
+        let valid_geom = sx.is_finite()
+            && sx > 0.0
+            && sy.is_finite()
+            && sy > 0.0
+            && cw.is_finite()
+            && cw > 0.0
+            && ch.is_finite()
+            && ch > 0.0
+            && p.width_mm.is_finite()
+            && p.width_mm > 0.0
+            && p.height_mm.is_finite()
+            && p.height_mm > 0.0;
+        let (world_w, world_h) = if valid_geom {
+            (p.width_mm * sx / cw, p.height_mm * sy / ch)
+        } else {
+            (0.0, 0.0)
+        };
         let editable = cx.editable(&nid);
-        if lt(dmin, spec.min_dpi as f64) {
-            cx.push(
-                Rule::Fig003,
-                Severity::Error,
-                "LOW_DPI",
-                vec![nid.clone()],
-                vec![metric(
-                    "dpi",
-                    dmin,
-                    MetricUnit::Dpi,
-                    Relation::Lt,
-                    Some(spec.min_dpi as f64),
-                )],
-                None,
-            );
-        }
-        let stretch = (dx / dy - 1.0).abs();
-        if gt(stretch, 0.02) {
-            cx.push(
-                Rule::Fig003,
-                Severity::Error,
-                "STRETCH",
-                vec![nid.clone()],
-                vec![metric(
-                    "stretch",
-                    stretch,
-                    MetricUnit::Ratio,
-                    Relation::Gt,
-                    Some(0.02),
-                )],
-                if editable {
-                    Some(FixAction::Isotropic)
-                } else {
-                    None
-                },
-            );
-        }
-        if cx.doc.journal_preset == Preset::PlosPace && gt(dx.max(dy), 600.0) {
-            cx.push(
-                Rule::Fig003,
-                Severity::Error,
-                "PLOS_HIGH",
-                vec![nid.clone()],
-                vec![metric(
-                    "dpi",
-                    dx.max(dy),
-                    MetricUnit::Dpi,
-                    Relation::Gt,
-                    Some(600.0),
-                )],
-                None,
-            );
-        }
-        if ev.modality == Modality::Plot && lt(dmin, 600.0) {
-            cx.push(
-                Rule::Fig003,
-                Severity::Warning,
-                "LINE_DPI",
-                vec![nid.clone()],
-                vec![metric(
-                    "dpi",
-                    dmin,
-                    MetricUnit::Dpi,
-                    Relation::Lt,
-                    Some(600.0),
-                )],
-                None,
-            );
-        }
+        check_raster_box_dpi_and_stretch(cx, &nid, px, world_w, world_h, ev.modality, editable);
     }
     // Also audit embedded rasters inside `osi.panel.svg-raster/1` linked SVGs (e.g. FlowCyto density plots).
-    if let Some(insp) = cx.inputs.linked_art {
-        for (nid, sha, _) in linked_svg_panels(cx) {
-            let SceneNode::LinkedPanel(p) = &cx.doc.nodes[&nid] else {
-                continue;
-            };
-            let Some(art) = insp.inspect(&sha) else {
-                continue;
-            };
-            if art.embedded_rasters.is_empty() {
-                continue;
+    // If linked SVGs exist and cannot be inspected, mark FIG-003 Incomplete (`P1-FS-4`).
+    let linked_svgs = linked_svg_panels(cx);
+    if !linked_svgs.is_empty() {
+        match cx.inputs.linked_art {
+            None => {
+                any = true;
+                cx.incomplete(Rule::Fig003, Reason::MissingEngine);
             }
-            any = true;
-            let (sx, sy) = cx.axis_scales(&nid);
-            let (cw, ch) = crop_of(p);
-            for px in art.embedded_rasters {
-                let (dx, dy) = raster_dpi(px, p.width_mm * sx / cw, p.height_mm * sy / ch);
-                let dmin = dx.min(dy);
-                if lt(dmin, spec.min_dpi as f64) {
-                    cx.push(
-                        Rule::Fig003,
-                        Severity::Error,
-                        "LOW_DPI",
-                        vec![nid.clone()],
-                        vec![metric(
-                            "dpi",
-                            dmin,
-                            MetricUnit::Dpi,
-                            Relation::Lt,
-                            Some(spec.min_dpi as f64),
-                        )],
-                        None,
-                    );
+            Some(insp) => {
+                for (nid, sha, _) in linked_svgs {
+                    let SceneNode::LinkedPanel(p) = &cx.doc.nodes[&nid] else {
+                        continue;
+                    };
+                    let Some(art) = insp.inspect(&sha) else {
+                        any = true;
+                        cx.incomplete(Rule::Fig003, Reason::MissingSource);
+                        continue;
+                    };
+                    if art.embedded_rasters.is_empty() && art.embedded_raster_boxes.is_empty() {
+                        continue;
+                    }
+                    any = true;
+                    let (sx, sy) = cx.axis_scales(&nid);
+                    let (cw, ch) = crop_of(p);
+                    let valid_geom = sx.is_finite()
+                        && sx > 0.0
+                        && sy.is_finite()
+                        && sy > 0.0
+                        && cw.is_finite()
+                        && cw > 0.0
+                        && ch.is_finite()
+                        && ch > 0.0
+                        && p.width_mm.is_finite()
+                        && p.width_mm > 0.0
+                        && p.height_mm.is_finite()
+                        && p.height_mm > 0.0;
+                    let modality = cx
+                        .current_media(&nid)
+                        .map(|e| e.modality)
+                        .unwrap_or(Modality::Other);
+                    let boxes: Vec<EmbeddedRasterBox> = if !art.embedded_raster_boxes.is_empty() {
+                        art.embedded_raster_boxes
+                    } else {
+                        art.embedded_rasters
+                            .into_iter()
+                            .map(|px| EmbeddedRasterBox {
+                                px,
+                                frac_w: 1.0,
+                                frac_h: 1.0,
+                            })
+                            .collect()
+                    };
+                    for eb in boxes {
+                        let fw = if eb.frac_w.is_finite() && eb.frac_w > 0.0 {
+                            eb.frac_w
+                        } else {
+                            0.0
+                        };
+                        let fh = if eb.frac_h.is_finite() && eb.frac_h > 0.0 {
+                            eb.frac_h
+                        } else {
+                            0.0
+                        };
+                        let (world_w, world_h) = if valid_geom && fw > 0.0 && fh > 0.0 {
+                            (p.width_mm * fw * sx / cw, p.height_mm * fh * sy / ch)
+                        } else {
+                            (0.0, 0.0)
+                        };
+                        check_raster_box_dpi_and_stretch(
+                            cx, &nid, eb.px, world_w, world_h, modality, false,
+                        );
+                    }
                 }
             }
         }
@@ -1175,6 +1316,16 @@ fn is_neutral_gray(h: &HexColor) -> bool {
     let max_c = r.max(g).max(b);
     let min_c = r.min(g).min(b);
     max_c.saturating_sub(min_c) <= 18
+}
+
+/// Structural border/divider/leader-line strokes use black, stone, or desaturated slate grays
+/// (e.g. `#64748B`, `#94A3B8`, `#CBD5E1`, chroma `<= 45`), whereas categorical stroke series use
+/// saturated hues (`P2-FS-6`).
+fn is_achromatic_stroke(h: &HexColor) -> bool {
+    let [r, g, b] = h.rgb8();
+    let max_c = r.max(g).max(b);
+    let min_c = r.min(g).min(b);
+    max_c.saturating_sub(min_c) <= 45
 }
 
 fn lab(h: &HexColor, mode: Option<CvdMode>) -> [f64; 3] {
@@ -1220,8 +1371,10 @@ fn fig004(cx: &mut Ctx<'_>) {
             .insert(nid.clone());
     };
 
-    // All visible colored nodes (for independent touching RED_GREEN checks).
+    // All visible colored nodes (for independent touching RED_GREEN checks) + global stroke RED_GREEN set.
     let mut all_fills: Vec<(Id, Vec<HexColor>)> = Vec::new();
+    let mut stroke_rg_reds: BTreeSet<Id> = BTreeSet::new();
+    let mut stroke_rg_greens: BTreeSet<Id> = BTreeSet::new();
     let mut plate_rg_nodes: Vec<Id> = Vec::new();
     let mut any_colored = false;
 
@@ -1232,12 +1385,74 @@ fn fig004(cx: &mut Ctx<'_>) {
         let theme = &cx.doc.theme;
         let mut node_fills: Vec<HexColor> = Vec::new();
         match &cx.doc.nodes[&nid] {
-            n @ (SceneNode::Shape(_) | SceneNode::VectorPath(_)) if !cx.is_mask(&nid) => {
+            n @ SceneNode::Shape(s) if !cx.is_mask(&nid) => {
                 let f = painted_fill(theme, n);
+                let stroke_only = f.colors.is_empty();
                 if let Some(h) = f.category {
                     record("categorical", h, &nid);
                 }
                 node_fills.extend(f.colors);
+                if s.stroke_pt > 0.0 {
+                    let stroke_group = format!("stroke:shape:{:?}", s.kind);
+                    for st in s
+                        .stroke
+                        .iter()
+                        .chain(s.extra_strokes.iter().flatten().map(|e| &e.stroke))
+                    {
+                        let h = theme.resolve(st);
+                        if is_red(&h) {
+                            stroke_rg_reds.insert(nid.clone());
+                        }
+                        if is_green(&h) {
+                            stroke_rg_greens.insert(nid.clone());
+                        }
+                        if stroke_only && !is_achromatic_stroke(&h) {
+                            record(&stroke_group, h.clone(), &nid);
+                        }
+                        node_fills.push(h);
+                    }
+                }
+            }
+            n @ SceneNode::VectorPath(vp) if !cx.is_mask(&nid) => {
+                let f = painted_fill(theme, n);
+                let stroke_only = f.colors.is_empty();
+                if let Some(h) = f.category {
+                    record("categorical", h, &nid);
+                }
+                node_fills.extend(f.colors);
+                if vp.stroke_pt > 0.0 {
+                    for st in vp
+                        .stroke
+                        .iter()
+                        .chain(vp.extra_strokes.iter().flatten().map(|e| &e.stroke))
+                    {
+                        let h = theme.resolve(st);
+                        if is_red(&h) {
+                            stroke_rg_reds.insert(nid.clone());
+                        }
+                        if is_green(&h) {
+                            stroke_rg_greens.insert(nid.clone());
+                        }
+                        if stroke_only && !is_achromatic_stroke(&h) {
+                            record("stroke:vector_path", h.clone(), &nid);
+                        }
+                        node_fills.push(h);
+                    }
+                }
+            }
+            SceneNode::Connector(c) if c.stroke_pt > 0.0 => {
+                let h = theme.resolve(&c.stroke);
+                if is_red(&h) {
+                    stroke_rg_reds.insert(nid.clone());
+                }
+                if is_green(&h) {
+                    stroke_rg_greens.insert(nid.clone());
+                }
+                if !is_achromatic_stroke(&h) {
+                    let conn_group = format!("stroke:connector:{:?}", c.kind);
+                    record(&conn_group, h.clone(), &nid);
+                }
+                node_fills.push(h);
             }
             SceneNode::Labware(l) => {
                 let h = theme.resolve(&l.liquid);
@@ -1458,6 +1673,16 @@ fn fig004(cx: &mut Ctx<'_>) {
         let single = vec![nid];
         if emitted_rg_sets.insert(single.clone()) {
             cx.push(Rule::Fig004, sev, "RED_GREEN", single, vec![], None);
+        }
+    }
+
+    if !stroke_rg_reds.is_empty() && !stroke_rg_greens.is_empty() {
+        let combined: Vec<Id> = stroke_rg_reds
+            .union(&stroke_rg_greens)
+            .cloned()
+            .collect();
+        if emitted_rg_sets.insert(combined.clone()) {
+            cx.push(Rule::Fig004, sev, "RED_GREEN", combined, vec![], None);
         }
     }
 
@@ -1742,7 +1967,51 @@ fn fig006(cx: &mut Ctx<'_>) {
     mark_applicable(cx, Rule::Fig006, true);
 }
 
-/// FIG-007 panel letters, label size and grid jitter.
+/// Row-alignment tolerance (`0.25 mm`, matching `FIG-007 GRID`) so `FIG-007 LETTER` and
+/// `FixAction::Resequence` never scramble aligned row labels (`P1-FS-3`).
+pub const PANEL_ROW_TOLERANCE_MM: f64 = 0.25;
+
+/// Canonical row-major panel reading order (clustering visual rows within [`PANEL_ROW_TOLERANCE_MM`],
+/// sorting rows top-to-bottom and panels left-to-right within each row).
+pub fn panel_reading_order(panels: &[(Id, BoxMm)]) -> Vec<Id> {
+    if panels.is_empty() {
+        return Vec::new();
+    }
+    let mut by_y: Vec<(Id, BoxMm)> = panels.to_vec();
+    by_y.sort_by(|a, b| {
+        a.1.y
+            .total_cmp(&b.1.y)
+            .then(a.1.x.total_cmp(&b.1.x))
+            .then_with(|| a.0.as_str().as_bytes().cmp(b.0.as_str().as_bytes()))
+    });
+
+    let mut rows: Vec<(f64, Vec<(Id, BoxMm)>)> = Vec::new();
+    for item in by_y {
+        if let Some((anchor_y, members)) = rows.last_mut() {
+            if (item.1.y - *anchor_y).abs() <= PANEL_ROW_TOLERANCE_MM + EPS {
+                members.push(item);
+                continue;
+            }
+        }
+        rows.push((item.1.y, vec![item]));
+    }
+
+    let mut ordered = Vec::with_capacity(panels.len());
+    for (_, mut members) in rows {
+        members.sort_by(|a, b| {
+            a.1.x
+                .total_cmp(&b.1.x)
+                .then(a.1.y.total_cmp(&b.1.y))
+                .then_with(|| a.0.as_str().as_bytes().cmp(b.0.as_str().as_bytes()))
+        });
+        for (nid, _) in members {
+            ordered.push(nid);
+        }
+    }
+    ordered
+}
+
+/// FIG-007 panel letters, label size and grid jitter (`P1-FS-3`).
 fn fig007(cx: &mut Ctx<'_>) {
     let spec = cx.doc.spec();
     let mut panels: Vec<(Id, BoxMm, String, f64)> = Vec::new();
@@ -1764,12 +2033,14 @@ fn fig007(cx: &mut Ctx<'_>) {
     if panels.is_empty() {
         return mark_applicable(cx, Rule::Fig007, false);
     }
-    panels.sort_by(|a, b| {
-        a.1.y
-            .total_cmp(&b.1.y)
-            .then(a.1.x.total_cmp(&b.1.x))
-            .then_with(|| a.0.as_str().as_bytes().cmp(b.0.as_str().as_bytes()))
-    });
+    let boxes: Vec<(Id, BoxMm)> = panels.iter().map(|p| (p.0.clone(), p.1)).collect();
+    let reading_ids = panel_reading_order(&boxes);
+    let rank_of: BTreeMap<&Id, usize> = reading_ids
+        .iter()
+        .enumerate()
+        .map(|(i, id)| (id, i))
+        .collect();
+    panels.sort_by_key(|p| rank_of.get(&p.0).copied().unwrap_or(usize::MAX));
     let wrong: Vec<Id> = panels
         .iter()
         .enumerate()
@@ -2027,16 +2298,25 @@ fn fig008(cx: &mut Ctx<'_>) {
             }
         }
     }
-    // Also inspect stroke widths inside linked SVG panels (`P0-FS-3`).
+    // Also inspect stroke widths inside linked SVG panels (`P1-FS-4`).
     let linked_svgs = linked_svg_panels(cx);
     if !linked_svgs.is_empty() {
-        if let Some(insp) = cx.inputs.linked_art {
-            for (nid, sha, k) in linked_svgs {
-                if let Some(art) = insp.inspect(&sha) {
+        match cx.inputs.linked_art {
+            None => {
+                any = true;
+                cx.incomplete(Rule::Fig008, Reason::MissingEngine);
+            }
+            Some(insp) => {
+                for (nid, sha, k) in linked_svgs {
+                    let Some(art) = insp.inspect(&sha) else {
+                        any = true;
+                        cx.incomplete(Rule::Fig008, Reason::MissingSource);
+                        continue;
+                    };
                     if let Some(sw) = art.min_stroke_pt {
                         any = true;
                         let eff = sw * k;
-                        if lt(eff, 0.25) {
+                        if !eff.is_finite() || lt(eff, 0.25) {
                             cx.push(
                                 Rule::Fig008,
                                 Severity::Error,
@@ -2044,7 +2324,7 @@ fn fig008(cx: &mut Ctx<'_>) {
                                 vec![nid.clone()],
                                 vec![metric(
                                     "strokePt",
-                                    eff,
+                                    if eff.is_finite() { eff } else { 0.0 },
                                     MetricUnit::Pt,
                                     Relation::Lt,
                                     Some(0.25),
@@ -2055,7 +2335,7 @@ fn fig008(cx: &mut Ctx<'_>) {
                             cx.push(
                                 Rule::Fig008,
                                 Severity::Warning,
-                                "THIN_STROKE",
+                                "THIN",
                                 vec![nid.clone()],
                                 vec![metric(
                                     "strokePt",
@@ -2075,7 +2355,7 @@ fn fig008(cx: &mut Ctx<'_>) {
     mark_applicable(cx, Rule::Fig008, any);
 }
 
-/// FIG-009 scale bars on microscopy panels.
+/// FIG-009 scale bars on microscopy panels (`P1-FS-2`).
 fn fig009(cx: &mut Ctx<'_>) {
     let mut any = false;
     let order = cx.order();
@@ -2090,11 +2370,11 @@ fn fig009(cx: &mut Ctx<'_>) {
                 };
                 if !ev.modality.is_microscopy() {
                     continue;
-                }
+                };
                 any = true;
                 let calibrated = ev.media.mime == Mime::Png
-                    && ev.media.um_per_px.is_some()
-                    && ev.media.native_px.is_some();
+                    && ev.media.um_per_px.is_some_and(|u| u.is_finite() && u > 0.0)
+                    && ev.media.native_px.is_some_and(|px| px[0] > 0 && px[1] > 0);
                 let has_bar = order.iter().any(|b| {
                     matches!(&cx.doc.nodes[b], SceneNode::ScaleBar(sb) if sb.panel_id == p.id)
                         && cx.visible(b)
@@ -2131,7 +2411,7 @@ fn fig009(cx: &mut Ctx<'_>) {
                             .max(lb.max_x() - panel.width_mm)
                             .max(-lb.y)
                             .max(lb.max_y() - panel.height_mm);
-                        if gt(over, 0.0) {
+                        if !over.is_finite() || gt(over, 0.0) {
                             cx.push(
                                 Rule::Fig009,
                                 Severity::Error,
@@ -2139,7 +2419,7 @@ fn fig009(cx: &mut Ctx<'_>) {
                                 vec![nid.clone(), b.panel_id.clone()],
                                 vec![metric(
                                     "overflow",
-                                    over,
+                                    if over.is_finite() { over } else { 1.0 },
                                     MetricUnit::Mm,
                                     Relation::Gt,
                                     Some(0.0),
@@ -2652,7 +2932,7 @@ fn seg_intersect(p1: [f64; 2], p2: [f64; 2], p3: [f64; 2], p4: [f64; 2]) -> Opti
     }
 }
 
-/// FIG-015 distortion, connector clutter and caption completeness.
+/// FIG-015 distortion, connector clutter and caption completeness (`P1-FS-2`, `P2-FS-2`).
 fn fig015(cx: &mut Ctx<'_>) {
     let mut any = false;
     for nid in cx.order() {
@@ -2673,9 +2953,59 @@ fn fig015(cx: &mut Ctx<'_>) {
         };
         let (sx, sy) = cx.axis_scales(&nid);
         let (cw, ch) = crop_of(p);
+        let valid_denom = nw.is_finite()
+            && nw > 0.0
+            && nh.is_finite()
+            && nh > 0.0
+            && cw.is_finite()
+            && cw > 0.0
+            && ch.is_finite()
+            && ch > 0.0
+            && sx.is_finite()
+            && sx > 0.0
+            && sy.is_finite()
+            && sy > 0.0
+            && p.width_mm.is_finite()
+            && p.width_mm > 0.0
+            && p.height_mm.is_finite()
+            && p.height_mm > 0.0;
+        if !valid_denom {
+            cx.push(
+                Rule::Fig015,
+                Severity::Error,
+                "DISTORTION",
+                vec![nid.clone()],
+                vec![metric(
+                    "distortion",
+                    1.0,
+                    MetricUnit::Ratio,
+                    Relation::Gt,
+                    Some(0.03),
+                )],
+                None,
+            );
+            continue;
+        }
         let ratio = (p.width_mm / (nw * cw)) / (p.height_mm / (nh * ch)) * (sx / sy);
+        if !ratio.is_finite() {
+            cx.push(
+                Rule::Fig015,
+                Severity::Error,
+                "DISTORTION",
+                vec![nid.clone()],
+                vec![metric(
+                    "distortion",
+                    1.0,
+                    MetricUnit::Ratio,
+                    Relation::Gt,
+                    Some(0.03),
+                )],
+                None,
+            );
+            continue;
+        }
         let d = (ratio - 1.0).abs();
-        if gt(d, 0.03) {
+        if !d.is_finite() || gt(d, 0.03) {
             cx.push(
                 Rule::Fig015,
                 Severity::Warning,
@@ -2683,7 +3013,7 @@ fn fig015(cx: &mut Ctx<'_>) {
                 vec![nid.clone()],
                 vec![metric(
                     "distortion",
-                    d,
+                    if d.is_finite() { d } else { 1.0 },
                     MetricUnit::Ratio,
                     Relation::Gt,
                     Some(0.03),
@@ -2751,29 +3081,44 @@ fn fig015(cx: &mut Ctx<'_>) {
     }
     if let Some(refs) = cx.doc.caption_panel_refs.clone() {
         any = true;
-        let letters: BTreeMap<String, Id> = cx
-            .doc
-            .nodes
-            .iter()
-            .filter_map(|(k, n)| match n {
-                SceneNode::Group(g) => g.panel.as_ref().map(|p| (p.letter.clone(), k.clone())),
-                _ => None,
-            })
-            .collect();
+        // Include ONLY visible panels and preserve duplicate letter nodes instead of overwriting (`P2-FS-2`).
+        let mut letters: BTreeMap<String, Vec<Id>> = BTreeMap::new();
+        for (k, n) in &cx.doc.nodes {
+            if !cx.visible(k) {
+                continue;
+            }
+            if let SceneNode::Group(g) = n {
+                if let Some(p) = &g.panel {
+                    letters.entry(p.letter.clone()).or_default().push(k.clone());
+                }
+            }
+        }
         let refset: BTreeSet<String> = refs.into_iter().collect();
         let missing_in_caption: Vec<Id> = letters
             .iter()
             .filter(|(l, _)| !refset.contains(*l))
-            .map(|(_, k)| k.clone())
+            .flat_map(|(_, ids)| ids.iter().cloned())
             .collect();
         let dangling = refset.iter().filter(|r| !letters.contains_key(*r)).count();
-        let diff = missing_in_caption.len() + dangling;
+        let duplicate_extra: usize = letters
+            .values()
+            .map(|ids| ids.len().saturating_sub(1))
+            .sum();
+        let diff = missing_in_caption.len() + dangling + duplicate_extra;
         if diff > 0 {
+            let mut bad_nodes = missing_in_caption;
+            for ids in letters.values().filter(|ids| ids.len() > 1) {
+                for id in ids {
+                    if !bad_nodes.contains(id) {
+                        bad_nodes.push(id.clone());
+                    }
+                }
+            }
             cx.push(
                 Rule::Fig015,
                 Severity::Warning,
                 "CAPTION",
-                missing_in_caption,
+                bad_nodes,
                 vec![metric(
                     "captionMismatches",
                     diff as f64,
@@ -2827,28 +3172,34 @@ pub fn apply_fixes(
                     let Some(mut n) = nodes.get(nid).or_else(|| doc.nodes.get(nid)).cloned() else {
                         continue;
                     };
+                    let safe_font_pt = |s: f64| -> Option<f64> {
+                        if !(s.is_finite() && s > 0.0) {
+                            return None;
+                        }
+                        let v =
+                            round_dp(((spec.min_font_pt + 1.0) / s * 1000.0).ceil() / 1000.0, 3);
+                        (v.is_finite() && v > 0.0).then_some(v)
+                    };
                     match &mut n {
                         SceneNode::Text(t) => {
-                            t.font_pt = round_dp(
-                                ((spec.min_font_pt + 1.0) / scale(nid) * 1000.0).ceil() / 1000.0,
-                                3,
-                            )
+                            let Some(v) = safe_font_pt(scale(nid)) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            t.font_pt = v;
                         }
                         SceneNode::Group(g) => {
                             if let Some(p) = &mut g.panel {
-                                p.label_pt = round_dp(
-                                    ((spec.min_font_pt + 1.0) / scale(nid) * 1000.0).ceil()
-                                        / 1000.0,
-                                    3,
-                                );
+                                let Some(v) = safe_font_pt(scale(nid)) else {
+                                    return Err(Failure::invalid("/fixIds"));
+                                };
+                                p.label_pt = v;
                             }
                         }
                         SceneNode::ScaleBar(b) => {
-                            let s = scale(&b.panel_id);
-                            b.font_pt = round_dp(
-                                ((spec.min_font_pt + 1.0) / s * 1000.0).ceil() / 1000.0,
-                                3,
-                            );
+                            let Some(v) = safe_font_pt(scale(&b.panel_id)) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            b.font_pt = v;
                         }
                         _ => {}
                     }
@@ -2864,19 +3215,37 @@ pub fn apply_fixes(
                         Some(crate::schema::ParentRef::Group(g)) => scale(g),
                         _ => 1.0,
                     };
+                    let safe_stroke_pt = |s: f64| -> Option<f64> {
+                        if !(s.is_finite() && s > 0.0) {
+                            return None;
+                        }
+                        let v = round_dp((0.5 / s * 1000.0).ceil() / 1000.0, 3);
+                        (v.is_finite() && v > 0.0).then_some(v)
+                    };
                     match &mut n {
                         SceneNode::Shape(s) => {
-                            s.stroke_pt = round_dp((0.5 / scale(nid) * 1000.0).ceil() / 1000.0, 3)
+                            let Some(v) = safe_stroke_pt(scale(nid)) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            s.stroke_pt = v;
                         }
                         SceneNode::VectorPath(vp) => {
-                            vp.stroke_pt = round_dp((0.5 / scale(nid) * 1000.0).ceil() / 1000.0, 3)
+                            let Some(v) = safe_stroke_pt(scale(nid)) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            vp.stroke_pt = v;
                         }
                         SceneNode::Connector(c) => {
-                            c.stroke_pt = round_dp((0.5 / parent_scale * 1000.0).ceil() / 1000.0, 3)
+                            let Some(v) = safe_stroke_pt(parent_scale) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            c.stroke_pt = v;
                         }
                         SceneNode::ScaleBar(b) => {
-                            b.stroke_pt =
-                                round_dp((0.5 / scale(&b.panel_id) * 1000.0).ceil() / 1000.0, 3)
+                            let Some(v) = safe_stroke_pt(scale(&b.panel_id)) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            b.stroke_pt = v;
                         }
                         _ => {}
                     }
@@ -2896,21 +3265,23 @@ pub fn apply_fixes(
                         }
                     }
                 }
-                panels.sort_by(|a, b| {
-                    a.1.y
-                        .total_cmp(&b.1.y)
-                        .then(a.1.x.total_cmp(&b.1.x))
-                        .then_with(|| a.0.as_str().as_bytes().cmp(b.0.as_str().as_bytes()))
-                });
-                for (i, (nid, _)) in panels.iter().enumerate() {
+                let ordered_ids = panel_reading_order(&panels);
+                for (i, nid) in ordered_ids.iter().enumerate() {
                     let Some(mut n) = nodes.get(nid).or_else(|| doc.nodes.get(nid)).cloned() else {
                         continue;
                     };
                     let s = scale(nid);
+                    if !(s.is_finite() && s > 0.0) {
+                        return Err(Failure::invalid("/fixIds"));
+                    }
+                    let next_label_pt = round_dp(spec.label_pt / s, 3);
+                    if !(next_label_pt.is_finite() && next_label_pt > 0.0) {
+                        return Err(Failure::invalid("/fixIds"));
+                    }
                     if let SceneNode::Group(g) = &mut n {
                         if let Some(p) = &mut g.panel {
                             p.letter = panel_letter(i, spec.label_case);
-                            p.label_pt = round_dp(spec.label_pt / s, 3);
+                            p.label_pt = next_label_pt;
                         }
                     }
                     nodes.insert(nid.clone(), n);
@@ -2930,8 +3301,27 @@ pub fn apply_fixes(
                         {
                             let (sx, sy) = axis_scales(sdoc, stree, sgeom, nid);
                             let (cw, ch) = crop_of(p);
-                            let native = p.width_mm * h as f64 / w as f64;
-                            p.height_mm = round_dp(native * (ch / cw) * (sx / sy), 3);
+                            if !(w > 0
+                                && h > 0
+                                && p.width_mm.is_finite()
+                                && p.width_mm > 0.0
+                                && cw.is_finite()
+                                && cw > 0.0
+                                && ch.is_finite()
+                                && ch > 0.0
+                                && sx.is_finite()
+                                && sx > 0.0
+                                && sy.is_finite()
+                                && sy > 0.0)
+                            {
+                                return Err(Failure::invalid("/fixIds"));
+                            }
+                            let native = p.width_mm * (h as f64) / (w as f64);
+                            let next_h = round_dp(native * (ch / cw) * (sx / sy), 3);
+                            if !(next_h.is_finite() && next_h > 0.0) {
+                                return Err(Failure::invalid("/fixIds"));
+                            }
+                            p.height_mm = next_h;
                         }
                     }
                     nodes.insert(nid.clone(), n);
@@ -3005,5 +3395,520 @@ pub fn generate_credits(doc: &FigSmithDocV1) -> Credits {
         ids,
         text,
         strict_banner,
+    }
+}
+
+/// Compute a concrete, actionable remediation hint for any `FIG-001`..`FIG-015` finding.
+pub fn remediation_hint_for_finding(
+    doc: &FigSmithDocV1,
+    tree: &SceneTree,
+    geom: &SceneGeometry,
+    target: Target,
+    f: &Finding,
+) -> RemediationHint {
+    use serde_json::json;
+
+    let spec = doc.spec();
+    let code = f.code.as_str();
+    let auto_fixable = f.fix.is_some();
+    let fix_id = f.fix.as_ref().map(|x| x.id.as_str());
+    let first_nid = f.node_ids.first();
+    let metric_val = |name: &str| f.metrics.iter().find(|m| m.name.as_str() == name).map(|m| m.value);
+
+    match f.rule {
+        Rule::Fig001 => {
+            let scale = first_nid
+                .map(|nid| match doc.nodes.get(nid) {
+                    Some(SceneNode::ScaleBar(b)) => chain_scale(doc, tree, &b.panel_id),
+                    _ => chain_scale(doc, tree, nid),
+                })
+                .filter(|s| s.is_finite() && *s > 0.0)
+                .unwrap_or(1.0);
+            let target_pt = round_dp(((spec.min_font_pt + 1.0) / scale * 1000.0).ceil() / 1000.0, 3);
+            let is_linked = first_nid.is_some_and(|n| matches!(doc.nodes.get(n), Some(SceneNode::LinkedPanel(_))));
+            if let Some(fid) = fix_id {
+                RemediationHint {
+                    auto_fixable: true,
+                    tool: Some("apply_audit_fixes".into()),
+                    parameter: Some("fontPt".into()),
+                    suggested_value: Some(json!(target_pt)),
+                    hint: format!(
+                        "Run apply_audit_fixes with fixIds=[\"{fid}\"] (or update_node fontPt={target_pt}) to meet the {:.1} pt preset floor (+1 pt margin).",
+                        spec.min_font_pt
+                    ),
+                }
+            } else if is_linked {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("link_biosuite_panel".into()),
+                    parameter: Some("fontFloorPt".into()),
+                    suggested_value: Some(json!(spec.min_font_pt + 1.0)),
+                    hint: format!(
+                        "Re-export the linked SVG panel from its upstream studio at physical panel dimensions with fontFloorPt >= {:.1} pt.",
+                        spec.min_font_pt + 1.0
+                    ),
+                }
+            } else {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("update_node".into()),
+                    parameter: Some("fontPt".into()),
+                    suggested_value: Some(json!(target_pt)),
+                    hint: format!(
+                        "Unlock the node and set fontPt >= {target_pt} pt so effective print type exceeds {:.1} pt.",
+                        spec.min_font_pt
+                    ),
+                }
+            }
+        }
+        Rule::Fig002 => {
+            if code == "MISSING_GLYPH" {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("update_node".into()),
+                    parameter: Some("runs".into()),
+                    suggested_value: Some(json!("STIX Two Math")),
+                    hint: "Replace unsupported Unicode codepoints with characters covered by bundled Arimo or STIX Two Math (or re-export linked SVG with outlined glyphs).".into(),
+                }
+            } else {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("update_node".into()),
+                    parameter: Some("fontFamily".into()),
+                    suggested_value: Some(json!("Arimo")),
+                    hint: "Set fontFamily to a portable bundled family (\"Arimo\" for sans-serif labels or \"STIX Two Math\" for mathematical symbols).".into(),
+                }
+            }
+        }
+        Rule::Fig003 => match code {
+            "STRETCH" => {
+                let iso_h = first_nid.and_then(|nid| {
+                    let SceneNode::LinkedPanel(p) = doc.nodes.get(nid)? else { return None };
+                    let [w, h] = doc.provenance.get(&p.source_id)?.current()?.media.native_px?;
+                    let (sx, sy) = axis_scales(doc, tree, geom, nid);
+                    let (cw, ch) = crop_of(p);
+                    if w > 0 && cw > 0.0 && sy > 0.0 {
+                        let v = round_dp((p.width_mm * (h as f64) / (w as f64)) * (ch / cw) * (sx / sy), 3);
+                        (v.is_finite() && v > 0.0).then_some(v)
+                    } else {
+                        None
+                    }
+                });
+                RemediationHint {
+                    auto_fixable,
+                    tool: Some(if auto_fixable { "apply_audit_fixes" } else { "update_node" }.into()),
+                    parameter: Some("heightMm".into()),
+                    suggested_value: iso_h.map(|v| json!(v)),
+                    hint: match (fix_id, iso_h) {
+                        (Some(fid), Some(h)) => format!(
+                            "Run apply_audit_fixes with fixIds=[\"{fid}\"] to restore isotropic panel heightMm={h} mm (<= 2% stretch)."
+                        ),
+                        (_, Some(h)) => format!("Set panel heightMm={h} mm to restore native pixel aspect ratio (<= 2% stretch)."),
+                        _ => "Restore isotropic aspect ratio (<= 2% X/Y DPI mismatch) on the raster image.".into(),
+                    },
+                }
+            }
+            "PLOS_HIGH" => RemediationHint {
+                auto_fixable: false,
+                tool: Some("link_biosuite_panel".into()),
+                parameter: Some("dpi".into()),
+                suggested_value: Some(json!(600)),
+                hint: "Downsample or re-link the raster panel at <= 600 DPI (PLOS PACE requires 300-600 DPI).".into(),
+            },
+            _ => {
+                let req_dpi = if code == "LINE_DPI" { 600.0 } else { spec.min_dpi as f64 };
+                let max_w_mm = first_nid.and_then(|nid| {
+                    let SceneNode::LinkedPanel(p) = doc.nodes.get(nid)? else { return None };
+                    let [w, _] = doc.provenance.get(&p.source_id)?.current()?.media.native_px?;
+                    let (cw, _) = crop_of(p);
+                    (w > 0 && req_dpi > 0.0).then(|| round_dp((w as f64) * cw * 25.4 / req_dpi, 3))
+                });
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("link_biosuite_panel".into()),
+                    parameter: Some("dpi".into()),
+                    suggested_value: Some(json!(req_dpi as u32)),
+                    hint: match max_w_mm {
+                        Some(mw) => format!(
+                            "Re-export raster source at >= {:.0} DPI (or Prefer SVG for plots), or shrink panel widthMm to <= {mw} mm.",
+                            req_dpi
+                        ),
+                        None => format!(
+                            "Re-export raster source at >= {:.0} DPI with positive finite panel dimensions.",
+                            req_dpi
+                        ),
+                    },
+                }
+            }
+        },
+        Rule::Fig004 => RemediationHint {
+            auto_fixable: false,
+            tool: Some("apply_theme".into()),
+            parameter: Some("paletteId".into()),
+            suggested_value: Some(json!("okabe-ito")),
+            hint: "Call apply_theme with paletteId=\"okabe-ito\" (or replace red/green categorical fills & strokes with Okabe-Ito blue #0072B2 / vermilion #D55E00 + distinct dash/marker patterns) so CVD deltaE >= 12.".into(),
+        },
+        Rule::Fig005 => {
+            let clearance = metric_val("overflow")
+                .map(|o| round_dp(o + 0.5, 3))
+                .unwrap_or(1.5);
+            RemediationHint {
+                auto_fixable: false,
+                tool: Some("update_node".into()),
+                parameter: Some("originMm".into()),
+                suggested_value: Some(json!({"minClearanceMm": clearance})),
+                hint: match code {
+                    "CLIP" => format!(
+                        "Shift label originMm inward by >= {clearance} mm (or widen panel frame / boxWidthMm) so text clears clip boundaries by >= 0.2 mm."
+                    ),
+                    "OBSCURED" => "Move label above occluding shape in layer order, shift originMm clear of the shape, or set haloHex on the text label.".into(),
+                    _ => "Separate overlapping text labels via update_node originMm or align_distribute so glyph intersection <= 0.25 mm^2.".into(),
+                },
+            }
+        }
+        Rule::Fig006 => match code {
+            "WIDTH" => RemediationHint {
+                auto_fixable: false,
+                tool: Some("create_journal_plate".into()),
+                parameter: Some("widthMm".into()),
+                suggested_value: Some(json!(spec.width_mm)),
+                hint: format!(
+                    "Set artboard widthMm to {:.1} mm to match the '{}' journal column specification.",
+                    spec.width_mm,
+                    doc.journal_preset.as_str()
+                ),
+            },
+            "HEIGHT" | "CAPTION_SPACE" => {
+                let target_h = if code == "CAPTION_SPACE" {
+                    spec.safe_height_mm
+                } else {
+                    spec.max_height_mm
+                };
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("create_journal_plate".into()),
+                    parameter: Some("heightMm".into()),
+                    suggested_value: Some(json!(target_h)),
+                    hint: format!(
+                        "Reduce artboard heightMm to <= {:.1} mm to satisfy '{}' page & caption limits.",
+                        target_h,
+                        doc.journal_preset.as_str()
+                    ),
+                }
+            }
+            _ => {
+                let shift = round_dp(metric_val("overflow").unwrap_or(0.5) + 0.5, 3);
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("update_node".into()),
+                    parameter: Some("originMm".into()),
+                    suggested_value: Some(json!({"inwardShiftMm": shift})),
+                    hint: format!(
+                        "Shift node originMm inward by >= {shift} mm (or scale down) so painted bounds stay inside the {:.1} x {:.1} mm artboard.",
+                        doc.artboard.width_mm, doc.artboard.height_mm
+                    ),
+                }
+            }
+        },
+        Rule::Fig007 => match code {
+            "LETTER" => RemediationHint {
+                auto_fixable,
+                tool: Some(if auto_fixable { "apply_audit_fixes" } else { "update_node" }.into()),
+                parameter: Some("panel.letter".into()),
+                suggested_value: fix_id.map(|fid| json!([fid])),
+                hint: match fix_id {
+                    Some(fid) => format!(
+                        "Run apply_audit_fixes with fixIds=[\"{fid}\"] to resequence panel letters in row-major reading order."
+                    ),
+                    None => "Unlock panel groups and assign sequential row-major panel letters matching the journal preset casing.".into(),
+                },
+            },
+            "LABEL_SIZE" => RemediationHint {
+                auto_fixable: false,
+                tool: Some("update_node".into()),
+                parameter: Some("panel.labelPt".into()),
+                suggested_value: Some(json!(spec.label_pt)),
+                hint: format!(
+                    "Set panel badge labelPt to {:.1} pt (accounting for group scale) to match '{}'.",
+                    spec.label_pt,
+                    doc.journal_preset.as_str()
+                ),
+            },
+            _ => {
+                let align_act = if f.metrics.iter().any(|m| m.name.as_str() == "rowOffset") {
+                    "align_top"
+                } else {
+                    "align_left"
+                };
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("align_distribute".into()),
+                    parameter: Some("action".into()),
+                    suggested_value: Some(json!(align_act)),
+                    hint: format!(
+                        "Call align_distribute with action=\"{align_act}\" on {:?} so row/column offset is <= 0.25 mm.",
+                        f.node_ids
+                    ),
+                }
+            }
+        },
+        Rule::Fig008 => {
+            if code == "CONTRAST" || code == "LOW_CONTRAST" {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("update_node".into()),
+                    parameter: Some("haloHex".into()),
+                    suggested_value: Some(json!(doc.artboard.background_hex.hex().as_str())),
+                    hint: format!(
+                        "Darken/lighten text run ink or set haloHex=\"{}\" (haloPt >= 1.5) to achieve WCAG contrast >= 4.5:1.",
+                        doc.artboard.background_hex.hex().as_str()
+                    ),
+                }
+            } else {
+                let scale = first_nid
+                    .map(|nid| match doc.nodes.get(nid) {
+                        Some(SceneNode::Connector(_)) => match tree.parent.get(nid) {
+                            Some(ParentRef::Group(g)) => chain_scale(doc, tree, g),
+                            _ => 1.0,
+                        },
+                        Some(SceneNode::ScaleBar(b)) => chain_scale(doc, tree, &b.panel_id),
+                        _ => chain_scale(doc, tree, nid),
+                    })
+                    .filter(|s| s.is_finite() && *s > 0.0)
+                    .unwrap_or(1.0);
+                let target_sw = round_dp((0.5 / scale * 1000.0).ceil() / 1000.0, 3);
+                RemediationHint {
+                    auto_fixable,
+                    tool: Some(if auto_fixable { "apply_audit_fixes" } else { "update_node" }.into()),
+                    parameter: Some("strokePt".into()),
+                    suggested_value: Some(json!(target_sw)),
+                    hint: match fix_id {
+                        Some(fid) => format!(
+                            "Run apply_audit_fixes with fixIds=[\"{fid}\"] to raise strokePt to {target_sw} pt (>= 0.5 pt effective)."
+                        ),
+                        None => format!(
+                            "Raise stroke width to >= {target_sw} pt (>= 0.5 pt effective print weight)."
+                        ),
+                    },
+                }
+            }
+        }
+        Rule::Fig009 => {
+            let suggested_um = first_nid.and_then(|nid| {
+                let panel_id = match doc.nodes.get(nid)? {
+                    SceneNode::LinkedPanel(p) => &p.id,
+                    SceneNode::ScaleBar(b) => &b.panel_id,
+                    _ => return None,
+                };
+                let SceneNode::LinkedPanel(p) = doc.nodes.get(panel_id)? else { return None };
+                let ev = doc.provenance.get(&p.source_id)?.current()?;
+                let um_px = ev.media.um_per_px.filter(|u| u.is_finite() && *u > 0.0)?;
+                let [px_w, _] = ev.media.native_px.filter(|px| px[0] > 0 && px[1] > 0)?;
+                let vis = p.crop_rect.map_or(1.0, |c| c.w).max(1e-6);
+                let fov_um = (px_w as f64) * vis * um_px;
+                // Choose a clean 1-2-5 decade bar spanning ~20% of the field of view.
+                let raw = (fov_um * 0.2).max(0.1);
+                let exp = 10f64.powf(raw.log10().floor());
+                let norm = raw / exp;
+                let step = if norm < 1.5 { 1.0 } else if norm < 3.5 { 2.0 } else if norm < 7.5 { 5.0 } else { 10.0 };
+                Some(round_dp(step * exp, 3))
+            });
+            RemediationHint {
+                auto_fixable: false,
+                tool: Some("add_scale_bar".into()),
+                parameter: Some("lengthUm".into()),
+                suggested_value: suggested_um.map(|v| json!(v)),
+                hint: match (code, suggested_um) {
+                    ("NO_BAR", Some(um)) => format!(
+                        "Call add_scale_bar on panel {:?} with lengthUm={um} and positive insetMm.",
+                        f.node_ids
+                    ),
+                    ("NO_BAR", None) => "Re-import microscopy PNG with positive finite calibration.umPerPx (osi-handoff-v2) and attach a scale bar via add_scale_bar.".into(),
+                    (_, Some(um)) => format!(
+                        "Reduce scale bar lengthUm to <= {um} um (or reduce insetMm) so the scale bar fits strictly inside the microscopy panel."
+                    ),
+                    _ => "Ensure microscopy media has finite positive umPerPx + nativePx and choose a positive lengthUm that fits inside the panel bounds.".into(),
+                },
+            }
+        }
+        Rule::Fig010 => {
+            if code == "CREDITS_PRESENT" {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("generate_attribution_credit".into()),
+                    parameter: None,
+                    suggested_value: None,
+                    hint: "Call generate_attribution_credit and include the emitted attribution lines in the manuscript figure legend or Methods.".into(),
+                }
+            } else {
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("generate_attribution_credit".into()),
+                    parameter: Some("attribution".into()),
+                    suggested_value: None,
+                    hint: "Ensure every placed icon references a valid attribution ledger entry with canonical Creative Commons license URL and non-empty modifications_history.".into(),
+                }
+            }
+        }
+        Rule::Fig011 => RemediationHint {
+            auto_fixable: false,
+            tool: Some("refresh_linked_panels".into()),
+            parameter: Some("nodeIds".into()),
+            suggested_value: Some(json!(f.node_ids)),
+            hint: match code {
+                "HASH_MISMATCH_TAMPERED" => "Quarantined media digest mismatch: re-pull or re-ingest the verified panel from its upstream studio via refresh_linked_panels or osi-handoff-v2.".into(),
+                "MISSING_MEDIA" => format!(
+                    "Cached rendition missing: call refresh_linked_panels with nodeIds={:?} or open from a portable .figsmithz archive.",
+                    f.node_ids
+                ),
+                _ => format!(
+                    "Upstream source changed or moved: call refresh_linked_panels with nodeIds={:?} to synchronize SHA-256 provenance.",
+                    f.node_ids
+                ),
+            },
+        },
+        Rule::Fig012 => RemediationHint {
+            auto_fixable: false,
+            tool: Some("refresh_linked_panels".into()),
+            parameter: Some("nodeIds".into()),
+            suggested_value: Some(json!(f.node_ids)),
+            hint: format!(
+                "Resolve upstream scientific QC findings in the producer studio for {:?}, re-export, and call refresh_linked_panels.",
+                f.node_ids
+            ),
+        },
+        Rule::Fig013 => match code {
+            "SCOPE_CROSS_PANEL_ONLY" => RemediationHint {
+                auto_fixable: false,
+                tool: None,
+                parameter: None,
+                suggested_value: None,
+                hint: "Informational: cross-panel dihedral duplication screening completed; run Pixelogy forensic scan for intra-panel splice/seam checks if needed.".into(),
+            },
+            _ => RemediationHint {
+                auto_fixable: false,
+                tool: Some("delete_nodes".into()),
+                parameter: Some("zoomSource".into()),
+                suggested_value: Some(json!(f.node_ids)),
+                hint: format!(
+                    "Duplicate or spliced raster content across {:?}: replace with distinct biological replicate media, or declare zoomSource + strict cropRect if this panel is an intentional zoom inset.",
+                    f.node_ids
+                ),
+            },
+        },
+        Rule::Fig014 => match code {
+            "SIZE" => {
+                let next_dpi = match target.dpi {
+                    Some(d) if d > 450 => 450,
+                    _ => 300,
+                };
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("export_figure".into()),
+                    parameter: Some("target.dpi".into()),
+                    suggested_value: Some(json!(next_dpi)),
+                    hint: format!(
+                        "Reduce export target.dpi to {next_dpi} (or export vector PDF/SVG) to stay under the preset byte budget."
+                    ),
+                }
+            }
+            "STEPPED_DOWN" => RemediationHint {
+                auto_fixable: false,
+                tool: None,
+                parameter: Some("target.dpi".into()),
+                suggested_value: metric_val("dpi").map(|d| json!(d as u32)),
+                hint: "Export automatically stepped down DPI to satisfy the venue file-size cap; verify small labels remain sharp at the stepped-down DPI.".into(),
+            },
+            _ => {
+                let suggested_target = if doc.journal_preset == Preset::PlosPace {
+                    json!({"format": "tiff", "dpi": 300})
+                } else if target.is_raster() {
+                    json!({"format": target.format, "dpi": spec.min_dpi.max(300)})
+                } else {
+                    json!({"format": target.format, "dpi": null})
+                };
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("export_figure".into()),
+                    parameter: Some("target".into()),
+                    suggested_value: Some(suggested_target.clone()),
+                    hint: format!(
+                        "Use preset-compliant export target {} (for plos-pace, also ensure white artboard background and 300/450/600 DPI TIFF).",
+                        suggested_target
+                    ),
+                }
+            }
+        },
+        Rule::Fig015 => match code {
+            "DISTORTION" => {
+                let undistorted_h = first_nid.and_then(|nid| {
+                    let SceneNode::LinkedPanel(p) = doc.nodes.get(nid)? else { return None };
+                    let src = doc.provenance.get(&p.source_id)?;
+                    let ev = src.current()?;
+                    let (nw, nh) = match ev.media.native_px {
+                        Some([w, h]) => (w as f64, h as f64),
+                        None => (src.render.width_mm, src.render.height_mm),
+                    };
+                    let (sx, sy) = axis_scales(doc, tree, geom, nid);
+                    let (cw, ch) = crop_of(p);
+                    if nw > 0.0 && nh > 0.0 && cw > 0.0 && ch > 0.0 && sy > 0.0 {
+                        let v = round_dp((p.width_mm * nh * ch * sx) / (nw * cw * sy), 3);
+                        (v.is_finite() && v > 0.0).then_some(v)
+                    } else {
+                        None
+                    }
+                });
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("update_node".into()),
+                    parameter: Some("heightMm".into()),
+                    suggested_value: undistorted_h.map(|v| json!(v)),
+                    hint: match undistorted_h {
+                        Some(h) => format!(
+                            "Set plot panel heightMm={h} mm (or re-render upstream at exact panel dimensions) so aspect distortion <= 3%."
+                        ),
+                        None => "Restore positive finite aspect-locked widthMm/heightMm on the plot panel (distortion <= 3%).".into(),
+                    },
+                }
+            }
+            "CROSSINGS" => RemediationHint {
+                auto_fixable: false,
+                tool: Some("connect_nodes".into()),
+                parameter: Some("route".into()),
+                suggested_value: Some(json!("orthogonal")),
+                hint: "Reorder pathway nodes along their signaling flow or switch connectors to route=\"orthogonal\" so per-panel edge crossings <= 4.".into(),
+            },
+            _ => {
+                let mut visible_panels: Vec<(Id, BoxMm, String)> = Vec::new();
+                for nid in &tree.order {
+                    if !tree.effective_visible(doc, nid) {
+                        continue;
+                    }
+                    if let Some(SceneNode::Group(g)) = doc.nodes.get(nid) {
+                        if let Some(p) = &g.panel {
+                            if let Some(tf) = geom.world.get(nid) {
+                                visible_panels.push((nid.clone(), tf.map_box(&p.frame), p.letter.clone()));
+                            }
+                        }
+                    }
+                }
+                let boxes: Vec<(Id, BoxMm)> = visible_panels.iter().map(|p| (p.0.clone(), p.1)).collect();
+                let order_ids = panel_reading_order(&boxes);
+                let expected_refs: Vec<String> = order_ids
+                    .iter()
+                    .filter_map(|id| visible_panels.iter().find(|p| &p.0 == id).map(|p| p.2.clone()))
+                    .collect();
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: None,
+                    parameter: Some("captionPanelRefs".into()),
+                    suggested_value: Some(json!(expected_refs)),
+                    hint: format!(
+                        "Update captionPanelRefs to match visible unique panel letters {:?} 1:1.",
+                        expected_refs
+                    ),
+                }
+            }
+        },
     }
 }

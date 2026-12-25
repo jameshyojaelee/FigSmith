@@ -271,7 +271,7 @@ fn build_provider_args(
             if let Some(e) = clean_effort {
                 let mapped = if e == "max" { "xhigh" } else { e.as_str() };
                 a.push("-c".to_owned());
-                a.push(format!("model_reasoning_effort={mapped}"));
+                a.push(format!("model_reasoning_effort=\"{mapped}\""));
             }
             a
         }
@@ -336,6 +336,15 @@ pub fn run_prompt_with_effort(
         return Err(Failure::new(FailureCode::PrivacyPixelRedacted, "/prompt"));
     }
 
+    let gemini_effort_note = if provider == CopilotProvider::Gemini {
+        effort
+            .map(str::trim)
+            .filter(|e| !e.is_empty())
+            .map(|e| format!("note: Gemini CLI does not expose a reasoning-effort flag; effort '{e}' ignored.\n"))
+    } else {
+        None
+    };
+
     let args = build_provider_args(provider, model, effort)?;
     let bin = find_provider_binary(provider, extra_dirs)
         .ok_or_else(|| Failure::new(FailureCode::Unavailable, "/provider"))?;
@@ -348,7 +357,7 @@ pub fn run_prompt_with_effort(
             dry_run: true,
             exit_code: None,
             stdout: String::new(),
-            stderr: String::new(),
+            stderr: gemini_effort_note.unwrap_or_default(),
         });
     }
 
@@ -436,12 +445,19 @@ pub fn run_prompt_with_effort(
     if let Some(h) = stdin_handle {
         let _ = h.join();
     }
-    let stdout = stdout_handle
-        .and_then(|h| h.join().ok())
-        .unwrap_or_default();
-    let stderr = stderr_handle
-        .and_then(|h| h.join().ok())
-        .unwrap_or_default();
+    let stdout = redact_cli_secrets(
+        &stdout_handle
+            .and_then(|h| h.join().ok())
+            .unwrap_or_default(),
+    );
+    let mut stderr = redact_cli_secrets(
+        &stderr_handle
+            .and_then(|h| h.join().ok())
+            .unwrap_or_default(),
+    );
+    if let Some(note) = gemini_effort_note {
+        stderr = format!("{note}{stderr}");
+    }
 
     Ok(CopilotRunReport {
         provider,
@@ -452,4 +468,123 @@ pub fn run_prompt_with_effort(
         stdout,
         stderr,
     })
+}
+
+/// Redact accidental API keys, bearer tokens, and secret assignments from captured CLI output (`P2-FS-4`).
+pub fn redact_cli_secrets(input: &str) -> String {
+    fn is_token_char(b: u8) -> bool {
+        b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b'+')
+    }
+
+    let mut s = input.to_string();
+
+    // 1. Redact `Bearer <token>` (case-insensitive, advancing cursor across all occurrences).
+    let mut search_from = 0usize;
+    while search_from < s.len() {
+        let lower = s[search_from..].to_ascii_lowercase();
+        let Some(rel) = lower.find("bearer ") else {
+            break;
+        };
+        let pos = search_from + rel;
+        let tok_start = pos + 7;
+        let bytes = s.as_bytes();
+        let mut tok_end = tok_start;
+        while tok_end < bytes.len() && is_token_char(bytes[tok_end]) {
+            tok_end += 1;
+        }
+        if tok_end > tok_start {
+            s.replace_range(pos..tok_end, "Bearer [REDACTED]");
+            search_from = pos + "Bearer [REDACTED]".len();
+        } else {
+            search_from = tok_start;
+        }
+    }
+
+    // 2. Redact known provider API key prefixes (`sk-`, `AIza`, `ghp_`, `github_pat_`, `xoxb-`, `xoxp-`).
+    for (prefix, min_tail) in [
+        ("sk-ant-", 8usize),
+        ("sk-proj-", 8),
+        ("sk-", 16),
+        ("AIza", 20),
+        ("ghp_", 16),
+        ("github_pat_", 16),
+        ("xoxb-", 12),
+        ("xoxp-", 12),
+    ] {
+        let mut search_from = 0usize;
+        while let Some(rel) = s[search_from..].find(prefix) {
+            let start = search_from + rel;
+            let bytes = s.as_bytes();
+            let mut end = start + prefix.len();
+            while end < bytes.len() && is_token_char(bytes[end]) {
+                end += 1;
+            }
+            if end - (start + prefix.len()) >= min_tail {
+                s.replace_range(start..end, "[REDACTED_SECRET]");
+                search_from = start + "[REDACTED_SECRET]".len();
+            } else {
+                search_from = end;
+            }
+        }
+    }
+
+    // 3. Redact key-value assignments like `OPENAI_API_KEY=...`, `ANTHROPIC_API_KEY: ...`, `api_key=...`.
+    for key in [
+        "openai_api_key",
+        "anthropic_api_key",
+        "gemini_api_key",
+        "google_api_key",
+        "api_key",
+        "apikey",
+        "access_token",
+    ] {
+        let mut search_from = 0usize;
+        while search_from < s.len() {
+            let lower = s[search_from..].to_ascii_lowercase();
+            let Some(rel) = lower.find(key) else {
+                break;
+            };
+            let k_start = search_from + rel;
+            let after_k = k_start + key.len();
+            let bytes = s.as_bytes();
+            let mut p = after_k;
+            while p < bytes.len() && (bytes[p] == b' ' || bytes[p] == b'\t') {
+                p += 1;
+            }
+            if p < bytes.len() && (bytes[p] == b'=' || bytes[p] == b':') {
+                p += 1;
+                while p < bytes.len() && (bytes[p] == b' ' || bytes[p] == b'\t') {
+                    p += 1;
+                }
+                let quote = if p < bytes.len() && (bytes[p] == b'"' || bytes[p] == b'\'') {
+                    let q = bytes[p];
+                    p += 1;
+                    Some(q)
+                } else {
+                    None
+                };
+                let val_start = p;
+                while p < bytes.len() {
+                    if let Some(q) = quote {
+                        if bytes[p] == q {
+                            break;
+                        }
+                    } else if bytes[p].is_ascii_whitespace()
+                        || matches!(bytes[p], b',' | b';' | b'"' | b'\'')
+                    {
+                        break;
+                    }
+                    p += 1;
+                }
+                if p > val_start && !s[val_start..p].starts_with("[REDACTED") {
+                    s.replace_range(val_start..p, "[REDACTED]");
+                    search_from = val_start + "[REDACTED]".len();
+                    continue;
+                }
+            }
+            search_from = after_k;
+        }
+    }
+
+    s
 }

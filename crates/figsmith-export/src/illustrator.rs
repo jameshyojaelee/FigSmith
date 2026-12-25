@@ -927,6 +927,11 @@ fn collect_declared_tokens(svg: &str) -> BTreeMap<String, String> {
     out
 }
 
+fn has_forbidden_css_var_char(v: &str) -> bool {
+    v.chars()
+        .any(|c| matches!(c, '<' | '>' | '"' | '\'' | '\0' | '\r' | '\n'))
+}
+
 /// Replace all `var(--token)` / `var(--token, fallback)` references with literal values.
 fn flatten_css_vars(svg: &str) -> Result<String, String> {
     let mut tokens = collect_declared_tokens(svg);
@@ -949,9 +954,9 @@ fn flatten_css_vars(svg: &str) -> Result<String, String> {
     }
 
     for (name, val) in &tokens {
-        if val.contains('<') || val.contains('>') {
+        if has_forbidden_css_var_char(val) {
             return Err(format!(
-                "CSS custom property '--{name}' contains forbidden XML angle bracket"
+                "CSS custom property '--{name}' contains forbidden XML delimiter (<, >, quote, newline, or NUL)"
             ));
         }
     }
@@ -1014,17 +1019,17 @@ fn replace_vars_once(
         let key = name.trim_start_matches("--");
         match (tokens.get(key), fallback) {
             (Some(v), _) => {
-                if v.contains('<') || v.contains('>') {
+                if has_forbidden_css_var_char(v) {
                     return Err(format!(
-                        "CSS custom property '--{key}' contains forbidden XML angle bracket"
+                        "CSS custom property '--{key}' contains forbidden XML delimiter"
                     ));
                 }
                 push_checked(&mut out, v, max_len)?;
             }
             (None, Some(f)) => {
-                if f.contains('<') || f.contains('>') {
+                if has_forbidden_css_var_char(f) {
                     return Err(format!(
-                        "CSS var() fallback for '{name}' contains forbidden XML angle bracket"
+                        "CSS var() fallback for '{name}' contains forbidden XML delimiter"
                     ));
                 }
                 push_checked(&mut out, f, max_len)?;

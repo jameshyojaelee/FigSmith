@@ -398,11 +398,64 @@ impl FigSmithMcpServer {
     /// - Standard MCP methods (`initialize`, `ping`, `tools/*`, `prompts/*`, `resources/*`)
     ///   execute directly against the real 34-tool `Harness` and return `(200, Some(response))`.
     pub fn handle_jsonrpc_value(&self, req: &Value) -> (u16, Option<Value>) {
-        let Some(id) = req.get("id").cloned() else {
+        let invalid_req = |id: Value, msg: &str| -> (u16, Option<Value>) {
+            (
+                200,
+                Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "error": {
+                        "code": -32600,
+                        "message": msg,
+                    },
+                })),
+            )
+        };
+
+        let Some(obj) = req.as_object() else {
+            return invalid_req(Value::Null, "Invalid Request: expected JSON-RPC 2.0 object");
+        };
+
+        let safe_id = match obj.get("id") {
+            None => Value::Null,
+            Some(v) if v.is_string() || v.is_number() || v.is_null() => v.clone(),
+            Some(_) => {
+                return invalid_req(
+                    Value::Null,
+                    "Invalid Request: id must be a string, number, or null",
+                );
+            }
+        };
+
+        if obj.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
+            return invalid_req(safe_id, "Invalid Request: jsonrpc must equal \"2.0\"");
+        }
+
+        let Some(method) = obj
+            .get("method")
+            .and_then(Value::as_str)
+            .filter(|m| !m.is_empty())
+        else {
+            return invalid_req(
+                safe_id,
+                "Invalid Request: method must be a non-empty string",
+            );
+        };
+
+        let params = obj.get("params");
+        if let Some(p) = params {
+            if !(p.is_object() || p.is_array() || p.is_null()) {
+                return invalid_req(
+                    safe_id,
+                    "Invalid Request: params must be an object or array",
+                );
+            }
+        }
+
+        // Valid JSON-RPC 2.0 notification (omitted `id` key): return 202 Accepted with empty body.
+        let Some(id) = obj.get("id").cloned() else {
             return (202, None);
         };
-        let method = req.get("method").and_then(Value::as_str).unwrap_or("");
-        let params = req.get("params");
 
         let ok = |result: Value| -> (u16, Option<Value>) {
             (

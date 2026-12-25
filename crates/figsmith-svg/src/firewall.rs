@@ -1,5 +1,9 @@
+use base64::Engine as _;
 use std::collections::{HashMap, HashSet};
 use thiserror::Error;
+
+const MAX_EMBEDDED_RASTER_BYTES: usize = 32 * 1024 * 1024; // 32 MiB
+const MAX_EMBEDDED_RASTER_PIXELS: u64 = 64_000_000; // 64 MP
 
 /// Security firewall limits per SVG_STYLE_CONTRACT.md & Ruling R-16.
 #[derive(Debug, Clone)]
@@ -65,6 +69,7 @@ const FORBIDDEN_ELEMENTS: &[&str] = &[
     "iframe",
     "object",
     "embed",
+    "applet",
     "audio",
     "video",
     "animate",
@@ -83,45 +88,162 @@ const STRIPPABLE_EDITOR_ELEMENTS: &[&str] = &[
     "pgfref",
 ];
 
-/// Fail closed if a stripped metadata/editor block conceals any forbidden active element or
-/// script URI scheme (`P0-FS-2`).
+fn is_xml_name_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.')
+}
+
+/// Fail closed if a stripped metadata/editor block conceals any forbidden active element,
+/// `<style>`, `<use>`, inline `on*=` event handler, or script URI scheme (`P0-FS-2`).
 fn reject_forbidden_in_raw_block(block: &str) -> Result<(), FirewallError> {
-    let lower = block.to_ascii_lowercase();
-    for tag in FORBIDDEN_ELEMENTS {
-        let pat = format!("<{tag}");
-        let mut cursor = lower.as_str();
-        while let Some(pos) = cursor.find(&pat) {
-            let after = cursor.as_bytes().get(pos + pat.len()).copied();
-            if matches!(
-                after,
-                None | Some(b'>')
-                    | Some(b'/')
-                    | Some(b' ')
-                    | Some(b'\t')
-                    | Some(b'\n')
-                    | Some(b'\r')
-            ) {
-                return Err(FirewallError::ForbiddenElement((*tag).to_string()));
+    let bytes = block.as_bytes();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] == b'<' {
+            if bytes[i..].starts_with(b"<!--") {
+                if let Some(end) = block[i + 4..].find("-->") {
+                    i += 4 + end + 3;
+                    continue;
+                } else {
+                    return Err(FirewallError::XmlParse(
+                        "unclosed XML comment inside metadata block".to_string(),
+                    ));
+                }
             }
-            cursor = &cursor[pos + pat.len()..];
+            if bytes[i..].starts_with(b"<![CDATA[") {
+                if let Some(end) = block[i + 9..].find("]]>") {
+                    let cdata = &block[i + 9..i + 9 + end];
+                    let compact_cdata: String = cdata
+                        .chars()
+                        .filter(|c| !c.is_ascii_whitespace() && !c.is_ascii_control())
+                        .map(|c| c.to_ascii_lowercase())
+                        .collect();
+                    if compact_cdata.contains("javascript:") || compact_cdata.contains("vbscript:") {
+                        return Err(FirewallError::UnsafeUriOrHandler {
+                            attr: "<metadata>".to_string(),
+                            detail: "script URI scheme forbidden inside metadata CDATA".to_string(),
+                        });
+                    }
+                    i += 9 + end + 3;
+                    continue;
+                } else {
+                    return Err(FirewallError::XmlParse(
+                        "unclosed CDATA section inside metadata block".to_string(),
+                    ));
+                }
+            }
+
+            // Parse `<` + optional `/` + optional `prefix:` + `localname`.
+            let mut j = i + 1;
+            if j < bytes.len() && bytes[j] == b'/' {
+                j += 1;
+            }
+            let name_start = j;
+            while j < bytes.len() && (is_xml_name_byte(bytes[j]) || bytes[j] == b':') {
+                j += 1;
+            }
+            if j > name_start {
+                let raw_qname = &block[name_start..j];
+                let local = raw_qname
+                    .rsplit_once(':')
+                    .map(|(_, l)| l)
+                    .unwrap_or(raw_qname)
+                    .to_ascii_lowercase();
+                if FORBIDDEN_ELEMENTS.contains(&local.as_str())
+                    || local == "style"
+                    || local == "use"
+                {
+                    return Err(FirewallError::ForbiddenElement(local));
+                }
+
+                // Scan attributes of opening tag up to unquoted `>`, rejecting `on*=` handlers.
+                let mut k = j;
+                let mut quote: Option<u8> = None;
+                while k < bytes.len() {
+                    let ch = bytes[k];
+                    if let Some(q) = quote {
+                        if ch == q {
+                            quote = None;
+                        }
+                        k += 1;
+                        continue;
+                    }
+                    if ch == b'"' || ch == b'\'' {
+                        quote = Some(ch);
+                        k += 1;
+                        continue;
+                    }
+                    if ch == b'>' {
+                        k += 1;
+                        break;
+                    }
+                    if is_xml_name_byte(ch) {
+                        let attr_start = k;
+                        while k < bytes.len() && (is_xml_name_byte(bytes[k]) || bytes[k] == b':') {
+                            k += 1;
+                        }
+                        let attr_qname = &block[attr_start..k];
+                        let attr_local = attr_qname
+                            .rsplit_once(':')
+                            .map(|(_, l)| l)
+                            .unwrap_or(attr_qname);
+                        let mut eq_pos = k;
+                        while eq_pos < bytes.len() && bytes[eq_pos].is_ascii_whitespace() {
+                            eq_pos += 1;
+                        }
+                        if eq_pos < bytes.len()
+                            && bytes[eq_pos] == b'='
+                            && attr_local.len() > 2
+                            && attr_local.as_bytes()[..2].eq_ignore_ascii_case(b"on")
+                            && attr_local.as_bytes()[2].is_ascii_alphabetic()
+                        {
+                            return Err(FirewallError::UnsafeUriOrHandler {
+                                attr: attr_qname.to_string(),
+                                detail: "inline event handler forbidden inside metadata block"
+                                    .to_string(),
+                            });
+                        }
+                        continue;
+                    }
+                    k += 1;
+                }
+                if quote.is_some() {
+                    return Err(FirewallError::XmlParse(
+                        "unclosed attribute quote inside metadata block".to_string(),
+                    ));
+                }
+                i = k;
+                continue;
+            }
         }
+        i += 1;
     }
-    if lower.contains("javascript:") || lower.contains("vbscript:") {
+
+    let compact: String = block
+        .chars()
+        .filter(|c| !c.is_ascii_whitespace() && !c.is_ascii_control())
+        .map(|c| c.to_ascii_lowercase())
+        .collect();
+    if compact.contains("javascript:")
+        || compact.contains("vbscript:")
+        || compact.contains("data:text/html")
+        || compact.contains("data:image/svg+xml")
+    {
         return Err(FirewallError::UnsafeUriOrHandler {
             attr: "<metadata>".to_string(),
-            detail: "script URI scheme forbidden inside metadata block".to_string(),
+            detail: "script or active URI scheme forbidden inside metadata block".to_string(),
         });
     }
     Ok(())
 }
 
-/// Recursively scan a strippable editor subtree (e.g. `<metadata>`, `<i:pgf>`) so forbidden
-/// active elements or inline `on*` event handlers can never hide inside skipped nodes (`P0-FS-2`).
+/// Recursively scan a strippable editor subtree (e.g. `<metadata>`, `<i:pgf>`, `<inkscape:*>`) so
+/// forbidden active elements, `<style>`, `<use>`, or inline `on*` event handlers can never hide
+/// inside skipped nodes (`P0-FS-2`).
 fn scan_strippable_subtree_for_forbidden(root: roxmltree::Node<'_, '_>) -> Result<(), FirewallError> {
     let mut stack = vec![root];
     while let Some(node) = stack.pop() {
         let tag_l = node.tag_name().name().to_ascii_lowercase();
-        if FORBIDDEN_ELEMENTS.contains(&tag_l.as_str()) {
+        if FORBIDDEN_ELEMENTS.contains(&tag_l.as_str()) || tag_l == "style" || tag_l == "use" {
             return Err(FirewallError::ForbiddenElement(tag_l));
         }
         for attr in node.attributes() {
@@ -132,6 +254,8 @@ fn scan_strippable_subtree_for_forbidden(root: roxmltree::Node<'_, '_>) -> Resul
                     detail: "inline event handler forbidden inside metadata subtree".to_string(),
                 });
             }
+            let compact = strip_css_comments_and_ws(attr.value(), name, false)?;
+            check_active_schemes(&compact, name)?;
         }
         for child in node.children().filter(|c| c.is_element()) {
             stack.push(child);
@@ -329,12 +453,353 @@ fn check_active_schemes(compact: &str, attr_name: &str) -> Result<(), FirewallEr
     Ok(())
 }
 
+/// Decode, verify pixel bounds + image integrity, and strip metadata chunks/markers from an
+/// allowed embedded raster `data:image/png;base64,...` or `data:image/jpeg;base64,...` URI (`P0-FS-2`).
+fn sanitize_embedded_raster_data_uri(raw_uri: &str) -> Result<String, FirewallError> {
+    let trimmed = raw_uri.trim();
+    let lower_prefix = trimmed
+        .as_bytes()
+        .iter()
+        .take(24)
+        .map(|b| b.to_ascii_lowercase())
+        .collect::<Vec<u8>>();
+    let (is_png, b64_part) = if lower_prefix.starts_with(b"data:image/png;base64,") {
+        (true, &trimmed[22..])
+    } else if lower_prefix.starts_with(b"data:image/jpeg;base64,") {
+        (false, &trimmed[23..])
+    } else {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "only data:image/png;base64, and data:image/jpeg;base64, are permitted".to_string(),
+        ));
+    };
+
+    let clean_b64: Vec<u8> = b64_part
+        .bytes()
+        .filter(|b| !b.is_ascii_whitespace())
+        .collect();
+    if clean_b64.is_empty() || clean_b64.len() > (MAX_EMBEDDED_RASTER_BYTES / 3) * 4 + 4 {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "empty or oversized base64 embedded raster payload".to_string(),
+        ));
+    }
+    let decoded = base64::engine::general_purpose::STANDARD
+        .decode(&clean_b64)
+        .map_err(|e| FirewallError::EmbeddedRasterDisallowed(format!("invalid base64: {e}")))?;
+    if decoded.len() > MAX_EMBEDDED_RASTER_BYTES {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "decoded embedded raster exceeds 32 MiB".to_string(),
+        ));
+    }
+
+    if is_png {
+        let stripped = validate_and_strip_png(&decoded)?;
+        Ok(format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(&stripped)
+        ))
+    } else {
+        let stripped = validate_and_strip_jpeg(&decoded)?;
+        Ok(format!(
+            "data:image/jpeg;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(&stripped)
+        ))
+    }
+}
+
+fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
+    const PNG_SIG: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+    if bytes.len() < 33 || bytes[..8] != PNG_SIG {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "invalid PNG signature".to_string(),
+        ));
+    }
+    let mut out = Vec::with_capacity(bytes.len());
+    out.extend_from_slice(&PNG_SIG);
+
+    let mut pos = 8usize;
+    let mut saw_ihdr = false;
+    let mut saw_idat = false;
+    let mut saw_iend = false;
+
+    while pos < bytes.len() {
+        if saw_iend {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "trailing bytes after PNG IEND chunk".to_string(),
+            ));
+        }
+        if pos + 12 > bytes.len() {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "truncated PNG chunk header".to_string(),
+            ));
+        }
+        let len = u32::from_be_bytes([bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]])
+            as usize;
+        let ctype = [
+            bytes[pos + 4],
+            bytes[pos + 5],
+            bytes[pos + 6],
+            bytes[pos + 7],
+        ];
+        if !ctype.iter().all(|b| b.is_ascii_alphabetic()) {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "invalid PNG chunk type".to_string(),
+            ));
+        }
+        let chunk_end = pos
+            .checked_add(12)
+            .and_then(|v| v.checked_add(len))
+            .ok_or_else(|| {
+                FirewallError::EmbeddedRasterDisallowed("PNG chunk length overflow".to_string())
+            })?;
+        if chunk_end > bytes.len() {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "truncated PNG chunk payload".to_string(),
+            ));
+        }
+        let data = &bytes[pos + 8..pos + 8 + len];
+        let expected_crc = u32::from_be_bytes([
+            bytes[pos + 8 + len],
+            bytes[pos + 9 + len],
+            bytes[pos + 10 + len],
+            bytes[pos + 11 + len],
+        ]);
+        let mut hasher = crc32fast::Hasher::new();
+        hasher.update(&ctype);
+        hasher.update(data);
+        if hasher.finalize() != expected_crc {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "PNG chunk CRC32 mismatch".to_string(),
+            ));
+        }
+
+        if !saw_ihdr {
+            if &ctype != b"IHDR" || len != 13 {
+                return Err(FirewallError::EmbeddedRasterDisallowed(
+                    "PNG must start with 13-byte IHDR chunk".to_string(),
+                ));
+            }
+            let w = u32::from_be_bytes([data[0], data[1], data[2], data[3]]);
+            let h = u32::from_be_bytes([data[4], data[5], data[6], data[7]]);
+            if w == 0 || h == 0 || (w as u64) * (h as u64) > MAX_EMBEDDED_RASTER_PIXELS {
+                return Err(FirewallError::EmbeddedRasterDisallowed(format!(
+                    "PNG dimensions {w}x{h} invalid or exceed {MAX_EMBEDDED_RASTER_PIXELS} pixels"
+                )));
+            }
+            saw_ihdr = true;
+        } else if &ctype == b"IHDR" {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "duplicate PNG IHDR chunk".to_string(),
+            ));
+        }
+
+        if &ctype == b"IDAT" {
+            saw_idat = true;
+        }
+        if &ctype == b"IEND" {
+            if len != 0 {
+                return Err(FirewallError::EmbeddedRasterDisallowed(
+                    "non-empty PNG IEND chunk".to_string(),
+                ));
+            }
+            saw_iend = true;
+        }
+
+        // Allowlist strictly essential pixel/color/DPI chunks; strip tEXt, zTXt, iTXt, eXIf, tIME, XMP, etc.
+        let keep = matches!(
+            &ctype,
+            b"IHDR"
+                | b"PLTE"
+                | b"tRNS"
+                | b"gAMA"
+                | b"cHRM"
+                | b"sRGB"
+                | b"pHYs"
+                | b"sBIT"
+                | b"bKGD"
+                | b"IDAT"
+                | b"IEND"
+        );
+        if keep {
+            out.extend_from_slice(&bytes[pos..chunk_end]);
+        }
+        pos = chunk_end;
+    }
+
+    if !saw_ihdr || !saw_idat || !saw_iend {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "incomplete PNG stream".to_string(),
+        ));
+    }
+
+    // Full zlib/IDAT decode verification to block corrupted or malformed deflate payloads.
+    if tiny_skia::Pixmap::decode_png(&out).is_err() {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "PNG pixel stream decode failed".to_string(),
+        ));
+    }
+
+    Ok(out)
+}
+
+fn validate_and_strip_jpeg(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
+    if bytes.len() < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "invalid JPEG SOI signature".to_string(),
+        ));
+    }
+    let mut out = Vec::with_capacity(bytes.len());
+    out.extend_from_slice(&[0xFF, 0xD8]);
+
+    let mut pos = 2usize;
+    let mut saw_sof = false;
+    let mut saw_sos = false;
+    let mut saw_eoi = false;
+
+    while pos < bytes.len() {
+        if bytes[pos] != 0xFF {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "corrupt JPEG marker alignment".to_string(),
+            ));
+        }
+        while pos < bytes.len() && bytes[pos] == 0xFF {
+            pos += 1;
+        }
+        if pos >= bytes.len() {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "truncated JPEG marker".to_string(),
+            ));
+        }
+        let marker = bytes[pos];
+        pos += 1;
+
+        match marker {
+            0x00 => {
+                return Err(FirewallError::EmbeddedRasterDisallowed(
+                    "unexpected stuffed 0xFF00 outside scan".to_string(),
+                ));
+            }
+            0xD9 => {
+                // EOI: write and stop (drops any trailing bytes appended after EOI).
+                out.extend_from_slice(&[0xFF, 0xD9]);
+                saw_eoi = true;
+                break;
+            }
+            0x01 | 0xD0..=0xD7 => {
+                out.extend_from_slice(&[0xFF, marker]);
+            }
+            _ => {
+                if pos + 2 > bytes.len() {
+                    return Err(FirewallError::EmbeddedRasterDisallowed(
+                        "truncated JPEG segment length".to_string(),
+                    ));
+                }
+                let seg_len = u16::from_be_bytes([bytes[pos], bytes[pos + 1]]) as usize;
+                if seg_len < 2 || pos + seg_len > bytes.len() {
+                    return Err(FirewallError::EmbeddedRasterDisallowed(
+                        "invalid JPEG segment length".to_string(),
+                    ));
+                }
+                let seg_data = &bytes[pos + 2..pos + seg_len];
+
+                let is_sof = matches!(
+                    marker,
+                    0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF
+                );
+                if is_sof {
+                    if seg_data.len() < 6 {
+                        return Err(FirewallError::EmbeddedRasterDisallowed(
+                            "truncated JPEG SOF segment".to_string(),
+                        ));
+                    }
+                    let h = u16::from_be_bytes([seg_data[1], seg_data[2]]) as u32;
+                    let w = u16::from_be_bytes([seg_data[3], seg_data[4]]) as u32;
+                    let comps = seg_data[5];
+                    if w == 0
+                        || h == 0
+                        || !(1..=4).contains(&comps)
+                        || (w as u64) * (h as u64) > MAX_EMBEDDED_RASTER_PIXELS
+                    {
+                        return Err(FirewallError::EmbeddedRasterDisallowed(format!(
+                            "JPEG dimensions {w}x{h} (components={comps}) invalid or exceed {MAX_EMBEDDED_RASTER_PIXELS} pixels"
+                        )));
+                    }
+                    saw_sof = true;
+                }
+
+                // Strip COM (0xFE) and APP1..APP15 (0xE1..=0xEF: EXIF, XMP, IPTC, Photoshop, ICC).
+                let strip = marker == 0xFE || (0xE1..=0xEF).contains(&marker);
+                if !strip {
+                    out.extend_from_slice(&[0xFF, marker]);
+                    out.extend_from_slice(&bytes[pos..pos + seg_len]);
+                }
+                pos += seg_len;
+
+                if marker == 0xDA {
+                    if !saw_sof {
+                        return Err(FirewallError::EmbeddedRasterDisallowed(
+                            "JPEG SOS encountered before SOF".to_string(),
+                        ));
+                    }
+                    saw_sos = true;
+                    // Copy entropy-coded scan stream until the next non-stuffed, non-RST marker.
+                    let scan_start = pos;
+                    while pos < bytes.len() {
+                        if bytes[pos] == 0xFF {
+                            let ff_pos = pos;
+                            let mut k = pos + 1;
+                            while k < bytes.len() && bytes[k] == 0xFF {
+                                k += 1;
+                            }
+                            if k >= bytes.len() {
+                                return Err(FirewallError::EmbeddedRasterDisallowed(
+                                    "truncated JPEG entropy stream".to_string(),
+                                ));
+                            }
+                            let m = bytes[k];
+                            if m == 0x00 || (0xD0..=0xD7).contains(&m) {
+                                pos = k + 1;
+                                continue;
+                            }
+                            // Real marker begins at ff_pos.
+                            out.extend_from_slice(&bytes[scan_start..ff_pos]);
+                            pos = ff_pos;
+                            break;
+                        }
+                        pos += 1;
+                    }
+                    if pos >= bytes.len() && !saw_eoi {
+                        return Err(FirewallError::EmbeddedRasterDisallowed(
+                            "unterminated JPEG scan (missing EOI)".to_string(),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
+    if !saw_sof || !saw_sos || !saw_eoi {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "incomplete JPEG stream".to_string(),
+        ));
+    }
+
+    // Verify full JPEG decode via pure-Rust zune-jpeg.
+    let mut decoder = zune_jpeg::JpegDecoder::new(std::io::Cursor::new(&out));
+    if decoder.decode().is_err() {
+        return Err(FirewallError::EmbeddedRasterDisallowed(
+            "JPEG entropy stream decode failed".to_string(),
+        ));
+    }
+
+    Ok(out)
+}
+
 fn check_attribute_safety(
     tag_l: &str,
     attr_name: &str,
     attr_val: &str,
     allow_embedded_raster: bool,
-) -> Result<(), FirewallError> {
+) -> Result<Option<String>, FirewallError> {
     if attr_name.len() > 2 && attr_name.as_bytes()[..2].eq_ignore_ascii_case(b"on") {
         return Err(FirewallError::UnsafeUriOrHandler {
             attr: attr_name.to_string(),
@@ -382,9 +847,13 @@ fn check_attribute_safety(
                 detail: "only internal #fragment references are allowed in href/src".to_string(),
             });
         }
+        if is_allowed_raster {
+            let clean_uri = sanitize_embedded_raster_data_uri(raw_trim)?;
+            return Ok(Some(clean_uri));
+        }
     }
 
-    Ok(())
+    Ok(None)
 }
 
 /// Inspect `<style>` element CSS text for `@import`, script URIs, and external `url(...)` /
@@ -403,10 +872,40 @@ fn check_style_text_safety(css_text: &str) -> Result<(), FirewallError> {
     Ok(())
 }
 
+/// Scan from `tag_start` (`<`) to the closing `>` of an XML opening tag, respecting single and
+/// double quotes so `>` inside an attribute value cannot terminate the opening tag early.
+fn find_opening_tag_end(bytes: &[u8], tag_start: usize, open_pat: &str) -> Result<(usize, bool), FirewallError> {
+    let mut k = tag_start;
+    let mut quote: Option<u8> = None;
+    while k < bytes.len() {
+        let b = bytes[k];
+        if let Some(q) = quote {
+            if b == q {
+                quote = None;
+            }
+            k += 1;
+            continue;
+        }
+        if b == b'"' || b == b'\'' {
+            quote = Some(b);
+            k += 1;
+            continue;
+        }
+        if b == b'>' {
+            let is_self_close = k > tag_start && bytes[k - 1] == b'/';
+            return Ok((k, is_self_close));
+        }
+        k += 1;
+    }
+    Err(FirewallError::XmlParse(format!(
+        "unclosed {open_pat} opening tag"
+    )))
+}
+
 /// Single-pass O(N) pre-strip of harmless external-only W3C SVG `<!DOCTYPE svg ...>` header
 /// (at most one DOCTYPE; strictly rejecting ANY `<!ENTITY`, `<!ELEMENT`, `<!ATTLIST`, or internal
 /// DTD subset `[...]`) and huge Adobe Illustrator `<metadata>` / `<i:pgf>` / `<i:pgfRef>` bloat
-/// before `roxmltree` parses (SEC-12).
+/// before `roxmltree` parses (SEC-12, `P0-FS-2`).
 fn prestrip_safe_metadata(raw: &str, max_raw_bytes: usize) -> Result<String, FirewallError> {
     // Hard pre-strip cap to prevent OOM on gigantic hostile payloads before metadata stripping.
     let prestrip_cap = max_raw_bytes.saturating_mul(8).max(16 * 1024 * 1024);
@@ -434,6 +933,27 @@ fn prestrip_safe_metadata(raw: &str, max_raw_bytes: usize) -> Result<String, Fir
         if bytes[i] == b'<' {
             let next_b = bytes.get(i + 1).copied();
             if next_b == Some(b'!') {
+                // Skip XML comments verbatim so commented-out `<metadata>` can NEVER start
+                // stripping and erasing subsequent `<style>` / `<use>` elements (`P0-FS-2`).
+                if bytes[i..].starts_with(b"<!--") {
+                    let Some(end_rel) = raw[i + 4..].find("-->") else {
+                        return Err(FirewallError::XmlParse("unclosed XML comment".to_string()));
+                    };
+                    let end = i + 4 + end_rel + 3;
+                    out.push_str(&raw[i..end]);
+                    i = end;
+                    continue;
+                }
+                if bytes[i..].starts_with(b"<![CDATA[") {
+                    let Some(end_rel) = raw[i + 9..].find("]]>") else {
+                        return Err(FirewallError::XmlParse("unclosed CDATA section".to_string()));
+                    };
+                    let end = i + 9 + end_rel + 3;
+                    out.push_str(&raw[i..end]);
+                    i = end;
+                    continue;
+                }
+
                 // Reject DTD declaration primitives anywhere in raw stream.
                 if starts_ascii_ci(i, b"<!ENTITY")
                     || starts_ascii_ci(i, b"<!ELEMENT")
@@ -460,16 +980,16 @@ fn prestrip_safe_metadata(raw: &str, max_raw_bytes: usize) -> Result<String, Fir
                 }
             }
 
-            // Single-pass removal of `<metadata>`, `<i:pgf>`, `<i:pgfRef>`.
-            if matches!(next_b, Some(b'm' | b'i')) {
+            // Case-insensitive single-pass removal of `<metadata>`, `<i:pgf>`, `<i:pgfRef>`.
+            if matches!(next_b.map(|b| b.to_ascii_lowercase()), Some(b'm' | b'i')) {
                 let mut stripped_tag = false;
-                for (open_pat, close_pat) in [
-                    ("<metadata", "</metadata>"),
-                    ("<i:pgfRef", "</i:pgfRef>"),
-                    ("<i:pgf", "</i:pgf>"),
+                for (open_upper, close_upper, label) in [
+                    (b"<METADATA".as_slice(), b"</METADATA>".as_slice(), "<metadata"),
+                    (b"<I:PGFREF".as_slice(), b"</I:PGFREF>".as_slice(), "<i:pgfRef"),
+                    (b"<I:PGF".as_slice(), b"</I:PGF>".as_slice(), "<i:pgf"),
                 ] {
-                    if raw[i..].starts_with(open_pat) {
-                        let after = bytes.get(i + open_pat.len()).copied();
+                    if starts_ascii_ci(i, open_upper) {
+                        let after = bytes.get(i + open_upper.len()).copied();
                         if matches!(
                             after,
                             Some(b'>')
@@ -479,24 +999,66 @@ fn prestrip_safe_metadata(raw: &str, max_raw_bytes: usize) -> Result<String, Fir
                                 | Some(b'\r')
                                 | Some(b'/')
                         ) {
-                            // Determine whether this tag is self-closing before scanning for close_pat.
-                            let Some(gt_rel) = bytes[i..].iter().position(|&b| b == b'>') else {
-                                return Err(FirewallError::XmlParse(format!(
-                                    "unclosed {open_pat} opening tag"
-                                )));
-                            };
-                            let is_self_close = gt_rel > 0 && bytes[i + gt_rel - 1] == b'/';
+                            let (gt_abs, is_self_close) = find_opening_tag_end(bytes, i, label)?;
                             if is_self_close {
-                                i += gt_rel + 1;
+                                reject_forbidden_in_raw_block(&raw[i..=gt_abs])?;
+                                i = gt_abs + 1;
                                 stripped_tag = true;
                                 break;
                             }
-                            let Some(close_rel) = raw[i + gt_rel + 1..].find(close_pat) else {
+                            // Scan for matching close tag while skipping comments/CDATA and
+                            // rejecting nested opening tags of the same metadata element.
+                            let mut scan = gt_abs + 1;
+                            let mut close_end: Option<usize> = None;
+                            while scan < bytes.len() {
+                                if bytes[scan] == b'<' {
+                                    if bytes[scan..].starts_with(b"<!--") {
+                                        let Some(c_end) = raw[scan + 4..].find("-->") else {
+                                            return Err(FirewallError::XmlParse(
+                                                "unclosed XML comment inside metadata".to_string(),
+                                            ));
+                                        };
+                                        scan += 4 + c_end + 3;
+                                        continue;
+                                    }
+                                    if bytes[scan..].starts_with(b"<![CDATA[") {
+                                        let Some(c_end) = raw[scan + 9..].find("]]>") else {
+                                            return Err(FirewallError::XmlParse(
+                                                "unclosed CDATA inside metadata".to_string(),
+                                            ));
+                                        };
+                                        scan += 9 + c_end + 3;
+                                        continue;
+                                    }
+                                    if starts_ascii_ci(scan, close_upper) {
+                                        close_end = Some(scan + close_upper.len());
+                                        break;
+                                    }
+                                    if starts_ascii_ci(scan, open_upper) {
+                                        let nested_after =
+                                            bytes.get(scan + open_upper.len()).copied();
+                                        if matches!(
+                                            nested_after,
+                                            Some(b'>')
+                                                | Some(b' ')
+                                                | Some(b'\t')
+                                                | Some(b'\n')
+                                                | Some(b'\r')
+                                                | Some(b'/')
+                                        ) {
+                                            return Err(FirewallError::XmlParse(format!(
+                                                "nested {label}> block forbidden"
+                                            )));
+                                        }
+                                    }
+                                }
+                                scan += 1;
+                            }
+                            let Some(block_end) = close_end else {
                                 return Err(FirewallError::XmlParse(format!(
-                                    "unclosed {open_pat} metadata block"
+                                    "unclosed {label} metadata block"
                                 )));
                             };
-                            let block_end = i + gt_rel + 1 + close_rel + close_pat.len();
                             reject_forbidden_in_raw_block(&raw[i..block_end])?;
                             i = block_end;
                             stripped_tag = true;
@@ -699,20 +1261,25 @@ fn count_document_use_expansion<'a>(
     Ok(total_use_expanded)
 }
 
-/// Emit clean, namespace-normalized SVG XML (`<ns0:svg>` → `<svg>`) with editor bloat stripped.
-fn serialize_sanitized_tree(doc: &roxmltree::Document<'_>) -> String {
+/// Emit clean, namespace-normalized SVG XML (`<ns0:svg>` → `<svg>`) with editor bloat and
+/// embedded raster metadata chunks stripped.
+fn serialize_sanitized_tree(
+    doc: &roxmltree::Document<'_>,
+    rewritten_attrs: &HashMap<(roxmltree::NodeId, String), String>,
+) -> String {
     let mut w = xmlwriter::XmlWriter::new(xmlwriter::Options {
         indent: xmlwriter::Indent::None,
         ..Default::default()
     });
     let root = doc.root_element();
-    write_node_recursive(root, true, &mut w);
+    write_node_recursive(root, true, rewritten_attrs, &mut w);
     w.end_document()
 }
 
 fn write_node_recursive(
     node: roxmltree::Node<'_, '_>,
     is_root: bool,
+    rewritten_attrs: &HashMap<(roxmltree::NodeId, String), String>,
     w: &mut xmlwriter::XmlWriter,
 ) {
     if is_strippable_editor_node(node) {
@@ -731,7 +1298,11 @@ fn write_node_recursive(
         let name = attr.name();
         if let Some(ns) = attr.namespace() {
             if ns == "http://www.w3.org/1999/xlink" && name == "href" {
-                w.write_attribute("xlink:href", attr.value());
+                let val = rewritten_attrs
+                    .get(&(node.id(), "xlink:href".to_string()))
+                    .map(String::as_str)
+                    .unwrap_or_else(|| attr.value());
+                w.write_attribute("xlink:href", val);
                 continue;
             }
             if ns == "http://www.w3.org/XML/1998/namespace" {
@@ -745,12 +1316,16 @@ fn write_node_recursive(
         if name == "xmlns" || name.starts_with("xmlns:") {
             continue;
         }
-        w.write_attribute(name, attr.value());
+        let val = rewritten_attrs
+            .get(&(node.id(), name.to_string()))
+            .map(String::as_str)
+            .unwrap_or_else(|| attr.value());
+        w.write_attribute(name, val);
     }
 
     for child in node.children() {
         if child.is_element() {
-            write_node_recursive(child, false, w);
+            write_node_recursive(child, false, rewritten_attrs, w);
         } else if child.is_text() {
             if let Some(t) = child.text() {
                 if !t.trim().is_empty() || tag == "text" || tag == "tspan" || tag == "style" {
@@ -792,6 +1367,7 @@ pub fn sanitize_and_validate(
     let mut element_count: usize = 0;
     let mut max_depth: usize = 0;
     let mut id_map: HashMap<&str, roxmltree::Node<'_, '_>> = HashMap::new();
+    let mut rewritten_attrs: HashMap<(roxmltree::NodeId, String), String> = HashMap::new();
     let mut has_use = false;
 
     // Iterative DFS with depth tracking (reuse one child buffer for zero per-node heap allocs).
@@ -860,7 +1436,18 @@ pub fn sanitize_and_validate(
         }
 
         for attr in node.attributes() {
-            check_attribute_safety(&tag_l, attr.name(), attr.value(), cfg.allow_embedded_raster)?;
+            let attr_key = if attr.namespace() == Some("http://www.w3.org/1999/xlink")
+                && attr.name() == "href"
+            {
+                "xlink:href"
+            } else {
+                attr.name()
+            };
+            if let Some(clean_val) =
+                check_attribute_safety(&tag_l, attr_key, attr.value(), cfg.allow_embedded_raster)?
+            {
+                rewritten_attrs.insert((node.id(), attr_key.to_string()), clean_val);
+            }
         }
 
         // Push children in reverse document order so stack pop visits true pre-order (`#53 #2`).
@@ -882,8 +1469,10 @@ pub fn sanitize_and_validate(
         0
     };
 
-    let clean_xml = serialize_sanitized_tree(&doc);
-    let stripped_bytes = raw_bytes.saturating_sub(clean_xml.len());
+    let clean_xml = serialize_sanitized_tree(&doc, &rewritten_attrs);
+    let stripped_bytes = raw_bytes
+        .saturating_sub(clean_xml.len())
+        .max(raw_bytes.saturating_sub(pre.len()));
 
     Ok(SanitizedPrepass {
         clean_xml,

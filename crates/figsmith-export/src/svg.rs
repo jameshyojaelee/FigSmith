@@ -68,6 +68,11 @@ pub fn collect_declared_tokens(svg: &str) -> BTreeMap<String, String> {
     out
 }
 
+fn has_forbidden_css_token_char(v: &str) -> bool {
+    v.chars()
+        .any(|c| matches!(c, '<' | '>' | '"' | '\'' | '\0' | '\r' | '\n'))
+}
+
 /// Replace every `var(--name)` / `var(--name, fallback)` with its literal value. Caller tokens
 /// override document declarations. Unresolvable tokens without a fallback are an error (never
 /// silently dropped colours).
@@ -80,9 +85,9 @@ pub fn flatten_css_tokens(
         all.insert(k.trim_start_matches("--").to_string(), v.clone());
     }
     for (k, v) in &all {
-        if v.contains('<') || v.contains('>') {
+        if has_forbidden_css_token_char(v) {
             return Err(ExportError::Svg(format!(
-                "CSS custom property '--{k}' contains forbidden XML angle bracket"
+                "CSS custom property '--{k}' contains forbidden XML delimiter (<, >, quote, newline, or NUL)"
             )));
         }
     }
@@ -147,17 +152,17 @@ fn replace_vars_once(
         let key = name.trim_start_matches("--");
         match (tokens.get(key), fallback) {
             (Some(v), _) => {
-                if v.contains('<') || v.contains('>') {
+                if has_forbidden_css_token_char(v) {
                     return Err(ExportError::Svg(format!(
-                        "CSS custom property '--{key}' contains forbidden XML angle bracket"
+                        "CSS custom property '--{key}' contains forbidden XML delimiter"
                     )));
                 }
                 push_checked(&mut out, v, max_len)?;
             }
             (None, Some(f)) => {
-                if f.contains('<') || f.contains('>') {
+                if has_forbidden_css_token_char(f) {
                     return Err(ExportError::Svg(format!(
-                        "CSS var() fallback for '{name}' contains forbidden XML angle bracket"
+                        "CSS var() fallback for '{name}' contains forbidden XML delimiter"
                     )));
                 }
                 push_checked(&mut out, f, max_len)?;

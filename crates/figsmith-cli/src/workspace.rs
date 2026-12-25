@@ -61,6 +61,63 @@ impl Workspace {
         Ok(cur)
     }
 
+    pub fn open_regular_no_follow(path: &Path, pointer: &str) -> Result<File, Failure> {
+        Self::open_no_follow(path, pointer)
+    }
+
+    /// Bounded `O_NOFOLLOW | O_NONBLOCK` regular-file reader shared across workspace and BioSuite/Handoff v2 (`P0-FS-1`, `P1-FS-5`).
+    pub fn read_regular_no_follow_bounded(
+        path: &Path,
+        max: u64,
+        pointer: &str,
+    ) -> Result<Vec<u8>, Failure> {
+        let f = Self::open_no_follow(path, pointer)?;
+        let md = f
+            .metadata()
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
+        if md.len() > max {
+            return Err(Failure::new(FailureCode::Limit, pointer));
+        }
+        let cap = max.saturating_add(1);
+        let mut out = Vec::with_capacity(md.len().min(1024 * 1024) as usize);
+        f.take(cap)
+            .read_to_end(&mut out)
+            .map_err(|_| Failure::new(FailureCode::Io, pointer))?;
+        if out.len() as u64 > max {
+            return Err(Failure::new(FailureCode::Limit, pointer));
+        }
+        Ok(out)
+    }
+
+    /// Verify `base_dir` is a real non-symlink directory and every existing relative component
+    /// under `base_dir` down to `rel` is free of symlinks (`P0-FS-1`).
+    pub fn reject_symlinks_under(
+        base_dir: &Path,
+        rel: &Path,
+        pointer: &str,
+    ) -> Result<PathBuf, Failure> {
+        let base_md =
+            fs::symlink_metadata(base_dir).map_err(|_| Failure::new(FailureCode::NotFound, pointer))?;
+        if base_md.file_type().is_symlink() || !base_md.is_dir() {
+            return Err(forbidden(pointer));
+        }
+        let mut cur = base_dir.to_path_buf();
+        for c in rel.components() {
+            match c {
+                Component::Normal(seg) => {
+                    cur.push(seg);
+                    if let Ok(md) = fs::symlink_metadata(&cur) {
+                        if md.file_type().is_symlink() {
+                            return Err(forbidden(pointer));
+                        }
+                    }
+                }
+                _ => return Err(Failure::invalid(pointer)),
+            }
+        }
+        Ok(cur)
+    }
+
     fn open_no_follow(path: &Path, pointer: &str) -> Result<File, Failure> {
         let mut opts = OpenOptions::new();
         opts.read(true);
@@ -154,23 +211,47 @@ impl Workspace {
         self.root.join(figsmith_core::io::CACHE_DIR)
     }
 
-    /// Store a blob by exact digest (no extension). Idempotent.
+    /// Store a blob by exact digest (no extension). Idempotent; refuses symlinked cache dir/entry (`P1-FS-5`).
     pub fn cache_put(&self, bytes: &[u8]) -> Result<HashHex, Failure> {
         let hash = sha256_hex(bytes);
         let dir = self.cache_dir();
-        fs::create_dir_all(&dir).map_err(|_| Failure::new(FailureCode::Io, ""))?;
+        create_private_dir(&dir).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::PermissionDenied {
+                forbidden("/cache")
+            } else {
+                Failure::new(FailureCode::Io, "/cache")
+            }
+        })?;
         let path = dir.join(&hash);
-        if !path.exists() {
-            atomic_write(&path, bytes).map_err(|_| Failure::new(FailureCode::Io, ""))?;
+        if let Ok(md) = fs::symlink_metadata(&path) {
+            if md.file_type().is_symlink() {
+                return Err(forbidden("/cache"));
+            }
+            if md.is_file() {
+                return HashHex::new(hash).map_err(|_| Failure::new(FailureCode::Io, "/cache"));
+            }
+            return Err(forbidden("/cache"));
         }
-        HashHex::new(hash).map_err(|_| Failure::new(FailureCode::Io, ""))
+        atomic_write(&path, bytes).map_err(|_| Failure::new(FailureCode::Io, "/cache"))?;
+        HashHex::new(hash).map_err(|_| Failure::new(FailureCode::Io, "/cache"))
     }
 
-    /// Cached blob bytes, verified against the digest.
+    /// Cached blob bytes, verified against the digest via `O_NOFOLLOW | O_NONBLOCK` + byte cap (`P1-FS-5`).
     pub fn cache_get(&self, hash: &HashHex) -> CacheRead {
-        let path = self.cache_dir().join(hash.as_str());
-        match fs::read(&path) {
-            Err(_) => CacheRead::Missing,
+        let dir = self.cache_dir();
+        match fs::symlink_metadata(&dir) {
+            Err(_) => return CacheRead::Missing,
+            Ok(md) if md.file_type().is_symlink() || !md.is_dir() => return CacheRead::Mismatch,
+            Ok(_) => {}
+        }
+        let path = dir.join(hash.as_str());
+        match Self::read_regular_no_follow_bounded(
+            &path,
+            figsmith_core::io::MAX_SCENE_OR_MEDIA_BYTES,
+            "/cache",
+        ) {
+            Err(f) if f.code == FailureCode::NotFound => CacheRead::Missing,
+            Err(_) => CacheRead::Mismatch,
             Ok(b) if sha256_hex(&b) == hash.as_str() => CacheRead::Ok(b),
             Ok(_) => CacheRead::Mismatch,
         }
@@ -185,9 +266,48 @@ pub enum CacheRead {
     Mismatch,
 }
 
+fn is_macos_system_root_alias(p: &Path) -> bool {
+    matches!(
+        p.to_str(),
+        Some("/var" | "/tmp" | "/etc")
+    )
+}
+
 /// Owner-only (0600) sibling temp file, fsync, atomic rename, directory sync.
+/// Refuses symlink targets and symlink parent directories.
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let dir = path.parent().unwrap_or(Path::new("."));
+    if let Ok(md) = fs::symlink_metadata(path) {
+        if md.file_type().is_symlink() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                format!("refusing to overwrite symlink '{}'", path.display()),
+            ));
+        }
+    }
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if dir != Path::new(".") {
+        let mut cur = PathBuf::new();
+        for comp in dir.components() {
+            cur.push(comp.as_os_str());
+            if cur == Path::new("/") || cur == Path::new(".") || is_macos_system_root_alias(&cur) {
+                continue;
+            }
+            if let Ok(md) = fs::symlink_metadata(&cur) {
+                if md.file_type().is_symlink() || !md.is_dir() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        format!(
+                            "refusing symlink or non-directory ancestor '{}'",
+                            cur.display()
+                        ),
+                    ));
+                }
+            }
+        }
+    }
     fs::create_dir_all(dir)?;
     let name = path
         .file_name()
@@ -206,6 +326,14 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
+        if let Ok(md) = fs::symlink_metadata(path) {
+            if md.file_type().is_symlink() {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    format!("refusing to overwrite symlink '{}'", path.display()),
+                ));
+            }
+        }
         fs::rename(&tmp, path)?;
         if let Ok(d) = File::open(dir) {
             let _ = d.sync_all();
@@ -230,15 +358,67 @@ pub fn create_new_private(path: &Path) -> std::io::Result<File> {
     o.open(path)
 }
 
-/// Create a directory (and parents) restricted to the owner (0700) where newly created.
+/// Create a directory (and any missing parents) restricted to the owner (`0700` on every newly
+/// created directory component and on the leaf), refusing symlinks anywhere along non-system
+/// path components (`P1-FS-5`).
 pub fn create_private_dir(path: &Path) -> std::io::Result<()> {
-    if path.is_dir() {
-        return Ok(());
+    let mut cur = PathBuf::new();
+    for comp in path.components() {
+        cur.push(comp.as_os_str());
+        if cur == Path::new("/") || cur == Path::new(".") || is_macos_system_root_alias(&cur) {
+            continue;
+        }
+        match fs::symlink_metadata(&cur) {
+            Ok(md) => {
+                if md.file_type().is_symlink() || !md.is_dir() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        format!(
+                            "refusing symlink or non-directory component '{}'",
+                            cur.display()
+                        ),
+                    ));
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+                    let mut db = fs::DirBuilder::new();
+                    db.mode(0o700);
+                    match db.create(&cur) {
+                        Ok(()) => {}
+                        Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
+                            let md = fs::symlink_metadata(&cur)?;
+                            if md.file_type().is_symlink() || !md.is_dir() {
+                                return Err(std::io::Error::new(
+                                    std::io::ErrorKind::PermissionDenied,
+                                    "race: non-directory or symlink appeared",
+                                ));
+                            }
+                        }
+                        Err(err) => return Err(err),
+                    }
+                    fs::set_permissions(&cur, fs::Permissions::from_mode(0o700))?;
+                }
+                #[cfg(not(unix))]
+                {
+                    fs::create_dir(&cur)?;
+                }
+            }
+            Err(e) => return Err(e),
+        }
     }
-    fs::create_dir_all(path)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
+        let md = fs::symlink_metadata(path)?;
+        if md.file_type().is_symlink() || !md.is_dir() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "target is not a regular directory",
+            ));
+        }
         fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
     }
     Ok(())

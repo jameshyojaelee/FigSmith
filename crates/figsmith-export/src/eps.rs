@@ -23,6 +23,8 @@ use crate::ExportError;
 
 /// Physical artboard dimension ceiling in millimetres (`50 m`), preventing extreme bounding boxes.
 pub const MAX_EPS_ARTBOARD_MM: f64 = 50_000.0;
+/// Maximum raster image pixel count permitted in EPS Level 2 `colorimage` emission (`64 MP`).
+pub const MAX_EPS_IMAGE_PIXELS: u64 = 64_000_000;
 
 /// Output color space for EPS Level 2 paint operators.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -192,7 +194,7 @@ pub fn eps_string_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<Stri
         color_space: opts.color_space,
         backdrop: opts.background.unwrap_or([255, 255, 255]),
     };
-    emit_group(tree.root(), 1.0, &mut ctx, &mut out);
+    emit_group(tree.root(), 1.0, &mut ctx, &mut out)?;
 
     out.push_str("grestore\n");
     out.push_str("showpage\n");
@@ -207,10 +209,15 @@ struct EpsContext {
     backdrop: [u8; 3],
 }
 
-fn emit_group(group: &usvg::Group, parent_opacity: f32, ctx: &mut EpsContext, out: &mut String) {
+fn emit_group(
+    group: &usvg::Group,
+    parent_opacity: f32,
+    ctx: &mut EpsContext,
+    out: &mut String,
+) -> Result<(), ExportError> {
     let eff_opacity = (parent_opacity * group.opacity().get()).clamp(0.0, 1.0);
     if eff_opacity <= 0.0 {
-        return;
+        return Ok(());
     }
 
     let has_transform = !group.transform().is_identity();
@@ -230,30 +237,44 @@ fn emit_group(group: &usvg::Group, parent_opacity: f32, ctx: &mut EpsContext, ou
     }
 
     for child in group.children() {
-        emit_node(child, eff_opacity, ctx, out);
+        emit_node(child, eff_opacity, ctx, out)?;
     }
 
     if needs_save {
         out.push_str("grestore\n");
     }
+    Ok(())
 }
 
-fn emit_node(node: &Node, opacity: f32, ctx: &mut EpsContext, out: &mut String) {
+fn emit_node(
+    node: &Node,
+    opacity: f32,
+    ctx: &mut EpsContext,
+    out: &mut String,
+) -> Result<(), ExportError> {
     match node {
         Node::Group(g) => emit_group(g, opacity, ctx, out),
-        Node::Path(p) => emit_path(p, opacity, ctx, out),
+        Node::Path(p) => {
+            emit_path(p, opacity, ctx, out);
+            Ok(())
+        }
         Node::Text(t) => {
             // usvg 0.51 pre-computes exact outlined glyph geometry in `flattened()`.
-            emit_group(t.flattened(), opacity, ctx, out);
+            emit_group(t.flattened(), opacity, ctx, out)
         }
         Node::Image(img) => {
             if !img.is_visible() {
-                return;
+                return Ok(());
             }
-            if let usvg::ImageKind::SVG(sub_tree) = img.kind() {
-                let sw = sub_tree.size().width() as f64;
-                let sh = sub_tree.size().height() as f64;
-                if sw.is_finite() && sh.is_finite() && sw > 0.0 && sh > 0.0 {
+            match img.kind() {
+                usvg::ImageKind::SVG(sub_tree) => {
+                    let sw = sub_tree.size().width() as f64;
+                    let sh = sub_tree.size().height() as f64;
+                    if !(sw.is_finite() && sh.is_finite() && sw > 0.0 && sh > 0.0) {
+                        return Err(ExportError::InvalidSize(format!(
+                            "nested SVG image size {sw} x {sh} is invalid"
+                        )));
+                    }
                     out.push_str("gsave\n");
                     let _ = writeln!(
                         out,
@@ -263,12 +284,294 @@ fn emit_node(node: &Node, opacity: f32, ctx: &mut EpsContext, out: &mut String) 
                         fmt_ps(sh),
                         fmt_ps(sh)
                     );
-                    emit_group(sub_tree.root(), opacity, ctx, out);
+                    emit_group(sub_tree.root(), opacity, ctx, out)?;
                     out.push_str("grestore\n");
+                    Ok(())
+                }
+                usvg::ImageKind::PNG(data) => {
+                    let (pw, ph, rgba) = decode_png_rgba(data.as_slice())?;
+                    emit_raster_image(img, pw, ph, &rgba, opacity, ctx, out)
+                }
+                usvg::ImageKind::JPEG(data) => {
+                    let (pw, ph, rgba) = decode_jpeg_rgba(data.as_slice())?;
+                    emit_raster_image(img, pw, ph, &rgba, opacity, ctx, out)
+                }
+                usvg::ImageKind::GIF(data) => {
+                    let (pw, ph, rgba) = decode_gif_rgba(data.as_slice())?;
+                    emit_raster_image(img, pw, ph, &rgba, opacity, ctx, out)
+                }
+                usvg::ImageKind::WEBP(data) => {
+                    let (pw, ph, rgba) = decode_webp_rgba(data.as_slice())?;
+                    emit_raster_image(img, pw, ph, &rgba, opacity, ctx, out)
                 }
             }
         }
     }
+}
+
+fn check_eps_pixel_budget(w: u32, h: u32) -> Result<usize, ExportError> {
+    if w == 0 || h == 0 {
+        return Err(ExportError::InvalidSize(format!(
+            "raster image dimensions {w}x{h} px must be > 0"
+        )));
+    }
+    let pixels = (w as u64) * (h as u64);
+    if pixels > MAX_EPS_IMAGE_PIXELS {
+        return Err(ExportError::RasterTooLarge {
+            width_px: w,
+            height_px: h,
+            bytes: pixels.saturating_mul(4),
+        });
+    }
+    Ok((pixels as usize) * 4)
+}
+
+fn decode_png_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
+    let mut reader = decoder
+        .read_info()
+        .map_err(|e| ExportError::Png(format!("EPS PNG decode error: {e}")))?;
+    let info = reader.info();
+    let (w, h) = (info.width, info.height);
+    let rgba_len = check_eps_pixel_budget(w, h)?;
+    let buf_size = reader
+        .output_buffer_size()
+        .ok_or_else(|| ExportError::Png("EPS PNG output buffer overflow".to_string()))?;
+    let mut buf = vec![0u8; buf_size];
+    let frame = reader
+        .next_frame(&mut buf)
+        .map_err(|e| ExportError::Png(format!("EPS PNG frame error: {e}")))?;
+    let raw = &buf[..frame.buffer_size()];
+    let mut rgba = Vec::with_capacity(rgba_len);
+    match frame.color_type {
+        png::ColorType::Rgba => rgba.extend_from_slice(raw),
+        png::ColorType::Rgb => {
+            for px in raw.chunks_exact(3) {
+                rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
+            }
+        }
+        png::ColorType::GrayscaleAlpha => {
+            for px in raw.chunks_exact(2) {
+                rgba.extend_from_slice(&[px[0], px[0], px[0], px[1]]);
+            }
+        }
+        png::ColorType::Grayscale => {
+            for &g in raw {
+                rgba.extend_from_slice(&[g, g, g, 255]);
+            }
+        }
+        png::ColorType::Indexed => {
+            return Err(ExportError::Png(
+                "unexpanded indexed PNG encountered in EPS export".to_string(),
+            ));
+        }
+    }
+    if rgba.len() != rgba_len {
+        return Err(ExportError::Png(
+            "decoded PNG pixel count did not match header dimensions".to_string(),
+        ));
+    }
+    Ok((w, h, rgba))
+}
+
+fn decode_jpeg_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
+    let mut decoder = zune_jpeg::JpegDecoder::new(std::io::Cursor::new(bytes));
+    decoder
+        .decode_headers()
+        .map_err(|e| ExportError::Svg(format!("EPS JPEG header decode failed: {e}")))?;
+    let (w_usize, h_usize) = decoder
+        .dimensions()
+        .ok_or_else(|| ExportError::Svg("EPS JPEG missing dimensions".to_string()))?;
+    let w = u32::try_from(w_usize)
+        .map_err(|_| ExportError::InvalidSize("JPEG width overflow".to_string()))?;
+    let h = u32::try_from(h_usize)
+        .map_err(|_| ExportError::InvalidSize("JPEG height overflow".to_string()))?;
+    let rgba_len = check_eps_pixel_budget(w, h)?;
+    let pixels = decoder
+        .decode()
+        .map_err(|e| ExportError::Svg(format!("EPS JPEG decode failed: {e}")))?;
+    let n_px = (w as usize) * (h as usize);
+    let mut rgba = Vec::with_capacity(rgba_len);
+    if pixels.len() == n_px * 3 {
+        for px in pixels.chunks_exact(3) {
+            rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
+        }
+    } else if pixels.len() == n_px {
+        for &g in &pixels {
+            rgba.extend_from_slice(&[g, g, g, 255]);
+        }
+    } else if pixels.len() == n_px * 4 {
+        for px in pixels.chunks_exact(4) {
+            // CMYK JPEG (0 = full ink or inverted Adobe CMYK): convert conservatively to RGB.
+            let c = px[0] as f32 / 255.0;
+            let m = px[1] as f32 / 255.0;
+            let y = px[2] as f32 / 255.0;
+            let k = px[3] as f32 / 255.0;
+            let r = (c * k * 255.0).round().clamp(0.0, 255.0) as u8;
+            let g = (m * k * 255.0).round().clamp(0.0, 255.0) as u8;
+            let b = (y * k * 255.0).round().clamp(0.0, 255.0) as u8;
+            rgba.extend_from_slice(&[r, g, b, 255]);
+        }
+    } else {
+        return Err(ExportError::Svg(format!(
+            "unexpected JPEG decoded buffer size {} for {w}x{h}",
+            pixels.len()
+        )));
+    }
+    Ok((w, h, rgba))
+}
+
+fn decode_gif_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
+    let mut opts = gif::DecodeOptions::new();
+    opts.set_color_output(gif::ColorOutput::RGBA);
+    let mut decoder = opts
+        .read_info(std::io::Cursor::new(bytes))
+        .map_err(|e| ExportError::Svg(format!("EPS GIF decode failed: {e}")))?;
+    let w = decoder.width() as u32;
+    let h = decoder.height() as u32;
+    let rgba_len = check_eps_pixel_budget(w, h)?;
+    let frame = decoder
+        .read_next_frame()
+        .map_err(|e| ExportError::Svg(format!("EPS GIF frame decode failed: {e}")))?
+        .ok_or_else(|| ExportError::Svg("EPS GIF contained zero frames".to_string()))?;
+    if frame.buffer.len() != rgba_len {
+        let mut canvas = vec![0u8; rgba_len];
+        let fw = frame.width as usize;
+        let fh = frame.height as usize;
+        let fx = frame.left as usize;
+        let fy = frame.top as usize;
+        for row in 0..fh {
+            let dy = fy + row;
+            if dy >= h as usize {
+                break;
+            }
+            for col in 0..fw {
+                let dx = fx + col;
+                if dx >= w as usize {
+                    break;
+                }
+                let src = (row * fw + col) * 4;
+                let dst = (dy * (w as usize) + dx) * 4;
+                if src + 4 <= frame.buffer.len() && dst + 4 <= canvas.len() {
+                    canvas[dst..dst + 4].copy_from_slice(&frame.buffer[src..src + 4]);
+                }
+            }
+        }
+        return Ok((w, h, canvas));
+    }
+    Ok((w, h, frame.buffer.to_vec()))
+}
+
+fn decode_webp_rgba(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), ExportError> {
+    let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes))
+        .map_err(|e| ExportError::Svg(format!("EPS WebP header decode failed: {e}")))?;
+    let (w, h) = decoder.dimensions();
+    let rgba_len = check_eps_pixel_budget(w, h)?;
+    let has_alpha = decoder.has_alpha();
+    let out_size = decoder
+        .output_buffer_size()
+        .ok_or_else(|| ExportError::Svg("EPS WebP output buffer overflow".to_string()))?;
+    let mut raw = vec![0u8; out_size];
+    decoder
+        .read_image(&mut raw)
+        .map_err(|e| ExportError::Svg(format!("EPS WebP decode failed: {e}")))?;
+    if has_alpha {
+        if raw.len() != rgba_len {
+            return Err(ExportError::Svg("unexpected WebP RGBA buffer size".to_string()));
+        }
+        Ok((w, h, raw))
+    } else {
+        let mut rgba = Vec::with_capacity(rgba_len);
+        for px in raw.chunks_exact(3) {
+            rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
+        }
+        if rgba.len() != rgba_len {
+            return Err(ExportError::Svg("unexpected WebP RGB buffer size".to_string()));
+        }
+        Ok((w, h, rgba))
+    }
+}
+
+/// Emit a PostScript LanguageLevel 2 `colorimage` block (Clean7Bit `/ASCIIHexDecode`) in either
+/// `DeviceRGB` (3 channels) or `DeviceCMYK` (4 channels via exact GCR conversion) (`P1-FS-1`).
+fn emit_raster_image(
+    img: &usvg::Image,
+    px_w: u32,
+    px_h: u32,
+    rgba: &[u8],
+    opacity: f32,
+    ctx: &EpsContext,
+    out: &mut String,
+) -> Result<(), ExportError> {
+    let iw = img.size().width() as f64;
+    let ih = img.size().height() as f64;
+    if !(iw.is_finite() && ih.is_finite() && iw > 0.0 && ih > 0.0) {
+        return Err(ExportError::InvalidSize(format!(
+            "raster <image> rendered size {iw} x {ih} is invalid"
+        )));
+    }
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let push_hex_byte = |buf: &mut String, byte: u8, col: &mut usize| {
+        buf.push(HEX[(byte >> 4) as usize] as char);
+        buf.push(HEX[(byte & 0x0F) as usize] as char);
+        *col += 2;
+        if *col >= 72 {
+            buf.push('\n');
+            *col = 0;
+        }
+    };
+
+    out.push_str("gsave\n");
+    let _ = writeln!(
+        out,
+        "newpath 0 0 moveto {w} 0 lineto {w} {h} lineto 0 {h} lineto closepath clip newpath",
+        w = fmt_ps(iw),
+        h = fmt_ps(ih)
+    );
+    let _ = writeln!(
+        out,
+        "{} {} scale",
+        fmt_ps_precise(iw),
+        fmt_ps_precise(ih)
+    );
+
+    let ncomp = match ctx.color_space {
+        EpsColorSpace::Rgb => 3,
+        EpsColorSpace::Cmyk => 4,
+    };
+    let _ = writeln!(
+        out,
+        "{px_w} {px_h} 8 [{px_w} 0 0 {px_h} 0 0] currentfile /ASCIIHexDecode filter false {ncomp} colorimage"
+    );
+
+    let eff_opacity = opacity.clamp(0.0, 1.0);
+    let mut col = 0usize;
+    for px in rgba.chunks_exact(4) {
+        let a = (px[3] as f32 / 255.0) * eff_opacity;
+        let rgb = blend_rgb([px[0], px[1], px[2]], a, ctx.backdrop);
+        match ctx.color_space {
+            EpsColorSpace::Rgb => {
+                push_hex_byte(out, rgb[0], &mut col);
+                push_hex_byte(out, rgb[1], &mut col);
+                push_hex_byte(out, rgb[2], &mut col);
+            }
+            EpsColorSpace::Cmyk => {
+                let (c, m, y, k) = rgb_to_device_cmyk(rgb[0], rgb[1], rgb[2]);
+                let c8 = (c * 255.0).round().clamp(0.0, 255.0) as u8;
+                let m8 = (m * 255.0).round().clamp(0.0, 255.0) as u8;
+                let y8 = (y * 255.0).round().clamp(0.0, 255.0) as u8;
+                let k8 = (k * 255.0).round().clamp(0.0, 255.0) as u8;
+                push_hex_byte(out, c8, &mut col);
+                push_hex_byte(out, m8, &mut col);
+                push_hex_byte(out, y8, &mut col);
+                push_hex_byte(out, k8, &mut col);
+            }
+        }
+    }
+    out.push_str(">\n");
+    out.push_str("grestore\n");
+    Ok(())
 }
 
 fn emit_clip_path(cp: &usvg::ClipPath, out: &mut String) {
@@ -417,7 +720,10 @@ fn emit_tiled_fill(
                 w = fmt_ps(tw as f64),
                 h = fmt_ps(th as f64)
             );
-            emit_group(p.root(), eff_opacity, &mut ctx, out);
+            if emit_group(p.root(), eff_opacity, &mut ctx, out).is_err() {
+                out.push_str("grestore\ngrestore\n");
+                return false;
+            }
             out.push_str("grestore\n");
         }
     }

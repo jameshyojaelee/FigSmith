@@ -374,8 +374,22 @@ export type Metric = {
   relation: "lt" | "gt" | "ne" | "observed"; limit: number | null;
 };
 export type Fix = { id: Id; action: "font_floor" | "stroke_floor" | "resequence" | "isotropic" };
+export type RemediationHint = {
+  autoFixable: boolean;
+  tool: string | null;
+  parameter: string | null;
+  suggestedValue: unknown;
+  hint: string;
+};
 export type Finding = {
-  rule: Rule; severity: Severity; code: Id; nodeIds: Id[]; boundsMm: Box | null; metrics: Metric[]; fix: Fix | null;
+  rule: Rule;
+  severity: Severity;
+  code: Id;
+  nodeIds: Id[];
+  boundsMm: Box | null;
+  metrics: Metric[];
+  fix: Fix | null;
+  remediation?: RemediationHint | null;
 };
 export type CheckReason = "pending" | "missing_source" | "missing_engine" | "privacy" | "unsupported";
 export type Check = { rule: Rule; status: "complete" | "incomplete" | "not_applicable"; reason: CheckReason | null };

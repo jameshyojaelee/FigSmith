@@ -3,7 +3,7 @@ import { editsForFix } from "../audit/fixes";
 import { ccBy3Banner, creditText, drawerRows, gateLabel } from "../audit/presentation";
 import { RULES, runReviewer } from "../audit/reviewer";
 import { creditFor, iconById, searchIconsWithTotal } from "../catalog/catalog";
-import { emptyDoc, insertEdits, makeDna, makeIcon, makeMembrane, makePlate, makeShape, makeText, plateGrid } from "../scene/factory";
+import { emptyDoc, insertEdits, makeConnector, makeDna, makeIcon, makeMembrane, makePlate, makeShape, makeText, plateGrid } from "../scene/factory";
 import { DocStore } from "../scene/store";
 import type { FigSmithDocV1, Target } from "../scene/types";
 import { syntheticWells, TEMPLATES } from "../templates/templates";
@@ -226,5 +226,33 @@ describe("FIG-004 semantic scope & continuous microplate ramp (Astra 6.3)", () =
     const zero = searchIconsWithTotal("", { zeroOnly: true, limit: 120 });
     expect(zero.items.length).toBeGreaterThan(0);
     expect(zero.items.every((x) => x.icon.zero_attribution_eligible && allowedSources.has(x.icon.sourceKey))).toBe(true);
+  });
+
+  it("Loop 5: preserves 0.25 mm row tolerance in panelSequence, checks connector CVD strokes, and populates remediation hints", () => {
+    const s = store(emptyDoc("loop5-ts", "nature-2col", 120));
+    const panels = plateGrid(s.doc, 1, 2, 4, 4);
+    panels[0] = { ...panels[0], originMm: [5, 10.05] };
+    panels[1] = { ...panels[1], originMm: [95, 10.0] };
+    for (const p of panels) s.commit(insertEdits(s.doc, p), "panel");
+    const rAligned = runReviewer(s.doc, s.rev, SVG, ctx);
+    expect(rAligned.errors.filter((e) => e.rule === "FIG-007" && e.code === "LETTER")).toEqual([]);
+
+    // Red and green connectors trigger FIG-004 and include actionable remediation hints
+    const n1 = makeShape(s.doc, [10, 60], "rect", 12, 10);
+    expect(s.commit(insertEdits(s.doc, n1), "n1").ok).toBe(true);
+    const n2 = makeShape(s.doc, [40, 60], "rect", 12, 10);
+    expect(s.commit(insertEdits(s.doc, n2), "n2").ok).toBe(true);
+    const n3 = makeShape(s.doc, [70, 60], "rect", 12, 10);
+    expect(s.commit(insertEdits(s.doc, n3), "n3").ok).toBe(true);
+    const cRed = makeConnector(s.doc, { nodeId: n1.id, port: "E" }, { nodeId: n2.id, port: "W" }, "activation", "straight", { stroke: "#DC2626", strokePt: 1 });
+    expect(s.commit(insertEdits(s.doc, cRed), "cRed").ok).toBe(true);
+    const cGreen = makeConnector(s.doc, { nodeId: n2.id, port: "E" }, { nodeId: n3.id, port: "W" }, "inhibition", "straight", { stroke: "#16B826", strokePt: 1 });
+    expect(s.commit(insertEdits(s.doc, cGreen), "cGreen").ok).toBe(true);
+    const rConn = runReviewer(s.doc, s.rev, SVG, ctx);
+    const rg = rConn.errors.find((e) => e.rule === "FIG-004" && e.code === "RED_GREEN");
+    expect(rg).toBeDefined();
+    expect(rg?.remediation?.tool).toBe("apply_theme");
+    expect(rg?.remediation?.suggestedValue).toBe("okabe-ito");
+    expect(rg?.remediation?.hint.length).toBeGreaterThan(10);
   });
 });

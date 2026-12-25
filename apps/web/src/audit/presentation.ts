@@ -14,6 +14,7 @@ export type DrawerRow = {
   focus: { nodeIds: Id[]; boundsMm: Box | null } | null;
   fixId: string | null;
   fixLabel: string | null;
+  remediationHint?: string | null;
 };
 
 const UNIT: Record<Metric["unit"], string> = { pt: "pt", mm: "mm", mm2: "mm²", dpi: "dpi", ratio: "∶1", deltaE: "ΔE", bytes: "B", count: "", px: "px" };
@@ -39,6 +40,7 @@ export function drawerRows(doc: FigSmithDocV1, report: Report): DrawerRow[] {
       focus: f.nodeIds.length ? { nodeIds: f.nodeIds, boundsMm: f.boundsMm } : null,
       fixId: f.fix?.id ?? null,
       fixLabel: f.fix ? FIX_LABEL[f.fix.action] : null,
+      remediationHint: f.remediation?.hint ?? null,
     };
   };
   const incomplete: DrawerRow[] = report.checks

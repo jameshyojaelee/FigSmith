@@ -20,6 +20,9 @@ thiserror.workspace = true
 tiff = { version = "0.11.3", default-features = false, features = ["lzw"] }
 # Pure-Rust (MIT/Apache) PNG encoder for pHYs DPI + sRGB chunks.
 png = "0.18.1"
+zune-jpeg = "0.5"
+gif = "0.14"
+image-webp = "0.2"
 
 [dev-dependencies]
 flate2 = "1.1"

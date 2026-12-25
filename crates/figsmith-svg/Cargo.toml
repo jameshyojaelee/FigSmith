@@ -18,6 +18,9 @@ tiny-skia.workspace = true
 svgtypes.workspace = true
 csscolorparser.workspace = true
 sha2.workspace = true
+base64 = "0.22"
+crc32fast = "1.5"
+zune-jpeg = "0.5"
 
 [dev-dependencies]
 serde_json.workspace = true

@@ -61,26 +61,12 @@ impl SourceResolver for WorkspaceSources<'_> {
     }
 }
 
-/// Linked-SVG inspector: smallest declared font size (pt at native size, px→pt at 96 dpi),
-/// declared families, and glyphs the bundled faces cannot render.
+/// Linked-SVG inspector (`P1-FS-4`): parses sanitized SVG XML via `roxmltree` (skipping XML
+/// comments, handling single/double-quoted attributes + inline `style` + `<style>` CSS blocks,
+/// tracking cumulative SVG `transform` scale factors, and extracting `<image>` rendered box
+/// fractions + PNG/JPEG pixel dimensions).
 pub struct CachedSvgInspector<'a> {
     pub ws: &'a Workspace,
-}
-
-fn attr_values<'s>(s: &'s str, name: &str) -> Vec<&'s str> {
-    let pat = format!("{name}=\"");
-    let mut out = Vec::new();
-    let mut rest = s;
-    while let Some(i) = rest.find(&pat) {
-        let after = &rest[i + pat.len()..];
-        if let Some(j) = after.find('"') {
-            out.push(&after[..j]);
-            rest = &after[j..];
-        } else {
-            break;
-        }
-    }
-    out
 }
 
 fn parse_hex_color(raw: &str) -> Option<HexColor> {
@@ -106,65 +92,185 @@ fn parse_hex_color(raw: &str) -> Option<HexColor> {
     HexColor::new(expanded).ok()
 }
 
-fn parse_length_pt(raw: &str) -> Option<f64> {
+fn parse_length_user_units(raw: &str) -> Option<f64> {
     let v = raw.trim().trim_end_matches(';').trim();
+    if v.is_empty() || v.ends_with('%') {
+        return None;
+    }
     let (num, unit) = v
         .find(|c: char| c.is_ascii_alphabetic())
-        .map(|i| (&v[..i], &v[i..]))
+        .map(|i| (&v[..i], v[i..].trim()))
         .unwrap_or((v, "px"));
     let x = num.trim().parse::<f64>().ok()?;
     if !x.is_finite() || x <= 0.0 {
         return None;
     }
     Some(match unit {
-        "pt" => x,
-        "mm" => x * 72.0 / 25.4,
-        _ => x * 0.75,
+        "pt" => x / 0.75,
+        "mm" => x * 96.0 / 25.4,
+        "cm" => x * 960.0 / 25.4,
+        "in" => x * 96.0,
+        _ => x,
     })
 }
 
-fn css_prop_values<'s>(s: &'s str, prop: &str) -> Vec<&'s str> {
-    let pat = format!("{prop}:");
-    let lower = s.to_ascii_lowercase();
+fn parse_length_pt(raw: &str) -> Option<f64> {
+    parse_length_user_units(raw).map(|px| px * 0.75)
+}
+
+fn parse_inline_style_props(style: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
-    let mut cursor = 0usize;
-    while let Some(rel) = lower[cursor..].find(&pat) {
-        let start = cursor + rel + pat.len();
-        let rest = &s[start..];
-        let end = rest
-            .find([';', '}', '"', '\''])
-            .unwrap_or(rest.len());
-        out.push(&rest[..end]);
-        cursor = start + end;
+    for decl in style.split(';') {
+        if let Some((k, v)) = decl.split_once(':') {
+            let key = k.trim().to_ascii_lowercase();
+            let val = v.trim().to_string();
+            if !key.is_empty() && !val.is_empty() {
+                out.push((key, val));
+            }
+        }
     }
     out
 }
 
-fn extract_embedded_png_dimensions(svg: &str) -> Vec<[u32; 2]> {
-    let mut out = Vec::new();
-    let marker = "data:image/png;base64,";
-    let lower = svg.to_ascii_lowercase();
-    let mut cursor = 0usize;
-    while let Some(rel) = lower[cursor..].find(marker) {
-        let start = cursor + rel + marker.len();
-        let rest = &svg[start..];
-        let end = rest.find(['"', '\'', ')']).unwrap_or(rest.len());
-        let b64 = &rest[..end];
-        // PNG signature + IHDR is 24 bytes -> 32 base64 chars (round up to 44 chars for safety).
+/// Extract `(sx, sy)` magnification factors from an SVG `transform` attribute (`scale`, `matrix`,
+/// `rotate`, `translate`, `skewX`, `skewY`), composing left-to-right into a 2x2 linear matrix.
+fn parse_svg_transform_scales(raw: &str) -> (f64, f64) {
+    let (mut a, mut b, mut c, mut d) = (1.0_f64, 0.0_f64, 0.0_f64, 1.0_f64);
+    let mut mul = |na: f64, nb: f64, nc: f64, nd: f64| {
+        let ra = a * na + c * nb;
+        let rb = b * na + d * nb;
+        let rc = a * nc + c * nd;
+        let rd = b * nc + d * nd;
+        a = ra;
+        b = rb;
+        c = rc;
+        d = rd;
+    };
+    let mut rest = raw;
+    while let Some(open) = rest.find('(') {
+        let fname = rest[..open].trim().to_ascii_lowercase();
+        let fname = fname
+            .rsplit(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
+            .next()
+            .unwrap_or("");
+        let after = &rest[open + 1..];
+        let Some(close) = after.find(')') else {
+            break;
+        };
+        let nums: Vec<f64> = after[..close]
+            .split(|ch: char| ch == ',' || ch.is_ascii_whitespace())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse::<f64>().ok())
+            .filter(|v| v.is_finite())
+            .collect();
+        match fname {
+            "scale" if !nums.is_empty() => {
+                let sx = nums[0];
+                let sy = nums.get(1).copied().unwrap_or(sx);
+                mul(sx, 0.0, 0.0, sy);
+            }
+            "matrix" if nums.len() >= 4 => {
+                mul(nums[0], nums[1], nums[2], nums[3]);
+            }
+            "rotate" if !nums.is_empty() => {
+                let rad = nums[0].to_radians();
+                let (sin, cos) = rad.sin_cos();
+                mul(cos, sin, -sin, cos);
+            }
+            "skewx" if !nums.is_empty() => {
+                mul(1.0, 0.0, nums[0].to_radians().tan(), 1.0);
+            }
+            "skewy" if !nums.is_empty() => {
+                mul(1.0, nums[0].to_radians().tan(), 0.0, 1.0);
+            }
+            _ => {}
+        }
+        rest = &after[close + 1..];
+    }
+    let sx = a.hypot(b);
+    let sy = c.hypot(d);
+    (
+        if sx.is_finite() && sx > 0.0 { sx } else { 1.0 },
+        if sy.is_finite() && sy > 0.0 { sy } else { 1.0 },
+    )
+}
+
+fn parse_root_viewport_user_units(root: roxmltree::Node<'_, '_>) -> (f64, f64) {
+    if let Some(vb) = root.attribute("viewBox") {
+        let nums: Vec<f64> = vb
+            .split(|ch: char| ch == ',' || ch.is_ascii_whitespace())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse::<f64>().ok())
+            .collect();
+        if nums.len() == 4 && nums[2].is_finite() && nums[2] > 0.0 && nums[3].is_finite() && nums[3] > 0.0 {
+            return (nums[2], nums[3]);
+        }
+    }
+    let w = root
+        .attribute("width")
+        .and_then(parse_length_user_units)
+        .unwrap_or(100.0);
+    let h = root
+        .attribute("height")
+        .and_then(parse_length_user_units)
+        .unwrap_or(100.0);
+    (w.max(1e-6), h.max(1e-6))
+}
+
+fn decode_data_uri_raster_dimensions(uri: &str) -> Option<[u32; 2]> {
+    let trimmed = uri.trim();
+    let lower_head: String = trimmed.chars().take(24).map(|c| c.to_ascii_lowercase()).collect();
+    if lower_head.starts_with("data:image/png;base64,") {
+        let b64 = &trimmed[22..];
         let prefix: String = b64
             .chars()
             .filter(|c| !c.is_ascii_whitespace())
-            .take(44)
+            .take(48)
             .collect();
         let aligned = (prefix.len() / 4) * 4;
         if aligned >= 32 {
-            if let Ok(head) = base64::engine::general_purpose::STANDARD.decode(&prefix[..aligned]) {
-                if let Some((w, h)) = figsmith_core::io::png_dimensions(&head) {
-                    out.push([w, h]);
-                }
+            let head = base64::engine::general_purpose::STANDARD
+                .decode(&prefix[..aligned])
+                .ok()?;
+            let (w, h) = figsmith_core::io::png_dimensions(&head)?;
+            if w > 0 && h > 0 {
+                return Some([w, h]);
             }
         }
-        cursor = start + end;
+    } else if lower_head.starts_with("data:image/jpeg;base64,") {
+        let b64: String = trimmed[23..]
+            .chars()
+            .filter(|c| !c.is_ascii_whitespace())
+            .collect();
+        let bytes = base64::engine::general_purpose::STANDARD.decode(&b64).ok()?;
+        let mut dec = zune_jpeg::JpegDecoder::new(std::io::Cursor::new(&bytes));
+        dec.decode_headers().ok()?;
+        let (w, h) = dec.dimensions()?;
+        let w = u32::try_from(w).ok()?;
+        let h = u32::try_from(h).ok()?;
+        if w > 0 && h > 0 {
+            return Some([w, h]);
+        }
+    }
+    None
+}
+
+fn strip_css_block_comments(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let bytes = css.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+            if let Some(end) = css[i + 2..].find("*/") {
+                i += 2 + end + 2;
+                continue;
+            } else {
+                break;
+            }
+        }
+        let next = css[i..].chars().next().unwrap();
+        out.push(next);
+        i += next.len_utf8();
     }
     out
 }
@@ -174,81 +280,163 @@ impl LinkedArtInspector for CachedSvgInspector<'_> {
         let CacheRead::Ok(bytes) = self.ws.cache_get(media) else {
             return None;
         };
-        let s = String::from_utf8_lossy(&bytes);
-        let mut min: Option<f64> = None;
-        for v in attr_values(&s, "font-size")
-            .into_iter()
-            .chain(css_prop_values(&s, "font-size"))
-        {
-            if let Some(pt) = parse_length_pt(v) {
-                min = Some(min.map_or(pt, |m: f64| m.min(pt)));
-            }
-        }
+        let s = std::str::from_utf8(&bytes).ok()?;
+        let doc = roxmltree::Document::parse_with_options(
+            s,
+            roxmltree::ParsingOptions {
+                allow_dtd: false,
+                ..Default::default()
+            },
+        )
+        .ok()?;
+        let root = doc.root_element();
+        let (root_w, root_h) = parse_root_viewport_user_units(root);
+
+        let mut min_font: Option<f64> = None;
         let mut min_stroke: Option<f64> = None;
-        for v in attr_values(&s, "stroke-width")
-            .into_iter()
-            .chain(css_prop_values(&s, "stroke-width"))
-        {
-            if let Some(pt) = parse_length_pt(v) {
-                min_stroke = Some(min_stroke.map_or(pt, |m: f64| m.min(pt)));
-            }
-        }
         let mut colors: Vec<HexColor> = Vec::new();
-        for attr in ["fill", "stroke"] {
-            for v in attr_values(&s, attr)
-                .into_iter()
-                .chain(css_prop_values(&s, attr))
-            {
-                if let Some(hex) = parse_hex_color(v) {
-                    colors.push(hex);
-                }
-            }
-        }
-        colors.sort();
-        colors.dedup();
-        let embedded_rasters = extract_embedded_png_dimensions(&s);
-        let mut families: Vec<String> = attr_values(&s, "font-family")
-            .into_iter()
-            .chain(css_prop_values(&s, "font-family"))
-            .flat_map(|f| f.split(','))
-            .map(|f| f.trim().trim_matches('\'').trim_matches('"').to_owned())
-            .filter(|f| !f.is_empty())
-            .collect();
-        families.sort();
-        families.dedup();
-        let mut missing = 0usize;
-        let mut rest: &str = &s;
-        while let Some(i) = rest.find("<text") {
-            let after = &rest[i..];
-            let Some(gt) = after.find('>') else { break };
-            let Some(end) = after.find("</text>") else { break };
-            if gt < end {
-                let inner = &after[gt + 1..end];
-                let plain: String = {
-                    let mut o = String::new();
-                    let mut tag = false;
-                    for c in inner.chars() {
-                        match c {
-                            '<' => tag = true,
-                            '>' => tag = false,
-                            _ if !tag => o.push(c),
-                            _ => {}
+        let mut families: Vec<String> = Vec::new();
+        let mut missing_glyphs = 0usize;
+        let mut embedded_rasters: Vec<[u32; 2]> = Vec::new();
+        let mut embedded_raster_boxes: Vec<figsmith_core::auditor::EmbeddedRasterBox> = Vec::new();
+
+        let mut record_prop = |key: &str, val: &str, ctm_min: f64| {
+            match key {
+                "font-size" => {
+                    if let Some(pt) = parse_length_pt(val) {
+                        let eff = pt * ctm_min;
+                        if eff.is_finite() && eff > 0.0 {
+                            min_font = Some(min_font.map_or(eff, |m| m.min(eff)));
                         }
                     }
-                    o
-                };
-                use figsmith_core::auditor::GlyphCoverage;
-                missing += BundledGlyphs.missing_glyphs(&plain, false, false).len();
+                }
+                "stroke-width" => {
+                    if let Some(pt) = parse_length_pt(val) {
+                        let eff = pt * ctm_min;
+                        if eff.is_finite() && eff > 0.0 {
+                            min_stroke = Some(min_stroke.map_or(eff, |m| m.min(eff)));
+                        }
+                    }
+                }
+                "fill" | "stroke" => {
+                    if let Some(hex) = parse_hex_color(val) {
+                        colors.push(hex);
+                    }
+                }
+                "font-family" => {
+                    for f in val.split(',') {
+                        let clean = f.trim().trim_matches('\'').trim_matches('"').trim();
+                        if !clean.is_empty() {
+                            families.push(clean.to_owned());
+                        }
+                    }
+                }
+                _ => {}
             }
-            rest = &after[end + 7..];
+        };
+
+        // DFS with cumulative CTM scale `(sx, sy)` across SVG groups and elements.
+        let mut stack: Vec<(roxmltree::Node<'_, '_>, f64, f64, bool)> =
+            vec![(root, 1.0, 1.0, false)];
+        while let Some((node, parent_sx, parent_sy, in_defs)) = stack.pop() {
+            let tag_l = node.tag_name().name().to_ascii_lowercase();
+            let (own_sx, own_sy) = node
+                .attribute("transform")
+                .map(parse_svg_transform_scales)
+                .unwrap_or((1.0, 1.0));
+            let sx = parent_sx * own_sx;
+            let sy = parent_sy * own_sy;
+            let ctm_min = sx.min(sy);
+            let next_in_defs = in_defs || matches!(tag_l.as_str(), "defs" | "clippath" | "mask");
+
+            if tag_l == "style" {
+                let mut css_raw = String::new();
+                for t in node.children().filter(|c| c.is_text()) {
+                    if let Some(txt) = t.text() {
+                        css_raw.push_str(txt);
+                    }
+                }
+                let css = strip_css_block_comments(&css_raw);
+                for block in css.split('{').skip(1) {
+                    let body = block.split('}').next().unwrap_or("");
+                    for (k, v) in parse_inline_style_props(body) {
+                        record_prop(&k, &v, 1.0);
+                    }
+                }
+                continue;
+            }
+
+            if !next_in_defs {
+                for attr in node.attributes() {
+                    let name_l = attr.name().to_ascii_lowercase();
+                    if name_l == "style" {
+                        for (k, v) in parse_inline_style_props(attr.value()) {
+                            record_prop(&k, &v, ctm_min);
+                        }
+                    } else {
+                        record_prop(&name_l, attr.value(), ctm_min);
+                    }
+                }
+
+                if tag_l == "text" {
+                    let mut plain = String::new();
+                    for desc in node.descendants().filter(|d| d.is_text()) {
+                        if let Some(t) = desc.text() {
+                            plain.push_str(t);
+                        }
+                    }
+                    use figsmith_core::auditor::GlyphCoverage;
+                    missing_glyphs += BundledGlyphs.missing_glyphs(&plain, false, false).len();
+                }
+
+                if tag_l == "image" {
+                    let href = node.attribute("href").or_else(|| {
+                        node.attributes()
+                            .find(|a| a.name().eq_ignore_ascii_case("href"))
+                            .map(|a| a.value())
+                    });
+                    if let Some(uri) = href {
+                        if let Some(px) = decode_data_uri_raster_dimensions(uri) {
+                            let img_w = node
+                                .attribute("width")
+                                .and_then(parse_length_user_units)
+                                .unwrap_or(root_w);
+                            let img_h = node
+                                .attribute("height")
+                                .and_then(parse_length_user_units)
+                                .unwrap_or(root_h);
+                            let frac_w = ((img_w * sx) / root_w).clamp(1e-6, 100.0);
+                            let frac_h = ((img_h * sy) / root_h).clamp(1e-6, 100.0);
+                            embedded_rasters.push(px);
+                            embedded_raster_boxes.push(figsmith_core::auditor::EmbeddedRasterBox {
+                                px,
+                                frac_w,
+                                frac_h,
+                            });
+                        }
+                    }
+                }
+            }
+
+            let children: Vec<_> = node.children().filter(|c| c.is_element()).collect();
+            for child in children.into_iter().rev() {
+                stack.push((child, sx, sy, next_in_defs));
+            }
         }
+
+        colors.sort();
+        colors.dedup();
+        families.sort();
+        families.dedup();
+
         Some(LinkedArt {
-            min_font_pt: min,
+            min_font_pt: min_font,
             families,
-            missing_glyphs: missing,
+            missing_glyphs,
             colors,
             min_stroke_pt: min_stroke,
             embedded_rasters,
+            embedded_raster_boxes,
         })
     }
 }

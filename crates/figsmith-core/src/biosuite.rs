@@ -12,9 +12,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Failure, FailureCode};
 use crate::schema::{
-    is_valid_hash, App, FigSmithDocV1, HashHex, Id, Mime, SceneNode, Source, WellStatus,
+    is_valid_hash, App, Evidence, FigSmithDocV1, HashHex, Id, Media, Mime, Modality, SceneNode,
+    Source, WellStatus,
 };
 use crate::sha256_hex;
+
+pub const MAX_BIOSUITE_TOKEN_LEN: usize = 512;
+pub const OSI_HANDOFF_V2_SCHEMA: &str = "osi-handoff-v2";
+
+/// Strict HTTP-header-safe bearer token check (`P0-FS-1`): non-empty, `<= 512` bytes, and
+/// printable non-whitespace ASCII only (`0x21..=0x7E`), blocking `\r`, `\n`, control bytes, and spaces.
+pub fn is_valid_biosuite_token(token: &str) -> bool {
+    !token.is_empty()
+        && token.len() <= MAX_BIOSUITE_TOKEN_LEN
+        && token.bytes().all(|b| (0x21..=0x7E).contains(&b))
+}
 
 /// Privacy tiers (§6 `Privacy`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -366,7 +378,7 @@ pub fn parse_descriptor(peer: Peer, bytes: &[u8]) -> Result<PeerDescriptor, Fail
             }
             let port = port_u64 as u16;
             let token = get_str(&m, "token")?;
-            if token.is_empty() {
+            if !is_valid_biosuite_token(token) {
                 return Err(Failure::invalid("/token"));
             }
             Ok(PeerDescriptor {
@@ -390,7 +402,7 @@ pub fn parse_descriptor(peer: Peer, bytes: &[u8]) -> Result<PeerDescriptor, Fail
             let ws = get_str(&m, "wsUrl")?;
             let port = ws_port_ok(peer, ws)?;
             let token = get_str(&m, "handoffToken")?;
-            if token.is_empty() {
+            if !is_valid_biosuite_token(token) {
                 return Err(Failure::invalid("/handoffToken"));
             }
             let protocols = protocols(&m);
@@ -551,5 +563,541 @@ pub fn check_staleness(
             source_changed: false,
             raw_changed: false,
         },
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Closed `osi-handoff-v2` Envelope & Structured Panel Verification Summary (`P0-FS-1` + Loop 5)
+// ---------------------------------------------------------------------------------------------
+
+/// Closed `osi-handoff-v2` Vault envelope (`<Vault>/Handoff/<uuid>/envelope.json`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OsiHandoffV2Envelope {
+    pub schema_version: String,
+    pub handoff_id: String,
+    pub from_app: String,
+    pub to_app: String,
+    pub payload_contract: String,
+    pub mime_type: String,
+    pub label: String,
+    pub artifact_id: String,
+    pub file_name: String,
+    pub size_bytes: u64,
+    pub raw_sha256: String,
+    #[serde(default)]
+    pub clean_sha256: Option<String>,
+    #[serde(default)]
+    pub calibration: Option<OsiHandoffCalibration>,
+    pub provenance: OsiHandoffProvenance,
+    pub created_at_iso: String,
+    #[serde(default)]
+    pub style_contract: Option<OsiHandoffStyleContract>,
+    #[serde(default)]
+    pub consumed_at_iso: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OsiHandoffCalibration {
+    #[serde(default)]
+    pub um_per_px: Option<f64>,
+    #[serde(default)]
+    pub um_per_exported_px: Option<f64>,
+    #[serde(default)]
+    pub rendered_width_px: Option<u32>,
+    #[serde(default)]
+    pub rendered_height_px: Option<u32>,
+    #[serde(default)]
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OsiHandoffStyleContract {
+    pub palette_id: String,
+    pub font_floor_pt: f64,
+    #[serde(default)]
+    pub journal_preset: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OsiHandoffProvenance {
+    pub source_sha256: String,
+    #[serde(default)]
+    pub raw_input_sha256s: Vec<String>,
+    #[serde(default)]
+    pub repro_script_sha256: Option<String>,
+    #[serde(default)]
+    pub run_id: Option<String>,
+    #[serde(default)]
+    pub design_ref: Option<String>,
+}
+
+/// How `cleanSha256` was verified during `osi-handoff-v2` panel ingestion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CleanDigestStatus {
+    /// Envelope declared `cleanSha256` and sanitized `clean_xml`/payload matched byte-for-byte.
+    VerifiedDeclared,
+    /// Envelope omitted `cleanSha256`; FigSmith computed it from firewall-sanitized bytes.
+    ComputedOnIngest,
+    /// Non-SVG contract (`osi.panel.png/1`, `osi.plate/1`) without separate `cleanSha256`.
+    IdenticalToRaw,
+}
+
+/// Normalized calibration status surfaced in `OsiHandoffPanelVerificationSummary`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CalibrationVerificationStatus {
+    Measured,
+    Bound,
+    Refused,
+    Absent,
+    Invalid,
+}
+
+/// Structured verification report emitted on `osi-handoff-v2` panel import / inspection.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OsiHandoffPanelVerificationSummary {
+    pub schema_version: String,
+    pub handoff_id: String,
+    pub artifact_id: String,
+    pub from_app: String,
+    pub to_app: String,
+    pub payload_contract: String,
+    pub mime_type: String,
+    pub file_name: String,
+    pub raw_bytes: u64,
+    pub clean_bytes: u64,
+    pub stripped_bytes: u64,
+    pub raw_sha256: String,
+    pub clean_sha256: String,
+    pub raw_digest_verified: bool,
+    pub clean_digest_status: CleanDigestStatus,
+    pub firewall_sanitized: bool,
+    pub native_px: Option<[u32; 2]>,
+    pub effective_um_per_px: Option<f64>,
+    pub calibration_status: CalibrationVerificationStatus,
+    pub source_sha256: String,
+    pub raw_input_count: usize,
+    pub repro_script_present: bool,
+}
+
+/// Per-panel verification item inside a document-wide linked-panel summary.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LinkedPanelVerificationItem {
+    pub node_id: Id,
+    pub source_id: Id,
+    pub producer_app: String,
+    pub app_version: String,
+    pub from_handoff_v2: bool,
+    pub mime: Mime,
+    pub media_sha256: HashHex,
+    pub source_sha256: HashHex,
+    pub raw_input_count: usize,
+    pub native_px: Option<[u32; 2]>,
+    pub um_per_px: Option<f64>,
+    pub link_state: LinkState,
+}
+
+/// Document-wide verification roll-up across all linked panels / bound microplates.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DocumentPanelVerificationSummary {
+    pub document_id: Id,
+    pub total_bound_nodes: usize,
+    pub handoff_v2_nodes: usize,
+    pub verified_nodes: usize,
+    pub stale_nodes: usize,
+    pub missing_nodes: usize,
+    pub blocked_tampered_nodes: usize,
+    pub calibrated_nodes: usize,
+    pub items: Vec<LinkedPanelVerificationItem>,
+}
+
+/// Validate a safe single-segment handoff payload filename (no path separators, leading dot,
+/// control characters, or reserved envelope filenames).
+pub fn is_valid_handoff_file_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 255
+        && !name.starts_with('.')
+        && !name.contains('/')
+        && !name.contains('\\')
+        && !name.contains(':')
+        && !name.contains("..")
+        && name != "envelope.json"
+        && name != "handoff.json"
+        && !name.bytes().any(|b| b < 0x20 || b == 0x7F)
+}
+
+/// Pure, wasm-compatible verifier for an `osi-handoff-v2` `envelope.json` + payload byte pair.
+/// Enforces closed `#[serde(deny_unknown_fields)]` schema rules, exact `sizeBytes` + `rawSha256`,
+/// SVG security firewall sanitization, `cleanSha256` verification, PNG pixel bounds, and returns
+/// the structured [`OsiHandoffPanelVerificationSummary`].
+pub fn verify_osi_handoff_v2_bytes(
+    envelope_bytes: &[u8],
+    raw_bytes: &[u8],
+    require_declared_clean_sha256: bool,
+) -> Result<
+    (
+        OsiHandoffV2Envelope,
+        Evidence,
+        Vec<u8>,
+        OsiHandoffPanelVerificationSummary,
+    ),
+    Failure,
+> {
+    let strict_val =
+        crate::canon::parse_strict(envelope_bytes).map_err(|_| Failure::invalid("/envelope.json"))?;
+    let env: OsiHandoffV2Envelope =
+        serde_json::from_value(strict_val).map_err(|_| Failure::invalid("/envelope.json"))?;
+
+    if env.schema_version != OSI_HANDOFF_V2_SCHEMA {
+        return Err(Failure::invalid("/schemaVersion"));
+    }
+    if env.handoff_id.trim().is_empty()
+        || env.from_app.trim().is_empty()
+        || env.to_app.trim().is_empty()
+        || env.artifact_id.trim().is_empty()
+        || env.created_at_iso.trim().is_empty()
+    {
+        return Err(Failure::invalid("/envelope.json"));
+    }
+    if !is_valid_handoff_file_name(&env.file_name) {
+        return Err(Failure::invalid("/fileName"));
+    }
+    if !is_valid_hash(&env.raw_sha256) {
+        return Err(Failure::invalid("/rawSha256"));
+    }
+    if let Some(csha) = &env.clean_sha256 {
+        if !is_valid_hash(csha) {
+            return Err(Failure::invalid("/cleanSha256"));
+        }
+    }
+
+    let raw_sha = sha256_hex(raw_bytes);
+    if raw_sha != env.raw_sha256 || raw_bytes.len() as u64 != env.size_bytes {
+        return Err(Failure::new(FailureCode::HashMismatch, "/rawSha256"));
+    }
+
+    let (
+        mime,
+        final_bytes,
+        clean_sha,
+        native_px,
+        firewall_sanitized,
+        clean_digest_status,
+        stripped_bytes,
+    ) = match env.payload_contract.as_str() {
+        "osi.panel.svg/1" | "osi.panel.svg-raster/1" => {
+            if require_declared_clean_sha256 && env.clean_sha256.is_none() {
+                return Err(Failure::invalid("/cleanSha256"));
+            }
+            let text =
+                std::str::from_utf8(raw_bytes).map_err(|_| Failure::invalid("/payload"))?;
+            let cfg = figsmith_svg::firewall::FirewallConfig {
+                allow_embedded_raster: env.payload_contract == "osi.panel.svg-raster/1",
+                ..Default::default()
+            };
+            let prepass = figsmith_svg::firewall::sanitize_and_validate(text, &cfg)
+                .map_err(|_| Failure::new(FailureCode::Forbidden, "/payload"))?;
+            let sbytes = prepass.stripped_bytes as u64;
+            let clean = prepass.clean_xml.into_bytes();
+            let csha = sha256_hex(&clean);
+            let cstatus = match &env.clean_sha256 {
+                Some(expected_clean) => {
+                    if expected_clean != &csha {
+                        return Err(Failure::new(FailureCode::HashMismatch, "/cleanSha256"));
+                    }
+                    CleanDigestStatus::VerifiedDeclared
+                }
+                None => CleanDigestStatus::ComputedOnIngest,
+            };
+            (Mime::Svg, clean, csha, None, true, cstatus, sbytes)
+        }
+        "osi.panel.png/1" => {
+            let (w, h) =
+                crate::io::png_dimensions(raw_bytes).ok_or_else(|| Failure::invalid("/payload"))?;
+            if w == 0 || h == 0 || (w as u64) * (h as u64) > crate::io::MAX_IMAGE_PIXELS {
+                return Err(Failure::new(FailureCode::Limit, "/payload"));
+            }
+            let cstatus = match &env.clean_sha256 {
+                Some(expected_clean) => {
+                    if expected_clean != &raw_sha {
+                        return Err(Failure::new(FailureCode::HashMismatch, "/cleanSha256"));
+                    }
+                    CleanDigestStatus::VerifiedDeclared
+                }
+                None => CleanDigestStatus::IdenticalToRaw,
+            };
+            (
+                Mime::Png,
+                raw_bytes.to_vec(),
+                raw_sha.clone(),
+                Some([w, h]),
+                false,
+                cstatus,
+                0,
+            )
+        }
+        "osi.plate/1" => {
+            let _: serde_json::Value = crate::canon::parse_strict(raw_bytes)
+                .map_err(|_| Failure::invalid("/payload"))?;
+            let cstatus = match &env.clean_sha256 {
+                Some(expected_clean) => {
+                    if expected_clean != &raw_sha {
+                        return Err(Failure::new(FailureCode::HashMismatch, "/cleanSha256"));
+                    }
+                    CleanDigestStatus::VerifiedDeclared
+                }
+                None => CleanDigestStatus::IdenticalToRaw,
+            };
+            (
+                Mime::Json,
+                raw_bytes.to_vec(),
+                raw_sha.clone(),
+                None,
+                false,
+                cstatus,
+                0,
+            )
+        }
+        _ => return Err(Failure::invalid("/payloadContract")),
+    };
+
+    if let Some(sc) = &env.style_contract {
+        if sc.palette_id.trim().is_empty() {
+            return Err(Failure::invalid("/styleContract/paletteId"));
+        }
+        if !(sc.font_floor_pt.is_finite() && sc.font_floor_pt >= 7.0) {
+            return Err(Failure::invalid("/styleContract/fontFloorPt"));
+        }
+        if sc
+            .journal_preset
+            .as_deref()
+            .is_some_and(|jp| jp.trim().is_empty())
+        {
+            return Err(Failure::invalid("/styleContract/journalPreset"));
+        }
+    }
+    if env
+        .provenance
+        .run_id
+        .as_deref()
+        .is_some_and(|r| r.trim().is_empty())
+    {
+        return Err(Failure::invalid("/provenance/runId"));
+    }
+    if env
+        .provenance
+        .design_ref
+        .as_deref()
+        .is_some_and(|d| d.trim().is_empty())
+    {
+        return Err(Failure::invalid("/provenance/designRef"));
+    }
+
+    let (um_per_px, calibration_status) = match &env.calibration {
+        None => (None, CalibrationVerificationStatus::Absent),
+        Some(c) => {
+            if c.rendered_width_px == Some(0) || c.rendered_height_px == Some(0) {
+                return Err(Failure::invalid("/calibration"));
+            }
+            if let Some(v) = c.um_per_px {
+                if !(v.is_finite() && v > 0.0) {
+                    return Err(Failure::invalid("/calibration/umPerPx"));
+                }
+            }
+            if let Some(v) = c.um_per_exported_px {
+                if !(v.is_finite() && v > 0.0) {
+                    return Err(Failure::invalid("/calibration/umPerExportedPx"));
+                }
+            }
+            let eff = c
+                .um_per_exported_px
+                .or(c.um_per_px)
+                .filter(|v| v.is_finite() && *v > 0.0);
+            let st = match c.status.as_deref() {
+                Some("measured") => {
+                    if eff.is_none() {
+                        return Err(Failure::invalid("/calibration"));
+                    }
+                    CalibrationVerificationStatus::Measured
+                }
+                Some("bound") => {
+                    if eff.is_none() {
+                        return Err(Failure::invalid("/calibration"));
+                    }
+                    CalibrationVerificationStatus::Bound
+                }
+                Some("refused") => {
+                    if c.um_per_px.is_some() || c.um_per_exported_px.is_some() {
+                        return Err(Failure::invalid("/calibration"));
+                    }
+                    CalibrationVerificationStatus::Refused
+                }
+                None if eff.is_some() => CalibrationVerificationStatus::Measured,
+                None => CalibrationVerificationStatus::Absent,
+                Some(_) => return Err(Failure::invalid("/calibration/status")),
+            };
+            let usable_um = match st {
+                CalibrationVerificationStatus::Measured | CalibrationVerificationStatus::Bound => {
+                    eff
+                }
+                _ => None,
+            };
+            (usable_um, st)
+        }
+    };
+
+    let source_sha256 = HashHex::new(env.provenance.source_sha256.clone())
+        .map_err(|_| Failure::invalid("/provenance/sourceSha256"))?;
+    let mut raw_input_sha256s = Vec::with_capacity(env.provenance.raw_input_sha256s.len());
+    for h in &env.provenance.raw_input_sha256s {
+        raw_input_sha256s.push(
+            HashHex::new(h.clone()).map_err(|_| Failure::invalid("/provenance/rawInputSha256s"))?,
+        );
+    }
+    let repro_script_sha256 = env
+        .provenance
+        .repro_script_sha256
+        .as_ref()
+        .map(|h| {
+            HashHex::new(h.clone()).map_err(|_| Failure::invalid("/provenance/reproScriptSha256"))
+        })
+        .transpose()?;
+
+    let raw_bytes_len = raw_bytes.len() as u64;
+    let clean_bytes_len = final_bytes.len() as u64;
+    let summary = OsiHandoffPanelVerificationSummary {
+        schema_version: env.schema_version.clone(),
+        handoff_id: env.handoff_id.clone(),
+        artifact_id: env.artifact_id.clone(),
+        from_app: env.from_app.clone(),
+        to_app: env.to_app.clone(),
+        payload_contract: env.payload_contract.clone(),
+        mime_type: env.mime_type.clone(),
+        file_name: env.file_name.clone(),
+        raw_bytes: raw_bytes_len,
+        clean_bytes: clean_bytes_len,
+        stripped_bytes,
+        raw_sha256: raw_sha,
+        clean_sha256: clean_sha.clone(),
+        raw_digest_verified: true,
+        clean_digest_status,
+        firewall_sanitized,
+        native_px,
+        effective_um_per_px: um_per_px,
+        calibration_status,
+        source_sha256: source_sha256.as_str().to_owned(),
+        raw_input_count: raw_input_sha256s.len(),
+        repro_script_present: repro_script_sha256.is_some(),
+    };
+
+    let evidence = Evidence {
+        source_sha256,
+        raw_input_sha256s,
+        repro_script_sha256,
+        app_version: format!("osi-handoff-v2:{}", env.from_app),
+        modality: if mime == Mime::Png {
+            Modality::Other
+        } else {
+            Modality::Plot
+        },
+        audit: None,
+        media: Media {
+            mime,
+            sha256: HashHex::new(clean_sha).map_err(|_| Failure::invalid("/cleanSha256"))?,
+            bytes: clean_bytes_len,
+            native_px,
+            um_per_px,
+            embedded_bar_verified: false,
+        },
+    };
+
+    Ok((env, evidence, final_bytes, summary))
+}
+
+/// Build a deterministic document-wide verification summary across all linked panels and bound
+/// microplates in `doc`, evaluating cache digest integrity and upstream staleness when `sources`
+/// is supplied.
+pub fn summarize_document_linked_panels(
+    doc: &FigSmithDocV1,
+    sources: Option<&dyn crate::auditor::SourceResolver>,
+) -> DocumentPanelVerificationSummary {
+    let mut items = Vec::new();
+    let mut handoff_v2_nodes = 0usize;
+    let mut verified_nodes = 0usize;
+    let mut stale_nodes = 0usize;
+    let mut missing_nodes = 0usize;
+    let mut blocked_tampered_nodes = 0usize;
+    let mut calibrated_nodes = 0usize;
+
+    for (nid, node) in &doc.nodes {
+        let source_id = match node {
+            SceneNode::LinkedPanel(p) => p.source_id.clone(),
+            SceneNode::Microplate(m) => match &m.source_id {
+                Some(sid) => sid.clone(),
+                None => continue,
+            },
+            _ => continue,
+        };
+        let Some(src) = doc.provenance.get(&source_id) else {
+            continue;
+        };
+        let Some(ev) = src.current() else {
+            continue;
+        };
+        let from_handoff_v2 = ev.app_version.starts_with("osi-handoff-v2:");
+        if from_handoff_v2 {
+            handoff_v2_nodes += 1;
+        }
+        if ev.media.um_per_px.is_some_and(|u| u.is_finite() && u > 0.0) {
+            calibrated_nodes += 1;
+        }
+        let link_state = match sources {
+            Some(res) => {
+                let media_obs = res.media(&ev.media.sha256);
+                let src_obs = res.source(&src.selector);
+                check_staleness(src, &src_obs, media_obs).link_state()
+            }
+            None => LinkState::Cached,
+        };
+        match link_state {
+            LinkState::Live | LinkState::Cli | LinkState::Cached => verified_nodes += 1,
+            LinkState::Stale => stale_nodes += 1,
+            LinkState::Missing => missing_nodes += 1,
+            LinkState::Blocked => blocked_tampered_nodes += 1,
+        }
+        items.push(LinkedPanelVerificationItem {
+            node_id: nid.clone(),
+            source_id,
+            producer_app: src.selector.app.as_str().to_owned(),
+            app_version: ev.app_version.clone(),
+            from_handoff_v2,
+            mime: ev.media.mime,
+            media_sha256: ev.media.sha256.clone(),
+            source_sha256: ev.source_sha256.clone(),
+            raw_input_count: ev.raw_input_sha256s.len(),
+            native_px: ev.media.native_px,
+            um_per_px: ev.media.um_per_px,
+            link_state,
+        });
+    }
+
+    DocumentPanelVerificationSummary {
+        document_id: doc.document_id.clone(),
+        total_bound_nodes: items.len(),
+        handoff_v2_nodes,
+        verified_nodes,
+        stale_nodes,
+        missing_nodes,
+        blocked_tampered_nodes,
+        calibrated_nodes,
+        items,
     }
 }

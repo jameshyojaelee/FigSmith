@@ -743,6 +743,8 @@ version = "0.3.0"
 dependencies = [
  "figsmith-pdf",
  "fontdb",
+ "gif",
+ "image-webp",
  "png",
  "resvg",
  "roxmltree",
@@ -751,6 +753,7 @@ dependencies = [
  "tiff",
  "tiny-skia",
  "usvg",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -770,6 +773,8 @@ dependencies = [
 name = "figsmith-svg"
 version = "0.3.0"
 dependencies = [
+ "base64 0.22.1",
+ "crc32fast",
  "csscolorparser",
  "resvg",
  "roxmltree",
@@ -780,6 +785,7 @@ dependencies = [
  "tiny-skia",
  "usvg",
  "xmlwriter",
+ "zune-jpeg",
 ]
 
 [[package]]

@@ -376,7 +376,7 @@ pub fn local_box(
     }
 }
 
-/// Scale bar local box within its panel (needs calibrated PNG media).
+/// Scale bar local box within its panel (needs calibrated PNG media with finite positive bounds, `P1-FS-2`).
 pub fn scale_bar_local_box(
     doc: &FigSmithDocV1,
     bar: &crate::schema::ScaleBarNode,
@@ -384,13 +384,44 @@ pub fn scale_bar_local_box(
     let SceneNode::LinkedPanel(panel) = doc.nodes.get(&bar.panel_id)? else {
         return None;
     };
+    if !(panel.width_mm.is_finite()
+        && panel.width_mm > 0.0
+        && panel.height_mm.is_finite()
+        && panel.height_mm > 0.0)
+    {
+        return None;
+    }
     let media = &doc.provenance.get(&panel.source_id)?.current()?.media;
     let um_per_px = media.um_per_px?;
     let native = media.native_px?;
     // A crop magnifies the image: only the visible fraction of its pixels spans the panel.
     let visible = panel.crop_rect.map_or(1.0, |c| c.w);
-    let w = bar.length_um / um_per_px * panel.width_mm / (native[0] as f64 * visible);
+    if !(um_per_px.is_finite()
+        && um_per_px > 0.0
+        && native[0] > 0
+        && native[1] > 0
+        && visible.is_finite()
+        && visible > 0.0
+        && bar.length_um.is_finite()
+        && bar.length_um > 0.0
+        && bar.stroke_pt.is_finite()
+        && bar.stroke_pt >= 0.0
+        && bar.font_pt.is_finite()
+        && bar.font_pt >= 0.0
+        && bar.inset_mm[0].is_finite()
+        && bar.inset_mm[1].is_finite())
+    {
+        return None;
+    }
+    let denom = um_per_px * (native[0] as f64) * visible;
+    if !(denom.is_finite() && denom > 0.0) {
+        return None;
+    }
+    let w = (bar.length_um * panel.width_mm) / denom;
     let h = bar.stroke_pt * MM_PER_PT + bar.font_pt * MM_PER_PT * 1.2;
+    if !(w.is_finite() && w > 0.0 && h.is_finite() && h > 0.0) {
+        return None;
+    }
     let [ix, iy] = bar.inset_mm;
     let (x, y) = match bar.corner {
         Corner::Tl => (ix, iy),
@@ -398,6 +429,9 @@ pub fn scale_bar_local_box(
         Corner::Bl => (ix, panel.height_mm - iy - h),
         Corner::Br => (panel.width_mm - ix - w, panel.height_mm - iy - h),
     };
+    if !(x.is_finite() && y.is_finite()) {
+        return None;
+    }
     Some(BoxMm { x, y, w, h })
 }
 

@@ -468,7 +468,7 @@ fn scrub_secrets(mut text: String, auth: &McpLaunchAuth) -> String {
             text = text.replace(extra.as_str(), "[REDACTED]");
         }
     }
-    text
+    figsmith_cli::copilot::redact_cli_secrets(&text)
 }
 
 /// Standard binary search directories: `PATH` plus macOS Homebrew & user local bins.
@@ -720,7 +720,7 @@ pub fn build_provider_args(
             if let Some(e) = effort {
                 let mapped = if e == "max" { "xhigh" } else { e };
                 args.push("-c".to_string());
-                args.push(format!("model_reasoning_effort={mapped}"));
+                args.push(format!("model_reasoning_effort=\"{mapped}\""));
             }
             args
         }
@@ -1542,7 +1542,14 @@ mod tests {
         .unwrap();
         assert_eq!(
             codex_ok.args,
-            vec!["exec", "-", "-m", "gpt-6.3-astra", "-c", "model_reasoning_effort=xhigh"]
+            vec![
+                "exec",
+                "-",
+                "-m",
+                "gpt-6.3-astra",
+                "-c",
+                "model_reasoning_effort=\"xhigh\""
+            ]
         );
 
         let bad_effort = run_copilot_prompt_with_policy(

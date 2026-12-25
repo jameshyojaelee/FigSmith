@@ -435,9 +435,9 @@ pub mod commands {
         let bytes = base64::engine::general_purpose::STANDARD
             .decode(request.bytes_base64.trim())
             .map_err(|e| PluginError::InvalidInput(format!("invalid base64 payload: {e}")))?;
-        let len = bytes.len();
-        store.insert(request.key, request.content_type, bytes);
-        Ok(len)
+        store
+            .try_insert(request.key, request.content_type, bytes)
+            .map_err(PluginError::InvalidInput)
     }
 }
 
@@ -448,12 +448,11 @@ pub fn register_protocol<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Build
         if let Some(store) = ctx.app_handle().try_state::<AssetProtocolStore>() {
             handle_figasset_request(store.inner(), &request)
         } else {
-            http::Response::builder()
-                .status(http::StatusCode::SERVICE_UNAVAILABLE)
-                .header("Cache-Control", "no-store")
-                .header("X-Content-Type-Options", "nosniff")
-                .body(b"FigSmith asset store unavailable".to_vec())
-                .expect("valid HTTP response")
+            protocol::build_figasset_response(
+                http::StatusCode::SERVICE_UNAVAILABLE,
+                "text/plain; charset=utf-8",
+                b"FigSmith asset store unavailable".to_vec(),
+            )
         }
     })
 }
@@ -517,8 +516,34 @@ mod tests {
     #[test]
     fn figasset_protocol_serves_and_flushes_on_memory_warning() {
         let store = AssetProtocolStore::default();
-        store.insert("doc1/tile-0", "image/png", vec![137, 80, 78, 71, 13, 10]);
-        store.insert("doc1/tile-1", "image/svg+xml", b"<svg/>".to_vec());
+        let png_len = store
+            .try_insert("doc1/tile-0", "image/png", vec![137, 80, 78, 71, 13, 10])
+            .unwrap();
+        let svg_len = store
+            .try_insert("doc1/tile-1", "image/svg+xml", b"<svg/>".to_vec())
+            .unwrap();
+
+        // P0-FS-3: Reject text/html, CRLF header injection, unsanitized <script> SVG, and oversized entries.
+        assert!(store
+            .try_insert("doc1/xss", "text/html", b"<script>alert(1)</script>".to_vec())
+            .is_err());
+        assert!(store
+            .try_insert("doc1/crlf", "image/png\r\nX-Injected: 1", vec![1, 2, 3])
+            .is_err());
+        assert!(store
+            .try_insert(
+                "doc1/svg-xss",
+                "image/svg+xml",
+                b"<svg><script>alert(1)</script></svg>".to_vec()
+            )
+            .is_err());
+        assert!(store
+            .try_insert(
+                "doc1/oversized",
+                "image/png",
+                vec![0u8; protocol::MAX_ASSET_ENTRY_BYTES + 1]
+            )
+            .is_err());
 
         let req = http::Request::builder()
             .method(http::Method::GET)
@@ -533,6 +558,22 @@ mod tests {
             resp.headers().get("X-Content-Type-Options").unwrap(),
             "nosniff"
         );
+        assert_eq!(
+            resp.headers().get("Content-Security-Policy").unwrap(),
+            protocol::FIGASSET_CSP_BINARY
+        );
+
+        let svg_req = http::Request::builder()
+            .method(http::Method::GET)
+            .uri("figasset://localhost/doc1/tile-1")
+            .body(Vec::new())
+            .unwrap();
+        let svg_resp = handle_figasset_request(&store, &svg_req);
+        assert_eq!(svg_resp.status(), http::StatusCode::OK);
+        assert_eq!(
+            svg_resp.headers().get("Content-Security-Policy").unwrap(),
+            protocol::FIGASSET_CSP_SVG
+        );
 
         let bad = http::Request::builder()
             .method(http::Method::GET)
@@ -546,7 +587,7 @@ mod tests {
 
         let flushed = store.flush();
         assert_eq!(flushed.cleared_entries, 2);
-        assert_eq!(flushed.cleared_bytes, 12);
+        assert_eq!(flushed.cleared_bytes, png_len + svg_len);
         assert!(store.is_empty());
         assert_eq!(
             handle_figasset_request(&store, &req).status(),

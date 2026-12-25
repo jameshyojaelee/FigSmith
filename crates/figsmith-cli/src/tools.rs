@@ -1556,11 +1556,12 @@ impl Harness {
         b.check_rev(rev)?;
         let doc = b.doc.clone();
         self.deny_sensitive_output(&doc)?;
+        let lower_file = file.to_ascii_lowercase();
         let ext_ok = match target.format {
-            TargetFormat::Svg => file.ends_with(".svg"),
-            TargetFormat::Pdf => file.ends_with(".pdf"),
-            TargetFormat::Png => file.ends_with(".png"),
-            TargetFormat::Tiff => file.ends_with(".tif"),
+            TargetFormat::Svg => lower_file.ends_with(".svg"),
+            TargetFormat::Pdf => lower_file.ends_with(".pdf"),
+            TargetFormat::Png => lower_file.ends_with(".png"),
+            TargetFormat::Tiff => lower_file.ends_with(".tif") || lower_file.ends_with(".tiff"),
         };
         if !ext_ok {
             return Err(Failure::invalid("/file").into());

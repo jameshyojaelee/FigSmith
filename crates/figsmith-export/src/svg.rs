@@ -19,10 +19,28 @@ use crate::ExportError;
 pub struct SvgExportOptions {
     pub width_mm: f64,
     pub height_mm: f64,
+    /// Press bleed margin in millimetres (`>= 0.0`, default `0.0`).
+    /// When `bleed_mm > 0.0`, the exported SVG uses `width="{width + 2*bleed}mm"
+    /// height="{height + 2*bleed}mm" viewBox="{-bleed} {-bleed} {width + 2*bleed} {height + 2*bleed}"`
+    /// plus `data-trim-box-mm="0 0 {width} {height}"` and `data-bleed-mm="{bleed}"` so bleed
+    /// artwork is never clipped at trim.
+    pub bleed_mm: f64,
     /// `true`: glyphs become `<path>` outlines (identical rendering without fonts installed).
     pub outline_text: bool,
     /// Title + attribution ledger for the `<metadata>` block.
     pub metadata: PdfMetadata,
+}
+
+impl Default for SvgExportOptions {
+    fn default() -> Self {
+        Self {
+            width_mm: 89.0,
+            height_mm: 60.0,
+            bleed_mm: 0.0,
+            outline_text: false,
+            metadata: PdfMetadata::default(),
+        }
+    }
 }
 
 const MAX_TOKEN_DEPTH: usize = 16;
@@ -258,10 +276,12 @@ pub fn clean_svg_from_tree(
     tree: &usvg::Tree,
     opts: &SvgExportOptions,
 ) -> Result<String, ExportError> {
-    let (w, h) = (opts.width_mm, opts.height_mm);
-    if !(w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0) {
-        return Err(ExportError::InvalidSize(format!("{w} x {h} mm")));
+    let (w, h, b) = (opts.width_mm, opts.height_mm, opts.bleed_mm);
+    if !(w.is_finite() && h.is_finite() && b.is_finite() && w > 0.0 && h > 0.0 && b >= 0.0) {
+        return Err(ExportError::InvalidSize(format!("{w} x {h} mm (bleed {b} mm)")));
     }
+    let total_w = w + 2.0 * b;
+    let total_h = h + 2.0 * b;
     let wopt = usvg::WriteOptions {
         preserve_text: !opts.outline_text,
         ..usvg::WriteOptions::default()
@@ -277,26 +297,51 @@ pub fn clean_svg_from_tree(
         return Err(ExportError::Svg("foreignObject survived lowering".into()));
     }
 
-    let sx = w / tree.size().width() as f64;
-    let sy = h / tree.size().height() as f64;
+    let sx = total_w / tree.size().width() as f64;
+    let sy = total_h / tree.size().height() as f64;
     let mut out = String::with_capacity(raw.len() + 2048);
     out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-    out.push_str(&format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\">\n",
-        fmt3(w),
-        fmt3(h),
-        fmt3(w),
-        fmt3(h)
-    ));
+    if b > 0.0 {
+        out.push_str(&format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" width=\"{}mm\" height=\"{}mm\" viewBox=\"{} {} {} {}\" data-trim-box-mm=\"0 0 {} {}\" data-bleed-mm=\"{}\">\n",
+            fmt3(total_w),
+            fmt3(total_h),
+            fmt3(-b),
+            fmt3(-b),
+            fmt3(total_w),
+            fmt3(total_h),
+            fmt3(w),
+            fmt3(h),
+            fmt3(b)
+        ));
+    } else {
+        out.push_str(&format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\">\n",
+            fmt3(w),
+            fmt3(h),
+            fmt3(w),
+            fmt3(h)
+        ));
+    }
     if let Some(t) = &opts.metadata.title {
         out.push_str(&format!("<title>{}</title>\n", xml_escape(t)));
     }
     out.push_str(&metadata_block(&opts.metadata));
-    out.push_str(&format!(
-        "<g id=\"figsmith-artwork\" transform=\"matrix({} 0 0 {} 0 0)\">\n",
-        format_args!("{sx:.8}"),
-        format_args!("{sy:.8}")
-    ));
+    if b > 0.0 {
+        out.push_str(&format!(
+            "<g id=\"figsmith-artwork\" transform=\"matrix({} 0 0 {} {} {})\">\n",
+            format_args!("{sx:.8}"),
+            format_args!("{sy:.8}"),
+            fmt3(-b),
+            fmt3(-b)
+        ));
+    } else {
+        out.push_str(&format!(
+            "<g id=\"figsmith-artwork\" transform=\"matrix({} 0 0 {} 0 0)\">\n",
+            format_args!("{sx:.8}"),
+            format_args!("{sy:.8}")
+        ));
+    }
     out.push_str(inner.trim());
     out.push_str("\n</g>\n</svg>\n");
     Ok(out)

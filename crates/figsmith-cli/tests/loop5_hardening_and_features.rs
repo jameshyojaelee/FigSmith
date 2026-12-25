@@ -22,7 +22,6 @@ use figsmith_core::auditor::{
 };
 use figsmith_core::biosuite::{parse_descriptor, Peer, PrivacyPolicy};
 use figsmith_core::commands::Session;
-use figsmith_core::figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
 use figsmith_core::schema::{
     id, App, BoxMm, ConnectorKind, ConnectorNode, Corner, Endpoint, Evidence, FigSmithDocV1,
     GroupNode, HashHex, LinkedPanelNode, Media, Mime, Modality, Paint, Panel, Preset, RenderFormat,
@@ -102,13 +101,9 @@ fn p0_fs_1_rejects_crlf_tokens_symlinks_unknown_fields_and_emits_panel_verificat
     let raw_svg = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 40"><metadata>strip-me</metadata><rect width="80" height="40" fill="#0072B2"/></svg>"##;
     fs::write(handoff_dir.join("payload/curve.svg"), raw_svg).unwrap();
     let raw_sha = sha256_hex(raw_svg);
-    let clean_xml = sanitize_and_validate(
-        std::str::from_utf8(raw_svg).unwrap(),
-        &FirewallConfig::default(),
-    )
-    .unwrap()
-    .clean_xml;
-    let clean_sha = sha256_hex(clean_xml.as_bytes());
+    let osi_sanitized =
+        figsmith_core::figsmith_svg::osi_canonical::sanitize_osi_svg(raw_svg).unwrap();
+    let clean_sha = osi_sanitized.clean_sha256;
 
     let valid_env = json!({
         "schemaVersion": "osi-handoff-v2",

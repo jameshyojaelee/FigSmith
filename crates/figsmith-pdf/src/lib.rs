@@ -18,7 +18,7 @@ pub mod bridge;
 pub mod fonts;
 pub mod metadata;
 
-use krilla::geom::Size;
+use krilla::geom::{Rect, Size};
 use krilla::page::PageSettings;
 use krilla::{Document, SerializeSettings};
 use thiserror::Error;
@@ -56,10 +56,15 @@ pub enum PdfBridgeError {
 /// Options for [`svg_tree_to_pdf`].
 #[derive(Debug, Clone)]
 pub struct PdfOptions {
-    /// Physical page width in millimetres.
+    /// Physical trim page width in millimetres (`width_mm`).
     pub width_mm: f64,
-    /// Physical page height in millimetres.
+    /// Physical trim page height in millimetres (`height_mm`).
     pub height_mm: f64,
+    /// Press bleed margin in millimetres (`>= 0.0`, default `0.0`).
+    /// When `bleed_mm > 0.0`, `/MediaBox` and `/BleedBox` span `(width_mm + 2 * bleed_mm)` by
+    /// `(height_mm + 2 * bleed_mm)` (in PostScript points) and `/TrimBox` is set to the inner
+    /// trim box `[bleed_pt, bleed_pt, bleed_pt + width_pt, bleed_pt + height_pt]`.
+    pub bleed_mm: f64,
     /// `false` (default): glyphs are embedded as selectable, searchable TrueType (Type 42 /
     /// CIDFontType2) text with `/ToUnicode` maps. `true`: glyphs are drawn as vector outlines.
     pub outline_text: bool,
@@ -76,6 +81,7 @@ impl Default for PdfOptions {
         Self {
             width_mm: 89.0,
             height_mm: 60.0,
+            bleed_mm: 0.0,
             outline_text: false,
             filter_scale: 4.0,
             compress: true,
@@ -91,15 +97,26 @@ impl Default for PdfOptions {
 /// Output is byte-deterministic for identical inputs: no clock is read and no random IDs are
 /// generated.
 pub fn svg_tree_to_pdf(tree: &usvg::Tree, options: &PdfOptions) -> Result<Vec<u8>, PdfBridgeError> {
-    let (w_mm, h_mm) = (options.width_mm, options.height_mm);
-    if !(w_mm.is_finite() && h_mm.is_finite() && w_mm > 0.0 && h_mm > 0.0) {
+    let (w_mm, h_mm, b_mm) = (options.width_mm, options.height_mm, options.bleed_mm);
+    if !(w_mm.is_finite()
+        && h_mm.is_finite()
+        && b_mm.is_finite()
+        && w_mm > 0.0
+        && h_mm > 0.0
+        && b_mm >= 0.0)
+    {
         return Err(PdfBridgeError::InvalidPageSize {
             width_mm: w_mm,
             height_mm: h_mm,
         });
     }
-    let w_pt = mm_to_pt(w_mm) as f32;
-    let h_pt = mm_to_pt(h_mm) as f32;
+    let total_w_mm = w_mm + 2.0 * b_mm;
+    let total_h_mm = h_mm + 2.0 * b_mm;
+    let total_w_pt = mm_to_pt(total_w_mm) as f32;
+    let total_h_pt = mm_to_pt(total_h_mm) as f32;
+    let trim_w_pt = mm_to_pt(w_mm) as f32;
+    let trim_h_pt = mm_to_pt(h_mm) as f32;
+    let bleed_pt = mm_to_pt(b_mm) as f32;
 
     let serialize_settings = SerializeSettings {
         compress_content_streams: options.compress,
@@ -109,16 +126,34 @@ pub fn svg_tree_to_pdf(tree: &usvg::Tree, options: &PdfOptions) -> Result<Vec<u8
 
     let mut document = Document::new_with(serialize_settings);
     {
-        let page_settings =
-            PageSettings::from_wh(w_pt, h_pt).ok_or(PdfBridgeError::InvalidPageSize {
-                width_mm: w_mm,
-                height_mm: h_mm,
-            })?;
+        let mut page_settings = PageSettings::from_wh(total_w_pt, total_h_pt).ok_or(
+            PdfBridgeError::InvalidPageSize {
+                width_mm: total_w_mm,
+                height_mm: total_h_mm,
+            },
+        )?;
+        if b_mm > 0.0 {
+            let bleed_rect = Rect::from_xywh(0.0, 0.0, total_w_pt, total_h_pt).ok_or(
+                PdfBridgeError::InvalidPageSize {
+                    width_mm: total_w_mm,
+                    height_mm: total_h_mm,
+                },
+            )?;
+            let trim_rect = Rect::from_xywh(bleed_pt, bleed_pt, trim_w_pt, trim_h_pt).ok_or(
+                PdfBridgeError::InvalidPageSize {
+                    width_mm: w_mm,
+                    height_mm: h_mm,
+                },
+            )?;
+            page_settings = page_settings
+                .with_bleed_box(Some(bleed_rect))
+                .with_trim_box(Some(trim_rect));
+        }
         let mut page = document.start_page_with(page_settings);
         let mut surface = page.surface();
-        let size = Size::from_wh(w_pt, h_pt).ok_or(PdfBridgeError::InvalidPageSize {
-            width_mm: w_mm,
-            height_mm: h_mm,
+        let size = Size::from_wh(total_w_pt, total_h_pt).ok_or(PdfBridgeError::InvalidPageSize {
+            width_mm: total_w_mm,
+            height_mm: total_h_mm,
         })?;
         let settings = BridgeSettings {
             embed_text: !options.outline_text,

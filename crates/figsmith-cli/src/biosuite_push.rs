@@ -810,41 +810,107 @@ pub fn process_verified_panel_push(
                 "SVG payload conflicts with declared non-SVG MIME/format/contract",
             );
         }
-        let Ok(svg_text) = std::str::from_utf8(&decoded) else {
-            return err_outcome(
-                422,
-                "422 Unprocessable Entity",
-                "INVALID_INPUT",
-                "Unsupported binary media; expected valid PNG or UTF-8 SVG",
-            );
-        };
-        let allow_embedded_raster =
-            req.panel.payload_contract.as_deref() != Some("osi.panel.svg/1");
-        let cfg = FirewallConfig {
-            allow_embedded_raster,
-            ..Default::default()
-        };
-        let Ok(prepass) = sanitize_and_validate(svg_text, &cfg) else {
-            return err_outcome(
-                422,
-                "422 Unprocessable Entity",
-                "FORBIDDEN",
-                "Pushed SVG rejected by security firewall",
-            );
-        };
-        let clean = prepass.clean_xml.into_bytes();
-        let actual_clean_sha = sha256_hex(&clean);
-        if let Some(expected_clean) = req.panel.clean_sha256.as_deref() {
-            if !constant_time_eq(actual_clean_sha.as_bytes(), expected_clean.as_bytes()) {
+        for npx in [
+            req.panel.native_px,
+            req.panel.evidence.as_ref().and_then(|e| e.media.native_px),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if npx[0] == 0 || npx[1] == 0 {
                 return err_outcome(
                     422,
                     "422 Unprocessable Entity",
-                    "HASH_MISMATCH",
-                    "Sanitized SVG cleanSha256 does not match declared cleanSha256",
+                    "INVALID_INPUT",
+                    "SVG nativePx dimensions must be strictly positive",
                 );
             }
         }
-        (Mime::Svg, clean, None)
+        let use_osi_canonical = req.protocol == OSI_HANDOFF_V2_SCHEMA
+            || req.panel.schema_version.as_deref() == Some(OSI_HANDOFF_V2_SCHEMA)
+            || req
+                .panel
+                .payload_contract
+                .as_deref()
+                .is_some_and(|c| c.starts_with("osi.panel.svg"));
+        if use_osi_canonical {
+            let contract = req
+                .panel
+                .payload_contract
+                .as_deref()
+                .unwrap_or("osi.panel.svg-raster/1");
+            let Ok(osi_clean) = figsmith_core::figsmith_svg::osi_canonical::checked_osi_svg_for_contract(
+                &decoded, contract,
+            ) else {
+                return err_outcome(
+                    422,
+                    "422 Unprocessable Entity",
+                    "FORBIDDEN",
+                    "Pushed SVG rejected by OSI v2 canonical SVG firewall",
+                );
+            };
+            if let Some(expected_clean) = req.panel.clean_sha256.as_deref() {
+                if !constant_time_eq(osi_clean.clean_sha256.as_bytes(), expected_clean.as_bytes()) {
+                    return err_outcome(
+                        422,
+                        "422 Unprocessable Entity",
+                        "HASH_MISMATCH",
+                        "Sanitized SVG cleanSha256 does not match declared cleanSha256",
+                    );
+                }
+            }
+            let svg_native_px = if contract == "osi.panel.svg-raster/1" {
+                req.panel
+                    .native_px
+                    .filter(|px| px[0] > 0 && px[1] > 0)
+                    .or_else(|| {
+                        req.panel.calibration.as_ref().and_then(|c| {
+                            match (c.rendered_width_px, c.rendered_height_px) {
+                                (Some(rw), Some(rh)) if rw > 0 && rh > 0 => Some([rw, rh]),
+                                _ => None,
+                            }
+                        })
+                    })
+                    .or_else(|| osi_clean.primary_raster_px())
+            } else {
+                None
+            };
+            (Mime::Svg, osi_clean.clean.into_bytes(), svg_native_px)
+        } else {
+            let Ok(svg_text) = std::str::from_utf8(&decoded) else {
+                return err_outcome(
+                    422,
+                    "422 Unprocessable Entity",
+                    "INVALID_INPUT",
+                    "Unsupported binary media; expected valid PNG or UTF-8 SVG",
+                );
+            };
+            let cfg = FirewallConfig {
+                allow_embedded_raster: true,
+                ..Default::default()
+            };
+            let Ok(prepass) = sanitize_and_validate(svg_text, &cfg) else {
+                return err_outcome(
+                    422,
+                    "422 Unprocessable Entity",
+                    "FORBIDDEN",
+                    "Pushed SVG rejected by security firewall",
+                );
+            };
+            let clean = prepass.clean_xml.into_bytes();
+            let actual_clean_sha = sha256_hex(&clean);
+            if let Some(expected_clean) = req.panel.clean_sha256.as_deref() {
+                if !constant_time_eq(actual_clean_sha.as_bytes(), expected_clean.as_bytes()) {
+                    return err_outcome(
+                        422,
+                        "422 Unprocessable Entity",
+                        "HASH_MISMATCH",
+                        "Sanitized SVG cleanSha256 does not match declared cleanSha256",
+                    );
+                }
+            }
+            (Mime::Svg, clean, None)
+        }
     };
 
     let width_opt = req

@@ -26,7 +26,16 @@ pub trait AssetSource {
 /// Font stack written into every `<text>`: bundled Arimo, then STIX Two Math fallback.
 pub const FONT_FAMILY: &str = "Arimo, 'STIX Two Math'";
 
-/// Sanitize an SVG through the R-16 firewall and optionally recolor it.
+/// Sanitize a linked SVG panel (allowing firewall-sanitized embedded rasters for `osi.panel.svg-raster/1`).
+pub fn prepare_media_svg(bytes: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    let cfg = FirewallConfig {
+        allow_embedded_raster: true,
+        max_raw_bytes: 48 * 1024 * 1024,
+        ..FirewallConfig::default()
+    };
+    Some(sanitize_and_validate(text, &cfg).ok()?.clean_xml)
+}
 pub fn prepare_svg(bytes: &[u8], recolor: Option<&RecolorSpec>) -> Option<String> {
     let text = std::str::from_utf8(bytes).ok()?;
     let clean = sanitize_and_validate(text, &FirewallConfig::default()).ok()?.clean_xml;
@@ -377,19 +386,46 @@ fn placeholder(s: &mut String, m: &figsmith_core::spatial::Affine, w: f64, h: f6
 /// Serialize a display list to a standalone SVG document.
 pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
     let mut s = String::with_capacity(16 * 1024);
-    let _ = writeln!(
-        s,
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\">",
-        w = num(dl.width_mm),
-        h = num(dl.height_mm)
-    );
-    let _ = writeln!(
-        s,
-        "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
-        num(dl.width_mm),
-        num(dl.height_mm),
-        dl.background
-    );
+    let b = if dl.bleed_mm.is_finite() && dl.bleed_mm > 0.0 {
+        dl.bleed_mm
+    } else {
+        0.0
+    };
+    if b > 0.0 {
+        let total_w = dl.width_mm + 2.0 * b;
+        let total_h = dl.height_mm + 2.0 * b;
+        let _ = writeln!(
+            s,
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" width=\"{tw}mm\" height=\"{th}mm\" viewBox=\"{bx} {by} {tw} {th}\">",
+            tw = num(total_w),
+            th = num(total_h),
+            bx = num(-b),
+            by = num(-b),
+        );
+        let _ = writeln!(
+            s,
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
+            num(-b),
+            num(-b),
+            num(total_w),
+            num(total_h),
+            dl.background
+        );
+    } else {
+        let _ = writeln!(
+            s,
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\">",
+            w = num(dl.width_mm),
+            h = num(dl.height_mm)
+        );
+        let _ = writeln!(
+            s,
+            "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
+            num(dl.width_mm),
+            num(dl.height_mm),
+            dl.background
+        );
+    }
     let mut clip_n = 0usize;
     let mut paint_n = 0usize;
     let mut path_n = 0usize;
@@ -479,7 +515,7 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
                             base64(b)
                         );
                     }
-                    Some((b, Mime::Svg)) => match prepare_svg(b, None).and_then(|x| nest(x, *w, *h)) {
+                    Some((b, Mime::Svg)) => match prepare_media_svg(b).and_then(|x| nest(x, *w, *h)) {
                         Some(n) => {
                             let _ = writeln!(s, "<g transform=\"{}\">{}</g>", svg_matrix(m), n);
                         }
@@ -563,6 +599,7 @@ mod tests {
         let dl = DisplayList {
             width_mm: 50.0,
             height_mm: 50.0,
+            bleed_mm: 0.0,
             background: "#FFFFFF".into(),
             items: vec![
                 Item::Push {

@@ -155,6 +155,7 @@ fn clean_svg_flattens_tokens_and_strips_editor_hazards() {
             &SvgExportOptions {
                 width_mm: 89.0,
                 height_mm: 60.0,
+                bleed_mm: 0.0,
                 outline_text: false,
                 metadata: ledger(),
             },
@@ -222,6 +223,7 @@ fn clean_svg_outline_mode_has_no_text_elements() {
             &SvgExportOptions {
                 width_mm: 89.0,
                 height_mm: 60.0,
+                bleed_mm: 0.0,
                 outline_text: true,
                 metadata: PdfMetadata::default(),
             },
@@ -243,6 +245,7 @@ fn unresolved_token_without_fallback_is_an_error() {
             &SvgExportOptions {
                 width_mm: 10.0,
                 height_mm: 10.0,
+                bleed_mm: 0.0,
                 outline_text: false,
                 metadata: PdfMetadata::default(),
             },
@@ -591,6 +594,7 @@ fn clean_svg_round_trip_is_visually_idempotent() {
     let o = SvgExportOptions {
         width_mm: w,
         height_mm: h,
+        bleed_mm: 0.0,
         outline_text: true,
         metadata: PdfMetadata::default(),
     };

@@ -460,13 +460,10 @@ fn loop9_2_loopback_auth_origin_crlf_and_verified_panel_push_hardening() {
     let raw_svg = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 40"><metadata>strip-me</metadata><rect width="80" height="40" fill="#0072B2"/></svg>"##;
     let raw_svg_b64 = base64::engine::general_purpose::STANDARD.encode(raw_svg);
     let raw_svg_sha = sha256_hex(raw_svg);
-    let clean_svg = sanitize_and_validate(
-        std::str::from_utf8(raw_svg).unwrap(),
-        &FirewallConfig::default(),
-    )
-    .unwrap()
-    .clean_xml;
-    let clean_svg_sha = sha256_hex(clean_svg.as_bytes());
+    let clean_svg_sha = figsmith_core::figsmith_svg::osi_canonical::sanitize_osi_svg(raw_svg)
+        .unwrap()
+        .clean_sha256;
+    let _ = (sanitize_and_validate, FirewallConfig::default());
 
     // (a) Unknown field in PushRequest or panel rejected (closed schema)
     let out_unknown_key = process_verified_panel_push(

@@ -75,6 +75,11 @@ fn lower_plain(doc: &FigSmithDocV1, geom: &SceneGeometry) -> DisplayList {
     DisplayList {
         width_mm: doc.artboard.width_mm,
         height_mm: doc.artboard.height_mm,
+        bleed_mm: if doc.artboard.bleed_mm.is_finite() && doc.artboard.bleed_mm > 0.0 {
+            doc.artboard.bleed_mm
+        } else {
+            0.0
+        },
         background: doc.artboard.background_hex.as_str().to_owned(),
         items: cx.items,
     }

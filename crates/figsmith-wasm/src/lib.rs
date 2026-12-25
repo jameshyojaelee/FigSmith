@@ -208,25 +208,23 @@ impl LinkedArtInspector for SessionLinkedArt<'_> {
     fn inspect(&self, media_hash: &HashHex) -> Option<LinkedArt> {
         let bytes = self.media.get(media_hash)?;
         let text = std::str::from_utf8(bytes).ok()?;
-        if !text.contains("<svg") {
-            return None;
-        }
-        #[cfg(feature = "export")]
-        let missing_glyphs = if let Some(fonts) = self.fonts {
-            text.chars()
-                .filter(|c| !c.is_control() && !fonts.covers(*c))
-                .count()
-        } else {
-            0
-        };
-        #[cfg(not(feature = "export"))]
-        let missing_glyphs = 0;
-
-        Some(LinkedArt {
-            min_font_pt: None,
-            families: Vec::new(),
-            missing_glyphs,
-            ..LinkedArt::default()
+        figsmith_core::svg_inspect::inspect_linked_svg_with_glyphs(text, |plain| {
+            #[cfg(feature = "export")]
+            {
+                if let Some(fonts) = self.fonts {
+                    use figsmith_core::auditor::GlyphCoverage as _;
+                    crate::shaping::Coverage { fonts }
+                        .missing_glyphs(plain, false, false)
+                        .len()
+                } else {
+                    0
+                }
+            }
+            #[cfg(not(feature = "export"))]
+            {
+                let _ = plain;
+                0
+            }
         })
     }
 }
@@ -2698,5 +2696,102 @@ mod tests {
             .map(|l| l.iter().map(|r| r.text.as_str()).collect())
             .collect();
         assert_eq!(text, ["ab cd"]);
+    }
+
+    #[cfg(feature = "export")]
+    #[test]
+    fn t25_wasm_audits_linked_svg_physical_units_colors_rasters_and_exports_bleed_pdf() {
+        let mut sess = WasmSession::new();
+        load_bundled_fonts(&mut sess);
+
+        // 1. Pixelogy mm-viewBox SVG (`width="89.000mm" height="60.000mm" viewBox="0 0 89.000 60.000"`,
+        //    `font-size="2.469"` = 7.0 pt, `stroke-width="0.265"` = 0.75 pt) + BondSmith pt-viewBox SVG
+        //    (`width="89.00pt" height="60.00pt" viewBox="0 0 89.00 60.00"`, `font-size="7.00"`, `stroke-width="0.60"`)
+        //    MUST BOTH PASS `FIG-001` & `FIG-008` in WASM!
+        let pix_svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="89.000mm" height="60.000mm" viewBox="0 0 89.000 60.000"><rect x="2" y="2" width="40" height="20" fill="#0072B2" stroke="#111827" stroke-width="0.265"/><text x="4" y="15" font-family="Arimo" font-size="2.469" fill="#111827">Pixelogy 7pt</text></svg>"##;
+        let pix_sha = sha256_hex(pix_svg);
+        let bs_svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="89.00pt" height="60.00pt" viewBox="0 0 89.00 60.00"><line x1="5" y1="5" x2="35" y2="5" stroke="#111827" stroke-width="0.60"/><text x="5" y="25" font-family="Arimo" font-size="7.00" fill="#111827">CH3</text></svg>"##;
+        let bs_sha = sha256_hex(bs_svg);
+
+        // 2. Hostile red+green + microscopic 0.5pt (`width="89mm" viewBox="0 0 10000 10000" font-size="20"`)
+        //    + scientific-notation hairline (`stroke-width="1e-1"` in pt viewBox = 0.10 pt < 0.25 pt)
+        //    MUST BE CAUGHT by WASM `SessionLinkedArt::inspect` (`FIG-001`, `FIG-004`, `FIG-008`)!
+        let bad_svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="89.00pt" height="60.00pt" viewBox="0 0 89.00 60.00"><rect x="2" y="2" width="20" height="20" fill="#FF0000" stroke="#111827" stroke-width="1e-1"/><rect x="25" y="2" width="20" height="20" fill="#00AA00"/><text x="4" y="40" font-family="Arimo" font-size="3.0" fill="#111827">Tiny</text></svg>"##;
+        let bad_sha = sha256_hex(bad_svg);
+
+        sess.media.insert(HashHex::new(pix_sha.clone()).unwrap(), pix_svg.to_vec());
+        sess.media.insert(HashHex::new(bs_sha.clone()).unwrap(), bs_svg.to_vec());
+        sess.media.insert(HashHex::new(bad_sha.clone()).unwrap(), bad_svg.to_vec());
+
+        let insp = SessionLinkedArt {
+            media: &sess.media,
+            fonts: sess.fonts.as_ref(),
+        };
+        let pix_art = insp.inspect(&HashHex::new(pix_sha).unwrap()).unwrap();
+        assert!((pix_art.min_font_pt.unwrap() - 7.0).abs() < 0.02, "{pix_art:?}");
+        assert!((pix_art.min_stroke_pt.unwrap() - 0.75).abs() < 0.02, "{pix_art:?}");
+        assert_eq!(pix_art.missing_glyphs, 0);
+
+        let bs_art = insp.inspect(&HashHex::new(bs_sha).unwrap()).unwrap();
+        assert!((bs_art.min_font_pt.unwrap() - 7.0).abs() < 1e-6, "{bs_art:?}");
+        assert!((bs_art.min_stroke_pt.unwrap() - 0.60).abs() < 1e-6, "{bs_art:?}");
+
+        let bad_art = insp.inspect(&HashHex::new(bad_sha.clone()).unwrap()).unwrap();
+        assert!((bad_art.min_font_pt.unwrap() - 3.0).abs() < 1e-6, "{bad_art:?}");
+        assert!((bad_art.min_stroke_pt.unwrap() - 0.10).abs() < 1e-6, "{bad_art:?}");
+        assert_eq!(bad_art.colors.len(), 3);
+
+        // Verify full WASM `audit` flags `FIG-001`, `FIG-004`, and `FIG-008` on `bad_svg`!
+        let mut bad_case = pro::panel_case(&bad_sha, bad_svg.len() as u64, 200).doc;
+        bad_case["provenance"]["src"]["history"][0]["media"]["mime"] = json!("image/svg+xml");
+        bad_case["provenance"]["src"]["history"][0]["media"]["nativePx"] = serde_json::Value::Null;
+        bad_case["provenance"]["src"]["render"]["format"] = json!("svg");
+        bad_case["provenance"]["src"]["render"]["widthMm"] = json!(60.0);
+        bad_case["provenance"]["src"]["render"]["heightMm"] = json!(60.0);
+        let bad_doc: FigSmithDocV1 = serde_json::from_value(bad_case).unwrap();
+        let fonts = sess.fonts.as_ref().unwrap();
+        let res = SessionResolver { media: &sess.media };
+        let rep = figsmith_core::auditor::audit(
+            &bad_doc,
+            figsmith_core::auditor::Target::pdf(),
+            &figsmith_core::auditor::AuditInputs {
+                rev: 0,
+                text_metrics: Some(&ShapedMetrics { fonts }),
+                glyphs: Some(&crate::shaping::Coverage { fonts }),
+                linked_art: Some(&insp),
+                sources: Some(&res),
+                scanner: None,
+                encoded: None,
+                portable_snapshot: true,
+            },
+        )
+        .unwrap();
+        assert!(rep.codes(figsmith_core::auditor::Rule::Fig001).contains(&"SMALL_TYPE"));
+        assert!(rep.codes(figsmith_core::auditor::Rule::Fig004).contains(&"RED_GREEN"));
+        assert!(rep.codes(figsmith_core::auditor::Rule::Fig008).contains(&"HAIRLINE"));
+
+        // 3. WASM `bleed_mm = 3.0` export emits `/MediaBox`, `/BleedBox`, and `/TrimBox` in PDF
+        //    and expands SVG `viewBox="-3 -3 189 106"` without clipping bleed artwork!
+        let mut bleed_val = pro::scene(
+            vec![pro::rect("bleed_bg", [-3.0, -3.0, 189.0, 106.0], "#0072B2", json!({}))],
+            json!({}),
+        );
+        bleed_val["artboard"]["bleedMm"] = json!(3.0);
+        let bleed_doc: FigSmithDocV1 = serde_json::from_value(bleed_val).unwrap();
+        let b_tree = figsmith_core::schema::validate(&bleed_doc).unwrap();
+        let b_idx = SpatialIndex::build(&bleed_doc, &b_tree, &ShapedMetrics { fonts });
+        let lowered_svg = to_svg(&lower::lower(&bleed_doc, &b_idx.geometry), &sess.assets());
+        assert!(lowered_svg.contains("viewBox=\"-3 -3 189 106\""), "{lowered_svg}");
+        let enc_pdf = export::encode(
+            &bleed_doc,
+            &lowered_svg,
+            figsmith_core::auditor::Target::pdf(),
+            fonts,
+        )
+        .unwrap();
+        let pdf_txt = String::from_utf8_lossy(&enc_pdf.bytes);
+        assert!(pdf_txt.contains("/MediaBox"), "missing /MediaBox");
+        assert!(pdf_txt.contains("/BleedBox"), "missing /BleedBox");
+        assert!(pdf_txt.contains("/TrimBox"), "missing /TrimBox");
     }
 }

@@ -2372,7 +2372,7 @@ fn fig009(cx: &mut Ctx<'_>) {
                     continue;
                 };
                 any = true;
-                let calibrated = ev.media.mime == Mime::Png
+                let calibrated = matches!(ev.media.mime, Mime::Png | Mime::Svg)
                     && ev.media.um_per_px.is_some_and(|u| u.is_finite() && u > 0.0)
                     && ev.media.native_px.is_some_and(|px| px[0] > 0 && px[1] > 0);
                 let has_bar = order.iter().any(|b| {

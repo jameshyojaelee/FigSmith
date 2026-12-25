@@ -68,22 +68,31 @@ fn fail(e: ExportError) -> Failure {
     Failure::new(code, "/params/target")
 }
 
+fn bleed_mm(doc: &FigSmithDocV1) -> f64 {
+    if doc.artboard.bleed_mm.is_finite() && doc.artboard.bleed_mm > 0.0 {
+        doc.artboard.bleed_mm
+    } else {
+        0.0
+    }
+}
+
 fn artboard(doc: &FigSmithDocV1) -> ArtboardMm {
+    let b = bleed_mm(doc);
     ArtboardMm {
-        width_mm: doc.artboard.width_mm,
-        height_mm: doc.artboard.height_mm,
+        width_mm: doc.artboard.width_mm + 2.0 * b,
+        height_mm: doc.artboard.height_mm + 2.0 * b,
     }
 }
 
 /// Raster sizing: exact pixel canvas for pixel presets, else `mm × dpi / 25.4`.
 fn raster_target(doc: &FigSmithDocV1, dpi: u32) -> RasterTarget {
     match doc.spec().target_px {
-        Some([w, h]) => RasterTarget::ExactPixels {
+        Some([w, h]) if bleed_mm(doc) == 0.0 => RasterTarget::ExactPixels {
             width_px: w,
             height_px: h,
             dpi,
         },
-        None => RasterTarget::Dpi(dpi),
+        _ => RasterTarget::Dpi(dpi),
     }
 }
 
@@ -98,8 +107,9 @@ pub fn encode(doc: &FigSmithDocV1, svg: &str, target: Target, fonts: &Fonts) -> 
         }
         TargetFormat::Svg => {
             let opts = SvgExportOptions {
-                width_mm: ab.width_mm,
-                height_mm: ab.height_mm,
+                width_mm: doc.artboard.width_mm,
+                height_mm: doc.artboard.height_mm,
+                bleed_mm: bleed_mm(doc),
                 outline_text: false,
                 metadata: pdf_metadata(doc),
             };
@@ -112,8 +122,9 @@ pub fn encode(doc: &FigSmithDocV1, svg: &str, target: Target, fonts: &Fonts) -> 
         }
         TargetFormat::Pdf => {
             let opts = PdfOptions {
-                width_mm: ab.width_mm,
-                height_mm: ab.height_mm,
+                width_mm: doc.artboard.width_mm,
+                height_mm: doc.artboard.height_mm,
+                bleed_mm: bleed_mm(doc),
                 metadata: pdf_metadata(doc),
                 ..PdfOptions::default()
             };

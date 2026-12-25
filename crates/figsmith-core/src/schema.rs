@@ -2984,7 +2984,20 @@ impl<'a> V<'a> {
                         }
                     }
                 }
-                Mime::Svg | Mime::Json => {
+                Mime::Svg => {
+                    if let Some([w, h]) = m.native_px {
+                        if w == 0 || h == 0 {
+                            return Err(fail(format!("{ep}/media/nativePx")));
+                        }
+                    }
+                    if let Some(u) = m.um_per_px {
+                        self.other(&format!("{ep}/media/umPerPx"), u)?;
+                        if u <= 0.0 {
+                            return Err(fail(format!("{ep}/media/umPerPx")));
+                        }
+                    }
+                }
+                Mime::Json => {
                     if m.native_px.is_some() || m.um_per_px.is_some() {
                         return Err(fail(format!("{ep}/media/nativePx")));
                     }

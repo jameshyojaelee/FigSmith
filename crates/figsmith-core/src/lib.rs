@@ -23,6 +23,7 @@ pub mod pack;
 pub mod preflight;
 pub mod schema;
 pub mod spatial;
+pub mod svg_inspect;
 pub mod typeset;
 
 #[cfg(test)]

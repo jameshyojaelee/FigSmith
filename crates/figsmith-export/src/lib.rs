@@ -161,10 +161,15 @@ impl Exporter {
         Ok(self.fonts.parse_svg(&flat)?)
     }
 
-    /// Clean SVG at physical size.
+    /// Clean SVG at physical size (including `opts.bleed_mm` margin when `bleed_mm > 0.0`).
     pub fn export_svg(&self, svg: &str, opts: &SvgExportOptions) -> Result<String, ExportError> {
         let tree = self.parse(svg)?;
-        check_aspect(tree_wh(&tree), (opts.width_mm, opts.height_mm))?;
+        let b = if opts.bleed_mm.is_finite() && opts.bleed_mm > 0.0 {
+            opts.bleed_mm
+        } else {
+            0.0
+        };
+        check_aspect(tree_wh(&tree), (opts.width_mm + 2.0 * b, opts.height_mm + 2.0 * b))?;
         svg::clean_svg_from_tree(&tree, opts)
     }
 
@@ -196,10 +201,15 @@ impl Exporter {
         pptx::pptx_from_tree(&tree, opts)
     }
 
-    /// Vector PDF (editable Type-42 text unless `opts.outline_text`).
+    /// Vector PDF (editable Type-42 text unless `opts.outline_text`; honors `opts.bleed_mm`).
     pub fn export_pdf(&self, svg: &str, opts: &PdfOptions) -> Result<Vec<u8>, ExportError> {
         let tree = self.parse(svg)?;
-        check_aspect(tree_wh(&tree), (opts.width_mm, opts.height_mm))?;
+        let b = if opts.bleed_mm.is_finite() && opts.bleed_mm > 0.0 {
+            opts.bleed_mm
+        } else {
+            0.0
+        };
+        check_aspect(tree_wh(&tree), (opts.width_mm + 2.0 * b, opts.height_mm + 2.0 * b))?;
         Ok(figsmith_pdf::svg_tree_to_pdf(&tree, opts)?)
     }
 

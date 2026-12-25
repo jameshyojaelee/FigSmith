@@ -798,17 +798,14 @@ pub fn verify_osi_handoff_v2_bytes(
             if require_declared_clean_sha256 && env.clean_sha256.is_none() {
                 return Err(Failure::invalid("/cleanSha256"));
             }
-            let text =
-                std::str::from_utf8(raw_bytes).map_err(|_| Failure::invalid("/payload"))?;
-            let cfg = figsmith_svg::firewall::FirewallConfig {
-                allow_embedded_raster: env.payload_contract == "osi.panel.svg-raster/1",
-                ..Default::default()
-            };
-            let prepass = figsmith_svg::firewall::sanitize_and_validate(text, &cfg)
-                .map_err(|_| Failure::new(FailureCode::Forbidden, "/payload"))?;
-            let sbytes = prepass.stripped_bytes as u64;
-            let clean = prepass.clean_xml.into_bytes();
-            let csha = sha256_hex(&clean);
+            let osi_clean = figsmith_svg::osi_canonical::checked_osi_svg_for_contract(
+                raw_bytes,
+                env.payload_contract.as_str(),
+            )
+            .map_err(|_| Failure::new(FailureCode::Forbidden, "/payload"))?;
+            let clean = osi_clean.clean.clone().into_bytes();
+            let csha = osi_clean.clean_sha256.clone();
+            let sbytes = osi_clean.stripped_bytes as u64;
             let cstatus = match &env.clean_sha256 {
                 Some(expected_clean) => {
                     if expected_clean != &csha {
@@ -818,7 +815,20 @@ pub fn verify_osi_handoff_v2_bytes(
                 }
                 None => CleanDigestStatus::ComputedOnIngest,
             };
-            (Mime::Svg, clean, csha, None, true, cstatus, sbytes)
+            let svg_native_px = if env.payload_contract == "osi.panel.svg-raster/1" {
+                match env.calibration.as_ref().and_then(|c| {
+                    match (c.rendered_width_px, c.rendered_height_px) {
+                        (Some(rw), Some(rh)) if rw > 0 && rh > 0 => Some([rw, rh]),
+                        _ => None,
+                    }
+                }) {
+                    Some(cal_px) => Some(cal_px),
+                    None => osi_clean.primary_raster_px(),
+                }
+            } else {
+                None
+            };
+            (Mime::Svg, clean, csha, svg_native_px, true, cstatus, sbytes)
         }
         "osi.panel.png/1" => {
             let (w, h) =
@@ -826,23 +836,40 @@ pub fn verify_osi_handoff_v2_bytes(
             if w == 0 || h == 0 || (w as u64) * (h as u64) > crate::io::MAX_IMAGE_PIXELS {
                 return Err(Failure::new(FailureCode::Limit, "/payload"));
             }
+            let clean_png = figsmith_svg::firewall::validate_and_strip_png(raw_bytes)
+                .map_err(|_| Failure::invalid("/payload"))?;
+            if let Some(cal) = &env.calibration {
+                if let Some(rw) = cal.rendered_width_px {
+                    if rw != w {
+                        return Err(Failure::invalid("/calibration/renderedWidthPx"));
+                    }
+                }
+                if let Some(rh) = cal.rendered_height_px {
+                    if rh != h {
+                        return Err(Failure::invalid("/calibration/renderedHeightPx"));
+                    }
+                }
+            }
+            let clean_png_sha = sha256_hex(&clean_png);
+            let stripped = raw_bytes.len().saturating_sub(clean_png.len()) as u64;
             let cstatus = match &env.clean_sha256 {
                 Some(expected_clean) => {
-                    if expected_clean != &raw_sha {
+                    if expected_clean != &clean_png_sha {
                         return Err(Failure::new(FailureCode::HashMismatch, "/cleanSha256"));
                     }
                     CleanDigestStatus::VerifiedDeclared
                 }
-                None => CleanDigestStatus::IdenticalToRaw,
+                None if clean_png_sha == raw_sha => CleanDigestStatus::IdenticalToRaw,
+                None => CleanDigestStatus::ComputedOnIngest,
             };
             (
                 Mime::Png,
-                raw_bytes.to_vec(),
-                raw_sha.clone(),
+                clean_png,
+                clean_png_sha,
                 Some([w, h]),
-                false,
+                true,
                 cstatus,
-                0,
+                stripped,
             )
         }
         "osi.plate/1" => {

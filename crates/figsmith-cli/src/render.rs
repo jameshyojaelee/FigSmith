@@ -1670,6 +1670,7 @@ impl<'a> Emitter<'a> {
                         let raw_svg = String::from_utf8_lossy(&b);
                         let cfg = figsmith_core::figsmith_svg::firewall::FirewallConfig {
                             allow_embedded_raster: true,
+                            max_raw_bytes: 48 * 1024 * 1024,
                             ..Default::default()
                         };
                         match figsmith_core::figsmith_svg::firewall::sanitize_and_validate(&raw_svg, &cfg)
@@ -1880,25 +1881,57 @@ pub fn lower(doc: &FigSmithDocV1, inputs: &RenderInputs<'_>) -> Result<Lowered, 
             }
         }
     }
+    let bleed = if doc.artboard.bleed_mm.is_finite() && doc.artboard.bleed_mm > 0.0 {
+        doc.artboard.bleed_mm
+    } else {
+        0.0
+    };
     let mut svg = String::with_capacity(body.len() + 512);
-    let _ = write!(
-        svg,
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\">",
-        n(w),
-        n(h),
-        n(w),
-        n(h)
-    );
-    if !em.defs.is_empty() {
-        let _ = write!(svg, "<defs>{}</defs>", em.defs);
+    if bleed > 0.0 {
+        let total_w = w + 2.0 * bleed;
+        let total_h = h + 2.0 * bleed;
+        let _ = write!(
+            svg,
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"{}mm\" height=\"{}mm\" viewBox=\"{} {} {} {}\">",
+            n(total_w),
+            n(total_h),
+            n(-bleed),
+            n(-bleed),
+            n(total_w),
+            n(total_h)
+        );
+        if !em.defs.is_empty() {
+            let _ = write!(svg, "<defs>{}</defs>", em.defs);
+        }
+        let _ = write!(
+            svg,
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
+            n(-bleed),
+            n(-bleed),
+            n(total_w),
+            n(total_h),
+            doc.artboard.background_hex.as_str()
+        );
+    } else {
+        let _ = write!(
+            svg,
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\">",
+            n(w),
+            n(h),
+            n(w),
+            n(h)
+        );
+        if !em.defs.is_empty() {
+            let _ = write!(svg, "<defs>{}</defs>", em.defs);
+        }
+        let _ = write!(
+            svg,
+            "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
+            n(w),
+            n(h),
+            doc.artboard.background_hex.as_str()
+        );
     }
-    let _ = write!(
-        svg,
-        "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
-        n(w),
-        n(h),
-        doc.artboard.background_hex.as_str()
-    );
     svg.push_str(&body);
     svg.push_str("</svg>\n");
     let page_ids = |ids: BTreeSet<Id>| -> Vec<Id> {
@@ -2086,18 +2119,24 @@ pub fn encode(
 ) -> Result<Encoded, Failure> {
     let exporter = Exporter::new(font_bundle().clone());
     let (w, h) = (doc.artboard.width_mm, doc.artboard.height_mm);
+    let bleed = if doc.artboard.bleed_mm.is_finite() && doc.artboard.bleed_mm > 0.0 {
+        doc.artboard.bleed_mm
+    } else {
+        0.0
+    };
+    let (total_w, total_h) = (w + 2.0 * bleed, h + 2.0 * bleed);
     let artboard = ArtboardMm {
-        width_mm: w,
-        height_mm: h,
+        width_mm: total_w,
+        height_mm: total_h,
     };
     let spec = doc.spec();
     let raster_target = |d: u32| match spec.target_px {
-        Some([pw, ph]) => RasterTarget::ExactPixels {
+        Some([pw, ph]) if bleed == 0.0 => RasterTarget::ExactPixels {
             width_px: pw,
             height_px: ph,
             dpi: 300,
         },
-        None => RasterTarget::Dpi(d),
+        _ => RasterTarget::Dpi(d),
     };
     let (bytes, out_dpi, px) = match kind {
         ExportKind::Svg => {
@@ -2107,6 +2146,7 @@ pub fn encode(
                     &SvgExportOptions {
                         width_mm: w,
                         height_mm: h,
+                        bleed_mm: bleed,
                         outline_text,
                         metadata: metadata_for(doc),
                     },
@@ -2121,6 +2161,7 @@ pub fn encode(
                     &PdfOptions {
                         width_mm: w,
                         height_mm: h,
+                        bleed_mm: bleed,
                         outline_text,
                         metadata: metadata_for(doc),
                         ..PdfOptions::default()
@@ -2155,7 +2196,7 @@ pub fn encode(
         }
         ExportKind::Eps | ExportKind::EpsCmyk => {
             let md = metadata_for(doc);
-            let mut opts = EpsOptions::new(w, h);
+            let mut opts = EpsOptions::new(total_w, total_h);
             opts.color_space = if kind == ExportKind::EpsCmyk {
                 EpsColorSpace::Cmyk
             } else {
@@ -2167,7 +2208,7 @@ pub fn encode(
             (b, None, None)
         }
         ExportKind::Pptx => {
-            let mut opts = PptxOptions::new(w, h);
+            let mut opts = PptxOptions::new(total_w, total_h);
             opts.png_dpi = dpi.unwrap_or(300);
             opts.outline_svg_text = outline_text;
             opts.metadata = metadata_for(doc);
@@ -2205,8 +2246,8 @@ pub fn encode(
                 .ok()
                 .and_then(|b| String::from_utf8(b).ok());
             let opts = IllustratorSvgOptions {
-                width_mm: w,
-                height_mm: h,
+                width_mm: total_w,
+                height_mm: total_h,
                 title: doc.title.clone(),
                 journal_preset: Some(doc.journal_preset.as_str().to_owned()),
                 preserve_editable_text: !outline_text,

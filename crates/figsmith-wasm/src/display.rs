@@ -211,6 +211,7 @@ impl Item {
 pub struct DisplayList {
     pub width_mm: f64,
     pub height_mm: f64,
+    pub bleed_mm: f64,
     pub background: String,
     pub items: Vec<Item>,
 }

@@ -1,9 +1,12 @@
+pub use roxmltree;
+
 pub mod attribution;
 pub mod color_oklab;
 pub mod contact_sheet;
 pub mod firewall;
 pub mod license;
 pub mod normalizer;
+pub mod osi_canonical;
 
 #[cfg(test)]
 mod tests {

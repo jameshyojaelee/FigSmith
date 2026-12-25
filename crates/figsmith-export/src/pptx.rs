@@ -179,6 +179,7 @@ pub fn pptx_from_tree(tree: &usvg::Tree, opts: &PptxOptions) -> Result<PptxOutpu
         &SvgExportOptions {
             width_mm: opts.width_mm,
             height_mm: opts.height_mm,
+            bleed_mm: 0.0,
             outline_text: opts.outline_svg_text,
             metadata: opts.metadata.clone(),
         },

@@ -1188,3 +1188,498 @@ fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and
     ]));
     assert_eq!(code_fail, 4, "mismatched column width preflight-report CLI must exit 4");
 }
+
+// =================================================================================================
+// 4. Live `figsmith mcp stdio` & `figsmith mcp http` Closed JSON-RPC `params` & Duplicate-Key Gate
+// =================================================================================================
+
+#[test]
+fn loop9_4_live_stdio_and_http_closed_jsonrpc_params_and_duplicate_keys() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::{SocketAddr, TcpListener, TcpStream};
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+
+    let bin = env!("CARGO_BIN_EXE_figsmith");
+    let td = tempfile::tempdir().unwrap();
+
+    // A. Live `figsmith mcp stdio` child process must reject `params.argumets` on `tools/call`
+    //    and `prompts/get`, `params.extraKey` on `resources/read`, and duplicate JSON keys!
+    let mut stdio_child = Command::new(bin)
+        .current_dir(td.path())
+        .args(["mcp", "stdio"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn figsmith mcp stdio");
+
+    let mut child_in = stdio_child.stdin.take().unwrap();
+    let lines_to_send = [
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"prosecutor-repro","version":"1.0"}}}"#,
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+        r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_journal_presets","argumets":{"typo":1}}}"#,
+        r#"{"jsonrpc":"2.0","id":3,"method":"prompts/get","params":{"name":"draft_pathway","argumets":{}}}"#,
+        r#"{"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"figsmith://presets/journals","extraKey":true}}"#,
+        r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_journal_presets","arguments":{},"arguments":{}}}"#,
+        r#"{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"list_journal_presets","arguments":{}}}"#,
+    ];
+    for line in lines_to_send {
+        writeln!(child_in, "{line}").unwrap();
+    }
+    child_in.flush().unwrap();
+    drop(child_in);
+
+    let child_out = stdio_child.stdout.take().unwrap();
+    let mut responses: Vec<Value> = Vec::new();
+    for line in BufReader::new(child_out).lines() {
+        let l = line.unwrap();
+        if !l.trim().is_empty() {
+            responses.push(serde_json::from_str(&l).unwrap());
+        }
+    }
+    let _ = stdio_child.wait();
+
+    let by_id = |target_id: i64| -> &Value {
+        responses
+            .iter()
+            .find(|r| r["id"] == json!(target_id))
+            .unwrap_or_else(|| panic!("missing STDIO response id={target_id} in {responses:?}"))
+    };
+    assert!(by_id(1).get("result").is_some(), "initialize must succeed");
+
+    for (bad_id, bad_key, expected_dym) in [
+        (2, "argumets", Some("arguments")),
+        (3, "argumets", Some("arguments")),
+        (4, "extraKey", None),
+    ] {
+        let r = by_id(bad_id);
+        assert!(
+            r.get("result").is_none(),
+            "STDIO id={bad_id} must NOT execute defaults: {r}"
+        );
+        assert_eq!(r["error"]["code"], json!(-32602), "{r}");
+        assert_eq!(r["error"]["data"]["executed"], json!(false), "{r}");
+        assert_eq!(r["error"]["data"]["osiCode"], json!("UNKNOWN_ARGUMENT"), "{r}");
+        assert_eq!(r["error"]["data"]["unknownArgument"], json!(bad_key), "{r}");
+        if let Some(exp) = expected_dym {
+            assert!(
+                r["error"]["data"]["didYouMean"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!(exp)),
+                "{r}"
+            );
+            assert!(
+                r["error"]["data"]["did_you_mean"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!(exp)),
+                "{r}"
+            );
+        }
+    }
+
+    // Duplicate key id=5 rejected with -32700 + executed: false
+    let r5 = by_id(5);
+    assert_eq!(r5["error"]["code"], json!(-32700), "{r5}");
+    assert_eq!(r5["error"]["data"]["executed"], json!(false), "{r5}");
+
+    // Valid id=6 still succeeds cleanly!
+    assert!(by_id(6).get("result").is_some(), "{:?}", by_id(6));
+
+    // B. Live `figsmith mcp http` child process on ephemeral port must reject `params.argumets`
+    //    and duplicate JSON keys BEFORE `StreamableHttpService` executes `{}` defaults!
+    let free_port = {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        l.local_addr().unwrap().port()
+    };
+    let tok = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
+    let mut http_child = Command::new(bin)
+        .current_dir(td.path())
+        .args([
+            "mcp",
+            "http",
+            "--port",
+            &free_port.to_string(),
+            "--token",
+            tok,
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn figsmith mcp http");
+
+    let addr = SocketAddr::from(([127, 0, 0, 1], free_port));
+    let start = Instant::now();
+    while TcpStream::connect(addr).is_err() {
+        assert!(
+            start.elapsed() < Duration::from_secs(5),
+            "figsmith mcp http failed to listen on :{free_port}"
+        );
+        std::thread::sleep(Duration::from_millis(25));
+    }
+
+    let post_mcp = |raw_body: &str| -> String {
+        let mut s = TcpStream::connect(addr).unwrap();
+        s.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        let req = format!(
+            "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{free_port}\r\nAuthorization: Bearer {tok}\r\nAccept: application/json, text/event-stream\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{raw_body}",
+            raw_body.len()
+        );
+        s.write_all(req.as_bytes()).unwrap();
+        s.flush().unwrap();
+        let mut resp = String::new();
+        let _ = s.read_to_string(&mut resp);
+        resp
+    };
+
+    let http_typo_resp = post_mcp(
+        r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_journal_presets","argumets":{"typo":1}}}"#,
+    );
+    let _ = http_child.kill();
+    let _ = http_child.wait();
+
+    let (_, http_body) = http_typo_resp
+        .split_once("\r\n\r\n")
+        .expect("HTTP headers/body split");
+    let http_json: Value = serde_json::from_str(http_body.trim()).unwrap();
+    assert!(
+        http_json.get("result").is_none(),
+        "HTTP /mcp must NOT execute defaults on params.argumets: {http_json}"
+    );
+    assert_eq!(http_json["error"]["code"], json!(-32602));
+    assert_eq!(http_json["error"]["data"]["executed"], json!(false));
+    assert_eq!(http_json["error"]["data"]["osiCode"], json!("UNKNOWN_ARGUMENT"));
+    assert_eq!(http_json["error"]["data"]["unknownArgument"], json!("argumets"));
+    assert!(http_json["error"]["data"]["didYouMean"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("arguments")));
+}
+
+// =================================================================================================
+// 5. PNG Push CRC/Polyglot/APNG Rejection, PHI Ancillary Stripping, & Calibration Dimension Parity
+// =================================================================================================
+
+fn make_png_chunk(ctype: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(12 + payload.len());
+    out.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+    out.extend_from_slice(ctype);
+    out.extend_from_slice(payload);
+    let mut hasher = crc32fast::Hasher::new();
+    hasher.update(ctype);
+    hasher.update(payload);
+    out.extend_from_slice(&hasher.finalize().to_be_bytes());
+    out
+}
+
+#[test]
+fn loop9_5_png_push_crc_polyglot_apng_phi_stripping_and_calibration_dimensions() {
+    let td = tempfile::tempdir().unwrap();
+    let ws = Workspace::new(td.path());
+    let mut harness = Harness::new(ws.clone(), Catalog::discover(&[]), PrivacyPolicy::default());
+    harness
+        .call(
+            "create_journal_plate",
+            &json!({
+                "documentId": "png-hard",
+                "title": "PNG Hardening",
+                "preset": "nature-2col",
+                "heightMm": 100.0,
+                "rows": 1,
+                "cols": 2,
+                "marginMm": 4.0,
+                "gapMm": 4.0
+            }),
+        )
+        .unwrap()
+        .unwrap();
+    let h_mutex = Mutex::new(harness);
+    let replays = Mutex::new(PushReplayCache::default());
+
+    // A. Corrupt/polyglot PNG (`PNG_MAGIC + bogus-CRC IHDR + HTML/script + IEND`) -> 422, 0 cache files!
+    let mut polyglot = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+    polyglot.extend_from_slice(&13u32.to_be_bytes());
+    polyglot.extend_from_slice(b"IHDR");
+    polyglot.extend_from_slice(&100u32.to_be_bytes());
+    polyglot.extend_from_slice(&100u32.to_be_bytes());
+    polyglot.extend_from_slice(&[8, 6, 0, 0, 0]);
+    polyglot.extend_from_slice(&0u32.to_be_bytes()); // bogus CRC 0x00000000!
+    polyglot.extend_from_slice(b"NOT_A_PNG_CHUNK_<html><script>alert(1)</script></html>");
+    polyglot.extend_from_slice(&[0, 0, 0, 0, b'I', b'E', b'N', b'D', 0xAE, 0x42, 0x60, 0x82]);
+    let poly_sha = sha256_hex(&polyglot);
+
+    let r_poly = process_verified_panel_push(
+        &serde_json::to_vec(&json!({
+            "protocol": "osi-handoff-v2",
+            "requestId": "req-polyglot",
+            "documentId": "png-hard",
+            "baseRev": 0,
+            "nodeId": "p_poly",
+            "layerId": "main",
+            "originMm": [8.0, 8.0],
+            "panel": {
+                "fromApp": "pixelogy",
+                "payloadContract": "osi.panel.png/1",
+                "mimeType": "image/png",
+                "bodyBase64": base64::engine::general_purpose::STANDARD.encode(&polyglot),
+                "rawSha256": poly_sha
+            }
+        }))
+        .unwrap(),
+        &replays,
+        &h_mutex,
+    );
+    assert_eq!(r_poly.status_code, 422, "{}", r_poly.json_body);
+    assert_eq!(h_mutex.lock().unwrap().branch("png-hard").unwrap().rev, 0);
+    assert!(!ws.cache_dir().exists(), "corrupt polyglot PNG must never touch .figsmith-cache");
+
+    // B. Valid-CRC PNG containing APNG `acTL` chunk -> 422 rejected!
+    let base_png = sample_png_bytes(100, 100);
+    let iend_offset = base_png.len() - 12;
+    let mut apng = Vec::new();
+    apng.extend_from_slice(&base_png[..33]); // sig (8) + IHDR chunk (25)
+    apng.extend_from_slice(&make_png_chunk(b"acTL", &[0, 0, 0, 2, 0, 0, 0, 0]));
+    apng.extend_from_slice(&base_png[33..]);
+    let apng_sha = sha256_hex(&apng);
+    let r_apng = process_verified_panel_push(
+        &serde_json::to_vec(&json!({
+            "protocol": "osi-handoff-v2",
+            "requestId": "req-apng",
+            "documentId": "png-hard",
+            "baseRev": 0,
+            "nodeId": "p_apng",
+            "layerId": "main",
+            "originMm": [8.0, 8.0],
+            "panel": {
+                "fromApp": "pixelogy",
+                "payloadContract": "osi.panel.png/1",
+                "mimeType": "image/png",
+                "bodyBase64": base64::engine::general_purpose::STANDARD.encode(&apng),
+                "rawSha256": apng_sha
+            }
+        }))
+        .unwrap(),
+        &replays,
+        &h_mutex,
+    );
+    assert_eq!(r_apng.status_code, 422, "APNG must be rejected: {}", r_apng.json_body);
+    assert_eq!(h_mutex.lock().unwrap().branch("png-hard").unwrap().rev, 0);
+
+    // C. Valid-CRC 100x100 PNG with `calibration.renderedWidthPx: 4000` mismatch -> 422 rejected!
+    let base_sha = sha256_hex(&base_png);
+    let r_cal_mismatch = process_verified_panel_push(
+        &serde_json::to_vec(&json!({
+            "protocol": "osi-handoff-v2",
+            "requestId": "req-cal-mismatch",
+            "documentId": "png-hard",
+            "baseRev": 0,
+            "nodeId": "p_cal",
+            "layerId": "main",
+            "originMm": [8.0, 8.0],
+            "panel": {
+                "fromApp": "pixelogy",
+                "payloadContract": "osi.panel.png/1",
+                "mimeType": "image/png",
+                "bodyBase64": base64::engine::general_purpose::STANDARD.encode(&base_png),
+                "rawSha256": base_sha,
+                "calibration": {
+                    "status": "measured",
+                    "umPerPx": 0.5,
+                    "renderedWidthPx": 4000,
+                    "renderedHeightPx": 100
+                }
+            }
+        }))
+        .unwrap(),
+        &replays,
+        &h_mutex,
+    );
+    assert_eq!(r_cal_mismatch.status_code, 422, "{}", r_cal_mismatch.json_body);
+    assert_eq!(h_mutex.lock().unwrap().branch("png-hard").unwrap().rev, 0);
+
+    // D. Valid-CRC 100x100 PNG carrying `tEXt` PHI (`PatientName\0John_Doe_MRN_998877`) + matching
+    //    `renderedWidthPx: 100` succeeds ONLY after stripping `tEXt` so zero PHI enters `.figsmith-cache/`!
+    let mut phi_png = Vec::new();
+    phi_png.extend_from_slice(&base_png[..iend_offset]);
+    phi_png.extend_from_slice(&make_png_chunk(b"tEXt", b"PatientName\0John_Doe_MRN_998877"));
+    phi_png.extend_from_slice(&base_png[iend_offset..]);
+    let phi_raw_sha = sha256_hex(&phi_png);
+    let expected_clean_png =
+        figsmith_core::figsmith_svg::firewall::validate_and_strip_png(&phi_png).unwrap();
+    let expected_clean_png_sha = sha256_hex(&expected_clean_png);
+    assert_ne!(phi_raw_sha, expected_clean_png_sha);
+
+    let r_phi_stripped = process_verified_panel_push(
+        &serde_json::to_vec(&json!({
+            "protocol": "osi-handoff-v2",
+            "requestId": "req-phi-strip",
+            "documentId": "png-hard",
+            "baseRev": 0,
+            "nodeId": "p_clean",
+            "layerId": "main",
+            "originMm": [8.0, 8.0],
+            "panel": {
+                "fromApp": "pixelogy",
+                "payloadContract": "osi.panel.png/1",
+                "mimeType": "image/png",
+                "bodyBase64": base64::engine::general_purpose::STANDARD.encode(&phi_png),
+                "rawSha256": phi_raw_sha,
+                "cleanSha256": expected_clean_png_sha,
+                "calibration": {
+                    "status": "measured",
+                    "umPerPx": 0.5,
+                    "renderedWidthPx": 100,
+                    "renderedHeightPx": 100
+                }
+            }
+        }))
+        .unwrap(),
+        &replays,
+        &h_mutex,
+    );
+    assert_eq!(r_phi_stripped.status_code, 200, "{}", r_phi_stripped.json_body);
+    let ack: Value = serde_json::from_str(&r_phi_stripped.json_body).unwrap();
+    assert_eq!(ack["status"], json!("inserted"));
+    assert_eq!(ack["rev"], json!(1));
+    assert_eq!(
+        h_mutex
+            .lock()
+            .unwrap()
+            .branch("png-hard")
+            .unwrap()
+            .doc
+            .provenance[&id("p_clean")]
+            .current()
+            .unwrap()
+            .media
+            .sha256
+            .as_str(),
+        expected_clean_png_sha
+    );
+    let cached_blob = fs::read(ws.cache_dir().join(&expected_clean_png_sha)).unwrap();
+    assert!(
+        !String::from_utf8_lossy(&cached_blob).contains("John_Doe")
+            && !String::from_utf8_lossy(&cached_blob).contains("MRN_998877"),
+        "stripped PNG in .figsmith-cache must NEVER contain tEXt PHI"
+    );
+}
+
+// =================================================================================================
+// 6. PLOS Case-Insensitive Target Default, Preset-Override PLOS Encoding, & DPI-400 Gate
+// =================================================================================================
+
+#[test]
+fn loop9_6_plos_case_insensitive_target_default_preset_override_encode_and_dpi400() {
+    let td = tempfile::tempdir().unwrap();
+    let ws = Workspace::new(td.path());
+
+    // Build a Nature-1col document widened to 80.0 mm (valid inside `plos-1col` [66.8, 83.0] mm)
+    // with >=8.0 pt text so overriding `--preset PLOS-1COL` exercises cross-journal PLOS TIFF encoding!
+    let mut doc = FigSmithDocV1::new_empty(id("w80"), "PLOS Override", Preset::Nature1Col, 80.0);
+    doc.artboard.width_mm = 80.0;
+    doc.theme = figsmith_core::schema::PaletteId::OkabeIto.theme();
+    doc.layers[0].roots.push(id("t8"));
+    doc.nodes.insert(
+        id("t8"),
+        SceneNode::Text(TextNode {
+            id: id("t8"),
+            name: "8pt Label".into(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [8.0, 14.0],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            runs: vec![Run {
+                text: "PLOS PACE Ready".into(),
+                bold: false,
+                italic: false,
+                baseline: figsmith_core::schema::Baseline::Normal,
+                ink: Paint::new("stroke").unwrap(),
+            }],
+            font_pt: 8.5,
+            align: TextAlign::Left,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            font_family: None,
+            box_width_mm: None,
+            line_height: None,
+            letter_spacing_em: None,
+            path_id: None,
+            path_offset: None,
+            halo_hex: None,
+            halo_pt: None,
+            outlined: None,
+        }),
+    );
+
+    let scene_path = td.path().join("w80.figsmith");
+    fs::write(&scene_path, figsmith_core::io::encode_plain(&doc).unwrap()).unwrap();
+    let out_upper = td.path().join("plos_upper.json");
+
+    // A. CLI `--preset " PLOS-1COL "` must default target to `{"format":"tiff","dpi":300}` and PASS!
+    let code = execute(Cli::parse_from([
+        "figsmith",
+        "preflight-report",
+        scene_path.to_str().unwrap(),
+        "--preset",
+        " PLOS-1COL ",
+        "--out",
+        out_upper.to_str().unwrap(),
+        "--json",
+    ]));
+    assert_eq!(code, 0, "PLOS-1COL case-insensitive override must pass (exit 0)");
+    let rep_upper: Value = serde_json::from_slice(&fs::read(&out_upper).unwrap()).unwrap();
+    assert_eq!(rep_upper["evaluatedPreset"]["id"], json!("plos-1col"));
+    assert_eq!(rep_upper["target"], json!({"format": "tiff", "dpi": 300}));
+    assert_eq!(rep_upper["passed"], json!(true), "{rep_upper}");
+
+    // B. MCP `preflight_report` overriding Nature-1col doc with `"plos-1col"` defaults to TIFF@300
+    //    and encodes via `ExportKind::PlosTiff`, whereas `dpi: 400` on `"plos-1col"` sets
+    //    `rasterDpi.targetDpiAllowed == false` and `rasterDpi.passed == false`!
+    let mut h = Harness::new(ws, Catalog::discover(&[]), PrivacyPolicy::default());
+    h.docs
+        .insert(id("w80"), figsmith_cli::engine::Branch::open(doc.clone()).unwrap());
+    let mcp = FigSmithMcpServer::new(Arc::new(Mutex::new(h)));
+
+    let res_ok = mcp
+        .execute_tool_call(
+            "preflight_report",
+            &json!({
+                "documentId": "w80",
+                "rev": 0,
+                "preset": "plos-1col"
+            }),
+        )
+        .unwrap();
+    assert_ne!(res_ok.is_error, Some(true));
+    let ok_data = &res_ok.structured_content.as_ref().unwrap()["data"];
+    assert_eq!(ok_data["target"], json!({"format": "tiff", "dpi": 300}));
+    assert_eq!(ok_data["passed"], json!(true), "{ok_data}");
+
+    let res_dpi400 = mcp
+        .execute_tool_call(
+            "preflight_report",
+            &json!({
+                "documentId": "w80",
+                "rev": 0,
+                "preset": "plos-1col",
+                "target": {"format": "tiff", "dpi": 400}
+            }),
+        )
+        .unwrap();
+    let d400 = &res_dpi400.structured_content.as_ref().unwrap()["data"];
+    assert_eq!(d400["rasterDpi"]["targetDpiAllowed"], json!(false), "{d400}");
+    assert_eq!(d400["rasterDpi"]["passed"], json!(false), "{d400}");
+    assert_eq!(d400["passed"], json!(false), "{d400}");
+}

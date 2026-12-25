@@ -30,6 +30,7 @@ use rmcp::transport::streamable_http_server::session::local::LocalSessionManager
 use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, StreamableHttpService};
 use rmcp::ErrorData as McpError;
 use serde_json::{json, Value};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 
 use crate::registry;
@@ -135,6 +136,350 @@ pub fn privacy_label_str(policy: PrivacyPolicy) -> &'static str {
 #[derive(Clone)]
 pub struct FigSmithMcpServer {
     pub harness: Arc<Mutex<Harness>>,
+}
+
+/// Closed-schema validator for a single JSON-RPC 2.0 object (`tools/call`, `prompts/get`,
+/// `resources/read`, `tools/list`, `prompts/list`, `resources/list`, and top-level request keys).
+///
+/// Returns `Ok(())` when allowed, or `Err(Some(jsonrpc_error))` for requests carrying `"id"`
+/// (and `Err(None)` for malformed notifications without `"id"`).
+pub fn validate_strict_jsonrpc_single_object(
+    obj: &serde_json::Map<String, Value>,
+) -> Result<(), Option<Value>> {
+    let has_id = obj.contains_key("id");
+    let safe_id = match obj.get("id") {
+        None => Value::Null,
+        Some(v) if v.is_string() || v.is_number() || v.is_null() => v.clone(),
+        Some(_) => {
+            return Err(Some(json!({
+                "jsonrpc": "2.0",
+                "id": Value::Null,
+                "error": {
+                    "code": -32600,
+                    "message": "Invalid Request: id must be a string, number, or null",
+                    "data": { "executed": false },
+                },
+            })));
+        }
+    };
+
+    let mk_err = |code: i32, message: String, data: Option<Value>| -> Option<Value> {
+        if !has_id && code != -32600 && code != -32700 {
+            return None;
+        }
+        let mut e = json!({
+            "code": code,
+            "message": message,
+        });
+        if let Some(d) = data {
+            e["data"] = d;
+        }
+        Some(json!({
+            "jsonrpc": "2.0",
+            "id": safe_id.clone(),
+            "error": e,
+        }))
+    };
+
+    if obj.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
+        return Err(mk_err(
+            -32600,
+            "Invalid Request: jsonrpc must equal \"2.0\"".to_string(),
+            Some(json!({ "executed": false })),
+        ));
+    }
+
+    if !obj.contains_key("method")
+        && has_id
+        && (obj.contains_key("result") || obj.contains_key("error"))
+    {
+        // Client-to-server JSON-RPC response frame (`result` or `error`).
+        return Ok(());
+    }
+    if !obj.contains_key("method") {
+        return Err(mk_err(
+            -32600,
+            "Invalid Request: method must be a non-empty string".to_string(),
+            Some(json!({ "executed": false })),
+        ));
+    }
+
+    const ALLOWED_TOP_REQUEST_KEYS: [&str; 4] = ["jsonrpc", "id", "method", "params"];
+    for k in obj.keys() {
+        if !ALLOWED_TOP_REQUEST_KEYS.contains(&k.as_str()) {
+            let dym = registry::suggest_keys_from_iter(k, ALLOWED_TOP_REQUEST_KEYS);
+            return Err(mk_err(
+                -32602,
+                format!("Unknown JSON-RPC request parameter: '{k}'"),
+                Some(json!({
+                    "executed": false,
+                    "osiCode": "UNKNOWN_ARGUMENT",
+                    "unknownArgument": k,
+                    "didYouMean": dym,
+                    "did_you_mean": dym,
+                })),
+            ));
+        }
+    }
+
+    let Some(method) = obj
+        .get("method")
+        .and_then(Value::as_str)
+        .filter(|m| !m.is_empty())
+    else {
+        return Err(mk_err(
+            -32600,
+            "Invalid Request: method must be a non-empty string".to_string(),
+            Some(json!({ "executed": false })),
+        ));
+    };
+
+    let params = obj.get("params");
+    if let Some(p) = params {
+        if !(p.is_object() || p.is_array() || p.is_null()) {
+            return Err(mk_err(
+                -32600,
+                "Invalid Request: params must be an object or array".to_string(),
+                Some(json!({ "executed": false })),
+            ));
+        }
+    }
+
+    match method {
+        "tools/call" => {
+            let Some(p_obj) = params.and_then(Value::as_object) else {
+                return Err(mk_err(
+                    -32602,
+                    "Invalid params: tools/call params must be an object".to_string(),
+                    Some(json!({ "executed": false })),
+                ));
+            };
+            const ALLOWED_CALL_KEYS: [&str; 3] = ["name", "arguments", "_meta"];
+            for k in p_obj.keys() {
+                if !ALLOWED_CALL_KEYS.contains(&k.as_str()) {
+                    let dym = registry::suggest_keys_from_iter(k, ALLOWED_CALL_KEYS);
+                    return Err(mk_err(
+                        -32602,
+                        format!("Unknown tools/call parameter: '{k}'"),
+                        Some(json!({
+                            "executed": false,
+                            "osiCode": "UNKNOWN_ARGUMENT",
+                            "unknownArgument": k,
+                            "didYouMean": dym,
+                            "did_you_mean": dym,
+                        })),
+                    ));
+                }
+            }
+            if p_obj.get("name").and_then(Value::as_str).is_none() {
+                return Err(mk_err(
+                    -32602,
+                    "Missing params.name".to_string(),
+                    Some(json!({ "executed": false })),
+                ));
+            }
+            if let Some(a) = p_obj.get("arguments") {
+                if !(a.is_null() || a.is_object()) {
+                    return Err(mk_err(
+                        -32602,
+                        "Invalid params: tools/call arguments must be an object".to_string(),
+                        Some(json!({ "executed": false })),
+                    ));
+                }
+            }
+        }
+        "prompts/get" => {
+            let Some(p_obj) = params.and_then(Value::as_object) else {
+                return Err(mk_err(
+                    -32602,
+                    "Invalid params: prompts/get params must be an object".to_string(),
+                    Some(json!({ "executed": false })),
+                ));
+            };
+            const ALLOWED_PROMPT_KEYS: [&str; 3] = ["name", "arguments", "_meta"];
+            for k in p_obj.keys() {
+                if !ALLOWED_PROMPT_KEYS.contains(&k.as_str()) {
+                    let dym = registry::suggest_keys_from_iter(k, ALLOWED_PROMPT_KEYS);
+                    return Err(mk_err(
+                        -32602,
+                        format!("Unknown prompts/get parameter: '{k}'"),
+                        Some(json!({
+                            "executed": false,
+                            "osiCode": "UNKNOWN_ARGUMENT",
+                            "unknownArgument": k,
+                            "didYouMean": dym,
+                            "did_you_mean": dym,
+                        })),
+                    ));
+                }
+            }
+            if p_obj.get("name").and_then(Value::as_str).is_none() {
+                return Err(mk_err(
+                    -32602,
+                    "Missing params.name".to_string(),
+                    Some(json!({ "executed": false })),
+                ));
+            }
+            if let Some(a) = p_obj.get("arguments") {
+                if !(a.is_null() || a.is_object()) {
+                    return Err(mk_err(
+                        -32602,
+                        "Invalid params: prompts/get arguments must be an object".to_string(),
+                        Some(json!({ "executed": false })),
+                    ));
+                }
+            }
+        }
+        "resources/read" => {
+            let Some(p_obj) = params.and_then(Value::as_object) else {
+                return Err(mk_err(
+                    -32602,
+                    "Invalid params: resources/read params must be an object".to_string(),
+                    Some(json!({ "executed": false })),
+                ));
+            };
+            const ALLOWED_RES_KEYS: [&str; 2] = ["uri", "_meta"];
+            for k in p_obj.keys() {
+                if !ALLOWED_RES_KEYS.contains(&k.as_str()) {
+                    let dym = registry::suggest_keys_from_iter(k, ALLOWED_RES_KEYS);
+                    return Err(mk_err(
+                        -32602,
+                        format!("Unknown resources/read parameter: '{k}'"),
+                        Some(json!({
+                            "executed": false,
+                            "osiCode": "UNKNOWN_ARGUMENT",
+                            "unknownArgument": k,
+                            "didYouMean": dym,
+                            "did_you_mean": dym,
+                        })),
+                    ));
+                }
+            }
+            if p_obj.get("uri").and_then(Value::as_str).is_none() {
+                return Err(mk_err(
+                    -32602,
+                    "Missing params.uri".to_string(),
+                    Some(json!({ "executed": false })),
+                ));
+            }
+        }
+        "tools/list" | "prompts/list" | "resources/list" => {
+            if let Some(p) = params {
+                if !p.is_null() {
+                    let Some(p_obj) = p.as_object() else {
+                        return Err(mk_err(
+                            -32602,
+                            format!("Invalid params: {method} params must be an object"),
+                            Some(json!({ "executed": false })),
+                        ));
+                    };
+                    const ALLOWED_LIST_KEYS: [&str; 2] = ["cursor", "_meta"];
+                    for k in p_obj.keys() {
+                        if !ALLOWED_LIST_KEYS.contains(&k.as_str()) {
+                            let dym = registry::suggest_keys_from_iter(k, ALLOWED_LIST_KEYS);
+                            return Err(mk_err(
+                                -32602,
+                                format!("Unknown {method} parameter: '{k}'"),
+                                Some(json!({
+                                    "executed": false,
+                                    "osiCode": "UNKNOWN_ARGUMENT",
+                                    "unknownArgument": k,
+                                    "didYouMean": dym,
+                                    "did_you_mean": dym,
+                                })),
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+
+    Ok(())
+}
+
+/// Validate a raw JSON-RPC byte frame with `figsmith_core::canon::parse_strict` (rejecting duplicate
+/// JSON keys anywhere in the payload) followed by closed-schema JSON-RPC `params` validation.
+///
+/// Returns `Ok(parsed_value)` when valid, or `Err((is_parse_error, optional_jsonrpc_error_response))`.
+pub fn validate_strict_jsonrpc_frame(raw_bytes: &[u8]) -> Result<Value, (bool, Option<Value>)> {
+    let val = match figsmith_core::canon::parse_strict(raw_bytes) {
+        Ok(v) => v,
+        Err(e) => {
+            let fallback_id = serde_json::from_slice::<Value>(raw_bytes)
+                .ok()
+                .and_then(|v| v.get("id").cloned())
+                .filter(|id| id.is_string() || id.is_number() || id.is_null())
+                .unwrap_or(Value::Null);
+            return Err((
+                true,
+                Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": fallback_id,
+                    "error": {
+                        "code": -32700,
+                        "message": format!("Invalid strict JSON: {e}"),
+                        "data": { "executed": false },
+                    },
+                })),
+            ));
+        }
+    };
+
+    match &val {
+        Value::Object(obj) => validate_strict_jsonrpc_single_object(obj)
+            .map(|()| val)
+            .map_err(|opt| (false, opt)),
+        Value::Array(items) => {
+            if items.is_empty() {
+                return Err((
+                    false,
+                    Some(json!({
+                        "jsonrpc": "2.0",
+                        "id": Value::Null,
+                        "error": {
+                            "code": -32600,
+                            "message": "Invalid Request: empty JSON-RPC batch",
+                            "data": { "executed": false },
+                        },
+                    })),
+                ));
+            }
+            for item in items {
+                let Some(obj) = item.as_object() else {
+                    return Err((
+                        false,
+                        Some(json!({
+                            "jsonrpc": "2.0",
+                            "id": Value::Null,
+                            "error": {
+                                "code": -32600,
+                                "message": "Invalid Request: expected JSON-RPC 2.0 object in batch",
+                                "data": { "executed": false },
+                            },
+                        })),
+                    ));
+                };
+                if let Err(opt) = validate_strict_jsonrpc_single_object(obj) {
+                    return Err((false, opt));
+                }
+            }
+            Ok(val)
+        }
+        _ => Err((
+            false,
+            Some(json!({
+                "jsonrpc": "2.0",
+                "id": Value::Null,
+                "error": {
+                    "code": -32600,
+                    "message": "Invalid Request: expected JSON-RPC 2.0 object",
+                    "data": { "executed": false },
+                },
+            })),
+        )),
+    }
 }
 
 impl FigSmithMcpServer {
@@ -416,19 +761,11 @@ impl FigSmithMcpServer {
             return invalid_req(Value::Null, "Invalid Request: expected JSON-RPC 2.0 object");
         };
 
-        let safe_id = match obj.get("id") {
-            None => Value::Null,
-            Some(v) if v.is_string() || v.is_number() || v.is_null() => v.clone(),
-            Some(_) => {
-                return invalid_req(
-                    Value::Null,
-                    "Invalid Request: id must be a string, number, or null",
-                );
-            }
-        };
-
-        if obj.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
-            return invalid_req(safe_id, "Invalid Request: jsonrpc must equal \"2.0\"");
+        if let Err(err_opt) = validate_strict_jsonrpc_single_object(obj) {
+            return match err_opt {
+                Some(err_val) => (200, Some(err_val)),
+                None => (202, None),
+            };
         }
 
         let Some(method) = obj
@@ -437,20 +774,12 @@ impl FigSmithMcpServer {
             .filter(|m| !m.is_empty())
         else {
             return invalid_req(
-                safe_id,
+                Value::Null,
                 "Invalid Request: method must be a non-empty string",
             );
         };
 
         let params = obj.get("params");
-        if let Some(p) = params {
-            if !(p.is_object() || p.is_array() || p.is_null()) {
-                return invalid_req(
-                    safe_id,
-                    "Invalid Request: params must be an object or array",
-                );
-            }
-        }
 
         // Valid JSON-RPC 2.0 notification (omitted `id` key): return 202 Accepted with empty body.
         let Some(id) = obj.get("id").cloned() else {
@@ -717,12 +1046,228 @@ impl ServerHandler for FigSmithMcpServer {
     }
 }
 
-/// Run the authoritative `rmcp 3.16.0` MCP server over STDIO.
-pub async fn run_stdio(harness: Arc<Mutex<Harness>>) -> Result<(), Box<dyn std::error::Error>> {
+/// Count JSON-RPC request items carrying both `"method"` and `"id"` (each produces 1 response frame).
+fn count_requests_with_id(val: &Value) -> usize {
+    match val {
+        Value::Object(obj) => usize::from(obj.contains_key("method") && obj.contains_key("id")),
+        Value::Array(items) => items
+            .iter()
+            .filter(|it| {
+                it.as_object()
+                    .is_some_and(|o| o.contains_key("method") && o.contains_key("id"))
+            })
+            .count(),
+        _ => 0,
+    }
+}
+
+/// Read one newline-delimited frame bounded to `max_bytes + 1` bytes so a single unterminated
+/// line cannot exhaust memory over STDIO.
+async fn read_bounded_stdio_line<R: AsyncRead + Unpin>(
+    reader: &mut BufReader<R>,
+    max_bytes: usize,
+) -> std::io::Result<Option<(Vec<u8>, bool)>> {
+    let mut line = Vec::new();
+    let mut overflow = false;
+    loop {
+        let available = reader.fill_buf().await?;
+        if available.is_empty() {
+            if line.is_empty() && !overflow {
+                return Ok(None);
+            }
+            return Ok(Some((line, overflow)));
+        }
+        if let Some(nl_pos) = available.iter().position(|&b| b == b'\n') {
+            if !overflow {
+                if line.len().saturating_add(nl_pos) <= max_bytes {
+                    line.extend_from_slice(&available[..nl_pos]);
+                } else {
+                    line.clear();
+                    overflow = true;
+                }
+            }
+            reader.consume(nl_pos + 1);
+            return Ok(Some((line, overflow)));
+        }
+        let chunk_len = available.len();
+        if !overflow {
+            if line.len().saturating_add(chunk_len) <= max_bytes {
+                line.extend_from_slice(available);
+            } else {
+                line.clear();
+                overflow = true;
+            }
+        }
+        reader.consume(chunk_len);
+    }
+}
+
+/// Serve `FigSmithMcpServer` over an arbitrary `(AsyncRead, AsyncWrite)` newline-delimited JSON-RPC
+/// stream pair, enforcing `validate_strict_jsonrpc_frame` (`parse_strict` + closed `params` keys)
+/// BEFORE `rmcp` deserializes any frame.
+pub async fn serve_validated_stdio_streams<R, W>(
+    harness: Arc<Mutex<Harness>>,
+    input: R,
+    output: W,
+) -> Result<(), Box<dyn std::error::Error>>
+where
+    R: AsyncRead + Unpin + Send + 'static,
+    W: AsyncWrite + Unpin + Send + 'static,
+{
+    let (mut to_rmcp_tx, from_client_rx) = tokio::io::duplex(MAX_MCP_HTTP_BODY_BYTES);
+    let (to_client_tx, from_rmcp_rx) = tokio::io::duplex(MAX_MCP_HTTP_BODY_BYTES);
+
+    let out_lock = Arc::new(tokio::sync::Mutex::new(output));
+    let pending_count = Arc::new(AtomicUsize::new(0));
+    let pending_notify = Arc::new(tokio::sync::Notify::new());
+
+    // Spawn egress and ingress pump tasks BEFORE `rmcp::serve_server(...).await`, because
+    // `rmcp::serve_server` awaits the MCP `initialize` handshake on `from_client_rx` before returning!
+    let out_egress = Arc::clone(&out_lock);
+    let pending_egress = Arc::clone(&pending_count);
+    let notify_egress = Arc::clone(&pending_notify);
+    let egress_task = tokio::spawn(async move {
+        let mut rmcp_lines = BufReader::new(from_rmcp_rx).lines();
+        while let Ok(Some(line)) = rmcp_lines.next_line().await {
+            let trimmed = line.trim_end_matches(['\r', '\n']);
+            if trimmed.is_empty() {
+                continue;
+            }
+            {
+                let mut out = out_egress.lock().await;
+                if out.write_all(trimmed.as_bytes()).await.is_err()
+                    || out.write_all(b"\n").await.is_err()
+                    || out.flush().await.is_err()
+                {
+                    break;
+                }
+            }
+            let mut cur = pending_egress.load(Ordering::Acquire);
+            while cur > 0 {
+                match pending_egress.compare_exchange_weak(
+                    cur,
+                    cur - 1,
+                    Ordering::AcqRel,
+                    Ordering::Acquire,
+                ) {
+                    Ok(_) => break,
+                    Err(actual) => cur = actual,
+                }
+            }
+            notify_egress.notify_waiters();
+        }
+    });
+
+    let out_ingress = Arc::clone(&out_lock);
+    let pending_ingress = Arc::clone(&pending_count);
+    let notify_ingress = Arc::clone(&pending_notify);
+    let ingress_task = tokio::spawn(async move {
+        let mut reader = BufReader::new(input);
+        while let Ok(Some((mut raw_line, overflow))) =
+            read_bounded_stdio_line(&mut reader, MAX_MCP_HTTP_BODY_BYTES).await
+        {
+            if overflow {
+                let err_val = json!({
+                    "jsonrpc": "2.0",
+                    "id": Value::Null,
+                    "error": {
+                        "code": -32600,
+                        "message": "Invalid Request: frame exceeds 4 MiB cap",
+                        "data": { "executed": false },
+                    },
+                });
+                let mut out = out_ingress.lock().await;
+                let _ = out.write_all(canonical_text(&err_val).as_bytes()).await;
+                let _ = out.write_all(b"\n").await;
+                let _ = out.flush().await;
+                continue;
+            }
+            while matches!(raw_line.last(), Some(b'\r' | b'\n')) {
+                raw_line.pop();
+            }
+            if raw_line.iter().all(|b| b.is_ascii_whitespace()) {
+                continue;
+            }
+            match validate_strict_jsonrpc_frame(&raw_line) {
+                Ok(val) => {
+                    let n_reqs = count_requests_with_id(&val);
+                    if n_reqs > 0 {
+                        pending_ingress.fetch_add(n_reqs, Ordering::AcqRel);
+                    }
+                    if to_rmcp_tx.write_all(&raw_line).await.is_err()
+                        || to_rmcp_tx.write_all(b"\n").await.is_err()
+                        || to_rmcp_tx.flush().await.is_err()
+                    {
+                        break;
+                    }
+                }
+                Err((_, maybe_err)) => {
+                    let wait_for_inflight = async {
+                        loop {
+                            let notified = notify_ingress.notified();
+                            if pending_ingress.load(Ordering::Acquire) == 0 {
+                                break;
+                            }
+                            notified.await;
+                        }
+                    };
+                    let _ = tokio::time::timeout(
+                        std::time::Duration::from_secs(2),
+                        wait_for_inflight,
+                    )
+                    .await;
+                    if let Some(err_val) = maybe_err {
+                        let mut out = out_ingress.lock().await;
+                        if out
+                            .write_all(canonical_text(&err_val).as_bytes())
+                            .await
+                            .is_err()
+                            || out.write_all(b"\n").await.is_err()
+                            || out.flush().await.is_err()
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        let drain_inflight = async {
+            loop {
+                let notified = notify_ingress.notified();
+                if pending_ingress.load(Ordering::Acquire) == 0 {
+                    break;
+                }
+                notified.await;
+            }
+        };
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(2), drain_inflight).await;
+        drop(to_rmcp_tx);
+    });
+
     let server = FigSmithMcpServer::new(harness);
-    let running = rmcp::serve_server(server, rmcp::transport::io::stdio()).await?;
-    let _ = running.waiting().await?;
+    if let Ok(running) = rmcp::serve_server(server, (from_client_rx, to_client_tx)).await {
+        let cancel_token = running.cancellation_token();
+        let _ = ingress_task.await;
+        if tokio::time::timeout(std::time::Duration::from_millis(250), running.waiting())
+            .await
+            .is_err()
+        {
+            cancel_token.cancel();
+        }
+    } else {
+        let _ = ingress_task.await;
+    }
+    egress_task.abort();
+    let _ = egress_task.await;
+    drop(out_lock);
     Ok(())
+}
+
+/// Run the authoritative `rmcp 3.16.0` MCP server over STDIO with pre-dispatch strict JSON-RPC
+/// duplicate-key and closed-`params` validation.
+pub async fn run_stdio(harness: Arc<Mutex<Harness>>) -> Result<(), Box<dyn std::error::Error>> {
+    let (stdin, stdout) = rmcp::transport::io::stdio();
+    serve_validated_stdio_streams(harness, stdin, stdout).await
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -977,6 +1522,45 @@ pub async fn run_http(
                                 ));
                             }
                         };
+                        if parts.method == hyper::Method::POST {
+                            let req_session_id = parts
+                                .headers
+                                .get("mcp-session-id")
+                                .cloned();
+                            match validate_strict_jsonrpc_frame(&collected) {
+                                Ok(_) => {}
+                                Err((is_parse_err, maybe_err)) => {
+                                    let mut resp = match maybe_err {
+                                        Some(err_val) => plain_response(
+                                            if is_parse_err {
+                                                StatusCode::BAD_REQUEST
+                                            } else {
+                                                StatusCode::OK
+                                            },
+                                            err_val,
+                                        ),
+                                        None => {
+                                            let mut r =
+                                                Response::new(Full::new(Bytes::new()).boxed());
+                                            *r.status_mut() = StatusCode::ACCEPTED;
+                                            r.headers_mut().insert(
+                                                header::CACHE_CONTROL,
+                                                HeaderValue::from_static("no-store"),
+                                            );
+                                            r.headers_mut().insert(
+                                                header::VARY,
+                                                HeaderValue::from_static("Origin"),
+                                            );
+                                            r
+                                        }
+                                    };
+                                    if let Some(sid) = req_session_id {
+                                        resp.headers_mut().insert("mcp-session-id", sid);
+                                    }
+                                    return Ok(resp);
+                                }
+                            }
+                        }
                         let bounded_req = hyper::Request::from_parts(parts, Full::new(collected));
                         let mut resp = svc.handle(bounded_req).await;
                         resp.headers_mut()

@@ -1172,9 +1172,15 @@ pub fn execute(cli: Cli) -> i32 {
             let effective_slug = preset
                 .as_deref()
                 .unwrap_or_else(|| doc.journal_preset.as_str());
+            let Some(preset_spec) =
+                figsmith_core::preflight::resolve_preflight_preset(effective_slug)
+            else {
+                eprintln!("Error: INVALID_INPUT (/preset)");
+                return 2;
+            };
             let fmt: TargetFormat = match format {
                 Some(f) => f.into(),
-                None if effective_slug.starts_with("plos-") => TargetFormat::Tiff,
+                None if preset_spec.journal == "PLOS" => TargetFormat::Tiff,
                 None => TargetFormat::Pdf,
             };
             let target = match build_target(fmt, dpi) {
@@ -1186,7 +1192,10 @@ pub fn execute(cli: Cli) -> i32 {
             };
             let catalog = Catalog::discover(&cli.packs);
             let h = Harness::new(ws.clone(), catalog, policy);
-            let encoded = h.measure(&doc, target).ok().map(|e| e.output());
+            let encoded = h
+                .measure_for_preset(&doc, target, &preset_spec)
+                .ok()
+                .map(|e| e.output());
             let redact_sensitive = policy.metrics_only || policy.airgapped;
             let report = match engine::run_preflight_report(
                 &doc,

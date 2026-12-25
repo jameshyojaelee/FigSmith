@@ -1473,6 +1473,22 @@ impl Harness {
         render::encode(doc, &low.svg, ExportKind::from_target(target, plos), target.dpi, false)
     }
 
+    /// Preset-aware `measure` mapping `eval_doc.journal_preset` to the target journal family
+    /// (ensuring PLOS PACE TIFF encoding + 10 MB cap even when overriding a non-PLOS document).
+    pub fn measure_for_preset(
+        &self,
+        doc: &FigSmithDocV1,
+        target: Target,
+        preset_spec: &figsmith_core::preflight::JournalColumnPresetSpec,
+    ) -> Result<render::Encoded, Failure> {
+        let mut eval_doc = doc.clone();
+        eval_doc.journal_preset = figsmith_core::preflight::mapped_v1_preset_for_journal(
+            preset_spec,
+            doc.journal_preset,
+        );
+        self.measure(&eval_doc, target)
+    }
+
     /// Full audit with a real encode of the exact target (when encodable).
     pub fn audit_branch(&mut self, d: &str, target: Target) -> Result<Report, Failure> {
         let b = self.branch(d)?;
@@ -1986,7 +2002,9 @@ impl Harness {
         let doc = self.branch(&d)?.doc.clone();
         let portable = self.branch(&d)?.portable;
         let effective_slug = preset_override.unwrap_or_else(|| doc.journal_preset.as_str());
-        let default_target = if effective_slug.starts_with("plos-") {
+        let preset_spec = figsmith_core::preflight::resolve_preflight_preset(effective_slug)
+            .ok_or_else(|| Failure::invalid("/preset"))?;
+        let default_target = if preset_spec.journal == "PLOS" {
             Target::raster(TargetFormat::Tiff, 300)
         } else {
             Target::pdf()
@@ -2006,7 +2024,10 @@ impl Harness {
             Some(v) => Some(v.as_str().ok_or_else(|| Failure::invalid("/outFile"))?),
         };
 
-        let encoded = self.measure(&doc, target).ok().map(|e| e.output());
+        let encoded = self
+            .measure_for_preset(&doc, target, &preset_spec)
+            .ok()
+            .map(|e| e.output());
         let redact_sensitive = self.policy.metrics_only || self.policy.airgapped;
         let report = engine::run_preflight_report(
             &doc,

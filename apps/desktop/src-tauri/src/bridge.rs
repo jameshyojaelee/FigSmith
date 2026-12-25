@@ -813,7 +813,10 @@ pub fn start_loopback_bridge(
     let mcp_http_url = format!("http://127.0.0.1:{bound_port}/mcp");
     let runtime_file_path = runtime_dir.join("desktop-runtime.json");
 
-    let mut protocols = vec!["figsmith-panel-push-v1".to_string()];
+    let mut protocols = vec![
+        "figsmith-panel-push-v1".to_string(),
+        "osi-handoff-v2".to_string(),
+    ];
     protocols.sort();
     let started_at = format_utc_rfc3339(SystemTime::now());
 
@@ -1028,7 +1031,7 @@ fn read_http_headers(stream: &mut TcpStream, deadline: Instant) -> Result<Parsed
     {
         return Err(400);
     }
-    let mut parts = req_line.split_whitespace();
+    let mut parts = req_line.split(' ');
     let method = parts.next().unwrap_or("").to_string();
     let raw_target = parts.next().unwrap_or("");
     let http_ver = parts.next().unwrap_or("");
@@ -1036,7 +1039,7 @@ fn read_http_headers(stream: &mut TcpStream, deadline: Instant) -> Result<Parsed
     if method.is_empty()
         || path.is_empty()
         || !path.starts_with('/')
-        || !http_ver.starts_with("HTTP/1.")
+        || !matches!(http_ver, "HTTP/1.1" | "HTTP/1.0")
         || parts.next().is_some()
     {
         return Err(400);
@@ -1180,6 +1183,9 @@ fn read_chunked_body(
         };
         let size_line = std::str::from_utf8(&buf[cursor..line_end]).map_err(|_| 400u16)?;
         let size_hex = size_line.split(';').next().unwrap_or("").trim();
+        if size_hex.is_empty() || !size_hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(400);
+        }
         let chunk_len = usize::from_str_radix(size_hex, 16).map_err(|_| 400u16)?;
         cursor = line_end + 2;
         if chunk_len == 0 {
@@ -1389,7 +1395,10 @@ fn handle_connection(
             let status = BioSuiteStatusResponse {
                 app: "figsmith".to_string(),
                 version: 1,
-                protocols: vec!["figsmith-panel-push-v1".to_string()],
+                protocols: vec![
+                    "figsmith-panel-push-v1".to_string(),
+                    "osi-handoff-v2".to_string(),
+                ],
             };
             let body = serde_json::to_string(&status).unwrap_or_else(|_| "{}".to_string());
             write_json_response(&mut stream, "200 OK", &body, allowed_origin);
@@ -1607,7 +1616,7 @@ fn process_mcp_http(
         None
     };
     let animate_pin = animate_ctx.map(|(_, pin)| pin);
-    let req: serde_json::Value = match serde_json::from_slice(raw_body) {
+    let req: serde_json::Value = match figsmith_core::canon::parse_strict(raw_body) {
         Ok(v) => v,
         Err(e) => {
             return (
@@ -2225,14 +2234,41 @@ mod tests {
         );
         assert!(resp_unauth.starts_with("HTTP/1.1 401 Unauthorized"));
 
-        // 4. 200 on valid Bearer token for /api/biosuite/status
+        // 4. 200 on valid Bearer token for /api/biosuite/status (exposes both protocols)
         let resp_ok = send_raw_http(
             port,
             &format!("GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"),
         );
         assert!(resp_ok.starts_with("HTTP/1.1 200 OK"));
         assert!(resp_ok.contains("figsmith-panel-push-v1"));
+        assert!(resp_ok.contains("osi-handoff-v2"));
         assert!(resp_ok.contains("Cache-Control: no-store"));
+
+        // 4b. Strict HTTP framing & strict duplicate-key JSON rejection on Desktop `/mcp`:
+        //     - Tab in request line -> 400
+        //     - `+5` chunk size -> 400
+        //     - Duplicate JSON key in `/mcp` body -> 400
+        let resp_tab_req = send_raw_http(
+            port,
+            &format!("GET\t/api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"),
+        );
+        assert!(resp_tab_req.starts_with("HTTP/1.1 400 Bad Request"), "{resp_tab_req}");
+
+        let resp_plus_chunk = send_raw_http(
+            port,
+            &format!("POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n+2\r\n{{}}\r\n0\r\n\r\n"),
+        );
+        assert!(resp_plus_chunk.starts_with("HTTP/1.1 400 Bad Request"), "{resp_plus_chunk}");
+
+        let dup_mcp = r#"{"jsonrpc":"2.0","id":99,"method":"ping","method":"tools/list"}"#;
+        let resp_dup_mcp = send_raw_http(
+            port,
+            &format!(
+                "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{dup_mcp}",
+                dup_mcp.len()
+            ),
+        );
+        assert!(resp_dup_mcp.starts_with("HTTP/1.1 400 Bad Request"), "{resp_dup_mcp}");
 
         // 5. Push to nonexistent doc fails cleanly (404, never fake inserted); missing/tampered
         //    SHA-256 or stub push modes fail with 422; push to live doc with verified SHA-256

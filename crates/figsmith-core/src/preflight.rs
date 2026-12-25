@@ -434,7 +434,7 @@ fn axis_scales(
     }
 }
 
-fn mapped_v1_preset_for_journal(spec: &JournalColumnPresetSpec, fallback: Preset) -> Preset {
+pub fn mapped_v1_preset_for_journal(spec: &JournalColumnPresetSpec, fallback: Preset) -> Preset {
     if let Some(exact) = Preset::parse(&spec.id) {
         return exact;
     }
@@ -645,14 +645,16 @@ pub fn evaluate_preflight_report(
         TargetFormat::Png | TargetFormat::Tiff => target.dpi,
         TargetFormat::Svg | TargetFormat::Pdf => None,
     };
-    let target_dpi_allowed = match target.format {
-        TargetFormat::Svg | TargetFormat::Pdf => target.dpi.is_none(),
-        TargetFormat::Png | TargetFormat::Tiff => match target.dpi {
-            None => false,
-            Some(d) => {
-                d >= min_req_dpi && max_allow_dpi.map(|mx| d <= mx).unwrap_or(true)
-            }
-        },
+    let target_dpi_allowed = if preset_spec.journal == "PLOS" {
+        target.format == TargetFormat::Tiff && matches!(target.dpi, Some(300 | 450 | 600))
+    } else {
+        match target.format {
+            TargetFormat::Svg | TargetFormat::Pdf => target.dpi.is_none(),
+            TargetFormat::Png | TargetFormat::Tiff => match target.dpi {
+                None => false,
+                Some(d) => d >= min_req_dpi && max_allow_dpi.map(|mx| d <= mx).unwrap_or(true),
+            },
+        }
     };
 
     let mut checked_raster_count = 0usize;

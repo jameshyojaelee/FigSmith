@@ -734,6 +734,15 @@ pub fn process_verified_panel_push(
                 "PNG dimensions exceed 64 MP pixel cap",
             );
         }
+        let Ok(clean_png) = figsmith_core::figsmith_svg::firewall::validate_and_strip_png(&decoded)
+        else {
+            return err_outcome(
+                422,
+                "422 Unprocessable Entity",
+                "INVALID_INPUT",
+                "PNG failed chunk CRC, APNG prohibition, or pixel stream verification",
+            );
+        };
         for npx in [
             req.panel.native_px,
             req.panel.evidence.as_ref().and_then(|e| e.media.native_px),
@@ -750,17 +759,40 @@ pub fn process_verified_panel_push(
                 );
             }
         }
+        if let Some(cal) = &req.panel.calibration {
+            if let Some(rw) = cal.rendered_width_px {
+                if rw != w {
+                    return err_outcome(
+                        422,
+                        "422 Unprocessable Entity",
+                        "INVALID_INPUT",
+                        "PNG calibration.renderedWidthPx does not match PNG IHDR width",
+                    );
+                }
+            }
+            if let Some(rh) = cal.rendered_height_px {
+                if rh != h {
+                    return err_outcome(
+                        422,
+                        "422 Unprocessable Entity",
+                        "INVALID_INPUT",
+                        "PNG calibration.renderedHeightPx does not match PNG IHDR height",
+                    );
+                }
+            }
+        }
+        let actual_clean_png_sha = sha256_hex(&clean_png);
         if let Some(csha) = req.panel.clean_sha256.as_deref() {
-            if !constant_time_eq(csha.as_bytes(), actual_raw_sha256.as_bytes()) {
+            if !constant_time_eq(csha.as_bytes(), actual_clean_png_sha.as_bytes()) {
                 return err_outcome(
                     422,
                     "422 Unprocessable Entity",
                     "HASH_MISMATCH",
-                    "PNG cleanSha256 does not match verified PNG digest",
+                    "Sanitized PNG cleanSha256 does not match declared cleanSha256",
                 );
             }
         }
-        (Mime::Png, decoded, Some([w, h]))
+        (Mime::Png, clean_png, Some([w, h]))
     } else {
         if matches!(declared_mime, Some(m) if m != "image/svg+xml")
             || matches!(declared_fmt, Some(f) if f != "svg")

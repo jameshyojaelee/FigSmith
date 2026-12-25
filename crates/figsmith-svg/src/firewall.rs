@@ -506,7 +506,7 @@ fn sanitize_embedded_raster_data_uri(raw_uri: &str) -> Result<String, FirewallEr
     }
 }
 
-fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
+pub fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
     const PNG_SIG: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
     if bytes.len() < 33 || bytes[..8] != PNG_SIG {
         return Err(FirewallError::EmbeddedRasterDisallowed(
@@ -543,6 +543,11 @@ fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
         if !ctype.iter().all(|b| b.is_ascii_alphabetic()) {
             return Err(FirewallError::EmbeddedRasterDisallowed(
                 "invalid PNG chunk type".to_string(),
+            ));
+        }
+        if matches!(&ctype, b"acTL" | b"fcTL" | b"fdAT") {
+            return Err(FirewallError::EmbeddedRasterDisallowed(
+                "animated PNG (APNG) chunks are disallowed".to_string(),
             ));
         }
         let chunk_end = pos

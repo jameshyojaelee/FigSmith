@@ -620,17 +620,22 @@ pub fn run_preflight_report(
     let preset_spec = figsmith_core::preflight::resolve_preflight_preset(preset_slug)
         .ok_or_else(|| Failure::invalid("/preset"))?;
     let measured_encoded = encoded.or_else(|| {
+        let mut eval_doc = doc.clone();
+        eval_doc.journal_preset = figsmith_core::preflight::mapped_v1_preset_for_journal(
+            &preset_spec,
+            doc.journal_preset,
+        );
         let render_in = crate::render::RenderInputs {
             catalog: None,
             workspace: Some(ws),
             overlay: crate::render::Overlay::None,
             report: None,
         };
-        let low = crate::render::lower(doc, &render_in).ok()?;
+        let low = crate::render::lower(&eval_doc, &render_in).ok()?;
         let plos = preset_spec.journal == "PLOS"
             && target.format == figsmith_core::auditor::TargetFormat::Tiff;
         crate::render::encode(
-            doc,
+            &eval_doc,
             &low.svg,
             crate::render::ExportKind::from_target(target, plos),
             target.dpi,

@@ -1,6 +1,6 @@
 {
   "name": "figsmith",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "FigSmith scientific figure & Motion Studio harness extension for Gemini CLI: connects 34 vetted-vector MCP tools (28 static + 6 Motion) and 7 prompts with Reviewer #2 preflight (FIG-001..FIG-015) and 3-tier Privacy Shield.",
   "contextFileName": "../../skills/figsmith-figure-harness/SKILL.md",
   "mcpServers": {

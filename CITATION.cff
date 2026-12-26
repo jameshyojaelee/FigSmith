@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use FigSmith in your research, please cite it using the metadata below."
+type: software
+title: "FigSmith"
+abstract: "FigSmith is an open-source, local-first application for making biological figures and scientific animations on the desktop, in the browser, and from the command line."
+authors:
+  - family-names: Lee
+    given-names: James Hyojae
+    orcid: "https://orcid.org/0000-0003-3079-5484"
+  - name: "FigSmith Contributors"
+repository-code: "https://github.com/jameshyojaelee/FigSmith"
+license: MIT
+keywords:
+  - "scientific illustration"
+  - "biological figures"
+  - "scientific animation"

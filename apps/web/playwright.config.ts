@@ -1,9 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync, readdirSync } from "node:fs";
-import os, { homedir } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
-const localWorkers = Math.min(6, Math.max(2, Math.floor((os.availableParallelism?.() ?? os.cpus().length) / 2)));
+// Cap local Playwright workers at 2 by default so concurrent Chromium + WASM
+// instances don't starve main-thread idle/cache timing assertions (override with PW_WORKERS).
+const parsedWorkers = Number.parseInt(process.env.PW_WORKERS ?? "", 10);
+const localWorkers = Number.isFinite(parsedWorkers) && parsedWorkers > 0 ? parsedWorkers : 2;
 
 // Reuse an already-cached Chromium when the pinned revision is not installed
 // (avoids a download; set PW_CHROMIUM to override).

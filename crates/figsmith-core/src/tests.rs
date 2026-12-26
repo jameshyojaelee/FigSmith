@@ -931,11 +931,15 @@ fn validation_rejects_cycles_dangling_and_duplicate_placement() {
 #[test]
 fn journal_registry_matches_spec_table() {
     let reg = journal_registry();
-    assert_eq!(reg.len(), 16);
+    assert_eq!(reg.len(), 18);
     let ids: Vec<&str> = reg.iter().map(|s| s.id.as_str()).collect();
     let mut sorted = ids.clone();
     sorted.sort();
     assert_eq!(ids, sorted, "byte order");
+    let c16 = Preset::Card16x10.spec();
+    assert_eq!((c16.width_mm, c16.max_height_mm, c16.min_dpi), (180.0, 112.5, 150));
+    let c45 = Preset::Card4x5.spec();
+    assert_eq!((c45.width_mm, c45.max_height_mm, c45.min_dpi), (120.0, 150.0, 150));
     let cga = Preset::CellGraphicalAbstract.spec();
     assert_eq!((cga.width_mm, cga.target_px), (101.6, Some([1200, 1200])));
     let e = Preset::ElsevierGraphicalAbstract.spec();

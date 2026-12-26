@@ -2143,7 +2143,11 @@ fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<Vec<HexColor
             _ => {}
         }
     }
-    Some(vec![cx.doc.artboard.background_hex.hex()])
+    Some(vec![cx
+        .doc
+        .artboard
+        .background_hex
+        .effective_hex(cx.doc.theme.palette_id)])
 }
 
 /// Additional appearance strokes in effective points: extra strokes, pattern lines, zoom marks.

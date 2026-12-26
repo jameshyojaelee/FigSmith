@@ -124,6 +124,7 @@ pub fn expand(doc: &FigSmithDocV1) -> Result<Option<Expansion>, Failure> {
             motion: None,
             artboards: None,
             symbols: None,
+            motion_hooks: None,
         },
         owner: x.owner,
         foreign: x.foreign,

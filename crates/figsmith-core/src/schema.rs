@@ -262,6 +262,8 @@ literal_enum!(
         NihR01 = "nih-r01",
         Biorxiv = "biorxiv",
         Poster48x36 = "poster-48x36",
+        Card16x10 = "card-16x10",
+        Card4x5 = "card-4x5",
     }
 );
 literal_enum!(LabelCase { Lower = "lower", Upper = "upper" });
@@ -277,7 +279,12 @@ literal_enum!(
     }
 );
 literal_enum!(ArtboardUnit { Mm = "mm" });
-literal_enum!(Background { White = "#FFFFFF", Slate = "#0F172A" });
+literal_enum!(Background {
+    White = "#FFFFFF",
+    Slate = "#0F172A",
+    Obsidian = "#0D1017",
+    Transparent = "transparent",
+});
 literal_enum!(SchemaVersion { V1 = "figsmith-v1.0.0" });
 literal_enum!(
     PaintSlot {
@@ -617,6 +624,16 @@ impl Preset {
                 max_dpi: Some(300),
                 ..base(self, 1219.2, 914.4, 914.4, 18.0, 30.0, up, 36.0)
             },
+            Card16x10 => JournalSpec {
+                min_dpi: 150,
+                target_dpi: 254,
+                ..base(self, 180.0, 112.5, 112.5, 8.0, 12.0, up, 18.0)
+            },
+            Card4x5 => JournalSpec {
+                min_dpi: 150,
+                target_dpi: 254,
+                ..base(self, 120.0, 150.0, 150.0, 8.0, 12.0, up, 18.0)
+            },
         }
     }
 
@@ -624,7 +641,11 @@ impl Preset {
     pub fn fixed_height(self) -> bool {
         matches!(
             self,
-            Preset::CellGraphicalAbstract | Preset::ElsevierGraphicalAbstract | Preset::Poster48x36
+            Preset::CellGraphicalAbstract
+                | Preset::ElsevierGraphicalAbstract
+                | Preset::Poster48x36
+                | Preset::Card16x10
+                | Preset::Card4x5
         )
     }
 
@@ -741,9 +762,48 @@ pub struct Artboard {
 }
 
 impl Background {
-    pub fn hex(self) -> HexColor {
-        HexColor(self.as_str().to_owned())
+    pub fn is_transparent(self) -> bool {
+        matches!(self, Background::Transparent)
     }
+    pub fn hex(self) -> HexColor {
+        match self {
+            Background::Transparent => HexColor("#FFFFFF".to_owned()),
+            _ => HexColor(self.as_str().to_owned()),
+        }
+    }
+    /// Reference canvas color for contrast & dark-mode adaptation (resolves `Transparent`
+    /// against `DarkPresentation` -> `#0D1017` obsidian, light palettes -> `#FFFFFF`).
+    pub fn effective_hex(self, palette: PaletteId) -> HexColor {
+        match self {
+            Background::Transparent if palette == PaletteId::DarkPresentation => {
+                HexColor("#0D1017".to_owned())
+            }
+            Background::Transparent => HexColor("#FFFFFF".to_owned()),
+            _ => HexColor(self.as_str().to_owned()),
+        }
+    }
+}
+
+/// Stable semantic motion hook attached to a scene node for SVG DOM / Motion Studio playback.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MotionHook {
+    /// Theme- and order-independent key (`^[a-z0-9][a-z0-9._-]{0,63}$`).
+    pub key: String,
+    /// Semantic motion role (`subject`, `flow`, `reveal`, `pulse`, `emphasis`, `bar`, `label`, etc.).
+    pub role: String,
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
+    pub origin_mm: Option<Point>,
+}
+
+pub fn is_valid_motion_token(s: &str) -> bool {
+    let b = s.as_bytes();
+    !b.is_empty()
+        && b.len() <= 64
+        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
+        && b[1..]
+            .iter()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'.' | b'_' | b'-'))
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -844,6 +904,13 @@ pub struct FigSmithDocV1 {
         deserialize_with = "non_null"
     )]
     pub symbols: Option<BTreeMap<Id, SymbolDef>>,
+    /// Stable semantic SVG motion annotations preserved through export (`data-motion-key`, `data-motion-role`).
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "non_null"
+    )]
+    pub motion_hooks: Option<BTreeMap<Id, MotionHook>>,
 }
 
 impl FigSmithDocV1 {
@@ -872,6 +939,7 @@ impl FigSmithDocV1 {
             motion: None,
             artboards: None,
             symbols: None,
+            motion_hooks: None,
         }
     }
 
@@ -2478,9 +2546,14 @@ impl<'a> V<'a> {
                 for (i, d) in x.docks.iter().enumerate() {
                     let dp = format!("{p}/docks/{i}");
                     self.unit(&format!("{dp}/t"), d.t)?;
-                    self.mm(&format!("{dp}/gapMm"), d.gap_mm, 0.1, 20.0, true)?;
+                    self.mm(&format!("{dp}/gapMm"), d.gap_mm, 0.1, 60.0, true)?;
                     match doc.nodes.get(&d.icon_id) {
-                        Some(SceneNode::Icon(_)) if tree.same_scope(&d.icon_id, key) => {}
+                        Some(
+                            SceneNode::Icon(_)
+                            | SceneNode::Group(_)
+                            | SceneNode::Shape(_)
+                            | SceneNode::VectorPath(_),
+                        ) if tree.same_scope(&d.icon_id, key) => {}
                         _ => return Err(fail(format!("{dp}/iconId"))),
                     }
                     if !icons.insert(d.icon_id.clone()) {
@@ -3231,10 +3304,37 @@ fn validate_symbols(doc: &FigSmithDocV1) -> VResult {
     }
 }
 
+fn validate_motion_hooks(doc: &FigSmithDocV1) -> VResult {
+    let Some(hooks) = &doc.motion_hooks else {
+        return Ok(());
+    };
+    let mut keys = BTreeSet::new();
+    for (nid, h) in hooks {
+        let p = format!("/motionHooks/{nid}");
+        if !doc.nodes.contains_key(nid) {
+            return Err(fail(p));
+        }
+        if !is_valid_motion_token(&h.key) || !keys.insert(h.key.as_str()) {
+            return Err(fail(format!("{p}/key")));
+        }
+        if !is_valid_motion_token(&h.role) {
+            return Err(fail(format!("{p}/role")));
+        }
+        if let Some([ox, oy]) = h.origin_mm {
+            if !(ox.is_finite() && oy.is_finite() && ox.abs() <= MAX_ABS_MM && oy.abs() <= MAX_ABS_MM)
+            {
+                return Err(fail(format!("{p}/originMm")));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Validate an entire document against §§1–4 including `motion`. Returns the first violation
 /// (stable order: header, layers, tree, nodes by ID, attribution by ID, provenance by ID, motion).
 pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
     let tree = validate_without_motion(doc)?;
+    validate_motion_hooks(doc)?;
     crate::motion::validate_motion_structural(doc, &tree)?;
     Ok(tree)
 }

@@ -289,7 +289,7 @@ fn t06_all_34_mcp_tools_execute_real_logic_end_to_end() {
 
     // 1. list_journal_presets
     let p = ok_json(srv.execute_tool_call("list_journal_presets", &json!({})).unwrap());
-    assert_eq!(p["data"]["items"].as_array().unwrap().len(), 16);
+    assert_eq!(p["data"]["items"].as_array().unwrap().len(), 18);
     called.push("list_journal_presets");
 
     // 2. search_icons

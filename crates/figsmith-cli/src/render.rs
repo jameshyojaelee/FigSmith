@@ -109,6 +109,55 @@ fn editorial_slots() -> ([String; 6], String) {
     )
 }
 
+/// True when the document targets a dark presentation surface (either `DarkPresentation`
+/// palette or a dark artboard background with WCAG luminance < 0.2).
+fn is_dark_surface(doc: &FigSmithDocV1) -> bool {
+    if doc.theme.palette_id == PaletteId::DarkPresentation {
+        return true;
+    }
+    rgb_of(&doc.artboard.background_hex.effective_hex(doc.theme.palette_id)).luminance() < 0.2
+}
+
+/// Perceptual light-to-dark remapping for FigSmith's 6 Editorial Flat / Chemistry palettes
+/// (`fs_ed_*`, `fs_ed_chm_*`), lifting dark structural inks (`#2B4663`, `#24534C`, `#783526`,
+/// `#73531D`, `#47355B`, `#334155`) to luminous dark-surface inks and converting bright
+/// pastel ring/body tints into deep dark-surface fills.
+const EDITORIAL_DARK_REMAP: &[(&str, &str)] = &[
+    // slate_blue (carbon skeletons, primary axes, structural contours)
+    ("#2b4663", "#DCE8F8"),
+    ("#3f648c", "#7DD3FC"),
+    ("#5b84b1", "#60A5FA"),
+    ("#dce7f3", "#172538"),
+    // sage_teal (N / F heteroatoms, membranes, bio accents)
+    ("#24534c", "#5EEAD4"),
+    ("#36766d", "#2DD4BF"),
+    ("#4e9a8f", "#34D399"),
+    ("#d6ece8", "#122D2B"),
+    // terracotta (O / carbonyls, inhibitors, alerts)
+    ("#783526", "#FDA4AF"),
+    ("#a14d3a", "#F87171"),
+    ("#c86d58", "#FB923C"),
+    ("#f3ddd7", "#311B1E"),
+    // muted_ochre (P / S / Cl, energy highlights)
+    ("#73531d", "#FDE68A"),
+    ("#9e742b", "#FBBF24"),
+    ("#c99a49", "#F59E0B"),
+    ("#f4ead2", "#2E2414"),
+    // dusty_plum (Mg / aromatic cores, spectroscopy)
+    ("#47355b", "#DDD6FE"),
+    ("#634c7c", "#C4B5FD"),
+    ("#846b9e", "#A78BFA"),
+    ("#e6dfee", "#241C38"),
+    // lab_graphite (neutral scaffolds, bilayer tails)
+    ("#334155", "#CBD5E1"),
+    ("#64748b", "#94A3B8"),
+    ("#94a3b8", "#64748B"),
+    ("#e2e8f0", "#1E293B"),
+    // tissue backdrops
+    ("#efe8df", "#262320"),
+    ("#d6c8b8", "#3F3830"),
+];
+
 /// Recolor a catalog icon normalized to the Editorial theme into the document theme and apply
 /// per-icon slot overrides. Verbatim-tier icons are never recolored (protected paints).
 fn recolor_icon(svg: &str, doc: &FigSmithDocV1, overrides: &BTreeMap<String, String>, verbatim: bool) -> String {
@@ -130,6 +179,13 @@ fn recolor_icon(svg: &str, doc: &FigSmithDocV1, overrides: &BTreeMap<String, Str
         .or_else(|| (!verbatim).then(|| doc.theme.stroke.as_str().to_owned()));
     if let Some(to) = to {
         map.push((stroke, to));
+    }
+    if !verbatim && is_dark_surface(doc) {
+        for &(from, to) in EDITORIAL_DARK_REMAP {
+            if !map.iter().any(|(k, _)| k == from) {
+                map.push((from.to_owned(), to.to_owned()));
+            }
+        }
     }
     let mut out = String::with_capacity(svg.len());
     let lower = svg.to_ascii_lowercase();
@@ -486,6 +542,12 @@ struct Guide {
     offset: f64,
 }
 
+/// Default SVG font stack: bundled `Arimo` first for deterministic `usvg`/`resvg` print parity,
+/// followed by crisp system sans-serif + `STIX Two Math` + generic `sans-serif` so sandboxed
+/// `<img src="...svg">` renders in Chrome/Safari/iOS never fall back to Times New Roman.
+const DEFAULT_FONT_STACK: &str =
+    "Arimo, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'STIX Two Math', sans-serif";
+
 /// Text node → `<text>` with positioned tspans (one per line, per run), or one `<textPath>`.
 /// `k` scales every size (text on a path is laid out in page space).
 fn text_svg(t: &TextNode, lines: &[Vec<LineRun>], guide: Option<&Guide>, k: f64, theme: &Theme) -> String {
@@ -514,7 +576,7 @@ fn text_svg(t: &TextNode, lines: &[Vec<LineRun>], guide: Option<&Guide>, k: f64,
     };
     let _ = write!(
         out,
-        "<text font-family=\"{family}Arimo, 'STIX Two Math'\" font-size=\"{}\" text-anchor=\"{anchor}\"{}{halo} xml:space=\"preserve\">",
+        "<text font-family=\"{family}{DEFAULT_FONT_STACK}\" font-size=\"{}\" text-anchor=\"{anchor}\"{}{halo} xml:space=\"preserve\">",
         n(em),
         spacing(em)
     );
@@ -531,7 +593,13 @@ fn text_svg(t: &TextNode, lines: &[Vec<LineRun>], guide: Option<&Guide>, k: f64,
             let y = li as f64 * t.line_height_em() * em;
             let _ = write!(out, "<tspan x=\"0\" y=\"{}\">", n(y));
         }
+        // Track running baseline shift across visible runs so `dy` resets are always attached
+        // to the next non-empty `<tspan>` (usvg/SVG drops `dy` on empty `<tspan></tspan>`).
+        let mut cur_shift = 0.0_f64;
         for r in line {
+            if r.text.is_empty() {
+                continue;
+            }
             let shift = match r.baseline {
                 Baseline::Normal => 0.0,
                 Baseline::Sub => 0.2 * em,
@@ -546,17 +614,22 @@ fn text_svg(t: &TextNode, lines: &[Vec<LineRun>], guide: Option<&Guide>, k: f64,
             if r.italic {
                 attrs.push_str(" font-style=\"italic\"");
             }
-            if r.baseline == Baseline::Normal {
-                let _ = write!(out, "<tspan {attrs}>{}</tspan>", esc(&r.text));
-                continue;
+            if r.baseline != Baseline::Normal {
+                let _ = write!(attrs, " font-size=\"{}\"{}", n(size), spacing(size));
             }
-            let _ = write!(attrs, " font-size=\"{}\"{}", n(size), spacing(size));
             if guide.is_some() {
-                let _ = write!(attrs, " baseline-shift=\"{}\"", n(-shift));
+                if shift.abs() > 1e-6 {
+                    let _ = write!(attrs, " baseline-shift=\"{}\"", n(-shift));
+                }
                 let _ = write!(out, "<tspan {attrs}>{}</tspan>", esc(&r.text));
             } else {
-                let _ = write!(out, "<tspan {attrs} dy=\"{}\">{}</tspan>", n(shift), esc(&r.text));
-                let _ = write!(out, "<tspan dy=\"{}\"></tspan>", n(-shift));
+                let dy = shift - cur_shift;
+                cur_shift = shift;
+                if dy.abs() > 1e-6 {
+                    let _ = write!(out, "<tspan {attrs} dy=\"{}\">{}</tspan>", n(dy), esc(&r.text));
+                } else {
+                    let _ = write!(out, "<tspan {attrs}>{}</tspan>", esc(&r.text));
+                }
             }
         }
         if guide.is_none() {
@@ -1165,7 +1238,7 @@ impl<'a> Emitter<'a> {
                     let em = p.label_pt * MM_PER_PT;
                     let _ = write!(
                         out,
-                        "<text transform=\"{}\" x=\"{}\" y=\"{}\" font-family=\"Arimo\" font-weight=\"bold\" font-size=\"{}\" fill=\"{}\">{}</text>",
+                        "<text transform=\"{}\" x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-weight=\"bold\" font-size=\"{}\" fill=\"{}\">{}</text>",
                         matrix(&world),
                         n(p.frame.x + p.offset_mm[0]),
                         n(p.frame.y + p.offset_mm[1]),
@@ -1188,10 +1261,12 @@ impl<'a> Emitter<'a> {
                             .iter()
                             .map(|(k, v)| (k.as_str().to_owned(), v.as_str().to_owned()))
                             .collect();
-                        let verbatim = matches!(
+                        let is_editorial_flat = ic.icon_id.as_str().starts_with("fs_ed_");
+                        let verbatim = (matches!(
                             cat.tier,
                             figsmith_core::schema::NormalizationTier::PreserveVerbatimSanitized
-                        ) || ic.style == figsmith_core::schema::IconStyle::Original;
+                        ) && !(is_editorial_flat && is_dark_surface(self.doc)))
+                            || ic.style == figsmith_core::schema::IconStyle::Original;
                         let svg = recolor_icon(&svg, self.doc, &overrides, verbatim);
                         let prefix = self.ids.content(&eid, &svg, &self.doc.nodes);
                         match svg_inner(&svg, &eid, &prefix) {
@@ -1245,6 +1320,13 @@ impl<'a> Emitter<'a> {
                         fill_primary: rgb_of(&self.doc.theme.resolve(&m.head)),
                         fill_secondary: rgb_of(&self.doc.theme.resolve(&m.head)),
                         stroke: rgb_of(&self.doc.theme.resolve(&m.tail)),
+                        canvas: rgb_of(
+                            &self
+                                .doc
+                                .artboard
+                                .background_hex
+                                .effective_hex(self.doc.theme.palette_id),
+                        ),
                         ..BioTheme::default()
                     };
                     if let Ok(frag) = build_bilayer(&sp, &params, &docks)
@@ -1274,7 +1356,13 @@ impl<'a> Emitter<'a> {
                         fill_primary: rgb_of(&self.doc.theme.resolve(&d.strands[0])),
                         fill_secondary: rgb_of(&self.doc.theme.resolve(&d.strands[1])),
                         stroke: rgb_of(&self.doc.theme.stroke),
-                        canvas: rgb_of(&self.doc.artboard.background_hex.hex()),
+                        canvas: rgb_of(
+                            &self
+                                .doc
+                                .artboard
+                                .background_hex
+                                .effective_hex(self.doc.theme.palette_id),
+                        ),
                         ..BioTheme::default()
                     };
                     if let Ok(frag) = build_bdna(&sp, &params)
@@ -1792,7 +1880,7 @@ impl<'a> Emitter<'a> {
                 } else {
                     (bx.y + bx.h - sw / 2.0, bx.y + em * 0.95)
                 };
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}><path d=\"M{} {}L{} {}\" stroke=\"{ink}\" stroke-width=\"{}\" fill=\"none\"/><text x=\"{}\" y=\"{}\" font-family=\"Arimo\" font-size=\"{}\" text-anchor=\"middle\" fill=\"{ink}\">{}</text></g>",
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}><path d=\"M{} {}L{} {}\" stroke=\"{ink}\" stroke-width=\"{}\" fill=\"none\"/><text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-size=\"{}\" text-anchor=\"middle\" fill=\"{ink}\">{}</text></g>",
                     esc(&eid), matrix(&pw), n(bx.x), n(ly), n(bx.x + bx.w), n(ly), n(sw), n(bx.x + bx.w / 2.0), n(ty), n(em), esc(&label));
             }
         }
@@ -1903,15 +1991,17 @@ pub fn lower(doc: &FigSmithDocV1, inputs: &RenderInputs<'_>) -> Result<Lowered, 
         if !em.defs.is_empty() {
             let _ = write!(svg, "<defs>{}</defs>", em.defs);
         }
-        let _ = write!(
-            svg,
-            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
-            n(-bleed),
-            n(-bleed),
-            n(total_w),
-            n(total_h),
-            doc.artboard.background_hex.as_str()
-        );
+        if !doc.artboard.background_hex.is_transparent() {
+            let _ = write!(
+                svg,
+                "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
+                n(-bleed),
+                n(-bleed),
+                n(total_w),
+                n(total_h),
+                doc.artboard.background_hex.as_str()
+            );
+        }
     } else {
         let _ = write!(
             svg,
@@ -1924,13 +2014,15 @@ pub fn lower(doc: &FigSmithDocV1, inputs: &RenderInputs<'_>) -> Result<Lowered, 
         if !em.defs.is_empty() {
             let _ = write!(svg, "<defs>{}</defs>", em.defs);
         }
-        let _ = write!(
-            svg,
-            "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
-            n(w),
-            n(h),
-            doc.artboard.background_hex.as_str()
-        );
+        if !doc.artboard.background_hex.is_transparent() {
+            let _ = write!(
+                svg,
+                "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"{}\"/>",
+                n(w),
+                n(h),
+                doc.artboard.background_hex.as_str()
+            );
+        }
     }
     svg.push_str(&body);
     svg.push_str("</svg>\n");
@@ -2109,6 +2201,66 @@ fn verify_encoded(kind: ExportKind, bytes: &[u8]) -> bool {
     }
 }
 
+/// Preserve authored `motion_hooks` (`data-motion-key`, `data-motion-role`, optional
+/// `data-origin`, and `pathLength="1"` for `"flow"` / `"reveal"` roles) in clean SVG after
+/// `usvg` normalization strips custom `data-*` attributes.
+fn inject_motion_hooks(svg: &str, doc: &FigSmithDocV1) -> String {
+    let Some(hooks) = &doc.motion_hooks else {
+        return svg.to_owned();
+    };
+    if hooks.is_empty() {
+        return svg.to_owned();
+    }
+    let mut out = svg.to_owned();
+    for (nid, hook) in hooks {
+        let needle = format!("id=\"{}\"", esc(nid.as_str()));
+        let Some(pos) = out.find(&needle) else {
+            continue;
+        };
+        let mut extra = format!(
+            " data-motion-key=\"{}\" data-motion-role=\"{}\"",
+            esc(&hook.key),
+            esc(&hook.role)
+        );
+        if let Some([ox, oy]) = hook.origin_mm {
+            let _ = write!(extra, " data-origin=\"{},{}\"", n(ox), n(oy));
+        }
+        let insert_at = pos + needle.len();
+        out.insert_str(insert_at, &extra);
+
+        // For path-reveal / flow roles, attach `pathLength="1"` to the first `<path` inside
+        // this element's subtree (or on the element itself if `usvg` collapsed a single-path group).
+        if matches!(hook.role.as_str(), "flow" | "reveal") {
+            let tag_start = out[..pos].rfind('<').unwrap_or(pos);
+            let is_path_self = out[tag_start..].starts_with("<path");
+            if is_path_self {
+                let tag_end = out[insert_at + extra.len()..]
+                    .find('>')
+                    .map(|d| insert_at + extra.len() + d);
+                if let Some(te) = tag_end {
+                    if !out[tag_start..te].contains("pathLength=") {
+                        out.insert_str(insert_at + extra.len(), " pathLength=\"1\"");
+                    }
+                }
+            } else {
+                // Find the matching `</g>` and annotate the first `<path ` inside it.
+                let search_from = insert_at + extra.len();
+                let close_g = out[search_from..].find("</g>").map(|d| search_from + d);
+                if let Some(end_g) = close_g {
+                    if let Some(rel_p) = out[search_from..end_g].find("<path ") {
+                        let p_at = search_from + rel_p + 5;
+                        let p_end = out[p_at..end_g].find('>').map(|d| p_at + d).unwrap_or(end_g);
+                        if !out[p_at..p_end].contains("pathLength=") {
+                            out.insert_str(p_at, " pathLength=\"1\"");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// Encode the lowered figure for one target (fonts: bundled Arimo + STIX Two Math).
 pub fn encode(
     doc: &FigSmithDocV1,
@@ -2152,6 +2304,7 @@ pub fn encode(
                     },
                 )
                 .map_err(exp_err)?;
+            let s = inject_motion_hooks(&s, doc);
             (s.into_bytes(), None, None)
         }
         ExportKind::Pdf => {
@@ -2393,10 +2546,14 @@ mod tests {
         v["nodes"]["wide"]["fontFamily"] = json!("Georgia");
         let doc = doc_of(&v);
         let svg = lower(&doc, &PLAIN).unwrap().svg;
-        assert!(svg.contains("font-family=\"'Georgia', Arimo, 'STIX Two Math'\""));
+        assert!(svg.contains(&format!("font-family=\"'Georgia', {DEFAULT_FONT_STACK}\"")));
+        assert!(svg.contains("sans-serif\""));
         assert!(svg.contains("paint-order=\"stroke fill\""));
         assert!(svg.contains("<path id=\"figsmith-textpath-1\""));
         assert!(svg.contains("<textPath href=\"#figsmith-textpath-2\" startOffset=\"50%\">"));
+        let clean = encode(&doc, &svg, ExportKind::Svg, None, false).unwrap().bytes;
+        let clean = String::from_utf8(clean).unwrap();
+        assert!(clean.contains("sans-serif"), "sans-serif fallback must survive usvg: {clean}");
         let ai = encode(&doc, &svg, ExportKind::AiSvg, None, false).unwrap().bytes;
         let ai = String::from_utf8(ai).unwrap();
         assert!(ai.contains("Georgia") && !ai.contains("paint-order") && !ai.contains("data-halo"));
@@ -2621,6 +2778,97 @@ mod tests {
         assert!(out.contains("stroke=\"#111827\""));
         assert!(out.contains("#47a3b8ff"), "8-digit colors untouched");
         assert_eq!(recolor_icon(svg, &doc, &BTreeMap::new(), true), svg);
+    }
+
+    #[test]
+    fn recolor_adapts_editorial_and_chem_palettes_for_dark_surfaces() {
+        let mut doc = FigSmithDocV1::new_empty(
+            figsmith_core::schema::id("d-dark"),
+            "dark",
+            figsmith_core::schema::Preset::Nature1Col,
+            50.0,
+        );
+        doc.artboard.background_hex = figsmith_core::schema::Background::Slate;
+        doc.theme = PaletteId::DarkPresentation.theme();
+        let chem = "<svg viewBox=\"0 0 128 128\"><polygon fill=\"#DCE7F3\" stroke=\"#2B4663\"/><circle fill=\"#F3DDD7\" stroke=\"#783526\"/><line stroke=\"#24534C\"/></svg>";
+        let out = recolor_icon(chem, &doc, &BTreeMap::new(), false);
+        assert!(out.contains("stroke=\"#DCE8F8\""), "carbon bonds lifted: {out}");
+        assert!(out.contains("fill=\"#172538\""), "ring tint darkened: {out}");
+        assert!(out.contains("stroke=\"#FDA4AF\""), "oxygen ink lifted: {out}");
+        assert!(out.contains("stroke=\"#5EEAD4\""), "nitrogen/fluorine ink lifted: {out}");
+        // Verbatim Studio icons stay protected.
+        assert_eq!(recolor_icon(chem, &doc, &BTreeMap::new(), true), chem);
+    }
+
+    #[test]
+    fn subscript_dy_resets_on_next_visible_tspan_not_empty_tspan() {
+        use figsmith_core::schema::{id, Preset};
+        let doc = FigSmithDocV1::new_empty(id("sub-test"), "sub", Preset::Nature1Col, 40.0);
+        let t: TextNode = serde_json::from_value(serde_json::json!({
+            "id": "tx1", "name": "tx1", "visible": true, "locked": false, "opacity": 1.0,
+            "creditIds": [], "originMm": [5.0, 15.0], "rotationDeg": 0.0, "scale": 1.0,
+            "fontPt": 12.0, "align": "left",
+            "runs": [
+                { "text": "Q", "bold": true, "italic": false, "baseline": "normal", "ink": "#000000" },
+                { "text": "x", "bold": true, "italic": false, "baseline": "sub", "ink": "#000000" },
+                { "text": " to Q", "bold": true, "italic": false, "baseline": "normal", "ink": "#000000" },
+                { "text": "y", "bold": true, "italic": false, "baseline": "sub", "ink": "#000000" },
+                { "text": " end", "bold": true, "italic": false, "baseline": "normal", "ink": "#000000" }
+            ]
+        }))
+        .unwrap();
+        let lines = explicit_lines(&t);
+        let svg = text_svg(&t, &lines, None, 1.0, &doc.theme);
+        assert!(!svg.contains("<tspan dy="), "must not emit bare empty dy-reset tspan: {svg}");
+        assert_eq!(svg.matches("dy=\"0.847\"").count(), 2, "{svg}");
+        assert_eq!(svg.matches("dy=\"-0.847\"").count(), 2, "{svg}");
+        assert!(svg.contains("dy=\"-0.847\"> to Q</tspan>"), "{svg}");
+        assert!(svg.contains("dy=\"-0.847\"> end</tspan>"), "{svg}");
+    }
+
+    #[test]
+    fn transparent_card_and_motion_hooks_survive_svg_export() {
+        let doc: FigSmithDocV1 = serde_json::from_value(serde_json::json!({
+            "schemaVersion": "figsmith-v1.0.0",
+            "documentId": "card-motion",
+            "title": "Card Motion",
+            "journalPreset": "card-16x10",
+            "artboard": {
+                "unit": "mm", "widthMm": 180.0, "heightMm": 112.5,
+                "bleedMm": 0.0, "backgroundHex": "transparent"
+            },
+            "theme": {
+                "paletteId": "dark-presentation",
+                "slots": ["#60C1D6", "#78AAF0", "#F0827D", "#F4B06A", "#73CB9D", "#A899E6"],
+                "stroke": "#E2E8F0"
+            },
+            "layers": [{"id": "main", "name": "Main", "visible": true, "locked": false, "roots": ["arc"]}],
+            "nodes": {
+                "arc": {
+                    "id": "arc", "name": "Relax arc", "type": "vector_path",
+                    "visible": true, "locked": false, "opacity": 1.0,
+                    "creditIds": [], "originMm": [0.0, 0.0], "rotationDeg": 0.0, "scale": 1.0,
+                    "anchors": [{"x": 20.0, "y": 20.0}, {"x": 80.0, "y": 60.0}],
+                    "closed": false, "fill": null, "stroke": "#FF9F0A", "strokePt": 2.0
+                }
+            },
+            "attribution": {},
+            "provenance": {},
+            "captionPanelRefs": null,
+            "motionHooks": {
+                "arc": { "key": "chl.relax.arc", "role": "flow", "originMm": [50.0, 40.0] }
+            }
+        }))
+        .unwrap();
+        figsmith_core::schema::validate(&doc).unwrap();
+        let low = lower(&doc, &RenderInputs { catalog: None, workspace: None, overlay: Overlay::None, report: None }).unwrap();
+        assert!(!low.svg.contains("fill=\"transparent\""), "no background rect when transparent");
+        let enc = encode(&doc, &low.svg, ExportKind::Svg, None, false).unwrap();
+        let out = String::from_utf8(enc.bytes).unwrap();
+        assert!(out.contains("data-motion-key=\"chl.relax.arc\""), "{out}");
+        assert!(out.contains("data-motion-role=\"flow\""), "{out}");
+        assert!(out.contains("data-origin=\"50,40\""), "{out}");
+        assert!(out.contains("pathLength=\"1\""), "{out}");
     }
 
     #[test]

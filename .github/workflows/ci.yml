@@ -4,10 +4,22 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'LICENSE'
 
 permissions:
   contents: read
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -16,7 +28,7 @@ concurrency:
 jobs:
   verify-rust:
     name: Rust Workspace, Licenses (R-02), WASM (R-01) & CLI Wrapper (R-07)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,10 +48,10 @@ jobs:
       - name: Cache Cargo artifacts
         uses: swatinem/rust-cache@v2
 
-      - name: Install cargo-deny
+      - name: Install cargo-deny & cargo-nextest
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deny
+          tool: cargo-deny,nextest
 
       - name: Enforce root license & dependency bans (R-02)
         run: cargo deny check licenses bans sources
@@ -97,8 +109,10 @@ jobs:
             -p figsmith-wasm \
             -- -D warnings
 
-      - name: Run full Rust workspace tests
-        run: cargo test --workspace
+      - name: Run full Rust workspace tests (parallel nextest)
+        run: |
+          cargo nextest run --workspace --no-fail-fast
+          cargo test --workspace --doc
 
       - name: Test @figsmith/cli npm wrapper & <15 KB size gate (R-07)
         run: node --test packages/cli/test/*.test.mjs
@@ -112,7 +126,7 @@ jobs:
 
   verify-desktop:
     name: Tauri v2 Desktop Shell (License, Clippy & Tests)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -136,21 +150,21 @@ jobs:
         with:
           workspaces: apps/desktop/src-tauri
 
-      - name: Install cargo-deny
+      - name: Install cargo-deny & cargo-nextest
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deny
+          tool: cargo-deny,nextest
 
       - name: Enforce desktop license firewall, Clippy & tests (R-02, R-06, R-13)
         run: |
           mkdir -p apps/web/dist
           cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources
           cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
-          cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+          cargo nextest run --manifest-path apps/desktop/src-tauri/Cargo.toml --no-tests=pass
 
   verify-web:
     name: Web Studio (WASM Build, Typecheck, Vitest & Playwright E2E)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -186,12 +200,23 @@ jobs:
       - name: Run Web Studio Vitest suite
         run: npm run test -w @figsmith/web --if-present
 
+      - name: Restore Playwright Chromium cache
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright Chromium & run E2E suite
         shell: bash
         run: |
           set -euo pipefail
           if node -e "const p = require('./apps/web/package.json'); process.exit(p.scripts && p.scripts['test:e2e'] ? 0 : 1)"; then
-            npx playwright install --with-deps chromium
+            if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+              npx playwright install-deps chromium
+            else
+              npx playwright install --with-deps chromium
+            fi
             npm run test:e2e -w @figsmith/web
           else
             echo "apps/web has no test:e2e script configured yet; skipping Playwright run."

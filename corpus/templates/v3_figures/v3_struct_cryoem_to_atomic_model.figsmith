@@ -1,0 +1,2584 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 138,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_bph2_cryo_et_direct_detector": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_bph2_cryo_et_direct_detector",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Direct Electron Detector Cryo-ET Column by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9e7034d473d8e692833be9f05ef19d599618aefb788f6ba6c849e844c6762de6",
+      "sha256_raw": "ef114342c07a026845b153408b14d0cb661d7e4f18f1914c33cc2f54e0c9559a",
+      "sha256_verbatim": "9e7034d473d8e692833be9f05ef19d599618aefb788f6ba6c849e844c6762de6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "EDAM:topic_0611",
+        "FBbi:00000258",
+        "cryo-EM",
+        "cryo-ET",
+        "electron tomography",
+        "structural biology",
+        "vitrified ice"
+      ],
+      "title": "Direct Electron Detector Cryo-ET Column",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_blotting_vitrification_rig": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_blotting_vitrification_rig",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Automated blotting vitrification by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "36fa4ed5286c26ff732c64cc217e9f9debc267690379c81b491d8994ee5037f2",
+      "sha256_raw": "c2cb6b58208689d8fc874fe395c803325d84e1e31cce3779ea7e1b905bf21b20",
+      "sha256_verbatim": "36fa4ed5286c26ff732c64cc217e9f9debc267690379c81b491d8994ee5037f2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "blotting",
+        "cryo-EM",
+        "vitrification"
+      ],
+      "title": "Automated blotting vitrification",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_cryo_em_ctf_thons_rings": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_cryo_em_ctf_thons_rings",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cryo-EM CTF Thon rings by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9a701066e59cc44733c2cf342ecb94cccc390b1e00b0a8e4342865854c6a7a3a",
+      "sha256_raw": "3a877b0cc1bf8116df633b0b198ccd1dbeb76151cb785af6462fb80c81d70647",
+      "sha256_verbatim": "9a701066e59cc44733c2cf342ecb94cccc390b1e00b0a8e4342865854c6a7a3a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CTF",
+        "Thon rings",
+        "defocus"
+      ],
+      "title": "Cryo-EM CTF Thon rings",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_cryoem_2d_class_averages": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_cryoem_2d_class_averages",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cryo-EM 2D class averages by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7384d989076ec22cc0d8703e9406ba6ae6ecda4c7afdd5c1fe56d8b75761aff0",
+      "sha256_raw": "bc86c6428100b804453dccf443472c2a35cc4bb00eec1a25623052fa23b4c7c3",
+      "sha256_verbatim": "7384d989076ec22cc0d8703e9406ba6ae6ecda4c7afdd5c1fe56d8b75761aff0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "2D classes",
+        "cryo-EM",
+        "single particle"
+      ],
+      "title": "Cryo-EM 2D class averages",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_cryoem_3d_coulomb_density": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_cryoem_3d_coulomb_density",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "3D Coulomb potential density map by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7ee6926b24ce96ddd402668c90c45489a6ce9ad838da7775268ed20af66b1d23",
+      "sha256_raw": "7b6c9f616a2befbb417221b9d6b0c615918d67732b6c3bc56d70a4e66937f796",
+      "sha256_verbatim": "7ee6926b24ce96ddd402668c90c45489a6ce9ad838da7775268ed20af66b1d23",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "3D",
+        "Coulomb density",
+        "cryo-EM map"
+      ],
+      "title": "3D Coulomb potential density map",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_cryoem_holey_carbon_grid": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_cryoem_holey_carbon_grid",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cryo-EM holey carbon grid by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "496f81f7d41674eb7f358a2a5994e3a16cd35eb9e13a159cbb4a105025ea1e58",
+      "sha256_raw": "ab9e80dc8874a87afc8dfac94b84d153fd42c972bc3ac68f1c374f6c1551f6e3",
+      "sha256_verbatim": "496f81f7d41674eb7f358a2a5994e3a16cd35eb9e13a159cbb4a105025ea1e58",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "EM grid",
+        "cryo-EM",
+        "holey carbon"
+      ],
+      "title": "Cryo-EM holey carbon grid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_electron_density_mesh_fit": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_electron_density_mesh_fit",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Electron density atomic fit by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ffd2b24fc67fce5a5322889fd0d1fce26d88040aa6578cb28aed1b16dabc68b4",
+      "sha256_raw": "a985a6e30b1f4f9f6c56cc600cf0c05bc07746b2e937eb35244a720cabf0cda0",
+      "sha256_verbatim": "ffd2b24fc67fce5a5322889fd0d1fce26d88040aa6578cb28aed1b16dabc68b4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "electron density",
+        "model building",
+        "refinement"
+      ],
+      "title": "Electron density atomic fit",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_helix_ligand_pocket": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_helix_ligand_pocket",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Helical ligand-binding bundle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ce05b74589e9423914480d14ecbe2379f8f0fcecc332227b3ec31f5d8e29ffb0",
+      "sha256_raw": "0cdf9008ad1a9551152a94d58d0903dc537b92611617da71aaaabb73c934de64",
+      "sha256_verbatim": "ce05b74589e9423914480d14ecbe2379f8f0fcecc332227b3ec31f5d8e29ffb0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bundle",
+        "ligand pocket",
+        "nuclear receptor"
+      ],
+      "title": "Helical ligand-binding bundle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_heterogeneous_2d_classes": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_heterogeneous_2d_classes",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Conformational 2D class averages by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bee6dd4d22448f7096b3580d16a341e23bbb9326e8d82af93c1377488703264a",
+      "sha256_raw": "f00051232fd9927edeeb6fee6f50680cef0955a01acace2f3485190d5fcda7af",
+      "sha256_verbatim": "bee6dd4d22448f7096b3580d16a341e23bbb9326e8d82af93c1377488703264a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "2D classes",
+        "cryo-EM",
+        "heterogeneity"
+      ],
+      "title": "Conformational 2D class averages",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_local_resolution_density_map": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_local_resolution_density_map",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Local-resolution density map by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3748c5c15a5909382117adc29b9b77f206c40831afff88b9d8abfd0f8922eae3",
+      "sha256_raw": "babf1ca09bdebb6efbc109b0104a3144e780ee964f9c40aa5ef321d45e7e693a",
+      "sha256_verbatim": "3748c5c15a5909382117adc29b9b77f206c40831afff88b9d8abfd0f8922eae3",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cryo-EM",
+        "local resolution",
+        "map"
+      ],
+      "title": "Local-resolution density map",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_multi_state_conformer_design": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_multi_state_conformer_design",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Multi-state conformer landscape by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9d3954f37a86a13f31eda403974befdb04b27f20b2a74aefe6cebf37df856ee6",
+      "sha256_raw": "94d5e3ac6dc8a502e36055888c16d35c852245b1fd64c6d78ec2e72ac7cb8cd8",
+      "sha256_verbatim": "9d3954f37a86a13f31eda403974befdb04b27f20b2a74aefe6cebf37df856ee6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "conformational switch",
+        "design",
+        "multi-state"
+      ],
+      "title": "Multi-state conformer landscape",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_struct_cryoem_to_atomic_model",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Cryo-EM Structural Pipeline",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_blot": {
+      "creditIds": [
+        "fs_ed_str_blotting_vitrification_rig"
+      ],
+      "iconId": "fs_ed_str_blotting_vitrification_rig",
+      "id": "a_blot",
+      "locked": false,
+      "name": "Plunge vitrification",
+      "opacity": 1,
+      "originMm": [
+        25.5,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_tube",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_blot",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_blot",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_grid",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_grid",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_tem",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 49,
+      "id": "a_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Acquisition card",
+      "opacity": 1,
+      "originMm": [
+        6,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "a_grid": {
+      "creditIds": [
+        "fs_ed_str_cryoem_holey_carbon_grid"
+      ],
+      "iconId": "fs_ed_str_cryoem_holey_carbon_grid",
+      "id": "a_grid",
+      "locked": false,
+      "name": "Holey carbon grid",
+      "opacity": 1,
+      "originMm": [
+        47.5,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: Complex",
+      "opacity": 1,
+      "originMm": [
+        14.25,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Complex"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: Blot & freeze",
+      "opacity": 1,
+      "originMm": [
+        33,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Blot & freeze"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: Holey grid",
+      "opacity": 1,
+      "originMm": [
+        55,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Holey grid"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l4",
+      "locked": false,
+      "name": "Label: Cryo-TEM",
+      "opacity": 1,
+      "originMm": [
+        77,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Cryo-TEM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s1",
+      "locked": false,
+      "name": "Label: 1.5 mg/mL",
+      "opacity": 1,
+      "originMm": [
+        14.25,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "1.5 mg/mL"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s2",
+      "locked": false,
+      "name": "Label: Vitreous ice",
+      "opacity": 1,
+      "originMm": [
+        33,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Vitreous ice"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s3",
+      "locked": false,
+      "name": "Label: Au/C foil",
+      "opacity": 1,
+      "originMm": [
+        55,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Au/C foil"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s4",
+      "locked": false,
+      "name": "Label: DED movies",
+      "opacity": 1,
+      "originMm": [
+        77,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "DED movies"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sub",
+      "locked": false,
+      "name": "Label: 300 kV TEM · 50 e⁻/Å² · ",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        18.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "300 kV TEM · 50 e⁻/Å² · 40-frame movies · −180 °C"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tem": {
+      "creditIds": [
+        "fs_ed_bph2_cryo_et_direct_detector"
+      ],
+      "iconId": "fs_ed_bph2_cryo_et_direct_detector",
+      "id": "a_tem",
+      "locked": false,
+      "name": "Direct electron detector",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Vitrification & cryo-TEM",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Vitrification & cryo-TEM acquisition"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tube": {
+      "creditIds": [],
+      "fraction": 0.68,
+      "heightMm": 14,
+      "id": "a_tube",
+      "kind": "tube",
+      "liquid": "slot1",
+      "locked": false,
+      "name": "Purified complex",
+      "opacity": 1,
+      "originMm": [
+        10,
+        26.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 8.5
+    },
+    "b_2d": {
+      "creditIds": [
+        "fs_ed_str_cryoem_2d_class_averages"
+      ],
+      "iconId": "fs_ed_str_cryoem_2d_class_averages",
+      "id": "b_2d",
+      "locked": false,
+      "name": "2D class averages",
+      "opacity": 1,
+      "originMm": [
+        128,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "b_3d": {
+      "creditIds": [
+        "fs_ed_str_heterogeneous_2d_classes"
+      ],
+      "iconId": "fs_ed_str_heterogeneous_2d_classes",
+      "id": "b_3d",
+      "locked": false,
+      "name": "3D heterogeneous classes",
+      "opacity": 1,
+      "originMm": [
+        154,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ctf",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_2d",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_2d",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_3d",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 49,
+      "id": "b_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Processing card",
+      "opacity": 1,
+      "originMm": [
+        96,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "b_ctf": {
+      "creditIds": [
+        "fs_ed_str_cryo_em_ctf_thons_rings"
+      ],
+      "iconId": "fs_ed_str_cryo_em_ctf_thons_rings",
+      "id": "b_ctf",
+      "locked": false,
+      "name": "CTF Thon rings",
+      "opacity": 1,
+      "originMm": [
+        102,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: CTF fitting",
+      "opacity": 1,
+      "originMm": [
+        110.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "CTF fitting"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: 2D classes",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "2D classes"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: 3D ab-initio",
+      "opacity": 1,
+      "originMm": [
+        162.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "3D ab-initio"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_s1",
+      "locked": false,
+      "name": "Label: 0.8–2.2 µm",
+      "opacity": 1,
+      "originMm": [
+        110.5,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0.8–2.2 µm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_s2",
+      "locked": false,
+      "name": "Label: Multi-views",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Multi-views"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_s3",
+      "locked": false,
+      "name": "Label: 3 states",
+      "opacity": 1,
+      "originMm": [
+        162.5,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "3 states"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_sub",
+      "locked": false,
+      "name": "Label: Patch motion correction ",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        18.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Patch motion correction → 420,000 picked particles"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: CTF, 2D averaging & 3D c",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "CTF, 2D averaging & 3D classification"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_call": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_call",
+      "locked": false,
+      "name": "Label: 2.3 Å",
+      "opacity": 1,
+      "originMm": [
+        67,
+        104.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B91C1C",
+          "italic": false,
+          "text": "2.3 Å"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_fsc_drop": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_drop",
+      "kind": "line",
+      "locked": false,
+      "name": "2.3 A resolution drop",
+      "opacity": 1,
+      "originMm": [
+        79.32,
+        110.424
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#B91C1C",
+      "strokeDash": "dashed",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.576
+    },
+    "c_fsc_m5": {
+      "creditIds": [],
+      "fill": "#47A3B8",
+      "heightMm": 2,
+      "id": "c_fsc_m5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "c_fsc point 5",
+      "opacity": 1,
+      "originMm": [
+        78.32,
+        109.424
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "c_fsc_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 0",
+      "opacity": 1,
+      "originMm": [
+        48,
+        83
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 1.697,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10.805
+    },
+    "c_fsc_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 1",
+      "opacity": 1,
+      "originMm": [
+        58.8,
+        83.32
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 11.592,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.555
+    },
+    "c_fsc_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 2",
+      "opacity": 1,
+      "originMm": [
+        68.16,
+        85.24
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 49.399,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.851
+    },
+    "c_fsc_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 3",
+      "opacity": 1,
+      "originMm": [
+        73.92,
+        91.96
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 72.646,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.069
+    },
+    "c_fsc_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 4",
+      "opacity": 1,
+      "originMm": [
+        77.52,
+        103.48
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 75.468,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.174
+    },
+    "c_fsc_s5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s5",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 5",
+      "opacity": 1,
+      "originMm": [
+        79.32,
+        110.424
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 52.6,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.149
+    },
+    "c_fsc_s6": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_s6",
+      "kind": "line",
+      "locked": false,
+      "name": "c_fsc segment 6",
+      "opacity": 1,
+      "originMm": [
+        81.84,
+        113.72
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 16.504,
+      "scale": 1,
+      "stroke": "#47A3B8",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.253
+    },
+    "c_fsc_thr": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_fsc_thr",
+      "kind": "line",
+      "locked": false,
+      "name": "FSC 0.143 threshold",
+      "opacity": 1,
+      "originMm": [
+        48,
+        110.424
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#B91C1C",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "c_loc": {
+      "creditIds": [
+        "fs_ed_str_local_resolution_density_map"
+      ],
+      "iconId": "fs_ed_str_local_resolution_density_map",
+      "id": "c_loc",
+      "locked": false,
+      "name": "Local resolution map",
+      "opacity": 1,
+      "originMm": [
+        23.5,
+        84
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_map": {
+      "creditIds": [
+        "fs_ed_str_cryoem_3d_coulomb_density"
+      ],
+      "iconId": "fs_ed_str_cryoem_3d_coulomb_density",
+      "id": "c_map",
+      "locked": false,
+      "name": "3D Coulomb density map",
+      "opacity": 1,
+      "originMm": [
+        8.5,
+        84
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_map_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 50,
+      "id": "c_map_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Density maps card",
+      "opacity": 1,
+      "originMm": [
+        6,
+        80
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 33
+    },
+    "c_ml1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ml1",
+      "locked": false,
+      "name": "Label: 3D map",
+      "opacity": 1,
+      "originMm": [
+        15.25,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "3D map"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ml2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ml2",
+      "locked": false,
+      "name": "Label: Local res.",
+      "opacity": 1,
+      "originMm": [
+        30.25,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Local res."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_mstat": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_mstat",
+      "locked": false,
+      "name": "Label: Core: 2.1–2.9 Å",
+      "opacity": 1,
+      "originMm": [
+        22.5,
+        113
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Core: 2.1–2.9 Å"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_msym": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_msym",
+      "locked": false,
+      "name": "Label: C2 · B = −58 Å²",
+      "opacity": 1,
+      "originMm": [
+        22.5,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "C2 · B = −58 Å²"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_thr_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_thr_lbl",
+      "locked": false,
+      "name": "Label: 0.143",
+      "opacity": 1,
+      "originMm": [
+        57,
+        108.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#B91C1C",
+          "italic": false,
+          "text": "0.143"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Map refinement & FSC 0.1",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        76
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Map refinement & FSC 0.143 resolution"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "FSC X axis",
+      "opacity": 1,
+      "originMm": [
+        48,
+        115
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "c_xl0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xl0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        48,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xl1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xl1",
+      "locked": false,
+      "name": "Label: 0.5",
+      "opacity": 1,
+      "originMm": [
+        84,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "0.5"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xlm": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xlm",
+      "locked": false,
+      "name": "Label: 0.25",
+      "opacity": 1,
+      "originMm": [
+        66,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "0.25"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_xname": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_xname",
+      "locked": false,
+      "name": "Label: Spatial freq. (Å⁻¹)",
+      "opacity": 1,
+      "originMm": [
+        66,
+        128.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Spatial freq. (Å⁻¹)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "FSC Y axis",
+      "opacity": 1,
+      "originMm": [
+        48,
+        83
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "c_yl0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_yl0",
+      "locked": false,
+      "name": "Label: 0.0",
+      "opacity": 1,
+      "originMm": [
+        46.2,
+        115.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "0.0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_yl1": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_yl1",
+      "locked": false,
+      "name": "Label: 1.0",
+      "opacity": 1,
+      "originMm": [
+        46.2,
+        85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "1.0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_yname": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_yname",
+      "locked": false,
+      "name": "Label: FSC",
+      "opacity": 1,
+      "originMm": [
+        46.2,
+        100
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "FSC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_fit",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_conf",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_conf",
+        "port": "east"
+      },
+      "id": "d_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_lig",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 50,
+      "id": "d_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Atomic model card",
+      "opacity": 1,
+      "originMm": [
+        96,
+        80
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "d_conf": {
+      "creditIds": [
+        "fs_ed_str_multi_state_conformer_design"
+      ],
+      "iconId": "fs_ed_str_multi_state_conformer_design",
+      "id": "d_conf",
+      "locked": false,
+      "name": "Conformational state landscape",
+      "opacity": 1,
+      "originMm": [
+        128,
+        86
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "d_fit": {
+      "creditIds": [
+        "fs_ed_str_electron_density_mesh_fit"
+      ],
+      "iconId": "fs_ed_str_electron_density_mesh_fit",
+      "id": "d_fit",
+      "locked": false,
+      "name": "Density mesh atomic fit",
+      "opacity": 1,
+      "originMm": [
+        102,
+        86
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "d_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l1",
+      "locked": false,
+      "name": "Label: Model fit",
+      "opacity": 1,
+      "originMm": [
+        110.5,
+        109
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Model fit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l2",
+      "locked": false,
+      "name": "Label: Conformers",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        109
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Conformers"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l3",
+      "locked": false,
+      "name": "Label: Ligand pocket",
+      "opacity": 1,
+      "originMm": [
+        162.5,
+        109
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Ligand pocket"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lig": {
+      "creditIds": [
+        "fs_ed_str_helix_ligand_pocket"
+      ],
+      "iconId": "fs_ed_str_helix_ligand_pocket",
+      "id": "d_lig",
+      "locked": false,
+      "name": "Active-site ligand pocket",
+      "opacity": 1,
+      "originMm": [
+        154,
+        86
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "d_qc": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_qc",
+      "locked": false,
+      "name": "Label: Ramachandran favored 98.",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        125.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#233044",
+          "italic": false,
+          "text": "Ramachandran favored 98.4% · Clashscore 1.9 · Q-score 0.76"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_s1",
+      "locked": false,
+      "name": "Label: CC = 0.88",
+      "opacity": 1,
+      "originMm": [
+        110.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "CC = 0.88"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_s2",
+      "locked": false,
+      "name": "Label: Open / closed",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Open / closed"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_s3",
+      "locked": false,
+      "name": "Label: H-bond + Mg²⁺",
+      "opacity": 1,
+      "originMm": [
+        162.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "H-bond + Mg²⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Atomic model, conformers",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        76
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Atomic model, conformers & ligand fit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_card",
+        "a_sub",
+        "a_tube",
+        "a_blot",
+        "a_grid",
+        "a_tem",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_l4",
+        "a_s1",
+        "a_s2",
+        "a_s3",
+        "a_s4"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Vitrification & cryo-TEM",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 85,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_card",
+        "b_sub",
+        "b_ctf",
+        "b_2d",
+        "b_3d",
+        "b_c1",
+        "b_c2",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_s1",
+        "b_s2",
+        "b_s3"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Processing & 3D classification",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 85,
+          "x": 94,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_map_card",
+        "c_map",
+        "c_loc",
+        "c_ml1",
+        "c_ml2",
+        "c_mstat",
+        "c_msym",
+        "c_yaxis",
+        "c_xaxis",
+        "c_fsc_thr",
+        "c_fsc_drop",
+        "c_fsc_s0",
+        "c_fsc_s1",
+        "c_fsc_s2",
+        "c_fsc_s3",
+        "c_fsc_s4",
+        "c_fsc_s5",
+        "c_fsc_s6",
+        "c_fsc_m5",
+        "c_yl1",
+        "c_yl0",
+        "c_yname",
+        "c_xl0",
+        "c_xlm",
+        "c_xl1",
+        "c_xname",
+        "c_call",
+        "c_thr_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Density map & FSC",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 63,
+          "w": 85,
+          "x": 4,
+          "y": 71
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_title",
+        "d_card",
+        "d_fit",
+        "d_conf",
+        "d_lig",
+        "d_c1",
+        "d_c2",
+        "d_l1",
+        "d_l2",
+        "d_l3",
+        "d_s1",
+        "d_s2",
+        "d_s3",
+        "d_qc"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Atomic model & ligand fit",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 63,
+          "w": 85,
+          "x": 94,
+          "y": 71
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Single-particle cryo-EM pipeline from vitrification to atomic model"
+}

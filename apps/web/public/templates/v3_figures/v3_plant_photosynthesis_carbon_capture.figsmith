@@ -1,0 +1,2691 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 156,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_eco2_eco_soil_carbon_sequestr": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_eco2_eco_soil_carbon_sequestr",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Root Exudate Soil Carbon Sequestration by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "34ace63cec94b3b214f3bd0dd41258f79671b668aaf7f1a4d7fd40ee37996638",
+      "sha256_raw": "98e9f42394a995268d262ade1924f6995534dd7175897a1bcb06089c460704c7",
+      "sha256_verbatim": "34ace63cec94b3b214f3bd0dd41258f79671b668aaf7f1a4d7fd40ee37996638",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ENVO:00001998",
+        "rhizosphere",
+        "sequestration",
+        "soil_carbon"
+      ],
+      "title": "Root Exudate Soil Carbon Sequestration",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_spec_carboxysome_bact": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_spec_carboxysome_bact",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cyanobacterial icosahedral carboxysome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "13927c224cefdc7a1535fbc3b5c9d97b513c1f6ff4a9421253a43ca8a84f3d53",
+      "sha256_raw": "4938fc2fbaaa05bae3932948c84c749783b753f88fa98f65da7c9330a82c7d36",
+      "sha256_verbatim": "13927c224cefdc7a1535fbc3b5c9d97b513c1f6ff4a9421253a43ca8a84f3d53",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bmc",
+        "carboxysome",
+        "rubisco"
+      ],
+      "title": "Cyanobacterial icosahedral carboxysome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_photorespiration_shuttle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_photorespiration_shuttle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Photorespiration organelle shuttle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5724f2806f0197995f3a7142a166404fc7cebaa64eb0b3b6f0d3240be422615e",
+      "sha256_raw": "1eaf4f99f68c58a30970202cb01d12f75d0dcfb9f7e71224561c34aa098888ae",
+      "sha256_verbatim": "5724f2806f0197995f3a7142a166404fc7cebaa64eb0b3b6f0d3240be422615e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "glycolate",
+        "peroxisome",
+        "photorespiration"
+      ],
+      "title": "Photorespiration organelle shuttle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_rhizobium_root_nodule": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_rhizobium_root_nodule",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Rhizobium nitrogen-fixing root nodule by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "62a726cbb9db7409a36bb9555e904edf838bf315c192d06ef80b9bf391427d26",
+      "sha256_raw": "6030fd245f459c8057acd11c13df3f19e714c3e96b4394deef01608e43175503",
+      "sha256_verbatim": "62a726cbb9db7409a36bb9555e904edf838bf315c192d06ef80b9bf391427d26",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Rhizobium",
+        "nitrogen-fixation",
+        "root-nodule"
+      ],
+      "title": "Rhizobium nitrogen-fixing root nodule",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_rubisco_carboxylation": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_rubisco_carboxylation",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Rubisco CO2 fixation node by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5f2b0369f93e197ef8f6ad12eb2b8e79923c7d4a8e1b67eac976e3031f2e93ac",
+      "sha256_raw": "5b78445729c0568c1a15d12b0a3114aab770d11d4bb4cb2ba0a923f3700ff298",
+      "sha256_verbatim": "5f2b0369f93e197ef8f6ad12eb2b8e79923c7d4a8e1b67eac976e3031f2e93ac",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "RuBP",
+        "Rubisco",
+        "carboxylation"
+      ],
+      "title": "Rubisco CO2 fixation node",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_stomatal_co2_influx": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_stomatal_co2_influx",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Stomatal CO2 uptake & transpiration by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "692c65264e0ad40b2e0f05e2fba9b49d796fb61f0416b62777cde6a857659417",
+      "sha256_raw": "d8ade1bb2e94477971405c50e08b66b1a6d2327a3f3b2b8c8a16f09e6b9352ae",
+      "sha256_verbatim": "692c65264e0ad40b2e0f05e2fba9b49d796fb61f0416b62777cde6a857659417",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CO2",
+        "stomata",
+        "transpiration"
+      ],
+      "title": "Stomatal CO2 uptake & transpiration",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_suberin_lamella_barrier": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_suberin_lamella_barrier",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Endodermal suberin lamella by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3a95cec81885a49a95b147b8d05ad18822941d25a4d2cf74c8f1425d05450ab0",
+      "sha256_raw": "8521d6596ad92571f3d2172b520cfa34cf3b92c48c2cfa611a1dea67aa5f6a62",
+      "sha256_verbatim": "3a95cec81885a49a95b147b8d05ad18822941d25a4d2cf74c8f1425d05450ab0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "endodermis",
+        "root-barrier",
+        "suberin"
+      ],
+      "title": "Endodermal suberin lamella",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_431": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_431",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 145B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 250.5
+        },
+        {
+          "name": "west",
+          "x": 50.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 77.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 250.5
+        }
+      ],
+      "sha256_norm": "58cb08416942fa6bbec52ef659a14e5a46f328c23b9a6d7919f169d982b082b4",
+      "sha256_raw": "ee45454029c3cafcf250444edec735b0e96307b74d0159130c853507fb4ebeeb",
+      "sha256_verbatim": "58cb08416942fa6bbec52ef659a14e5a46f328c23b9a6d7919f169d982b082b4",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/431",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_434": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_434",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 145B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 250.5
+        },
+        {
+          "name": "west",
+          "x": 48.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 79.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 250.5
+        }
+      ],
+      "sha256_norm": "29f97fc5f70315d246b9fc7c04254170cac14625a1b1d4a2825636ce9e2b9ca5",
+      "sha256_raw": "ecd338df99f6d3e909d199270c2e96c7e0e7a689b6ec246fde363a8cd7a41088",
+      "sha256_verbatim": "29f97fc5f70315d246b9fc7c04254170cac14625a1b1d4a2825636ce9e2b9ca5",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/434",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_436": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_436",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 141B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 250.5
+        },
+        {
+          "name": "west",
+          "x": 41.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 86.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 250.5
+        }
+      ],
+      "sha256_norm": "3deedc9c19ed2e1e08f7e56ccfae76439b58cf3eb5b55f5c036c162ac8d399e7",
+      "sha256_raw": "4a8725eb791068bc1a3e344dc983322f982a0e7c45138d6f9b8236e283096be2",
+      "sha256_verbatim": "3deedc9c19ed2e1e08f7e56ccfae76439b58cf3eb5b55f5c036c162ac8d399e7",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/436",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_761": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_761",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 250.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 83.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 250.5
+        }
+      ],
+      "sha256_norm": "5f1b41fcaddbce7ca1a7e0a0751a124474a4483af14ef84650248acb98831f2e",
+      "sha256_raw": "e99cd7b8580106e06541ce95d665bac32f66421e6a18b3c95af0144b7dd5b058",
+      "sha256_verbatim": "5f1b41fcaddbce7ca1a7e0a0751a124474a4483af14ef84650248acb98831f2e",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/761",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_plant_photosynthesis_carbon_capture",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_atp": {
+      "creditIds": [
+        "niaid_761"
+      ],
+      "iconId": "niaid_761",
+      "id": "a_atp",
+      "locked": false,
+      "name": "CF0-CF1 ATP Synthase",
+      "opacity": 1,
+      "originMm": [
+        138.3,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 52,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 166
+    },
+    "a_cyt": {
+      "creditIds": [
+        "niaid_434"
+      ],
+      "iconId": "niaid_434",
+      "id": "a_cyt",
+      "locked": false,
+      "name": "Cytochrome b6f Complex",
+      "opacity": 1,
+      "originMm": [
+        68.7,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7
+    },
+    "a_e1": {
+      "bendMm": -3.8,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ps2",
+        "port": "east"
+      },
+      "id": "a_e1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "a_cyt",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_e2": {
+      "bendMm": 2.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_cyt",
+        "port": "south"
+      },
+      "id": "a_e2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "a_ps1",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_h1": {
+      "bendMm": 7.2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_cyt",
+        "port": "south"
+      },
+      "id": "a_h1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_atp",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_lumen": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 18,
+      "id": "a_lumen",
+      "kind": "rect",
+      "locked": false,
+      "name": "Thylakoid Lumen",
+      "opacity": 1,
+      "originMm": [
+        9,
+        35.3
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 156
+    },
+    "a_lumen_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lumen_lbl",
+      "locked": false,
+      "name": "Label: Thylakoid lumen (pH 5.5 ",
+      "opacity": 1,
+      "originMm": [
+        12,
+        50.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E3A8A",
+          "italic": false,
+          "text": "Thylakoid lumen (pH 5.5 · 2H₂O → O₂ + 4H⁺ + 4e⁻)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ps1": {
+      "creditIds": [
+        "niaid_436"
+      ],
+      "iconId": "niaid_436",
+      "id": "a_ps1",
+      "locked": false,
+      "name": "Photosystem I (P700)",
+      "opacity": 1,
+      "originMm": [
+        102.7,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7
+    },
+    "a_ps2": {
+      "creditIds": [
+        "niaid_431"
+      ],
+      "iconId": "niaid_431",
+      "id": "a_ps2",
+      "locked": false,
+      "name": "Photosystem II (P680)",
+      "opacity": 1,
+      "originMm": [
+        33.2,
+        26
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7
+    },
+    "a_stroma": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 18.2,
+      "id": "a_stroma",
+      "kind": "rect",
+      "locked": false,
+      "name": "Chloroplast Stroma",
+      "opacity": 1,
+      "originMm": [
+        9,
+        12.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokeDash": "dashed",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 156
+    },
+    "a_stroma_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_stroma_lbl",
+      "locked": false,
+      "name": "Label: Stroma (pH 8.0 · Fd → NA",
+      "opacity": 1,
+      "originMm": [
+        12,
+        16.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#166534",
+          "italic": false,
+          "text": "Stroma (pH 8.0 · Fd → NADPH + ATP)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_atp": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_atp",
+      "locked": false,
+      "name": "Label: ATP Synthase",
+      "opacity": 1,
+      "originMm": [
+        141.8,
+        23.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "ATP Synthase"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_cyt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_cyt",
+      "locked": false,
+      "name": "Label: Cyt b₆f",
+      "opacity": 1,
+      "originMm": [
+        72.2,
+        23.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Cyt b₆f"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_hplus": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_hplus",
+      "locked": false,
+      "name": "Label: H⁺ (ΔpH) → ATP",
+      "opacity": 1,
+      "originMm": [
+        141.8,
+        45.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B45309",
+          "italic": false,
+          "text": "H⁺ (ΔpH) → ATP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_pc": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_pc",
+      "locked": false,
+      "name": "Label: PC (lumen)",
+      "opacity": 1,
+      "originMm": [
+        89.2,
+        41.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0077BB",
+          "italic": false,
+          "text": "PC (lumen)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_pq": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_pq",
+      "locked": false,
+      "name": "Label: PQH₂",
+      "opacity": 1,
+      "originMm": [
+        54.4,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0077BB",
+          "italic": false,
+          "text": "PQH₂"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_ps1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_ps1",
+      "locked": false,
+      "name": "Label: PSI (hν 700)",
+      "opacity": 1,
+      "originMm": [
+        106.2,
+        23.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "PSI (hν 700)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_ps2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t_ps2",
+      "locked": false,
+      "name": "Label: PSII (hν 680)",
+      "opacity": 1,
+      "originMm": [
+        36.7,
+        23.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "PSII (hν 680)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_thyl_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "a_ps2",
+          "side": "left",
+          "t": 0.16
+        },
+        {
+          "gapMm": 9,
+          "iconId": "a_cyt",
+          "side": "left",
+          "t": 0.4
+        },
+        {
+          "gapMm": 9,
+          "iconId": "a_ps1",
+          "side": "left",
+          "t": 0.63
+        },
+        {
+          "gapMm": 9,
+          "iconId": "a_atp",
+          "side": "left",
+          "t": 0.87
+        }
+      ],
+      "head": "slot3",
+      "headRadiusMm": 0.55,
+      "id": "a_thyl_mem",
+      "locked": false,
+      "name": "Thylakoid Lipid Bilayer",
+      "opacity": 1,
+      "originMm": [
+        13,
+        33
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              48.84,
+              0
+            ],
+            "c2": [
+              99.16,
+              0
+            ],
+            "end": [
+              148,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Chloroplast thylakoid Z-",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        9.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Chloroplast thylakoid Z-scheme & proton-motive ATP synthesis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 46,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        60
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_stom",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_carb",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_carb",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_rub",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rub",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_shut",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_carb": {
+      "creditIds": [
+        "fs_ed_org_spec_carboxysome_bact"
+      ],
+      "iconId": "fs_ed_org_spec_carboxysome_bact",
+      "id": "b_carb",
+      "locked": false,
+      "name": "Cyanobacterial Carboxysome",
+      "opacity": 1,
+      "originMm": [
+        28,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: CO₂\nInflux",
+      "opacity": 1,
+      "originMm": [
+        15,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CO₂\nInflux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: CCM\n10× CO₂",
+      "opacity": 1,
+      "originMm": [
+        35,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CCM\n10× CO₂"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: RuBisCO\nCalvin",
+      "opacity": 1,
+      "originMm": [
+        55,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "RuBisCO\nCalvin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l4",
+      "locked": false,
+      "name": "Label: Bypass\n−65% loss",
+      "opacity": 1,
+      "originMm": [
+        74.5,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B45309",
+          "italic": false,
+          "text": "Bypass\n−65% loss"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_note": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_note",
+      "locked": false,
+      "name": "Label: Glycolate bypass retains",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        102.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Glycolate bypass retains stromal C"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_rub": {
+      "creditIds": [
+        "fs_ed_syn_rubisco_carboxylation"
+      ],
+      "iconId": "fs_ed_syn_rubisco_carboxylation",
+      "id": "b_rub",
+      "locked": false,
+      "name": "RuBisCO Fixation",
+      "opacity": 1,
+      "originMm": [
+        48,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_shut": {
+      "creditIds": [
+        "fs_ed_syn_photorespiration_shuttle"
+      ],
+      "iconId": "fs_ed_syn_photorespiration_shuttle",
+      "id": "b_shut",
+      "locked": false,
+      "name": "Photorespiratory Bypass",
+      "opacity": 1,
+      "originMm": [
+        67.5,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_stom": {
+      "creditIds": [
+        "fs_ed_syn_stomatal_co2_influx"
+      ],
+      "iconId": "fs_ed_syn_stomatal_co2_influx",
+      "id": "b_stom",
+      "locked": false,
+      "name": "Stomatal CO2 Influx",
+      "opacity": 1,
+      "originMm": [
+        8,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Carboxysome CCM & bypass",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        65.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Carboxysome CCM & bypass"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 46,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Frame",
+      "opacity": 1,
+      "originMm": [
+        89,
+        60
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_nod",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_sub",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_sub",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_seq",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: N₂ → NH₄⁺\nSymbiosis",
+      "opacity": 1,
+      "originMm": [
+        103,
+        92.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "N₂ → NH₄⁺\nSymbiosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: Suberin\nPolyester",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        92.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Suberin\nPolyester"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Deep Soil C\n(>1 m depth)",
+      "opacity": 1,
+      "originMm": [
+        156,
+        92.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Deep Soil C\n(>1 m depth)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_nod": {
+      "creditIds": [
+        "fs_ed_syn_rhizobium_root_nodule"
+      ],
+      "iconId": "fs_ed_syn_rhizobium_root_nodule",
+      "id": "c_nod",
+      "locked": false,
+      "name": "Rhizobium Root Nodule",
+      "opacity": 1,
+      "originMm": [
+        95,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c_note": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_note",
+      "locked": false,
+      "name": "Label: Suberin polyester & diaz",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        102.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Suberin polyester & diazotroph N₂ fixation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_seq": {
+      "creditIds": [
+        "fs_ed_eco2_eco_soil_carbon_sequestr"
+      ],
+      "iconId": "fs_ed_eco2_eco_soil_carbon_sequestr",
+      "id": "c_seq",
+      "locked": false,
+      "name": "Deep-Root Soil Carbon",
+      "opacity": 1,
+      "originMm": [
+        148,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c_sub": {
+      "creditIds": [
+        "fs_ed_syn_suberin_lamella_barrier"
+      ],
+      "iconId": "fs_ed_syn_suberin_lamella_barrier",
+      "id": "c_sub",
+      "locked": false,
+      "name": "Suberin Lamella Barrier",
+      "opacity": 1,
+      "originMm": [
+        121.5,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Rhizosphere N₂ & suberin",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        65.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Rhizosphere N₂ & suberin C lock"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 42,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        110
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 166
+    },
+    "d_bm_cap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_cap",
+      "locked": false,
+      "name": "Label: Dry biomass yield (% WT)",
+      "opacity": 1,
+      "originMm": [
+        48,
+        149.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Dry biomass yield (% WT)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_ccm": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 16,
+      "id": "d_bm_ccm",
+      "kind": "rect",
+      "locked": false,
+      "name": "CCM+Bypass Biomass",
+      "opacity": 1,
+      "originMm": [
+        41,
+        125
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_bm_full": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 17.625,
+      "id": "d_bm_full",
+      "kind": "rect",
+      "locked": false,
+      "name": "Full Stack Biomass",
+      "opacity": 1,
+      "originMm": [
+        61,
+        123.375
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_bm_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_l1",
+      "locked": false,
+      "name": "Label: WT",
+      "opacity": 1,
+      "originMm": [
+        28,
+        145.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "WT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_l2",
+      "locked": false,
+      "name": "Label: CCM+Byp",
+      "opacity": 1,
+      "originMm": [
+        48,
+        145.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CCM+Byp"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_l3",
+      "locked": false,
+      "name": "Label: +Suberin",
+      "opacity": 1,
+      "originMm": [
+        68,
+        145.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "+Suberin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_v1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_v1",
+      "locked": false,
+      "name": "Label: 100%",
+      "opacity": 1,
+      "originMm": [
+        28,
+        127.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "100%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_v2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_v2",
+      "locked": false,
+      "name": "Label: 128%",
+      "opacity": 1,
+      "originMm": [
+        48,
+        123.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "128%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_v3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bm_v3",
+      "locked": false,
+      "name": "Label: 141%",
+      "opacity": 1,
+      "originMm": [
+        68,
+        122.075
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "141%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bm_wt": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 12.5,
+      "id": "d_bm_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "WT Biomass",
+      "opacity": 1,
+      "originMm": [
+        21,
+        128.5
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Biomass yield & water-us",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        115.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Biomass yield & water-use efficiency under +4 °C heat / drought stress"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_cap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_cap",
+      "locked": false,
+      "name": "Label: Water-use efficiency (g/",
+      "opacity": 1,
+      "originMm": [
+        128,
+        149.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Water-use efficiency (g/kg H₂O)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_ccm": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 13.667,
+      "id": "d_wue_ccm",
+      "kind": "rect",
+      "locked": false,
+      "name": "CCM+Bypass WUE",
+      "opacity": 1,
+      "originMm": [
+        121,
+        127.333
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_wue_full": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 16.333,
+      "id": "d_wue_full",
+      "kind": "rect",
+      "locked": false,
+      "name": "Full Stack WUE",
+      "opacity": 1,
+      "originMm": [
+        141,
+        124.667
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_wue_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_l1",
+      "locked": false,
+      "name": "Label: WT",
+      "opacity": 1,
+      "originMm": [
+        108,
+        145.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "WT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_l2",
+      "locked": false,
+      "name": "Label: CCM+Byp",
+      "opacity": 1,
+      "originMm": [
+        128,
+        145.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CCM+Byp"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_l3",
+      "locked": false,
+      "name": "Label: +Suberin",
+      "opacity": 1,
+      "originMm": [
+        148,
+        145.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "+Suberin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_v1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_v1",
+      "locked": false,
+      "name": "Label: 3.2",
+      "opacity": 1,
+      "originMm": [
+        108,
+        129.033
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "3.2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_v2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_v2",
+      "locked": false,
+      "name": "Label: 4.1",
+      "opacity": 1,
+      "originMm": [
+        128,
+        126.033
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "4.1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_v3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_wue_v3",
+      "locked": false,
+      "name": "Label: 4.9",
+      "opacity": 1,
+      "originMm": [
+        148,
+        123.367
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "4.9"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_wue_wt": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 10.667,
+      "id": "d_wue_wt",
+      "kind": "rect",
+      "locked": false,
+      "name": "WT WUE",
+      "opacity": 1,
+      "originMm": [
+        101,
+        130.333
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_x1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_x1",
+      "kind": "line",
+      "locked": false,
+      "name": "Biomass X Axis",
+      "opacity": 1,
+      "originMm": [
+        16,
+        141
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66
+    },
+    "d_x2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_x2",
+      "kind": "line",
+      "locked": false,
+      "name": "WUE X Axis",
+      "opacity": 1,
+      "originMm": [
+        96,
+        141
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 66
+    },
+    "d_y1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 20,
+      "id": "d_y1",
+      "kind": "line",
+      "locked": false,
+      "name": "Biomass Y Axis",
+      "opacity": 1,
+      "originMm": [
+        16,
+        121
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_y2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 20,
+      "id": "d_y2",
+      "kind": "line",
+      "locked": false,
+      "name": "WUE Y Axis",
+      "opacity": 1,
+      "originMm": [
+        96,
+        121
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_stroma",
+        "a_lumen",
+        "a_stroma_lbl",
+        "a_lumen_lbl",
+        "a_ps2",
+        "a_cyt",
+        "a_ps1",
+        "a_atp",
+        "a_thyl_mem",
+        "a_e1",
+        "a_e2",
+        "a_h1",
+        "a_t_ps2",
+        "a_t_pq",
+        "a_t_cyt",
+        "a_t_pc",
+        "a_t_ps1",
+        "a_t_atp",
+        "a_t_hplus"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 52,
+          "w": 166,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          1.2,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_stom",
+        "b_carb",
+        "b_rub",
+        "b_shut",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_l4",
+        "b_note"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 81,
+          "x": 4,
+          "y": 60
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          1.2,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_nod",
+        "c_sub",
+        "c_seq",
+        "c_c1",
+        "c_c2",
+        "c_l1",
+        "c_l2",
+        "c_l3",
+        "c_note"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 81,
+          "x": 89,
+          "y": 60
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          1.2,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_y1",
+        "d_x1",
+        "d_bm_wt",
+        "d_bm_ccm",
+        "d_bm_full",
+        "d_bm_v1",
+        "d_bm_v2",
+        "d_bm_v3",
+        "d_bm_l1",
+        "d_bm_l2",
+        "d_bm_l3",
+        "d_bm_cap",
+        "d_y2",
+        "d_x2",
+        "d_wue_wt",
+        "d_wue_ccm",
+        "d_wue_full",
+        "d_wue_v1",
+        "d_wue_v2",
+        "d_wue_v3",
+        "d_wue_l1",
+        "d_wue_l2",
+        "d_wue_l3",
+        "d_wue_cap"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 42,
+          "w": 166,
+          "x": 4,
+          "y": 110
+        },
+        "labelPt": 12,
+        "letter": "D",
+        "offsetMm": [
+          1.2,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Synthetic Photosynthesis, Photorespiratory Bypass & Deep-Root Carbon Sequestration"
+}

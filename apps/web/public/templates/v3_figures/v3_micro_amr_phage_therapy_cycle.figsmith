@@ -1,0 +1,3108 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 154,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_eco2_eco_phage_bacteria_cycle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_eco2_eco_phage_bacteria_cycle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Phage-Bacteria Kill-the-Winner Cycle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "8759f9157b0173478bb40b230a28575cde7c3116d3fd58ed8d3035c4853cecb4",
+      "sha256_raw": "3454637f03f53aec37bd901c8070d0a898cb04dfd67c4126963e9f7558380273",
+      "sha256_verbatim": "8759f9157b0173478bb40b230a28575cde7c3116d3fd58ed8d3035c4853cecb4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "PCO:0000001",
+        "kill_the_winner",
+        "microbes",
+        "phage_ecology"
+      ],
+      "title": "Phage-Bacteria Kill-the-Winner Cycle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_bacterial_conjugation_hgt": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_bacterial_conjugation_hgt",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bacterial Conjugation Pilus Plasmid Transfer by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "75f38b12ded149d7b5b3497e4b1ef2d5695b80a2bf4f3df669567dc8ad12861b",
+      "sha256_raw": "398b7fb0cdea055fa6f38e9dff52eef72738be134e36973c3102bcc3cc706472",
+      "sha256_verbatim": "75f38b12ded149d7b5b3497e4b1ef2d5695b80a2bf4f3df669567dc8ad12861b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0000746",
+        "conjugation",
+        "hgt",
+        "pilus"
+      ],
+      "title": "Bacterial Conjugation Pilus Plasmid Transfer",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_biofilm_antibiotic_shield": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_biofilm_antibiotic_shield",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Biofilm EPS Diffusion Barrier Antibiotic Tolerance by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0178b09ec6917c930c7867e1c64a798d0181bed1a94a35e0401523e843d44b23",
+      "sha256_raw": "8a47d77ca53716ea1789a8270c28ad32d7315862c24a103da652d4495ed67be6",
+      "sha256_verbatim": "0178b09ec6917c930c7867e1c64a798d0181bed1a94a35e0401523e843d44b23",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0042710",
+        "amr",
+        "biofilm",
+        "tolerance"
+      ],
+      "title": "Biofilm EPS Diffusion Barrier Antibiotic Tolerance",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_efflux_pump_inhibitor_epi": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_efflux_pump_inhibitor_epi",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Efflux Pump Inhibitor Restoring Antibiotic Accumulation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cb8167faf15d151bbd2ce4a9ed3fff9b6b8db58e09cffe05c1c32e4cd9351a56",
+      "sha256_raw": "15d008141471d26538c751f4a391028e744160482cf1311aa9fd325497f46ff9",
+      "sha256_verbatim": "cb8167faf15d151bbd2ce4a9ed3fff9b6b8db58e09cffe05c1c32e4cd9351a56",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0015562",
+        "adjuvant",
+        "efflux_inhibitor",
+        "epi"
+      ],
+      "title": "Efflux Pump Inhibitor Restoring Antibiotic Accumulation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_esbl_ctxm_ceftriaxone": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_esbl_ctxm_ceftriaxone",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CTX-M Extended-Spectrum Beta-Lactamase (ESBL) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "60f95815e1752efc12ff32e99ec999ae712b7b402c04f168c6f935f5a4c86ae4",
+      "sha256_raw": "d0d69446a6eb641a3f1df39180efac297d3885087682171d2d0da599823af0b3",
+      "sha256_verbatim": "60f95815e1752efc12ff32e99ec999ae712b7b402c04f168c6f935f5a4c86ae4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0008800",
+        "cephalosporin",
+        "ctx_m",
+        "esbl"
+      ],
+      "title": "CTX-M Extended-Spectrum Beta-Lactamase (ESBL)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_generalized_transduction": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_generalized_transduction",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bacteriophage Generalized Transduction of AMR Genes by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cfa93e0e777b42dbf97027d27a513ac0d6d48352ac87a0a7fbe85c4568fc4c0c",
+      "sha256_raw": "a6ff30b8af0e273b9b0350d9b95ac56f8886cdf5ee0e85c508fc8b4afbf25b5e",
+      "sha256_verbatim": "cfa93e0e777b42dbf97027d27a513ac0d6d48352ac87a0a7fbe85c4568fc4c0c",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0009293",
+        "hgt",
+        "phage",
+        "transduction"
+      ],
+      "title": "Bacteriophage Generalized Transduction of AMR Genes",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_kirby_bauer_disc_diffusion": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_kirby_bauer_disc_diffusion",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Kirby-Bauer Disc Diffusion Zone of Inhibition by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3c82a1baa98dd000c1d9a99356e072bc8eeefab6d68c906b37f340c44ba34d8a",
+      "sha256_raw": "f1866733b07c56c990a2997c2825183e49eb0cf1e0f3bb0d088fde338449ccfa",
+      "sha256_verbatim": "3c82a1baa98dd000c1d9a99356e072bc8eeefab6d68c906b37f340c44ba34d8a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "OBI:0000070",
+        "ast",
+        "disc_diffusion",
+        "kirby_bauer"
+      ],
+      "title": "Kirby-Bauer Disc Diffusion Zone of Inhibition",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_mrsa_pbp2a_meca": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_mrsa_pbp2a_meca",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Altered PBP2a (mecA) Closed Active Site in MRSA by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a168d33bc2e11139a396f4034473173d2842f1692a56d175b1c0aab2cc76e990",
+      "sha256_raw": "78fca53e2cc002fbde2e0d693e6ef2ffeae5359718b6a760ecb9ff50afa7dfa6",
+      "sha256_verbatim": "a168d33bc2e11139a396f4034473173d2842f1692a56d175b1c0aab2cc76e990",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NCBITaxon:1280",
+        "meca",
+        "mrsa",
+        "pbp2a"
+      ],
+      "title": "Altered PBP2a (mecA) Closed Active Site in MRSA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_natural_transformation_uptake": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_natural_transformation_uptake",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Natural Transformation Competence DNA Uptake by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "748390dac5bbbf1a94577085b0758c614ab6aa4d0ab1dbe5e63f805a601eef98",
+      "sha256_raw": "7f79a161fc37f22f65af409a94614f098320d85a169fa2b0d4f7103865de6f50",
+      "sha256_verbatim": "748390dac5bbbf1a94577085b0758c614ab6aa4d0ab1dbe5e63f805a601eef98",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0030420",
+        "competence",
+        "hgt",
+        "transformation"
+      ],
+      "title": "Natural Transformation Competence DNA Uptake",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_ompf_porin_loss_ecoli": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_ompf_porin_loss_ecoli",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "OmpF Outer Membrane Porin Loss Blocking Beta-Lactam by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1ffd917d1d40735aa5606f048d70f6814f481a229d1378756bcc37152872806a",
+      "sha256_raw": "fb0b6af5f5a99dde9e40f35ca49a6f6fec1f3ed200aefc7d99ff6a7abd32920d",
+      "sha256_verbatim": "1ffd917d1d40735aa5606f048d70f6814f481a229d1378756bcc37152872806a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0015288",
+        "ompf",
+        "permeability",
+        "porin_loss"
+      ],
+      "title": "OmpF Outer Membrane Porin Loss Blocking Beta-Lactam",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_rnd_acrab_tolc_efflux": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_rnd_acrab_tolc_efflux",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "RND Tripartite Efflux Pump (AcrAB-TolC) Expelling Drug by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "db8a524389672d52b07a1f6d893e637b185bb782bab6c16711232beb1123e027",
+      "sha256_raw": "c82aa048c92b91cbac19854344eaef3506a4fe8876132802099f7e77812b45c8",
+      "sha256_verbatim": "db8a524389672d52b07a1f6d893e637b185bb782bab6c16711232beb1123e027",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0015562",
+        "acrab_tolc",
+        "amr",
+        "rnd_efflux"
+      ],
+      "title": "RND Tripartite Efflux Pump (AcrAB-TolC) Expelling Drug",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_phage_antibiofilm_depolymerase": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_phage_antibiofilm_depolymerase",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Phage depolymerase biofilm clearance by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c975608f2ec83fc04e80380f0fbde8fafb9827c8e0a462db6804d3741a862715",
+      "sha256_raw": "788d8bc6283ad8c31e9fac771f62eff27a16afcc751fec5ad877120e0b462fe9",
+      "sha256_verbatim": "c975608f2ec83fc04e80380f0fbde8fafb9827c8e0a462db6804d3741a862715",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "anti-biofilm",
+        "depolymerase",
+        "phage"
+      ],
+      "title": "Phage depolymerase biofilm clearance",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_phage_lytic_cycle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_phage_lytic_cycle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bacteriophage lytic replication cycle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b069f3c92b9e26bf20fee5c7262af4bb60abd3ffdbf2deaa2d5e9212c41e3ab2",
+      "sha256_raw": "f8912fa51a09867bb907d84115a45a4e35aaf93849ddeeb3a72c680228444684",
+      "sha256_verbatim": "b069f3c92b9e26bf20fee5c7262af4bb60abd3ffdbf2deaa2d5e9212c41e3ab2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bacterial-lysis",
+        "lytic-cycle",
+        "phage"
+      ],
+      "title": "Bacteriophage lytic replication cycle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_phage_therapy_cocktail": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_phage_therapy_cocktail",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Therapeutic phage cocktail by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "aa2a8d71ae797dc197923c55e1504b87240ea411979f0cfdbccedcc404c65086",
+      "sha256_raw": "19739189fff173353183a36618aecc8c1114547aff27f0bbb7c9308446675aad",
+      "sha256_verbatim": "aa2a8d71ae797dc197923c55e1504b87240ea411979f0cfdbccedcc404c65086",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AMR",
+        "bacteriophage",
+        "phage-therapy"
+      ],
+      "title": "Therapeutic phage cocktail",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_430": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_430",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 236B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 51.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 51.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 68.5
+        },
+        {
+          "name": "east",
+          "x": 61.5,
+          "y": 68.5
+        },
+        {
+          "name": "extracellular",
+          "x": 69.5,
+          "y": 21.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 51.5,
+          "y": 68.5
+        },
+        {
+          "name": "intracellular",
+          "x": 51.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "sha256_raw": "6bdef30934c13e0b753920284f32088d1a8e716696a7e1acd885fae376b71247",
+      "sha256_verbatim": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/430",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Surface Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_micro_amr_phage_therapy_cycle",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Nature Reviews Microbiology Plate",
+      "roots": [
+        "hdr_bg",
+        "hdr_title",
+        "hdr_sub",
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bac_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "a_ch_efflux",
+          "side": "left",
+          "t": 0.35
+        },
+        {
+          "gapMm": 9,
+          "iconId": "a_ch_porin",
+          "side": "left",
+          "t": 0.9
+        }
+      ],
+      "head": "slot6",
+      "headRadiusMm": 0.5,
+      "id": "a_bac_mem",
+      "locked": false,
+      "name": "Bacterial Envelope Bilayer",
+      "opacity": 1,
+      "originMm": [
+        9,
+        58
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.3,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.08,
+              0
+            ],
+            "c2": [
+              50.92,
+              0
+            ],
+            "end": [
+              76,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Frame",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        16.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "a_blact": {
+      "creditIds": [
+        "fs_ed_mic2_esbl_ctxm_ceftriaxone"
+      ],
+      "iconId": "fs_ed_mic2_esbl_ctxm_ceftriaxone",
+      "id": "a_blact",
+      "locked": false,
+      "name": "Beta-Lactamase Hydrolysis",
+      "opacity": 1,
+      "originMm": [
+        8.2,
+        30
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_c1": {
+      "badge": "Efflux",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rnd",
+        "port": "south"
+      },
+      "id": "a_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ch_efflux",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "badge": "Loss",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_porin",
+        "port": "south"
+      },
+      "id": "a_c2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ch_porin",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_ch_efflux": {
+      "creditIds": [
+        "niaid_430"
+      ],
+      "iconId": "niaid_430",
+      "id": "a_ch_efflux",
+      "locked": false,
+      "name": "RND Trans-Envelope Channel",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        53
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "a_ch_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ch_l1",
+      "locked": false,
+      "name": "Label: AcrAB-TolC",
+      "opacity": 1,
+      "originMm": [
+        35.2,
+        67.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "AcrAB-TolC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ch_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ch_l2",
+      "locked": false,
+      "name": "Label: OmpF/K36",
+      "opacity": 1,
+      "originMm": [
+        77.7,
+        67.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "OmpF/K36"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ch_porin": {
+      "creditIds": [
+        "niaid_945"
+      ],
+      "iconId": "niaid_945",
+      "id": "a_ch_porin",
+      "locked": false,
+      "name": "Outer Membrane Porin",
+      "opacity": 1,
+      "originMm": [
+        72.7,
+        53
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "a_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 0.55,
+      "id": "a_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        6,
+        23.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "a_pbp": {
+      "creditIds": [
+        "fs_ed_mic2_mrsa_pbp2a_meca"
+      ],
+      "iconId": "fs_ed_mic2_mrsa_pbp2a_meca",
+      "id": "a_pbp",
+      "locked": false,
+      "name": "Target Modification (PBP2a / 16S)",
+      "opacity": 1,
+      "originMm": [
+        50.2,
+        30
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_porin": {
+      "creditIds": [
+        "fs_ed_mic2_ompf_porin_loss_ecoli"
+      ],
+      "iconId": "fs_ed_mic2_ompf_porin_loss_ecoli",
+      "id": "a_porin",
+      "locked": false,
+      "name": "Porin Loss (OmpF / OmpK36)",
+      "opacity": 1,
+      "originMm": [
+        71.2,
+        30
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_rnd": {
+      "creditIds": [
+        "fs_ed_mic2_rnd_acrab_tolc_efflux"
+      ],
+      "iconId": "fs_ed_mic2_rnd_acrab_tolc_efflux",
+      "id": "a_rnd",
+      "locked": false,
+      "name": "RND Efflux Pump (AcrAB-TolC)",
+      "opacity": 1,
+      "originMm": [
+        28.7,
+        30
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sub",
+      "locked": false,
+      "name": "Label: Hydrolysis, RND efflux, ",
+      "opacity": 1,
+      "originMm": [
+        47,
+        76
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Hydrolysis, RND efflux, PBP2a/16S remodeling & porin loss"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t1",
+      "locked": false,
+      "name": "Label: 1. β-Lactamase",
+      "opacity": 1,
+      "originMm": [
+        14.7,
+        27.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "1. β-Lactamase"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t2",
+      "locked": false,
+      "name": "Label: 2. RND Efflux",
+      "opacity": 1,
+      "originMm": [
+        35.2,
+        27.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "2. RND Efflux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t3",
+      "locked": false,
+      "name": "Label: 3. Target Mod",
+      "opacity": 1,
+      "originMm": [
+        56.7,
+        27.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "3. Target Mod"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t4",
+      "locked": false,
+      "name": "Label: 4. Porin Loss",
+      "opacity": 1,
+      "originMm": [
+        77.7,
+        27.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "4. Porin Loss"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Four Canonical Bacterial",
+      "opacity": 1,
+      "originMm": [
+        11,
+        21.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Four Canonical Bacterial AMR Mechanisms"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Frame",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        16.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "b_c1": {
+      "badge": "IncF",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_conj",
+        "port": "south"
+      },
+      "id": "b_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "slot2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_dna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "Phage",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_transd",
+        "port": "south"
+      },
+      "id": "b_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_dna",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "badge": "eDNA",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_transf",
+        "port": "south"
+      },
+      "id": "b_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_dna",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_conj": {
+      "creditIds": [
+        "fs_ed_mic2_bacterial_conjugation_hgt"
+      ],
+      "iconId": "fs_ed_mic2_bacterial_conjugation_hgt",
+      "id": "b_conj",
+      "locked": false,
+      "name": "Conjugative Pilus R-Plasmid",
+      "opacity": 1,
+      "originMm": [
+        98.5,
+        30.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "b_dna",
+      "locked": false,
+      "name": "Mobile AMR Cassette B-DNA",
+      "opacity": 1,
+      "originMm": [
+        108,
+        63
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 8.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              18.48,
+              0
+            ],
+            "c2": [
+              37.52,
+              0
+            ],
+            "end": [
+              56,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "b_dna_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_dna_lbl",
+      "locked": false,
+      "name": "Label: Mobile AMR genes (blaCTX",
+      "opacity": 1,
+      "originMm": [
+        136,
+        75.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": true,
+          "text": "Mobile AMR genes (blaCTX-M, blaKPC, mecA, mcr-1) — 10.5 bp/turn"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.55,
+      "id": "b_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        95,
+        23.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "b_lbl_c1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_c1",
+      "locked": false,
+      "name": "Label: IncF",
+      "opacity": 1,
+      "originMm": [
+        108,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "IncF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_c2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_c2",
+      "locked": false,
+      "name": "Label: Phage",
+      "opacity": 1,
+      "originMm": [
+        138,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Phage"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_c3": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_c3",
+      "locked": false,
+      "name": "Label: eDNA",
+      "opacity": 1,
+      "originMm": [
+        163.5,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "eDNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t1",
+      "locked": false,
+      "name": "Label: Conjugation",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Conjugation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t2",
+      "locked": false,
+      "name": "Label: Transduction",
+      "opacity": 1,
+      "originMm": [
+        136,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Transduction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t3",
+      "locked": false,
+      "name": "Label: Transformation",
+      "opacity": 1,
+      "originMm": [
+        165.5,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Transformation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Horizontal Gene Transfer",
+      "opacity": 1,
+      "originMm": [
+        100,
+        21.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Horizontal Gene Transfer of AMR Loci"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_transd": {
+      "creditIds": [
+        "fs_ed_mic2_generalized_transduction"
+      ],
+      "iconId": "fs_ed_mic2_generalized_transduction",
+      "id": "b_transd",
+      "locked": false,
+      "name": "Phage Generalized Transduction",
+      "opacity": 1,
+      "originMm": [
+        129,
+        30.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_transf": {
+      "creditIds": [
+        "fs_ed_mic2_natural_transformation_uptake"
+      ],
+      "iconId": "fs_ed_mic2_natural_transformation_uptake",
+      "id": "b_transf",
+      "locked": false,
+      "name": "Natural Transformation Uptake",
+      "opacity": 1,
+      "originMm": [
+        158.5,
+        30.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_b1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_b1",
+      "locked": false,
+      "name": "Label: Self-Amplifying Biofilm ",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        130.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Self-Amplifying Biofilm Lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_b2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_b2",
+      "locked": false,
+      "name": "Label: Tail-spike depolymerases",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        135.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Tail-spike depolymerases degrade EPS;"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_b3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_b3",
+      "locked": false,
+      "name": "Label: local burst clears deep ",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        140.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "local burst clears deep persisters."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Frame",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        84.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "c_bio": {
+      "creditIds": [
+        "fs_ed_mic2_biofilm_antibiotic_shield"
+      ],
+      "iconId": "fs_ed_mic2_biofilm_antibiotic_shield",
+      "id": "c_bio",
+      "locked": false,
+      "name": "Biofilm Matrix Penetration",
+      "opacity": 1,
+      "originMm": [
+        68.2,
+        99
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 19.5,
+      "id": "c_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Biofilm Advantage Box",
+      "opacity": 1,
+      "originMm": [
+        8,
+        124.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 53
+    },
+    "c_cock": {
+      "creditIds": [
+        "fs_ed_syn_phage_therapy_cocktail"
+      ],
+      "iconId": "fs_ed_syn_phage_therapy_cocktail",
+      "id": "c_cock",
+      "locked": false,
+      "name": "Engineered Phage Cocktail",
+      "opacity": 1,
+      "originMm": [
+        8.2,
+        99
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_dep": {
+      "creditIds": [
+        "fs_ed_syn_phage_antibiofilm_depolymerase"
+      ],
+      "iconId": "fs_ed_syn_phage_antibiofilm_depolymerase",
+      "id": "c_dep",
+      "locked": false,
+      "name": "EPS Depolymerase Clearance",
+      "opacity": 1,
+      "originMm": [
+        37.2,
+        99
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 0.55,
+      "id": "c_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        6,
+        91.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "c_k1": {
+      "badge": "Multi-R",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cock",
+        "port": "east"
+      },
+      "id": "c_k1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_dep",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k2": {
+      "badge": "EPS cut",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_dep",
+        "port": "east"
+      },
+      "id": "c_k2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_bio",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k3": {
+      "badge": "Burst",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_bio",
+        "port": "south"
+      },
+      "id": "c_k3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_lyt",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_lbl_k1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_k1",
+      "locked": false,
+      "name": "Label: Multi-R",
+      "opacity": 1,
+      "originMm": [
+        29.7,
+        103.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Multi-R"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_k2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_k2",
+      "locked": false,
+      "name": "Label: EPS cut",
+      "opacity": 1,
+      "originMm": [
+        59.7,
+        103.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "EPS cut"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_k3": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_k3",
+      "locked": false,
+      "name": "Label: Burst",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        119.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Burst"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lyt": {
+      "creditIds": [
+        "fs_ed_syn_phage_lytic_cycle"
+      ],
+      "iconId": "fs_ed_syn_phage_lytic_cycle",
+      "id": "c_lyt",
+      "locked": false,
+      "name": "Lytic Amplification & Burst",
+      "opacity": 1,
+      "originMm": [
+        68.2,
+        124.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t1",
+      "locked": false,
+      "name": "Label: Phage Cocktail",
+      "opacity": 1,
+      "originMm": [
+        15.2,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Phage Cocktail"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t2",
+      "locked": false,
+      "name": "Label: Depolymerase",
+      "opacity": 1,
+      "originMm": [
+        44.2,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Depolymerase"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t3",
+      "locked": false,
+      "name": "Label: Biofilm Core",
+      "opacity": 1,
+      "originMm": [
+        75.2,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Biofilm Core"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t4",
+      "locked": false,
+      "name": "Label: Lytic Cycle",
+      "opacity": 1,
+      "originMm": [
+        75.2,
+        143.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Lytic Cycle"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Engineered Phage Cocktai",
+      "opacity": 1,
+      "originMm": [
+        11,
+        89.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Engineered Phage Cocktail & Biofilm Lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_ast": {
+      "creditIds": [
+        "fs_ed_mic2_kirby_bauer_disc_diffusion"
+      ],
+      "iconId": "fs_ed_mic2_kirby_bauer_disc_diffusion",
+      "id": "d_ast",
+      "locked": false,
+      "name": "Restored Antibiotic Susceptibility",
+      "opacity": 1,
+      "originMm": [
+        158,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_bar_mdr": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 3.6,
+      "id": "d_bar_mdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "MDR Baseline MIC",
+      "opacity": 1,
+      "originMm": [
+        125.5,
+        131.5
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "d_bar_res": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 3.6,
+      "id": "d_bar_res",
+      "kind": "rect",
+      "locked": false,
+      "name": "Resensitized MIC",
+      "opacity": 1,
+      "originMm": [
+        125.5,
+        138
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.5
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Frame",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        84.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "d_cyc": {
+      "creditIds": [
+        "fs_ed_eco2_eco_phage_bacteria_cycle"
+      ],
+      "iconId": "fs_ed_eco2_eco_phage_bacteria_cycle",
+      "id": "d_cyc",
+      "locked": false,
+      "name": "Phage Selection on Efflux/LPS",
+      "opacity": 1,
+      "originMm": [
+        98,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_epi": {
+      "creditIds": [
+        "fs_ed_mic2_efflux_pump_inhibitor_epi"
+      ],
+      "iconId": "fs_ed_mic2_efflux_pump_inhibitor_epi",
+      "id": "d_epi",
+      "locked": false,
+      "name": "Efflux Loss Resensitization",
+      "opacity": 1,
+      "originMm": [
+        128.5,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 0.55,
+      "id": "d_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        95,
+        91.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "d_k1": {
+      "badge": "Trade-off",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_cyc",
+        "port": "east"
+      },
+      "id": "d_k1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_epi",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_k2": {
+      "badge": "16x MIC",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_epi",
+        "port": "east"
+      },
+      "id": "d_k2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "d_ast",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_lbl_k1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_k1",
+      "locked": false,
+      "name": "Label: Trade-off",
+      "opacity": 1,
+      "originMm": [
+        120.8,
+        101.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Trade-off"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_k2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_k2",
+      "locked": false,
+      "name": "Label: 16× ↓ MIC",
+      "opacity": 1,
+      "originMm": [
+        150.8,
+        101.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "16× ↓ MIC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_m_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_m_hdr",
+      "locked": false,
+      "name": "Label: Clinical Synergy: Efflux",
+      "opacity": 1,
+      "originMm": [
+        136,
+        128
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Clinical Synergy: Efflux-Targeting Phage + β-Lactam"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_m_l1": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_m_l1",
+      "locked": false,
+      "name": "Label: MDR Baseline",
+      "opacity": 1,
+      "originMm": [
+        123.5,
+        134.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "MDR Baseline"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_m_l2": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_m_l2",
+      "locked": false,
+      "name": "Label: + Phage Steer",
+      "opacity": 1,
+      "originMm": [
+        123.5,
+        141
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "+ Phage Steer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_m_v1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_m_v1",
+      "locked": false,
+      "name": "Label: 64 µg/mL",
+      "opacity": 1,
+      "originMm": [
+        159.5,
+        134.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "64 µg/mL"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_m_v2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_m_v2",
+      "locked": false,
+      "name": "Label: 4 µg/mL (S)",
+      "opacity": 1,
+      "originMm": [
+        136,
+        141
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "4 µg/mL (S)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mic_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 21,
+      "id": "d_mic_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Clinical MIC Drop Summary",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        123
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "d_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t1",
+      "locked": false,
+      "name": "Label: Efflux Selection",
+      "opacity": 1,
+      "originMm": [
+        105.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Efflux Selection"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t2",
+      "locked": false,
+      "name": "Label: Pump Loss",
+      "opacity": 1,
+      "originMm": [
+        136,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Pump Loss"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t3",
+      "locked": false,
+      "name": "Label: Resensitized",
+      "opacity": 1,
+      "originMm": [
+        165.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Resensitized"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Phage-Antibiotic Evoluti",
+      "opacity": 1,
+      "originMm": [
+        100,
+        89.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Phage-Antibiotic Evolutionary Trade-Off"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "hdr_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9.5,
+      "id": "hdr_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Header Band",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        4.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 174
+    },
+    "hdr_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "hdr_sub",
+      "locked": false,
+      "name": "Label: Nature Reviews Microbiol",
+      "opacity": 1,
+      "originMm": [
+        7,
+        12.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Nature Reviews Microbiology 2-col: canonical AMR, HGT DNA transfer, phage cocktails & resensitization"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "hdr_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.5,
+      "id": "hdr_title",
+      "locked": false,
+      "name": "Label: Antimicrobial Resistance",
+      "opacity": 1,
+      "originMm": [
+        7,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Antimicrobial Resistance Mechanisms, Horizontal Gene Transfer & Phage Counter-Strategies"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr_rule",
+        "a_title",
+        "a_t1",
+        "a_t2",
+        "a_t3",
+        "a_t4",
+        "a_blact",
+        "a_rnd",
+        "a_pbp",
+        "a_porin",
+        "a_ch_efflux",
+        "a_ch_porin",
+        "a_bac_mem",
+        "a_c1",
+        "a_c2",
+        "a_ch_l1",
+        "a_ch_l2",
+        "a_sub"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Four Bacterial AMR Mechanisms",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 4.5,
+          "y": 16.5
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr_rule",
+        "b_title",
+        "b_t1",
+        "b_t2",
+        "b_t3",
+        "b_conj",
+        "b_transd",
+        "b_transf",
+        "b_dna",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_lbl_c1",
+        "b_lbl_c2",
+        "b_lbl_c3",
+        "b_dna_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Horizontal Gene Transfer",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 93.5,
+          "y": 16.5
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr_rule",
+        "c_title",
+        "c_t1",
+        "c_t2",
+        "c_t3",
+        "c_cock",
+        "c_dep",
+        "c_bio",
+        "c_lyt",
+        "c_k1",
+        "c_k2",
+        "c_k3",
+        "c_lbl_k1",
+        "c_lbl_k2",
+        "c_lbl_k3",
+        "c_t4",
+        "c_box",
+        "c_b1",
+        "c_b2",
+        "c_b3"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Engineered Phage Cocktail & Biofilm",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 4.5,
+          "y": 84.5
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_hdr_rule",
+        "d_title",
+        "d_cyc",
+        "d_epi",
+        "d_ast",
+        "d_k1",
+        "d_k2",
+        "d_lbl_k1",
+        "d_lbl_k2",
+        "d_t1",
+        "d_t2",
+        "d_t3",
+        "d_mic_box",
+        "d_m_hdr",
+        "d_m_l1",
+        "d_bar_mdr",
+        "d_m_v1",
+        "d_m_l2",
+        "d_bar_res",
+        "d_m_v2"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Evolutionary Trade-Off & Resensitization",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 93.5,
+          "y": 84.5
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Antimicrobial Resistance Mechanisms, Horizontal Gene Transfer & Phage Therapy"
+}

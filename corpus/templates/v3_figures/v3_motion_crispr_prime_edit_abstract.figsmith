@@ -1,0 +1,3088 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 136,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_cas9_rnp": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cas9_rnp",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cas9 ribonucleoprotein by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4e2b475057e63fc7d01ea2422351ba25b5c5d718ead755125c75be1d46b28343",
+      "sha256_raw": "663bba0b640d4f1cfbdcb87ebfcff52575f496818edb7cd3a1d2a6f9567d5e27",
+      "sha256_verbatim": "4e2b475057e63fc7d01ea2422351ba25b5c5d718ead755125c75be1d46b28343",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CRISPR",
+        "Cas9",
+        "DNA",
+        "R-loop",
+        "sgRNA"
+      ],
+      "title": "Cas9 ribonucleoprotein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_clinical_cohort": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_clinical_cohort",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Clinical cohort by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "44b1bcd6ec6c52462d39e8b72022107ac4ebff51c6c5e418de2605806de63086",
+      "sha256_raw": "7550eb722a9435dd6801c162d963ff21b0118829bc3b15c715b8516788b59108",
+      "sha256_verbatim": "44b1bcd6ec6c52462d39e8b72022107ac4ebff51c6c5e418de2605806de63086",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cohort",
+        "enrollment",
+        "participant",
+        "patient",
+        "trial"
+      ],
+      "title": "Clinical cohort",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_dna_ligase_i_okazaki": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_dna_ligase_i_okazaki",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "DNA ligase I sealing Okazaki nick by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ab0c89b178fc20112b8c9b94751dce067c0042e915e911d74db9def51cf941f6",
+      "sha256_raw": "47df05b9f215971fe55a26f2140780e25a3d270abd7a4be40316ecefa8ca8666",
+      "sha256_verbatim": "ab0c89b178fc20112b8c9b94751dce067c0042e915e911d74db9def51cf941f6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "dna",
+        "i",
+        "ligase",
+        "okazaki"
+      ],
+      "title": "DNA ligase I sealing Okazaki nick",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_fen1_flap_endonuclease": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_fen1_flap_endonuclease",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "FEN1 5'-flap endonuclease maturation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "36a13857ead58aba4557dad251b4a779f3512758b5376198059a1e26df04ff59",
+      "sha256_raw": "c0f1a4b9c8385cb40743b987987c4cd674a4fec136125c53a6298fba2b8849a7",
+      "sha256_verbatim": "36a13857ead58aba4557dad251b4a779f3512758b5376198059a1e26df04ff59",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "endonuclease",
+        "fen1",
+        "flap"
+      ],
+      "title": "FEN1 5'-flap endonuclease maturation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_mmr_mlh1_pms2_nickase": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_mmr_mlh1_pms2_nickase",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mismatch repair MutLalpha (MLH1-PMS2) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9e89b962e4a7a25d38231a70fe58af9cc0af9adbf8992200778f8c0454b3c240",
+      "sha256_raw": "82f5068f31813181cc107cda51c44ed435c8550cb1a1791f5c4c74f900631096",
+      "sha256_verbatim": "9e89b962e4a7a25d38231a70fe58af9cc0af9adbf8992200778f8c0454b3c240",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "mlh1",
+        "mmr",
+        "nickase",
+        "pms2"
+      ],
+      "title": "Mismatch repair MutLalpha (MLH1-PMS2)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_mmr_msh2_msh6_clamp": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_mmr_msh2_msh6_clamp",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mismatch repair MutSalpha (MSH2-MSH6) clamp by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cec2da3d6f5dda475789e0a5276f591d8c04ae478aff3585cb02a84155b41bf9",
+      "sha256_raw": "b7081c7954e6841a01efd63c87979ba688ebb238b945a5e5a119fbcc5b8a90b5",
+      "sha256_verbatim": "cec2da3d6f5dda475789e0a5276f591d8c04ae478aff3585cb02a84155b41bf9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "clamp",
+        "mmr",
+        "msh2",
+        "msh6"
+      ],
+      "title": "Mismatch repair MutSalpha (MSH2-MSH6) clamp",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_pegrna_engineered_epegrna": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_pegrna_engineered_epegrna",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Engineered pegRNA with 3' protective motif by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "fe5932027645cb591257146af118c288958f1a56364cb832ef1b71e49c758f8b",
+      "sha256_raw": "91f3a9ab85acc42eafe5e00838c6d7875a507171e10d072648ad7cfcbe2924ad",
+      "sha256_verbatim": "fe5932027645cb591257146af118c288958f1a56364cb832ef1b71e49c758f8b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "engineered",
+        "epegrna",
+        "pegrna"
+      ],
+      "title": "Engineered pegRNA with 3' protective motif",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_twin_prime_editing_pe": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_twin_prime_editing_pe",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Twin prime editing (twinPE) flap replacement by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6875db9e57451a4beab22355d7b312b8ad6a2c1b0ace072404a5d07bb0b432ca",
+      "sha256_raw": "ae439e9d1d2f6c92cc38375e8b5d673af0b33ac1abfc53613cd197510a99cba2",
+      "sha256_verbatim": "6875db9e57451a4beab22355d7b312b8ad6a2c1b0ace072404a5d07bb0b432ca",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "editing",
+        "pe",
+        "prime",
+        "twin"
+      ],
+      "title": "Twin prime editing (twinPE) flap replacement",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mrna_transcript": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mrna_transcript",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Messenger RNA by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
+      "sha256_raw": "c012a0196158a3a47ade4339540785be2ad4faf27ae3bacf373028e757d40716",
+      "sha256_verbatim": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "UTR",
+        "cap",
+        "mRNA",
+        "polyA",
+        "transcript"
+      ],
+      "title": "Messenger RNA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_nucleosome_chromatin": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_nucleosome_chromatin",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Nucleosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6742b7e1ec21f94aab80639828c7b76bdb4bae949cb9df49c6dca340ca143b4a",
+      "sha256_raw": "95110b49dafc91acdf15a0d44578a570d8063b5356564411d53f6d9dc3071ba2",
+      "sha256_verbatim": "6742b7e1ec21f94aab80639828c7b76bdb4bae949cb9df49c6dca340ca143b4a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "DNA",
+        "chromatin",
+        "epigenetics",
+        "histone",
+        "octamer"
+      ],
+      "title": "Nucleosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_prime_editor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_prime_editor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Prime editor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "eafcfbdca95220867e11d9dcd887fc19016fe3b2a0875aa37a92e1117b9bff8c",
+      "sha256_raw": "ce65b70676891212ddf11c5221ae3af43b7bc153d021902e1ea77cab87252dfb",
+      "sha256_verbatim": "eafcfbdca95220867e11d9dcd887fc19016fe3b2a0875aa37a92e1117b9bff8c",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CRISPR",
+        "editing",
+        "nickase",
+        "pegRNA",
+        "reverse-transcriptase"
+      ],
+      "title": "Prime editor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sequencing_flowcell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sequencing_flowcell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Sequencing flow cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "fe83abacc744d3bc13e12f92ec70a83f5535fa6439df21eee6ea7ba88bd7724d",
+      "sha256_raw": "da10413f3f4e9138e63512ae61b0699adbb4d1701bd2bc57909cec100d0c86b8",
+      "sha256_verbatim": "fe83abacc744d3bc13e12f92ec70a83f5535fa6439df21eee6ea7ba88bd7724d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NGS",
+        "clusters",
+        "flowcell",
+        "lanes",
+        "sequencing"
+      ],
+      "title": "Sequencing flow cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_motion_crispr_prime_edit_abstract",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Animated Prime Editing Abstract",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "motion": {
+    "backdrop": "paper",
+    "beats": [
+      {
+        "camera": [
+          47,
+          35,
+          1.65
+        ],
+        "caption": "epegRNA loads Cas9-H840A–RT to scan open chromatin and nick the non-target strand 3 bp upstream of PAM.",
+        "endS": 5,
+        "id": "beat_1_target_search",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_a"
+          ]
+        },
+        "startS": 0,
+        "title": "Cas9-nickase & pegRNA search"
+      },
+      {
+        "camera": [
+          136,
+          35,
+          1.65
+        ],
+        "caption": "PBS hybridizes the nicked 3'-OH primer; M-MLV RT copies the encoded edit onto the 3' DNA flap.",
+        "endS": 10,
+        "id": "beat_2_rt_flap",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_b"
+          ]
+        },
+        "startS": 5,
+        "title": "3'-flap reverse transcription"
+      },
+      {
+        "camera": [
+          47,
+          101,
+          1.65
+        ],
+        "caption": "FEN1 excises the unedited 5' flap, Ligase I seals the nick, and PE4/PE5 MLH1dn evades MMR reversion.",
+        "endS": 15,
+        "id": "beat_3_flap_mmr",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_c"
+          ]
+        },
+        "startS": 10,
+        "title": "Flap equilibration & MMR"
+      },
+      {
+        "camera": [
+          136,
+          101,
+          1.65
+        ],
+        "caption": "Heteroduplex resolution yields permanent DSB-free correction (68% PE5 efficiency, <0.8% indels).",
+        "endS": 20,
+        "id": "beat_4_scarless_edit",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_d"
+          ]
+        },
+        "startS": 15,
+        "title": "Permanent scarless correction"
+      }
+    ],
+    "citation": {
+      "doi": null,
+      "title": "Prime editing mechanism: from pegRNA target search to scarless genomic correction"
+    },
+    "durationS": 20,
+    "preset": "journal-abstract-16x9",
+    "seamlessLoop": false,
+    "tracks": [
+      {
+        "actions": [
+          {
+            "durationS": 1.1,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 0.2
+          }
+        ],
+        "nodeId": "a_dna"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.4,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 0.3
+          },
+          {
+            "durationS": 0.8,
+            "dxMm": 0,
+            "dyMm": 0,
+            "easing": "ease_out",
+            "fromDxMm": 0,
+            "fromDyMm": -3,
+            "holdEnd": true,
+            "kind": "move_to",
+            "startS": 0.3
+          }
+        ],
+        "nodeId": "a_pegrna"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 0.6
+          }
+        ],
+        "nodeId": "a_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 1.1
+          }
+        ],
+        "nodeId": "a_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.4,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 1.4
+          },
+          {
+            "durationS": 0.85,
+            "dxMm": 0,
+            "dyMm": 0,
+            "easing": "ease_out",
+            "fromDxMm": 4,
+            "fromDyMm": 0,
+            "holdEnd": true,
+            "kind": "move_to",
+            "startS": 1.4
+          },
+          {
+            "durationS": 0.65,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 2.5,
+            "strength": 0.65
+          }
+        ],
+        "nodeId": "a_pe"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 1.8
+          }
+        ],
+        "nodeId": "a_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 2.1
+          }
+        ],
+        "nodeId": "a_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.82,
+            "kind": "scale_pop",
+            "startS": 2.5
+          }
+        ],
+        "nodeId": "a_chrom"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 2.7
+          }
+        ],
+        "nodeId": "a_l3"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 3.1
+          },
+          {
+            "durationS": 0.65,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 3.8,
+            "strength": 0.55
+          }
+        ],
+        "nodeId": "a_nick_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 3.2
+          }
+        ],
+        "nodeId": "a_nick_t1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 1.1,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 5.2
+          }
+        ],
+        "nodeId": "b_dna"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.84,
+            "kind": "scale_pop",
+            "startS": 5.4
+          }
+        ],
+        "nodeId": "b_rnp"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 5.6
+          }
+        ],
+        "nodeId": "b_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 5.9
+          }
+        ],
+        "nodeId": "b_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.65,
+            "easing": "ease_out",
+            "kind": "slide_in",
+            "offsetMm": [
+              -4,
+              0
+            ],
+            "startS": 6.2
+          }
+        ],
+        "nodeId": "b_rtt"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 6.5
+          }
+        ],
+        "nodeId": "b_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 6.8
+          }
+        ],
+        "nodeId": "b_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.6,
+            "easing": "spring",
+            "fromScale": 0.8,
+            "kind": "scale_pop",
+            "startS": 7.2
+          },
+          {
+            "durationS": 0.7,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 7.9,
+            "strength": 0.7
+          }
+        ],
+        "nodeId": "b_flap"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 7.5
+          }
+        ],
+        "nodeId": "b_l3"
+      },
+      {
+        "actions": [
+          {
+            "direction": "left_to_right",
+            "durationS": 0.75,
+            "easing": "ease_out",
+            "kind": "clip_reveal",
+            "startS": 8.2
+          }
+        ],
+        "nodeId": "b_rt_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 8.4
+          }
+        ],
+        "nodeId": "b_rt_t1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.4,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 10.3
+          },
+          {
+            "durationS": 0.75,
+            "dxMm": 0,
+            "dyMm": 0,
+            "easing": "ease_out",
+            "fromDxMm": 0,
+            "fromDyMm": -3,
+            "holdEnd": true,
+            "kind": "move_to",
+            "startS": 10.3
+          }
+        ],
+        "nodeId": "c_fen1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 10.6
+          }
+        ],
+        "nodeId": "c_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 11
+          }
+        ],
+        "nodeId": "c_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.85,
+            "kind": "scale_pop",
+            "startS": 11.4
+          }
+        ],
+        "nodeId": "c_lig1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 11.6
+          }
+        ],
+        "nodeId": "c_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 11.9
+          }
+        ],
+        "nodeId": "c_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 12.3
+          }
+        ],
+        "nodeId": "c_muts"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 12.5
+          }
+        ],
+        "nodeId": "c_l3"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 12.7
+          }
+        ],
+        "nodeId": "c_c3"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "spring",
+            "fromScale": 0.86,
+            "kind": "scale_pop",
+            "startS": 13.1
+          }
+        ],
+        "nodeId": "c_mutl"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 13.3
+          }
+        ],
+        "nodeId": "c_l4"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 13.5
+          },
+          {
+            "durationS": 0.65,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 14.1,
+            "strength": 0.7
+          }
+        ],
+        "nodeId": "c_mmr_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 13.6
+          }
+        ],
+        "nodeId": "c_mmr_t1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 1.1,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 15.2
+          },
+          {
+            "durationS": 0.7,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 16.4,
+            "strength": 0.6
+          }
+        ],
+        "nodeId": "d_dna"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 15.8
+          }
+        ],
+        "nodeId": "d_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 16.2
+          }
+        ],
+        "nodeId": "d_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.84,
+            "kind": "scale_pop",
+            "startS": 16.6
+          }
+        ],
+        "nodeId": "d_seq"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 16.8
+          }
+        ],
+        "nodeId": "d_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 17.1
+          }
+        ],
+        "nodeId": "d_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.84,
+            "kind": "scale_pop",
+            "startS": 17.5
+          }
+        ],
+        "nodeId": "d_clin"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 17.7
+          }
+        ],
+        "nodeId": "d_l3"
+      },
+      {
+        "actions": [
+          {
+            "direction": "left_to_right",
+            "durationS": 0.85,
+            "easing": "ease_out",
+            "kind": "clip_reveal",
+            "startS": 17.9
+          }
+        ],
+        "nodeId": "d_bar1_fill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 18.1
+          }
+        ],
+        "nodeId": "d_bar1_lbl"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 18.5
+          },
+          {
+            "durationS": 0.7,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 19.1,
+            "strength": 0.75
+          }
+        ],
+        "nodeId": "d_badge"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 18.6
+          }
+        ],
+        "nodeId": "d_badge_t"
+      }
+    ],
+    "version": 1
+  },
+  "nodes": {
+    "a_accent": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 0.7,
+      "id": "a_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "a header rule",
+      "opacity": 0.85,
+      "originMm": [
+        4.6,
+        12.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel card",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "a_c1": {
+      "badge": "RNP",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pegrna",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_pe",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "badge": "PAM",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pe",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_chrom",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_chrom": {
+      "creditIds": [
+        "fs_ed_nucleosome_chromatin"
+      ],
+      "iconId": "fs_ed_nucleosome_chromatin",
+      "id": "a_chrom",
+      "locked": false,
+      "name": "Accessible target chromatin",
+      "opacity": 1,
+      "originMm": [
+        70,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "a_dna",
+      "locked": false,
+      "name": "Target genomic B-DNA duplex",
+      "opacity": 1,
+      "originMm": [
+        10,
+        41.5
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.42,
+              0
+            ],
+            "c2": [
+              49.58,
+              0
+            ],
+            "end": [
+              74,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot4"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "a_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "a_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: epegRNA (PBS+RTT)",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        32.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "epegRNA (PBS+RTT)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: Cas9-H840A–RT",
+      "opacity": 1,
+      "originMm": [
+        47,
+        32.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Cas9-H840A–RT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: Open locus",
+      "opacity": 1,
+      "originMm": [
+        76,
+        32.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Open locus"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_nick_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 10.5,
+      "id": "a_nick_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Target search summary pill",
+      "opacity": 1,
+      "originMm": [
+        9,
+        51
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "a_nick_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_nick_t1",
+      "locked": false,
+      "name": "Label: NGG PAM scan · Cas9-H840",
+      "opacity": 1,
+      "originMm": [
+        47,
+        57.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "NGG PAM scan · Cas9-H840A nicks 3 bp upstream"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_pe": {
+      "creditIds": [
+        "fs_ed_prime_editor"
+      ],
+      "iconId": "fs_ed_prime_editor",
+      "id": "a_pe",
+      "locked": false,
+      "name": "Cas9-H840A–M-MLV RT editor",
+      "opacity": 1,
+      "originMm": [
+        40,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_pegrna": {
+      "creditIds": [
+        "fs_ed_epi_pegrna_engineered_epegrna"
+      ],
+      "iconId": "fs_ed_epi_pegrna_engineered_epegrna",
+      "id": "a_pegrna",
+      "locked": false,
+      "name": "Engineered epegRNA",
+      "opacity": 1,
+      "originMm": [
+        12,
+        15.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Beat 1 · Cas9-nickase & ",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        10.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 1 · Cas9-nickase & pegRNA search"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_accent": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 0.7,
+      "id": "b_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "b header rule",
+      "opacity": 0.85,
+      "originMm": [
+        93.6,
+        12.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel card",
+      "opacity": 1,
+      "originMm": [
+        93.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "b_c1": {
+      "badge": "PBS",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rnp",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_rtt",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "RT",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rtt",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "b_flap",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "b_dna",
+      "locked": false,
+      "name": "B-DNA with primed 3'-flap extension",
+      "opacity": 1,
+      "originMm": [
+        99,
+        41.5
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.42,
+              0
+            ],
+            "c2": [
+              49.58,
+              0
+            ],
+            "end": [
+              74,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot2",
+        "slot4"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "b_flap": {
+      "creditIds": [
+        "fs_ed_epi_twin_prime_editing_pe"
+      ],
+      "iconId": "fs_ed_epi_twin_prime_editing_pe",
+      "id": "b_flap",
+      "locked": false,
+      "name": "3'-flap RT synthesis",
+      "opacity": 1,
+      "originMm": [
+        156,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "b_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel header",
+      "opacity": 1,
+      "originMm": [
+        93.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: 3'-OH primer",
+      "opacity": 1,
+      "originMm": [
+        103.5,
+        32.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "3'-OH primer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: RT template",
+      "opacity": 1,
+      "originMm": [
+        131.5,
+        32.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "RT template"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: Edited 3'-flap",
+      "opacity": 1,
+      "originMm": [
+        163,
+        32.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Edited 3'-flap"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_rnp": {
+      "creditIds": [
+        "fs_ed_cas9_rnp"
+      ],
+      "iconId": "fs_ed_cas9_rnp",
+      "id": "b_rnp",
+      "locked": false,
+      "name": "Nicked R-loop complex",
+      "opacity": 1,
+      "originMm": [
+        97,
+        15.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_rt_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 10.5,
+      "id": "b_rt_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "RT polymerization pill",
+      "opacity": 1,
+      "originMm": [
+        98,
+        51
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "b_rt_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_rt_t1",
+      "locked": false,
+      "name": "Label: M-MLV RT copies encoded ",
+      "opacity": 1,
+      "originMm": [
+        136,
+        57.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "M-MLV RT copies encoded edit onto 3'-DNA flap"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_rtt": {
+      "creditIds": [
+        "fs_ed_mrna_transcript"
+      ],
+      "iconId": "fs_ed_mrna_transcript",
+      "id": "b_rtt",
+      "locked": false,
+      "name": "RT template RNA strand",
+      "opacity": 1,
+      "originMm": [
+        125,
+        15.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Beat 2 · 3'-flap reverse",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        10.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 2 · 3'-flap reverse transcription"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_accent": {
+      "creditIds": [],
+      "fill": "#CC79A7",
+      "heightMm": 0.7,
+      "id": "c_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "c header rule",
+      "opacity": 0.85,
+      "originMm": [
+        4.6,
+        78.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel card",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        70.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_fen1",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_lig1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_lig1",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_muts",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_muts",
+        "port": "east"
+      },
+      "id": "c_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_mutl",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_fen1": {
+      "creditIds": [
+        "fs_ed_epi_fen1_flap_endonuclease"
+      ],
+      "iconId": "fs_ed_epi_fen1_flap_endonuclease",
+      "id": "c_fen1",
+      "locked": false,
+      "name": "FEN1 5'-flap excision",
+      "opacity": 1,
+      "originMm": [
+        8,
+        82
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "c_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        70.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: FEN1 excises\n5' flap",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "FEN1 excises\n5' flap"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: Ligase I\nseals nick",
+      "opacity": 1,
+      "originMm": [
+        38.5,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Ligase I\nseals nick"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: MSH2-MSH6\nclamp",
+      "opacity": 1,
+      "originMm": [
+        62,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "MSH2-MSH6\nclamp"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l4",
+      "locked": false,
+      "name": "Label: MLH1-PMS2\nMMR",
+      "opacity": 1,
+      "originMm": [
+        80,
+        99
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "MLH1-PMS2\nMMR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lig1": {
+      "creditIds": [
+        "fs_ed_epi_dna_ligase_i_okazaki"
+      ],
+      "iconId": "fs_ed_epi_dna_ligase_i_okazaki",
+      "id": "c_lig1",
+      "locked": false,
+      "name": "DNA ligase I sealing",
+      "opacity": 1,
+      "originMm": [
+        32,
+        82
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_mmr_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 12,
+      "id": "c_mmr_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "PE4/PE5 MMR evasion pill",
+      "opacity": 1,
+      "originMm": [
+        9,
+        114
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CC79A7",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "c_mmr_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_mmr_t1",
+      "locked": false,
+      "name": "Label: PE4/PE5: MLH1dn blocks M",
+      "opacity": 1,
+      "originMm": [
+        47,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "PE4/PE5: MLH1dn blocks MMR reversion of edit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_mutl": {
+      "creditIds": [
+        "fs_ed_epi_mmr_mlh1_pms2_nickase"
+      ],
+      "iconId": "fs_ed_epi_mmr_mlh1_pms2_nickase",
+      "id": "c_mutl",
+      "locked": false,
+      "name": "MutL-alpha MLH1-PMS2",
+      "opacity": 1,
+      "originMm": [
+        74,
+        82.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_muts": {
+      "creditIds": [
+        "fs_ed_epi_mmr_msh2_msh6_clamp"
+      ],
+      "iconId": "fs_ed_epi_mmr_msh2_msh6_clamp",
+      "id": "c_muts",
+      "locked": false,
+      "name": "MutS-alpha MSH2-MSH6",
+      "opacity": 1,
+      "originMm": [
+        56,
+        82.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Beat 3 · Flap equilibrat",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        76.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 3 · Flap equilibration & MMR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_accent": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 0.7,
+      "id": "d_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "d header rule",
+      "opacity": 0.85,
+      "originMm": [
+        93.6,
+        78.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "d_badge": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 9,
+      "id": "d_badge",
+      "kind": "rect",
+      "locked": false,
+      "name": "DSB-free validation pill",
+      "opacity": 1,
+      "originMm": [
+        98,
+        118
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#009E73",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "d_badge_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_badge_t",
+      "locked": false,
+      "name": "Label: DSB-free · All 12 base s",
+      "opacity": 1,
+      "originMm": [
+        136,
+        123.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#065F46",
+          "italic": false,
+          "text": "DSB-free · All 12 base substitutions & indels"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bar1_bg": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 5.2,
+      "id": "d_bar1_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "PE5 efficiency track",
+      "opacity": 1,
+      "originMm": [
+        98,
+        104.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "d_bar1_fill": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 5.2,
+      "id": "d_bar1_fill",
+      "kind": "rect",
+      "locked": false,
+      "name": "PE5 efficiency fill",
+      "opacity": 1,
+      "originMm": [
+        98,
+        104.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 52
+    },
+    "d_bar1_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bar1_lbl",
+      "locked": false,
+      "name": "Label: PE5 precise edit: 68%  |",
+      "opacity": 1,
+      "originMm": [
+        136,
+        113.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "PE5 precise edit: 68%  |  Indels: <0.8%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "d panel card",
+      "opacity": 1,
+      "originMm": [
+        93.4,
+        70.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "d_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_dna",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "d_seq",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_seq",
+        "port": "east"
+      },
+      "id": "d_c2",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "d_clin",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_clin": {
+      "creditIds": [
+        "fs_ed_clinical_cohort"
+      ],
+      "iconId": "fs_ed_clinical_cohort",
+      "id": "d_clin",
+      "locked": false,
+      "name": "Therapeutic genetic rescue",
+      "opacity": 1,
+      "originMm": [
+        164,
+        81
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "d_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "d_dna",
+      "locked": false,
+      "name": "Corrected genomic B-DNA duplex",
+      "opacity": 1,
+      "originMm": [
+        98,
+        87
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 9.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              12.54,
+              0
+            ],
+            "c2": [
+              25.46,
+              0
+            ],
+            "end": [
+              38,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot5",
+        "slot1"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "d_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "d_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "d panel header",
+      "opacity": 1,
+      "originMm": [
+        93.6,
+        70.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "d_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l1",
+      "locked": false,
+      "name": "Label: Scarless edited duplex",
+      "opacity": 1,
+      "originMm": [
+        117,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Scarless edited duplex"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l2",
+      "locked": false,
+      "name": "Label: NGS QC",
+      "opacity": 1,
+      "originMm": [
+        151,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "NGS QC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l3",
+      "locked": false,
+      "name": "Label: Durable rescue",
+      "opacity": 1,
+      "originMm": [
+        170,
+        96.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Durable rescue"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_seq": {
+      "creditIds": [
+        "fs_ed_sequencing_flowcell"
+      ],
+      "iconId": "fs_ed_sequencing_flowcell",
+      "id": "d_seq",
+      "locked": false,
+      "name": "Amplicon NGS verification",
+      "opacity": 1,
+      "originMm": [
+        145,
+        81
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Beat 4 · Permanent scarl",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        76.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 4 · Permanent scarless correction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr",
+        "a_accent",
+        "a_title",
+        "a_pegrna",
+        "a_pe",
+        "a_chrom",
+        "a_c1",
+        "a_c2",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_dna",
+        "a_nick_pill",
+        "a_nick_t1"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Cas9-nickase and pegRNA target search",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr",
+        "b_accent",
+        "b_title",
+        "b_rnp",
+        "b_rtt",
+        "b_flap",
+        "b_c1",
+        "b_c2",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_dna",
+        "b_rt_pill",
+        "b_rt_t1"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: 3-prime flap reverse transcription",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 93,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr",
+        "c_accent",
+        "c_title",
+        "c_fen1",
+        "c_lig1",
+        "c_muts",
+        "c_mutl",
+        "c_c1",
+        "c_c2",
+        "c_c3",
+        "c_l1",
+        "c_l2",
+        "c_l3",
+        "c_l4",
+        "c_mmr_pill",
+        "c_mmr_t1"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Flap equilibration and DNA mismatch repair",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 4,
+          "y": 70
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_hdr",
+        "d_accent",
+        "d_title",
+        "d_dna",
+        "d_seq",
+        "d_clin",
+        "d_c1",
+        "d_c2",
+        "d_l1",
+        "d_l2",
+        "d_l3",
+        "d_bar1_bg",
+        "d_bar1_fill",
+        "d_bar1_lbl",
+        "d_badge",
+        "d_badge_t"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Permanent scarless genomic correction",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 93,
+          "y": 70
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Prime editing mechanism: from pegRNA target search to scarless genomic correction"
+}

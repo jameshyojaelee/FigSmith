@@ -1,0 +1,3513 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 136,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_apoptotic_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_apoptotic_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apoptotic cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "sha256_raw": "99b0711fe074f7d117c239905782c2181f3c76f4ab1c2ea8aca9ce2dc1171534",
+      "sha256_verbatim": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "apoptosis",
+        "blebs",
+        "caspase",
+        "death",
+        "fragmentation"
+      ],
+      "title": "Apoptotic cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_car_receptor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_car_receptor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Chimeric antigen receptor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f2d6063c161c90b77707682c7573d4f21c84d320edbcafac88a671bf2d0d7e63",
+      "sha256_raw": "b91284f918544601aedc0352d77972d5f2a7484aabb716859527c39e873b82d3",
+      "sha256_verbatim": "f2d6063c161c90b77707682c7573d4f21c84d320edbcafac88a671bf2d0d7e63",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CAR",
+        "CD3ζ",
+        "hinge",
+        "immunotherapy",
+        "scFv"
+      ],
+      "title": "Chimeric antigen receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_cd8_t_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cd8_t_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CD8 T cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "sha256_raw": "eaa53b73c806c7c1dd6445735c6a760470c1a62ac79b217c28d04d8f094244f6",
+      "sha256_verbatim": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CD8",
+        "CTL",
+        "cytotoxic",
+        "granules",
+        "lymphocyte"
+      ],
+      "title": "CD8 T cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_exocytosis_vesicle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_exocytosis_vesicle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Vesicle exocytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "da6793f4f2a76e17018f90edc034f252dbcf08ce2a5a763de0f9851edb6a94ae",
+      "sha256_raw": "2cc544fd6ddeb3e76621ba25644763c00d8ba2af7743f05b31acab5b020cf228",
+      "sha256_verbatim": "da6793f4f2a76e17018f90edc034f252dbcf08ce2a5a763de0f9851edb6a94ae",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cargo",
+        "exocytosis",
+        "fusion",
+        "secretion",
+        "vesicle"
+      ],
+      "title": "Vesicle exocytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_nk_granzyme_b_bid_casp3": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_nk_granzyme_b_bid_casp3",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Granzyme B Cleaving Bid & Pro-Caspase-3 by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c083d095468192677bdf36cbdce94822afa98f8f30067aef650ae719511a2116",
+      "sha256_raw": "2385558fd32e7e1fc9223dde807bb4b20da089892f94d9ad85aca6975bddbf64",
+      "sha256_verbatim": "c083d095468192677bdf36cbdce94822afa98f8f30067aef650ae719511a2116",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000623",
+        "GO:0001788",
+        "adcc",
+        "bid",
+        "casp3",
+        "granzyme",
+        "innate-lymphoid",
+        "nk-cell",
+        "perforin"
+      ],
+      "title": "Granzyme B Cleaving Bid & Pro-Caspase-3",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_t_cell_memory_quadrants": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_t_cell_memory_quadrants",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Memory T-cell differentiation quadrants by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3c1052ffc7fca8cd9e5e8dad3bc391b0707f0b87c49ac0dba477ec20ceb14de7",
+      "sha256_raw": "33a058d4405fce53f9d23fde48316c300b3194b0b6f726b9858d649ec009da4e",
+      "sha256_verbatim": "3c1052ffc7fca8cd9e5e8dad3bc391b0707f0b87c49ac0dba477ec20ceb14de7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "T-cell",
+        "effector",
+        "memory",
+        "naive"
+      ],
+      "title": "Memory T-cell differentiation quadrants",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_spec_cytotoxic_granule": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_spec_cytotoxic_granule",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CTL/NK perforin-granzyme lytic granule by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c570612f103538853c7ef2fd0788e3a43cb54fb3d731cad474ab9ae2624ba5ca",
+      "sha256_raw": "24b87a58a9ca9faab1fa23b53414c242eae3559af9b566e4875559dfddbd6bc5",
+      "sha256_verbatim": "c570612f103538853c7ef2fd0788e3a43cb54fb3d731cad474ab9ae2624ba5ca",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "granzyme",
+        "lytic-granule",
+        "perforin"
+      ],
+      "title": "CTL/NK perforin-granzyme lytic granule",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_cd27_cd70_memory": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_cd27_cd70_memory",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CD27-CD70 memory T-cell expansion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6564ca1de09c5f974b643f66b7651644b9f1d2453e505afa8a33c20c4f246634",
+      "sha256_raw": "24909f56f7a83a9ccaec7d644c84ad8921db1d1484f6e006857865b950535879",
+      "sha256_verbatim": "6564ca1de09c5f974b643f66b7651644b9f1d2453e505afa8a33c20c4f246634",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CD27",
+        "CD70",
+        "memory"
+      ],
+      "title": "CD27-CD70 memory T-cell expansion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_immunological_synapse": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_immunological_synapse",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bullseye cSMAC/pSMAC immune synapse by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "80a2b64234323f92f7878efecdd888096fc8b755e2d73f3fbec1e704c294d98d",
+      "sha256_raw": "9ab741fb9bffc71483cd0e46277e13562b522b4754723912299a5a2f07cc50cc",
+      "sha256_verbatim": "80a2b64234323f92f7878efecdd888096fc8b755e2d73f3fbec1e704c294d98d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cSMAC",
+        "immune-synapse",
+        "pSMAC"
+      ],
+      "title": "Bullseye cSMAC/pSMAC immune synapse",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_perforin_granzyme_pore": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_perforin_granzyme_pore",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Perforin pore delivering granzyme B by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9edc6b20fccc9129e49002ea14bdbb874f7d4779516186494d0c9c587dae9a48",
+      "sha256_raw": "1a3d6c93dfd96f0a5843178eba460ae7a2fcddb831febcb711fbd7a09ab2b846",
+      "sha256_verbatim": "9edc6b20fccc9129e49002ea14bdbb874f7d4779516186494d0c9c587dae9a48",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CTL",
+        "granzyme",
+        "perforin"
+      ],
+      "title": "Perforin pore delivering granzyme B",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_tumor_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_tumor_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Tumor cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "129eea8832593b474aa0b2fd2a90f3bf5b605dcab77d3e5740a8fc6092e348a9",
+      "sha256_raw": "892da83b3c3981dccd4bc6df735f4320c5953c72da0bfbd2e39d37090544d793",
+      "sha256_verbatim": "129eea8832593b474aa0b2fd2a90f3bf5b605dcab77d3e5740a8fc6092e348a9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cancer",
+        "malignant",
+        "neoplasm",
+        "nucleus",
+        "tumor"
+      ],
+      "title": "Tumor cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_tumor_spheroid": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_tumor_spheroid",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Tumor spheroid by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cfd099314c0bfcc67f650545bc636ea26e14e421a3dbb4dcbb9ae68dda0975e1",
+      "sha256_raw": "f59713f7cc11d7fb32a918fc2f29f7a0796bf453ec4e992383839f55b01e18b4",
+      "sha256_verbatim": "cfd099314c0bfcc67f650545bc636ea26e14e421a3dbb4dcbb9ae68dda0975e1",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "culture",
+        "hypoxia",
+        "necrosis",
+        "spheroid",
+        "tumor"
+      ],
+      "title": "Tumor spheroid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_430": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_430",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 236B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 51.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 51.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 68.5
+        },
+        {
+          "name": "east",
+          "x": 61.5,
+          "y": 68.5
+        },
+        {
+          "name": "extracellular",
+          "x": 69.5,
+          "y": 21.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 51.5,
+          "y": 68.5
+        },
+        {
+          "name": "intracellular",
+          "x": 51.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "sha256_raw": "6bdef30934c13e0b753920284f32088d1a8e716696a7e1acd885fae376b71247",
+      "sha256_verbatim": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/430",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_510": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_510",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 144B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TCell Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 34.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 118.5
+        },
+        {
+          "name": "west",
+          "x": 43.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 85.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 35.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 60.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "e9ecf1be58dfdc173816e01e0f05f45fd4ef49834252a1025f64c1f7ff6fb7d9",
+      "sha256_raw": "58bf11f515d4b59e3f5534ecd21824e1fb147027f501ef7dd695472114faded6",
+      "sha256_verbatim": "e9ecf1be58dfdc173816e01e0f05f45fd4ef49834252a1025f64c1f7ff6fb7d9",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/510",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "B-DNA",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "CL:0001063",
+        "CRISPR",
+        "Cas9",
+        "DNA",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D009369",
+        "MESH:D011956",
+        "MESH:D013601",
+        "PDX",
+        "SO:0000352",
+        "T cell",
+        "T lymphocyte",
+        "TIL"
+      ],
+      "title": "TCell Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_700": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_700",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 228B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Toll-like Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 13.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 97.5
+        },
+        {
+          "name": "west",
+          "x": 55.5,
+          "y": 62.5
+        },
+        {
+          "name": "east",
+          "x": 72.5,
+          "y": 62.5
+        },
+        {
+          "name": "extracellular",
+          "x": 54.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 62.5
+        },
+        {
+          "name": "intracellular",
+          "x": 60.5,
+          "y": 119.5
+        }
+      ],
+      "sha256_norm": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
+      "sha256_raw": "c772a98cbcd24eb0c6e5ed4fd2e1c3b7af789ddd4d33b743cc024cc15f7a1b8a",
+      "sha256_verbatim": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/700",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "APC",
+        "CL:0000451",
+        "DC",
+        "GO:0004888",
+        "GO:0005215",
+        "GPCR",
+        "Immunity",
+        "MESH:D003713",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "PD-1",
+        "PD-L1",
+        "RTK",
+        "TCR",
+        "TRL",
+        "antigen presenting cell",
+        "cDC1",
+        "cDC2",
+        "dendritic cell",
+        "dendritic cells",
+        "ion channel",
+        "macrophages",
+        "pDC"
+      ],
+      "title": "Toll-like Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_motion_cart_synapse_killing_abstract",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Animated CAR-T Synapse Abstract",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "motion": {
+    "backdrop": "paper",
+    "beats": [
+      {
+        "camera": [
+          47,
+          35,
+          1.65
+        ],
+        "caption": "Tumor antigen engagement clusters CAR dimers on the T-cell bilayer, triggering CD3ζ phosphorylation.",
+        "endS": 5,
+        "id": "beat_1_car_clustering",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_a"
+          ]
+        },
+        "startS": 0,
+        "title": "Antigen recognition & CAR clustering"
+      },
+      {
+        "camera": [
+          136,
+          35,
+          1.65
+        ],
+        "caption": "MTOC reorientation delivers perforin/granzyme granules to the secretory cleft for Ca2+-dependent fusion.",
+        "endS": 10,
+        "id": "beat_2_granule_docking",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_b"
+          ]
+        },
+        "startS": 5,
+        "title": "Polarized lytic granule docking"
+      },
+      {
+        "camera": [
+          47,
+          101,
+          1.65
+        ],
+        "caption": "Perforin pores permeabilize the tumor membrane, importing granzyme B to cleave Bid and activate caspase-3.",
+        "endS": 15,
+        "id": "beat_3_perforin_lysis",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_c"
+          ]
+        },
+        "startS": 10,
+        "title": "Perforin pore & granzyme B lysis"
+      },
+      {
+        "camera": [
+          136,
+          101,
+          1.65
+        ],
+        "caption": "Detaching CAR-T effectors kill 3–6 targets/h while expanding stem-like TSCM/TCM memory pools.",
+        "endS": 20,
+        "id": "beat_4_serial_memory",
+        "spotlight": {
+          "dimOpacity": 0.25,
+          "nodeIds": [
+            "panel_d"
+          ]
+        },
+        "startS": 15,
+        "title": "Serial killing & memory expansion"
+      }
+    ],
+    "citation": {
+      "doi": null,
+      "title": "CAR-T immunological synapse formation and solid-tumor cytolysis"
+    },
+    "durationS": 20,
+    "preset": "journal-abstract-16x9",
+    "seamlessLoop": false,
+    "tracks": [
+      {
+        "actions": [
+          {
+            "durationS": 1,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 0.2
+          }
+        ],
+        "nodeId": "a_mem"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.35,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 0.4
+          },
+          {
+            "durationS": 0.8,
+            "dxMm": 0,
+            "dyMm": 0,
+            "easing": "ease_out",
+            "fromDxMm": -4,
+            "fromDyMm": 0,
+            "holdEnd": true,
+            "kind": "move_to",
+            "startS": 0.4
+          }
+        ],
+        "nodeId": "a_tumor"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 0.7
+          }
+        ],
+        "nodeId": "a_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 1.1
+          }
+        ],
+        "nodeId": "a_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.82,
+            "kind": "scale_pop",
+            "startS": 1.5
+          },
+          {
+            "durationS": 0.65,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 2.2,
+            "strength": 0.7
+          }
+        ],
+        "nodeId": "a_car"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 1.7
+          }
+        ],
+        "nodeId": "a_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "spring",
+            "fromScale": 0.85,
+            "kind": "scale_pop",
+            "startS": 1.7
+          }
+        ],
+        "nodeId": "a_dock1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "spring",
+            "fromScale": 0.85,
+            "kind": "scale_pop",
+            "startS": 1.9
+          }
+        ],
+        "nodeId": "a_dock2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 2.2
+          }
+        ],
+        "nodeId": "a_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.84,
+            "kind": "scale_pop",
+            "startS": 2.7
+          }
+        ],
+        "nodeId": "a_syn"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 2.9
+          }
+        ],
+        "nodeId": "a_l3"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 3.3
+          }
+        ],
+        "nodeId": "a_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 3.4
+          }
+        ],
+        "nodeId": "a_pill_t"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.95,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 5.2
+          }
+        ],
+        "nodeId": "b_mem"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "spring",
+            "fromScale": 0.85,
+            "kind": "scale_pop",
+            "startS": 5.5
+          }
+        ],
+        "nodeId": "b_dock"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "spring",
+            "fromScale": 0.85,
+            "kind": "scale_pop",
+            "startS": 5.4
+          }
+        ],
+        "nodeId": "b_ctl"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 5.6
+          }
+        ],
+        "nodeId": "b_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 5.9
+          }
+        ],
+        "nodeId": "b_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.35,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 6.3
+          },
+          {
+            "arcMm": -2.5,
+            "durationS": 0.8,
+            "dxMm": 0,
+            "dyMm": 0,
+            "easing": "ease_out",
+            "fromDxMm": -4.5,
+            "fromDyMm": 0,
+            "holdEnd": true,
+            "kind": "move_to",
+            "startS": 6.3
+          }
+        ],
+        "nodeId": "b_gran"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 6.6
+          }
+        ],
+        "nodeId": "b_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 7.1
+          }
+        ],
+        "nodeId": "b_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.82,
+            "kind": "scale_pop",
+            "startS": 7.6
+          },
+          {
+            "durationS": 0.65,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 8.2,
+            "strength": 0.7
+          }
+        ],
+        "nodeId": "b_exo"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 7.8
+          }
+        ],
+        "nodeId": "b_l3"
+      },
+      {
+        "actions": [
+          {
+            "direction": "left_to_right",
+            "durationS": 0.7,
+            "easing": "ease_out",
+            "kind": "clip_reveal",
+            "startS": 8.5
+          }
+        ],
+        "nodeId": "b_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 8.7
+          }
+        ],
+        "nodeId": "b_pill_t"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.95,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 10.2
+          }
+        ],
+        "nodeId": "c_mem"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "spring",
+            "fromScale": 0.85,
+            "kind": "scale_pop",
+            "startS": 10.5
+          }
+        ],
+        "nodeId": "c_dock"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.8,
+            "kind": "scale_pop",
+            "startS": 10.5
+          },
+          {
+            "durationS": 0.6,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 11.1,
+            "strength": 0.75
+          }
+        ],
+        "nodeId": "c_pore"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 10.7
+          }
+        ],
+        "nodeId": "c_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 11.3
+          }
+        ],
+        "nodeId": "c_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.35,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 11.8
+          },
+          {
+            "durationS": 0.75,
+            "dxMm": 0,
+            "dyMm": 0,
+            "easing": "ease_out",
+            "fromDxMm": 0,
+            "fromDyMm": -3,
+            "holdEnd": true,
+            "kind": "move_to",
+            "startS": 11.8
+          }
+        ],
+        "nodeId": "c_gzmb"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 12
+          }
+        ],
+        "nodeId": "c_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 12.5
+          }
+        ],
+        "nodeId": "c_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.6,
+            "easing": "spring",
+            "fromScale": 0.84,
+            "kind": "scale_pop",
+            "startS": 13
+          },
+          {
+            "durationS": 0.65,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 13.7,
+            "strength": 0.7
+          }
+        ],
+        "nodeId": "c_apop"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 13.2
+          }
+        ],
+        "nodeId": "c_l3"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 13.9
+          }
+        ],
+        "nodeId": "c_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 14
+          }
+        ],
+        "nodeId": "c_pill_t"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.86,
+            "kind": "scale_pop",
+            "startS": 15.3
+          }
+        ],
+        "nodeId": "d_sph"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 15.5
+          }
+        ],
+        "nodeId": "d_l1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 15.9
+          }
+        ],
+        "nodeId": "d_c1"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "spring",
+            "fromScale": 0.84,
+            "kind": "scale_pop",
+            "startS": 16.4
+          }
+        ],
+        "nodeId": "d_memt"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 16.6
+          }
+        ],
+        "nodeId": "d_l2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.5,
+            "easing": "ease_out",
+            "kind": "draw_connector",
+            "startS": 17
+          }
+        ],
+        "nodeId": "d_c2"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.6,
+            "easing": "ease_out",
+            "kind": "slide_in",
+            "offsetMm": [
+              4,
+              0
+            ],
+            "startS": 17.4
+          }
+        ],
+        "nodeId": "d_quad"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.45,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 17.6
+          }
+        ],
+        "nodeId": "d_l3"
+      },
+      {
+        "actions": [
+          {
+            "direction": "left_to_right",
+            "durationS": 0.8,
+            "easing": "ease_out",
+            "kind": "clip_reveal",
+            "startS": 18
+          }
+        ],
+        "nodeId": "d_bar_fill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 18.2
+          }
+        ],
+        "nodeId": "d_bar_lbl"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 18.6
+          },
+          {
+            "durationS": 0.6,
+            "easing": "ease_in_out",
+            "kind": "pulse_highlight",
+            "startS": 19.2,
+            "strength": 0.65
+          }
+        ],
+        "nodeId": "d_pill"
+      },
+      {
+        "actions": [
+          {
+            "durationS": 0.55,
+            "easing": "ease_out",
+            "kind": "fade_in",
+            "startS": 18.7
+          }
+        ],
+        "nodeId": "d_pill_t"
+      }
+    ],
+    "version": 1
+  },
+  "nodes": {
+    "a_accent": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 0.7,
+      "id": "a_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "a header rule",
+      "opacity": 0.85,
+      "originMm": [
+        4.6,
+        12.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel card",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "a_c1": {
+      "badge": "Ag",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_tumor",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_car",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "badge": "ITAM",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_car",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_syn",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_car": {
+      "creditIds": [
+        "fs_ed_car_receptor"
+      ],
+      "iconId": "fs_ed_car_receptor",
+      "id": "a_car",
+      "locked": false,
+      "name": "CAR scFv–CD28/4-1BB–CD3z",
+      "opacity": 1,
+      "originMm": [
+        36,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_dock1": {
+      "creditIds": [
+        "niaid_510"
+      ],
+      "iconId": "niaid_510",
+      "id": "a_dock1",
+      "locked": false,
+      "name": "Docked CAR-T receptor 1",
+      "opacity": 1,
+      "originMm": [
+        24,
+        36.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 9
+    },
+    "a_dock2": {
+      "creditIds": [
+        "niaid_430"
+      ],
+      "iconId": "niaid_430",
+      "id": "a_dock2",
+      "locked": false,
+      "name": "Docked CAR-T receptor 2",
+      "opacity": 1,
+      "originMm": [
+        56,
+        36.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 9
+    },
+    "a_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "a_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: Tumor Ag+",
+      "opacity": 1,
+      "originMm": [
+        14,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Tumor Ag+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: CAR engagement",
+      "opacity": 1,
+      "originMm": [
+        42,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "CAR engagement"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: cSMAC cluster",
+      "opacity": 1,
+      "originMm": [
+        75,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "cSMAC cluster"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 7.5,
+          "iconId": "a_dock1",
+          "side": "left",
+          "t": 0.25
+        },
+        {
+          "gapMm": 7.5,
+          "iconId": "a_dock2",
+          "side": "left",
+          "t": 0.68
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "a_mem",
+      "locked": false,
+      "name": "CAR-T plasma membrane bilayer",
+      "opacity": 1,
+      "originMm": [
+        10,
+        41
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.42,
+              -1.2
+            ],
+            "c2": [
+              49.58,
+              -1.2
+            ],
+            "end": [
+              74,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 9.8,
+      "id": "a_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Synapse formation note",
+      "opacity": 1,
+      "originMm": [
+        9,
+        52
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "a_pill_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_pill_t",
+      "locked": false,
+      "name": "Label: CAR clustering recruits ",
+      "opacity": 1,
+      "originMm": [
+        47,
+        57.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "CAR clustering recruits Lck & ZAP-70 onto CD3ζ"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_syn": {
+      "creditIds": [
+        "fs_ed_sig_immunological_synapse"
+      ],
+      "iconId": "fs_ed_sig_immunological_synapse",
+      "id": "a_syn",
+      "locked": false,
+      "name": "cSMAC/pSMAC synapse cluster",
+      "opacity": 1,
+      "originMm": [
+        69,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Beat 1 · Antigen binding",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        10.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 1 · Antigen binding & CAR clustering"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tumor": {
+      "creditIds": [
+        "fs_ed_tumor_cell"
+      ],
+      "iconId": "fs_ed_tumor_cell",
+      "id": "a_tumor",
+      "locked": false,
+      "name": "Solid tumor cell",
+      "opacity": 1,
+      "originMm": [
+        8,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_accent": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 0.7,
+      "id": "b_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "b header rule",
+      "opacity": 0.85,
+      "originMm": [
+        93.6,
+        12.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel card",
+      "opacity": 1,
+      "originMm": [
+        93.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "b_c1": {
+      "badge": "MTOC",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ctl",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_gran",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "Ca2+",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_gran",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_exo",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_ctl": {
+      "creditIds": [
+        "fs_ed_cd8_t_cell"
+      ],
+      "iconId": "fs_ed_cd8_t_cell",
+      "id": "b_ctl",
+      "locked": false,
+      "name": "Polarized CAR-T effector",
+      "opacity": 1,
+      "originMm": [
+        97,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_dock": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "b_dock",
+      "locked": false,
+      "name": "Synaptic secretory cleft receptor",
+      "opacity": 1,
+      "originMm": [
+        131.5,
+        36.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 9
+    },
+    "b_exo": {
+      "creditIds": [
+        "fs_ed_exocytosis_vesicle"
+      ],
+      "iconId": "fs_ed_exocytosis_vesicle",
+      "id": "b_exo",
+      "locked": false,
+      "name": "Secretory cleft exocytosis",
+      "opacity": 1,
+      "originMm": [
+        159,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_gran": {
+      "creditIds": [
+        "fs_ed_org_spec_cytotoxic_granule"
+      ],
+      "iconId": "fs_ed_org_spec_cytotoxic_granule",
+      "id": "b_gran",
+      "locked": false,
+      "name": "Perforin-granzyme lytic granule",
+      "opacity": 1,
+      "originMm": [
+        127,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "b_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel header",
+      "opacity": 1,
+      "originMm": [
+        93.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: MTOC reorients",
+      "opacity": 1,
+      "originMm": [
+        103,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "MTOC reorients"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: Lytic granules",
+      "opacity": 1,
+      "originMm": [
+        133,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Lytic granules"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: SNARE fusion",
+      "opacity": 1,
+      "originMm": [
+        165,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "SNARE fusion"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 8,
+          "iconId": "b_dock",
+          "side": "right",
+          "t": 0.5
+        }
+      ],
+      "head": "slot2",
+      "headRadiusMm": 0.55,
+      "id": "b_mem",
+      "locked": false,
+      "name": "Secretory domain membrane",
+      "opacity": 1,
+      "originMm": [
+        99,
+        41
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.42,
+              1.2
+            ],
+            "c2": [
+              49.58,
+              1.2
+            ],
+            "end": [
+              74,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 9.8,
+      "id": "b_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Granule polarization note",
+      "opacity": 1,
+      "originMm": [
+        98,
+        52
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "b_pill_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_pill_t",
+      "locked": false,
+      "name": "Label: Rab27a/Munc13-4 dock gra",
+      "opacity": 1,
+      "originMm": [
+        136,
+        57.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Rab27a/Munc13-4 dock granules at secretory cleft"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Beat 2 · Polarized lytic",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        10.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 2 · Polarized lytic granule docking"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_accent": {
+      "creditIds": [],
+      "fill": "#CC79A7",
+      "heightMm": 0.7,
+      "id": "c_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "c header rule",
+      "opacity": 0.85,
+      "originMm": [
+        4.6,
+        78.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "c_apop": {
+      "creditIds": [
+        "fs_ed_apoptotic_cell"
+      ],
+      "iconId": "fs_ed_apoptotic_cell",
+      "id": "c_apop",
+      "locked": false,
+      "name": "Apoptotic tumor cell",
+      "opacity": 1,
+      "originMm": [
+        68,
+        81.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel card",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        70.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "c_c1": {
+      "badge": "GzmB",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_pore",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "c_gzmb",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "badge": "Casp3",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_gzmb",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "c_apop",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_dock": {
+      "creditIds": [
+        "niaid_700"
+      ],
+      "iconId": "niaid_700",
+      "id": "c_dock",
+      "locked": false,
+      "name": "Tumor target membrane receptor",
+      "opacity": 1,
+      "originMm": [
+        42.5,
+        102.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 9
+    },
+    "c_gzmb": {
+      "creditIds": [
+        "fs_ed_imm2_nk_granzyme_b_bid_casp3"
+      ],
+      "iconId": "fs_ed_imm2_nk_granzyme_b_bid_casp3",
+      "id": "c_gzmb",
+      "locked": false,
+      "name": "Granzyme B Bid/Caspase-3 cascade",
+      "opacity": 1,
+      "originMm": [
+        37,
+        81.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "c_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        70.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: Perforin pore",
+      "opacity": 1,
+      "originMm": [
+        14,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Perforin pore"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: tBid / Casp-3",
+      "opacity": 1,
+      "originMm": [
+        43,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "tBid / Casp-3"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Tumor apoptosis",
+      "opacity": 1,
+      "originMm": [
+        74,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Tumor apoptosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 8,
+          "iconId": "c_dock",
+          "side": "left",
+          "t": 0.5
+        }
+      ],
+      "head": "slot4",
+      "headRadiusMm": 0.55,
+      "id": "c_mem",
+      "locked": false,
+      "name": "Permeabilized tumor plasma membrane",
+      "opacity": 1,
+      "originMm": [
+        10,
+        107
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.42,
+              -1
+            ],
+            "c2": [
+              49.58,
+              -1
+            ],
+            "end": [
+              74,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot5",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "c_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 9.8,
+      "id": "c_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cytolysis cascade note",
+      "opacity": 1,
+      "originMm": [
+        9,
+        118
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CC79A7",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "c_pill_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_pill_t",
+      "locked": false,
+      "name": "Label: Ca²⁺ perforin pores deli",
+      "opacity": 1,
+      "originMm": [
+        47,
+        123.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#7F1D1D",
+          "italic": false,
+          "text": "Ca²⁺ perforin pores deliver granzyme B for lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_pore": {
+      "creditIds": [
+        "fs_ed_sig_perforin_granzyme_pore"
+      ],
+      "iconId": "fs_ed_sig_perforin_granzyme_pore",
+      "id": "c_pore",
+      "locked": false,
+      "name": "Perforin oligomeric pore",
+      "opacity": 1,
+      "originMm": [
+        8,
+        81.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Beat 3 · Perforin pore &",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        76.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 3 · Perforin pore & granzyme B lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_accent": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 0.7,
+      "id": "d_accent",
+      "kind": "rect",
+      "locked": false,
+      "name": "d header rule",
+      "opacity": 0.85,
+      "originMm": [
+        93.6,
+        78.6
+      ],
+      "radiusMm": 0.3,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "d_bar_bg": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 5.2,
+      "id": "d_bar_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Tumor cytolysis KPI bar",
+      "opacity": 1,
+      "originMm": [
+        98,
+        104.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "d_bar_fill": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 5.2,
+      "id": "d_bar_fill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Tumor cytolysis fill",
+      "opacity": 1,
+      "originMm": [
+        98,
+        104.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 64
+    },
+    "d_bar_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bar_lbl",
+      "locked": false,
+      "name": "Label: Specific lysis: 84% (E:T",
+      "opacity": 1,
+      "originMm": [
+        136,
+        113.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Specific lysis: 84% (E:T 1:2)  |  TSCM/TCM: +3.4×"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "d panel card",
+      "opacity": 1,
+      "originMm": [
+        93.4,
+        70.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "d_c1": {
+      "badge": "3-6/h",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_sph",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#009E73",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "d_memt",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c2": {
+      "badge": "TSCM",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_memt",
+        "port": "east"
+      },
+      "id": "d_c2",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "d_quad",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_hdr": {
+      "creditIds": [],
+      "fill": "#F1F5F9",
+      "heightMm": 8.4,
+      "id": "d_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "d panel header",
+      "opacity": 1,
+      "originMm": [
+        93.6,
+        70.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "d_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l1",
+      "locked": false,
+      "name": "Label: Serial lysis",
+      "opacity": 1,
+      "originMm": [
+        103,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Serial lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l2",
+      "locked": false,
+      "name": "Label: Memory expansion",
+      "opacity": 1,
+      "originMm": [
+        133,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Memory expansion"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l3",
+      "locked": false,
+      "name": "Label: TSCM / TCM fate",
+      "opacity": 1,
+      "originMm": [
+        165,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "TSCM / TCM fate"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_memt": {
+      "creditIds": [
+        "fs_ed_sig_cd27_cd70_memory"
+      ],
+      "iconId": "fs_ed_sig_cd27_cd70_memory",
+      "id": "d_memt",
+      "locked": false,
+      "name": "CD27-CD70 memory expansion",
+      "opacity": 1,
+      "originMm": [
+        127,
+        81.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "d_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 9.8,
+      "id": "d_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Durable immunity summary",
+      "opacity": 1,
+      "originMm": [
+        98,
+        118
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#009E73",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 76
+    },
+    "d_pill_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_pill_t",
+      "locked": false,
+      "name": "Label: Synapse detachment drive",
+      "opacity": 1,
+      "originMm": [
+        136,
+        123.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#065F46",
+          "italic": false,
+          "text": "Synapse detachment drives serial lysis & memory"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_quad": {
+      "creditIds": [
+        "fs_ed_omx_t_cell_memory_quadrants"
+      ],
+      "iconId": "fs_ed_omx_t_cell_memory_quadrants",
+      "id": "d_quad",
+      "locked": false,
+      "name": "TSCM and TCM persistence quadrants",
+      "opacity": 1,
+      "originMm": [
+        159,
+        81.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "d_sph": {
+      "creditIds": [
+        "fs_ed_tumor_spheroid"
+      ],
+      "iconId": "fs_ed_tumor_spheroid",
+      "id": "d_sph",
+      "locked": false,
+      "name": "Cleared tumor spheroid",
+      "opacity": 1,
+      "originMm": [
+        97,
+        81.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Beat 4 · Serial killing ",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        76.048
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Beat 4 · Serial killing & memory pool"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr",
+        "a_accent",
+        "a_title",
+        "a_tumor",
+        "a_car",
+        "a_syn",
+        "a_c1",
+        "a_c2",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_dock1",
+        "a_dock2",
+        "a_mem",
+        "a_pill",
+        "a_pill_t"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Tumor antigen recognition and CAR clustering",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr",
+        "b_accent",
+        "b_title",
+        "b_ctl",
+        "b_gran",
+        "b_exo",
+        "b_c1",
+        "b_c2",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_dock",
+        "b_mem",
+        "b_pill",
+        "b_pill_t"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Polarized lytic granule docking",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 93,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr",
+        "c_accent",
+        "c_title",
+        "c_pore",
+        "c_gzmb",
+        "c_apop",
+        "c_c1",
+        "c_c2",
+        "c_l1",
+        "c_l2",
+        "c_l3",
+        "c_dock",
+        "c_mem",
+        "c_pill",
+        "c_pill_t"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Perforin pore and granzyme B apoptosis",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 4,
+          "y": 70
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_hdr",
+        "d_accent",
+        "d_title",
+        "d_sph",
+        "d_memt",
+        "d_quad",
+        "d_c1",
+        "d_c2",
+        "d_l1",
+        "d_l2",
+        "d_l3",
+        "d_bar_bg",
+        "d_bar_fill",
+        "d_bar_lbl",
+        "d_pill",
+        "d_pill_t"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Serial killing and memory T-cell expansion",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 93,
+          "y": 70
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.8,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "CAR-T immunological synapse formation and solid-tumor cytolysis"
+}

@@ -1,0 +1,3838 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 166,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_cv_panc_glut2_katp_ca_trigger": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cv_panc_glut2_katp_ca_trigger",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GLUT2-KATP-Ca2+ glucose sensing by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "58b300435791856f391b0242bfd8912991fbca2cdf294f5d76a8571dc39f6917",
+      "sha256_raw": "9076d8f7cd73312cc51377d01cb4fdabe77a1cdafac112e4a74eb542c8f94d37",
+      "sha256_verbatim": "58b300435791856f391b0242bfd8912991fbca2cdf294f5d76a8571dc39f6917",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GLUT2",
+        "KATP",
+        "VGCC",
+        "beta-cell",
+        "calcium"
+      ],
+      "title": "GLUT2-KATP-Ca2+ glucose sensing",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_cv_panc_incretin_glp1_receptor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cv_panc_incretin_glp1_receptor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GLP-1R incretin beta-cell axis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "beac2119f586839e9377df687b1a2bbc9eb668db5b2a08c8d6c04ba571d6f9ec",
+      "sha256_raw": "e072b671a0829372a22b55be9baf09a0202e94e0e49609fdf89af94477860a0d",
+      "sha256_verbatim": "beac2119f586839e9377df687b1a2bbc9eb668db5b2a08c8d6c04ba571d6f9ec",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GLP-1",
+        "beta-cell",
+        "cAMP",
+        "incretin"
+      ],
+      "title": "GLP-1R incretin beta-cell axis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_cv_panc_insulin_exocytosis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cv_panc_insulin_exocytosis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Insulin granule exocytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2eef4611d7aaca5b4288a934b89afb38f827acc8278ede5870fd132d896968c9",
+      "sha256_raw": "6def18a715b38ab1f156f2e0415f8ae814023080733560f1f0f6b5f5b9c4b078",
+      "sha256_verbatim": "2eef4611d7aaca5b4288a934b89afb38f827acc8278ede5870fd132d896968c9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "beta-cell",
+        "exocytosis",
+        "insulin",
+        "secretory-granule"
+      ],
+      "title": "Insulin granule exocytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gut_epithelium": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gut_epithelium",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Intestinal epithelium by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ec7652e0c08a000a610f0e6c586e416d73dc7b667f5764f7ac7683f81348a1c7",
+      "sha256_raw": "3e3b085ab81b932c7f6a1e88fb725bc46f657dce37233555e9f19176cc44247b",
+      "sha256_verbatim": "ec7652e0c08a000a610f0e6c586e416d73dc7b667f5764f7ac7683f81348a1c7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "epithelial",
+        "goblet",
+        "gut",
+        "intestine",
+        "villus"
+      ],
+      "title": "Intestinal epithelium",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_heart_schematic": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_heart_schematic",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cardiac section by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "188d30cfc35c711d6d9d724b14eb6fc123b40e4bc630ac99ffb78f99427251fb",
+      "sha256_raw": "73a8ac2d043193979f0ecc5dfa8fd5ddbd83f38c55dbb7540bb51626204412b5",
+      "sha256_verbatim": "188d30cfc35c711d6d9d724b14eb6fc123b40e4bc630ac99ffb78f99427251fb",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "aorta",
+        "atrium",
+        "cardiac",
+        "heart",
+        "ventricle"
+      ],
+      "title": "Cardiac section",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_kidney_nephron": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_kidney_nephron",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Kidney and nephron by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "78d704f317eb149a4fe0100335d3d7ad3efa684f96f1d0e42e7868decb32ea4f",
+      "sha256_raw": "188850e635b32577bd533793f57beec13d9e0a2a5bec508f54febd47a90c2204",
+      "sha256_verbatim": "78d704f317eb149a4fe0100335d3d7ad3efa684f96f1d0e42e7868decb32ea4f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cortex",
+        "glomerulus",
+        "kidney",
+        "nephron",
+        "renal"
+      ],
+      "title": "Kidney and nephron",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_liver_organ": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_liver_organ",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Liver by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2dd4a0adea52e3a20dc354e57090279f28dab30ad09763a1d336b0d76cdc6bdc",
+      "sha256_raw": "7284b0890bc4147af511eec52dfd365e8afc94054e5381d355476a1aab0f4c7f",
+      "sha256_verbatim": "2dd4a0adea52e3a20dc354e57090279f28dab30ad09763a1d336b0d76cdc6bdc",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "gallbladder",
+        "hepatic",
+        "liver",
+        "lobes",
+        "portal"
+      ],
+      "title": "Liver",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_beige_brite_adipocyte": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_beige_brite_adipocyte",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Beige brite inducible adipocyte by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5baa37b45ea590a4dbe2fbe85f8ae2fc783204049abfd93551d451bda45537cd",
+      "sha256_raw": "39b3d9b9e769619bad5bd8779504e7d88088f9564221cdaa4ddb4a20c1b914a2",
+      "sha256_verbatim": "5baa37b45ea590a4dbe2fbe85f8ae2fc783204049abfd93551d451bda45537cd",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "beige-adipocyte",
+        "brite",
+        "browning",
+        "thermogenesis"
+      ],
+      "title": "Beige brite inducible adipocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_dpp4_incretin_cleavage": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_dpp4_incretin_cleavage",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "DPP-4 rapid incretin inactivation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2d1e043a447aac642ef7791d23e1149b4abecba94bec2acb9389215003891ded",
+      "sha256_raw": "beb571722d7bd8b87a6db104da1e295489617ba5e5a01614a88b74705f64b5ae",
+      "sha256_verbatim": "2d1e043a447aac642ef7791d23e1149b4abecba94bec2acb9389215003891ded",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "dpp4",
+        "glp-1",
+        "incretin",
+        "proteolysis"
+      ],
+      "title": "DPP-4 rapid incretin inactivation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_dual_glp1_gip_coagonist": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_dual_glp1_gip_coagonist",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Dual GLP-1/GIP receptor co-agonist by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bc5956018c35f8eb2f04f425e9594b636fb73a1c7f437b9bcb8dda010d363e1c",
+      "sha256_raw": "630a8e8b5e9de9e28222ffc8236cd78038c93994cf1f1415fc4c581d86b9228e",
+      "sha256_verbatim": "bc5956018c35f8eb2f04f425e9594b636fb73a1c7f437b9bcb8dda010d363e1c",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "dual-agonist",
+        "gip",
+        "glp-1",
+        "twincretin"
+      ],
+      "title": "Dual GLP-1/GIP receptor co-agonist",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_enteroendocrine_k_cell_gip": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_enteroendocrine_k_cell_gip",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Duodenal enteroendocrine K-cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "31b0e3c6842b99daa4dbbfad6c5f7ac8bd4b608569b30bed5f011b36fb31f2b1",
+      "sha256_raw": "d01e87bed0b902b40db382f1e4a55521558ef8bbdf174ec358f235365f2c83a7",
+      "sha256_verbatim": "31b0e3c6842b99daa4dbbfad6c5f7ac8bd4b608569b30bed5f011b36fb31f2b1",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "duodenum",
+        "gip",
+        "incretin",
+        "k-cell"
+      ],
+      "title": "Duodenal enteroendocrine K-cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_enteroendocrine_l_cell_glp1": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_enteroendocrine_l_cell_glp1",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Incretin enteroendocrine L-cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c5473f16c75221675d519d91e4bc30864217a4abc47d5f4e7ee2fdd9f05f6175",
+      "sha256_raw": "ff47925a49f93d0619981c7fdf954add292580daffb6011e63ff623c34779f00",
+      "sha256_verbatim": "c5473f16c75221675d519d91e4bc30864217a4abc47d5f4e7ee2fdd9f05f6175",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "enteroendocrine",
+        "glp-1",
+        "l-cell",
+        "pyy"
+      ],
+      "title": "Incretin enteroendocrine L-cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_glp1_receptor_agonist": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_glp1_receptor_agonist",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GLP-1 receptor agonist peptide by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a147e1754b5a126839edd4eb66abb7617aeba7ace589d0f609b334aee2fd094f",
+      "sha256_raw": "fa20a95035ac9673420f14a30f09ef80bf1a2e987c1602477931e909aa56988a",
+      "sha256_verbatim": "a147e1754b5a126839edd4eb66abb7617aeba7ace589d0f609b334aee2fd094f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "agonist",
+        "glp-1",
+        "incretin",
+        "obesity",
+        "t2d"
+      ],
+      "title": "GLP-1 receptor agonist peptide",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_triple_glp1_gip_gcgr_agonist": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_triple_glp1_gip_gcgr_agonist",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Triple GLP-1/GIP/glucagon agonist by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "366d986be301550abf94184ba8313651ca36ecdbecd316818f7507b48d374692",
+      "sha256_raw": "bae119bb59f66618b8613a2d8bdd9264ff63c6d939555f12f6c01452e56894cb",
+      "sha256_verbatim": "366d986be301550abf94184ba8313651ca36ecdbecd316818f7507b48d374692",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "gip",
+        "glp-1",
+        "glucagon",
+        "obesity",
+        "triple-agonist"
+      ],
+      "title": "Triple GLP-1/GIP/glucagon agonist",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mitochondrion_cutaway": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mitochondrion_cutaway",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mitochondrial section by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bb7345d4348a1892223af2c73b82fd0c370131fe031d4b895526bc8d923d0010",
+      "sha256_raw": "f401e498da4265588d43006ea62ab707719dcd8bd98f3e9759c66f3d66a955d5",
+      "sha256_verbatim": "bb7345d4348a1892223af2c73b82fd0c370131fe031d4b895526bc8d923d0010",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cristae",
+        "matrix",
+        "membrane",
+        "mitochondria",
+        "respiration"
+      ],
+      "title": "Mitochondrial section",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_brainstem_midbrain_pons_medulla": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_brainstem_midbrain_pons_medulla",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Brainstem midbrain pons and medulla by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ad84c1515777a3d87585aa080a9e132ef58476233495ad12c4a3534fd940638e",
+      "sha256_raw": "d5eadefc1d287386239dc91728c9b4d8901e1fc40da5fc07de1bb36ee2b8be63",
+      "sha256_verbatim": "ad84c1515777a3d87585aa080a9e132ef58476233495ad12c4a3534fd940638e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "brainstem",
+        "medulla",
+        "midbrain",
+        "pons"
+      ],
+      "title": "Brainstem midbrain pons and medulla",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_hypothalamus_pituitary_axis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_hypothalamus_pituitary_axis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Hypothalamus and pituitary axis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b86864b14ec94ff620b1c75b05a962022e7afddc64ab92bf388c6bc96ab0a1f1",
+      "sha256_raw": "5470dc9bf5bbfe2da21e091cdc8d95b4d7b4b61ee8eb9f9bfd50a08d8abdab0c",
+      "sha256_verbatim": "b86864b14ec94ff620b1c75b05a962022e7afddc64ab92bf388c6bc96ab0a1f1",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "homeostasis",
+        "hypothalamus",
+        "neuroendocrine",
+        "pituitary"
+      ],
+      "title": "Hypothalamus and pituitary axis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_430": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_430",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 236B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 51.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 51.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 68.5
+        },
+        {
+          "name": "east",
+          "x": 61.5,
+          "y": 68.5
+        },
+        {
+          "name": "extracellular",
+          "x": 69.5,
+          "y": 21.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 51.5,
+          "y": 68.5
+        },
+        {
+          "name": "intracellular",
+          "x": 51.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "sha256_raw": "6bdef30934c13e0b753920284f32088d1a8e716696a7e1acd885fae376b71247",
+      "sha256_verbatim": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/430",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_metab_incretin_multi_organ_axis",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_chrome",
+      "locked": false,
+      "name": "Figure Header",
+      "roots": [
+        "fig_title",
+        "fig_subtitle"
+      ],
+      "visible": true
+    },
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Panels",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 70,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_kcell",
+        "port": "south"
+      },
+      "id": "a_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gip_box",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_lcell",
+        "port": "south"
+      },
+      "id": "a_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_glp1_box",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_dpp4",
+        "port": "west"
+      },
+      "id": "a_c3",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gip_box",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_dpp4",
+        "port": "east"
+      },
+      "id": "a_c4",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_glp1_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_dpp4": {
+      "creditIds": [
+        "fs_ed_met_dpp4_incretin_cleavage"
+      ],
+      "iconId": "fs_ed_met_dpp4_incretin_cleavage",
+      "id": "a_dpp4",
+      "locked": false,
+      "name": "DPP-4 rapid incretin inactivation",
+      "opacity": 1,
+      "originMm": [
+        39.25,
+        66.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "a_dpp4_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_dpp4_l1",
+      "locked": false,
+      "name": "Label: DPP-4 Cleave",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        80
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "DPP-4 Cleave"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ent": {
+      "creditIds": [
+        "fs_ed_gut_epithelium"
+      ],
+      "iconId": "fs_ed_gut_epithelium",
+      "id": "a_ent",
+      "locked": false,
+      "name": "Intestinal epithelium",
+      "opacity": 1,
+      "originMm": [
+        38.5,
+        41
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_ent_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ent_l1",
+      "locked": false,
+      "name": "Label: Enterocyte",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        39
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Enterocyte"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_gip_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "a_gip_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Portal GIP\nActive (1–42) box",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        68.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 23
+    },
+    "a_gip_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_gip_txt",
+      "locked": false,
+      "name": "Label: Portal GIP\nActive (1–42)",
+      "opacity": 1,
+      "originMm": [
+        19,
+        74.309
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Portal GIP\nActive (1–42)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_glp1_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "a_glp1_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Portal GLP-1\nActive (7–36) box",
+      "opacity": 1,
+      "originMm": [
+        58.5,
+        68.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 23
+    },
+    "a_glp1_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_glp1_txt",
+      "locked": false,
+      "name": "Label: Portal GLP-1\nActive (7–3",
+      "opacity": 1,
+      "originMm": [
+        70,
+        74.309
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Portal GLP-1\nActive (7–36)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_kcell": {
+      "creditIds": [
+        "fs_ed_met_enteroendocrine_k_cell_gip"
+      ],
+      "iconId": "fs_ed_met_enteroendocrine_k_cell_gip",
+      "id": "a_kcell",
+      "locked": false,
+      "name": "Duodenal enteroendocrine K-cell",
+      "opacity": 1,
+      "originMm": [
+        13,
+        41
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_kcell_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_kcell_l1",
+      "locked": false,
+      "name": "Label: K-Cell (GIP)",
+      "opacity": 1,
+      "originMm": [
+        19,
+        39
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "K-Cell (GIP)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lcell": {
+      "creditIds": [
+        "fs_ed_met_enteroendocrine_l_cell_glp1"
+      ],
+      "iconId": "fs_ed_met_enteroendocrine_l_cell_glp1",
+      "id": "a_lcell",
+      "locked": false,
+      "name": "Incretin enteroendocrine L-cell",
+      "opacity": 1,
+      "originMm": [
+        64,
+        41
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_lcell_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lcell_l1",
+      "locked": false,
+      "name": "Label: L-Cell (GLP-1)",
+      "opacity": 1,
+      "originMm": [
+        70,
+        39
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "L-Cell (GLP-1)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lumen_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "a_lumen_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Luminal Glucose (SGLT1) · FF box",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        25.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 74
+    },
+    "a_lumen_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lumen_txt",
+      "locked": false,
+      "name": "Label: Luminal Glucose (SGLT1) ",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        30.54
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Luminal Glucose (SGLT1) · FFA (FFAR1/4) · Bile Acids (TGR5)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Gut L/K-Cell Nutrient Se",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Gut L/K-Cell Nutrient Sensing"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 70,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel b background",
+      "opacity": 1,
+      "originMm": [
+        89,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_glut2",
+        "port": "south"
+      },
+      "id": "b_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_mito",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_mito",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_katp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_glp1r",
+        "port": "intracellular"
+      },
+      "id": "b_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_camp",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_katp",
+        "port": "east"
+      },
+      "id": "b_c4",
+      "kind": "bidirectional",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_camp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_camp",
+        "port": "east"
+      },
+      "id": "b_c5",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_ins",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_camp": {
+      "creditIds": [
+        "fs_ed_cv_panc_incretin_glp1_receptor"
+      ],
+      "iconId": "fs_ed_cv_panc_incretin_glp1_receptor",
+      "id": "b_camp",
+      "locked": false,
+      "name": "GLP-1R incretin beta-cell axis",
+      "opacity": 1,
+      "originMm": [
+        133,
+        44
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_camp_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_camp_l1",
+      "locked": false,
+      "name": "Label: cAMP / PKA",
+      "opacity": 1,
+      "originMm": [
+        139,
+        59.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "cAMP / PKA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_camp_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_camp_l2",
+      "locked": false,
+      "name": "Label: EPAC2 Boost",
+      "opacity": 1,
+      "originMm": [
+        139,
+        63.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "EPAC2 Boost"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ext1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ext1",
+      "locked": false,
+      "name": "Label: Glucose",
+      "opacity": 1,
+      "originMm": [
+        101,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot1",
+          "italic": false,
+          "text": "Glucose"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ext2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ext2",
+      "locked": false,
+      "name": "Label: GLP-1 / GIP",
+      "opacity": 1,
+      "originMm": [
+        139,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F766E",
+          "italic": false,
+          "text": "GLP-1 / GIP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_foot_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9,
+      "id": "b_foot_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Glucose-Dependent Amplificat box",
+      "opacity": 1,
+      "originMm": [
+        92.5,
+        72.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 74
+    },
+    "b_foot_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_foot_txt",
+      "locked": false,
+      "name": "Label: Glucose-Dependent Amplif",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        77.79
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Glucose-Dependent Amplification: Low Hypoglycemia Risk"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_glp1r": {
+      "creditIds": [
+        "niaid_430"
+      ],
+      "iconId": "niaid_430",
+      "id": "b_glp1r",
+      "locked": false,
+      "name": "GLP-1R / GIPR GPCR",
+      "opacity": 1,
+      "originMm": [
+        136.7,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 6
+    },
+    "b_glut2": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "b_glut2",
+      "locked": false,
+      "name": "GLUT2 Transporter",
+      "opacity": 1,
+      "originMm": [
+        98,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 6
+    },
+    "b_ins": {
+      "creditIds": [
+        "fs_ed_cv_panc_insulin_exocytosis"
+      ],
+      "iconId": "fs_ed_cv_panc_insulin_exocytosis",
+      "id": "b_ins",
+      "locked": false,
+      "name": "Insulin granule exocytosis",
+      "opacity": 1,
+      "originMm": [
+        152,
+        44
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_ins_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ins_l1",
+      "locked": false,
+      "name": "Label: Insulin",
+      "opacity": 1,
+      "originMm": [
+        158,
+        59.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Insulin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ins_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ins_l2",
+      "locked": false,
+      "name": "Label: Exocytosis",
+      "opacity": 1,
+      "originMm": [
+        158,
+        63.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Exocytosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_katp": {
+      "creditIds": [
+        "fs_ed_cv_panc_glut2_katp_ca_trigger"
+      ],
+      "iconId": "fs_ed_cv_panc_glut2_katp_ca_trigger",
+      "id": "b_katp",
+      "locked": false,
+      "name": "GLUT2-KATP-Ca2+ glucose sensing",
+      "opacity": 1,
+      "originMm": [
+        114,
+        44
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_katp_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_katp_l1",
+      "locked": false,
+      "name": "Label: K_ATP Close",
+      "opacity": 1,
+      "originMm": [
+        120,
+        59.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "K"
+        },
+        {
+          "baseline": "sub",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ATP"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": " Close"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_katp_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_katp_l2",
+      "locked": false,
+      "name": "Label: Ca2+ Influx",
+      "opacity": 1,
+      "originMm": [
+        120,
+        64.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Ca"
+        },
+        {
+          "baseline": "super",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "2+"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": " Influx"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 6.5,
+          "iconId": "b_glut2",
+          "side": "left",
+          "t": 0.115
+        },
+        {
+          "gapMm": 6.5,
+          "iconId": "b_glp1r",
+          "side": "left",
+          "t": 0.638
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.45,
+      "id": "b_mem",
+      "locked": false,
+      "name": "β-Cell Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        92.5,
+        34.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.42,
+              0
+            ],
+            "c2": [
+              49.58,
+              0
+            ],
+            "end": [
+              74,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 2.8,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_mito": {
+      "creditIds": [
+        "fs_ed_mitochondrion_cutaway"
+      ],
+      "iconId": "fs_ed_mitochondrion_cutaway",
+      "id": "b_mito",
+      "locked": false,
+      "name": "Mitochondrial section",
+      "opacity": 1,
+      "originMm": [
+        95,
+        44
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_mito_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_mito_l1",
+      "locked": false,
+      "name": "Label: Glycolysis",
+      "opacity": 1,
+      "originMm": [
+        101,
+        59.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Glycolysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mito_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_mito_l2",
+      "locked": false,
+      "name": "Label: ATP / ADP ↑",
+      "opacity": 1,
+      "originMm": [
+        101,
+        63.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "ATP / ADP ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: β-Cell GSIS & Incretin A",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "β-Cell GSIS & Incretin Amplification"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 72,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        90
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "c_cns_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 24.5,
+      "id": "c_cns_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "CNS Satiety Circuit Box",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        99.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot5",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 74
+    },
+    "c_cns_link": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_hyp",
+        "port": "east"
+      },
+      "id": "c_cns_link",
+      "kind": "bidirectional",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_nts",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_fat": {
+      "creditIds": [
+        "fs_ed_met_beige_brite_adipocyte"
+      ],
+      "iconId": "fs_ed_met_beige_brite_adipocyte",
+      "id": "c_fat",
+      "locked": false,
+      "name": "Beige brite inducible adipocyte",
+      "opacity": 1,
+      "originMm": [
+        9.75,
+        134.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_fat_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_fat_l1",
+      "locked": false,
+      "name": "Label: Adipose",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        149.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Adipose"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_fat_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_fat_l2",
+      "locked": false,
+      "name": "Label: Thermogen. ↑",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        153.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Thermogen. ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hrt": {
+      "creditIds": [
+        "fs_ed_heart_schematic"
+      ],
+      "iconId": "fs_ed_heart_schematic",
+      "id": "c_hrt",
+      "locked": false,
+      "name": "Cardiac section",
+      "opacity": 1,
+      "originMm": [
+        47.75,
+        134.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_hrt_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_hrt_l1",
+      "locked": false,
+      "name": "Label: Heart",
+      "opacity": 1,
+      "originMm": [
+        53.5,
+        149.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Heart"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hrt_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_hrt_l2",
+      "locked": false,
+      "name": "Label: MACE ↓",
+      "opacity": 1,
+      "originMm": [
+        53.5,
+        153.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "MACE ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hyp": {
+      "creditIds": [
+        "fs_ed_neu_hypothalamus_pituitary_axis"
+      ],
+      "iconId": "fs_ed_neu_hypothalamus_pituitary_axis",
+      "id": "c_hyp",
+      "locked": false,
+      "name": "Hypothalamus and pituitary axis",
+      "opacity": 1,
+      "originMm": [
+        19.75,
+        101.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_hyp_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_hyp_l1",
+      "locked": false,
+      "name": "Label: Hypothalamus (ARC)",
+      "opacity": 1,
+      "originMm": [
+        25.5,
+        116.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Hypothalamus (ARC)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hyp_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_hyp_l2",
+      "locked": false,
+      "name": "Label: POMC ↑ · AgRP ↓",
+      "opacity": 1,
+      "originMm": [
+        25.5,
+        120
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "POMC ↑ · AgRP ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_kid": {
+      "creditIds": [
+        "fs_ed_kidney_nephron"
+      ],
+      "iconId": "fs_ed_kidney_nephron",
+      "id": "c_kid",
+      "locked": false,
+      "name": "Kidney and nephron",
+      "opacity": 1,
+      "originMm": [
+        66.75,
+        134.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_kid_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_kid_l1",
+      "locked": false,
+      "name": "Label: Kidney",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        149.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Kidney"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_kid_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_kid_l2",
+      "locked": false,
+      "name": "Label: Albuminuria ↓",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        153.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Albuminuria ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_liv": {
+      "creditIds": [
+        "fs_ed_liver_organ"
+      ],
+      "iconId": "fs_ed_liver_organ",
+      "id": "c_liv",
+      "locked": false,
+      "name": "Liver",
+      "opacity": 1,
+      "originMm": [
+        28.75,
+        134.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_liv_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_liv_l1",
+      "locked": false,
+      "name": "Label: Liver",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        149.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Liver"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_liv_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_liv_l2",
+      "locked": false,
+      "name": "Label: Steatosis ↓",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        153.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Steatosis ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_nts": {
+      "creditIds": [
+        "fs_ed_neu_brainstem_midbrain_pons_medulla"
+      ],
+      "iconId": "fs_ed_neu_brainstem_midbrain_pons_medulla",
+      "id": "c_nts",
+      "locked": false,
+      "name": "Brainstem midbrain pons and medulla",
+      "opacity": 1,
+      "originMm": [
+        57.75,
+        101.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_nts_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_nts_l1",
+      "locked": false,
+      "name": "Label: Hindbrain (AP/NTS)",
+      "opacity": 1,
+      "originMm": [
+        63.5,
+        116.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Hindbrain (AP/NTS)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_nts_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_nts_l2",
+      "locked": false,
+      "name": "Label: Satiety · Emptying ↓",
+      "opacity": 1,
+      "originMm": [
+        63.5,
+        120
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Satiety · Emptying ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Central Satiety & Organ ",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Central Satiety & Organ Protection"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_to_hrt": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cns_bg",
+        "port": "south"
+      },
+      "id": "c_to_hrt",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_hrt",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_to_liv": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cns_bg",
+        "port": "south"
+      },
+      "id": "c_to_liv",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_liv",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 72,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d background",
+      "opacity": 1,
+      "originMm": [
+        89,
+        90
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "d_dual_a1_bar": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2.6,
+      "id": "d_dual_a1_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1/GIP Dual a1",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        131.5
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 29.4
+    },
+    "d_dual_a1_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_dual_a1_val",
+      "locked": false,
+      "name": "Label: −2.1% A1c",
+      "opacity": 1,
+      "originMm": [
+        135.4,
+        133.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−2.1% A1c"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_dual_ic": {
+      "creditIds": [
+        "fs_ed_met_dual_glp1_gip_coagonist"
+      ],
+      "iconId": "fs_ed_met_dual_glp1_gip_coagonist",
+      "id": "d_dual_ic",
+      "locked": false,
+      "name": "Dual GLP-1/GIP receptor co-agonist",
+      "opacity": 1,
+      "originMm": [
+        92,
+        121
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_dual_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_dual_lbl",
+      "locked": false,
+      "name": "Label: GLP-1/GIP Dual",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        122.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "GLP-1/GIP Dual"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_dual_lf_bar": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 2.6,
+      "id": "d_dual_lf_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1/GIP Dual lf",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        127.7
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 27.9
+    },
+    "d_dual_lf_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_dual_lf_val",
+      "locked": false,
+      "name": "Label: −62% Fat",
+      "opacity": 1,
+      "originMm": [
+        133.9,
+        129.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−62% Fat"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_dual_wt_bar": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.6,
+      "id": "d_dual_wt_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1/GIP Dual wt",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        123.9
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 27.3
+    },
+    "d_dual_wt_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_dual_wt_val",
+      "locked": false,
+      "name": "Label: −21% Wt",
+      "opacity": 1,
+      "originMm": [
+        133.3,
+        126.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−21% Wt"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg1_s": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.5,
+      "id": "d_leg1_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "Shape",
+      "opacity": 1,
+      "originMm": [
+        93,
+        155.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.2,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3
+    },
+    "d_leg1_t": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg1_t",
+      "locked": false,
+      "name": "Label: Body Weight",
+      "opacity": 1,
+      "originMm": [
+        97.2,
+        158
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Body Weight"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg2_s": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 2.5,
+      "id": "d_leg2_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "Shape",
+      "opacity": 1,
+      "originMm": [
+        121,
+        155.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.2,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3
+    },
+    "d_leg2_t": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg2_t",
+      "locked": false,
+      "name": "Label: Liver Fat",
+      "opacity": 1,
+      "originMm": [
+        125.2,
+        158
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Liver Fat"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg3_s": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2.5,
+      "id": "d_leg3_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "Shape",
+      "opacity": 1,
+      "originMm": [
+        144.5,
+        155.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.2,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3
+    },
+    "d_leg3_t": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg3_t",
+      "locked": false,
+      "name": "Label: HbA1c",
+      "opacity": 1,
+      "originMm": [
+        148.7,
+        158
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "HbA1c"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mono_a1_bar": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2.6,
+      "id": "d_mono_a1_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1R Mono a1",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        113
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21
+    },
+    "d_mono_a1_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_mono_a1_val",
+      "locked": false,
+      "name": "Label: −1.5% A1c",
+      "opacity": 1,
+      "originMm": [
+        127,
+        115.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−1.5% A1c"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mono_ic": {
+      "creditIds": [
+        "fs_ed_met_glp1_receptor_agonist"
+      ],
+      "iconId": "fs_ed_met_glp1_receptor_agonist",
+      "id": "d_mono_ic",
+      "locked": false,
+      "name": "GLP-1 receptor agonist peptide",
+      "opacity": 1,
+      "originMm": [
+        92,
+        102.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_mono_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_mono_lbl",
+      "locked": false,
+      "name": "Label: GLP-1R Mono",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        103.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "GLP-1R Mono"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mono_lf_bar": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 2.6,
+      "id": "d_mono_lf_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1R Mono lf",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        109.2
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 18
+    },
+    "d_mono_lf_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_mono_lf_val",
+      "locked": false,
+      "name": "Label: −40% Fat",
+      "opacity": 1,
+      "originMm": [
+        124,
+        111.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−40% Fat"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mono_wt_bar": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.6,
+      "id": "d_mono_wt_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1R Mono wt",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        105.4
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 19.5
+    },
+    "d_mono_wt_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_mono_wt_val",
+      "locked": false,
+      "name": "Label: −15% Wt",
+      "opacity": 1,
+      "originMm": [
+        125.5,
+        107.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−15% Wt"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Mono vs Dual vs Tri-Agon",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Mono vs Dual vs Tri-Agonist Endpoints"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tri_a1_bar": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2.6,
+      "id": "d_tri_a1_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1/GIP/GCG Tri a1",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        150
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 30.8
+    },
+    "d_tri_a1_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tri_a1_val",
+      "locked": false,
+      "name": "Label: −2.2% A1c",
+      "opacity": 1,
+      "originMm": [
+        136.8,
+        152.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−2.2% A1c"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tri_ic": {
+      "creditIds": [
+        "fs_ed_met_triple_glp1_gip_gcgr_agonist"
+      ],
+      "iconId": "fs_ed_met_triple_glp1_gip_gcgr_agonist",
+      "id": "d_tri_ic",
+      "locked": false,
+      "name": "Triple GLP-1/GIP/glucagon agonist",
+      "opacity": 1,
+      "originMm": [
+        92,
+        139.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_tri_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tri_lbl",
+      "locked": false,
+      "name": "Label: GLP-1/GIP/GCG Tri",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        140.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "GLP-1/GIP/GCG Tri"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tri_lf_bar": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 2.6,
+      "id": "d_tri_lf_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1/GIP/GCG Tri lf",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        146.2
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36.9
+    },
+    "d_tri_lf_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tri_lf_val",
+      "locked": false,
+      "name": "Label: −82% Fat",
+      "opacity": 1,
+      "originMm": [
+        142.9,
+        148.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−82% Fat"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tri_wt_bar": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.6,
+      "id": "d_tri_wt_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "GLP-1/GIP/GCG Tri wt",
+      "opacity": 1,
+      "originMm": [
+        104.5,
+        142.4
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 31.2
+    },
+    "d_tri_wt_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tri_wt_val",
+      "locked": false,
+      "name": "Label: −24% Wt",
+      "opacity": 1,
+      "originMm": [
+        137.2,
+        144.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "−24% Wt"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_subtitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "fig_subtitle",
+      "locked": false,
+      "name": "Label: Enteroendocrine nutrient",
+      "opacity": 1,
+      "originMm": [
+        4,
+        12.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Enteroendocrine nutrient sensing, pancreatic β-cell GSIS, central–peripheral protection & agonist efficacy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9.5,
+      "id": "fig_title",
+      "locked": false,
+      "name": "Label: Multi-Organ Incretin Axi",
+      "opacity": 1,
+      "originMm": [
+        4,
+        8.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Multi-Organ Incretin Axis: GLP-1, GIP & Glucagon Receptor Integration"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_lumen_box",
+        "a_lumen_txt",
+        "a_kcell_l1",
+        "a_kcell",
+        "a_ent_l1",
+        "a_ent",
+        "a_lcell_l1",
+        "a_lcell",
+        "a_gip_box",
+        "a_gip_txt",
+        "a_dpp4",
+        "a_dpp4_l1",
+        "a_glp1_box",
+        "a_glp1_txt",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_c4"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Gut L/K-Cell Sensing",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 70,
+          "w": 81,
+          "x": 4,
+          "y": 16
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_ext1",
+        "b_ext2",
+        "b_glut2",
+        "b_glp1r",
+        "b_mem",
+        "b_mito",
+        "b_mito_l1",
+        "b_mito_l2",
+        "b_katp",
+        "b_katp_l1",
+        "b_katp_l2",
+        "b_camp",
+        "b_camp_l1",
+        "b_camp_l2",
+        "b_ins",
+        "b_ins_l1",
+        "b_ins_l2",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_c4",
+        "b_c5",
+        "b_foot_box",
+        "b_foot_txt"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: β-Cell GSIS",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 70,
+          "w": 81,
+          "x": 89,
+          "y": 16
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_cns_bg",
+        "c_hyp",
+        "c_hyp_l1",
+        "c_hyp_l2",
+        "c_nts",
+        "c_nts_l1",
+        "c_nts_l2",
+        "c_cns_link",
+        "c_fat",
+        "c_fat_l1",
+        "c_fat_l2",
+        "c_liv",
+        "c_liv_l1",
+        "c_liv_l2",
+        "c_hrt",
+        "c_hrt_l1",
+        "c_hrt_l2",
+        "c_kid",
+        "c_kid_l1",
+        "c_kid_l2",
+        "c_to_liv",
+        "c_to_hrt"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Multi-Organ Protection",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 72,
+          "w": 81,
+          "x": 4,
+          "y": 90
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_mono_ic",
+        "d_mono_lbl",
+        "d_mono_wt_bar",
+        "d_mono_wt_val",
+        "d_mono_lf_bar",
+        "d_mono_lf_val",
+        "d_mono_a1_bar",
+        "d_mono_a1_val",
+        "d_dual_ic",
+        "d_dual_lbl",
+        "d_dual_wt_bar",
+        "d_dual_wt_val",
+        "d_dual_lf_bar",
+        "d_dual_lf_val",
+        "d_dual_a1_bar",
+        "d_dual_a1_val",
+        "d_tri_ic",
+        "d_tri_lbl",
+        "d_tri_wt_bar",
+        "d_tri_wt_val",
+        "d_tri_lf_bar",
+        "d_tri_lf_val",
+        "d_tri_a1_bar",
+        "d_tri_a1_val",
+        "d_leg1_s",
+        "d_leg1_t",
+        "d_leg2_s",
+        "d_leg2_t",
+        "d_leg3_s",
+        "d_leg3_t"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Agonist Efficacy Comparison",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 72,
+          "w": 81,
+          "x": 89,
+          "y": 90
+        },
+        "labelPt": 12,
+        "letter": "D",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Multi-Organ GLP-1, GIP & Glucagon Receptor Incretin Axis"
+}

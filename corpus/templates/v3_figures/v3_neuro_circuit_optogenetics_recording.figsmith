@@ -1,0 +1,2579 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 150,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_aav_capsid": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_aav_capsid",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "AAV capsid by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ba79c91ce76b9b8b4d5728c580bc235deec3ab09c950b8bd2325d65d93e83260",
+      "sha256_raw": "c901d11349c29794f8c83625bce87c1d8fb6d9bd20aa2a23c0c2031479bf44e2",
+      "sha256_verbatim": "ba79c91ce76b9b8b4d5728c580bc235deec3ab09c950b8bd2325d65d93e83260",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AAV",
+        "capsid",
+        "icosahedral",
+        "parvovirus",
+        "vector"
+      ],
+      "title": "AAV capsid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_dev2_cell_state_manifold_geodesic": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_dev2_cell_state_manifold_geodesic",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Single-Cell Trajectory Manifold Geodesic by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "83407b96fd69a229982f4987e0be380a412fd7378acefe23b60c083c30b535f8",
+      "sha256_raw": "f6100d1afd0287a9b4fb3a4e4135013005ffb8619dd94a0508b695ad9f286fdb",
+      "sha256_verbatim": "83407b96fd69a229982f4987e0be380a412fd7378acefe23b60c083c30b535f8",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0030154",
+        "developmental biology",
+        "editorial",
+        "manifold",
+        "pseudotime",
+        "trajectory"
+      ],
+      "title": "Single-Cell Trajectory Manifold Geodesic",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_anion_channelrhodopsin_gtacr": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_anion_channelrhodopsin_gtacr",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Light-gated anion channelrhodopsin by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0d1aca0a9b478655fe5488795826670afd93b99f470c0ba11e80b8686bf5a4c5",
+      "sha256_raw": "991ed78133879baa552133fe200ccde8e5d665965f04943694a65c98001bc9b7",
+      "sha256_verbatim": "0d1aca0a9b478655fe5488795826670afd93b99f470c0ba11e80b8686bf5a4c5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ACR",
+        "anion channel",
+        "optogenetics",
+        "shunting inhibition"
+      ],
+      "title": "Light-gated anion channelrhodopsin",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_calcium_indicator_trace_dff": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_calcium_indicator_trace_dff",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Genetically encoded calcium indicator trace by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "8843447fb638ce3d60ff3a3b42302756e02d8d5a9fbc1dee856658a5bf2538e6",
+      "sha256_raw": "fc7b0b69dd8bb16d7c0a891fdcf92206c82f158e073236539664f2797d51058d",
+      "sha256_verbatim": "8843447fb638ce3d60ff3a3b42302756e02d8d5a9fbc1dee856658a5bf2538e6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GECI",
+        "calcium imaging",
+        "dF/F",
+        "fluorescence"
+      ],
+      "title": "Genetically encoded calcium indicator trace",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_channelrhodopsin2_blue_opsin": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_channelrhodopsin2_blue_opsin",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Channelrhodopsin-2 blue-light opsin by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "049382dcfe05e688b5e9aad00cfa5481e6294ddc9ed9a7a22666e0d5d275437b",
+      "sha256_raw": "e0266e3db0405b3813ce4eb9e54d0135019403f3067baf6e8fdcd77b4e66f8c4",
+      "sha256_verbatim": "049382dcfe05e688b5e9aad00cfa5481e6294ddc9ed9a7a22666e0d5d275437b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "473 nm",
+        "ChR2",
+        "depolarization",
+        "optogenetics"
+      ],
+      "title": "Channelrhodopsin-2 blue-light opsin",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_closed_loop_optogenetic_feedback": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_closed_loop_optogenetic_feedback",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Closed-loop real-time optogenetic trigger by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c8cbf284141ca74ad478022d5db0e7f0079043067083bb532c66ef769fdd337a",
+      "sha256_raw": "9360cfeccb1200922b744271b36daaa928f8708325cfb07815621910bdb52eff",
+      "sha256_verbatim": "c8cbf284141ca74ad478022d5db0e7f0079043067083bb532c66ef769fdd337a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "closed-loop",
+        "feedback",
+        "optogenetics",
+        "seizure"
+      ],
+      "title": "Closed-loop real-time optogenetic trigger",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_head_fixed_spherical_treadmill": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_head_fixed_spherical_treadmill",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Head-fixed virtual-reality treadmill wheel by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b772b519e3cb05e1f84e526e743c2434d233e534f40d47928876ded0b7bb1d3d",
+      "sha256_raw": "255a22220344a1ab0f36f072df8dfd575964319673022a241db42330c238774a",
+      "sha256_verbatim": "b772b519e3cb05e1f84e526e743c2434d233e534f40d47928876ded0b7bb1d3d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "head-fixed",
+        "navigation",
+        "treadmill",
+        "virtual reality"
+      ],
+      "title": "Head-fixed virtual-reality treadmill wheel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_high_density_silicon_probe": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_high_density_silicon_probe",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "High-density linear silicon probe by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1270b392f651941c2469d6c6982a68e47c83db46f22ce4a309e74cec4383532f",
+      "sha256_raw": "820920490d20c7653f8bcd08d38e2bccaedb05cb02cea08f7269e6eca45188f7",
+      "sha256_verbatim": "1270b392f651941c2469d6c6982a68e47c83db46f22ce4a309e74cec4383532f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "electrophysiology",
+        "linear shank",
+        "silicon probe",
+        "single-unit"
+      ],
+      "title": "High-density linear silicon probe",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_optic_fiber_cannula_implant": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_optic_fiber_cannula_implant",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Implanted optic fiber cannula by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2828678c4cf46ebdb0cc89efe9313894dd75cc950bd523e33eef56dca0873bd6",
+      "sha256_raw": "c06f7a8d3a17da47e2663ee20340b4a3f35d58f1acffad3f6ae69e731f353728",
+      "sha256_verbatim": "2828678c4cf46ebdb0cc89efe9313894dd75cc950bd523e33eef56dca0873bd6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cannula",
+        "ferrule",
+        "optic fiber",
+        "optogenetics"
+      ],
+      "title": "Implanted optic fiber cannula",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_optotagging_laser_spike_raster": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_optotagging_laser_spike_raster",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Optotagging light-evoked spike raster by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ced4953a23ab922def0ae9ad9be2ce9c5941d83114ce7bae8c30ab424bf7f388",
+      "sha256_raw": "ceee196a0b71f877ef97b5ea0df2fc0b235d35206e586b918e881bb57ee02bf2",
+      "sha256_verbatim": "ced4953a23ab922def0ae9ad9be2ce9c5941d83114ce7bae8c30ab424bf7f388",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ChR2",
+        "optotagging",
+        "photoidentification",
+        "raster"
+      ],
+      "title": "Optotagging light-evoked spike raster",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_stereotaxic_viral_injection_rig": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_stereotaxic_viral_injection_rig",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Stereotaxic AAV viral vector injection by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b5ed7064e9cb723a12c20634f8a8861de973233cfbc0a138309b7a5488968e1f",
+      "sha256_raw": "613381b81479c153c60fba8006eea002e64b10a8a3b80f4c394a7649963a1512",
+      "sha256_verbatim": "b5ed7064e9cb723a12c20634f8a8861de973233cfbc0a138309b7a5488968e1f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AAV",
+        "micropipette",
+        "stereotaxic",
+        "viral injection"
+      ],
+      "title": "Stereotaxic AAV viral vector injection",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_two_photon_cranial_window": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_two_photon_cranial_window",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Chronic two-photon cranial window by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a2d26946e01b99b111dbc278385416d1807d7d5ba512a8d1f1a15ca1d86546b1",
+      "sha256_raw": "69c0cae42fe8340a5174904f480028ed282bfa1f74a4b0087a3396e36d138de9",
+      "sha256_verbatim": "a2d26946e01b99b111dbc278385416d1807d7d5ba512a8d1f1a15ca1d86546b1",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "coverslip",
+        "cranial window",
+        "in vivo",
+        "two-photon"
+      ],
+      "title": "Chronic two-photon cranial window",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_calcium_gcamp_sensor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_calcium_gcamp_sensor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Genetically encoded calcium biosensor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2d6f817b4cfff6aa702a3a0a4261f8f53d763ea1a8477e399b02660db1eaa503",
+      "sha256_raw": "d432edcb1974717136d8766037a62c163a25f258bff11043419843b0af1415f8",
+      "sha256_verbatim": "2d6f817b4cfff6aa702a3a0a4261f8f53d763ea1a8477e399b02660db1eaa503",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "biosensor",
+        "calcium",
+        "indicator"
+      ],
+      "title": "Genetically encoded calcium biosensor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_neuro_circuit_optogenetics_recording",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_aav": {
+      "creditIds": [
+        "fs_ed_aav_capsid"
+      ],
+      "iconId": "fs_ed_aav_capsid",
+      "id": "a_aav",
+      "locked": false,
+      "name": "AAV-DIO viral capsid",
+      "opacity": 1,
+      "originMm": [
+        33.5,
+        30.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 59.5,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Viral targeting box",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        11.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rig",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Stereotaxic infusion",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_aav",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "bendMm": -4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_aav",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "ChR2 expression",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_chr2",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_aav",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "GtACR expression",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gtacr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "bendMm": 4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_aav",
+        "port": "east"
+      },
+      "id": "a_c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "GCaMP8s expression",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gcamp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_chr2": {
+      "creditIds": [
+        "fs_ed_neu_channelrhodopsin2_blue_opsin"
+      ],
+      "iconId": "fs_ed_neu_channelrhodopsin2_blue_opsin",
+      "id": "a_chr2",
+      "locked": false,
+      "name": "ChR2 excitatory opsin",
+      "opacity": 1,
+      "originMm": [
+        58,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_gcamp": {
+      "creditIds": [
+        "fs_ed_sig_calcium_gcamp_sensor"
+      ],
+      "iconId": "fs_ed_sig_calcium_gcamp_sensor",
+      "id": "a_gcamp",
+      "locked": false,
+      "name": "GCaMP8s Ca2+ sensor",
+      "opacity": 1,
+      "originMm": [
+        58,
+        50
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_gtacr": {
+      "creditIds": [
+        "fs_ed_neu_anion_channelrhodopsin_gtacr"
+      ],
+      "iconId": "fs_ed_neu_anion_channelrhodopsin_gtacr",
+      "id": "a_gtacr",
+      "locked": false,
+      "name": "GtACR inhibitory opsin",
+      "opacity": 1,
+      "originMm": [
+        58,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_l_aav": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_aav",
+      "locked": false,
+      "name": "Label: AAV-DIO",
+      "opacity": 1,
+      "originMm": [
+        40.5,
+        51
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "AAV-DIO"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_chr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_chr",
+      "locked": false,
+      "name": "Label: ChR2",
+      "opacity": 1,
+      "originMm": [
+        73,
+        19.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "ChR2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_gca": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_gca",
+      "locked": false,
+      "name": "Label: GCaMP8s",
+      "opacity": 1,
+      "originMm": [
+        73,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#00664B",
+          "italic": false,
+          "text": "GCaMP8s"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_gta": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_gta",
+      "locked": false,
+      "name": "Label: GtACR",
+      "opacity": 1,
+      "originMm": [
+        73,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "GtACR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_rig": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_rig",
+      "locked": false,
+      "name": "Label: Stereotaxic",
+      "opacity": 1,
+      "originMm": [
+        16.25,
+        51
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Stereotaxic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_rig": {
+      "creditIds": [
+        "fs_ed_neu_stereotaxic_viral_injection_rig"
+      ],
+      "iconId": "fs_ed_neu_stereotaxic_viral_injection_rig",
+      "id": "a_rig",
+      "locked": false,
+      "name": "Stereotaxic AAV injection",
+      "opacity": 1,
+      "originMm": [
+        8,
+        29
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16.5
+    },
+    "a_s_chr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s_chr",
+      "locked": false,
+      "name": "Label: 473 nm",
+      "opacity": 1,
+      "originMm": [
+        73,
+        24.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "473 nm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s_gca": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s_gca",
+      "locked": false,
+      "name": "Label: Ca2+ ΔF/F",
+      "opacity": 1,
+      "originMm": [
+        73,
+        60.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Ca"
+        },
+        {
+          "baseline": "super",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "2+"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": " ΔF/F"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s_gta": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s_gta",
+      "locked": false,
+      "name": "Label: Cl- inhib.",
+      "opacity": 1,
+      "originMm": [
+        73,
+        42.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Cl"
+        },
+        {
+          "baseline": "super",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "−"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": " inhib."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Viral opsin & GCaMP circ",
+      "opacity": 1,
+      "originMm": [
+        11,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Viral opsin & GCaMP circuit targeting"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_2p": {
+      "creditIds": [
+        "fs_ed_neu_two_photon_cranial_window"
+      ],
+      "iconId": "fs_ed_neu_two_photon_cranial_window",
+      "id": "b_2p",
+      "locked": false,
+      "name": "2-photon cranial window",
+      "opacity": 1,
+      "originMm": [
+        157,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 59.5,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "In vivo recording rig box",
+      "opacity": 1,
+      "originMm": [
+        95,
+        11.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "b_c1": {
+      "badge": "473 nm",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_fiber",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Optical stimulation",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_rig",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "384 ch",
+      "bendMm": -4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rig",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Silicon probe spikes",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_npx",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "badge": "920 nm",
+      "bendMm": 4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rig",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "2-photon Ca2+ imaging",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_2p",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_e_384": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_384",
+      "locked": false,
+      "name": "Label: 384 ch",
+      "opacity": 1,
+      "originMm": [
+        148,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005282",
+          "italic": true,
+          "text": "384 ch"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e_473": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_473",
+      "locked": false,
+      "name": "Label: 473 nm",
+      "opacity": 1,
+      "originMm": [
+        120,
+        32.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005282",
+          "italic": true,
+          "text": "473 nm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e_920": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_920",
+      "locked": false,
+      "name": "Label: 920 nm",
+      "opacity": 1,
+      "originMm": [
+        148,
+        53.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#9A4E00",
+          "italic": true,
+          "text": "920 nm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_fiber": {
+      "creditIds": [
+        "fs_ed_neu_optic_fiber_cannula_implant"
+      ],
+      "iconId": "fs_ed_neu_optic_fiber_cannula_implant",
+      "id": "b_fiber",
+      "locked": false,
+      "name": "Optic fiber cannula",
+      "opacity": 1,
+      "originMm": [
+        99,
+        28
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_l_2p": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_2p",
+      "locked": false,
+      "name": "Label: 2P imaging",
+      "opacity": 1,
+      "originMm": [
+        164.25,
+        64.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "2P imaging"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_fib": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_fib",
+      "locked": false,
+      "name": "Label: Optic fiber",
+      "opacity": 1,
+      "originMm": [
+        106.5,
+        49
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Optic fiber"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_npx": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_npx",
+      "locked": false,
+      "name": "Label: Silicon probe",
+      "opacity": 1,
+      "originMm": [
+        164.25,
+        35.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#00664B",
+          "italic": false,
+          "text": "Silicon probe"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_rig": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_rig",
+      "locked": false,
+      "name": "Label: Head-fixed VR",
+      "opacity": 1,
+      "originMm": [
+        135,
+        50.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Head-fixed VR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_npx": {
+      "creditIds": [
+        "fs_ed_neu_high_density_silicon_probe"
+      ],
+      "iconId": "fs_ed_neu_high_density_silicon_probe",
+      "id": "b_npx",
+      "locked": false,
+      "name": "High-Density Silicon Probe",
+      "opacity": 1,
+      "originMm": [
+        157,
+        15.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "b_rig": {
+      "creditIds": [
+        "fs_ed_neu_head_fixed_spherical_treadmill"
+      ],
+      "iconId": "fs_ed_neu_head_fixed_spherical_treadmill",
+      "id": "b_rig",
+      "locked": false,
+      "name": "Head-fixed VR treadmill",
+      "opacity": 1,
+      "originMm": [
+        126,
+        26.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: In vivo optogenetics, si",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "In vivo optogenetics, silicon probe & 2P"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 58.5,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Neural dynamics analysis box",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        85
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "c_c1": {
+      "badge": "PCA",
+      "bendMm": -3,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_rast",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Population dimensionality reduction",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_man",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "badge": "GPFA",
+      "bendMm": 3.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_psth",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Latent trajectory decoding",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_man",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_e_gpfa": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_e_gpfa",
+      "locked": false,
+      "name": "Label: GPFA",
+      "opacity": 1,
+      "originMm": [
+        44,
+        125
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4E00",
+          "italic": false,
+          "text": "GPFA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_e_pca": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_e_pca",
+      "locked": false,
+      "name": "Label: PCA",
+      "opacity": 1,
+      "originMm": [
+        42.5,
+        100.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "PCA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l_m": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_m",
+      "locked": false,
+      "name": "Label: Latent manifold",
+      "opacity": 1,
+      "originMm": [
+        67.5,
+        93
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Latent manifold"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l_p": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_p",
+      "locked": false,
+      "name": "Label: PSTH / ΔF/F",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        140.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#00664B",
+          "italic": false,
+          "text": "PSTH / ΔF/F"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l_r": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_r",
+      "locked": false,
+      "name": "Label: Spike raster",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        90
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Spike raster"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_man": {
+      "creditIds": [
+        "fs_ed_dev2_cell_state_manifold_geodesic"
+      ],
+      "iconId": "fs_ed_dev2_cell_state_manifold_geodesic",
+      "id": "c_man",
+      "locked": false,
+      "name": "Latent neural state manifold",
+      "opacity": 1,
+      "originMm": [
+        55.5,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 24
+    },
+    "c_psth": {
+      "creditIds": [
+        "fs_ed_neu_calcium_indicator_trace_dff"
+      ],
+      "iconId": "fs_ed_neu_calcium_indicator_trace_dff",
+      "id": "c_psth",
+      "locked": false,
+      "name": "Peri-stimulus firing & dF/F trace",
+      "opacity": 1,
+      "originMm": [
+        9.5,
+        118
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "c_rast": {
+      "creditIds": [
+        "fs_ed_neu_optotagging_laser_spike_raster"
+      ],
+      "iconId": "fs_ed_neu_optotagging_laser_spike_raster",
+      "id": "c_rast",
+      "locked": false,
+      "name": "Laser-aligned spike raster",
+      "opacity": 1,
+      "originMm": [
+        9.5,
+        92.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "c_s_m": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s_m",
+      "locked": false,
+      "name": "Label: Stim vs baseline traject",
+      "opacity": 1,
+      "originMm": [
+        67.5,
+        138
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Stim vs baseline trajectory"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Spike raster, PSTH & lat",
+      "opacity": 1,
+      "originMm": [
+        11,
+        81
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Spike raster, PSTH & latent manifold"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bar_chr": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 29.571,
+      "id": "d_bar_chr",
+      "kind": "rect",
+      "locked": false,
+      "name": "chr bar",
+      "opacity": 1,
+      "originMm": [
+        143,
+        99.429
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "d_bar_gta": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 17.036,
+      "id": "d_bar_gta",
+      "kind": "rect",
+      "locked": false,
+      "name": "gta bar",
+      "opacity": 1,
+      "originMm": [
+        161,
+        111.964
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "d_bar_off": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 24.429,
+      "id": "d_bar_off",
+      "kind": "rect",
+      "locked": false,
+      "name": "off bar",
+      "opacity": 1,
+      "originMm": [
+        125,
+        104.571
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10
+    },
+    "d_chance": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_chance",
+      "kind": "line",
+      "locked": false,
+      "name": "50% chance level",
+      "opacity": 1,
+      "originMm": [
+        121,
+        112.929
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#64748B",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "d_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_foot",
+      "locked": false,
+      "name": "Label: Choice accuracy (%; dash",
+      "opacity": 1,
+      "originMm": [
+        148,
+        141.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Choice accuracy (%; dashed = 50% chance)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l_loop": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l_loop",
+      "locked": false,
+      "name": "Label: Closed-loop",
+      "opacity": 1,
+      "originMm": [
+        103.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Closed-loop"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_loop": {
+      "creditIds": [
+        "fs_ed_neu_closed_loop_optogenetic_feedback"
+      ],
+      "iconId": "fs_ed_neu_closed_loop_optogenetic_feedback",
+      "id": "d_loop",
+      "locked": false,
+      "name": "Closed-loop optogenetic trigger",
+      "opacity": 1,
+      "originMm": [
+        96,
+        96
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_plot_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 36,
+      "id": "d_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Behavior readout frame",
+      "opacity": 1,
+      "originMm": [
+        121,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "d_s_loop": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_s_loop",
+      "locked": false,
+      "name": "Label: <5 ms",
+      "opacity": 1,
+      "originMm": [
+        103.5,
+        121.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "<5 ms"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Causal perturbation & cl",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        81
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Causal perturbation & closed-loop readout"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v_chr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v_chr",
+      "locked": false,
+      "name": "Label: 92%",
+      "opacity": 1,
+      "originMm": [
+        148,
+        97.929
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "92%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v_gta": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v_gta",
+      "locked": false,
+      "name": "Label: 53%",
+      "opacity": 1,
+      "originMm": [
+        166,
+        110.464
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "53%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v_off": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v_off",
+      "locked": false,
+      "name": "Label: 76%",
+      "opacity": 1,
+      "originMm": [
+        130,
+        103.071
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "76%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Condition x-axis",
+      "opacity": 1,
+      "originMm": [
+        121,
+        129
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "d_xl_chr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_chr",
+      "locked": false,
+      "name": "Label: ChR2",
+      "opacity": 1,
+      "originMm": [
+        148,
+        134.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "ChR2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl_gta": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_gta",
+      "locked": false,
+      "name": "Label: GtACR",
+      "opacity": 1,
+      "originMm": [
+        166,
+        134.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "GtACR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl_off": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_off",
+      "locked": false,
+      "name": "Label: OFF",
+      "opacity": 1,
+      "originMm": [
+        130,
+        134.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#475569",
+          "italic": false,
+          "text": "OFF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 36,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Accuracy y-axis",
+      "opacity": 1,
+      "originMm": [
+        121,
+        93
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_yt_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        119.5,
+        129.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_100",
+      "locked": false,
+      "name": "Label: 100",
+      "opacity": 1,
+      "originMm": [
+        119.5,
+        98.357
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_50",
+      "locked": false,
+      "name": "Label: 50",
+      "opacity": 1,
+      "originMm": [
+        119.5,
+        113.929
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_rig",
+        "a_aav",
+        "a_chr2",
+        "a_gtacr",
+        "a_gcamp",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_c4",
+        "a_title",
+        "a_l_rig",
+        "a_l_aav",
+        "a_l_chr",
+        "a_s_chr",
+        "a_l_gta",
+        "a_s_gta",
+        "a_l_gca",
+        "a_s_gca"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Stereotaxic viral delivery",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_fiber",
+        "b_rig",
+        "b_npx",
+        "b_2p",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_title",
+        "b_e_473",
+        "b_e_384",
+        "b_e_920",
+        "b_l_fib",
+        "b_l_rig",
+        "b_l_npx",
+        "b_l_2p"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: In vivo multimodal recording",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_rast",
+        "c_psth",
+        "c_man",
+        "c_c1",
+        "c_c2",
+        "c_title",
+        "c_l_r",
+        "c_l_p",
+        "c_e_pca",
+        "c_e_gpfa",
+        "c_l_m",
+        "c_s_m"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Neural population manifold",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 4,
+          "y": 77
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_loop",
+        "d_plot_bg",
+        "d_chance",
+        "d_xaxis",
+        "d_yaxis",
+        "d_bar_off",
+        "d_bar_chr",
+        "d_bar_gta",
+        "d_title",
+        "d_l_loop",
+        "d_s_loop",
+        "d_yt_100",
+        "d_yt_50",
+        "d_yt_0",
+        "d_v_off",
+        "d_v_chr",
+        "d_v_gta",
+        "d_xl_off",
+        "d_xl_chr",
+        "d_xl_gta",
+        "d_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Causal behavioral readout",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 77
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Optogenetic Circuit Targeting, In Vivo Electrophysiology/2P Imaging & Closed-Loop Perturbation"
+}

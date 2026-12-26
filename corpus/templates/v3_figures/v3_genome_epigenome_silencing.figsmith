@@ -1,0 +1,2385 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 134,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_epi_cpg_island_hypermethylated": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_cpg_island_hypermethylated",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Hypermethylated silenced CpG island by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "107f850c666e544898e97987ec3e1c8729436477ca7e7148821c45460c8568b5",
+      "sha256_raw": "aaccac86bc5e384312cde84ca5028dfc246e5ed9b41576bbd3d7b515b88a4293",
+      "sha256_verbatim": "107f850c666e544898e97987ec3e1c8729436477ca7e7148821c45460c8568b5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cpg",
+        "hypermethylated",
+        "island"
+      ],
+      "title": "Hypermethylated silenced CpG island",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_cpg_island_unmethylated": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_cpg_island_unmethylated",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Unmethylated CpG island promoter by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "17ca011e3b2ba6f2c7725333a1913fceb3a0525b4c92df2897a69fdda39b97f4",
+      "sha256_raw": "c234d548c623907af80adf32d4b1a3a66d16d4c75ab7edb1a16eb4421f9a819a",
+      "sha256_verbatim": "17ca011e3b2ba6f2c7725333a1913fceb3a0525b4c92df2897a69fdda39b97f4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cpg",
+        "island",
+        "unmethylated"
+      ],
+      "title": "Unmethylated CpG island promoter",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_crisproff_epigenetic_silencer": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_crisproff_epigenetic_silencer",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CRISPRoff heritable epigenetic silencer by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "55d9ec425712acae090f2884fdfdfaa9cef73698b75aac7a76f2eaf5d3778770",
+      "sha256_raw": "39122da372add0453f429865ce8041f19d47dea33c0c37bfc8f0dd98f2342715",
+      "sha256_verbatim": "55d9ec425712acae090f2884fdfdfaa9cef73698b75aac7a76f2eaf5d3778770",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "crisproff",
+        "epigenetic",
+        "silencer"
+      ],
+      "title": "CRISPRoff heritable epigenetic silencer",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_crispron_epigenetic_reactivate": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_crispron_epigenetic_reactivate",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CRISPRon demethylation reactivator by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6db1ea079444d85bfdc6f6f85e4f6988f84e3fadb54102b49467e74406cdba0b",
+      "sha256_raw": "b3918b127fd41319010f6d749e17f351fb9b9b2f561a207db41e8f637fd7c142",
+      "sha256_verbatim": "6db1ea079444d85bfdc6f6f85e4f6988f84e3fadb54102b49467e74406cdba0b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "crispron",
+        "epigenetic",
+        "reactivate"
+      ],
+      "title": "CRISPRon demethylation reactivator",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_dnmt1_maintenance_clamp": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_dnmt1_maintenance_clamp",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "DNMT1 maintenance methyltransferase by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7f3c9c49549d35f2a4e18d0640f464e5d9b253a744c1318767c96f0649dc60a4",
+      "sha256_raw": "5a3ae5a9bec3dc448d33d5105ced44f7bf701e327c7f81ae4d2920d434c5ea95",
+      "sha256_verbatim": "7f3c9c49549d35f2a4e18d0640f464e5d9b253a744c1318767c96f0649dc60a4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "clamp",
+        "dnmt1",
+        "maintenance"
+      ],
+      "title": "DNMT1 maintenance methyltransferase",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_euchromatin_open_fiber": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_euchromatin_open_fiber",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Open euchromatin fiber by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a60ee168cc4f64500ea1506b1d547b4f04902f7006f582afa27b203077ece402",
+      "sha256_raw": "6176d875cde0bfec6f306e22215c2fc1f8091021fc4e1d82811352e49773cb18",
+      "sha256_verbatim": "a60ee168cc4f64500ea1506b1d547b4f04902f7006f582afa27b203077ece402",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "euchromatin",
+        "fiber",
+        "open"
+      ],
+      "title": "Open euchromatin fiber",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_heterochromatin_compact": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_heterochromatin_compact",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Compact heterochromatin fiber by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "70073592c6b7fa81a1536d2359f97e35d870c094c14ebbaac828153bc70bf47e",
+      "sha256_raw": "e6edd718590bfc179c02ddd3408b4f4d366737a3b509112b4e6e34c6dfae6de6",
+      "sha256_verbatim": "70073592c6b7fa81a1536d2359f97e35d870c094c14ebbaac828153bc70bf47e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "compact",
+        "heterochromatin"
+      ],
+      "title": "Compact heterochromatin fiber",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_histone_h3k9me3_silencing": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_histone_h3k9me3_silencing",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "H3K9me3 heterochromatin mark by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "68f30f76dc9b5b08f8bf185f5b478c19f5c92c4cdb10c7db3040cfeb4cf04386",
+      "sha256_raw": "c1855184166612cbdfc002ce1f2259cc5dac442f68af70872faacd561e2db213",
+      "sha256_verbatim": "68f30f76dc9b5b08f8bf185f5b478c19f5c92c4cdb10c7db3040cfeb4cf04386",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "h3k9me3",
+        "histone",
+        "silencing"
+      ],
+      "title": "H3K9me3 heterochromatin mark",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_tet1_dioxygenase_demethyl": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_tet1_dioxygenase_demethyl",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TET1 5mC dioxygenase by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2090ee756710bd72f672c555ec5cb462a6fb977275f313b502d923a5a68ff006",
+      "sha256_raw": "3bf16dfcf7ef45bc3d9984abd7c52a2751bcced7bbca7705347e0a0cbe0f1fcd",
+      "sha256_verbatim": "2090ee756710bd72f672c555ec5cb462a6fb977275f313b502d923a5a68ff006",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "demethyl",
+        "dioxygenase",
+        "tet1"
+      ],
+      "title": "TET1 5mC dioxygenase",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_genome_epigenome_silencing",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Cell Chromatin Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ic_off",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ic_cpg",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c1_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_c1_lbl",
+      "locked": false,
+      "name": "Label: 5mC + KRAB",
+      "opacity": 1,
+      "originMm": [
+        43.5,
+        27.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "5mC + KRAB"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_c2": {
+      "bendMm": -3.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ic_cpg",
+        "port": "south"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_dna",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 52,
+      "id": "a_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A compartment",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        12
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80
+    },
+    "a_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "a_dna",
+      "locked": false,
+      "name": "Promoter CpG DNA duplex",
+      "opacity": 1,
+      "originMm": [
+        11,
+        49
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              20.13,
+              0
+            ],
+            "c2": [
+              40.87,
+              0
+            ],
+            "end": [
+              61,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "#0077BB",
+        "#EE7733"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "a_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_foot",
+      "locked": false,
+      "name": "Label: Zero DNA sequence cut · ",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        60
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Zero DNA sequence cut · Transient mRNA delivery"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ic_cpg": {
+      "creditIds": [
+        "fs_ed_epi_cpg_island_unmethylated"
+      ],
+      "iconId": "fs_ed_epi_cpg_island_unmethylated",
+      "id": "a_ic_cpg",
+      "locked": false,
+      "name": "Unmethylated CpG Island Promoter",
+      "opacity": 1,
+      "originMm": [
+        60,
+        22.8
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_ic_off": {
+      "creditIds": [
+        "fs_ed_epi_crisproff_epigenetic_silencer"
+      ],
+      "iconId": "fs_ed_epi_crisproff_epigenetic_silencer",
+      "id": "a_ic_off",
+      "locked": false,
+      "name": "CRISPRoff (DNMT3A/3L-dCas9-KRAB)",
+      "opacity": 1,
+      "originMm": [
+        13,
+        22.8
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_lbl1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl1",
+      "locked": false,
+      "name": "Label: dCas9–DNMT3A/3L",
+      "opacity": 1,
+      "originMm": [
+        20,
+        16.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "dCas9–DNMT3A/3L"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl2",
+      "locked": false,
+      "name": "Label: CpG Island",
+      "opacity": 1,
+      "originMm": [
+        67,
+        16.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "CpG Island"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_sub1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sub1",
+      "locked": false,
+      "name": "Label: + KRAB (72 h pulse)",
+      "opacity": 1,
+      "originMm": [
+        20,
+        20.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "+ KRAB (72 h pulse)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_sub2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sub2",
+      "locked": false,
+      "name": "Label: De novo 5mC",
+      "opacity": 1,
+      "originMm": [
+        67,
+        20.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "De novo 5mC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: CRISPRoff transient CpG ",
+      "opacity": 1,
+      "originMm": [
+        12,
+        9.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "CRISPRoff transient CpG recruitment"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_m",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "b_ic_h3",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_h3",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "b_ic_het",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_het",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "b_ic_dnmt1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 52,
+      "id": "b_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B compartment",
+      "opacity": 1,
+      "originMm": [
+        89.5,
+        12
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80
+    },
+    "b_ic_dnmt1": {
+      "creditIds": [
+        "fs_ed_epi_dnmt1_maintenance_clamp"
+      ],
+      "iconId": "fs_ed_epi_dnmt1_maintenance_clamp",
+      "id": "b_ic_dnmt1",
+      "locked": false,
+      "name": "DNMT1 Mitotic Maintenance",
+      "opacity": 1,
+      "originMm": [
+        154,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ic_h3": {
+      "creditIds": [
+        "fs_ed_epi_histone_h3k9me3_silencing"
+      ],
+      "iconId": "fs_ed_epi_histone_h3k9me3_silencing",
+      "id": "b_ic_h3",
+      "locked": false,
+      "name": "H3K9me3 Nucleosome Array",
+      "opacity": 1,
+      "originMm": [
+        113.5,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ic_het": {
+      "creditIds": [
+        "fs_ed_epi_heterochromatin_compact"
+      ],
+      "iconId": "fs_ed_epi_heterochromatin_compact",
+      "id": "b_ic_het",
+      "locked": false,
+      "name": "Compact Heterochromatin",
+      "opacity": 1,
+      "originMm": [
+        134,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ic_m": {
+      "creditIds": [
+        "fs_ed_epi_cpg_island_hypermethylated"
+      ],
+      "iconId": "fs_ed_epi_cpg_island_hypermethylated",
+      "id": "b_ic_m",
+      "locked": false,
+      "name": "Hypermethylated CpG",
+      "opacity": 1,
+      "originMm": [
+        93,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: 5mC CpG",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "5mC CpG"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: H3K9me3",
+      "opacity": 1,
+      "originMm": [
+        120,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#5B2D8B",
+          "italic": false,
+          "text": "H3K9me3"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: HP1α",
+      "opacity": 1,
+      "originMm": [
+        140.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "HP1α"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l4",
+      "locked": false,
+      "name": "Label: DNMT1",
+      "opacity": 1,
+      "originMm": [
+        160.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "DNMT1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p1",
+      "locked": false,
+      "name": "Label: Self-reinforcing 5mC ↔ H",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        47.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Self-reinforcing 5mC ↔ H3K9me3 loop"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p2",
+      "locked": false,
+      "name": "Label: Maintained >450 mitoses ",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        53
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Maintained >450 mitoses after pulse loss"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 15,
+      "id": "b_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Mitotic inheritance summary",
+      "opacity": 1,
+      "originMm": [
+        95.5,
+        41.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#5B2D8B",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 68
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Heterochromatin spread &",
+      "opacity": 1,
+      "originMm": [
+        97,
+        9.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Heterochromatin spread & inheritance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_on",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_tet",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_tet",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_eu",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c3": {
+      "bendMm": -3.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_eu",
+        "port": "south"
+      },
+      "id": "c_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "c_dna",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 52,
+      "id": "c_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C compartment",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        77
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80
+    },
+    "c_dna": {
+      "amplitudeMm": 2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "c_dna",
+      "locked": false,
+      "name": "Reactivated promoter DNA",
+      "opacity": 1,
+      "originMm": [
+        11,
+        113.5
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              20.13,
+              0
+            ],
+            "c2": [
+              40.87,
+              0
+            ],
+            "end": [
+              61,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "#0077BB",
+        "#EE7733"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "c_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_foot",
+      "locked": false,
+      "name": "Label: Full reversible transcri",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        125
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Full reversible transcriptional restoration"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ic_eu": {
+      "creditIds": [
+        "fs_ed_epi_euchromatin_open_fiber"
+      ],
+      "iconId": "fs_ed_epi_euchromatin_open_fiber",
+      "id": "c_ic_eu",
+      "locked": false,
+      "name": "Open Euchromatin Fiber",
+      "opacity": 1,
+      "originMm": [
+        66.2,
+        85.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_ic_on": {
+      "creditIds": [
+        "fs_ed_epi_crispron_epigenetic_reactivate"
+      ],
+      "iconId": "fs_ed_epi_crispron_epigenetic_reactivate",
+      "id": "c_ic_on",
+      "locked": false,
+      "name": "CRISPRon (TET1-dCas9 + VP64)",
+      "opacity": 1,
+      "originMm": [
+        9.2,
+        85.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_ic_tet": {
+      "creditIds": [
+        "fs_ed_epi_tet1_dioxygenase_demethyl"
+      ],
+      "iconId": "fs_ed_epi_tet1_dioxygenase_demethyl",
+      "id": "c_ic_tet",
+      "locked": false,
+      "name": "TET1 5mC-to-5hmC Erasure",
+      "opacity": 1,
+      "originMm": [
+        37.8,
+        85.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: TET1 + VP64",
+      "opacity": 1,
+      "originMm": [
+        16,
+        82.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "TET1 + VP64"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: 5mC → 5hmC",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        82.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "5mC → 5hmC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Pol II ON",
+      "opacity": 1,
+      "originMm": [
+        73,
+        82.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "Pol II ON"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: CRISPRon demethylation &",
+      "opacity": 1,
+      "originMm": [
+        12,
+        74.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "CRISPRon demethylation & reactivation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_be_d0": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 30,
+      "id": "d_be_d0",
+      "kind": "rect",
+      "locked": false,
+      "name": "D0 expression",
+      "opacity": 1,
+      "originMm": [
+        106.8,
+        86.5
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_be_d14": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.2,
+      "id": "d_be_d14",
+      "kind": "rect",
+      "locked": false,
+      "name": "D14 expression",
+      "opacity": 1,
+      "originMm": [
+        119,
+        115.3
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_be_d180": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.5,
+      "id": "d_be_d180",
+      "kind": "rect",
+      "locked": false,
+      "name": "D180 expression",
+      "opacity": 1,
+      "originMm": [
+        143.4,
+        115
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_be_d60": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1,
+      "id": "d_be_d60",
+      "kind": "rect",
+      "locked": false,
+      "name": "D60 expression",
+      "opacity": 1,
+      "originMm": [
+        131.2,
+        115.5
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_be_on": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 27.6,
+      "id": "d_be_on",
+      "kind": "rect",
+      "locked": false,
+      "name": "+ON expression",
+      "opacity": 1,
+      "originMm": [
+        155.6,
+        88.9
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_bo_d14": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.8,
+      "id": "d_bo_d14",
+      "kind": "rect",
+      "locked": false,
+      "name": "D14 off-target",
+      "opacity": 1,
+      "originMm": [
+        123.6,
+        115.7
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_bo_d180": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.8,
+      "id": "d_bo_d180",
+      "kind": "rect",
+      "locked": false,
+      "name": "D180 off-target",
+      "opacity": 1,
+      "originMm": [
+        148,
+        115.7
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_bo_d60": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.8,
+      "id": "d_bo_d60",
+      "kind": "rect",
+      "locked": false,
+      "name": "D60 off-target",
+      "opacity": 1,
+      "originMm": [
+        135.8,
+        115.7
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_bo_on": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.8,
+      "id": "d_bo_on",
+      "kind": "rect",
+      "locked": false,
+      "name": "+ON off-target",
+      "opacity": 1,
+      "originMm": [
+        160.2,
+        115.7
+      ],
+      "radiusMm": 0.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 52,
+      "id": "d_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D plot card",
+      "opacity": 1,
+      "originMm": [
+        89.5,
+        77
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80
+    },
+    "d_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_foot",
+      "locked": false,
+      "name": "Label: Durable >95% silencing (",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        126.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Durable >95% silencing (D180); <1.5% off-target"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_g100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g100",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 100%",
+      "opacity": 1,
+      "originMm": [
+        104,
+        86.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "d_g50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g50",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 50%",
+      "opacity": 1,
+      "originMm": [
+        104,
+        101.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "d_leg1_sw": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.5,
+      "id": "d_leg1_sw",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend target expr",
+      "opacity": 1,
+      "originMm": [
+        96,
+        79.2
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "d_leg1_tx": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg1_tx",
+      "locked": false,
+      "name": "Label: Target mRNA (%)",
+      "opacity": 1,
+      "originMm": [
+        100.8,
+        81.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Target mRNA (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg2_sw": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2.5,
+      "id": "d_leg2_sw",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend off-target",
+      "opacity": 1,
+      "originMm": [
+        134.5,
+        79.2
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "d_leg2_tx": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg2_tx",
+      "locked": false,
+      "name": "Label: Off-target Δ (%)",
+      "opacity": 1,
+      "originMm": [
+        139.3,
+        81.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Off-target Δ (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Silencing durability & s",
+      "opacity": 1,
+      "originMm": [
+        97,
+        74.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Silencing durability & specificity"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_d0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_d0",
+      "locked": false,
+      "name": "Label: D0",
+      "opacity": 1,
+      "originMm": [
+        111,
+        120.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "D0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_d14": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_d14",
+      "locked": false,
+      "name": "Label: D14",
+      "opacity": 1,
+      "originMm": [
+        123.2,
+        120.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "D14"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_d180": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_d180",
+      "locked": false,
+      "name": "Label: D180",
+      "opacity": 1,
+      "originMm": [
+        147.6,
+        120.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "D180"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_d60": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_d60",
+      "locked": false,
+      "name": "Label: D60",
+      "opacity": 1,
+      "originMm": [
+        135.4,
+        120.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "D60"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_on": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_on",
+      "locked": false,
+      "name": "Label: +ON",
+      "opacity": 1,
+      "originMm": [
+        159.8,
+        120.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "+ON"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        104,
+        116.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "d_y0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_y0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        102,
+        117.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_y100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_y100",
+      "locked": false,
+      "name": "Label: 100",
+      "opacity": 1,
+      "originMm": [
+        102,
+        87.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_y50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_y50",
+      "locked": false,
+      "name": "Label: 50",
+      "opacity": 1,
+      "originMm": [
+        102,
+        102.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 30,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        104,
+        86.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_card",
+        "a_lbl1",
+        "a_sub1",
+        "a_lbl2",
+        "a_sub2",
+        "a_ic_off",
+        "a_ic_cpg",
+        "a_dna",
+        "a_c1",
+        "a_c1_lbl",
+        "a_c2",
+        "a_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: CRISPRoff Recruitment",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 81,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          5.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_card",
+        "b_ic_m",
+        "b_ic_h3",
+        "b_ic_het",
+        "b_ic_dnmt1",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_l4",
+        "b_pill",
+        "b_p1",
+        "b_p2"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Heterochromatin Spreading",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 81,
+          "x": 89,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          5.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_card",
+        "c_l1",
+        "c_l2",
+        "c_l3",
+        "c_ic_on",
+        "c_ic_tet",
+        "c_ic_eu",
+        "c_dna",
+        "c_c1",
+        "c_c2",
+        "c_c3",
+        "c_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Reversible CRISPRon",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 81,
+          "x": 4,
+          "y": 69
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          5.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_title",
+        "d_card",
+        "d_leg1_sw",
+        "d_leg1_tx",
+        "d_leg2_sw",
+        "d_leg2_tx",
+        "d_g100",
+        "d_g50",
+        "d_yaxis",
+        "d_xaxis",
+        "d_y100",
+        "d_y50",
+        "d_y0",
+        "d_be_d0",
+        "d_x_d0",
+        "d_be_d14",
+        "d_bo_d14",
+        "d_x_d14",
+        "d_be_d60",
+        "d_bo_d60",
+        "d_x_d60",
+        "d_be_d180",
+        "d_bo_d180",
+        "d_x_d180",
+        "d_be_on",
+        "d_bo_on",
+        "d_x_on",
+        "d_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Durability & Specificity",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 81,
+          "x": 89,
+          "y": 69
+        },
+        "labelPt": 12,
+        "letter": "D",
+        "offsetMm": [
+          1.5,
+          5.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Heritable Epigenome Editing: CRISPRoff Silencing and Reversible CRISPRon Reactivation"
+}

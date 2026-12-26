@@ -1,0 +1,2908 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 136,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_atac_chip_tracks": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_atac_chip_tracks",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ATAC and ChIP tracks by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6338ca9c1ba42481d3767bc6166002bb80ec59075916ef607549d6133f9a5096",
+      "sha256_raw": "d0025a6df552e72b1b563108fa123560c3bd2f5554d84877ceb39d3008e47a83",
+      "sha256_verbatim": "6338ca9c1ba42481d3767bc6166002bb80ec59075916ef607549d6133f9a5096",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ATAC-seq",
+        "ChIP-seq",
+        "accessibility",
+        "chromatin",
+        "peaks"
+      ],
+      "title": "ATAC and ChIP tracks",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_biopsy_needle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_biopsy_needle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Core biopsy needle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bd2a3a8938c41115e3f0f883a96fc18b4de8101288a4f9ce8a3abc3bb442fde9",
+      "sha256_raw": "15200aca2458bed783e674cc375d0baa8628db4e5a9f707b73afdf74512f0c8c",
+      "sha256_verbatim": "bd2a3a8938c41115e3f0f883a96fc18b4de8101288a4f9ce8a3abc3bb442fde9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "biopsy",
+        "core",
+        "needle",
+        "pathology",
+        "specimen"
+      ],
+      "title": "Core biopsy needle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_droplet_microfluidic": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_droplet_microfluidic",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Droplet microfluidics by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2058f314b744a10ba89f7066cd7221887b022df123139b4e015f731dc4edd7cf",
+      "sha256_raw": "6569da0f522a45ce061d4cec06252378f0e55a1e231ad6fececf2142e3421927",
+      "sha256_verbatim": "2058f314b744a10ba89f7066cd7221887b022df123139b4e015f731dc4edd7cf",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "channel",
+        "droplet",
+        "emulsion",
+        "junction",
+        "microfluidics"
+      ],
+      "title": "Droplet microfluidics",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mrna_transcript": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mrna_transcript",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Messenger RNA by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
+      "sha256_raw": "c012a0196158a3a47ade4339540785be2ad4faf27ae3bacf373028e757d40716",
+      "sha256_verbatim": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "UTR",
+        "cap",
+        "mRNA",
+        "polyA",
+        "transcript"
+      ],
+      "title": "Messenger RNA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_nucleosome_chromatin": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_nucleosome_chromatin",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Nucleosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6742b7e1ec21f94aab80639828c7b76bdb4bae949cb9df49c6dca340ca143b4a",
+      "sha256_raw": "95110b49dafc91acdf15a0d44578a570d8063b5356564411d53f6d9dc3071ba2",
+      "sha256_verbatim": "6742b7e1ec21f94aab80639828c7b76bdb4bae949cb9df49c6dca340ca143b4a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "DNA",
+        "chromatin",
+        "epigenetics",
+        "histone",
+        "octamer"
+      ],
+      "title": "Nucleosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_multiome_joint_rna_atac": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_multiome_joint_rna_atac",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Single-cell joint RNA and ATAC multiome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b749bfb3b76171d31d6c8e988daa90ab7a6f3b8262d29d49f176801324e5784a",
+      "sha256_raw": "5bfbc95989ee00d853fd4a29417ad1ecb311302dd1688d79ffcef4385d6e34e9",
+      "sha256_verbatim": "b749bfb3b76171d31d6c8e988daa90ab7a6f3b8262d29d49f176801324e5784a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "joint",
+        "multiome",
+        "scATAC-seq",
+        "scRNA-seq"
+      ],
+      "title": "Single-cell joint RNA and ATAC multiome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_nuclei_isolation_prep": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_nuclei_isolation_prep",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Single-nucleus isolation with nuclear pores by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0181499638f6431be2a1d19f3a34ac4cc02c1ad782556c81b073d58111cc9289",
+      "sha256_raw": "2b71d349f9c9161b0d1f5529c68dfdffc1edc16351a7ec6053c0944ca756d96e",
+      "sha256_verbatim": "0181499638f6431be2a1d19f3a34ac4cc02c1ad782556c81b073d58111cc9289",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "isolation",
+        "nuclei",
+        "organelle",
+        "snRNA-seq"
+      ],
+      "title": "Single-nucleus isolation with nuclear pores",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_pseudotime_branching_tree": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_pseudotime_branching_tree",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Pseudotime branching differentiation tree by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0b16194ed097be3ffcf58a59a7b0969a9506dfdeb770cdd9b97981849a737b5f",
+      "sha256_raw": "eeae6a9d9b79af4a32333aa2ee8634b67abedfaee294b6274075447b348c3427",
+      "sha256_verbatim": "0b16194ed097be3ffcf58a59a7b0969a9506dfdeb770cdd9b97981849a737b5f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bifurcation",
+        "differentiation",
+        "pseudotime",
+        "trajectory"
+      ],
+      "title": "Pseudotime branching differentiation tree",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_regulon_activity_network": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_regulon_activity_network",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Single-cell regulon activity network by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7901fde75e9a4929b298371bbd75e932cc0b79b28082dd22987cab1c01ec0b25",
+      "sha256_raw": "5c34733469bf7441d7383089a270fcd38e6bc019b5530df381fcb9fa80db3d54",
+      "sha256_verbatim": "7901fde75e9a4929b298371bbd75e932cc0b79b28082dd22987cab1c01ec0b25",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GRN",
+        "SCENIC",
+        "TF-target",
+        "regulon"
+      ],
+      "title": "Single-cell regulon activity network",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_umap_cell_clusters": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_umap_cell_clusters",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "UMAP 2D cell-type embedding clusters by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6c01f096fa17832e4a395bbed402ed717295e8232e51cb407226c917dd6764de",
+      "sha256_raw": "d6ca17df4e34f1d3216ef3c7d1e2e58ed926a2c46d40347677876614667c0fad",
+      "sha256_verbatim": "6c01f096fa17832e4a395bbed402ed717295e8232e51cb407226c917dd6764de",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "UMAP",
+        "clusters",
+        "embedding",
+        "single-cell"
+      ],
+      "title": "UMAP 2D cell-type embedding clusters",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_scspatial_multiome_atlas",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Nature 2-Col Multiome Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "a_biopsy": {
+      "creditIds": [
+        "fs_ed_biopsy_needle"
+      ],
+      "iconId": "fs_ed_biopsy_needle",
+      "id": "a_biopsy",
+      "locked": false,
+      "name": "Fresh tissue biopsy",
+      "opacity": 1,
+      "originMm": [
+        8,
+        19
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_biopsy",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#233044",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_nuclei",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_nuclei",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#233044",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gem",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_gem",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_multi",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_foot_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 12,
+      "id": "a_foot_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Modality readout banner",
+      "opacity": 1,
+      "originMm": [
+        8,
+        49
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78
+    },
+    "a_foot_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_foot_t1",
+      "locked": false,
+      "name": "Label: Shared cell barcode (CBC",
+      "opacity": 1,
+      "originMm": [
+        47,
+        54
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Shared cell barcode (CBC): poly-dT mRNA + open chromatin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_foot_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_foot_t2",
+      "locked": false,
+      "name": "Label: 10,000 nuclei/lane · med",
+      "opacity": 1,
+      "originMm": [
+        47,
+        58.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "10,000 nuclei/lane · median 2,800 genes & 14k ATAC peaks"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_gem": {
+      "creditIds": [
+        "fs_ed_droplet_microfluidic"
+      ],
+      "iconId": "fs_ed_droplet_microfluidic",
+      "id": "a_gem",
+      "locked": false,
+      "name": "GEM droplet barcoding",
+      "opacity": 1,
+      "originMm": [
+        50,
+        19
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "a_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: Biopsy\nlysis",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Biopsy\nlysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: Nuclei +\nTn5 tag",
+      "opacity": 1,
+      "originMm": [
+        35.5,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Nuclei +\nTn5 tag"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: GEM bead\ncapture",
+      "opacity": 1,
+      "originMm": [
+        56.5,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "GEM bead\ncapture"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l4",
+      "locked": false,
+      "name": "Label: scRNA +\nscATAC",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "scRNA +\nscATAC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_multi": {
+      "creditIds": [
+        "fs_ed_omx_multiome_joint_rna_atac"
+      ],
+      "iconId": "fs_ed_omx_multiome_joint_rna_atac",
+      "id": "a_multi",
+      "locked": false,
+      "name": "Joint RNA and ATAC library",
+      "opacity": 1,
+      "originMm": [
+        71,
+        19
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_nuclei": {
+      "creditIds": [
+        "fs_ed_omx_nuclei_isolation_prep"
+      ],
+      "iconId": "fs_ed_omx_nuclei_isolation_prep",
+      "id": "a_nuclei",
+      "locked": false,
+      "name": "Intact nuclei isolation",
+      "opacity": 1,
+      "originMm": [
+        29,
+        19
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Tissue dissociation & jo",
+      "opacity": 1,
+      "originMm": [
+        12,
+        9.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Tissue dissociation & joint multiome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_atac": {
+      "creditIds": [
+        "fs_ed_atac_chip_tracks"
+      ],
+      "iconId": "fs_ed_atac_chip_tracks",
+      "id": "b_atac",
+      "locked": false,
+      "name": "ATAC peak pileup tracks",
+      "opacity": 1,
+      "originMm": [
+        125,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel background",
+      "opacity": 1,
+      "originMm": [
+        93.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "b_dna": {
+      "amplitudeMm": 2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "b_dna",
+      "locked": false,
+      "name": "Cis-regulatory chromatin B-DNA",
+      "opacity": 1,
+      "originMm": [
+        98,
+        54
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 9.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.08,
+              0
+            ],
+            "c2": [
+              50.92,
+              0
+            ],
+            "end": [
+              76,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "#0072B2",
+        "#E69F00"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "b_e1": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 7,
+      "id": "b_e1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Distal enhancer E1",
+      "opacity": 1,
+      "originMm": [
+        98,
+        40
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_e1_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e1_t",
+      "locked": false,
+      "name": "Label: Enh E1",
+      "opacity": 1,
+      "originMm": [
+        106,
+        44.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Enh E1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e2": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 7,
+      "id": "b_e2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Proximal enhancer E2",
+      "opacity": 1,
+      "originMm": [
+        124,
+        40
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_e2_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e2_t",
+      "locked": false,
+      "name": "Label: Enh E2",
+      "opacity": 1,
+      "originMm": [
+        132,
+        44.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Enh E2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "b_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel header",
+      "opacity": 1,
+      "originMm": [
+        93.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "b_locus": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_locus",
+      "locked": false,
+      "name": "Label: chr17q24 cis-regulatory ",
+      "opacity": 1,
+      "originMm": [
+        136,
+        62.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "chr17q24 cis-regulatory window (120 kb)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_loop1": {
+      "badge": "r=0.81",
+      "bendMm": -6,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_e1",
+        "port": "north"
+      },
+      "id": "b_loop1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#D55E00",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_tss",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_loop2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_e2",
+        "port": "east"
+      },
+      "id": "b_loop2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#233044",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_tss",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_mrna": {
+      "creditIds": [
+        "fs_ed_mrna_transcript"
+      ],
+      "iconId": "fs_ed_mrna_transcript",
+      "id": "b_mrna",
+      "locked": false,
+      "name": "Nascent mRNA transcript",
+      "opacity": 1,
+      "originMm": [
+        158,
+        16.4
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_nuc": {
+      "creditIds": [
+        "fs_ed_nucleosome_chromatin"
+      ],
+      "iconId": "fs_ed_nucleosome_chromatin",
+      "id": "b_nuc",
+      "locked": false,
+      "name": "Open chromatin nucleosome",
+      "opacity": 1,
+      "originMm": [
+        98,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "b_r_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_r_lbl",
+      "locked": false,
+      "name": "Label: r = 0.81",
+      "opacity": 1,
+      "originMm": [
+        135.5,
+        38
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "r = 0.81"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Chromatin accessibility ",
+      "opacity": 1,
+      "originMm": [
+        101,
+        9.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Chromatin accessibility & cis-linkage"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_tl1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_tl1",
+      "locked": false,
+      "name": "Label: Open peak",
+      "opacity": 1,
+      "originMm": [
+        104,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Open peak"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_tl2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_tl2",
+      "locked": false,
+      "name": "Label: H3K27ac/ATAC",
+      "opacity": 1,
+      "originMm": [
+        131,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "H3K27ac/ATAC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_tl3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_tl3",
+      "locked": false,
+      "name": "Label: SOX9 mRNA",
+      "opacity": 1,
+      "originMm": [
+        164,
+        30.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "SOX9 mRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_tss": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 7,
+      "id": "b_tss",
+      "kind": "rect",
+      "locked": false,
+      "name": "Gene promoter TSS",
+      "opacity": 1,
+      "originMm": [
+        156,
+        40
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 18
+    },
+    "b_tss_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_tss_t",
+      "locked": false,
+      "name": "Label: TSS",
+      "opacity": 1,
+      "originMm": [
+        165,
+        44.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#FFFFFF",
+          "italic": false,
+          "text": "TSS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ax_x": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ax_x",
+      "locked": false,
+      "name": "Label: WNN UMAP 1",
+      "opacity": 1,
+      "originMm": [
+        33,
+        129
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "WNN UMAP 1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ax_y": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ax_y",
+      "locked": false,
+      "name": "Label: UMAP 2",
+      "opacity": 1,
+      "originMm": [
+        10,
+        86.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#475569",
+          "italic": false,
+          "text": "UMAP 2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        70.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "c_cl_cyc": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 10,
+      "id": "c_cl_cyc",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Cycling transit cluster",
+      "opacity": 1,
+      "originMm": [
+        22,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_cl_cyc_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cl_cyc_t",
+      "locked": false,
+      "name": "Label: Cyc",
+      "opacity": 1,
+      "originMm": [
+        29,
+        97.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Cyc"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_cl_mat": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 10,
+      "id": "c_cl_mat",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Mature absorptive cluster",
+      "opacity": 1,
+      "originMm": [
+        41,
+        109
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_cl_mat_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cl_mat_t",
+      "locked": false,
+      "name": "Label: Mat",
+      "opacity": 1,
+      "originMm": [
+        48,
+        115.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Mat"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_cl_prog": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 10,
+      "id": "c_cl_prog",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Progenitor cluster",
+      "opacity": 1,
+      "originMm": [
+        11,
+        108
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_cl_prog_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cl_prog_t",
+      "locked": false,
+      "name": "Label: Prog",
+      "opacity": 1,
+      "originMm": [
+        18,
+        114.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Prog"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_cl_sec": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 10,
+      "id": "c_cl_sec",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Secretory lineage cluster",
+      "opacity": 1,
+      "originMm": [
+        41,
+        84.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#8B7ACC",
+      "strokePt": 1.1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_cl_sec_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cl_sec_t",
+      "locked": false,
+      "name": "Label: Sec",
+      "opacity": 1,
+      "originMm": [
+        48,
+        90.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Sec"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "c_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        70.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "c_ic_pt": {
+      "creditIds": [
+        "fs_ed_omx_pseudotime_branching_tree"
+      ],
+      "iconId": "fs_ed_omx_pseudotime_branching_tree",
+      "id": "c_ic_pt",
+      "locked": false,
+      "name": "Pseudotime bifurcation tree",
+      "opacity": 1,
+      "originMm": [
+        66,
+        106.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c_ic_pt_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ic_pt_t",
+      "locked": false,
+      "name": "Label: Pseudotime t",
+      "opacity": 1,
+      "originMm": [
+        74,
+        126.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Pseudotime t"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ic_umap": {
+      "creditIds": [
+        "fs_ed_omx_umap_cell_clusters"
+      ],
+      "iconId": "fs_ed_omx_umap_cell_clusters",
+      "id": "c_ic_umap",
+      "locked": false,
+      "name": "WNN multimodal UMAP",
+      "opacity": 1,
+      "originMm": [
+        66,
+        83
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "c_ic_umap_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ic_umap_t",
+      "locked": false,
+      "name": "Label: WNN clusters",
+      "opacity": 1,
+      "originMm": [
+        74,
+        102.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "WNN clusters"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_plot_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 42,
+      "id": "c_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "UMAP coordinate frame",
+      "opacity": 1,
+      "originMm": [
+        8,
+        82
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: UMAP embedding & pseudot",
+      "opacity": 1,
+      "originMm": [
+        12,
+        75.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "UMAP embedding & pseudotime trajectory"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_traj1": {
+      "bendMm": -3,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cl_prog",
+        "port": "north"
+      },
+      "id": "c_traj1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#233044",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "c_cl_cyc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_traj2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cl_cyc",
+        "port": "east"
+      },
+      "id": "c_traj2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_cl_sec",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_traj3": {
+      "bendMm": 3.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cl_cyc",
+        "port": "south"
+      },
+      "id": "c_traj3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#D55E00",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_cl_mat",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 61.2,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "d panel background",
+      "opacity": 1,
+      "originMm": [
+        93.4,
+        70.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.2
+    },
+    "d_col_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_col_0",
+      "locked": false,
+      "name": "Label: SOX9",
+      "opacity": 1,
+      "originMm": [
+        113,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": true,
+          "text": "SOX9"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_col_1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_col_1",
+      "locked": false,
+      "name": "Label: MKI67",
+      "opacity": 1,
+      "originMm": [
+        124.5,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": true,
+          "text": "MKI67"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_col_2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_col_2",
+      "locked": false,
+      "name": "Label: MUC2",
+      "opacity": 1,
+      "originMm": [
+        136,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": true,
+          "text": "MUC2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_col_3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_col_3",
+      "locked": false,
+      "name": "Label: KRT20",
+      "opacity": 1,
+      "originMm": [
+        147.5,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": true,
+          "text": "KRT20"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_dot_0_0": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 5.2,
+      "id": "d_dot_0_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Prog x SOX9",
+      "opacity": 1,
+      "originMm": [
+        110.4,
+        83.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.2
+    },
+    "d_dot_0_1": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 2.8,
+      "id": "d_dot_0_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Prog x MKI67",
+      "opacity": 1,
+      "originMm": [
+        123.1,
+        85.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.8
+    },
+    "d_dot_0_2": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 1.8,
+      "id": "d_dot_0_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Prog x MUC2",
+      "opacity": 1,
+      "originMm": [
+        135.1,
+        85.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_dot_0_3": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 1.8,
+      "id": "d_dot_0_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Prog x KRT20",
+      "opacity": 1,
+      "originMm": [
+        146.6,
+        85.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_dot_1_0": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 3.2,
+      "id": "d_dot_1_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Cyc x SOX9",
+      "opacity": 1,
+      "originMm": [
+        111.4,
+        92.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.2
+    },
+    "d_dot_1_1": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 5.4,
+      "id": "d_dot_1_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Cyc x MKI67",
+      "opacity": 1,
+      "originMm": [
+        121.8,
+        91.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.4
+    },
+    "d_dot_1_2": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 2,
+      "id": "d_dot_1_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Cyc x MUC2",
+      "opacity": 1,
+      "originMm": [
+        135,
+        93.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_dot_1_3": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 2,
+      "id": "d_dot_1_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Cyc x KRT20",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        93.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_dot_2_0": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 2,
+      "id": "d_dot_2_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Sec x SOX9",
+      "opacity": 1,
+      "originMm": [
+        112,
+        101.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_dot_2_1": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 2,
+      "id": "d_dot_2_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Sec x MKI67",
+      "opacity": 1,
+      "originMm": [
+        123.5,
+        101.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_dot_2_2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 5.4,
+      "id": "d_dot_2_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Sec x MUC2",
+      "opacity": 1,
+      "originMm": [
+        133.3,
+        99.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.4
+    },
+    "d_dot_2_3": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 3,
+      "id": "d_dot_2_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Sec x KRT20",
+      "opacity": 1,
+      "originMm": [
+        146,
+        101
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3
+    },
+    "d_dot_3_0": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 1.8,
+      "id": "d_dot_3_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Mat x SOX9",
+      "opacity": 1,
+      "originMm": [
+        112.1,
+        109.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_dot_3_1": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 1.8,
+      "id": "d_dot_3_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Mat x MKI67",
+      "opacity": 1,
+      "originMm": [
+        123.6,
+        109.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_dot_3_2": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 2.6,
+      "id": "d_dot_3_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Mat x MUC2",
+      "opacity": 1,
+      "originMm": [
+        134.7,
+        109.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.6
+    },
+    "d_dot_3_3": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 5.4,
+      "id": "d_dot_3_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Dot Mat x KRT20",
+      "opacity": 1,
+      "originMm": [
+        144.8,
+        107.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.4
+    },
+    "d_grid_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 34,
+      "id": "d_grid_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Dot plot grid background",
+      "opacity": 1,
+      "originMm": [
+        107,
+        82
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 46
+    },
+    "d_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "d_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "d panel header",
+      "opacity": 1,
+      "originMm": [
+        93.6,
+        70.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.8
+    },
+    "d_ic_reg": {
+      "creditIds": [
+        "fs_ed_omx_regulon_activity_network"
+      ],
+      "iconId": "fs_ed_omx_regulon_activity_network",
+      "id": "d_ic_reg",
+      "locked": false,
+      "name": "TF regulon activity network",
+      "opacity": 1,
+      "originMm": [
+        158,
+        86
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "d_leg": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg",
+      "locked": false,
+      "name": "Label: Size: % cells | z: 0 (wh",
+      "opacity": 1,
+      "originMm": [
+        130,
+        128
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Size: % cells | z: 0 (white) · +1 (amber) · +2 (blue)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_reg_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_reg_t1",
+      "locked": false,
+      "name": "Label: TF regulons",
+      "opacity": 1,
+      "originMm": [
+        166.5,
+        108.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "TF regulons"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_reg_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_reg_t2",
+      "locked": false,
+      "name": "Label: SOX9 · KLF4",
+      "opacity": 1,
+      "originMm": [
+        166.5,
+        113.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "SOX9 · KLF4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_row_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_row_0",
+      "locked": false,
+      "name": "Label: Prog",
+      "opacity": 1,
+      "originMm": [
+        105,
+        87.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Prog"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_row_1": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_row_1",
+      "locked": false,
+      "name": "Label: Cyc",
+      "opacity": 1,
+      "originMm": [
+        105,
+        95.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Cyc"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_row_2": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_row_2",
+      "locked": false,
+      "name": "Label: Sec",
+      "opacity": 1,
+      "originMm": [
+        105,
+        103.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Sec"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_row_3": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_row_3",
+      "locked": false,
+      "name": "Label: Mat",
+      "opacity": 1,
+      "originMm": [
+        105,
+        111.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Mat"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Regulon & marker gene do",
+      "opacity": 1,
+      "originMm": [
+        101,
+        75.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Regulon & marker gene dot-plot summary"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr",
+        "a_title",
+        "a_biopsy",
+        "a_nuclei",
+        "a_gem",
+        "a_multi",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_l4",
+        "a_foot_box",
+        "a_foot_t1",
+        "a_foot_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Joint Multiome Capture",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr",
+        "b_title",
+        "b_nuc",
+        "b_atac",
+        "b_mrna",
+        "b_tl1",
+        "b_tl2",
+        "b_tl3",
+        "b_e1",
+        "b_e1_t",
+        "b_e2",
+        "b_e2_t",
+        "b_tss",
+        "b_tss_t",
+        "b_loop1",
+        "b_r_lbl",
+        "b_loop2",
+        "b_dna",
+        "b_locus"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Enhancer-Gene Linkage",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 93,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr",
+        "c_title",
+        "c_plot_bg",
+        "c_ax_y",
+        "c_cl_prog",
+        "c_cl_prog_t",
+        "c_cl_cyc",
+        "c_cl_cyc_t",
+        "c_cl_sec",
+        "c_cl_sec_t",
+        "c_cl_mat",
+        "c_cl_mat_t",
+        "c_traj1",
+        "c_traj2",
+        "c_traj3",
+        "c_ax_x",
+        "c_ic_umap",
+        "c_ic_umap_t",
+        "c_ic_pt",
+        "c_ic_pt_t"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Multimodal UMAP & Trajectory",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 4,
+          "y": 70
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_hdr",
+        "d_title",
+        "d_grid_bg",
+        "d_row_0",
+        "d_dot_0_0",
+        "d_dot_0_1",
+        "d_dot_0_2",
+        "d_dot_0_3",
+        "d_row_1",
+        "d_dot_1_0",
+        "d_dot_1_1",
+        "d_dot_1_2",
+        "d_dot_1_3",
+        "d_row_2",
+        "d_dot_2_0",
+        "d_dot_2_1",
+        "d_dot_2_2",
+        "d_dot_2_3",
+        "d_row_3",
+        "d_dot_3_0",
+        "d_dot_3_1",
+        "d_dot_3_2",
+        "d_dot_3_3",
+        "d_col_0",
+        "d_col_1",
+        "d_col_2",
+        "d_col_3",
+        "d_leg",
+        "d_ic_reg",
+        "d_reg_t1",
+        "d_reg_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Regulon & Marker Dot Plot",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 86,
+          "x": 93,
+          "y": 70
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Single-cell joint RNA and ATAC multiome atlas of tissue differentiation"
+}

@@ -1,0 +1,2614 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 138,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_cd8_t_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cd8_t_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CD8 T cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "sha256_raw": "eaa53b73c806c7c1dd6445735c6a760470c1a62ac79b217c28d04d8f094244f6",
+      "sha256_verbatim": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CD8",
+        "CTL",
+        "cytotoxic",
+        "granules",
+        "lymphocyte"
+      ],
+      "title": "CD8 T cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_fibroblast_caf": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_fibroblast_caf",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cancer-associated fibroblast by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6d1cd027b771db9b1c2b676f47b9e36fcd4e6057d17504bf9e51fd2bd1530c0f",
+      "sha256_raw": "3277408ab310ecfdb6eba4623e8bba3647f4554b4f996f61b5530167580fae51",
+      "sha256_verbatim": "6d1cd027b771db9b1c2b676f47b9e36fcd4e6057d17504bf9e51fd2bd1530c0f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CAF",
+        "ECM",
+        "collagen",
+        "fibroblast",
+        "stroma"
+      ],
+      "title": "Cancer-associated fibroblast",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_macrophage_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_macrophage_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Macrophage by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "32eb56cefc380d6f0857cdd7427ce47acec0a9d3564c909aa0aa9ea3443dade2",
+      "sha256_raw": "e5f7ebe82712dff779654ae95c046a3d3ee7f4df138e45745a347a8119dd1d4a",
+      "sha256_verbatim": "32eb56cefc380d6f0857cdd7427ce47acec0a9d3564c909aa0aa9ea3443dade2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "innate",
+        "macrophage",
+        "monocyte",
+        "phagocyte",
+        "phagosome"
+      ],
+      "title": "Macrophage",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mrna_transcript": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mrna_transcript",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Messenger RNA by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
+      "sha256_raw": "c012a0196158a3a47ade4339540785be2ad4faf27ae3bacf373028e757d40716",
+      "sha256_verbatim": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "UTR",
+        "cap",
+        "mRNA",
+        "polyA",
+        "transcript"
+      ],
+      "title": "Messenger RNA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_cell_segmentation_mask": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_cell_segmentation_mask",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Voronoi cell segmentation mask by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "17a1641384b47e169e392db8049be67065d3a16b8fdc9f58e023fd707175366a",
+      "sha256_raw": "1bf09a6332220a9e6056cdaedaed08b0d5a4e008a1a52a0a6473dbf48584c8b3",
+      "sha256_verbatim": "17a1641384b47e169e392db8049be67065d3a16b8fdc9f58e023fd707175366a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Voronoi",
+        "mask",
+        "segmentation",
+        "spatial"
+      ],
+      "title": "Voronoi cell segmentation mask",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_cyclic_fish_barcode": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_cyclic_fish_barcode",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cyclic fluorescent barcode imaging by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3a37a935f35543d51921525f1dbb09fb25f0bdba6f2f5a1271e88ff1eaa038fe",
+      "sha256_raw": "b46a83e3ba8a29a2668796638044d1b02134e957914fa5381a96f940251056d8",
+      "sha256_verbatim": "3a37a935f35543d51921525f1dbb09fb25f0bdba6f2f5a1271e88ff1eaa038fe",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "FISH",
+        "barcode",
+        "cyclic",
+        "spatial"
+      ],
+      "title": "Cyclic fluorescent barcode imaging",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_mer_optical_barcoding": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_mer_optical_barcoding",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Multiplexed optical error-robust barcoding by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "98bf7cea5ceb17e8c997dab8c63048a10c1607c00da84cbe9907ccb1a6177546",
+      "sha256_raw": "668bc6247987e5c226f1da1aba7f6a9ad6cb879ca522ba0b692e108974b71f1c",
+      "sha256_verbatim": "98bf7cea5ceb17e8c997dab8c63048a10c1607c00da84cbe9907ccb1a6177546",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "barcoding",
+        "multiplex",
+        "optical",
+        "spatial"
+      ],
+      "title": "Multiplexed optical error-robust barcoding",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_padlock_probe_rca": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_padlock_probe_rca",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Padlock probe rolling-circle amplicon by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "481dbf0130c4d9cee305e4055346206d0d8d532fd51ff8e8a8b39f2669a19b8e",
+      "sha256_raw": "d8120991ced9442abca54e83c18ab6b4def372e660929347d14c7901ac4f41f3",
+      "sha256_verbatim": "481dbf0130c4d9cee305e4055346206d0d8d532fd51ff8e8a8b39f2669a19b8e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "RCA",
+        "in-situ",
+        "padlock",
+        "spatial"
+      ],
+      "title": "Padlock probe rolling-circle amplicon",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_pd1_pdl1": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_pd1_pdl1",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "PD-1 and PD-L1 by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0cb049fe604f76039c42b7071b2f0f90c8c7266f0ae203e66b5b178701c17c1e",
+      "sha256_raw": "9b2aa570e3d9c94da179b73b92c50212c6c1ee097ca7782d565c857c1328ce55",
+      "sha256_verbatim": "0cb049fe604f76039c42b7071b2f0f90c8c7266f0ae203e66b5b178701c17c1e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "PD-1",
+        "PD-L1",
+        "checkpoint",
+        "immunotherapy",
+        "inhibition"
+      ],
+      "title": "PD-1 and PD-L1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_spatial_array_slide": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_spatial_array_slide",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Spatial capture array by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "75a42e4296b2484554a16dfd07d26e03297373d9e516a1a98c6335b8379a925b",
+      "sha256_raw": "ff61029a414545b54cd0db8dd6dfdf6681c1cd801c3220eebd96adcce5c2d00c",
+      "sha256_verbatim": "75a42e4296b2484554a16dfd07d26e03297373d9e516a1a98c6335b8379a925b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "array",
+        "capture",
+        "slide",
+        "spatial",
+        "transcriptomics"
+      ],
+      "title": "Spatial capture array",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_tumor_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_tumor_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Tumor cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "129eea8832593b474aa0b2fd2a90f3bf5b605dcab77d3e5740a8fc6092e348a9",
+      "sha256_raw": "892da83b3c3981dccd4bc6df735f4320c5953c72da0bfbd2e39d37090544d793",
+      "sha256_verbatim": "129eea8832593b474aa0b2fd2a90f3bf5b605dcab77d3e5740a8fc6092e348a9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cancer",
+        "malignant",
+        "neoplasm",
+        "nucleus",
+        "tumor"
+      ],
+      "title": "Tumor cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_studio_mounted_cryosection": {
+      "author": "FigSmith Studio",
+      "id": "fs_studio_mounted_cryosection",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Studio (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mounted cryosection by FigSmith Studio (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 10
+        },
+        {
+          "name": "east",
+          "x": 118,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 118
+        },
+        {
+          "name": "west",
+          "x": 10,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b530283e7e7bc857005b102e75a76cd43b5c21bc379d7015db10b5dee44f8dd8",
+      "sha256_raw": "b8e1d2638ec3d7b49750a16ae710b8c9ed7317c204ea5633d7cc4fae8ed5ef57",
+      "sha256_verbatim": "b530283e7e7bc857005b102e75a76cd43b5c21bc379d7015db10b5dee44f8dd8",
+      "source": "figsmith_studio",
+      "source_url": "https://figsmith.bioforhumanity.org/studio-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "OCT",
+        "cryostat",
+        "frozen",
+        "histology",
+        "section"
+      ],
+      "title": "Mounted cryosection",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_429": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_429",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 57B metadata, canonicalized to 128x256 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 25.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 249.5
+        },
+        {
+          "name": "west",
+          "x": 18.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 109.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 43.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 249.5
+        }
+      ],
+      "sha256_norm": "ac24a4e681c5cb44f02616c25144871ad5c6aa26700bbe1bf1895bbd046f0d00",
+      "sha256_raw": "9f764003e75653d6b1bc0e22a791e40d9774b44cdcf1393eff5917d3e91e4dc8",
+      "sha256_verbatim": "ac24a4e681c5cb44f02616c25144871ad5c6aa26700bbe1bf1895bbd046f0d00",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/429",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "documentId": "v3_spatial_subcellular_ish_niche",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Cell 2-Col Spatial ISH Workflow",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 47.2,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 165.2
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_cryo",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#172033",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_slide",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_slide",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#172033",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_rca",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rca",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#172033",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_cyc_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_cyc_box",
+        "port": "east"
+      },
+      "id": "a_c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0077BB",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_mer",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_cryo": {
+      "creditIds": [
+        "fs_studio_mounted_cryosection"
+      ],
+      "iconId": "fs_studio_mounted_cryosection",
+      "id": "a_cryo",
+      "locked": false,
+      "name": "Mounted tissue cryosection",
+      "opacity": 1,
+      "originMm": [
+        8.5,
+        22.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_cyc_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "a_cyc_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cyclic fluorescence imaging module",
+      "opacity": 1,
+      "originMm": [
+        85,
+        15.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "a_fish": {
+      "creditIds": [
+        "fs_ed_omx_cyclic_fish_barcode"
+      ],
+      "iconId": "fs_ed_omx_cyclic_fish_barcode",
+      "id": "a_fish",
+      "locked": false,
+      "name": "Cyclic FISH fluorescence imaging",
+      "opacity": 1,
+      "originMm": [
+        88,
+        23
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9.5,
+      "id": "a_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 164.8
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: Cryosection\n10 µm",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        42
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Cryosection\n10 µm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: Capture\nslide",
+      "opacity": 1,
+      "originMm": [
+        41.5,
+        42
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Capture\nslide"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: Padlock\nRCA",
+      "opacity": 1,
+      "originMm": [
+        67.5,
+        42
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Padlock\nRCA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l4",
+      "locked": false,
+      "name": "Label: Hamming\ncodebook",
+      "opacity": 1,
+      "originMm": [
+        154,
+        42
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Hamming\ncodebook"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mer": {
+      "creditIds": [
+        "fs_ed_omx_mer_optical_barcoding"
+      ],
+      "iconId": "fs_ed_omx_mer_optical_barcoding",
+      "id": "a_mer",
+      "locked": false,
+      "name": "Error-robust optical codebook",
+      "opacity": 1,
+      "originMm": [
+        147,
+        22.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_r1": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 6.6,
+      "id": "a_r1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Imaging round 1",
+      "opacity": 1,
+      "originMm": [
+        105,
+        17.8
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0077BB",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 27
+    },
+    "a_r1_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_r1_t",
+      "locked": false,
+      "name": "Label: R1: 488 nm",
+      "opacity": 1,
+      "originMm": [
+        118.5,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "R1: 488 nm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r2": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 6.6,
+      "id": "a_r2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Imaging round 2",
+      "opacity": 1,
+      "originMm": [
+        105,
+        26.7
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#EE7733",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 27
+    },
+    "a_r2_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_r2_t",
+      "locked": false,
+      "name": "Label: R2: 561 nm",
+      "opacity": 1,
+      "originMm": [
+        118.5,
+        31.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "R2: 561 nm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_rca": {
+      "creditIds": [
+        "fs_ed_omx_padlock_probe_rca"
+      ],
+      "iconId": "fs_ed_omx_padlock_probe_rca",
+      "id": "a_rca",
+      "locked": false,
+      "name": "Padlock probe RCA amplification",
+      "opacity": 1,
+      "originMm": [
+        60.5,
+        22.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_rn": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 6.6,
+      "id": "a_rn",
+      "kind": "rect",
+      "locked": false,
+      "name": "Imaging round N",
+      "opacity": 1,
+      "originMm": [
+        105,
+        35.6
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#663399",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 27
+    },
+    "a_rn_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_rn_t",
+      "locked": false,
+      "name": "Label: R3..N: 647 nm",
+      "opacity": 1,
+      "originMm": [
+        118.5,
+        40
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "R3..N: 647 nm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_slide": {
+      "creditIds": [
+        "fs_ed_spatial_array_slide"
+      ],
+      "iconId": "fs_ed_spatial_array_slide",
+      "id": "a_slide",
+      "locked": false,
+      "name": "Spatial capture slide",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        22.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Cryosection capture & cy",
+      "opacity": 1,
+      "originMm": [
+        15,
+        10.46
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Cryosection capture & cyclic combinatorial barcoding (Round 1..N)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 77.2,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        56.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80.2
+    },
+    "b_cyto": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cyto",
+      "locked": false,
+      "name": "Label: Subcellular mRNA spots (",
+      "opacity": 1,
+      "originMm": [
+        50,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Subcellular mRNA spots (200 nm xy)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ext": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ext",
+      "locked": false,
+      "name": "Label: Extracellular matrix",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        71.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Extracellular matrix"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9.5,
+      "id": "b_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        56.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 79.8
+    },
+    "b_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 7.5,
+          "iconId": "b_rec1",
+          "side": "left",
+          "t": 0.26
+        },
+        {
+          "gapMm": 8.5,
+          "iconId": "b_rec2",
+          "side": "left",
+          "t": 0.74
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.5,
+      "id": "b_mem",
+      "locked": false,
+      "name": "Plasma membrane lipid bilayer",
+      "opacity": 1,
+      "originMm": [
+        8,
+        81.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.3,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.09,
+              0
+            ],
+            "c2": [
+              48.91,
+              0
+            ],
+            "end": [
+              73,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot6",
+      "thicknessMm": 3.2,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_mrna": {
+      "creditIds": [
+        "fs_ed_mrna_transcript"
+      ],
+      "iconId": "fs_ed_mrna_transcript",
+      "id": "b_mrna",
+      "locked": false,
+      "name": "Decoded cytoplasmic mRNA",
+      "opacity": 1,
+      "originMm": [
+        10,
+        90
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "b_rec1": {
+      "creditIds": [
+        "niaid_429"
+      ],
+      "iconId": "niaid_429",
+      "id": "b_rec1",
+      "locked": false,
+      "name": "Docked membrane receptor 1",
+      "opacity": 1,
+      "originMm": [
+        24.5,
+        76.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 5
+    },
+    "b_rec2": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "b_rec2",
+      "locked": false,
+      "name": "Docked membrane receptor 2",
+      "opacity": 1,
+      "originMm": [
+        58,
+        77.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7.5
+    },
+    "b_sp1": {
+      "creditIds": [],
+      "fill": "#0077BB",
+      "heightMm": 3.4,
+      "id": "b_sp1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Transcript spot G1",
+      "opacity": 1,
+      "originMm": [
+        28,
+        91.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#172033",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "b_sp2": {
+      "creditIds": [],
+      "fill": "#EE7733",
+      "heightMm": 3.4,
+      "id": "b_sp2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Transcript spot G2",
+      "opacity": 1,
+      "originMm": [
+        38,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#172033",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "b_sp3": {
+      "creditIds": [],
+      "fill": "#009988",
+      "heightMm": 3.4,
+      "id": "b_sp3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Transcript spot G3",
+      "opacity": 1,
+      "originMm": [
+        49,
+        91
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#172033",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "b_sp4": {
+      "creditIds": [],
+      "fill": "#172033",
+      "heightMm": 3.4,
+      "id": "b_sp4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Transcript spot G4",
+      "opacity": 1,
+      "originMm": [
+        61,
+        95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#172033",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "b_sp5": {
+      "creditIds": [],
+      "fill": "#33BBEE",
+      "heightMm": 3.4,
+      "id": "b_sp5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Transcript spot G5",
+      "opacity": 1,
+      "originMm": [
+        72,
+        91.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#172033",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Subcellular mRNA & Voron",
+      "opacity": 1,
+      "originMm": [
+        15,
+        62.46
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Subcellular mRNA & Voronoï segmentation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_vor_c": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_vor_ic",
+        "port": "east"
+      },
+      "id": "b_vor_c",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0077BB",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_vor_meta",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_vor_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 23,
+      "id": "b_vor_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Voronoi segmentation card",
+      "opacity": 1,
+      "originMm": [
+        8,
+        107
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 73
+    },
+    "b_vor_ic": {
+      "creditIds": [
+        "fs_ed_omx_cell_segmentation_mask"
+      ],
+      "iconId": "fs_ed_omx_cell_segmentation_mask",
+      "id": "b_vor_ic",
+      "locked": false,
+      "name": "Voronoi cellular segmentation mask",
+      "opacity": 1,
+      "originMm": [
+        11,
+        110.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_vor_meta": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 16,
+      "id": "b_vor_meta",
+      "kind": "rect",
+      "locked": false,
+      "name": "Segmentation assignment summary",
+      "opacity": 1,
+      "originMm": [
+        35,
+        110.5
+      ],
+      "radiusMm": 1.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 43
+    },
+    "b_vor_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_vor_t1",
+      "locked": false,
+      "name": "Label: Voronoï cell boundaries",
+      "opacity": 1,
+      "originMm": [
+        56.5,
+        116.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Voronoï cell boundaries"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_vor_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_vor_t2",
+      "locked": false,
+      "name": "Label: DAPI + membrane mask",
+      "opacity": 1,
+      "originMm": [
+        56.5,
+        121.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "DAPI + membrane mask"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 77.2,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel background",
+      "opacity": 1,
+      "originMm": [
+        89.4,
+        56.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80.2
+    },
+    "c_bound_bot": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 23,
+      "id": "c_bound_bot",
+      "kind": "line",
+      "locked": false,
+      "name": "Invasive margin boundary bottom",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        90.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokeDash": "dashed",
+      "strokePt": 0.9,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "c_bound_top": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 8,
+      "id": "c_bound_top",
+      "kind": "line",
+      "locked": false,
+      "name": "Invasive margin boundary top",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        68.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokeDash": "dashed",
+      "strokePt": 0.9,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "c_caf": {
+      "creditIds": [
+        "fs_ed_fibroblast_caf"
+      ],
+      "iconId": "fs_ed_fibroblast_caf",
+      "id": "c_caf",
+      "locked": false,
+      "name": "Cancer-associated fibroblast",
+      "opacity": 1,
+      "originMm": [
+        96,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_caf_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_caf_t",
+      "locked": false,
+      "name": "Label: CAF",
+      "opacity": 1,
+      "originMm": [
+        102.5,
+        112.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "CAF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_cd8": {
+      "creditIds": [
+        "fs_ed_cd8_t_cell"
+      ],
+      "iconId": "fs_ed_cd8_t_cell",
+      "id": "c_cd8",
+      "locked": false,
+      "name": "CD8+ tumor-infiltrating T cell",
+      "opacity": 1,
+      "originMm": [
+        145.5,
+        76.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_cd8_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cd8_t",
+      "locked": false,
+      "name": "Label: CD8+ TIL",
+      "opacity": 1,
+      "originMm": [
+        152.5,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "CD8+ TIL"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_cxcl12_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cxcl12_t",
+      "locked": false,
+      "name": "Label: CXCL12",
+      "opacity": 1,
+      "originMm": [
+        118.5,
+        100.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "CXCL12"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9.5,
+      "id": "c_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel header",
+      "opacity": 1,
+      "originMm": [
+        89.6,
+        56.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 79.8
+    },
+    "c_leg_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "c_leg_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Niche ligand-receptor legend",
+      "opacity": 1,
+      "originMm": [
+        93,
+        117
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 73
+    },
+    "c_leg_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_leg_t1",
+      "locked": false,
+      "name": "Label: PD-L1–PD-1 checkpoint in",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        122.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "PD-L1–PD-1 checkpoint inhibition at margin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_leg_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_leg_t2",
+      "locked": false,
+      "name": "Label: CXCL12–CXCR4 CAF–TAM exc",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        127
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "CXCL12–CXCR4 CAF–TAM exclusion axis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_pd": {
+      "creditIds": [
+        "fs_ed_pd1_pdl1"
+      ],
+      "iconId": "fs_ed_pd1_pdl1",
+      "id": "c_pd",
+      "locked": false,
+      "name": "PD-1 PD-L1 checkpoint axis",
+      "opacity": 1,
+      "originMm": [
+        124,
+        78
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "c_r1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_tum",
+        "port": "east"
+      },
+      "id": "c_r1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#CC3311",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_pd",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_r2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_pd",
+        "port": "east"
+      },
+      "id": "c_r2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#CC3311",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "c_cd8",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_r3": {
+      "badge": "CXCL12",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_caf",
+        "port": "east"
+      },
+      "id": "c_r3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#EE7733",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_tam",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_r4": {
+      "bendMm": 4.2,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_tam",
+        "port": "east"
+      },
+      "id": "c_r4",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#663399",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_cd8",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_tam": {
+      "creditIds": [
+        "fs_ed_macrophage_cell"
+      ],
+      "iconId": "fs_ed_macrophage_cell",
+      "id": "c_tam",
+      "locked": false,
+      "name": "SPP1+ tumor macrophage",
+      "opacity": 1,
+      "originMm": [
+        145.5,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_tam_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_tam_t",
+      "locked": false,
+      "name": "Label: SPP1+ TAM",
+      "opacity": 1,
+      "originMm": [
+        152,
+        112.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "SPP1+ TAM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Tumor–immune boundary ni",
+      "opacity": 1,
+      "originMm": [
+        100,
+        62.46
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Tumor–immune boundary niche signaling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_tum": {
+      "creditIds": [
+        "fs_ed_tumor_cell"
+      ],
+      "iconId": "fs_ed_tumor_cell",
+      "id": "c_tum",
+      "locked": false,
+      "name": "PD-L1+ tumor cell",
+      "opacity": 1,
+      "originMm": [
+        96,
+        76.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_tum_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_tum_t",
+      "locked": false,
+      "name": "Label: Tumor",
+      "opacity": 1,
+      "originMm": [
+        103,
+        94
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Tumor"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_z_imm": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 45,
+      "id": "c_z_imm",
+      "kind": "rect",
+      "locked": false,
+      "name": "Immune stroma compartment",
+      "opacity": 1,
+      "originMm": [
+        132,
+        68.5
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0077BB",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 34
+    },
+    "c_z_imm_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_z_imm_t",
+      "locked": false,
+      "name": "Label: Immune stroma",
+      "opacity": 1,
+      "originMm": [
+        149,
+        73.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E3A8A",
+          "italic": false,
+          "text": "Immune stroma"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_z_tum": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 45,
+      "id": "c_z_tum",
+      "kind": "rect",
+      "locked": false,
+      "name": "Tumor core compartment",
+      "opacity": 1,
+      "originMm": [
+        93,
+        68.5
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#EE7733",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 34
+    },
+    "c_z_tum_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_z_tum_t",
+      "locked": false,
+      "name": "Label: Tumor core",
+      "opacity": 1,
+      "originMm": [
+        110,
+        73.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "Tumor core"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr",
+        "a_title",
+        "a_cryo",
+        "a_slide",
+        "a_rca",
+        "a_cyc_box",
+        "a_fish",
+        "a_r1",
+        "a_r1_t",
+        "a_r2",
+        "a_r2_t",
+        "a_rn",
+        "a_rn_t",
+        "a_mer",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_c4",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_l4"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Cyclic Combinatorial Barcoding",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 48,
+          "w": 166,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          2.2,
+          6.46
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr",
+        "b_title",
+        "b_ext",
+        "b_rec1",
+        "b_rec2",
+        "b_mem",
+        "b_mrna",
+        "b_sp1",
+        "b_sp2",
+        "b_sp3",
+        "b_sp4",
+        "b_sp5",
+        "b_cyto",
+        "b_vor_card",
+        "b_vor_ic",
+        "b_vor_meta",
+        "b_vor_c",
+        "b_vor_t1",
+        "b_vor_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Subcellular mRNA & Voronoi Segmentation",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 78,
+          "w": 81,
+          "x": 4,
+          "y": 56
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          2.2,
+          6.46
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr",
+        "c_title",
+        "c_z_tum",
+        "c_z_tum_t",
+        "c_z_imm",
+        "c_z_imm_t",
+        "c_bound_top",
+        "c_bound_bot",
+        "c_tum",
+        "c_tum_t",
+        "c_caf",
+        "c_caf_t",
+        "c_pd",
+        "c_cd8",
+        "c_cd8_t",
+        "c_tam",
+        "c_tam_t",
+        "c_r1",
+        "c_r2",
+        "c_r3",
+        "c_cxcl12_t",
+        "c_r4",
+        "c_leg_box",
+        "c_leg_t1",
+        "c_leg_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Tumor-Immune Spatial Niche",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 78,
+          "w": 81,
+          "x": 89,
+          "y": 56
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          2.2,
+          6.46
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "cell-vibrant",
+    "slots": [
+      "#0077BB",
+      "#EE7733",
+      "#009988",
+      "#CC3311",
+      "#663399",
+      "#33BBEE"
+    ],
+    "stroke": "#172033"
+  },
+  "title": "Subcellular spatial in situ hybridization and tumor–immune niche mapping"
+}

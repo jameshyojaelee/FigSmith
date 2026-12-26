@@ -1,0 +1,3133 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 154,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_imm2_broadly_neutralizing_bnab_igg": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_broadly_neutralizing_bnab_igg",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Broadly Neutralizing Viral-Envelope IgG by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "55e19786e07200dbea1582f895d2a51dcc06d2bd63ecc767e21e1595ab1fab8f",
+      "sha256_raw": "1a7566ed862f246d3ff8327ab74b1a972566f401f2472536f214cd777d5e27cc",
+      "sha256_verbatim": "55e19786e07200dbea1582f895d2a51dcc06d2bd63ecc767e21e1595ab1fab8f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0019814",
+        "NCIT:C16295",
+        "antibody",
+        "bnab",
+        "broadly",
+        "fc-engineering",
+        "igg",
+        "immunoglobulin",
+        "neutralizing"
+      ],
+      "title": "Broadly Neutralizing Viral-Envelope IgG",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_cyt_ifna_ifnar1_2_isgf3": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_cyt_ifna_ifnar1_2_isgf3",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Type-I IFN (IFN-a/b) IFNAR1/2 STAT1-STAT2-IRF9 by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "10ecca1c9dd3c936e842e1aab0a10104c8c4256cfc39d48eb729e20e52a90e27",
+      "sha256_raw": "85f400bf4f95714fe0a7110f904bd7046bb9b4c877eedbec00d46eb633b3aa48",
+      "sha256_verbatim": "10ecca1c9dd3c936e842e1aab0a10104c8c4256cfc39d48eb729e20e52a90e27",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0007259",
+        "GO:0019221",
+        "cyt",
+        "cytokine-receptor",
+        "ifna",
+        "ifnar1",
+        "interferon",
+        "interleukin",
+        "isgf3",
+        "jak-stat"
+      ],
+      "title": "Type-I IFN (IFN-a/b) IFNAR1/2 STAT1-STAT2-IRF9",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_cyt_ifnl_ifnlr1_mucosal_antivir": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_cyt_ifnl_ifnlr1_mucosal_antivir",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Type-III IFN-Lambda IFNLR1/IL10R2 Mucosal Defense by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1cab8f4759dfd8ce56251cf55f1bca2be74ef3016f686a1b3720746412660a45",
+      "sha256_raw": "0916a50dfca63493484dd352893588ef26ec034dc7390d915d202da6c06d8642",
+      "sha256_verbatim": "1cab8f4759dfd8ce56251cf55f1bca2be74ef3016f686a1b3720746412660a45",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0007259",
+        "GO:0019221",
+        "cyt",
+        "cytokine-receptor",
+        "ifnl",
+        "ifnlr1",
+        "interferon",
+        "interleukin",
+        "jak-stat",
+        "mucosal"
+      ],
+      "title": "Type-III IFN-Lambda IFNLR1/IL10R2 Mucosal Defense",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_prr_cgas_sting_cgamp_axis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_prr_cgas_sting_cgamp_axis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "cGAS-2'3'-cGAMP-STING Cytosolic dsDNA Pathway by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c753147d58edcaeef82dc2c82cf1702bd17f9074bc1657a6fc53836eb345c0a3",
+      "sha256_raw": "20e3b7bd9686ad9c4bced84be149b89279a7ac655f73a42c36c6696ba4e8c812",
+      "sha256_verbatim": "c753147d58edcaeef82dc2c82cf1702bd17f9074bc1657a6fc53836eb345c0a3",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002221",
+        "GO:0038187",
+        "cgamp",
+        "cgas",
+        "cgas-sting",
+        "innate-immunity",
+        "prr",
+        "rig-i",
+        "sting",
+        "tlr"
+      ],
+      "title": "cGAS-2'3'-cGAMP-STING Cytosolic dsDNA Pathway",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_prr_rigi_5ppp_rna_mavs": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_prr_rigi_5ppp_rna_mavs",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "RIG-I 5'-Triphosphate RNA Sensor & MAVS Filament by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bf868968e66ca3ef3bfddf41599f2977a69f62dce193e9841e9daf868cb5a079",
+      "sha256_raw": "a80965e7e3d5060a8955db3cd826fa62677349986297a5bbd90ddb32a062c34a",
+      "sha256_verbatim": "bf868968e66ca3ef3bfddf41599f2977a69f62dce193e9841e9daf868cb5a079",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "5ppp",
+        "GO:0002221",
+        "GO:0038187",
+        "cgas-sting",
+        "innate-immunity",
+        "prr",
+        "rig-i",
+        "rigi",
+        "rna",
+        "tlr"
+      ],
+      "title": "RIG-I 5'-Triphosphate RNA Sensor & MAVS Filament",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_prr_tlr3_endosomal_dsrna": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_prr_tlr3_endosomal_dsrna",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Endosomal TLR3 dsRNA Sensor Signaling via TRIF by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e60d95366fbaacc938022788cfe40a6fe683107f1b9cc3ece6bba9411b708329",
+      "sha256_raw": "7e1a645cb0486b956e4c67e558659b5285cff0202557b40ae148a407705c14d5",
+      "sha256_verbatim": "e60d95366fbaacc938022788cfe40a6fe683107f1b9cc3ece6bba9411b708329",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002221",
+        "GO:0038187",
+        "cgas-sting",
+        "dsrna",
+        "endosomal",
+        "innate-immunity",
+        "prr",
+        "rig-i",
+        "tlr",
+        "tlr3"
+      ],
+      "title": "Endosomal TLR3 dsRNA Sensor Signaling via TRIF",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_antibody_neutralization_entry": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_antibody_neutralization_entry",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Neutralizing Antibody Blocking Viral Entry Fusion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cf4b9a6baf7240e60652e85c1f75e86318cafbe3c477499e71fd73be1f278725",
+      "sha256_raw": "6ebc5dbc1e0258d03338c9851b1eb9d0493e95dac852f0d3219288c3e56bd80b",
+      "sha256_verbatim": "cf4b9a6baf7240e60652e85c1f75e86318cafbe3c477499e71fd73be1f278725",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0046718",
+        "antibody",
+        "neutralization",
+        "viral_entry"
+      ],
+      "title": "Neutralizing Antibody Blocking Viral Entry Fusion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_coronavirus_dmv_crown_pore": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_coronavirus_dmv_crown_pore",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Coronavirus DMV Molecular Crown Pore Exporting mRNA by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5e18d39f7fd4ab1239fa6d97cf44e8abdb783e5393da1685e5d62be37b524e71",
+      "sha256_raw": "ffe922bfa217d03dc7da28a61cfd6ff2c6936a0b3ba41a0140747d226c394cd7",
+      "sha256_verbatim": "5e18d39f7fd4ab1239fa6d97cf44e8abdb783e5393da1685e5d62be37b524e71",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NCBITaxon:11118",
+        "coronavirus",
+        "crown_pore",
+        "dmv"
+      ],
+      "title": "Coronavirus DMV Molecular Crown Pore Exporting mRNA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_coronavirus_spike_virion": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_coronavirus_spike_virion",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Coronavirus Trimeric Spike-Studded Enveloped Virion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "24a50cd32963b794d364d4f6fe80b8cc21081325c24075b5256110e08b20ee8d",
+      "sha256_raw": "5f9d20a0af2573997fc3566c18be1641f521676cbd73094f02fe4ab8a86bc5d7",
+      "sha256_verbatim": "24a50cd32963b794d364d4f6fe80b8cc21081325c24075b5256110e08b20ee8d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NCBITaxon:11118",
+        "coronavirus",
+        "enveloped",
+        "spike"
+      ],
+      "title": "Coronavirus Trimeric Spike-Studded Enveloped Virion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_escrt_viral_budding": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_escrt_viral_budding",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ESCRT-III Mediated Enveloped Virion Plasma Membrane Budding by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c3320e1b868f4e2ed5b896c73d9dd5035968e0e957154236e61794c3520113ee",
+      "sha256_raw": "2cb500c929bff68c6073569736623e45be53fa9a2b7f7f70b0f7a28bcf15dd55",
+      "sha256_verbatim": "c3320e1b868f4e2ed5b896c73d9dd5035968e0e957154236e61794c3520113ee",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0046755",
+        "egress",
+        "escrt",
+        "viral_budding"
+      ],
+      "title": "ESCRT-III Mediated Enveloped Virion Plasma Membrane Budding",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_minus_ssrna_rdrp_complex": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_minus_ssrna_rdrp_complex",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Negative-Sense ssRNA Ribonucleoprotein RdRp Transcription by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "813f2e136e77c8c481eade31ef282a2f20717acf2179456176cfb8ce339ad8ce",
+      "sha256_raw": "19ca6f3160219b29edf4927ab848b66e198dae32289fbb507743cdbe7ba575fa",
+      "sha256_verbatim": "813f2e136e77c8c481eade31ef282a2f20717acf2179456176cfb8ce339ad8ce",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0019079",
+        "minus_ssrna",
+        "rdrp",
+        "transcription"
+      ],
+      "title": "Negative-Sense ssRNA Ribonucleoprotein RdRp Transcription",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_nucleoside_analog_chain_term": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_nucleoside_analog_chain_term",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Nucleoside Analog Remdesivir RdRp Chain Termination by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6ed6a058776c388b096c3d9bff330338565b60c6a204ea6fe69700f8dadd1b4e",
+      "sha256_raw": "e5d743b23d0df5b662ece74997b6e6a9e05328d0b2a67e95b8bfc88f0de78a38",
+      "sha256_verbatim": "6ed6a058776c388b096c3d9bff330338565b60c6a204ea6fe69700f8dadd1b4e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0019079",
+        "antiviral",
+        "nucleoside_analog",
+        "rdrp"
+      ],
+      "title": "Nucleoside Analog Remdesivir RdRp Chain Termination",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_plus_ssrna_dmv_factory": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_plus_ssrna_dmv_factory",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Positive-Sense ssRNA Double-Membrane Vesicle (DMV) Factory by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "8f031970c63d421e50c71b2514dd45368d5ac8777757b712ee5abceb8a0768b2",
+      "sha256_raw": "25c7a399ef23125a93975e5062f0d8f5ffe74ac0e8d0172b372a9311cfd892f7",
+      "sha256_verbatim": "8f031970c63d421e50c71b2514dd45368d5ac8777757b712ee5abceb8a0768b2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0019079",
+        "dmv",
+        "replication_organelle",
+        "ssrna"
+      ],
+      "title": "Positive-Sense ssRNA Double-Membrane Vesicle (DMV) Factory",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mic2_viral_class_i_fusion_coil": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mic2_viral_class_i_fusion_coil",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Class I Fusion Peptide Six-Helix Bundle Membrane Pore by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cb7cf6a2d3672edc1a3e401114d28876f021bf17f8c4036938d5cb21e1de1be6",
+      "sha256_raw": "39fea2dc7d510ff40681798b2b810107caf04839b60376ddb8eea5c271da0f66",
+      "sha256_verbatim": "cb7cf6a2d3672edc1a3e401114d28876f021bf17f8c4036938d5cb21e1de1be6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0019064",
+        "class_i_fusion",
+        "fusion_peptide"
+      ],
+      "title": "Class I Fusion Peptide Six-Helix Bundle Membrane Pore",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Surface Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_viro_enveloped_entry_replication",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Nature Microbiology Plate",
+      "roots": [
+        "hdr_bg",
+        "hdr_title",
+        "hdr_sub",
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Frame",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        16.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "a_c1": {
+      "badge": "RBD",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_virion",
+        "port": "south"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_rec_ace2",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "badge": "S2'",
+      "bendMm": -6,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rec_ace2",
+        "port": "north"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_rec_tmprss2",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "badge": "6-HB",
+      "bendMm": -6,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rec_tmprss2",
+        "port": "north"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_fusion",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_cyto_zone": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 27,
+      "id": "a_cyto_zone",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cytosol Zone",
+      "opacity": 1,
+      "originMm": [
+        6,
+        52
+      ],
+      "radiusMm": 1,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "a_fusion": {
+      "creditIds": [
+        "fs_ed_mic2_viral_class_i_fusion_coil"
+      ],
+      "iconId": "fs_ed_mic2_viral_class_i_fusion_coil",
+      "id": "a_fusion",
+      "locked": false,
+      "name": "Class I Six-Helix Fusion Pore",
+      "opacity": 1,
+      "originMm": [
+        68.5,
+        45
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 0.55,
+      "id": "a_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        6,
+        23.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "a_lbl_6hb": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_6hb",
+      "locked": false,
+      "name": "Label: 6-HB",
+      "opacity": 1,
+      "originMm": [
+        61.5,
+        38.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "6-HB"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_ace2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_ace2",
+      "locked": false,
+      "name": "Label: ACE2",
+      "opacity": 1,
+      "originMm": [
+        22.8,
+        62.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ACE2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_cyto": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_cyto",
+      "locked": false,
+      "name": "Label: Cytosol: +ssRNA genome u",
+      "opacity": 1,
+      "originMm": [
+        47,
+        75.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Cytosol: +ssRNA genome uncoating"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_ext": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_ext",
+      "locked": false,
+      "name": "Label: Extracellular",
+      "opacity": 1,
+      "originMm": [
+        67.5,
+        29
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Extracellular"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_fus": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_fus",
+      "locked": false,
+      "name": "Label: Fusion Pore",
+      "opacity": 1,
+      "originMm": [
+        75.5,
+        62.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Fusion Pore"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_s2",
+      "locked": false,
+      "name": "Label: S2' prime",
+      "opacity": 1,
+      "originMm": [
+        36,
+        38.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "S2' prime"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_tmp": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_tmp",
+      "locked": false,
+      "name": "Label: TMPRSS2",
+      "opacity": 1,
+      "originMm": [
+        48.3,
+        62.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "TMPRSS2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_vir": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_vir",
+      "locked": false,
+      "name": "Label: Trimeric Spike",
+      "opacity": 1,
+      "originMm": [
+        31.5,
+        31.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Trimeric Spike"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "a_rec_ace2",
+          "side": "left",
+          "t": 0.28
+        },
+        {
+          "gapMm": 9,
+          "iconId": "a_rec_tmprss2",
+          "side": "left",
+          "t": 0.76
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.5,
+      "id": "a_pm",
+      "locked": false,
+      "name": "Host Plasma Membrane Bilayer",
+      "opacity": 1,
+      "originMm": [
+        8,
+        52
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.3,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              17.49,
+              0
+            ],
+            "c2": [
+              35.51,
+              0
+            ],
+            "end": [
+              53,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_rec_ace2": {
+      "creditIds": [
+        "niaid_945"
+      ],
+      "iconId": "niaid_945",
+      "id": "a_rec_ace2",
+      "locked": false,
+      "name": "ACE2 Entry Receptor",
+      "opacity": 1,
+      "originMm": [
+        17.8,
+        47
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "a_rec_tmprss2": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "a_rec_tmprss2",
+      "locked": false,
+      "name": "TMPRSS2 Serine Protease",
+      "opacity": 1,
+      "originMm": [
+        43.3,
+        47
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Entry, Proteolytic Primi",
+      "opacity": 1,
+      "originMm": [
+        11,
+        21.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Entry, Proteolytic Priming & Class I Fusion"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_virion": {
+      "creditIds": [
+        "fs_ed_mic2_coronavirus_spike_virion"
+      ],
+      "iconId": "fs_ed_mic2_coronavirus_spike_virion",
+      "id": "a_virion",
+      "locked": false,
+      "name": "Enveloped Virion (Spike Trimer)",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        25.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Frame",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        16.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "b_c1": {
+      "badge": "dsRNA",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_dmv",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_rdrp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "sgRNA",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rdrp",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_pore",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_dmv": {
+      "creditIds": [
+        "fs_ed_mic2_plus_ssrna_dmv_factory"
+      ],
+      "iconId": "fs_ed_mic2_plus_ssrna_dmv_factory",
+      "id": "b_dmv",
+      "locked": false,
+      "name": "ER Double-Membrane Vesicle (DMV)",
+      "opacity": 1,
+      "originMm": [
+        100,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_er_zone": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 34,
+      "id": "b_er_zone",
+      "kind": "rect",
+      "locked": false,
+      "name": "ER-Derived Replication Zone",
+      "opacity": 1,
+      "originMm": [
+        96.5,
+        27.5
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 79
+    },
+    "b_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.55,
+      "id": "b_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        95,
+        23.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "b_lbl_c1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_c1",
+      "locked": false,
+      "name": "Label: dsRNA",
+      "opacity": 1,
+      "originMm": [
+        122,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "dsRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_c2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_c2",
+      "locked": false,
+      "name": "Label: sgRNA",
+      "opacity": 1,
+      "originMm": [
+        150,
+        37.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "sgRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_dmv": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_dmv",
+      "locked": false,
+      "name": "Label: DMV Shield",
+      "opacity": 1,
+      "originMm": [
+        108,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "DMV Shield"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_pore": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_pore",
+      "locked": false,
+      "name": "Label: Crown Pore",
+      "opacity": 1,
+      "originMm": [
+        164,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Crown Pore"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_rdrp": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_rdrp",
+      "locked": false,
+      "name": "Label: Viral RdRp",
+      "opacity": 1,
+      "originMm": [
+        136,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Viral RdRp"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_rib": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_rib",
+      "locked": false,
+      "name": "Label: Exported via nsp3-nsp4 p",
+      "opacity": 1,
+      "originMm": [
+        136,
+        74.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Exported via nsp3-nsp4 pore for viral translation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lbl_sgrna": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl_sgrna",
+      "locked": false,
+      "name": "Label: Nested 3'-coterminal sgR",
+      "opacity": 1,
+      "originMm": [
+        136,
+        70.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Nested 3'-coterminal sgRNAs + full-length +gRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_pore": {
+      "creditIds": [
+        "fs_ed_mic2_coronavirus_dmv_crown_pore"
+      ],
+      "iconId": "fs_ed_mic2_coronavirus_dmv_crown_pore",
+      "id": "b_pore",
+      "locked": false,
+      "name": "DMV Molecular Crown Pore",
+      "opacity": 1,
+      "originMm": [
+        156,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_rdrp": {
+      "creditIds": [
+        "fs_ed_mic2_minus_ssrna_rdrp_complex"
+      ],
+      "iconId": "fs_ed_mic2_minus_ssrna_rdrp_complex",
+      "id": "b_rdrp",
+      "locked": false,
+      "name": "Viral RdRp RTC (nsp12-7-8)",
+      "opacity": 1,
+      "originMm": [
+        128,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_rna_pill": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 11,
+      "id": "b_rna_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Subgenomic RNA Summary",
+      "opacity": 1,
+      "originMm": [
+        98.5,
+        65.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot5",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 75
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: DMV Replication Organell",
+      "opacity": 1,
+      "originMm": [
+        100,
+        21.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "DMV Replication Organelle & Viral RdRp"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Frame",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        84.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "c_cgas": {
+      "creditIds": [
+        "fs_ed_imm2_prr_cgas_sting_cgamp_axis"
+      ],
+      "iconId": "fs_ed_imm2_prr_cgas_sting_cgamp_axis",
+      "id": "c_cgas",
+      "locked": false,
+      "name": "cGAS-STING Sensor",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        129.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "c_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot4",
+      "heightMm": 0.55,
+      "id": "c_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        6,
+        91.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "c_hub": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14,
+      "id": "c_hub",
+      "kind": "rect",
+      "locked": false,
+      "name": "TBK1 IRF3/7 Hub",
+      "opacity": 1,
+      "originMm": [
+        38,
+        110
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21
+    },
+    "c_hub_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_hub_t1",
+      "locked": false,
+      "name": "Label: TBK1 / IKKε",
+      "opacity": 1,
+      "originMm": [
+        48.5,
+        115.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "TBK1 / IKKε"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_hub_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_hub_t2",
+      "locked": false,
+      "name": "Label: IRF3 / IRF7",
+      "opacity": 1,
+      "originMm": [
+        48.5,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "IRF3 / IRF7"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ifn1": {
+      "creditIds": [
+        "fs_ed_imm2_cyt_ifna_ifnar1_2_isgf3"
+      ],
+      "iconId": "fs_ed_imm2_cyt_ifna_ifnar1_2_isgf3",
+      "id": "c_ifn1",
+      "locked": false,
+      "name": "Type I IFN (IFNAR1/2-ISGF3)",
+      "opacity": 1,
+      "originMm": [
+        70.5,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_ifn3": {
+      "creditIds": [
+        "fs_ed_imm2_cyt_ifnl_ifnlr1_mucosal_antivir"
+      ],
+      "iconId": "fs_ed_imm2_cyt_ifnl_ifnlr1_mucosal_antivir",
+      "id": "c_ifn3",
+      "locked": false,
+      "name": "Type III IFN-Lambda",
+      "opacity": 1,
+      "originMm": [
+        70.5,
+        122
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_k1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_rigi",
+        "port": "east"
+      },
+      "id": "c_k1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_hub",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_tlr",
+        "port": "east"
+      },
+      "id": "c_k2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_hub",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cgas",
+        "port": "east"
+      },
+      "id": "c_k3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_hub",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_hub",
+        "port": "east"
+      },
+      "id": "c_k4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ifn1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_hub",
+        "port": "east"
+      },
+      "id": "c_k5",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ifn3",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_rigi": {
+      "creditIds": [
+        "fs_ed_imm2_prr_rigi_5ppp_rna_mavs"
+      ],
+      "iconId": "fs_ed_imm2_prr_rigi_5ppp_rna_mavs",
+      "id": "c_rigi",
+      "locked": false,
+      "name": "RIG-I / MDA5-MAVS",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        93.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "c_t_cgas": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t_cgas",
+      "locked": false,
+      "name": "Label: cGAS-STING",
+      "opacity": 1,
+      "originMm": [
+        16,
+        144
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "cGAS-STING"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t_ifn1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t_ifn1",
+      "locked": false,
+      "name": "Label: IFN-α/β",
+      "opacity": 1,
+      "originMm": [
+        77,
+        114
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "IFN-α/β"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t_ifn3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t_ifn3",
+      "locked": false,
+      "name": "Label: IFN-λ ISGs",
+      "opacity": 1,
+      "originMm": [
+        77,
+        140
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "IFN-λ ISGs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t_rigi": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t_rigi",
+      "locked": false,
+      "name": "Label: RIG-I/MAVS",
+      "opacity": 1,
+      "originMm": [
+        16,
+        108
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "RIG-I/MAVS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t_tlr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t_tlr",
+      "locked": false,
+      "name": "Label: TLR3/7",
+      "opacity": 1,
+      "originMm": [
+        16,
+        126
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "TLR3/7"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Innate Nucleic-Acid Sens",
+      "opacity": 1,
+      "originMm": [
+        11,
+        89.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Innate Nucleic-Acid Sensing & IFN State"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_tlr": {
+      "creditIds": [
+        "fs_ed_imm2_prr_tlr3_endosomal_dsrna"
+      ],
+      "iconId": "fs_ed_imm2_prr_tlr3_endosomal_dsrna",
+      "id": "c_tlr",
+      "locked": false,
+      "name": "Endosomal TLR3 / TLR7",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        111.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 64,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Frame",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        84.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "d_bnab": {
+      "creditIds": [
+        "fs_ed_imm2_broadly_neutralizing_bnab_igg"
+      ],
+      "iconId": "fs_ed_imm2_broadly_neutralizing_bnab_igg",
+      "id": "d_bnab",
+      "locked": false,
+      "name": "Broadly Neutralizing Antibody (bnAb)",
+      "opacity": 1,
+      "originMm": [
+        158.5,
+        124.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_bud": {
+      "creditIds": [
+        "fs_ed_mic2_escrt_viral_budding"
+      ],
+      "iconId": "fs_ed_mic2_escrt_viral_budding",
+      "id": "d_bud",
+      "locked": false,
+      "name": "ESCRT-III Virion Budding & Egress",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        99
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_c1": {
+      "badge": "RdRp/Mpro",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_small",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "d_bud",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c2": {
+      "badge": "Egress",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_bud",
+        "port": "east"
+      },
+      "id": "d_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_neut",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c3": {
+      "badge": "bnAb",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_bnab",
+        "port": "north"
+      },
+      "id": "d_c3",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.95,
+      "to": {
+        "nodeId": "d_neut",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 0.55,
+      "id": "d_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        95,
+        91.7
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82
+    },
+    "d_lbl_c1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c1",
+      "locked": false,
+      "name": "Label: Block",
+      "opacity": 1,
+      "originMm": [
+        121.6,
+        104
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Block"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_c2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c2",
+      "locked": false,
+      "name": "Label: Egress",
+      "opacity": 1,
+      "originMm": [
+        151,
+        104
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Egress"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_c3": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c3",
+      "locked": false,
+      "name": "Label: bnAb",
+      "opacity": 1,
+      "originMm": [
+        162.8,
+        120
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "bnAb"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_n1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_n1",
+      "locked": false,
+      "name": "Label: Dual Blockade Strategy",
+      "opacity": 1,
+      "originMm": [
+        124.5,
+        130.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Dual Blockade Strategy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_n2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_n2",
+      "locked": false,
+      "name": "Label: Direct-acting antivirals",
+      "opacity": 1,
+      "originMm": [
+        124.5,
+        135.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Direct-acting antivirals halt RTC;"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_n3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_n3",
+      "locked": false,
+      "name": "Label: bnAbs block budding & en",
+      "opacity": 1,
+      "originMm": [
+        124.5,
+        140.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "bnAbs block budding & entry spikes."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_neut": {
+      "creditIds": [
+        "fs_ed_mic2_antibody_neutralization_entry"
+      ],
+      "iconId": "fs_ed_mic2_antibody_neutralization_entry",
+      "id": "d_neut",
+      "locked": false,
+      "name": "Virion Neutralization & Clearance",
+      "opacity": 1,
+      "originMm": [
+        158.5,
+        99
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_note_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 19.5,
+      "id": "d_note_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Therapeutic Synergy Box",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        124.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "d_small": {
+      "creditIds": [
+        "fs_ed_mic2_nucleoside_analog_chain_term"
+      ],
+      "iconId": "fs_ed_mic2_nucleoside_analog_chain_term",
+      "id": "d_small",
+      "locked": false,
+      "name": "Small-Molecule RdRp / Mpro Antiviral",
+      "opacity": 1,
+      "originMm": [
+        99.7,
+        99
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_t_bnab": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_bnab",
+      "locked": false,
+      "name": "Label: bnAb IgG",
+      "opacity": 1,
+      "originMm": [
+        165.5,
+        143.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "bnAb IgG"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t_bud": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_bud",
+      "locked": false,
+      "name": "Label: ESCRT Budding",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ESCRT Budding"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t_neut": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_neut",
+      "locked": false,
+      "name": "Label: Virion Entry",
+      "opacity": 1,
+      "originMm": [
+        165.5,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Virion Entry"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t_small": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_small",
+      "locked": false,
+      "name": "Label: DAA (RdRp/Mpro)",
+      "opacity": 1,
+      "originMm": [
+        106.7,
+        96.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "DAA (RdRp/Mpro)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: ESCRT Budding & Antivira",
+      "opacity": 1,
+      "originMm": [
+        100,
+        89.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ESCRT Budding & Antiviral Blockade"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "hdr_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9.5,
+      "id": "hdr_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Header Band",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        4.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 174
+    },
+    "hdr_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "hdr_sub",
+      "locked": false,
+      "name": "Label: Nature Microbiology 2-co",
+      "opacity": 1,
+      "originMm": [
+        7,
+        12.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Nature Microbiology 2-col plate: receptor fusion, DMV RdRp factory, PRR-IFN signaling & therapeutic checkpoints"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "hdr_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.5,
+      "id": "hdr_title",
+      "locked": false,
+      "name": "Label: Enveloped RNA Virus Life",
+      "opacity": 1,
+      "originMm": [
+        7,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Enveloped RNA Virus Lifecycle, Innate Nucleic-Acid Sensing & Antiviral Blockade"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr_rule",
+        "a_title",
+        "a_cyto_zone",
+        "a_virion",
+        "a_rec_ace2",
+        "a_rec_tmprss2",
+        "a_fusion",
+        "a_pm",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_lbl_ext",
+        "a_lbl_vir",
+        "a_lbl_s2",
+        "a_lbl_6hb",
+        "a_lbl_ace2",
+        "a_lbl_tmp",
+        "a_lbl_fus",
+        "a_lbl_cyto"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Viral Entry & Fusion",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 4.5,
+          "y": 16.5
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr_rule",
+        "b_title",
+        "b_er_zone",
+        "b_dmv",
+        "b_rdrp",
+        "b_pore",
+        "b_c1",
+        "b_c2",
+        "b_lbl_c1",
+        "b_lbl_c2",
+        "b_lbl_dmv",
+        "b_lbl_rdrp",
+        "b_lbl_pore",
+        "b_rna_pill",
+        "b_lbl_sgrna",
+        "b_lbl_rib"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: DMV & RdRp Transcription",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 93.5,
+          "y": 16.5
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr_rule",
+        "c_title",
+        "c_rigi",
+        "c_tlr",
+        "c_cgas",
+        "c_t_rigi",
+        "c_t_tlr",
+        "c_t_cgas",
+        "c_hub",
+        "c_hub_t1",
+        "c_hub_t2",
+        "c_ifn1",
+        "c_ifn3",
+        "c_t_ifn1",
+        "c_t_ifn3",
+        "c_k1",
+        "c_k2",
+        "c_k3",
+        "c_k4",
+        "c_k5"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Innate PRR & IFN State",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 4.5,
+          "y": 84.5
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_hdr_rule",
+        "d_title",
+        "d_t_small",
+        "d_t_bud",
+        "d_t_neut",
+        "d_small",
+        "d_bud",
+        "d_neut",
+        "d_bnab",
+        "d_c1",
+        "d_c2",
+        "d_c3",
+        "d_lbl_c1",
+        "d_lbl_c2",
+        "d_lbl_c3",
+        "d_t_bnab",
+        "d_note_box",
+        "d_n1",
+        "d_n2",
+        "d_n3"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Budding & Antiviral Blockade",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85,
+          "x": 93.5,
+          "y": 84.5
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.8,
+          5.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Enveloped RNA Virus Entry, DMV Replication, Innate Sensing & Antiviral Blockade"
+}

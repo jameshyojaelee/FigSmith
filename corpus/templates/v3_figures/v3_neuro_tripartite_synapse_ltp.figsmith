@@ -1,0 +1,3262 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 150,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_neu_active_zone_rim_munc13_scaffold": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_active_zone_rim_munc13_scaffold",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Presynaptic active-zone RIM scaffold by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7d6ac757d9d42aa8fe512240b20b153913594775b544fa81c0a6824635d3385b",
+      "sha256_raw": "c4fca2c14e7068280ce47e2b9854aaa826e7c497ee7da329aba05504fca502b4",
+      "sha256_verbatim": "7d6ac757d9d42aa8fe512240b20b153913594775b544fa81c0a6824635d3385b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Munc13",
+        "RIM",
+        "active zone",
+        "priming"
+      ],
+      "title": "Presynaptic active-zone RIM scaffold",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_ampa_ionotropic_glutamate_channel": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_ampa_ionotropic_glutamate_channel",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "AMPA ionotropic glutamate receptor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e7ab1831e767e1e8b228c5da1a258761585b5e81e2f66f83d4c18fcac3775670",
+      "sha256_raw": "b2e5dae491d394b30702d49cf092b0f1a70a2a61851bb97c887ea5909a2be225",
+      "sha256_verbatim": "e7ab1831e767e1e8b228c5da1a258761585b5e81e2f66f83d4c18fcac3775670",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AMPA",
+        "GluA",
+        "Na+",
+        "fast EPSP"
+      ],
+      "title": "AMPA ionotropic glutamate receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_astrocyte_calcium_wave_syncytium": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_astrocyte_calcium_wave_syncytium",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Astrocytic calcium wave syncytium by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9fd2ddc40fa73997c584395ea36cd4857a2b59d56e6fcd4ee168c4faa5ee7bc2",
+      "sha256_raw": "46efdfdabf171c1ec8dedbd4eb9c99d1d7e7d4d6c5c0f9aa7d073d9beebeeb51",
+      "sha256_verbatim": "9fd2ddc40fa73997c584395ea36cd4857a2b59d56e6fcd4ee168c4faa5ee7bc2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "astrocyte",
+        "calcium wave",
+        "connexin",
+        "syncytium"
+      ],
+      "title": "Astrocytic calcium wave syncytium",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_astrocyte_glutamate_reuptake": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_astrocyte_glutamate_reuptake",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Astrocytic EAAT2 glutamate reuptake by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "edbc649cd4626a105a71f3e53c5d95e65f0fbd3b3dfc70837fd0f2b2822d2e33",
+      "sha256_raw": "508e6d617be927ab8bcc27fd3a963b5a170fafd7a126c0812ba3c4c9c6ce48d0",
+      "sha256_verbatim": "edbc649cd4626a105a71f3e53c5d95e65f0fbd3b3dfc70837fd0f2b2822d2e33",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "EAAT2",
+        "GLT-1",
+        "astrocyte",
+        "glutamate"
+      ],
+      "title": "Astrocytic EAAT2 glutamate reuptake",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_camkii_holoenzyme_switch": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_camkii_holoenzyme_switch",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CaMKII synaptic memory switch by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "279e255cb13821c90802c6db011183ac4179426562c443a097e64635e5a25117",
+      "sha256_raw": "6576312401e0b76db81e7dbf67c2111a35949dd2ae7e318fdd8920b66fe4e2b2",
+      "sha256_verbatim": "279e255cb13821c90802c6db011183ac4179426562c443a097e64635e5a25117",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CaMKII",
+        "LTP",
+        "autophosphorylation",
+        "spine"
+      ],
+      "title": "CaMKII synaptic memory switch",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_ltp_ampa_receptor_insertion": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_ltp_ampa_receptor_insertion",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "LTP AMPA receptor exocytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "77f88ef8ad6918ae80fd37eeec2259e88796e4823b51c0dd0dda2bdb6836b5f4",
+      "sha256_raw": "6b4badfdfce89ddd67f23a9b736137247debc030e16d061ced0a83f562699a2f",
+      "sha256_verbatim": "77f88ef8ad6918ae80fd37eeec2259e88796e4823b51c0dd0dda2bdb6836b5f4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AMPA",
+        "GluA1",
+        "LTP",
+        "potentiation"
+      ],
+      "title": "LTP AMPA receptor exocytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_nmda_coincidence_detector": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_nmda_coincidence_detector",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "NMDA receptor Mg2+ coincidence gate by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "986509b02b655b7d8c76f217b2ba09566e601c044bb41142c4e131f1a74ac488",
+      "sha256_raw": "31c962080bd99f2dff0214bd34bce6eac74f76de90b7c071b26fa8bab33d9aff",
+      "sha256_verbatim": "986509b02b655b7d8c76f217b2ba09566e601c044bb41142c4e131f1a74ac488",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Ca2+",
+        "Mg2+ block",
+        "NMDA",
+        "coincidence"
+      ],
+      "title": "NMDA receptor Mg2+ coincidence gate",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_presynaptic_cav2_calcium_channel": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_presynaptic_cav2_calcium_channel",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Presynaptic Cav2.1 P/Q calcium channel by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c81b89fd15561b578c9a6060a936f0c62e5e1172b9a755340bd760e5b8a13bb1",
+      "sha256_raw": "79eb8fdd3b90af271463d127d6e8a2cdae82db2ace93da3e1d1d7154ec01ce71",
+      "sha256_verbatim": "c81b89fd15561b578c9a6060a936f0c62e5e1172b9a755340bd760e5b8a13bb1",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Ca2+",
+        "Cav2.1",
+        "active zone",
+        "voltage-gated"
+      ],
+      "title": "Presynaptic Cav2.1 P/Q calcium channel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_synaptic_vesicle_snare_fusion": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_synaptic_vesicle_snare_fusion",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "SNARE complex vesicle fusion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "879318f83dbb79a5c46e15ebcf82f204524b860e8f9cdd351bfdb1336b365478",
+      "sha256_raw": "3ba95849c903a544f0d456088ce4852f0b1f90f3adaa88907cf09280bc1541d5",
+      "sha256_verbatim": "879318f83dbb79a5c46e15ebcf82f204524b860e8f9cdd351bfdb1336b365478",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "SNAP-25",
+        "SNARE",
+        "exocytosis",
+        "synaptobrevin",
+        "syntaxin"
+      ],
+      "title": "SNARE complex vesicle fusion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_synaptotagmin_ca2_trigger": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_synaptotagmin_ca2_trigger",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Synaptotagmin calcium-triggered fusion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bc71720e6f5ee13503950e49c63ab8255c820dfd8816534fb3132d261533f444",
+      "sha256_raw": "3540982b1e7b76b78ae76d7fd660f11fd04f5f52bb74a320053054144bb89b52",
+      "sha256_verbatim": "bc71720e6f5ee13503950e49c63ab8255c820dfd8816534fb3132d261533f444",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Ca2+",
+        "SNARE",
+        "exocytosis",
+        "synaptotagmin"
+      ],
+      "title": "Synaptotagmin calcium-triggered fusion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_tripartite_astrocyte_synapse": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_tripartite_astrocyte_synapse",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Tripartite astrocyte-ensheathed synapse by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f46810f644fb63e7a941f6ff518219702d73a076f796e728fa7b4bfe6de0cbdd",
+      "sha256_raw": "028531eb58f38a9d529e59343d5c8cc06e0b0ae2228ea99cf48e3e3cafeedfe2",
+      "sha256_verbatim": "f46810f644fb63e7a941f6ff518219702d73a076f796e728fa7b4bfe6de0cbdd",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "astrocyte",
+        "cleft",
+        "glia",
+        "tripartite synapse"
+      ],
+      "title": "Tripartite astrocyte-ensheathed synapse",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_neuro_tripartite_synapse_ltp",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg_bouton": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 36.5,
+      "id": "a_bg_bouton",
+      "kind": "rect",
+      "locked": false,
+      "name": "Presynaptic bouton",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        11.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "a_bg_cleft": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 19.5,
+      "id": "a_bg_cleft",
+      "kind": "rect",
+      "locked": false,
+      "name": "Synaptic cleft",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        51.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "a_c1": {
+      "badge": "Ca2+",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_cav",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Ca2+ influx to active zone",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_rim",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rim",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "binding",
+      "locked": false,
+      "name": "Vesicle priming",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_syt",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_syt",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Ca2+ fusion trigger",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_snare",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "badge": "Glu",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_snare",
+        "port": "south"
+      },
+      "id": "a_c4",
+      "kind": "transport",
+      "locked": false,
+      "name": "Glutamate exocytosis",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_glu2",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_cav": {
+      "creditIds": [
+        "fs_ed_neu_presynaptic_cav2_calcium_channel"
+      ],
+      "iconId": "fs_ed_neu_presynaptic_cav2_calcium_channel",
+      "id": "a_cav",
+      "locked": false,
+      "name": "Cav2.1 P/Q Ca2+ channel",
+      "opacity": 1,
+      "originMm": [
+        9.5,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "a_e_ca": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_e_ca",
+      "locked": false,
+      "name": "Label: Ca2+",
+      "opacity": 1,
+      "originMm": [
+        26.8,
+        43
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Ca"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "2+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_e_glu": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_e_glu",
+      "locked": false,
+      "name": "Label: Glu",
+      "opacity": 1,
+      "originMm": [
+        68,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Glu"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_glu1": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.4,
+      "id": "a_glu1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Glutamate vesicle quantum 1",
+      "opacity": 1,
+      "originMm": [
+        69,
+        56
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "stroke",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "a_glu2": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.4,
+      "id": "a_glu2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Glutamate vesicle quantum 2",
+      "opacity": 1,
+      "originMm": [
+        74.5,
+        58
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "stroke",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "a_glu3": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.4,
+      "id": "a_glu3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Glutamate vesicle quantum 3",
+      "opacity": 1,
+      "originMm": [
+        80,
+        55.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "stroke",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.4
+    },
+    "a_l_cav": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_cav",
+      "locked": false,
+      "name": "Label: Cav2.1",
+      "opacity": 1,
+      "originMm": [
+        16.75,
+        22.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Ca"
+        },
+        {
+          "baseline": "sub",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "v"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "2.1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_rim": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_rim",
+      "locked": false,
+      "name": "Label: RIM/Munc13",
+      "opacity": 1,
+      "originMm": [
+        36.75,
+        22.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "RIM/Munc13"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_snare": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_snare",
+      "locked": false,
+      "name": "Label: SNARE",
+      "opacity": 1,
+      "originMm": [
+        76.75,
+        22.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "SNARE"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_syt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_syt",
+      "locked": false,
+      "name": "Label: Syt1",
+      "opacity": 1,
+      "originMm": [
+        56.75,
+        22.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Syt1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_presyn_mem": {
+      "creditIds": [],
+      "docks": [],
+      "head": "slot1",
+      "headRadiusMm": 0.35,
+      "id": "a_presyn_mem",
+      "locked": false,
+      "name": "Presynaptic plasma membrane",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        49.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 0.9,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.905,
+              0
+            ],
+            "c2": [
+              52.595,
+              0
+            ],
+            "end": [
+              78.5,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 2.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_rim": {
+      "creditIds": [
+        "fs_ed_neu_active_zone_rim_munc13_scaffold"
+      ],
+      "iconId": "fs_ed_neu_active_zone_rim_munc13_scaffold",
+      "id": "a_rim",
+      "locked": false,
+      "name": "RIM/Munc13 active zone",
+      "opacity": 1,
+      "originMm": [
+        29.5,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "a_snare": {
+      "creditIds": [
+        "fs_ed_neu_synaptic_vesicle_snare_fusion"
+      ],
+      "iconId": "fs_ed_neu_synaptic_vesicle_snare_fusion",
+      "id": "a_snare",
+      "locked": false,
+      "name": "SNARE vesicle fusion pore",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "a_syt": {
+      "creditIds": [
+        "fs_ed_neu_synaptotagmin_ca2_trigger"
+      ],
+      "iconId": "fs_ed_neu_synaptotagmin_ca2_trigger",
+      "id": "a_syt",
+      "locked": false,
+      "name": "Synaptotagmin-1 Ca2+ sensor",
+      "opacity": 1,
+      "originMm": [
+        49.5,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Presynaptic SNARE fusion",
+      "opacity": 1,
+      "originMm": [
+        11,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Presynaptic SNARE fusion & release"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z_btn": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z_btn",
+      "locked": false,
+      "name": "Label: Presynaptic bouton",
+      "opacity": 1,
+      "originMm": [
+        8,
+        15.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Presynaptic bouton"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z_cleft": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z_cleft",
+      "locked": false,
+      "name": "Label: Synaptic cleft (Glu exoc",
+      "opacity": 1,
+      "originMm": [
+        8,
+        66.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Synaptic cleft (Glu exocytosis)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ampa": {
+      "creditIds": [
+        "fs_ed_neu_ampa_ionotropic_glutamate_channel"
+      ],
+      "iconId": "fs_ed_neu_ampa_ionotropic_glutamate_channel",
+      "id": "b_ampa",
+      "locked": false,
+      "name": "AMPA receptor",
+      "opacity": 1,
+      "originMm": [
+        101,
+        31
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_bg_cleft": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 13.5,
+      "id": "b_bg_cleft",
+      "kind": "rect",
+      "locked": false,
+      "name": "Extracellular cleft",
+      "opacity": 1,
+      "originMm": [
+        95,
+        11.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "b_bg_spine": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 42.5,
+      "id": "b_bg_spine",
+      "kind": "rect",
+      "locked": false,
+      "name": "Postsynaptic spine",
+      "opacity": 1,
+      "originMm": [
+        95,
+        28.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "b_c1": {
+      "badge": "Depol.",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ampa",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "AMPA depolarization unblocks Mg2+",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_nmda",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "Ca2+",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_nmda",
+        "port": "south"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Ca2+ activates CaMKII",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_camkii",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "badge": "p-GluA1",
+      "bendMm": -4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_camkii",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "CaMKII drives GluA1 trafficking",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_traff",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_camkii": {
+      "creditIds": [
+        "fs_ed_neu_camkii_holoenzyme_switch"
+      ],
+      "iconId": "fs_ed_neu_camkii_holoenzyme_switch",
+      "id": "b_camkii",
+      "locked": false,
+      "name": "CaMKII holoenzyme",
+      "opacity": 1,
+      "originMm": [
+        127,
+        52
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_e_ca": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_ca",
+      "locked": false,
+      "name": "Label: Ca2+",
+      "opacity": 1,
+      "originMm": [
+        138,
+        50
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Ca"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "2+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e_dep": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_dep",
+      "locked": false,
+      "name": "Label: Depol.",
+      "opacity": 1,
+      "originMm": [
+        121.5,
+        35.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#A84400",
+          "italic": true,
+          "text": "Depol."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_ampa": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_ampa",
+      "locked": false,
+      "name": "Label: AMPAR (Na+)",
+      "opacity": 1,
+      "originMm": [
+        108.5,
+        51.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "AMPAR (Na"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "+"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": ")"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_camkii": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_camkii",
+      "locked": false,
+      "name": "Label: p-CaMKII",
+      "opacity": 1,
+      "originMm": [
+        123.5,
+        60.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "p-CaMKII"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_nmda": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_nmda",
+      "locked": false,
+      "name": "Label: NMDAR",
+      "opacity": 1,
+      "originMm": [
+        143.5,
+        36.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "NMDAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_traff": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_traff",
+      "locked": false,
+      "name": "Label: AMPAR exocytosis",
+      "opacity": 1,
+      "originMm": [
+        164,
+        64.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "AMPAR exocytosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_nmda": {
+      "creditIds": [
+        "fs_ed_neu_nmda_coincidence_detector"
+      ],
+      "iconId": "fs_ed_neu_nmda_coincidence_detector",
+      "id": "b_nmda",
+      "locked": false,
+      "name": "NMDA receptor (Mg2+ unblock)",
+      "opacity": 1,
+      "originMm": [
+        127,
+        31
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_postsyn_mem": {
+      "creditIds": [],
+      "docks": [],
+      "head": "slot1",
+      "headRadiusMm": 0.35,
+      "id": "b_postsyn_mem",
+      "locked": false,
+      "name": "Postsynaptic membrane",
+      "opacity": 1,
+      "originMm": [
+        97,
+        26.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 0.9,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.905,
+              0
+            ],
+            "c2": [
+              52.595,
+              0
+            ],
+            "end": [
+              78.5,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 2.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Postsynaptic NMDA, CaMKI",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Postsynaptic NMDA, CaMKII & AMPA LTP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_traff": {
+      "creditIds": [
+        "fs_ed_neu_ltp_ampa_receptor_insertion"
+      ],
+      "iconId": "fs_ed_neu_ltp_ampa_receptor_insertion",
+      "id": "b_traff",
+      "locked": false,
+      "name": "AMPA receptor insertion",
+      "opacity": 1,
+      "originMm": [
+        157,
+        40
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_z_cleft": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_z_cleft",
+      "locked": false,
+      "name": "Label: Glutamate binding & Mg2+",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        19.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Glutamate binding & Mg"
+        },
+        {
+          "baseline": "super",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "2+"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": " unblock"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg_zone": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 58.5,
+      "id": "c_bg_zone",
+      "kind": "rect",
+      "locked": false,
+      "name": "Perisynaptic astrocyte cradle",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        85
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "c_c1": {
+      "badge": "Glu",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_tri",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "EAAT2 glutamate uptake",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_eaat",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_eaat",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Astrocytic Ca2+ wave",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_ca",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c3": {
+      "badge": "D-Ser / ATP",
+      "bendMm": -10,
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ca",
+        "port": "south"
+      },
+      "id": "c_c3",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Gliotransmitter feedback",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_tri",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_ca": {
+      "creditIds": [
+        "fs_ed_neu_astrocyte_calcium_wave_syncytium"
+      ],
+      "iconId": "fs_ed_neu_astrocyte_calcium_wave_syncytium",
+      "id": "c_ca",
+      "locked": false,
+      "name": "Astrocyte Ca2+ wave & gliotransmission",
+      "opacity": 1,
+      "originMm": [
+        66.5,
+        96
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "c_e_fb": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_e_fb",
+      "locked": false,
+      "name": "Label: D-Ser / ATP feedback",
+      "opacity": 1,
+      "originMm": [
+        47,
+        129.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "D-Ser / ATP feedback"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_e_glu": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_e_glu",
+      "locked": false,
+      "name": "Label: Glu",
+      "opacity": 1,
+      "originMm": [
+        32.75,
+        102
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Glu"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_eaat": {
+      "creditIds": [
+        "fs_ed_neu_astrocyte_glutamate_reuptake"
+      ],
+      "iconId": "fs_ed_neu_astrocyte_glutamate_reuptake",
+      "id": "c_eaat",
+      "locked": false,
+      "name": "EAAT2 glutamate clearance",
+      "opacity": 1,
+      "originMm": [
+        38,
+        96
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "c_l_ca": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_ca",
+      "locked": false,
+      "name": "Label: Ca2+ signaling",
+      "opacity": 1,
+      "originMm": [
+        75.5,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Ca"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "2+"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": " wave"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l_eaat": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_eaat",
+      "locked": false,
+      "name": "Label: EAAT2 uptake",
+      "opacity": 1,
+      "originMm": [
+        47,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#00664B",
+          "italic": false,
+          "text": "EAAT2 uptake"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l_note": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_note",
+      "locked": false,
+      "name": "Label: Glu → Gln shuttle preven",
+      "opacity": 1,
+      "originMm": [
+        46.75,
+        139
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Glu → Gln shuttle prevents excitotoxicity; D-Ser gates NMDAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l_tri": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l_tri",
+      "locked": false,
+      "name": "Label: Tripartite cleft",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Tripartite cleft"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Astrocytic EAAT2 clearan",
+      "opacity": 1,
+      "originMm": [
+        11,
+        81
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Astrocytic EAAT2 clearance & gliotransmission"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_tri": {
+      "creditIds": [
+        "fs_ed_neu_tripartite_astrocyte_synapse"
+      ],
+      "iconId": "fs_ed_neu_tripartite_astrocyte_synapse",
+      "id": "c_tri",
+      "locked": false,
+      "name": "Tripartite synapse",
+      "opacity": 1,
+      "originMm": [
+        9.5,
+        96
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 18
+    },
+    "d_base_ref": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_base_ref",
+      "kind": "line",
+      "locked": false,
+      "name": "100% baseline",
+      "opacity": 1,
+      "originMm": [
+        111,
+        124.857
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#64748B",
+      "strokeDash": "dashed",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "d_e_pt_0": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2,
+      "id": "d_e_pt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Early LTP pt 0",
+      "opacity": 1,
+      "originMm": [
+        116.2,
+        124.114
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_e_pt_1": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2,
+      "id": "d_e_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Early LTP pt 1",
+      "opacity": 1,
+      "originMm": [
+        119.3,
+        100.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_e_pt_2": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2,
+      "id": "d_e_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Early LTP pt 2",
+      "opacity": 1,
+      "originMm": [
+        128.6,
+        107.914
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_e_pt_3": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2,
+      "id": "d_e_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Early LTP pt 3",
+      "opacity": 1,
+      "originMm": [
+        144.1,
+        115.629
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_e_pt_4": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2,
+      "id": "d_e_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Early LTP pt 4",
+      "opacity": 1,
+      "originMm": [
+        159.6,
+        120.257
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_e_pt_5": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2,
+      "id": "d_e_pt_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Early LTP pt 5",
+      "opacity": 1,
+      "originMm": [
+        172,
+        122.314
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2
+    },
+    "d_e_seg_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_e_seg_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Early LTP seg 0",
+      "opacity": 1,
+      "originMm": [
+        111,
+        124.857
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 2.374,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.205
+    },
+    "d_e_seg_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_e_seg_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Early LTP seg 1",
+      "opacity": 1,
+      "originMm": [
+        117.2,
+        125.114
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -82.614,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 24.114
+    },
+    "d_e_seg_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_e_seg_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Early LTP seg 2",
+      "opacity": 1,
+      "originMm": [
+        120.3,
+        101.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 39.674,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.083
+    },
+    "d_e_seg_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_e_seg_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Early LTP seg 3",
+      "opacity": 1,
+      "originMm": [
+        129.6,
+        108.914
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 26.461,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 17.314
+    },
+    "d_e_seg_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_e_seg_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Early LTP seg 4",
+      "opacity": 1,
+      "originMm": [
+        145.1,
+        116.629
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 16.625,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 16.176
+    },
+    "d_e_seg_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_e_seg_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Early LTP seg 5",
+      "opacity": 1,
+      "originMm": [
+        160.6,
+        121.257
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 9.419,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokeDash": "dashed",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.569
+    },
+    "d_hfs_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_hfs_lbl",
+      "locked": false,
+      "name": "Label: HFS",
+      "opacity": 1,
+      "originMm": [
+        118.7,
+        128
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#334155",
+          "italic": false,
+          "text": "HFS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_hfs_line": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 36,
+      "id": "d_hfs_line",
+      "kind": "line",
+      "locked": false,
+      "name": "HFS tetanus marker",
+      "opacity": 1,
+      "originMm": [
+        117.2,
+        94
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokeDash": "dotted",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_l_pt_0": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.2,
+      "id": "d_l_pt_0",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Late LTP pt 0",
+      "opacity": 1,
+      "originMm": [
+        116.1,
+        123.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "d_l_pt_1": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.2,
+      "id": "d_l_pt_1",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Late LTP pt 1",
+      "opacity": 1,
+      "originMm": [
+        119.2,
+        96.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "d_l_pt_2": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.2,
+      "id": "d_l_pt_2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Late LTP pt 2",
+      "opacity": 1,
+      "originMm": [
+        128.5,
+        99.586
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "d_l_pt_3": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.2,
+      "id": "d_l_pt_3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Late LTP pt 3",
+      "opacity": 1,
+      "originMm": [
+        144,
+        101.129
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "d_l_pt_4": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.2,
+      "id": "d_l_pt_4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Late LTP pt 4",
+      "opacity": 1,
+      "originMm": [
+        159.5,
+        102.157
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "d_l_pt_5": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.2,
+      "id": "d_l_pt_5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Late LTP pt 5",
+      "opacity": 1,
+      "originMm": [
+        171.9,
+        102.671
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 2.2
+    },
+    "d_l_seg_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_l_seg_0",
+      "kind": "line",
+      "locked": false,
+      "name": "Late LTP seg 0",
+      "opacity": 1,
+      "originMm": [
+        111,
+        124.857
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -2.374,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 1.35,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.205
+    },
+    "d_l_seg_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_l_seg_1",
+      "kind": "line",
+      "locked": false,
+      "name": "Late LTP seg 1",
+      "opacity": 1,
+      "originMm": [
+        117.2,
+        124.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -83.45,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 1.35,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 27.177
+    },
+    "d_l_seg_2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_l_seg_2",
+      "kind": "line",
+      "locked": false,
+      "name": "Late LTP seg 2",
+      "opacity": 1,
+      "originMm": [
+        120.3,
+        97.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 18.357,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 1.35,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.799
+    },
+    "d_l_seg_3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_l_seg_3",
+      "kind": "line",
+      "locked": false,
+      "name": "Late LTP seg 3",
+      "opacity": 1,
+      "originMm": [
+        129.6,
+        100.686
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 5.685,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 1.35,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.577
+    },
+    "d_l_seg_4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_l_seg_4",
+      "kind": "line",
+      "locked": false,
+      "name": "Late LTP seg 4",
+      "opacity": 1,
+      "originMm": [
+        145.1,
+        102.229
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 3.794,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 1.35,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.534
+    },
+    "d_l_seg_5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_l_seg_5",
+      "kind": "line",
+      "locked": false,
+      "name": "Late LTP seg 5",
+      "opacity": 1,
+      "originMm": [
+        160.6,
+        103.257
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 2.374,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 1.35,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.411
+    },
+    "d_leg_e": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 1.8,
+      "id": "d_leg_e",
+      "kind": "rect",
+      "locked": false,
+      "name": "Early LTP swatch",
+      "opacity": 1,
+      "originMm": [
+        141,
+        84.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "d_leg_et": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_et",
+      "locked": false,
+      "name": "Label: Early LTP (+Aniso)",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        86.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4E00",
+          "italic": false,
+          "text": "Early LTP (+Aniso)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg_l": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1.8,
+      "id": "d_leg_l",
+      "kind": "rect",
+      "locked": false,
+      "name": "Late LTP swatch",
+      "opacity": 1,
+      "originMm": [
+        112,
+        84.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "d_leg_lt": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_lt",
+      "locked": false,
+      "name": "Label: Late LTP",
+      "opacity": 1,
+      "originMm": [
+        117.5,
+        86.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Late LTP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_plot_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 36,
+      "id": "d_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Plot area",
+      "opacity": 1,
+      "originMm": [
+        111,
+        94
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Early vs late LTP fEPSP ",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        81
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Early vs late LTP fEPSP potentiation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Time axis",
+      "opacity": 1,
+      "originMm": [
+        111,
+        130
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 62
+    },
+    "d_xlabel": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xlabel",
+      "locked": false,
+      "name": "Label: Time after HFS (min)",
+      "opacity": 1,
+      "originMm": [
+        142,
+        141.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Time after HFS (min)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt_0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt_0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        117.2,
+        135.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt_120": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt_120",
+      "locked": false,
+      "name": "Label: 120",
+      "opacity": 1,
+      "originMm": [
+        154.4,
+        135.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "120"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt_180": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt_180",
+      "locked": false,
+      "name": "Label: 180",
+      "opacity": 1,
+      "originMm": [
+        173,
+        135.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "180"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt_60": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt_60",
+      "locked": false,
+      "name": "Label: 60",
+      "opacity": 1,
+      "originMm": [
+        135.8,
+        135.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "60"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 36,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "fEPSP axis",
+      "opacity": 1,
+      "originMm": [
+        111,
+        94
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_ylabel": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_ylabel",
+      "locked": false,
+      "name": "Label: fEPSP (%)",
+      "opacity": 1,
+      "originMm": [
+        95.5,
+        92.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "fEPSP (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_100",
+      "locked": false,
+      "name": "Label: 100",
+      "opacity": 1,
+      "originMm": [
+        109.5,
+        125.857
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_150": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_150",
+      "locked": false,
+      "name": "Label: 150",
+      "opacity": 1,
+      "originMm": [
+        109.5,
+        113
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "150"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_200": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_200",
+      "locked": false,
+      "name": "Label: 200",
+      "opacity": 1,
+      "originMm": [
+        109.5,
+        100.143
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "200"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg_bouton",
+        "a_bg_cleft",
+        "a_presyn_mem",
+        "a_cav",
+        "a_rim",
+        "a_syt",
+        "a_snare",
+        "a_glu1",
+        "a_glu2",
+        "a_glu3",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_c4",
+        "a_title",
+        "a_z_btn",
+        "a_l_cav",
+        "a_l_rim",
+        "a_l_syt",
+        "a_l_snare",
+        "a_e_ca",
+        "a_e_glu",
+        "a_z_cleft"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Presynaptic release",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg_cleft",
+        "b_bg_spine",
+        "b_postsyn_mem",
+        "b_ampa",
+        "b_nmda",
+        "b_camkii",
+        "b_traff",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_title",
+        "b_z_cleft",
+        "b_l_ampa",
+        "b_l_nmda",
+        "b_e_dep",
+        "b_e_ca",
+        "b_l_camkii",
+        "b_l_traff"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Postsynaptic LTP signaling",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg_zone",
+        "c_tri",
+        "c_eaat",
+        "c_ca",
+        "c_c1",
+        "c_c2",
+        "c_c3",
+        "c_title",
+        "c_l_tri",
+        "c_l_eaat",
+        "c_l_ca",
+        "c_e_glu",
+        "c_e_fb",
+        "c_l_note"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Astrocytic tripartite synapse",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 4,
+          "y": 77
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_plot_bg",
+        "d_base_ref",
+        "d_xaxis",
+        "d_yaxis",
+        "d_hfs_line",
+        "d_l_seg_0",
+        "d_l_seg_1",
+        "d_l_seg_2",
+        "d_l_seg_3",
+        "d_l_seg_4",
+        "d_l_seg_5",
+        "d_l_pt_0",
+        "d_l_pt_1",
+        "d_l_pt_2",
+        "d_l_pt_3",
+        "d_l_pt_4",
+        "d_l_pt_5",
+        "d_e_seg_0",
+        "d_e_seg_1",
+        "d_e_seg_2",
+        "d_e_seg_3",
+        "d_e_seg_4",
+        "d_e_seg_5",
+        "d_e_pt_0",
+        "d_e_pt_1",
+        "d_e_pt_2",
+        "d_e_pt_3",
+        "d_e_pt_4",
+        "d_e_pt_5",
+        "d_leg_l",
+        "d_leg_e",
+        "d_title",
+        "d_leg_lt",
+        "d_leg_et",
+        "d_hfs_lbl",
+        "d_yt_200",
+        "d_yt_150",
+        "d_yt_100",
+        "d_xt_0",
+        "d_xt_60",
+        "d_xt_120",
+        "d_xt_180",
+        "d_xlabel",
+        "d_ylabel"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Early vs late LTP time-course",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 77
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Tripartite Synapse Vesicle Fusion, Postsynaptic LTP Signaling & Astrocytic Clearance"
+}

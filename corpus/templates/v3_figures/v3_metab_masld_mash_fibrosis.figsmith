@@ -1,0 +1,3412 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 158,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_met_de_novo_lipogenesis_pathway": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_de_novo_lipogenesis_pathway",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "De novo lipogenesis DNL cascade by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3f5ccf693faeeed061576acd4e63b6c446e56ce48c732068191959ad07ba539a",
+      "sha256_raw": "7a8b52837ae46f0cfd1bb0382c49b75452593b144634834acba993fa7f763edf",
+      "sha256_verbatim": "3f5ccf693faeeed061576acd4e63b6c446e56ce48c732068191959ad07ba539a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "acc",
+        "dnl",
+        "fasn",
+        "lipogenesis",
+        "palmitate"
+      ],
+      "title": "De novo lipogenesis DNL cascade",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_fgf21_fc_fusion_analog": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_fgf21_fc_fusion_analog",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Engineered FGF21 Fc-fusion analog by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ba6bf35697dd2ff71b52d0a168154de45d355139f175f35f2b059d4e85a585e3",
+      "sha256_raw": "fd6aad2055c40189d46f18bdb849c576fe80fc96febf7a9a385b475983fcba2c",
+      "sha256_verbatim": "ba6bf35697dd2ff71b52d0a168154de45d355139f175f35f2b059d4e85a585e3",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "analog",
+        "fc-fusion",
+        "fgf21",
+        "fibrosis",
+        "mash"
+      ],
+      "title": "Engineered FGF21 Fc-fusion analog",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_fibrosis_stage_f3_bridging": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_fibrosis_stage_f3_bridging",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bridging fibrosis F3 by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e67f77c701464b769b87c56bb5be0952640098f674baeceb566106f937ecb8a9",
+      "sha256_raw": "f6d6e8a0d72df5a60925eeca0da79986827fd6572f2e2c99a360126e24aab981",
+      "sha256_verbatim": "e67f77c701464b769b87c56bb5be0952640098f674baeceb566106f937ecb8a9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bridging",
+        "f3",
+        "fibrosis",
+        "septa"
+      ],
+      "title": "Bridging fibrosis F3",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_fibrotic_liver_septa": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_fibrotic_liver_septa",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Fibrotic liver septa network by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6b43314202bb1542c42e66a88ac76faa27444991ab5a44c54059b728a5eb5909",
+      "sha256_raw": "73aa2f1c0c446cc27ae97c9476e2fd2ef43f6ac73edf87255dff6f7ef108df14",
+      "sha256_verbatim": "6b43314202bb1542c42e66a88ac76faa27444991ab5a44c54059b728a5eb5909",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "collagen",
+        "fibrosis",
+        "liver",
+        "septa"
+      ],
+      "title": "Fibrotic liver septa network",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_hepatic_crown_like_structure": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_hepatic_crown_like_structure",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Hepatic crown-like structure by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4f4d75a6ae0fc1767ae4b522f68f88f2350e62004f9b6cc1c0e633b0facb8ef4",
+      "sha256_raw": "97fd8bd1231ea20238fbc185a099a8bb02252fd5d67af793b02aa79ee3d0ab51",
+      "sha256_verbatim": "4f4d75a6ae0fc1767ae4b522f68f88f2350e62004f9b6cc1c0e633b0facb8ef4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "crown-like-structure",
+        "macrophage",
+        "mash",
+        "steatosis"
+      ],
+      "title": "Hepatic crown-like structure",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_hepatic_mitochondrial_dysfunction": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_hepatic_mitochondrial_dysfunction",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "MASH mitochondrial dysfunction by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "8ecbc5505cf4d1e7ba0c788dd0ff61f01ae2bce3c30f82533caf5a8c874b0016",
+      "sha256_raw": "7a1e1c020f2447186f2985f19076b20c353d2a3d054dd5efdaca9ac0d432d82c",
+      "sha256_verbatim": "8ecbc5505cf4d1e7ba0c788dd0ff61f01ae2bce3c30f82533caf5a8c874b0016",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "lipotoxicity",
+        "mash",
+        "mitochondria",
+        "ros"
+      ],
+      "title": "MASH mitochondrial dysfunction",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_hepatocyte_ballooning": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_hepatocyte_ballooning",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Ballooned hepatocyte degeneration by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5e394ef7f13fafc0391b6da600fe04f14642384cd2c4cf3bb374f88a8f25e299",
+      "sha256_raw": "c24e352decf8095b3d5a1ef6e508b7cba3a4b48166ae41480c9204e355400017",
+      "sha256_verbatim": "5e394ef7f13fafc0391b6da600fe04f14642384cd2c4cf3bb374f88a8f25e299",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ballooning",
+        "cytoskeleton",
+        "injury",
+        "mash"
+      ],
+      "title": "Ballooned hepatocyte degeneration",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_hepatocyte_lipotoxicity_er": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_hepatocyte_lipotoxicity_er",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Lipotoxic ER stress hepatocyte by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a296fea99f3df4ea175196ae35f2236ab1960062a4cb31b35c924e552009a93f",
+      "sha256_raw": "c86e58f6ab44e6d9b8a11437dc1d576e6d87995a4e1f6fddb3ee1c0d2e606757",
+      "sha256_verbatim": "a296fea99f3df4ea175196ae35f2236ab1960062a4cb31b35c924e552009a93f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "er-stress",
+        "lipotoxicity",
+        "mash",
+        "upr"
+      ],
+      "title": "Lipotoxic ER stress hepatocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_hsc_activated_myofibroblast": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_hsc_activated_myofibroblast",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Activated hepatic stellate cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "93941b8ce397e6a3341af2258b9c2a9c9bbfcbeae3b43c5259d10366d6ba2baf",
+      "sha256_raw": "c2e90c353d3b8499539d305daef6799cc30eccf12a98b1f348783248ea0ce4ec",
+      "sha256_verbatim": "93941b8ce397e6a3341af2258b9c2a9c9bbfcbeae3b43c5259d10366d6ba2baf",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "collagen",
+        "fibrosis",
+        "hsc",
+        "myofibroblast"
+      ],
+      "title": "Activated hepatic stellate cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_hsc_quiescent_retinoid": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_hsc_quiescent_retinoid",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Quiescent hepatic stellate cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3b0dfc2360823d9ef29c416094999f8ea0e6d64c5f86e6cc49ae9bfc8f1472f7",
+      "sha256_raw": "73d4ed122b442ef7e81f7e4207326fdfb20ecf8d04e31c93b033b93d9863767e",
+      "sha256_verbatim": "3b0dfc2360823d9ef29c416094999f8ea0e6d64c5f86e6cc49ae9bfc8f1472f7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "hsc",
+        "quiescent",
+        "stellate-cell",
+        "vitamin-a"
+      ],
+      "title": "Quiescent hepatic stellate cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_kupffer_cell_activated": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_kupffer_cell_activated",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Pro-inflammatory Kupffer cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b2adc002962528e0eda1faab2c72ec4a323eecc7a648700daef1665480388af0",
+      "sha256_raw": "9aecd945f6522db5dd28d528b2b989bbcc605b73cf2d8e12e44b035030c1675b",
+      "sha256_verbatim": "b2adc002962528e0eda1faab2c72ec4a323eecc7a648700daef1665480388af0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cytokines",
+        "inflammation",
+        "kupffer-cell"
+      ],
+      "title": "Pro-inflammatory Kupffer cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_lipid_droplet_perilipin": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_lipid_droplet_perilipin",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Perilipin-coated lipid droplet by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1a83d4239f8cfcf8e55e475348999c493d9697e52afdf08be8318464e8c69f99",
+      "sha256_raw": "ce2656f96084d5944f7dd17a90c67e0f048fabd2749ecb5670168d339106b48d",
+      "sha256_verbatim": "1a83d4239f8cfcf8e55e475348999c493d9697e52afdf08be8318464e8c69f99",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "lipid-droplet",
+        "monolayer",
+        "plin2",
+        "storage"
+      ],
+      "title": "Perilipin-coated lipid droplet",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_mash_resolution_regression": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_mash_resolution_regression",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Fibrosis regression and resolution by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7357ae2e3046c440ace1b5c49fffe4f41d4ba2b248817b4907e4eed76818f581",
+      "sha256_raw": "a2e4daaf45166a777cc1406aa1b7e73086ed388e0dfc31cd739b058a6e5c06d8",
+      "sha256_verbatim": "7357ae2e3046c440ace1b5c49fffe4f41d4ba2b248817b4907e4eed76818f581",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "fibrosis",
+        "mash",
+        "regression",
+        "resolution"
+      ],
+      "title": "Fibrosis regression and resolution",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_metabolic_zonation_all": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_metabolic_zonation_all",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Hepatic metabolic zonation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "70282323a728b2fbdf4d6639ee206df87060d72a9a3186303599cc233f94eff4",
+      "sha256_raw": "44f6ccb4e32bbb0f00ab8335d7260a8bcb520c9c1a5d05cdb77623ee306a950d",
+      "sha256_verbatim": "70282323a728b2fbdf4d6639ee206df87060d72a9a3186303599cc233f94eff4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "zonation",
+        "zone-1",
+        "zone-2",
+        "zone-3"
+      ],
+      "title": "Hepatic metabolic zonation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_steatotic_hepatic_lobule": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_steatotic_hepatic_lobule",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Zone 3 steatotic lobule by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3c1df0ff9c744f25ffc44c07b19f73c79d90da8306931727438e1fb1303a0eee",
+      "sha256_raw": "3a1dd85cbe47f34fac96f28c0c999d6841e2eca9ab25eab4053b156c917ef341",
+      "sha256_verbatim": "3c1df0ff9c744f25ffc44c07b19f73c79d90da8306931727438e1fb1303a0eee",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "lobule",
+        "masld",
+        "steatosis",
+        "zone-3"
+      ],
+      "title": "Zone 3 steatotic lobule",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_thr_beta_selective_agonist": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_thr_beta_selective_agonist",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Liver-selective THR-beta agonist by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6697b89a140cd80f52e6af0e75e094339138898437808b833863bfd3b0e877bf",
+      "sha256_raw": "16760b5e27e668917ad300a3d1c0284249ae44755131ce773437d860d9b75e2a",
+      "sha256_verbatim": "6697b89a140cd80f52e6af0e75e094339138898437808b833863bfd3b0e877bf",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "fibrosis",
+        "ldl",
+        "mash",
+        "thr-beta",
+        "thyroid-mimetic"
+      ],
+      "title": "Liver-selective THR-beta agonist",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_triple_glp1_gip_gcgr_agonist": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_triple_glp1_gip_gcgr_agonist",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Triple GLP-1/GIP/glucagon agonist by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "366d986be301550abf94184ba8313651ca36ecdbecd316818f7507b48d374692",
+      "sha256_raw": "bae119bb59f66618b8613a2d8bdd9264ff63c6d939555f12f6c01452e56894cb",
+      "sha256_verbatim": "366d986be301550abf94184ba8313651ca36ecdbecd316818f7507b48d374692",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "gip",
+        "glp-1",
+        "glucagon",
+        "obesity",
+        "triple-agonist"
+      ],
+      "title": "Triple GLP-1/GIP/glucagon agonist",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_metab_masld_mash_fibrosis",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_chrome",
+      "locked": false,
+      "name": "Figure Header",
+      "roots": [
+        "fig_title",
+        "fig_subtitle"
+      ],
+      "visible": true
+    },
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Panels",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 68,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_healthy",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_masld",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_masld",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_mash",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_mash",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_fib",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_fib": {
+      "creditIds": [
+        "fs_ed_met_fibrosis_stage_f3_bridging"
+      ],
+      "iconId": "fs_ed_met_fibrosis_stage_f3_bridging",
+      "id": "a_fib",
+      "locked": false,
+      "name": "Bridging fibrosis F3",
+      "opacity": 1,
+      "originMm": [
+        71,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_fib_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_fib_l1",
+      "locked": false,
+      "name": "Label: F3 / F4",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        48.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "F3 / F4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_fib_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_fib_l2",
+      "locked": false,
+      "name": "Label: Bridging ECM",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        52.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Bridging ECM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_healthy": {
+      "creditIds": [
+        "fs_ed_met_metabolic_zonation_all"
+      ],
+      "iconId": "fs_ed_met_metabolic_zonation_all",
+      "id": "a_healthy",
+      "locked": false,
+      "name": "Hepatic metabolic zonation",
+      "opacity": 1,
+      "originMm": [
+        9,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_healthy_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_healthy_l1",
+      "locked": false,
+      "name": "Label: Healthy",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        48.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Healthy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_healthy_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_healthy_l2",
+      "locked": false,
+      "name": "Label: Zones 1–3",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        52.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Zones 1–3"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mash": {
+      "creditIds": [
+        "fs_ed_met_hepatocyte_ballooning"
+      ],
+      "iconId": "fs_ed_met_hepatocyte_ballooning",
+      "id": "a_mash",
+      "locked": false,
+      "name": "Ballooned hepatocyte degeneration",
+      "opacity": 1,
+      "originMm": [
+        50.3,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_mash_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_mash_l1",
+      "locked": false,
+      "name": "Label: MASH",
+      "opacity": 1,
+      "originMm": [
+        56.8,
+        48.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "MASH"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mash_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_mash_l2",
+      "locked": false,
+      "name": "Label: Ballooning",
+      "opacity": 1,
+      "originMm": [
+        56.8,
+        52.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Ballooning"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_masld": {
+      "creditIds": [
+        "fs_ed_met_steatotic_hepatic_lobule"
+      ],
+      "iconId": "fs_ed_met_steatotic_hepatic_lobule",
+      "id": "a_masld",
+      "locked": false,
+      "name": "Zone 3 steatotic lobule",
+      "opacity": 1,
+      "originMm": [
+        29.7,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_masld_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_masld_l1",
+      "locked": false,
+      "name": "Label: MASLD",
+      "opacity": 1,
+      "originMm": [
+        36.2,
+        48.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "MASLD"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_masld_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_masld_l2",
+      "locked": false,
+      "name": "Label: Zone 3 lipids",
+      "opacity": 1,
+      "originMm": [
+        36.2,
+        52.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Zone 3 lipids"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sub",
+      "locked": false,
+      "name": "Label: Zone 1 (periportal) → Zo",
+      "opacity": 1,
+      "originMm": [
+        12,
+        26.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Zone 1 (periportal) → Zone 3 (pericentral steatosis)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Lobular Zonation & Steat",
+      "opacity": 1,
+      "originMm": [
+        12,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Lobular Zonation & Steatosis Progression"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z1_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "a_z1_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Zone 1\nβ-Oxidation box",
+      "opacity": 1,
+      "originMm": [
+        7,
+        66.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 25
+    },
+    "a_z1_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z1_txt",
+      "locked": false,
+      "name": "Label: Zone 1\nβ-Oxidation",
+      "opacity": 1,
+      "originMm": [
+        19.5,
+        72.309
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Zone 1\nβ-Oxidation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z2_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "a_z2_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Zone 2\nMidlobular box",
+      "opacity": 1,
+      "originMm": [
+        34,
+        66.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot5",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 25
+    },
+    "a_z2_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z2_txt",
+      "locked": false,
+      "name": "Label: Zone 2\nMidlobular",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        72.309
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Zone 2\nMidlobular"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z3_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "a_z3_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Zone 3\nDNL & Lipids box",
+      "opacity": 1,
+      "originMm": [
+        61,
+        66.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 25
+    },
+    "a_z3_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z3_txt",
+      "locked": false,
+      "name": "Label: Zone 3\nDNL & Lipids",
+      "opacity": 1,
+      "originMm": [
+        73.5,
+        72.309
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Zone 3\nDNL & Lipids"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 68,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel b background",
+      "opacity": 1,
+      "originMm": [
+        94,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "b_c0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_cd36",
+        "port": "south"
+      },
+      "id": "b_c0",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_dnl",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_dnl",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_ld",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ld",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_er",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_er",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_mt",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_cd36": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "b_cd36",
+      "locked": false,
+      "name": "CD36 / FATP Transporter",
+      "opacity": 1,
+      "originMm": [
+        104,
+        31.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 6
+    },
+    "b_dnl": {
+      "creditIds": [
+        "fs_ed_met_de_novo_lipogenesis_pathway"
+      ],
+      "iconId": "fs_ed_met_de_novo_lipogenesis_pathway",
+      "id": "b_dnl",
+      "locked": false,
+      "name": "De novo lipogenesis DNL cascade",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_dnl_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_dnl_l1",
+      "locked": false,
+      "name": "Label: DNL Flux",
+      "opacity": 1,
+      "originMm": [
+        107,
+        61.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "DNL Flux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_dnl_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_dnl_l2",
+      "locked": false,
+      "name": "Label: SREBP-1c/FASN",
+      "opacity": 1,
+      "originMm": [
+        107,
+        65.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "SREBP-1c/FASN"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_er": {
+      "creditIds": [
+        "fs_ed_met_hepatocyte_lipotoxicity_er"
+      ],
+      "iconId": "fs_ed_met_hepatocyte_lipotoxicity_er",
+      "id": "b_er",
+      "locked": false,
+      "name": "Lipotoxic ER stress hepatocyte",
+      "opacity": 1,
+      "originMm": [
+        140.5,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_er_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_er_l1",
+      "locked": false,
+      "name": "Label: ER Stress",
+      "opacity": 1,
+      "originMm": [
+        147,
+        61.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ER Stress"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_er_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_er_l2",
+      "locked": false,
+      "name": "Label: IRE1α · PERK",
+      "opacity": 1,
+      "originMm": [
+        147,
+        65.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "IRE1α · PERK"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_foot_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9,
+      "id": "b_foot_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Ceramides + UPR → JNK / NF-κ box",
+      "opacity": 1,
+      "originMm": [
+        98,
+        71
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "b_foot_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_foot_txt",
+      "locked": false,
+      "name": "Label: Ceramides + UPR → JNK / ",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        76.29
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Ceramides + UPR → JNK / NF-κB Injury & Ballooning"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ld": {
+      "creditIds": [
+        "fs_ed_met_lipid_droplet_perilipin"
+      ],
+      "iconId": "fs_ed_met_lipid_droplet_perilipin",
+      "id": "b_ld",
+      "locked": false,
+      "name": "Perilipin-coated lipid droplet",
+      "opacity": 1,
+      "originMm": [
+        120.5,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ld_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ld_l1",
+      "locked": false,
+      "name": "Label: Lipid Droplet",
+      "opacity": 1,
+      "originMm": [
+        127,
+        61.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Lipid Droplet"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ld_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ld_l2",
+      "locked": false,
+      "name": "Label: TAG / DAG",
+      "opacity": 1,
+      "originMm": [
+        127,
+        65.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "TAG / DAG"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 6.5,
+          "iconId": "b_cd36",
+          "side": "left",
+          "t": 0.117
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.45,
+      "id": "b_mem",
+      "locked": false,
+      "name": "Hepatocyte Sinusoidal Membrane",
+      "opacity": 1,
+      "originMm": [
+        98,
+        34.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.41,
+              0
+            ],
+            "c2": [
+              51.59,
+              0
+            ],
+            "end": [
+              77,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 2.8,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_mt": {
+      "creditIds": [
+        "fs_ed_met_hepatic_mitochondrial_dysfunction"
+      ],
+      "iconId": "fs_ed_met_hepatic_mitochondrial_dysfunction",
+      "id": "b_mt",
+      "locked": false,
+      "name": "MASH mitochondrial dysfunction",
+      "opacity": 1,
+      "originMm": [
+        160.5,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_mt_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_mt_l1",
+      "locked": false,
+      "name": "Label: Mito ROS",
+      "opacity": 1,
+      "originMm": [
+        167,
+        61.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Mito ROS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mt_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_mt_l2",
+      "locked": false,
+      "name": "Label: Lipotoxicity",
+      "opacity": 1,
+      "originMm": [
+        167,
+        65.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Lipotoxicity"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_sinusoid": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_sinusoid",
+      "locked": false,
+      "name": "Label: Sinusoidal Blood: FFA, G",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Sinusoidal Blood: FFA, Glucose & Fructose"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Hepatocyte DNL, Lipotoxi",
+      "opacity": 1,
+      "originMm": [
+        102,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Hepatocyte DNL, Lipotoxicity & ER Stress"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ahsc": {
+      "creditIds": [
+        "fs_ed_met_hsc_activated_myofibroblast"
+      ],
+      "iconId": "fs_ed_met_hsc_activated_myofibroblast",
+      "id": "c_ahsc",
+      "locked": false,
+      "name": "Activated hepatic stellate cell",
+      "opacity": 1,
+      "originMm": [
+        40.5,
+        123.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_ahsc_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ahsc_l1",
+      "locked": false,
+      "name": "Label: Activated HSC",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        139
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Activated HSC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ahsc_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ahsc_l2",
+      "locked": false,
+      "name": "Label: α-SMA⁺ Myofib.",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        142.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "α-SMA⁺ Myofib."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 66,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        88
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_kupffer",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_cls",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cls",
+        "port": "south"
+      },
+      "id": "c_c2",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ahsc",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_qhsc",
+        "port": "east"
+      },
+      "id": "c_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ahsc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ahsc",
+        "port": "east"
+      },
+      "id": "c_c4",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ecm",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cls",
+        "port": "east"
+      },
+      "id": "c_c5",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_cyto_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_cls": {
+      "creditIds": [
+        "fs_ed_met_hepatic_crown_like_structure"
+      ],
+      "iconId": "fs_ed_met_hepatic_crown_like_structure",
+      "id": "c_cls",
+      "locked": false,
+      "name": "Hepatic crown-like structure",
+      "opacity": 1,
+      "originMm": [
+        40.75,
+        101.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_cls_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cls_l1",
+      "locked": false,
+      "name": "Label: Crown-Like Niche",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        99.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Crown-Like Niche"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_cyto_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 12.5,
+      "id": "c_cyto_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "TNFα · IL-1β\nTGF-β1 · PDGF box",
+      "opacity": 1,
+      "originMm": [
+        61.5,
+        100.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 24.5
+    },
+    "c_cyto_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_cyto_txt",
+      "locked": false,
+      "name": "Label: TNFα · IL-1β\nTGF-β1 · PD",
+      "opacity": 1,
+      "originMm": [
+        73.75,
+        106.059
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "TNFα · IL-1β\nTGF-β1 · PDGF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ecm": {
+      "creditIds": [
+        "fs_ed_met_fibrotic_liver_septa"
+      ],
+      "iconId": "fs_ed_met_fibrotic_liver_septa",
+      "id": "c_ecm",
+      "locked": false,
+      "name": "Fibrotic liver septa network",
+      "opacity": 1,
+      "originMm": [
+        68,
+        123.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_ecm_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ecm_l1",
+      "locked": false,
+      "name": "Label: ECM Collagen",
+      "opacity": 1,
+      "originMm": [
+        74,
+        139
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ECM Collagen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ecm_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ecm_l2",
+      "locked": false,
+      "name": "Label: COL1A1 / 3A1",
+      "opacity": 1,
+      "originMm": [
+        74,
+        142.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "COL1A1 / 3A1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_kupffer": {
+      "creditIds": [
+        "fs_ed_met_kupffer_cell_activated"
+      ],
+      "iconId": "fs_ed_met_kupffer_cell_activated",
+      "id": "c_kupffer",
+      "locked": false,
+      "name": "Pro-inflammatory Kupffer cell",
+      "opacity": 1,
+      "originMm": [
+        13.25,
+        101.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_kupffer_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_kupffer_l1",
+      "locked": false,
+      "name": "Label: Kupffer Cell",
+      "opacity": 1,
+      "originMm": [
+        19,
+        99.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Kupffer Cell"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_qhsc": {
+      "creditIds": [
+        "fs_ed_met_hsc_quiescent_retinoid"
+      ],
+      "iconId": "fs_ed_met_hsc_quiescent_retinoid",
+      "id": "c_qhsc",
+      "locked": false,
+      "name": "Quiescent hepatic stellate cell",
+      "opacity": 1,
+      "originMm": [
+        13,
+        123.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_qhsc_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_qhsc_l1",
+      "locked": false,
+      "name": "Label: Quiescent HSC",
+      "opacity": 1,
+      "originMm": [
+        19,
+        139
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Quiescent HSC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_qhsc_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_qhsc_l2",
+      "locked": false,
+      "name": "Label: Retinoid⁺",
+      "opacity": 1,
+      "originMm": [
+        19,
+        142.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Retinoid⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Kupffer Crown-Like Niche",
+      "opacity": 1,
+      "originMm": [
+        12,
+        94.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Kupffer Crown-Like Niche & HSC Fibrogenesis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 66,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d background",
+      "opacity": 1,
+      "originMm": [
+        94,
+        88
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "d_conn_0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_inc_card",
+        "port": "east"
+      },
+      "id": "d_conn_0",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_out_card",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_conn_1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_thr_card",
+        "port": "east"
+      },
+      "id": "d_conn_1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_out_card",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_conn_2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_fgf_card",
+        "port": "east"
+      },
+      "id": "d_conn_2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_out_card",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_fgf_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "d_fgf_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "FGF21 Analog",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        134.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47
+    },
+    "d_fgf_ic": {
+      "creditIds": [
+        "fs_ed_met_fgf21_fc_fusion_analog"
+      ],
+      "iconId": "fs_ed_met_fgf21_fc_fusion_analog",
+      "id": "d_fgf_ic",
+      "locked": false,
+      "name": "Engineered FGF21 Fc-fusion analog",
+      "opacity": 1,
+      "originMm": [
+        99.2,
+        136.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.8
+    },
+    "d_fgf_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_fgf_t1",
+      "locked": false,
+      "name": "Label: FGF21 Analog",
+      "opacity": 1,
+      "originMm": [
+        112,
+        140.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "FGF21 Analog"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_fgf_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_fgf_t2",
+      "locked": false,
+      "name": "Label: ER Stress & HSC ↓",
+      "opacity": 1,
+      "originMm": [
+        112,
+        144.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "ER Stress & HSC ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_inc_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "d_inc_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Dual / Triple Incretins",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        98.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47
+    },
+    "d_inc_ic": {
+      "creditIds": [
+        "fs_ed_met_triple_glp1_gip_gcgr_agonist"
+      ],
+      "iconId": "fs_ed_met_triple_glp1_gip_gcgr_agonist",
+      "id": "d_inc_ic",
+      "locked": false,
+      "name": "Triple GLP-1/GIP/glucagon agonist",
+      "opacity": 1,
+      "originMm": [
+        99.2,
+        100.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.8
+    },
+    "d_inc_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_inc_t1",
+      "locked": false,
+      "name": "Label: Dual / Triple Incretins",
+      "opacity": 1,
+      "originMm": [
+        112,
+        104.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Dual / Triple Incretins"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_inc_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_inc_t2",
+      "locked": false,
+      "name": "Label: Weight & DNL ↓",
+      "opacity": 1,
+      "originMm": [
+        112,
+        108.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Weight & DNL ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_out_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 34,
+      "id": "d_out_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "MASH Resolution Outcome",
+      "opacity": 1,
+      "originMm": [
+        153.5,
+        107
+      ],
+      "radiusMm": 2.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 22.5
+    },
+    "d_out_ic": {
+      "creditIds": [
+        "fs_ed_met_mash_resolution_regression"
+      ],
+      "iconId": "fs_ed_met_mash_resolution_regression",
+      "id": "d_out_ic",
+      "locked": false,
+      "name": "Fibrosis regression and resolution",
+      "opacity": 1,
+      "originMm": [
+        158,
+        110.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "d_out_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_out_t1",
+      "locked": false,
+      "name": "Label: MASH\nResolution",
+      "opacity": 1,
+      "originMm": [
+        164.75,
+        129
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "MASH\nResolution"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_out_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_out_t2",
+      "locked": false,
+      "name": "Label: Fibrosis ↓",
+      "opacity": 1,
+      "originMm": [
+        164.75,
+        137.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Fibrosis ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_thr_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "d_thr_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "THR-β Agonist",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        116.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot5",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47
+    },
+    "d_thr_ic": {
+      "creditIds": [
+        "fs_ed_met_thr_beta_selective_agonist"
+      ],
+      "iconId": "fs_ed_met_thr_beta_selective_agonist",
+      "id": "d_thr_ic",
+      "locked": false,
+      "name": "Liver-selective THR-beta agonist",
+      "opacity": 1,
+      "originMm": [
+        99.2,
+        118.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.8
+    },
+    "d_thr_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_thr_t1",
+      "locked": false,
+      "name": "Label: THR-β Agonist",
+      "opacity": 1,
+      "originMm": [
+        112,
+        122.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "THR-β Agonist"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_thr_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_thr_t2",
+      "locked": false,
+      "name": "Label: β-Oxidation ↑ · LDL ↓",
+      "opacity": 1,
+      "originMm": [
+        112,
+        126.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "β-Oxidation ↑ · LDL ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Multi-Target MASH Therap",
+      "opacity": 1,
+      "originMm": [
+        102,
+        94.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Multi-Target MASH Therapeutic Convergence"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_subtitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "fig_subtitle",
+      "locked": false,
+      "name": "Label: Hepatic lobular zonation",
+      "opacity": 1,
+      "originMm": [
+        4,
+        12.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Hepatic lobular zonation, hepatocyte lipotoxicity, stellate–Kupffer fibrogenesis & multi-target pharmacotherapy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9.5,
+      "id": "fig_title",
+      "locked": false,
+      "name": "Label: Metabolic dysfunction-as",
+      "opacity": 1,
+      "originMm": [
+        4,
+        8.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Metabolic dysfunction-associated steatotic liver disease (MASLD) to MASH fibrosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_sub",
+        "a_healthy",
+        "a_healthy_l1",
+        "a_healthy_l2",
+        "a_masld",
+        "a_masld_l1",
+        "a_masld_l2",
+        "a_mash",
+        "a_mash_l1",
+        "a_mash_l2",
+        "a_fib",
+        "a_fib_l1",
+        "a_fib_l2",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_z1_box",
+        "a_z1_txt",
+        "a_z2_box",
+        "a_z2_txt",
+        "a_z3_box",
+        "a_z3_txt"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Lobular Zonation & Progression",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 85,
+          "x": 4,
+          "y": 16
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_sinusoid",
+        "b_cd36",
+        "b_mem",
+        "b_dnl",
+        "b_dnl_l1",
+        "b_dnl_l2",
+        "b_ld",
+        "b_ld_l1",
+        "b_ld_l2",
+        "b_er",
+        "b_er_l1",
+        "b_er_l2",
+        "b_mt",
+        "b_mt_l1",
+        "b_mt_l2",
+        "b_c0",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_foot_box",
+        "b_foot_txt"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Hepatocyte DNL & ER Stress",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 85,
+          "x": 94,
+          "y": 16
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_kupffer_l1",
+        "c_kupffer",
+        "c_cls_l1",
+        "c_cls",
+        "c_cyto_box",
+        "c_cyto_txt",
+        "c_qhsc",
+        "c_qhsc_l1",
+        "c_qhsc_l2",
+        "c_ahsc",
+        "c_ahsc_l1",
+        "c_ahsc_l2",
+        "c_ecm",
+        "c_ecm_l1",
+        "c_ecm_l2",
+        "c_c1",
+        "c_c5",
+        "c_c2",
+        "c_c3",
+        "c_c4"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Kupffer & HSC Fibrogenesis",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 66,
+          "w": 85,
+          "x": 4,
+          "y": 88
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_inc_card",
+        "d_inc_ic",
+        "d_inc_t1",
+        "d_inc_t2",
+        "d_thr_card",
+        "d_thr_ic",
+        "d_thr_t1",
+        "d_thr_t2",
+        "d_fgf_card",
+        "d_fgf_ic",
+        "d_fgf_t1",
+        "d_fgf_t2",
+        "d_out_card",
+        "d_out_ic",
+        "d_out_t1",
+        "d_out_t2",
+        "d_conn_0",
+        "d_conn_1",
+        "d_conn_2"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Therapeutic Convergence",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 66,
+          "w": 85,
+          "x": 94,
+          "y": 88
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "MASLD to MASH Fibrosis Progression & Multi-Target Pharmacotherapy"
+}

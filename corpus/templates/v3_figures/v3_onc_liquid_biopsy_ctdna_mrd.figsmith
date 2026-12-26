@@ -1,0 +1,2490 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 198,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {
+    "fs_ed_clin_liquid_biopsy_circulating_dna": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_clin_liquid_biopsy_circulating_dna",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Liquid biopsy (circulating DNA) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bbc869bb26d204219d7e03d5cee25402678d00a02ed3f09285fc803c2bea6573",
+      "sha256_raw": "add705fa4ec796c02e92d880e01e7081a01296abaa9aae15b6e1b7c2f9387232",
+      "sha256_verbatim": "bbc869bb26d204219d7e03d5cee25402678d00a02ed3f09285fc803c2bea6573",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Liquid biopsy",
+        "Pathology Histology and Biopsy",
+        "circulating DNA"
+      ],
+      "title": "Liquid biopsy (circulating DNA)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_clin_liquid_biopsy_circulating_tumor_cells": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_clin_liquid_biopsy_circulating_tumor_cells",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Liquid biopsy (circulating tumor cells) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "03cb78c1af5c5b180b5a1eed375bbfa0904c4f9f4ce51c464c52ee0e62f27986",
+      "sha256_raw": "cacdaeb5db743a57dd5157aba0ed3f12ae40dd9d3e9a23e68a662b0bfd7e1dc4",
+      "sha256_verbatim": "03cb78c1af5c5b180b5a1eed375bbfa0904c4f9f4ce51c464c52ee0e62f27986",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Liquid biopsy",
+        "Pathology Histology and Biopsy",
+        "circulating tumor cells"
+      ],
+      "title": "Liquid biopsy (circulating tumor cells)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_dual_indexed_library_mol": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_dual_indexed_library_mol",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Unique dual-indexed (UDI) sequencing fragment by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a70a95540ffb5b496fb33ee017fbc88a4e0e05240a6188947efa6312ec03aeeb",
+      "sha256_raw": "ae14f1b4e3e0b5bbd0ef9e5fdb06b3c5e13b60a4fa6bb5e5d0a36a26e9190f9f",
+      "sha256_verbatim": "a70a95540ffb5b496fb33ee017fbc88a4e0e05240a6188947efa6312ec03aeeb",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "dual",
+        "indexed",
+        "library",
+        "mol"
+      ],
+      "title": "Unique dual-indexed (UDI) sequencing fragment",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_methylation_dmr_track": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_methylation_dmr_track",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Differentially methylated region (DMR) profile by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ec9b4d74aa599881fd8d2e32d2c897992cdf08731f4a220e2349ab4b04f9980d",
+      "sha256_raw": "80ce946fbea85f6e6b831274da5d6e5c94bb22a0e93389e0f5483f6432924424",
+      "sha256_verbatim": "ec9b4d74aa599881fd8d2e32d2c897992cdf08731f4a220e2349ab4b04f9980d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "dmr",
+        "methylation",
+        "track"
+      ],
+      "title": "Differentially methylated region (DMR) profile",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_onc_liquid_biopsy_ctdna_mrd",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Science Translational Medicine Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "pa_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 44,
+      "id": "pa_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "pa_blood": {
+      "creditIds": [],
+      "fraction": 0.72,
+      "heightMm": 21,
+      "id": "pa_blood",
+      "kind": "tube",
+      "liquid": "slot6",
+      "locked": false,
+      "name": "Whole Blood Draw",
+      "opacity": 1,
+      "originMm": [
+        9,
+        14.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 9
+    },
+    "pa_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pa_blood",
+        "port": "east"
+      },
+      "id": "pa_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pa_plasma",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pa_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pa_plasma",
+        "port": "east"
+      },
+      "id": "pa_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pa_enr_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pa_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pa_enr_box",
+        "port": "east"
+      },
+      "id": "pa_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#009E73",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pa_plate",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pa_ctc": {
+      "creditIds": [
+        "fs_ed_clin_liquid_biopsy_circulating_tumor_cells"
+      ],
+      "iconId": "fs_ed_clin_liquid_biopsy_circulating_tumor_cells",
+      "id": "pa_ctc",
+      "locked": false,
+      "name": "Circulating Tumor Cells",
+      "opacity": 1,
+      "originMm": [
+        66,
+        19.25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "pa_ctdna": {
+      "creditIds": [
+        "fs_ed_clin_liquid_biopsy_circulating_dna"
+      ],
+      "iconId": "fs_ed_clin_liquid_biopsy_circulating_dna",
+      "id": "pa_ctdna",
+      "locked": false,
+      "name": "cfDNA / ctDNA",
+      "opacity": 1,
+      "originMm": [
+        51.5,
+        19.25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "pa_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pa_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        11.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "pa_enr_box": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 18,
+      "id": "pa_enr_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Analyte Enrichment Card",
+      "opacity": 1,
+      "originMm": [
+        49,
+        16
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 31
+    },
+    "pa_hdr": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 1,
+      "id": "pa_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        4.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110.6
+    },
+    "pa_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_l1",
+      "locked": false,
+      "name": "Label: Blood Draw\n10 mL Streck",
+      "opacity": 1,
+      "originMm": [
+        13.5,
+        39.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Blood Draw\n10 mL Streck"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_l2",
+      "locked": false,
+      "name": "Label: Plasma\n2-Step Spin",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        39.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Plasma\n2-Step Spin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_l3",
+      "locked": false,
+      "name": "Label: ctDNA & CTC\nEnrichment",
+      "opacity": 1,
+      "originMm": [
+        64.5,
+        39.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "ctDNA & CTC\nEnrichment"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_l4",
+      "locked": false,
+      "name": "Label: UMI Library\nDeep NGS",
+      "opacity": 1,
+      "originMm": [
+        101,
+        39.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "UMI Library\nDeep NGS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_plasma": {
+      "creditIds": [],
+      "fraction": 0.52,
+      "heightMm": 21,
+      "id": "pa_plasma",
+      "kind": "tube",
+      "liquid": "slot2",
+      "locked": false,
+      "name": "Double-Spin Plasma",
+      "opacity": 1,
+      "originMm": [
+        30,
+        14.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "labware",
+      "visible": true,
+      "widthMm": 9
+    },
+    "pa_plate": {
+      "colorEncoding": "continuous",
+      "colorRamp": {
+        "high": "#0072B2",
+        "low": "#E2E8F0"
+      },
+      "creditIds": [],
+      "format": 24,
+      "id": "pa_plate",
+      "locked": false,
+      "name": "UMI Sequencing Library Plate",
+      "opacity": 1,
+      "originMm": [
+        89,
+        17
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "showColorbar": false,
+      "sourceId": null,
+      "type": "microplate",
+      "units": "ctDNA VAF (%)",
+      "visible": true,
+      "wells": [
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot3",
+          "status": "overflow",
+          "value": null
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.0832
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.168
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.31
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.69
+        },
+        {
+          "fill": null,
+          "status": "missing",
+          "value": null
+        }
+      ],
+      "widthMm": 24
+    },
+    "pa_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "pa_title",
+      "locked": false,
+      "name": "Label: Blood Draw, Plasma Separ",
+      "opacity": 1,
+      "originMm": [
+        12,
+        9.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Blood Draw, Plasma Separation & Analyte Isolation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "pa_bg",
+        "pa_hdr",
+        "pa_div",
+        "pa_title",
+        "pa_blood",
+        "pa_plasma",
+        "pa_enr_box",
+        "pa_ctdna",
+        "pa_ctc",
+        "pa_plate",
+        "pa_l1",
+        "pa_l2",
+        "pa_l3",
+        "pa_l4",
+        "pa_c1",
+        "pa_c2",
+        "pa_c3"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Liquid Biopsy Workflow",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 44,
+          "w": 113,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          1.6,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "pb_bg",
+        "pb_hdr",
+        "pb_div",
+        "pb_title",
+        "pb_dna",
+        "pb_frag",
+        "pb_dmr",
+        "pb_udi",
+        "pb_ml",
+        "pb_ul",
+        "pb_c1",
+        "pb_c2",
+        "pb_track_bg",
+        "pb_base",
+        "pb_lod",
+        "pb_lod_t",
+        "pb_t1_bar",
+        "pb_t1_lbl",
+        "pb_t2_bar",
+        "pb_t2_lbl",
+        "pb_t3_bar",
+        "pb_t3_lbl",
+        "pb_t4_bar",
+        "pb_t4_lbl",
+        "pb_t5_bar",
+        "pb_t5_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Fragmentomics & MRD",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 113,
+          "x": 4,
+          "y": 52
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          1.6,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "pc_bg",
+        "pc_hdr",
+        "pc_div",
+        "pc_title",
+        "pc_plot_bg",
+        "pc_tx_line",
+        "pc_mrd_line",
+        "pc_truncal_pre",
+        "pc_truncal_neck",
+        "pc_truncal_rel",
+        "pc_sens",
+        "pc_res",
+        "pc_sens_t",
+        "pc_res_t",
+        "pc_mrd_t",
+        "pc_x1",
+        "pc_x2",
+        "pc_x3",
+        "pc_x4",
+        "pc_x5"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Clonal Fishplot",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 47,
+          "w": 113,
+          "x": 4,
+          "y": 102
+        },
+        "labelPt": 9,
+        "letter": "C",
+        "offsetMm": [
+          1.6,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "pd_bg",
+        "pd_hdr",
+        "pd_div",
+        "pd_title",
+        "pd_root",
+        "pd_root_t",
+        "pd_pos",
+        "pd_pos_t",
+        "pd_esc",
+        "pd_esc_t",
+        "pd_neg",
+        "pd_neg_t",
+        "pd_deesc",
+        "pd_deesc_t",
+        "pd_c1",
+        "pd_c2",
+        "pd_c3",
+        "pd_c4"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: MRD Adaptive Framework",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 41,
+          "w": 113,
+          "x": 4,
+          "y": 153
+        },
+        "labelPt": 9,
+        "letter": "D",
+        "offsetMm": [
+          1.6,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "pb_base": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pb_base",
+      "kind": "line",
+      "locked": false,
+      "name": "MRD Axis Baseline",
+      "opacity": 1,
+      "originMm": [
+        11,
+        89.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 99
+    },
+    "pb_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 46,
+      "id": "pb_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        52
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "pb_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pb_dna",
+        "port": "east"
+      },
+      "id": "pb_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "pb_dmr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pb_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pb_dmr",
+        "port": "east"
+      },
+      "id": "pb_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "pb_udi",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pb_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pb_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        59.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "pb_dmr": {
+      "creditIds": [
+        "fs_ed_epi_methylation_dmr_track"
+      ],
+      "iconId": "fs_ed_epi_methylation_dmr_track",
+      "id": "pb_dmr",
+      "locked": false,
+      "name": "5mC DMR Methylation",
+      "opacity": 1,
+      "originMm": [
+        59,
+        61.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "pb_dna": {
+      "amplitudeMm": 2.1,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "pb_dna",
+      "locked": false,
+      "name": "Short ctDNA Fragment Helix",
+      "opacity": 1,
+      "originMm": [
+        9,
+        68.25
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 8.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              13.2,
+              0
+            ],
+            "c2": [
+              26.8,
+              0
+            ],
+            "end": [
+              40,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot6"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "pb_frag": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_frag",
+      "locked": false,
+      "name": "Label: ctDNA 135–150 bp (<167 b",
+      "opacity": 1,
+      "originMm": [
+        29,
+        63
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "ctDNA 135–150 bp (<167 bp)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_hdr": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 1,
+      "id": "pb_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        52.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110.6
+    },
+    "pb_lod": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pb_lod",
+      "kind": "line",
+      "locked": false,
+      "name": "MRD LOD Threshold",
+      "opacity": 1,
+      "originMm": [
+        11,
+        87.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 99
+    },
+    "pb_lod_t": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_lod_t",
+      "locked": false,
+      "name": "Label: LOD 10⁻⁴",
+      "opacity": 1,
+      "originMm": [
+        109.5,
+        86.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#B42318",
+          "italic": true,
+          "text": "LOD 10⁻⁴"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_ml": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_ml",
+      "locked": false,
+      "name": "Label: 5mC DMR",
+      "opacity": 1,
+      "originMm": [
+        65.75,
+        78.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#8C2D62",
+          "italic": false,
+          "text": "5mC DMR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_t1_bar": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 6.2,
+      "id": "pb_t1_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cycle Dx",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        83.3
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "pb_t1_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_t1_lbl",
+      "locked": false,
+      "name": "Label: Dx",
+      "opacity": 1,
+      "originMm": [
+        16,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Dx"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_t2_bar": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 4,
+      "id": "pb_t2_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cycle C2",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        85.5
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "pb_t2_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_t2_lbl",
+      "locked": false,
+      "name": "Label: C2",
+      "opacity": 1,
+      "originMm": [
+        34,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "C2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_t3_bar": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 2.6,
+      "id": "pb_t3_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cycle C4",
+      "opacity": 1,
+      "originMm": [
+        48.5,
+        86.9
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "pb_t3_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_t3_lbl",
+      "locked": false,
+      "name": "Label: C4",
+      "opacity": 1,
+      "originMm": [
+        52,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "C4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_t4_bar": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 1.1,
+      "id": "pb_t4_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cycle Op",
+      "opacity": 1,
+      "originMm": [
+        66.5,
+        88.4
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "pb_t4_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_t4_lbl",
+      "locked": false,
+      "name": "Label: Op",
+      "opacity": 1,
+      "originMm": [
+        70,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Op"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_t5_bar": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 3.8,
+      "id": "pb_t5_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "Cycle M6",
+      "opacity": 1,
+      "originMm": [
+        84.5,
+        85.7
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "pb_t5_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_t5_lbl",
+      "locked": false,
+      "name": "Label: M6",
+      "opacity": 1,
+      "originMm": [
+        88,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "M6"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "pb_title",
+      "locked": false,
+      "name": "Label: Fragmentomics, Methylati",
+      "opacity": 1,
+      "originMm": [
+        12,
+        57.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Fragmentomics, Methylation & Tumor-Informed MRD"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_track_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 13.5,
+      "id": "pb_track_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "MRD Cycle Track",
+      "opacity": 1,
+      "originMm": [
+        8,
+        81.8
+      ],
+      "radiusMm": 1.4,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 105
+    },
+    "pb_udi": {
+      "creditIds": [
+        "fs_ed_epi_dual_indexed_library_mol"
+      ],
+      "iconId": "fs_ed_epi_dual_indexed_library_mol",
+      "id": "pb_udi",
+      "locked": false,
+      "name": "Tumor-Informed UMI Probes",
+      "opacity": 1,
+      "originMm": [
+        89,
+        61.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "pb_ul": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_ul",
+      "locked": false,
+      "name": "Label: Bespoke MRD",
+      "opacity": 1,
+      "originMm": [
+        95.75,
+        78.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "Bespoke MRD"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 47,
+      "id": "pc_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        102
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "pc_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pc_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        109.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "pc_hdr": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 1,
+      "id": "pc_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        102.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110.6
+    },
+    "pc_mrd_line": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 28,
+      "id": "pc_mrd_line",
+      "kind": "line",
+      "locked": false,
+      "name": "MRD+ Detection Line",
+      "opacity": 1,
+      "originMm": [
+        71,
+        112
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokeDash": "dashed",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "pc_mrd_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_mrd_t",
+      "locked": false,
+      "name": "Label: Lead time\n+4.5 mo",
+      "opacity": 1,
+      "originMm": [
+        55.5,
+        115.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "Lead time\n+4.5 mo"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_plot_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 29,
+      "id": "pc_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Fishplot Area",
+      "opacity": 1,
+      "originMm": [
+        9,
+        111.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 103
+    },
+    "pc_res": {
+      "creditIds": [],
+      "fill": "#B03A00",
+      "heightMm": 17,
+      "id": "pc_res",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Resistant Subclone",
+      "opacity": 1,
+      "originMm": [
+        66,
+        118
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 42
+    },
+    "pc_res_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_res_t",
+      "locked": false,
+      "name": "Label: Resistant Clone\n(EGFR/KR",
+      "opacity": 1,
+      "originMm": [
+        87,
+        125.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#FFFFFF",
+          "italic": false,
+          "text": "Resistant Clone\n(EGFR/KRAS)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_sens": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 12,
+      "id": "pc_sens",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Sensitive Subclone",
+      "opacity": 1,
+      "originMm": [
+        15,
+        120.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 31
+    },
+    "pc_sens_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_sens_t",
+      "locked": false,
+      "name": "Label: Sensitive",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        127.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Sensitive"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "pc_title",
+      "locked": false,
+      "name": "Label: Clonal Evolution Fishplo",
+      "opacity": 1,
+      "originMm": [
+        12,
+        107.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Clonal Evolution Fishplot Under Targeted Therapy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_truncal_neck": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 5,
+      "id": "pc_truncal_neck",
+      "kind": "rect",
+      "locked": false,
+      "name": "Minimal Residual Bottleneck",
+      "opacity": 1,
+      "originMm": [
+        42,
+        124
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 26
+    },
+    "pc_truncal_pre": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 21,
+      "id": "pc_truncal_pre",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Truncal Clone Pre-Tx",
+      "opacity": 1,
+      "originMm": [
+        11,
+        116
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 42
+    },
+    "pc_truncal_rel": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 22,
+      "id": "pc_truncal_rel",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "Relapsing Tumor Envelope",
+      "opacity": 1,
+      "originMm": [
+        62,
+        115.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 48
+    },
+    "pc_tx_line": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 28,
+      "id": "pc_tx_line",
+      "kind": "line",
+      "locked": false,
+      "name": "Tx Start Line",
+      "opacity": 1,
+      "originMm": [
+        31,
+        112
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dashed",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "pc_x1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_x1",
+      "locked": false,
+      "name": "Label: Dx",
+      "opacity": 1,
+      "originMm": [
+        16,
+        146.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Dx"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_x2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_x2",
+      "locked": false,
+      "name": "Label: Tx Start",
+      "opacity": 1,
+      "originMm": [
+        31,
+        146.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Tx Start"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_x3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_x3",
+      "locked": false,
+      "name": "Label: Nadir",
+      "opacity": 1,
+      "originMm": [
+        54,
+        146.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Nadir"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_x4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_x4",
+      "locked": false,
+      "name": "Label: MRD⁺",
+      "opacity": 1,
+      "originMm": [
+        71,
+        146.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "MRD⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_x5": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_x5",
+      "locked": false,
+      "name": "Label: Relapse",
+      "opacity": 1,
+      "originMm": [
+        98,
+        146.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Relapse"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 41,
+      "id": "pd_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        153
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "pd_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pd_root",
+        "port": "east"
+      },
+      "id": "pd_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pd_pos",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pd_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pd_pos",
+        "port": "east"
+      },
+      "id": "pd_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pd_esc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pd_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pd_root",
+        "port": "east"
+      },
+      "id": "pd_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pd_neg",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pd_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pd_neg",
+        "port": "east"
+      },
+      "id": "pd_c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pd_deesc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pd_deesc": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 12,
+      "id": "pd_deesc",
+      "kind": "rect",
+      "locked": false,
+      "name": "De-Escalate Therapy",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        178.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "pd_deesc_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_deesc_t",
+      "locked": false,
+      "name": "Label: De-Escalate\nSpares Toxic",
+      "opacity": 1,
+      "originMm": [
+        95.5,
+        183.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "De-Escalate\nSpares Toxicity"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pd_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        160.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "pd_esc": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 12,
+      "id": "pd_esc",
+      "kind": "rect",
+      "locked": false,
+      "name": "Escalate Therapy",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        162.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "pd_esc_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_esc_t",
+      "locked": false,
+      "name": "Label: Escalate / Switch\nCombo ",
+      "opacity": 1,
+      "originMm": [
+        95.5,
+        167.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Escalate / Switch\nCombo + Early PET"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_hdr": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 1,
+      "id": "pd_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        153.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110.6
+    },
+    "pd_neg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 12,
+      "id": "pd_neg",
+      "kind": "rect",
+      "locked": false,
+      "name": "MRD Negative",
+      "opacity": 1,
+      "originMm": [
+        42.5,
+        178.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 25.5
+    },
+    "pd_neg_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_neg_t",
+      "locked": false,
+      "name": "Label: MRD⁻ Cleared",
+      "opacity": 1,
+      "originMm": [
+        55.25,
+        185.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "MRD⁻ Cleared"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_pos": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 12,
+      "id": "pd_pos",
+      "kind": "rect",
+      "locked": false,
+      "name": "MRD Positive",
+      "opacity": 1,
+      "originMm": [
+        42.5,
+        162.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 25.5
+    },
+    "pd_pos_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_pos_t",
+      "locked": false,
+      "name": "Label: MRD⁺ Detected",
+      "opacity": 1,
+      "originMm": [
+        55.25,
+        169.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "MRD⁺ Detected"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_root": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 14,
+      "id": "pd_root",
+      "kind": "rect",
+      "locked": false,
+      "name": "Landmark MRD Assay",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        169.5
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 25
+    },
+    "pd_root_t": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_root_t",
+      "locked": false,
+      "name": "Label: Landmark\nctDNA Test",
+      "opacity": 1,
+      "originMm": [
+        20,
+        175.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Landmark\nctDNA Test"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "pd_title",
+      "locked": false,
+      "name": "Label: MRD-Guided Adaptive Clin",
+      "opacity": 1,
+      "originMm": [
+        12,
+        158.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "MRD-Guided Adaptive Clinical Decision Framework"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Liquid Biopsy ctDNA Fragmentomics, Clonal Evolution & MRD-Guided Oncology"
+}

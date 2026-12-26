@@ -1,0 +1,2814 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 134,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_epi_adar_a_to_i_editing": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_adar_a_to_i_editing",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ADAR adenosine-to-inosine RNA editing by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "67537e3f15a31a8f3307946c8cdcbdd5d9b659ec095f9956268dcf53f82ea358",
+      "sha256_raw": "8dc2c5ff36ac9e3366b68fe32e0de5a21835e09149c3f0ee8c8ce9600d3dea30",
+      "sha256_verbatim": "67537e3f15a31a8f3307946c8cdcbdd5d9b659ec095f9956268dcf53f82ea358",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "a",
+        "adar",
+        "editing",
+        "i",
+        "to"
+      ],
+      "title": "ADAR adenosine-to-inosine RNA editing",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_aso_gapmer_rnaseh_cleave": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_aso_gapmer_rnaseh_cleave",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Antisense oligonucleotide (ASO) RNase H gapmer by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7b35add6097019c7be05811a5bab4aa0afd96f1e1f22bb8c99cefba7839aba0a",
+      "sha256_raw": "79094758d2e315af8422eb6324809f2c8d54a911bf32e3aad8e508a392a3f160",
+      "sha256_verbatim": "7b35add6097019c7be05811a5bab4aa0afd96f1e1f22bb8c99cefba7839aba0a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "aso",
+        "cleave",
+        "gapmer",
+        "rnaseh"
+      ],
+      "title": "Antisense oligonucleotide (ASO) RNase H gapmer",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_circrna_backsplice_circle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_circrna_backsplice_circle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Circular RNA (circRNA) back-splice circle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "346d65503c1b6ab08b07b11be85e26cd1f8b3dcea43aef629bb62d2676ae4737",
+      "sha256_raw": "a6b0d82090ba1bbc847afc9aca4602505163f7d446ea914a3c90877bee029a13",
+      "sha256_verbatim": "346d65503c1b6ab08b07b11be85e26cd1f8b3dcea43aef629bb62d2676ae4737",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "backsplice",
+        "circle",
+        "circrna"
+      ],
+      "title": "Circular RNA (circRNA) back-splice circle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_exon_skipping_alt_splicing": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_exon_skipping_alt_splicing",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Alternative splicing exon skipping by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6afb07a0c7467af48c5bfacf2570b6160d5e7e8ff1c246293fddc3aa6e7d33f9",
+      "sha256_raw": "245906aa5715b2284fee41211e21d1b55cba2843048bff36572710057a0d22f9",
+      "sha256_verbatim": "6afb07a0c7467af48c5bfacf2570b6160d5e7e8ff1c246293fddc3aa6e7d33f9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "alt",
+        "exon",
+        "skipping",
+        "splicing"
+      ],
+      "title": "Alternative splicing exon skipping",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_mrna_5prime_m7g_cap": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_mrna_5prime_m7g_cap",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mature mRNA with 5'-m7G cap and poly-A tail by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7fca6b0715e4c184262f4f1a197cf804774a0f51ab7c862bf861111aa9582d4d",
+      "sha256_raw": "50490938c5f72b1a9f22ed616b5d50f027b0f98e1e0417730e36500620e5c9a4",
+      "sha256_verbatim": "7fca6b0715e4c184262f4f1a197cf804774a0f51ab7c862bf861111aa9582d4d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "5prime",
+        "cap",
+        "m7g",
+        "mrna"
+      ],
+      "title": "Mature mRNA with 5'-m7G cap and poly-A tail",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_rnase_h1_rloop_resolution": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_rnase_h1_rloop_resolution",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "RNase H1 R-loop resolution by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "fc36a9cdb40c497651768c7ef6fa5948976c250b434ee241ff7d926a939b9499",
+      "sha256_raw": "1964a5404493d8c0f4bcc8d1db472be791bc1639a818f1fb9a397a9a0fe341b1",
+      "sha256_verbatim": "fc36a9cdb40c497651768c7ef6fa5948976c250b434ee241ff7d926a939b9499",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "h1",
+        "resolution",
+        "rloop",
+        "rnase"
+      ],
+      "title": "RNase H1 R-loop resolution",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_sirna_ago2_slicing": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_sirna_ago2_slicing",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "siRNA-guided AGO2 mRNA cleavage by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b18bb6cccb181055f99cb366530fc34ec9c34f0044c6afb3481e2a9940b11ced",
+      "sha256_raw": "fdfaa0857482072995dcb82ab0a1448b75b0ab0da7f75a349cb5430f6ed23fba",
+      "sha256_verbatim": "b18bb6cccb181055f99cb366530fc34ec9c34f0044c6afb3481e2a9940b11ced",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ago2",
+        "sirna",
+        "slicing"
+      ],
+      "title": "siRNA-guided AGO2 mRNA cleavage",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_pcsk9_galnac_sirna": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_pcsk9_galnac_sirna",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Liver-targeted PCSK9 GalNAc-siRNA by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "345aff3af5768820b7ad75b48dfb8589b78043108bb255c004f0ac239f8b73c6",
+      "sha256_raw": "8a3801b9d692818ec94c39733b37b20f3e091f9d14a99be9a06e506c1f4209eb",
+      "sha256_verbatim": "345aff3af5768820b7ad75b48dfb8589b78043108bb255c004f0ac239f8b73c6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "asgpr",
+        "galnac",
+        "hepatocyte",
+        "pcsk9",
+        "sirna"
+      ],
+      "title": "Liver-targeted PCSK9 GalNAc-siRNA",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_spliceosome_snrnp_core": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_spliceosome_snrnp_core",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Spliceosomal snRNP core by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "85518e0be787874904d302b7bd00c8e49d0af2b48b8d14500dc51fcdfeaf7e10",
+      "sha256_raw": "cb4369da6d4f0153c5ee0b53f0369224796968fe67783d14a9d7afb2761521fc",
+      "sha256_verbatim": "85518e0be787874904d302b7bd00c8e49d0af2b48b8d14500dc51fcdfeaf7e10",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "RNA",
+        "snRNP",
+        "spliceosome"
+      ],
+      "title": "Spliceosomal snRNP core",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Surface Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_rna_adar_aso_splicing",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Nature Biotechnology RNA Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "bendMm": -3,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ic_galnac",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ic_asgpr",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "bendMm": 4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ic_asgpr",
+        "port": "intracellular"
+      },
+      "id": "a_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ic_ago2",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 53,
+      "id": "a_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a card",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        11
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.5
+    },
+    "a_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_foot",
+      "locked": false,
+      "name": "Label: Multi-turnover mRNA clea",
+      "opacity": 1,
+      "originMm": [
+        27,
+        59.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Multi-turnover mRNA cleavage"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ic_ago2": {
+      "creditIds": [
+        "fs_ed_epi_sirna_ago2_slicing"
+      ],
+      "iconId": "fs_ed_epi_sirna_ago2_slicing",
+      "id": "a_ic_ago2",
+      "locked": false,
+      "name": "AGO2/RISC Catalytic Slicing",
+      "opacity": 1,
+      "originMm": [
+        58,
+        39.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_ic_asgpr": {
+      "creditIds": [
+        "niaid_945"
+      ],
+      "iconId": "niaid_945",
+      "id": "a_ic_asgpr",
+      "locked": false,
+      "name": "Hepatocyte ASGPR Receptor",
+      "opacity": 1,
+      "originMm": [
+        31.5,
+        25
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "a_ic_galnac": {
+      "creditIds": [
+        "fs_ed_met_pcsk9_galnac_sirna"
+      ],
+      "iconId": "fs_ed_met_pcsk9_galnac_sirna",
+      "id": "a_ic_galnac",
+      "locked": false,
+      "name": "Triantennary GalNAc-siRNA",
+      "opacity": 1,
+      "originMm": [
+        10,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: GalNAc₃–siRNA",
+      "opacity": 1,
+      "originMm": [
+        56,
+        18.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "GalNAc₃–siRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: ASGPR",
+      "opacity": 1,
+      "originMm": [
+        23,
+        41.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#5B2D8B",
+          "italic": false,
+          "text": "ASGPR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: AGO2 / RISC",
+      "opacity": 1,
+      "originMm": [
+        65,
+        57.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "AGO2 / RISC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9.5,
+          "iconId": "a_ic_asgpr",
+          "side": "left",
+          "t": 0.38
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.5,
+      "id": "a_mem",
+      "locked": false,
+      "name": "Hepatocyte Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        8,
+        30.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.08,
+              -1
+            ],
+            "c2": [
+              50.92,
+              -1
+            ],
+            "end": [
+              76,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot5",
+      "thicknessMm": 3.2,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s1",
+      "locked": false,
+      "name": "Label: 2′-F / 2′-OMe stabilized",
+      "opacity": 1,
+      "originMm": [
+        56,
+        23
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "2′-F / 2′-OMe stabilized"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s2",
+      "locked": false,
+      "name": "Label: Endosomal depot",
+      "opacity": 1,
+      "originMm": [
+        23,
+        46.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Endosomal depot"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: GalNAc–siRNA uptake & AG",
+      "opacity": 1,
+      "originMm": [
+        10,
+        8.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "GalNAc–siRNA uptake & AGO2/RISC slicing"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_card_bot": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 25.5,
+      "id": "b_card_bot",
+      "kind": "rect",
+      "locked": false,
+      "name": "RNase H1 gapmer track",
+      "opacity": 1,
+      "originMm": [
+        94,
+        38.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.5
+    },
+    "b_card_top": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 25,
+      "id": "b_card_top",
+      "kind": "rect",
+      "locked": false,
+      "name": "Steric splice-switching track",
+      "opacity": 1,
+      "originMm": [
+        94,
+        11
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.5
+    },
+    "b_cb": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_gap",
+        "port": "east"
+      },
+      "id": "b_cb",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_ic_rnh",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_cb_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cb_lbl",
+      "locked": false,
+      "name": "Label: Cleave",
+      "opacity": 1,
+      "originMm": [
+        117.5,
+        45.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "Cleave"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ct": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_spl",
+        "port": "east"
+      },
+      "id": "b_ct",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_ic_skip",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_ct_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ct_lbl",
+      "locked": false,
+      "name": "Label: Steric",
+      "opacity": 1,
+      "originMm": [
+        117.5,
+        18.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "Steric"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ic_gap": {
+      "creditIds": [
+        "fs_ed_epi_aso_gapmer_rnaseh_cleave"
+      ],
+      "iconId": "fs_ed_epi_aso_gapmer_rnaseh_cleave",
+      "id": "b_ic_gap",
+      "locked": false,
+      "name": "5-10-5 DNA Gapmer ASO",
+      "opacity": 1,
+      "originMm": [
+        98,
+        41.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ic_rnh": {
+      "creditIds": [
+        "fs_ed_epi_rnase_h1_rloop_resolution"
+      ],
+      "iconId": "fs_ed_epi_rnase_h1_rloop_resolution",
+      "id": "b_ic_rnh",
+      "locked": false,
+      "name": "RNase H1 Cleavage",
+      "opacity": 1,
+      "originMm": [
+        124,
+        41.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ic_skip": {
+      "creditIds": [
+        "fs_ed_epi_exon_skipping_alt_splicing"
+      ],
+      "iconId": "fs_ed_epi_exon_skipping_alt_splicing",
+      "id": "b_ic_skip",
+      "locked": false,
+      "name": "Exon Inclusion or Skipping",
+      "opacity": 1,
+      "originMm": [
+        124,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ic_spl": {
+      "creditIds": [
+        "fs_ed_str_spliceosome_snrnp_core"
+      ],
+      "iconId": "fs_ed_str_spliceosome_snrnp_core",
+      "id": "b_ic_spl",
+      "locked": false,
+      "name": "Spliceosome snRNP",
+      "opacity": 1,
+      "originMm": [
+        98,
+        14
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_lb1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lb1",
+      "locked": false,
+      "name": "Label: 5–10–5 Gapmer",
+      "opacity": 1,
+      "originMm": [
+        158,
+        45.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "5–10–5 Gapmer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lb2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lb2",
+      "locked": false,
+      "name": "Label: RNA:DNA duplex",
+      "opacity": 1,
+      "originMm": [
+        158,
+        50.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "RNA:DNA duplex"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lb3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lb3",
+      "locked": false,
+      "name": "Label: RNase H1 degradation",
+      "opacity": 1,
+      "originMm": [
+        158,
+        55.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "RNase H1 degradation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lb4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lb4",
+      "locked": false,
+      "name": "Label: Nuclear + cytosolic KD",
+      "opacity": 1,
+      "originMm": [
+        117.5,
+        60
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "Nuclear + cytosolic KD"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lt1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lt1",
+      "locked": false,
+      "name": "Label: 2′-MOE / PMO ASO",
+      "opacity": 1,
+      "originMm": [
+        158,
+        18
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "2′-MOE / PMO ASO"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lt2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lt2",
+      "locked": false,
+      "name": "Label: Steric ISS/ESE block",
+      "opacity": 1,
+      "originMm": [
+        158,
+        22.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Steric ISS/ESE block"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lt3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lt3",
+      "locked": false,
+      "name": "Label: Exon inclusion / skip",
+      "opacity": 1,
+      "originMm": [
+        158,
+        27.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Exon inclusion / skip"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lt4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lt4",
+      "locked": false,
+      "name": "Label: Intact restored mRNA",
+      "opacity": 1,
+      "originMm": [
+        117.5,
+        32.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "Intact restored mRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Splice-switching ASO vs.",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        8.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Splice-switching ASO vs. RNase H1 gapmer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_circ",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_adar",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_adar",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_mrna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 53,
+      "id": "c_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c card",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        76
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.5
+    },
+    "c_ic_adar": {
+      "creditIds": [
+        "fs_ed_epi_adar_a_to_i_editing"
+      ],
+      "iconId": "fs_ed_epi_adar_a_to_i_editing",
+      "id": "c_ic_adar",
+      "locked": false,
+      "name": "Endogenous ADAR1/2 Deaminase",
+      "opacity": 1,
+      "originMm": [
+        39.5,
+        81
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_ic_circ": {
+      "creditIds": [
+        "fs_ed_epi_circrna_backsplice_circle"
+      ],
+      "iconId": "fs_ed_epi_circrna_backsplice_circle",
+      "id": "c_ic_circ",
+      "locked": false,
+      "name": "Circular Recruiting Guide RNA",
+      "opacity": 1,
+      "originMm": [
+        9.5,
+        81
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_ic_mrna": {
+      "creditIds": [
+        "fs_ed_epi_mrna_5prime_m7g_cap"
+      ],
+      "iconId": "fs_ed_epi_mrna_5prime_m7g_cap",
+      "id": "c_ic_mrna",
+      "locked": false,
+      "name": "Edited Mature mRNA (I read as G)",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        81
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: Circular arRNA",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        100
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#5B2D8B",
+          "italic": false,
+          "text": "Circular arRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: Endog. ADAR1/2",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        100
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Endog. ADAR1/2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Repaired mRNA",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        100
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "Repaired mRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_p1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_p1",
+      "locked": false,
+      "name": "Label: No exogenous protein · Z",
+      "opacity": 1,
+      "originMm": [
+        46.8,
+        116
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "No exogenous protein · Zero DNA edits"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_p2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_p2",
+      "locked": false,
+      "name": "Label: Reversible transcript-le",
+      "opacity": 1,
+      "originMm": [
+        46.8,
+        121.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Reversible transcript-level correction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_pill": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 13.5,
+      "id": "c_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "ADAR clinical advantage pill",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        110.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#5B2D8B",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 72.5
+    },
+    "c_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1",
+      "locked": false,
+      "name": "Label: C–A mismatch",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        104.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "C–A mismatch"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2",
+      "locked": false,
+      "name": "Label: A → Inosine (G)",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        104.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "A → Inosine (G)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3",
+      "locked": false,
+      "name": "Label: UAG → UGG (Trp)",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        104.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "UAG → UGG (Trp)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: ADAR1/2 A-to-I editing v",
+      "opacity": 1,
+      "originMm": [
+        10,
+        73.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ADAR1/2 A-to-I editing via circular guide"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bk_adar": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 17.36,
+      "id": "d_bk_adar",
+      "kind": "rect",
+      "locked": false,
+      "name": "ADAR knockdown",
+      "opacity": 1,
+      "originMm": [
+        152.6,
+        99.84
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bk_gap": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 21.84,
+      "id": "d_bk_gap",
+      "kind": "rect",
+      "locked": false,
+      "name": "Gapmer knockdown",
+      "opacity": 1,
+      "originMm": [
+        124,
+        95.36
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bk_sirna": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 25.2,
+      "id": "d_bk_sirna",
+      "kind": "rect",
+      "locked": false,
+      "name": "siRNA knockdown",
+      "opacity": 1,
+      "originMm": [
+        109.7,
+        92
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bk_spl": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 20.72,
+      "id": "d_bk_spl",
+      "kind": "rect",
+      "locked": false,
+      "name": "Splice knockdown",
+      "opacity": 1,
+      "originMm": [
+        138.3,
+        96.48
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bw_adar": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 7,
+      "id": "d_bw_adar",
+      "kind": "rect",
+      "locked": false,
+      "name": "ADAR durability",
+      "opacity": 1,
+      "originMm": [
+        158.3,
+        110.2
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bw_gap": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 4.667,
+      "id": "d_bw_gap",
+      "kind": "rect",
+      "locked": false,
+      "name": "Gapmer durability",
+      "opacity": 1,
+      "originMm": [
+        129.7,
+        112.533
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bw_sirna": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 28,
+      "id": "d_bw_sirna",
+      "kind": "rect",
+      "locked": false,
+      "name": "siRNA durability",
+      "opacity": 1,
+      "originMm": [
+        115.4,
+        89.2
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_bw_spl": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 18.667,
+      "id": "d_bw_spl",
+      "kind": "rect",
+      "locked": false,
+      "name": "Splice durability",
+      "opacity": 1,
+      "originMm": [
+        144,
+        98.533
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.1
+    },
+    "d_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 53,
+      "id": "d_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d chart card",
+      "opacity": 1,
+      "originMm": [
+        94,
+        76
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.5
+    },
+    "d_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_foot",
+      "locked": false,
+      "name": "Label: Clinical hepatic/CNS ben",
+      "opacity": 1,
+      "originMm": [
+        136.2,
+        126.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Clinical hepatic/CNS benchmark ranges (q4w–q24w)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_g100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g100",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 100%",
+      "opacity": 1,
+      "originMm": [
+        107,
+        89.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 58
+    },
+    "d_g50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g50",
+      "kind": "line",
+      "locked": false,
+      "name": "Grid 50%",
+      "opacity": 1,
+      "originMm": [
+        107,
+        103.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 58
+    },
+    "d_leg1_sw": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2.5,
+      "id": "d_leg1_sw",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend knockdown",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        78.2
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "d_leg1_tx": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg1_tx",
+      "locked": false,
+      "name": "Label: Biomarker KD/edit (%)",
+      "opacity": 1,
+      "originMm": [
+        104.2,
+        80.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Biomarker KD/edit (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg2_sw": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 2.5,
+      "id": "d_leg2_sw",
+      "kind": "rect",
+      "locked": false,
+      "name": "Legend interval",
+      "opacity": 1,
+      "originMm": [
+        143,
+        78.2
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.4
+    },
+    "d_leg2_tx": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg2_tx",
+      "locked": false,
+      "name": "Label: Dosing interval (wk)",
+      "opacity": 1,
+      "originMm": [
+        147.7,
+        80.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Dosing interval (wk)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_ry0": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_ry0",
+      "locked": false,
+      "name": "Label: 0w",
+      "opacity": 1,
+      "originMm": [
+        166.8,
+        118.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "0w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_ry12": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_ry12",
+      "locked": false,
+      "name": "Label: 12w",
+      "opacity": 1,
+      "originMm": [
+        166.8,
+        104.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "12w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_ry24": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_ry24",
+      "locked": false,
+      "name": "Label: 24w",
+      "opacity": 1,
+      "originMm": [
+        166.8,
+        90.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "24w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_ryaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 28,
+      "id": "d_ryaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Right Y axis (wk)",
+      "opacity": 1,
+      "originMm": [
+        165,
+        89.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#A83800",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Clinical durability & bi",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        73.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Clinical durability & biomarker knockdown"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_vw_adar": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_vw_adar",
+      "locked": false,
+      "name": "Label: 6w",
+      "opacity": 1,
+      "originMm": [
+        160.5,
+        108.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "6w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_vw_gap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_vw_gap",
+      "locked": false,
+      "name": "Label: 4w",
+      "opacity": 1,
+      "originMm": [
+        131.9,
+        111.233
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "4w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_vw_sirna": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_vw_sirna",
+      "locked": false,
+      "name": "Label: 24w",
+      "opacity": 1,
+      "originMm": [
+        117.6,
+        87.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "24w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_vw_spl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_vw_spl",
+      "locked": false,
+      "name": "Label: 16w",
+      "opacity": 1,
+      "originMm": [
+        146.2,
+        97.233
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "16w"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_adar": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_adar",
+      "locked": false,
+      "name": "Label: ADAR",
+      "opacity": 1,
+      "originMm": [
+        157.5,
+        121.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ADAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_gap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_gap",
+      "locked": false,
+      "name": "Label: Gapmer",
+      "opacity": 1,
+      "originMm": [
+        128.9,
+        121.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Gapmer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_sirna": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_sirna",
+      "locked": false,
+      "name": "Label: siRNA",
+      "opacity": 1,
+      "originMm": [
+        114.6,
+        121.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "siRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x_spl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x_spl",
+      "locked": false,
+      "name": "Label: Splice",
+      "opacity": 1,
+      "originMm": [
+        143.2,
+        121.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Splice"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        107,
+        117.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 58
+    },
+    "d_y0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_y0",
+      "locked": false,
+      "name": "Label: 0%",
+      "opacity": 1,
+      "originMm": [
+        105.2,
+        118.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "0%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_y100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_y100",
+      "locked": false,
+      "name": "Label: 100%",
+      "opacity": 1,
+      "originMm": [
+        105.2,
+        90.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "100%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_y50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_y50",
+      "locked": false,
+      "name": "Label: 50%",
+      "opacity": 1,
+      "originMm": [
+        105.2,
+        104.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "50%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 28,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Left Y axis (%)",
+      "opacity": 1,
+      "originMm": [
+        107,
+        89.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_card",
+        "a_ic_galnac",
+        "a_ic_asgpr",
+        "a_mem",
+        "a_ic_ago2",
+        "a_c1",
+        "a_c2",
+        "a_l1",
+        "a_s1",
+        "a_l2",
+        "a_s2",
+        "a_l3",
+        "a_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: GalNAc-siRNA & RISC",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 85.5,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.5,
+          4.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_card_top",
+        "b_card_bot",
+        "b_ic_spl",
+        "b_ic_skip",
+        "b_ct",
+        "b_ct_lbl",
+        "b_lt1",
+        "b_lt2",
+        "b_lt3",
+        "b_lt4",
+        "b_ic_gap",
+        "b_ic_rnh",
+        "b_cb",
+        "b_cb_lbl",
+        "b_lb1",
+        "b_lb2",
+        "b_lb3",
+        "b_lb4"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: ASO Mechanisms",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.5,
+          4.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_card",
+        "c_ic_circ",
+        "c_ic_adar",
+        "c_ic_mrna",
+        "c_c1",
+        "c_c2",
+        "c_l1",
+        "c_s1",
+        "c_l2",
+        "c_s2",
+        "c_l3",
+        "c_s3",
+        "c_pill",
+        "c_p1",
+        "c_p2"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: ADAR RNA Editing",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 85.5,
+          "x": 4,
+          "y": 69
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.5,
+          4.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_title",
+        "d_card",
+        "d_leg1_sw",
+        "d_leg1_tx",
+        "d_leg2_sw",
+        "d_leg2_tx",
+        "d_g100",
+        "d_g50",
+        "d_yaxis",
+        "d_ryaxis",
+        "d_xaxis",
+        "d_y100",
+        "d_y50",
+        "d_y0",
+        "d_ry24",
+        "d_ry12",
+        "d_ry0",
+        "d_bk_sirna",
+        "d_bw_sirna",
+        "d_vw_sirna",
+        "d_x_sirna",
+        "d_bk_gap",
+        "d_bw_gap",
+        "d_vw_gap",
+        "d_x_gap",
+        "d_bk_spl",
+        "d_bw_spl",
+        "d_vw_spl",
+        "d_x_spl",
+        "d_bk_adar",
+        "d_bw_adar",
+        "d_vw_adar",
+        "d_x_adar",
+        "d_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Clinical Durability",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 61,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 69
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.5,
+          4.5
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "nature-pastel",
+    "slots": [
+      "#6BA3BE",
+      "#E58E73",
+      "#88B992",
+      "#9A8CC4",
+      "#E6C27A",
+      "#D48CA4"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "RNA Therapeutics: GalNAc-siRNA, Splice-Switching & Gapmer ASOs, and Programmable ADAR Editing"
+}

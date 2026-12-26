@@ -1,0 +1,2879 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 196,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {
+    "fs_ed_apoptotic_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_apoptotic_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apoptotic cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "sha256_raw": "99b0711fe074f7d117c239905782c2181f3c76f4ab1c2ea8aca9ce2dc1171534",
+      "sha256_verbatim": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "apoptosis",
+        "blebs",
+        "caspase",
+        "death",
+        "fragmentation"
+      ],
+      "title": "Apoptotic cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_macrophage_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_macrophage_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Macrophage by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "32eb56cefc380d6f0857cdd7427ce47acec0a9d3564c909aa0aa9ea3443dade2",
+      "sha256_raw": "e5f7ebe82712dff779654ae95c046a3d3ee7f4df138e45745a347a8119dd1d4a",
+      "sha256_verbatim": "32eb56cefc380d6f0857cdd7427ce47acec0a9d3564c909aa0aa9ea3443dade2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "innate",
+        "macrophage",
+        "monocyte",
+        "phagocyte",
+        "phagosome"
+      ],
+      "title": "Macrophage",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_nk_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_nk_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Natural killer cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "07c815762bef9a78f39d7fc427ba26c4a7b563a5dd7deb62aaa4098d4ccd5411",
+      "sha256_raw": "8d40fdc708fde998dce3ee9bc508089d7545a3a0ac43602a5aa4f55b60f07a24",
+      "sha256_verbatim": "07c815762bef9a78f39d7fc427ba26c4a7b563a5dd7deb62aaa4098d4ccd5411",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NK",
+        "cytotoxic",
+        "granules",
+        "innate",
+        "lymphocyte"
+      ],
+      "title": "Natural killer cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_div_g0_quiescence": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_div_g0_quiescence",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "G0 quiescent resting cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "796f14ecc6980e8cab068ca645744a1ce4f49cab54fda2c3faa850b1bc0b4eaa",
+      "sha256_raw": "1d10ab97017a5936ee7754dcd9d9b9e183f9d903664b6c30fee895d98a44e09f",
+      "sha256_verbatim": "796f14ecc6980e8cab068ca645744a1ce4f49cab54fda2c3faa850b1bc0b4eaa",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "g0-phase",
+        "quiescence",
+        "resting"
+      ],
+      "title": "G0 quiescent resting cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_endo_lysosome_acidic": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_endo_lysosome_acidic",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Acidic lysosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "829115f06d610ea5c1fa66a83ee88f4390897c26392d21e6891ea0e563eab9c6",
+      "sha256_raw": "c878f3db74fce9a22cd0f52ecb8155c645e0194d727297bf0c2b3a5314aaa7dd",
+      "sha256_verbatim": "829115f06d610ea5c1fa66a83ee88f4390897c26392d21e6891ea0e563eab9c6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "acidic",
+        "hydrolase",
+        "lysosome"
+      ],
+      "title": "Acidic lysosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_mito_bax_bak_pore": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_mito_bax_bak_pore",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "BAX/BAK apoptotic pore by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e261cf057db1f85e2d7271a88e386d91a3fe457910d51fa3c1f1922e1b287741",
+      "sha256_raw": "4c34164a39818b6b9fa48a1671468b27106e2887cb571c056d0020ea2ca9c628",
+      "sha256_verbatim": "e261cf057db1f85e2d7271a88e386d91a3fe457910d51fa3c1f1922e1b287741",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bak",
+        "bax",
+        "momp"
+      ],
+      "title": "BAX/BAK apoptotic pore",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_nuc_cgas_micronucleus": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_nuc_cgas_micronucleus",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "cGAS sensing ruptured micronucleus by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0fcf26028dbadbaf8778d3593d13f858f54fa32e0c927e7b018c46ae8a365141",
+      "sha256_raw": "62eda7fcd8d40d4f1ddd9509ec30fdf77d60b79d154e77e2be53c074b78fdb29",
+      "sha256_verbatim": "0fcf26028dbadbaf8778d3593d13f858f54fa32e0c927e7b018c46ae8a365141",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cgas",
+        "micronucleus",
+        "sting"
+      ],
+      "title": "cGAS sensing ruptured micronucleus",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_nuc_progeria_wrinkled": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_nuc_progeria_wrinkled",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Laminopathy wrinkled nuclear envelope by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "d97ba8d18494a4d60a16f6dcade0b945e370fc8408184a8d605cb9ff341dec4e",
+      "sha256_raw": "56b8a4720bac33f09d88e751b2b053511582284e8afbd4016422f288b6289c27",
+      "sha256_verbatim": "d97ba8d18494a4d60a16f6dcade0b945e370fc8408184a8d605cb9ff341dec4e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "laminopathy",
+        "nuclear-bleb",
+        "progerin"
+      ],
+      "title": "Laminopathy wrinkled nuclear envelope",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_senescent_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_senescent_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Senescent cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5ed9fb42adf76846b53ee6819ed47be5c15a149c278c60b8c73cc3a0a544992f",
+      "sha256_raw": "a8d76a4832ffc85688fb82e3435879ef328f54b0432e9ba9ab084c19cdbb7408",
+      "sha256_verbatim": "5ed9fb42adf76846b53ee6819ed47be5c15a149c278c60b8c73cc3a0a544992f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "SASP",
+        "aging",
+        "arrest",
+        "chromatin",
+        "senescence"
+      ],
+      "title": "Senescent cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_apoptotic_body_clearance": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_apoptotic_body_clearance",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apoptotic body efferocytosis signal by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1d9a61191e4dffdd636ec0c40e4b2f0ff8e67c218848cf3cf9cc9e1549eedeb5",
+      "sha256_raw": "44560904c6c2fa460f79e74db6cdeaa0abd792bbc2268c8f39b1bf4206065f8a",
+      "sha256_verbatim": "1d9a61191e4dffdd636ec0c40e4b2f0ff8e67c218848cf3cf9cc9e1549eedeb5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "apoptotic-body",
+        "efferocytosis",
+        "find-me"
+      ],
+      "title": "Apoptotic body efferocytosis signal",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_macrophage_fibroblast_loop": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_macrophage_fibroblast_loop",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Macrophage-fibroblast reciprocal circuit by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "29e1e698662c65782e297263716a3be237dff516c3bcb130a3312c4b31164b9e",
+      "sha256_raw": "eb77aa94524636d36fc52451c3dc8e9e406a57ecc27f105b95a37cf98322fa16",
+      "sha256_verbatim": "29e1e698662c65782e297263716a3be237dff516c3bcb130a3312c4b31164b9e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "circuit",
+        "fibroblast",
+        "macrophage"
+      ],
+      "title": "Macrophage-fibroblast reciprocal circuit",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_rapamycin_fkbp12_block": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_rapamycin_fkbp12_block",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Allosteric mTORC1 macrolide inhibition by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c8088f7632fbbbb5091caeff77b83b2ee191f53ac3fbf7fea7a6ebb52af3721e",
+      "sha256_raw": "af28ce6c13e4353cb7ea0efc82c4b94f8419bc817dde777253d8d83ccb06c162",
+      "sha256_verbatim": "c8088f7632fbbbb5091caeff77b83b2ee191f53ac3fbf7fea7a6ebb52af3721e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "allosteric",
+        "inhibition",
+        "mTORC1"
+      ],
+      "title": "Allosteric mTORC1 macrolide inhibition",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_senescence_sasp_field": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_senescence_sasp_field",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Senescent SASP inflammatory field by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c52a51f9522f8d43cdcecbe750e7756741cbdfc85dcc12dc108ae92c790d2fb4",
+      "sha256_raw": "54ccf87ba8b85134ce9c01a98b2de8167201cd5648c1ba0549e8f13e09100fb4",
+      "sha256_verbatim": "c52a51f9522f8d43cdcecbe750e7756741cbdfc85dcc12dc108ae92c790d2fb4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "SASP",
+        "paracrine",
+        "senescence"
+      ],
+      "title": "Senescent SASP inflammatory field",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_small_molecule": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_small_molecule",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Small-molecule ligand by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1cf06a76f54425c91185dee0915c7626565526b8ea35b86eef3488b8504905cd",
+      "sha256_raw": "498c8fcac30a3dcd1fb346aeeba770a6bf49e0ad4a88eac5663d286fbaa2a32b",
+      "sha256_verbatim": "1cf06a76f54425c91185dee0915c7626565526b8ea35b86eef3488b8504905cd",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "aromatic",
+        "chemistry",
+        "drug",
+        "ligand",
+        "scaffold"
+      ],
+      "title": "Small-molecule ligand",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_aging_senescence_sasp_senolytics",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_chrome",
+      "locked": false,
+      "name": "Figure Header",
+      "roots": [
+        "fig_title",
+        "fig_subtitle"
+      ],
+      "visible": true
+    },
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Panels",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_arrest": {
+      "creditIds": [
+        "fs_ed_org_div_g0_quiescence"
+      ],
+      "iconId": "fs_ed_org_div_g0_quiescence",
+      "id": "a_arrest",
+      "locked": false,
+      "name": "G0 quiescent resting cell",
+      "opacity": 1,
+      "originMm": [
+        98,
+        28
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_arrest_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_arrest_l1",
+      "locked": false,
+      "name": "Label: Cell-Cycle",
+      "opacity": 1,
+      "originMm": [
+        104,
+        43.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Cell-Cycle"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_arrest_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_arrest_l2",
+      "locked": false,
+      "name": "Label: G1/G2 Arrest",
+      "opacity": 1,
+      "originMm": [
+        104,
+        47.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "G1/G2 Arrest"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 41,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_telomere_dna",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ddr_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ddr_box",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_p21_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ddr_box",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_p16_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_p21_box",
+        "port": "east"
+      },
+      "id": "a_c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_arrest",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_p16_box",
+        "port": "east"
+      },
+      "id": "a_c5",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_arrest",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_ddr_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 13,
+      "id": "a_ddr_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "DDR Axis\nATM / ATR box",
+      "opacity": 1,
+      "originMm": [
+        38,
+        29
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21
+    },
+    "a_ddr_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ddr_txt",
+      "locked": false,
+      "name": "Label: DDR Axis\nATM / ATR",
+      "opacity": 1,
+      "originMm": [
+        48.5,
+        34.809
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "DDR Axis\nATM / ATR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_dna_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_dna_l1",
+      "locked": false,
+      "name": "Label: Telomere Attrition",
+      "opacity": 1,
+      "originMm": [
+        18.75,
+        45.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Telomere Attrition"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_dna_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_dna_l2",
+      "locked": false,
+      "name": "Label: Uncapped T-Loop",
+      "opacity": 1,
+      "originMm": [
+        18.75,
+        50
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Uncapped T-Loop"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_p16_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 10.5,
+      "id": "a_p16_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "p16INK4a → RB box",
+      "opacity": 1,
+      "originMm": [
+        64.5,
+        39.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 23.5
+    },
+    "a_p16_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_p16_txt",
+      "locked": false,
+      "name": "Label: p16INK4a → RB",
+      "opacity": 1,
+      "originMm": [
+        76.25,
+        45.54
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "p16"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "INK4a"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": " → RB"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_p21_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 10.5,
+      "id": "a_p21_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "p53 → p21CIP1 box",
+      "opacity": 1,
+      "originMm": [
+        64.5,
+        25.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 23.5
+    },
+    "a_p21_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_p21_txt",
+      "locked": false,
+      "name": "Label: p53 → p21CIP1",
+      "opacity": 1,
+      "originMm": [
+        76.25,
+        31.54
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "p53 → p21"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "CIP1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_telomere_dna": {
+      "amplitudeMm": 2.4,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "a_telomere_dna",
+      "locked": false,
+      "name": "Shortened Telomere B-DNA",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        35.5
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 7.5,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              7.425,
+              0
+            ],
+            "c2": [
+              15.075,
+              0
+            ],
+            "end": [
+              22.5,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot6"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Telomere Attrition, DDR ",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Telomere Attrition, DDR & Cell-Cycle Arrest"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 42,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel b background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        61
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_lamin",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_cgas",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_cgas",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_sasp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_cgas": {
+      "creditIds": [
+        "fs_ed_org_nuc_cgas_micronucleus"
+      ],
+      "iconId": "fs_ed_org_nuc_cgas_micronucleus",
+      "id": "b_cgas",
+      "locked": false,
+      "name": "cGAS sensing ruptured micronucleus",
+      "opacity": 1,
+      "originMm": [
+        67.75,
+        71
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "b_cgas_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cgas_l1",
+      "locked": false,
+      "name": "Label: cGAS–STING",
+      "opacity": 1,
+      "originMm": [
+        74,
+        87
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "cGAS–STING"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_cgas_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cgas_l2",
+      "locked": false,
+      "name": "Label: Cytosolic CCF",
+      "opacity": 1,
+      "originMm": [
+        74,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Cytosolic CCF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lamin": {
+      "creditIds": [
+        "fs_ed_org_nuc_progeria_wrinkled"
+      ],
+      "iconId": "fs_ed_org_nuc_progeria_wrinkled",
+      "id": "b_lamin",
+      "locked": false,
+      "name": "Laminopathy wrinkled nuclear envelope",
+      "opacity": 1,
+      "originMm": [
+        40.25,
+        71
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "b_lamin_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lamin_l1",
+      "locked": false,
+      "name": "Label: Lamin B1 ↓",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        87
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Lamin B1 ↓"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lamin_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lamin_l2",
+      "locked": false,
+      "name": "Label: SAHF · Blebs",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "SAHF · Blebs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lyso": {
+      "creditIds": [
+        "fs_ed_org_endo_lysosome_acidic"
+      ],
+      "iconId": "fs_ed_org_endo_lysosome_acidic",
+      "id": "b_lyso",
+      "locked": false,
+      "name": "Acidic lysosome",
+      "opacity": 1,
+      "originMm": [
+        12.75,
+        71
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "b_lyso_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lyso_l1",
+      "locked": false,
+      "name": "Label: SA-β-gal⁺",
+      "opacity": 1,
+      "originMm": [
+        19,
+        87
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "SA-β-gal⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lyso_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lyso_l2",
+      "locked": false,
+      "name": "Label: Lysosome ↑",
+      "opacity": 1,
+      "originMm": [
+        19,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Lysosome ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_sasp": {
+      "creditIds": [
+        "fs_ed_sig_senescence_sasp_field"
+      ],
+      "iconId": "fs_ed_sig_senescence_sasp_field",
+      "id": "b_sasp",
+      "locked": false,
+      "name": "Senescent SASP inflammatory field",
+      "opacity": 1,
+      "originMm": [
+        95.25,
+        71
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "b_sasp_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_sasp_l1",
+      "locked": false,
+      "name": "Label: SASP Factors",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        87
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "SASP Factors"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_sasp_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_sasp_l2",
+      "locked": false,
+      "name": "Label: IL-6 · MMPs",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        90.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "IL-6 · MMPs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Senescent Cell Hallmarks",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        67.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Senescent Cell Hallmarks & SASP Secretome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 41,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        107
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_sen",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_fib",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_nk",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_mac",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_mac",
+        "port": "east"
+      },
+      "id": "c_c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_clr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_clr": {
+      "creditIds": [
+        "fs_ed_sig_apoptotic_body_clearance"
+      ],
+      "iconId": "fs_ed_sig_apoptotic_body_clearance",
+      "id": "c_clr",
+      "locked": false,
+      "name": "Apoptotic body efferocytosis signal",
+      "opacity": 1,
+      "originMm": [
+        99.75,
+        119.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "c_clr_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_clr_l1",
+      "locked": false,
+      "name": "Label: Clearance",
+      "opacity": 1,
+      "originMm": [
+        105,
+        133.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Clearance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_clr_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_clr_l2",
+      "locked": false,
+      "name": "Label: Homeostasis",
+      "opacity": 1,
+      "originMm": [
+        105,
+        137.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Homeostasis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_fib": {
+      "creditIds": [
+        "fs_ed_sig_macrophage_fibroblast_loop"
+      ],
+      "iconId": "fs_ed_sig_macrophage_fibroblast_loop",
+      "id": "c_fib",
+      "locked": false,
+      "name": "Macrophage-fibroblast reciprocal circuit",
+      "opacity": 1,
+      "originMm": [
+        39.75,
+        119.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_fib_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_fib_l1",
+      "locked": false,
+      "name": "Label: Bystander",
+      "opacity": 1,
+      "originMm": [
+        45.5,
+        134.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Bystander"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_fib_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_fib_l2",
+      "locked": false,
+      "name": "Label: Tissue Fibrosis",
+      "opacity": 1,
+      "originMm": [
+        45.5,
+        138
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Tissue Fibrosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_left_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "c_left_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Bystander Fibrosis Box",
+      "opacity": 1,
+      "originMm": [
+        7,
+        116
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50.5
+    },
+    "c_mac": {
+      "creditIds": [
+        "fs_ed_macrophage_cell"
+      ],
+      "iconId": "fs_ed_macrophage_cell",
+      "id": "c_mac",
+      "locked": false,
+      "name": "Macrophage",
+      "opacity": 1,
+      "originMm": [
+        81.95,
+        119.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "c_mac_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_mac_l1",
+      "locked": false,
+      "name": "Label: Macrophage",
+      "opacity": 1,
+      "originMm": [
+        87.2,
+        133.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Macrophage"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_mac_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_mac_l2",
+      "locked": false,
+      "name": "Label: Phagocyte",
+      "opacity": 1,
+      "originMm": [
+        87.2,
+        137.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Phagocyte"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_nk": {
+      "creditIds": [
+        "fs_ed_nk_cell"
+      ],
+      "iconId": "fs_ed_nk_cell",
+      "id": "c_nk",
+      "locked": false,
+      "name": "Natural killer cell",
+      "opacity": 1,
+      "originMm": [
+        64.25,
+        119.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "c_nk_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_nk_l1",
+      "locked": false,
+      "name": "Label: NK Cell",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        133.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "NK Cell"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_nk_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_nk_l2",
+      "locked": false,
+      "name": "Label: NKG2D",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        137.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "NKG2D"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_right_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "c_right_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Immune Clearance Box",
+      "opacity": 1,
+      "originMm": [
+        60.5,
+        116
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 53.5
+    },
+    "c_sen": {
+      "creditIds": [
+        "fs_ed_senescent_cell"
+      ],
+      "iconId": "fs_ed_senescent_cell",
+      "id": "c_sen",
+      "locked": false,
+      "name": "Senescent cell",
+      "opacity": 1,
+      "originMm": [
+        12.75,
+        119.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "c_sen_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_sen_l1",
+      "locked": false,
+      "name": "Label: Senescent Cell",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        134.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Senescent Cell"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_sen_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_sen_l2",
+      "locked": false,
+      "name": "Label: Chronic SASP",
+      "opacity": 1,
+      "originMm": [
+        18.5,
+        138
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Chronic SASP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Paracrine Fibrosis vs Im",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        113.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Paracrine Fibrosis vs Immune Clearance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_apo": {
+      "creditIds": [
+        "fs_ed_apoptotic_cell"
+      ],
+      "iconId": "fs_ed_apoptotic_cell",
+      "id": "d_apo",
+      "locked": false,
+      "name": "Apoptotic cell",
+      "opacity": 1,
+      "originMm": [
+        40.25,
+        168
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_apo_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_apo_l1",
+      "locked": false,
+      "name": "Label: Apoptosis",
+      "opacity": 1,
+      "originMm": [
+        45.5,
+        181.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Apoptosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_apo_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_apo_l2",
+      "locked": false,
+      "name": "Label: Cell Removal",
+      "opacity": 1,
+      "originMm": [
+        45.5,
+        185.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Cell Removal"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bax": {
+      "creditIds": [
+        "fs_ed_org_mito_bax_bak_pore"
+      ],
+      "iconId": "fs_ed_org_mito_bax_bak_pore",
+      "id": "d_bax",
+      "locked": false,
+      "name": "BAX/BAK apoptotic pore",
+      "opacity": 1,
+      "originMm": [
+        13.75,
+        168
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_bax_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bax_l1",
+      "locked": false,
+      "name": "Label: BCL-2/xL ⊣",
+      "opacity": 1,
+      "originMm": [
+        19,
+        181.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "BCL-2/xL ⊣"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bax_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bax_l2",
+      "locked": false,
+      "name": "Label: BAX/BAK Pore",
+      "opacity": 1,
+      "originMm": [
+        19,
+        185.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "BAX/BAK Pore"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 40,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        152
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "d_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_bax",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_apo",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_rap",
+        "port": "east"
+      },
+      "id": "d_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_sm",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_l_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l_hdr",
+      "locked": false,
+      "name": "Label: Senolytics (D+Q, Navitoc",
+      "opacity": 1,
+      "originMm": [
+        32.25,
+        165.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "slot1",
+          "italic": false,
+          "text": "Senolytics (D+Q, Navitoclax)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_left_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 28,
+      "id": "d_left_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Senolytics Box",
+      "opacity": 1,
+      "originMm": [
+        7,
+        161
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50.5
+    },
+    "d_r_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_r_hdr",
+      "locked": false,
+      "name": "Label: Senomorphics (Rapamycin,",
+      "opacity": 1,
+      "originMm": [
+        87.25,
+        165.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "Senomorphics (Rapamycin, JAKi)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_rap": {
+      "creditIds": [
+        "fs_ed_sig_rapamycin_fkbp12_block"
+      ],
+      "iconId": "fs_ed_sig_rapamycin_fkbp12_block",
+      "id": "d_rap",
+      "locked": false,
+      "name": "Allosteric mTORC1 macrolide inhibition",
+      "opacity": 1,
+      "originMm": [
+        68.75,
+        168
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_rap_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_rap_l1",
+      "locked": false,
+      "name": "Label: mTOR/NF-κB ⊣",
+      "opacity": 1,
+      "originMm": [
+        74,
+        181.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "mTOR/NF-κB ⊣"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_rap_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_rap_l2",
+      "locked": false,
+      "name": "Label: JAK–STAT ⊣",
+      "opacity": 1,
+      "originMm": [
+        74,
+        185.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "JAK–STAT ⊣"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_right_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 28,
+      "id": "d_right_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Senomorphics Box",
+      "opacity": 1,
+      "originMm": [
+        60.5,
+        161
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 53.5
+    },
+    "d_sm": {
+      "creditIds": [
+        "fs_ed_small_molecule"
+      ],
+      "iconId": "fs_ed_small_molecule",
+      "id": "d_sm",
+      "locked": false,
+      "name": "Small-molecule ligand",
+      "opacity": 1,
+      "originMm": [
+        95.25,
+        168
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_sm_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_sm_l1",
+      "locked": false,
+      "name": "Label: SASP Blunted",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        181.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "SASP Blunted"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_sm_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_sm_l2",
+      "locked": false,
+      "name": "Label: Viable Cell",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        185.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Viable Cell"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Senolytic vs Senomorphic",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        158.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Senolytic vs Senomorphic Strategies"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_subtitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "fig_subtitle",
+      "locked": false,
+      "name": "Label: Telomere DDR arrest, hal",
+      "opacity": 1,
+      "originMm": [
+        4,
+        12.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Telomere DDR arrest, hallmarks, immune clearance & senolytic targeting"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9,
+      "id": "fig_title",
+      "locked": false,
+      "name": "Label: Cellular Senescence, SAS",
+      "opacity": 1,
+      "originMm": [
+        4,
+        8.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Cellular Senescence, SASP & Senotherapeutics"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_telomere_dna",
+        "a_dna_l1",
+        "a_dna_l2",
+        "a_ddr_box",
+        "a_ddr_txt",
+        "a_p21_box",
+        "a_p21_txt",
+        "a_p16_box",
+        "a_p16_txt",
+        "a_arrest",
+        "a_arrest_l1",
+        "a_arrest_l2",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_c4",
+        "a_c5"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Telomere DDR & Arrest",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 41,
+          "w": 113,
+          "x": 4,
+          "y": 16
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_lyso",
+        "b_lyso_l1",
+        "b_lyso_l2",
+        "b_lamin",
+        "b_lamin_l1",
+        "b_lamin_l2",
+        "b_cgas",
+        "b_cgas_l1",
+        "b_cgas_l2",
+        "b_sasp",
+        "b_sasp_l1",
+        "b_sasp_l2",
+        "b_c1",
+        "b_c2"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Senescent Hallmarks",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 42,
+          "w": 113,
+          "x": 4,
+          "y": 61
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_left_bg",
+        "c_right_bg",
+        "c_sen",
+        "c_sen_l1",
+        "c_sen_l2",
+        "c_fib",
+        "c_fib_l1",
+        "c_fib_l2",
+        "c_c1",
+        "c_nk",
+        "c_nk_l1",
+        "c_nk_l2",
+        "c_mac",
+        "c_mac_l1",
+        "c_mac_l2",
+        "c_clr",
+        "c_clr_l1",
+        "c_clr_l2",
+        "c_c2",
+        "c_c3"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Fibrosis vs Immune Clearance",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 41,
+          "w": 113,
+          "x": 4,
+          "y": 107
+        },
+        "labelPt": 9,
+        "letter": "C",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_left_bg",
+        "d_right_bg",
+        "d_l_hdr",
+        "d_bax",
+        "d_bax_l1",
+        "d_bax_l2",
+        "d_apo",
+        "d_apo_l1",
+        "d_apo_l2",
+        "d_c1",
+        "d_r_hdr",
+        "d_rap",
+        "d_rap_l1",
+        "d_rap_l2",
+        "d_sm",
+        "d_sm_l1",
+        "d_sm_l2",
+        "d_c2"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Senolytic vs Senomorphic",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 40,
+          "w": 113,
+          "x": 4,
+          "y": 152
+        },
+        "labelPt": 9,
+        "letter": "D",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Cellular Senescence, SASP Secretome & Senotherapeutic Strategies"
+}

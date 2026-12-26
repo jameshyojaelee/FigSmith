@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict validator for all 52 starter, Nature/Cell/Science Studio & Editorial Flat `.figsmith` templates in `corpus/templates/`
+"""Strict validator for all 92 starter, Nature/Cell/Science Studio, Editorial Flat V2, & V3 Figures `.figsmith` templates in `corpus/templates/`
 against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2 optional node extensions, and `corpus/packs/pack-core-hero.fspack`.
 """
 from __future__ import annotations
@@ -111,11 +111,15 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     doc = parse_no_duplicate_keys(text)
 
     is_showcase_v2 = idx_meta["file"].startswith("showcase_v2/")
-    # Exact canonical byte-for-byte check (§1) on V1 canonical starters & Editorial V2; SHA-256 integrity on all 52
+    # Exact canonical byte-for-byte check (§1) on V1 canonical starters, Editorial V2, & V3 Figures; SHA-256 integrity on all 92
     if not is_showcase_v2:
         re_encoded = to_canonical_bytes(doc)
         assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
     assert hashlib.sha256(raw_bytes).hexdigest() == idx_meta["sha256"], f"{path.name}: index SHA-256 mismatch"
+    if "style" in idx_meta and idx_meta["style"] is not None:
+        assert idx_meta["style"] in ("studio", "editorial"), (
+            f"{path.name}: invalid index style {idx_meta['style']!r} (must be 'studio' or 'editorial')"
+        )
 
     # Top-level closed keys (optional "motion" allowed by FigSmith Motion Studio V1)
     missing_doc_keys = REQUIRED_DOC_KEYS - set(doc.keys())
@@ -408,9 +412,16 @@ def main() -> int:
     hero_catalog = load_hero_manifest()
     index_path = TEMPLATES_DIR / "index.json"
     idx = parse_no_duplicate_keys(index_path.read_text(encoding="utf-8"))
-    expected_total = 52
+    expected_total = 92
     assert idx["totalTemplates"] == expected_total, f"Expected {expected_total} templates, got {idx['totalTemplates']}"
     assert len(idx["templates"]) == expected_total, f"Expected {expected_total} template entries, got {len(idx['templates'])}"
+
+    mode_counts: Dict[str, int] = {}
+    for entry in idx["templates"]:
+        mode_counts[entry["mode"]] = mode_counts.get(entry["mode"], 0) + 1
+    assert idx.get("byMode") == dict(sorted(mode_counts.items())), (
+        f"index.json byMode mismatch: {idx.get('byMode')} != {dict(sorted(mode_counts.items()))}"
+    )
 
     results = []
     for entry in idx["templates"]:
@@ -421,6 +432,9 @@ def main() -> int:
     total_icons = sum(r["icons"] for r in results)
     total_nodes = sum(r["nodes"] for r in results)
     za_count = sum(1 for r in results if r["zeroAttr"])
+    assert idx.get("zeroAttributionTemplateCount") == za_count, (
+        f"index.json zeroAttributionTemplateCount {idx.get('zeroAttributionTemplateCount')} != {za_count}"
+    )
     print(
         f"VALIDATED {len(results)}/{expected_total} templates PASS | "
         f"total_nodes={total_nodes} | total_icon_placements={total_icons} | "

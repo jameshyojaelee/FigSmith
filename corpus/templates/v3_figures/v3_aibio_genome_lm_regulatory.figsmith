@@ -1,0 +1,3063 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 160,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_atac_chip_tracks": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_atac_chip_tracks",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ATAC and ChIP tracks by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6338ca9c1ba42481d3767bc6166002bb80ec59075916ef607549d6133f9a5096",
+      "sha256_raw": "d0025a6df552e72b1b563108fa123560c3bd2f5554d84877ceb39d3008e47a83",
+      "sha256_verbatim": "6338ca9c1ba42481d3767bc6166002bb80ec59075916ef607549d6133f9a5096",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ATAC-seq",
+        "ChIP-seq",
+        "accessibility",
+        "chromatin",
+        "peaks"
+      ],
+      "title": "ATAC and ChIP tracks",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_coactivator_mediator_loop": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_coactivator_mediator_loop",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Coactivator-Mediator enhancer bridge by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a6c8257acf3e11d3bbae19dfbf620746123cc3c567a29d9c9ed3d4ec670de102",
+      "sha256_raw": "23984d82bf3970b3c90e8cd48e3b21565e8d6806b11fa3a09946cc73f1d166df",
+      "sha256_verbatim": "a6c8257acf3e11d3bbae19dfbf620746123cc3c567a29d9c9ed3d4ec670de102",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "coactivator",
+        "loop",
+        "mediator"
+      ],
+      "title": "Coactivator-Mediator enhancer bridge",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_cpg_promoter_broad_tss": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_cpg_promoter_broad_tss",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Broad CpG-island dispersed TSS promoter by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3d11db09200e39932bce189856fb9fb985771c2988424a267c2cbdf4af94d6f5",
+      "sha256_raw": "5200d1843a4787d81fa4560a4657116dd17b9c2ba86bd7db804991c8896e93df",
+      "sha256_verbatim": "3d11db09200e39932bce189856fb9fb985771c2988424a267c2cbdf4af94d6f5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "broad",
+        "cpg",
+        "promoter",
+        "tss"
+      ],
+      "title": "Broad CpG-island dispersed TSS promoter",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_ctcf_convergent_anchors": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_ctcf_convergent_anchors",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Convergent CTCF TAD boundary anchors by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f927f69e137f4867d2979825de4e54e1922572c3d1da5e878890d8558ab240c4",
+      "sha256_raw": "f78e372907e7c5745bffed298bd4398beddcf3496dbdd7efb04151b26386c6c6",
+      "sha256_verbatim": "f927f69e137f4867d2979825de4e54e1922572c3d1da5e878890d8558ab240c4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "anchors",
+        "convergent",
+        "ctcf"
+      ],
+      "title": "Convergent CTCF TAD boundary anchors",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_spliceosome_active_complex": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_spliceosome_active_complex",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Catalytic spliceosome (U1-U6 snRNPs) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a7aa48bdf52842666b6159c5bbdf1958ddeb9c6fd9a2c7771f8ece957f3a43d7",
+      "sha256_raw": "f3b02529b57501b43ab3258d159c60ba2f5ae364d2c6b6bb6cc9e24eee9163ef",
+      "sha256_verbatim": "a7aa48bdf52842666b6159c5bbdf1958ddeb9c6fd9a2c7771f8ece957f3a43d7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "active",
+        "complex",
+        "spliceosome"
+      ],
+      "title": "Catalytic spliceosome (U1-U6 snRNPs)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_dna_foundation_model_tokens": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_dna_foundation_model_tokens",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Genomic DNA foundation model token strip by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "df7733076cde6c8e46a2bb6e3c5e558deed210e9dd64c0497e450ced07d9808e",
+      "sha256_raw": "08946ee7c847666ea790f9ce86a7a16555d4ad7a6a3149c1d1167625159fb3fc",
+      "sha256_verbatim": "df7733076cde6c8e46a2bb6e3c5e558deed210e9dd64c0497e450ced07d9808e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "DNA-LM",
+        "embeddings",
+        "foundation-model",
+        "k-mer"
+      ],
+      "title": "Genomic DNA foundation model token strip",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_enhancer_promoter_hub": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_enhancer_promoter_hub",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Super-enhancer multi-promoter contact hub by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cc9ad28dc8310ca9d73036844a3d0ccf1a7d37e1b3e0e5f54c1fcd93248baa41",
+      "sha256_raw": "b7606ab6af2a096bb489be03a2195306f1a439a408286c173b37035ab3a699f0",
+      "sha256_verbatim": "cc9ad28dc8310ca9d73036844a3d0ccf1a7d37e1b3e0e5f54c1fcd93248baa41",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "3D-hub",
+        "promoter",
+        "regulation",
+        "super-enhancer"
+      ],
+      "title": "Super-enhancer multi-promoter contact hub",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_omx_multihead_genomic_attention": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_omx_multihead_genomic_attention",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Long-range genomic enhancer attention by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "729a3066c957ca21a2bfeb3a606fa70a9bca7c26eacc6c9b8f36a2aa375bec74",
+      "sha256_raw": "1bc9895c55e8fd2beb047a46eaa74a6b9b8107b488c151072343f26276d87853",
+      "sha256_verbatim": "729a3066c957ca21a2bfeb3a606fa70a9bca7c26eacc6c9b8f36a2aa375bec74",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "attention",
+        "enhancer",
+        "genomics",
+        "transformer"
+      ],
+      "title": "Long-range genomic enhancer attention",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_studio_spcas9_r_loop": {
+      "author": "FigSmith Studio",
+      "id": "fs_studio_spcas9_r_loop",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Studio (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "SpCas9 R-loop by FigSmith Studio (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 10
+        },
+        {
+          "name": "east",
+          "x": 118,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 118
+        },
+        {
+          "name": "west",
+          "x": 10,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "fdba40b2b1d2504d47030f122867f2f00b88936764fd35fa9f2be32ad9b4816a",
+      "sha256_raw": "5df118465297fb465d445c3d18f0e9cc4c2a761ba25a2acded7f0379b25c1c60",
+      "sha256_verbatim": "fdba40b2b1d2504d47030f122867f2f00b88936764fd35fa9f2be32ad9b4816a",
+      "source": "figsmith_studio",
+      "source_url": "https://figsmith.bioforhumanity.org/studio-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CRISPR",
+        "PAM",
+        "duplex",
+        "hybrid",
+        "sgRNA"
+      ],
+      "title": "SpCas9 R-loop",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_aibio_genome_lm_regulatory",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Cell Genomics Foundation Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_att_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 19,
+      "id": "a_att_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Dilated attention layers",
+      "opacity": 1,
+      "originMm": [
+        46,
+        55.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "a_att_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_att_t1",
+      "locked": false,
+      "name": "Label: Dilated attn",
+      "opacity": 1,
+      "originMm": [
+        70.5,
+        63
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#6B21A8",
+          "italic": false,
+          "text": "Dilated attn"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_att_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_att_t2",
+      "locked": false,
+      "name": "Label: 100 kb loops",
+      "opacity": 1,
+      "originMm": [
+        70.5,
+        69.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "100 kb loops"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_dna_box",
+        "port": "south"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_tok_box",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_tok_box",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "orthogonal",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_ssm_box",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ssm_box",
+        "port": "south"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_att_box",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "a_dna",
+      "locked": false,
+      "name": "Megabase B-DNA locus",
+      "opacity": 1,
+      "originMm": [
+        10,
+        20.5
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 9.6,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              15.84,
+              0
+            ],
+            "c2": [
+              32.16,
+              0
+            ],
+            "end": [
+              48,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot6"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "a_dna_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "a_dna_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Megabase genomic DNA track",
+      "opacity": 1,
+      "originMm": [
+        7,
+        13.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 75
+    },
+    "a_dna_lbl1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_dna_lbl1",
+      "locked": false,
+      "name": "Label: 1 Mb DNA",
+      "opacity": 1,
+      "originMm": [
+        70,
+        19.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "1 Mb DNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_dna_lbl2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_dna_lbl2",
+      "locked": false,
+      "name": "Label: 1 bp / k-mer",
+      "opacity": 1,
+      "originMm": [
+        70,
+        24.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "1 bp / k-mer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_frame_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 74,
+      "id": "a_frame_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "a_hdr_rule": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "a_hdr_rule",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel a header divider",
+      "opacity": 1,
+      "originMm": [
+        6,
+        11.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "a_ic_att": {
+      "creditIds": [
+        "fs_ed_omx_multihead_genomic_attention"
+      ],
+      "iconId": "fs_ed_omx_multihead_genomic_attention",
+      "id": "a_ic_att",
+      "locked": false,
+      "name": "Long-range genomic attention",
+      "opacity": 1,
+      "originMm": [
+        48,
+        59.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "a_ic_tok": {
+      "creditIds": [
+        "fs_ed_omx_dna_foundation_model_tokens"
+      ],
+      "iconId": "fs_ed_omx_dna_foundation_model_tokens",
+      "id": "a_ic_tok",
+      "locked": false,
+      "name": "DNA foundation tokens",
+      "opacity": 1,
+      "originMm": [
+        17,
+        34.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "a_ssm_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 18,
+      "id": "a_ssm_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Hybrid SSM layers",
+      "opacity": 1,
+      "originMm": [
+        46,
+        32.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "a_ssm_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ssm_t1",
+      "locked": false,
+      "name": "Label: Hybrid SSM / Hyena",
+      "opacity": 1,
+      "originMm": [
+        64,
+        39.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4F",
+          "italic": false,
+          "text": "Hybrid SSM / Hyena"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ssm_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ssm_t2",
+      "locked": false,
+      "name": "Label: Sub-quadr. motifs",
+      "opacity": 1,
+      "originMm": [
+        64,
+        45.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Sub-quadr. motifs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Megabase DNA hybrid SSM ",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        9.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Megabase DNA hybrid SSM & attention"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tok_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 42,
+      "id": "a_tok_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "DNA token embedding",
+      "opacity": 1,
+      "originMm": [
+        7,
+        32.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "a_tok_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_tok_t1",
+      "locked": false,
+      "name": "Label: Nucleotide tokens",
+      "opacity": 1,
+      "originMm": [
+        23,
+        51.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Nucleotide tokens"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tok_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_tok_t2",
+      "locked": false,
+      "name": "Label: A/C/G/T + strand",
+      "opacity": 1,
+      "originMm": [
+        23,
+        57
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "A/C/G/T + strand"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tok_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_tok_t3",
+      "locked": false,
+      "name": "Label: 10^6 bp window",
+      "opacity": 1,
+      "originMm": [
+        23,
+        62.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "10"
+        },
+        {
+          "baseline": "super",
+          "bold": false,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "6"
+        },
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": " bp window"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tok_t4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_tok_t4",
+      "locked": false,
+      "name": "Label: Self-supervised",
+      "opacity": 1,
+      "originMm": [
+        23,
+        68.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Self-supervised"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_foot",
+      "locked": false,
+      "name": "Label: Zero-shot log P(alt) − l",
+      "opacity": 1,
+      "originMm": [
+        129.5,
+        74.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Zero-shot log P(alt) − log P(ref) across non-coding SNVs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_frame_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 74,
+      "id": "b_frame_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel b frame",
+      "opacity": 1,
+      "originMm": [
+        89,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "b_hdr_rule": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_hdr_rule",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel b header divider",
+      "opacity": 1,
+      "originMm": [
+        91,
+        11.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "b_ic1": {
+      "creditIds": [
+        "fs_ed_epi_cpg_promoter_broad_tss"
+      ],
+      "iconId": "fs_ed_epi_cpg_promoter_broad_tss",
+      "id": "b_ic1",
+      "locked": false,
+      "name": "Promoter TSS",
+      "opacity": 1,
+      "originMm": [
+        94,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "b_ic2": {
+      "creditIds": [
+        "fs_ed_epi_coactivator_mediator_loop"
+      ],
+      "iconId": "fs_ed_epi_coactivator_mediator_loop",
+      "id": "b_ic2",
+      "locked": false,
+      "name": "Distal enhancer bridge",
+      "opacity": 1,
+      "originMm": [
+        133,
+        16
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "b_ic3": {
+      "creditIds": [
+        "fs_ed_epi_spliceosome_active_complex"
+      ],
+      "iconId": "fs_ed_epi_spliceosome_active_complex",
+      "id": "b_ic3",
+      "locked": false,
+      "name": "Spliceosome complex",
+      "opacity": 1,
+      "originMm": [
+        94,
+        45.7
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "b_ic4": {
+      "creditIds": [
+        "fs_ed_epi_ctcf_convergent_anchors"
+      ],
+      "iconId": "fs_ed_epi_ctcf_convergent_anchors",
+      "id": "b_ic4",
+      "locked": false,
+      "name": "CTCF loop anchor",
+      "opacity": 1,
+      "originMm": [
+        133,
+        45.7
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "b_p1": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 26.8,
+      "id": "b_p1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Promoter disruption card",
+      "opacity": 1,
+      "originMm": [
+        92,
+        13.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "b_p1_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p1_t1",
+      "locked": false,
+      "name": "Label: Promoter",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        20
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Promoter"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p1_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p1_t2",
+      "locked": false,
+      "name": "Label: TSS motif",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        25.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "TSS motif"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p1_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p1_t3",
+      "locked": false,
+      "name": "Label: Δ = −3.8",
+      "opacity": 1,
+      "originMm": [
+        110,
+        35.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Δ = −3.8"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p2": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 26.8,
+      "id": "b_p2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Enhancer disruption card",
+      "opacity": 1,
+      "originMm": [
+        131,
+        13.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "b_p2_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p2_t1",
+      "locked": false,
+      "name": "Label: Enhancer",
+      "opacity": 1,
+      "originMm": [
+        155.5,
+        20
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "Enhancer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p2_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p2_t2",
+      "locked": false,
+      "name": "Label: TF binding",
+      "opacity": 1,
+      "originMm": [
+        155.5,
+        25.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "TF binding"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p2_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p2_t3",
+      "locked": false,
+      "name": "Label: Δ = −2.6",
+      "opacity": 1,
+      "originMm": [
+        149,
+        35.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Δ = −2.6"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p3": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 26.8,
+      "id": "b_p3",
+      "kind": "rect",
+      "locked": false,
+      "name": "Splice junction disruption card",
+      "opacity": 1,
+      "originMm": [
+        92,
+        43.2
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "b_p3_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p3_t1",
+      "locked": false,
+      "name": "Label: Splice site",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        49.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "Splice site"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p3_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p3_t2",
+      "locked": false,
+      "name": "Label: Donor / acc.",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        55.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Donor / acc."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p3_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p3_t3",
+      "locked": false,
+      "name": "Label: Δ = −4.9",
+      "opacity": 1,
+      "originMm": [
+        110,
+        65.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Δ = −4.9"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p4": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 26.8,
+      "id": "b_p4",
+      "kind": "rect",
+      "locked": false,
+      "name": "CTCF anchor disruption card",
+      "opacity": 1,
+      "originMm": [
+        131,
+        43.2
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 36
+    },
+    "b_p4_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p4_t1",
+      "locked": false,
+      "name": "Label: CTCF site",
+      "opacity": 1,
+      "originMm": [
+        155.5,
+        49.7
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#6B21A8",
+          "italic": false,
+          "text": "CTCF site"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p4_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p4_t2",
+      "locked": false,
+      "name": "Label: TAD border",
+      "opacity": 1,
+      "originMm": [
+        155.5,
+        55.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "TAD border"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_p4_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_p4_t3",
+      "locked": false,
+      "name": "Label: Δ = −3.1",
+      "opacity": 1,
+      "originMm": [
+        149,
+        65.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Δ = −3.1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Zero-shot variant effect",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        9.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Zero-shot variant effect scoring (Δ log P)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_s1",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "c_s2",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_s2",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "c_s3",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_frame_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 74,
+      "id": "c_frame_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        82
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "c_hdr_rule": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "c_hdr_rule",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel c header divider",
+      "opacity": 1,
+      "originMm": [
+        6,
+        89.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "c_ic2": {
+      "creditIds": [
+        "fs_ed_omx_enhancer_promoter_hub"
+      ],
+      "iconId": "fs_ed_omx_enhancer_promoter_hub",
+      "id": "c_ic2",
+      "locked": false,
+      "name": "Synthetic enhancer hub",
+      "opacity": 1,
+      "originMm": [
+        39.25,
+        94.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "c_ic3": {
+      "creditIds": [
+        "fs_studio_spcas9_r_loop"
+      ],
+      "iconId": "fs_studio_spcas9_r_loop",
+      "id": "c_ic3",
+      "locked": false,
+      "name": "SpCas9 R-loop co-design",
+      "opacity": 1,
+      "originMm": [
+        66.25,
+        94.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "c_out_bar": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 16,
+      "id": "c_out_bar",
+      "kind": "rect",
+      "locked": false,
+      "name": "MPRA & off-target gate",
+      "opacity": 1,
+      "originMm": [
+        7,
+        136
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 75.5
+    },
+    "c_out_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_out_t1",
+      "locked": false,
+      "name": "Label: In silico MPRA + off-tar",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        142.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "In silico MPRA + off-target screen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_out_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_out_t2",
+      "locked": false,
+      "name": "Label: Zero high-risk off-targe",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        148.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Zero high-risk off-target sites → wet-lab library"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 38,
+      "id": "c_s1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Conditional prompt box",
+      "opacity": 1,
+      "originMm": [
+        7,
+        92.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21.5
+    },
+    "c_s1_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1_t1",
+      "locked": false,
+      "name": "Label: Cell-type",
+      "opacity": 1,
+      "originMm": [
+        17.75,
+        100.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#6B21A8",
+          "italic": false,
+          "text": "Cell-type"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1_t2",
+      "locked": false,
+      "name": "Label: prompt",
+      "opacity": 1,
+      "originMm": [
+        17.75,
+        106
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#6B21A8",
+          "italic": false,
+          "text": "prompt"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1_t3",
+      "locked": false,
+      "name": "Label: HepG2 ON",
+      "opacity": 1,
+      "originMm": [
+        17.75,
+        114.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4F",
+          "italic": false,
+          "text": "HepG2 ON"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1_t4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1_t4",
+      "locked": false,
+      "name": "Label: K562 OFF",
+      "opacity": 1,
+      "originMm": [
+        17.75,
+        121
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "K562 OFF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 38,
+      "id": "c_s2",
+      "kind": "rect",
+      "locked": false,
+      "name": "Synthetic enhancer design",
+      "opacity": 1,
+      "originMm": [
+        33.5,
+        92.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 22.5
+    },
+    "c_s2_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2_t1",
+      "locked": false,
+      "name": "Label: Synth. CRE",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        111.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4F",
+          "italic": false,
+          "text": "Synth. CRE"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2_t2",
+      "locked": false,
+      "name": "Label: 200 bp de novo",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        117.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "200 bp de novo"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2_t3",
+      "locked": false,
+      "name": "Label: 18× specif.",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        124
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "18× specif."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 38,
+      "id": "c_s3",
+      "kind": "rect",
+      "locked": false,
+      "name": "CRISPR-Cas co-design",
+      "opacity": 1,
+      "originMm": [
+        61,
+        92.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21.5
+    },
+    "c_s3_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3_t1",
+      "locked": false,
+      "name": "Label: Cas + sgRNA",
+      "opacity": 1,
+      "originMm": [
+        71.75,
+        111.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Cas + sgRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3_t2",
+      "locked": false,
+      "name": "Label: PAM + locus",
+      "opacity": 1,
+      "originMm": [
+        71.75,
+        117.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "PAM + locus"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3_t3",
+      "locked": false,
+      "name": "Label: 94% on-tgt",
+      "opacity": 1,
+      "originMm": [
+        71.75,
+        124
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "94% on-tgt"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Generative enhancer & CR",
+      "opacity": 1,
+      "originMm": [
+        14.5,
+        87.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Generative enhancer & CRISPR-Cas co-design"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_frame_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 74,
+      "id": "d_frame_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d frame",
+      "opacity": 1,
+      "originMm": [
+        89,
+        82
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "d_hdr_rule": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_hdr_rule",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel d header divider",
+      "opacity": 1,
+      "originMm": [
+        91,
+        89.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "d_ic_trk": {
+      "creditIds": [
+        "fs_ed_atac_chip_tracks"
+      ],
+      "iconId": "fs_ed_atac_chip_tracks",
+      "id": "d_ic_trk",
+      "locked": false,
+      "name": "ATAC/ChIP alignment profile",
+      "opacity": 1,
+      "originMm": [
+        94.5,
+        139
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "d_locus": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_locus",
+      "locked": false,
+      "name": "Label: Locus chr11: 5.20–5.40 M",
+      "opacity": 1,
+      "originMm": [
+        95,
+        97.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Locus chr11: 5.20–5.40 Mb (HBB cluster)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_sum": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 15,
+      "id": "d_sum",
+      "kind": "rect",
+      "locked": false,
+      "name": "Track correlation summary",
+      "opacity": 1,
+      "originMm": [
+        92,
+        137
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 75
+    },
+    "d_sum_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_sum_t1",
+      "locked": false,
+      "name": "Label: ATAC-seq r = 0.87 | CAGE",
+      "opacity": 1,
+      "originMm": [
+        108,
+        143.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ATAC-seq r = 0.87 | CAGE/RNA r = 0.84"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_sum_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_sum_t2",
+      "locked": false,
+      "name": "Label: Held-out chromosomes (12",
+      "opacity": 1,
+      "originMm": [
+        108,
+        149.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Held-out chromosomes (128 bp bins)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t1_b": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_t1_b",
+      "kind": "line",
+      "locked": false,
+      "name": "ATAC pred baseline",
+      "opacity": 1,
+      "originMm": [
+        115,
+        106
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 49
+    },
+    "d_t1_l": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t1_l",
+      "locked": false,
+      "name": "Label: ATAC pred",
+      "opacity": 1,
+      "originMm": [
+        94,
+        105
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "ATAC pred"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t1_p1": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 5.5,
+      "id": "d_t1_p1",
+      "kind": "rect",
+      "locked": false,
+      "name": "ATAC pred peak 1",
+      "opacity": 1,
+      "originMm": [
+        120,
+        100.5
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5
+    },
+    "d_t1_p2": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 6.5,
+      "id": "d_t1_p2",
+      "kind": "rect",
+      "locked": false,
+      "name": "ATAC pred peak 2",
+      "opacity": 1,
+      "originMm": [
+        138,
+        99.5
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "d_t1_p3": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 4,
+      "id": "d_t1_p3",
+      "kind": "rect",
+      "locked": false,
+      "name": "ATAC pred peak 3",
+      "opacity": 1,
+      "originMm": [
+        154,
+        102
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.5
+    },
+    "d_t2_b": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_t2_b",
+      "kind": "line",
+      "locked": false,
+      "name": "ATAC obs baseline",
+      "opacity": 1,
+      "originMm": [
+        115,
+        114.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 49
+    },
+    "d_t2_l": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t2_l",
+      "locked": false,
+      "name": "Label: ATAC obs",
+      "opacity": 1,
+      "originMm": [
+        94,
+        113.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4F",
+          "italic": false,
+          "text": "ATAC obs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t2_p1": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 5.3,
+      "id": "d_t2_p1",
+      "kind": "rect",
+      "locked": false,
+      "name": "ATAC obs peak 1",
+      "opacity": 1,
+      "originMm": [
+        120.2,
+        109.2
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.8
+    },
+    "d_t2_p2": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 6.3,
+      "id": "d_t2_p2",
+      "kind": "rect",
+      "locked": false,
+      "name": "ATAC obs peak 2",
+      "opacity": 1,
+      "originMm": [
+        137.8,
+        108.2
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7.2
+    },
+    "d_t2_p3": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 3.9,
+      "id": "d_t2_p3",
+      "kind": "rect",
+      "locked": false,
+      "name": "ATAC obs peak 3",
+      "opacity": 1,
+      "originMm": [
+        154.2,
+        110.6
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4.3
+    },
+    "d_t3_b": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_t3_b",
+      "kind": "line",
+      "locked": false,
+      "name": "RNA pred baseline",
+      "opacity": 1,
+      "originMm": [
+        115,
+        123
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 49
+    },
+    "d_t3_l": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t3_l",
+      "locked": false,
+      "name": "Label: RNA pred",
+      "opacity": 1,
+      "originMm": [
+        94,
+        122
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "RNA pred"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t3_p1": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 4.8,
+      "id": "d_t3_p1",
+      "kind": "rect",
+      "locked": false,
+      "name": "RNA pred exon 1",
+      "opacity": 1,
+      "originMm": [
+        134,
+        118.2
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_t3_p2": {
+      "creditIds": [],
+      "fill": "slot6",
+      "heightMm": 3.6,
+      "id": "d_t3_p2",
+      "kind": "rect",
+      "locked": false,
+      "name": "RNA pred exon 2",
+      "opacity": 1,
+      "originMm": [
+        152,
+        119.4
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9
+    },
+    "d_t4_b": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_t4_b",
+      "kind": "line",
+      "locked": false,
+      "name": "RNA obs baseline",
+      "opacity": 1,
+      "originMm": [
+        115,
+        131.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 49
+    },
+    "d_t4_l": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t4_l",
+      "locked": false,
+      "name": "Label: RNA obs",
+      "opacity": 1,
+      "originMm": [
+        94,
+        130.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A3412",
+          "italic": false,
+          "text": "RNA obs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t4_p1": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 4.7,
+      "id": "d_t4_p1",
+      "kind": "rect",
+      "locked": false,
+      "name": "RNA obs exon 1",
+      "opacity": 1,
+      "originMm": [
+        134.2,
+        126.8
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 13.6
+    },
+    "d_t4_p2": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 3.5,
+      "id": "d_t4_p2",
+      "kind": "rect",
+      "locked": false,
+      "name": "RNA obs exon 2",
+      "opacity": 1,
+      "originMm": [
+        152.2,
+        128
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.8
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Predicted vs experimenta",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        87.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Predicted vs experimental assay tracks"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_trk_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 41.5,
+      "id": "d_trk_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Genomic browser track card",
+      "opacity": 1,
+      "originMm": [
+        92,
+        92.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 75
+    },
+    "panel_a": {
+      "children": [
+        "a_frame_bg",
+        "a_hdr_rule",
+        "a_title",
+        "a_dna_box",
+        "a_dna",
+        "a_dna_lbl1",
+        "a_dna_lbl2",
+        "a_tok_box",
+        "a_ic_tok",
+        "a_tok_t1",
+        "a_tok_t2",
+        "a_tok_t3",
+        "a_tok_t4",
+        "a_ssm_box",
+        "a_ssm_t1",
+        "a_ssm_t2",
+        "a_att_box",
+        "a_ic_att",
+        "a_att_t1",
+        "a_att_t2",
+        "a_c1",
+        "a_c2",
+        "a_c3"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Megabase DNA backbone",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 74,
+          "w": 81,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_frame_bg",
+        "b_hdr_rule",
+        "b_title",
+        "b_p1",
+        "b_ic1",
+        "b_p1_t1",
+        "b_p1_t2",
+        "b_p1_t3",
+        "b_p2",
+        "b_ic2",
+        "b_p2_t1",
+        "b_p2_t2",
+        "b_p2_t3",
+        "b_p3",
+        "b_ic3",
+        "b_p3_t1",
+        "b_p3_t2",
+        "b_p3_t3",
+        "b_p4",
+        "b_ic4",
+        "b_p4_t1",
+        "b_p4_t2",
+        "b_p4_t3",
+        "b_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Variant effect scoring",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 74,
+          "w": 81,
+          "x": 89,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_frame_bg",
+        "c_hdr_rule",
+        "c_title",
+        "c_s1",
+        "c_s1_t1",
+        "c_s1_t2",
+        "c_s1_t3",
+        "c_s1_t4",
+        "c_s2",
+        "c_ic2",
+        "c_s2_t1",
+        "c_s2_t2",
+        "c_s2_t3",
+        "c_s3",
+        "c_ic3",
+        "c_s3_t1",
+        "c_s3_t2",
+        "c_s3_t3",
+        "c_c1",
+        "c_c2",
+        "c_out_bar",
+        "c_out_t1",
+        "c_out_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Enhancer & CRISPR co-design",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 74,
+          "w": 81,
+          "x": 4,
+          "y": 82
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_frame_bg",
+        "d_hdr_rule",
+        "d_title",
+        "d_trk_bg",
+        "d_locus",
+        "d_t1_l",
+        "d_t1_b",
+        "d_t1_p1",
+        "d_t1_p2",
+        "d_t1_p3",
+        "d_t2_l",
+        "d_t2_b",
+        "d_t2_p1",
+        "d_t2_p2",
+        "d_t2_p3",
+        "d_t3_l",
+        "d_t3_b",
+        "d_t3_p1",
+        "d_t3_p2",
+        "d_t4_l",
+        "d_t4_b",
+        "d_t4_p1",
+        "d_t4_p2",
+        "d_sum",
+        "d_ic_trk",
+        "d_sum_t1",
+        "d_sum_t2"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Predicted vs assay tracks",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 74,
+          "w": 81,
+          "x": 89,
+          "y": 82
+        },
+        "labelPt": 12,
+        "letter": "D",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Long-Context DNA Foundation Model for Regulatory Genomics and Design"
+}

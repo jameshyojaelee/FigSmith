@@ -1,0 +1,3213 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 158,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_autophagosome": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_autophagosome",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Autophagosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "09fb62e962fceb278518ffc156bc4ac3b50db1e2c5803e578959467c75e76465",
+      "sha256_raw": "68d5aa73589da4c7f6a8d46779af1855019083b7f1cf3fca8efda091d10ce8ce",
+      "sha256_verbatim": "09fb62e962fceb278518ffc156bc4ac3b50db1e2c5803e578959467c75e76465",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "LC3",
+        "autophagy",
+        "cargo",
+        "double-membrane",
+        "vesicle"
+      ],
+      "title": "Autophagosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_caloric_restriction_tre_fasting": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_caloric_restriction_tre_fasting",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Time-restricted eating metabolic reset by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1686997cfd3211548b6d393d711afcfe4d7ce076594d679815c4f5f3a0ee1db9",
+      "sha256_raw": "7a73ba01963e0f860dc2a3bd90715b18bfa9e74f76c10e55abf4cbe4c3098f4f",
+      "sha256_verbatim": "1686997cfd3211548b6d393d711afcfe4d7ce076594d679815c4f5f3a0ee1db9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "autophagy",
+        "caloric-restriction",
+        "circadian",
+        "intermittent-fasting"
+      ],
+      "title": "Time-restricted eating metabolic reset",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_nad_salvage_nampt_cycle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_nad_salvage_nampt_cycle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "NAMPT NAD+ salvage cycle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "8a39047c27cb4e5de14cf123a81478e20fd6884a3c58c1ad80e5a96415431a4d",
+      "sha256_raw": "d03aea97a29cf11c596ee1434dcc85e95fa93d78f87a35c0023acf103febda18",
+      "sha256_verbatim": "8a39047c27cb4e5de14cf123a81478e20fd6884a3c58c1ad80e5a96415431a4d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "nad",
+        "nampt",
+        "nmn",
+        "salvage"
+      ],
+      "title": "NAMPT NAD+ salvage cycle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_met_sirt1_pgc1a_deacetylation": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_met_sirt1_pgc1a_deacetylation",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "SIRT1-PGC-1alpha deacetylation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7c1f1d8266dd5f7863b6faa4af6026e218849e4b0645e744cbdef89c524a385e",
+      "sha256_raw": "82f0bc7b07014766d473d02c69557b206d70121d1ade3f7ec37c357346751773",
+      "sha256_verbatim": "7c1f1d8266dd5f7863b6faa4af6026e218849e4b0645e744cbdef89c524a385e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "deacetylation",
+        "nad",
+        "pgc1a",
+        "sirt1"
+      ],
+      "title": "SIRT1-PGC-1alpha deacetylation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mitochondrion_cutaway": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mitochondrion_cutaway",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mitochondrial section by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bb7345d4348a1892223af2c73b82fd0c370131fe031d4b895526bc8d923d0010",
+      "sha256_raw": "f401e498da4265588d43006ea62ab707719dcd8bd98f3e9759c66f3d66a955d5",
+      "sha256_verbatim": "bb7345d4348a1892223af2c73b82fd0c370131fe031d4b895526bc8d923d0010",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "cristae",
+        "matrix",
+        "membrane",
+        "mitochondria",
+        "respiration"
+      ],
+      "title": "Mitochondrial section",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_endo_autolysosome_active": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_endo_autolysosome_active",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Active autolysosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "794f9b8cc97ff377820b5e320c3e019c2a8bbca19cbde60724352d0895d6e978",
+      "sha256_raw": "023b76d3e0abf5d42c1d4d46060aa3dc1f2b92b2bcdf8e473951cd3940fec450",
+      "sha256_verbatim": "794f9b8cc97ff377820b5e320c3e019c2a8bbca19cbde60724352d0895d6e978",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "autolysosome",
+        "autophagy",
+        "degradation"
+      ],
+      "title": "Active autolysosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_endo_omegasome_er": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_endo_omegasome_er",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ER omegasome autophagy cradle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "06d26d2503c38992be57791a696af2f0e144a05fb3594e255a9cf5bd648968a7",
+      "sha256_raw": "d776d66da5f0632e3858ac9eb97b1b88b09b1e25c373ef1986fa6f5ead3f6b09",
+      "sha256_verbatim": "06d26d2503c38992be57791a696af2f0e144a05fb3594e255a9cf5bd648968a7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "autophagy",
+        "dfcp1",
+        "omegasome"
+      ],
+      "title": "ER omegasome autophagy cradle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_mito_mitophagy_engulf": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_mito_mitophagy_engulf",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mitophagy autophagosome engulfment by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "d050ba5678c0d93bdabf92f6c757840a0f71b37ec7ba63207e38fd95f770713c",
+      "sha256_raw": "205ae12c5090bc4a350b42e3965bcf1c0e3a8ff7abae4ffb7319fb77e1ae2dfa",
+      "sha256_verbatim": "d050ba5678c0d93bdabf92f6c757840a0f71b37ec7ba63207e38fd95f770713c",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "autophagy",
+        "mitochondria",
+        "mitophagy"
+      ],
+      "title": "Mitophagy autophagosome engulfment",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_mito_pink1_parkin": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_mito_pink1_parkin",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "PINK1/Parkin mitophagy tagging by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4ca042b31085fa25a77e3bd05aae4d798992749cc8775bde3647dec9cb0cbe4d",
+      "sha256_raw": "396a38cb1d67300f183fdfa26315af093bfbb630068f1fed444135e9b075f8fa",
+      "sha256_verbatim": "4ca042b31085fa25a77e3bd05aae4d798992749cc8775bde3647dec9cb0cbe4d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "mitophagy",
+        "parkin",
+        "pink1"
+      ],
+      "title": "PINK1/Parkin mitophagy tagging",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_mito_punctate_stress": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_mito_punctate_stress",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Punctate depolarized mitochondria by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7b4f1bd9b437356c3c2bdab4606f36f4eec181d554510faedfd264af8b9836d6",
+      "sha256_raw": "204cf629347c8f760fefde2201e14cd2db0ac64b9aada2732c204c91919a520b",
+      "sha256_verbatim": "7b4f1bd9b437356c3c2bdab4606f36f4eec181d554510faedfd264af8b9836d6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "depolarized",
+        "mitochondria",
+        "stress"
+      ],
+      "title": "Punctate depolarized mitochondria",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_ampk_energy_sensor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_ampk_energy_sensor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "AMPK alpha-beta-gamma energy sensor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0f49d5fc04dd7314547c878f9c2e76cc0bb231ca4bae1d52f4fc73cf1ebed346",
+      "sha256_raw": "56a10b8404b98b34162afbc5e6942cc39e57c7138c317d03211037e8a19736e0",
+      "sha256_verbatim": "0f49d5fc04dd7314547c878f9c2e76cc0bb231ca4bae1d52f4fc73cf1ebed346",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AMPK",
+        "ATP",
+        "energy-sensing"
+      ],
+      "title": "AMPK alpha-beta-gamma energy sensor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_mtorc1_raptor_complex": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_mtorc1_raptor_complex",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "mTORC1 Raptor-mLST8 complex by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a55ff32895d0bcf6012923a6a66e5193f3737fda2c8d540f20969958ced5f8ed",
+      "sha256_raw": "27df57d28f10ca79d37f07c3e4c2c2ac41732249602b6c164d923d6fbb2fe29a",
+      "sha256_verbatim": "a55ff32895d0bcf6012923a6a66e5193f3737fda2c8d540f20969958ced5f8ed",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Raptor",
+        "lysosome",
+        "mTORC1"
+      ],
+      "title": "mTORC1 Raptor-mLST8 complex",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_ragulator_rag_lysosome": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_ragulator_rag_lysosome",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Lysosomal Ragulator-Rag amino acid hub by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7b6eeb7925d02919292c71abea5d3fb8f042219a170b6e9de59516181aa898ff",
+      "sha256_raw": "5bae3548b05025cb14b3b7fe3aeb009777fd32494797270d9b7f1cd6ff43efec",
+      "sha256_verbatim": "7b6eeb7925d02919292c71abea5d3fb8f042219a170b6e9de59516181aa898ff",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Rag",
+        "Ragulator",
+        "lysosome"
+      ],
+      "title": "Lysosomal Ragulator-Rag amino acid hub",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_rapamycin_fkbp12_block": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_rapamycin_fkbp12_block",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Allosteric mTORC1 macrolide inhibition by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c8088f7632fbbbb5091caeff77b83b2ee191f53ac3fbf7fea7a6ebb52af3721e",
+      "sha256_raw": "af28ce6c13e4353cb7ea0efc82c4b94f8419bc817dde777253d8d83ccb06c162",
+      "sha256_verbatim": "c8088f7632fbbbb5091caeff77b83b2ee191f53ac3fbf7fea7a6ebb52af3721e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "allosteric",
+        "inhibition",
+        "mTORC1"
+      ],
+      "title": "Allosteric mTORC1 macrolide inhibition",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_ulk1_autophagy_init": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_ulk1_autophagy_init",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ULK1 autophagy initiation complex by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9c5340878d841f13c228c2766695b90ea3b254b85c7f370867a1d28ef87ddcfa",
+      "sha256_raw": "1f1d51653549b125750bbc64e6035e6452bb72cc64b379e880592d01892405ee",
+      "sha256_verbatim": "9c5340878d841f13c228c2766695b90ea3b254b85c7f370867a1d28ef87ddcfa",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ULK1",
+        "autophagy",
+        "mTORC1"
+      ],
+      "title": "ULK1 autophagy initiation complex",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_ubiquitin_chain": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_ubiquitin_chain",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Polyubiquitin chain by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6411dc81c83c67cbf8d639056a274f2ffec54ed72c5cd1f29ccf638ee23b08a9",
+      "sha256_raw": "0735b2d5887a448c29b1356cc1f8e8fb4aaa1236ad970b41847668662b9dfc8d",
+      "sha256_verbatim": "6411dc81c83c67cbf8d639056a274f2ffec54ed72c5cd1f29ccf638ee23b08a9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "E3",
+        "degradation",
+        "polyubiquitin",
+        "proteostasis",
+        "ubiquitin"
+      ],
+      "title": "Polyubiquitin chain",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_431": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_431",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 145B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 250.5
+        },
+        {
+          "name": "west",
+          "x": 50.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 77.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 250.5
+        }
+      ],
+      "sha256_norm": "58cb08416942fa6bbec52ef659a14e5a46f328c23b9a6d7919f169d982b082b4",
+      "sha256_raw": "ee45454029c3cafcf250444edec735b0e96307b74d0159130c853507fb4ebeeb",
+      "sha256_verbatim": "58cb08416942fa6bbec52ef659a14e5a46f328c23b9a6d7919f169d982b082b4",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/431",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_aging_mtor_ampk_mitophagy",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_chrome",
+      "locked": false,
+      "name": "Figure Header",
+      "roots": [
+        "fig_title",
+        "fig_subtitle"
+      ],
+      "visible": true
+    },
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Panels",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_ampk": {
+      "creditIds": [
+        "fs_ed_sig_ampk_energy_sensor"
+      ],
+      "iconId": "fs_ed_sig_ampk_energy_sensor",
+      "id": "a_ampk",
+      "locked": false,
+      "name": "AMPK alpha-beta-gamma energy sensor",
+      "opacity": 1,
+      "originMm": [
+        50.25,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_ampk_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ampk_l1",
+      "locked": false,
+      "name": "Label: AMPK",
+      "opacity": 1,
+      "originMm": [
+        56.5,
+        60.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "AMPK"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ampk_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ampk_l2",
+      "locked": false,
+      "name": "Label: AMP/ATP ↑",
+      "opacity": 1,
+      "originMm": [
+        56.5,
+        64.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "AMP/ATP ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 68,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "a_c0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_vatpase",
+        "port": "intracellular"
+      },
+      "id": "a_c0",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_rag",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rag",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_mtor",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ampk",
+        "port": "west"
+      },
+      "id": "a_c2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_mtor",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_sirt",
+        "port": "west"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ampk",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_foot_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9,
+      "id": "a_foot_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Fed: mTORC1 Blocks ULK1 · St box",
+      "opacity": 1,
+      "originMm": [
+        8,
+        71
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "a_foot_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_foot_txt",
+      "locked": false,
+      "name": "Label: Fed: mTORC1 Blocks ULK1 ",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        76.29
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Fed: mTORC1 Blocks ULK1 · Stress: AMPK / SIRT1 Activate Flux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lumen_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lumen_lbl",
+      "locked": false,
+      "name": "Label: Lysosomal Lumen: Amino A",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        28
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Lysosomal Lumen: Amino Acids (Arg/Leu) & H⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 5.2,
+          "iconId": "a_vatpase",
+          "side": "left",
+          "t": 0.123
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.45,
+      "id": "a_mem",
+      "locked": false,
+      "name": "Lysosomal Lipid Bilayer",
+      "opacity": 1,
+      "originMm": [
+        8,
+        34.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.41,
+              0
+            ],
+            "c2": [
+              51.59,
+              0
+            ],
+            "end": [
+              77,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot5",
+      "thicknessMm": 2.8,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_mtor": {
+      "creditIds": [
+        "fs_ed_sig_mtorc1_raptor_complex"
+      ],
+      "iconId": "fs_ed_sig_mtorc1_raptor_complex",
+      "id": "a_mtor",
+      "locked": false,
+      "name": "mTORC1 Raptor-mLST8 complex",
+      "opacity": 1,
+      "originMm": [
+        30.75,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_mtor_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_mtor_l1",
+      "locked": false,
+      "name": "Label: mTORC1",
+      "opacity": 1,
+      "originMm": [
+        37,
+        60.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "mTORC1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mtor_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_mtor_l2",
+      "locked": false,
+      "name": "Label: Anabolism ↑",
+      "opacity": 1,
+      "originMm": [
+        37,
+        64.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Anabolism ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_rag": {
+      "creditIds": [
+        "fs_ed_sig_ragulator_rag_lysosome"
+      ],
+      "iconId": "fs_ed_sig_ragulator_rag_lysosome",
+      "id": "a_rag",
+      "locked": false,
+      "name": "Lysosomal Ragulator-Rag amino acid hub",
+      "opacity": 1,
+      "originMm": [
+        11.25,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_rag_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_rag_l1",
+      "locked": false,
+      "name": "Label: Ragulator",
+      "opacity": 1,
+      "originMm": [
+        17.5,
+        60.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Ragulator"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_rag_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_rag_l2",
+      "locked": false,
+      "name": "Label: RagA/B–GTP",
+      "opacity": 1,
+      "originMm": [
+        17.5,
+        64.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "RagA/B–GTP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_sirt": {
+      "creditIds": [
+        "fs_ed_met_sirt1_pgc1a_deacetylation"
+      ],
+      "iconId": "fs_ed_met_sirt1_pgc1a_deacetylation",
+      "id": "a_sirt",
+      "locked": false,
+      "name": "SIRT1-PGC-1alpha deacetylation",
+      "opacity": 1,
+      "originMm": [
+        69.75,
+        44.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_sirt_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sirt_l1",
+      "locked": false,
+      "name": "Label: SIRT1",
+      "opacity": 1,
+      "originMm": [
+        76,
+        60.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "SIRT1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_sirt_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_sirt_l2",
+      "locked": false,
+      "name": "Label: NAD⁺ Sensor",
+      "opacity": 1,
+      "originMm": [
+        76,
+        64.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "NAD⁺ Sensor"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Lysosomal mTORC1 vs AMPK",
+      "opacity": 1,
+      "originMm": [
+        12,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Lysosomal mTORC1 vs AMPK–SIRT1 Switch"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_vatpase": {
+      "creditIds": [
+        "niaid_431"
+      ],
+      "iconId": "niaid_431",
+      "id": "a_vatpase",
+      "locked": false,
+      "name": "v-ATPase / SLC38A9",
+      "opacity": 1,
+      "originMm": [
+        15.4,
+        30.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 4.2
+    },
+    "b_auto": {
+      "creditIds": [
+        "fs_ed_autophagosome"
+      ],
+      "iconId": "fs_ed_autophagosome",
+      "id": "b_auto",
+      "locked": false,
+      "name": "Autophagosome",
+      "opacity": 1,
+      "originMm": [
+        139.8,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_auto_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_auto_l1",
+      "locked": false,
+      "name": "Label: Autophagosome",
+      "opacity": 1,
+      "originMm": [
+        146.3,
+        48.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Autophagosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_auto_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_auto_l2",
+      "locked": false,
+      "name": "Label: LC3-II · p62",
+      "opacity": 1,
+      "originMm": [
+        146.3,
+        52.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "LC3-II · p62"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_autolyso": {
+      "creditIds": [
+        "fs_ed_org_endo_autolysosome_active"
+      ],
+      "iconId": "fs_ed_org_endo_autolysosome_active",
+      "id": "b_autolyso",
+      "locked": false,
+      "name": "Active autolysosome",
+      "opacity": 1,
+      "originMm": [
+        161.3,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_autolyso_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_autolyso_l1",
+      "locked": false,
+      "name": "Label: Autolysosome",
+      "opacity": 1,
+      "originMm": [
+        167.8,
+        48.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Autolysosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_autolyso_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_autolyso_l2",
+      "locked": false,
+      "name": "Label: Cargo Recycle",
+      "opacity": 1,
+      "originMm": [
+        167.8,
+        52.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Cargo Recycle"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_beclin": {
+      "creditIds": [
+        "fs_ed_org_endo_omegasome_er"
+      ],
+      "iconId": "fs_ed_org_endo_omegasome_er",
+      "id": "b_beclin",
+      "locked": false,
+      "name": "ER omegasome autophagy cradle",
+      "opacity": 1,
+      "originMm": [
+        119,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_beclin_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_beclin_l1",
+      "locked": false,
+      "name": "Label: Beclin-1",
+      "opacity": 1,
+      "originMm": [
+        125.5,
+        48.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Beclin-1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_beclin_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_beclin_l2",
+      "locked": false,
+      "name": "Label: VPS34 PI3P",
+      "opacity": 1,
+      "originMm": [
+        125.5,
+        52.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "VPS34 PI3P"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 68,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel b background",
+      "opacity": 1,
+      "originMm": [
+        94,
+        16
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ulk1",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_beclin",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_beclin",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_auto",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_auto",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_autolyso",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_foot_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 11,
+      "id": "b_foot_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "TFEB Nuclear Import → Lysoso box",
+      "opacity": 1,
+      "originMm": [
+        98,
+        68.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "b_foot_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_foot_txt",
+      "locked": false,
+      "name": "Label: TFEB Nuclear Import → Ly",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        74.79
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "TFEB Nuclear Import → Lysosomal Biogenesis & Proteostasis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_sub",
+      "locked": false,
+      "name": "Label: Initiation, phagophore n",
+      "opacity": 1,
+      "originMm": [
+        102,
+        26.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Initiation, phagophore nucleation & autolysosomal flux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: ULK1 / Beclin-1 Autophag",
+      "opacity": 1,
+      "originMm": [
+        102,
+        22.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ULK1 / Beclin-1 Autophagic Flux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ulk1": {
+      "creditIds": [
+        "fs_ed_sig_ulk1_autophagy_init"
+      ],
+      "iconId": "fs_ed_sig_ulk1_autophagy_init",
+      "id": "b_ulk1",
+      "locked": false,
+      "name": "ULK1 autophagy initiation complex",
+      "opacity": 1,
+      "originMm": [
+        98.5,
+        32
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_ulk1_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ulk1_l1",
+      "locked": false,
+      "name": "Label: ULK1 Complex",
+      "opacity": 1,
+      "originMm": [
+        105,
+        48.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ULK1 Complex"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ulk1_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_ulk1_l2",
+      "locked": false,
+      "name": "Label: ATG13·FIP200",
+      "opacity": 1,
+      "originMm": [
+        105,
+        52.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "ATG13·FIP200"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 66,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        88
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_dmg",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_pink",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_pink",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ub",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ub",
+        "port": "east"
+      },
+      "id": "c_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_engulf",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_dmg": {
+      "creditIds": [
+        "fs_ed_org_mito_punctate_stress"
+      ],
+      "iconId": "fs_ed_org_mito_punctate_stress",
+      "id": "c_dmg",
+      "locked": false,
+      "name": "Punctate depolarized mitochondria",
+      "opacity": 1,
+      "originMm": [
+        9,
+        104.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_dmg_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_dmg_l1",
+      "locked": false,
+      "name": "Label: Damaged Mito",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        121.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Damaged Mito"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_dmg_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_dmg_l2",
+      "locked": false,
+      "name": "Label: ΔΨm ↓ · ROS ↑",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        125.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "ΔΨm ↓ · ROS ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_engulf": {
+      "creditIds": [
+        "fs_ed_org_mito_mitophagy_engulf"
+      ],
+      "iconId": "fs_ed_org_mito_mitophagy_engulf",
+      "id": "c_engulf",
+      "locked": false,
+      "name": "Mitophagy autophagosome engulfment",
+      "opacity": 1,
+      "originMm": [
+        71,
+        104.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_engulf_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_engulf_l1",
+      "locked": false,
+      "name": "Label: Mitophagy",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        121.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Mitophagy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_engulf_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_engulf_l2",
+      "locked": false,
+      "name": "Label: LC3 Engulfment",
+      "opacity": 1,
+      "originMm": [
+        77.5,
+        125.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "LC3 Engulfment"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_foot_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 11,
+      "id": "c_foot_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Prevents mtDNA Leakage & Inf box",
+      "opacity": 1,
+      "originMm": [
+        8,
+        139
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77
+    },
+    "c_foot_txt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_foot_txt",
+      "locked": false,
+      "name": "Label: Prevents mtDNA Leakage &",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        145.29
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Prevents mtDNA Leakage & Inflammaging; Preserves OXPHOS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_pink": {
+      "creditIds": [
+        "fs_ed_org_mito_pink1_parkin"
+      ],
+      "iconId": "fs_ed_org_mito_pink1_parkin",
+      "id": "c_pink",
+      "locked": false,
+      "name": "PINK1/Parkin mitophagy tagging",
+      "opacity": 1,
+      "originMm": [
+        29.7,
+        104.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_pink_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_pink_l1",
+      "locked": false,
+      "name": "Label: PINK1/Parkin",
+      "opacity": 1,
+      "originMm": [
+        36.2,
+        121.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "PINK1/Parkin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_pink_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_pink_l2",
+      "locked": false,
+      "name": "Label: OMM Stabilized",
+      "opacity": 1,
+      "originMm": [
+        36.2,
+        125.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "OMM Stabilized"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_sub",
+      "locked": false,
+      "name": "Label: Depolarized organelle re",
+      "opacity": 1,
+      "originMm": [
+        12,
+        98.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Depolarized organelle recognition, phospho-Ub tagging & clearance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: PINK1 / Parkin Selective",
+      "opacity": 1,
+      "originMm": [
+        12,
+        94.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "PINK1 / Parkin Selective Mitophagy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ub": {
+      "creditIds": [
+        "fs_ed_ubiquitin_chain"
+      ],
+      "iconId": "fs_ed_ubiquitin_chain",
+      "id": "c_ub",
+      "locked": false,
+      "name": "Polyubiquitin chain",
+      "opacity": 1,
+      "originMm": [
+        50.3,
+        104.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_ub_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ub_l1",
+      "locked": false,
+      "name": "Label: pSer65-Ub",
+      "opacity": 1,
+      "originMm": [
+        56.8,
+        121.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "pSer65-Ub"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ub_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ub_l2",
+      "locked": false,
+      "name": "Label: OPTN · NDP52",
+      "opacity": 1,
+      "originMm": [
+        56.8,
+        125.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "OPTN · NDP52"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 66,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d background",
+      "opacity": 1,
+      "originMm": [
+        94,
+        88
+      ],
+      "radiusMm": 2.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85
+    },
+    "d_conn_0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_dr_card",
+        "port": "east"
+      },
+      "id": "d_conn_0",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_hs_card",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_conn_1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_nad_card",
+        "port": "east"
+      },
+      "id": "d_conn_1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_hs_card",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_conn_2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_rap_card",
+        "port": "east"
+      },
+      "id": "d_conn_2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_hs_card",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_dr_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "d_dr_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Dietary Restriction",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        98.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47
+    },
+    "d_dr_ic": {
+      "creditIds": [
+        "fs_ed_met_caloric_restriction_tre_fasting"
+      ],
+      "iconId": "fs_ed_met_caloric_restriction_tre_fasting",
+      "id": "d_dr_ic",
+      "locked": false,
+      "name": "Time-restricted eating metabolic reset",
+      "opacity": 1,
+      "originMm": [
+        99.2,
+        100.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.8
+    },
+    "d_dr_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_dr_t1",
+      "locked": false,
+      "name": "Label: Dietary Restriction",
+      "opacity": 1,
+      "originMm": [
+        112,
+        104.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Dietary Restriction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_dr_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_dr_t2",
+      "locked": false,
+      "name": "Label: AMPK ↑ · Autophagy ↑",
+      "opacity": 1,
+      "originMm": [
+        112,
+        108.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "AMPK ↑ · Autophagy ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_hs_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 34,
+      "id": "d_hs_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Healthspan Outcome",
+      "opacity": 1,
+      "originMm": [
+        153.5,
+        107
+      ],
+      "radiusMm": 2.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 22.5
+    },
+    "d_hs_ic": {
+      "creditIds": [
+        "fs_ed_mitochondrion_cutaway"
+      ],
+      "iconId": "fs_ed_mitochondrion_cutaway",
+      "id": "d_hs_ic",
+      "locked": false,
+      "name": "Mitochondrial section",
+      "opacity": 1,
+      "originMm": [
+        158,
+        110.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "d_hs_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_hs_t1",
+      "locked": false,
+      "name": "Label: Healthspan\nExtension",
+      "opacity": 1,
+      "originMm": [
+        164.75,
+        129
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Healthspan\nExtension"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_hs_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_hs_t2",
+      "locked": false,
+      "name": "Label: OXPHOS ↑",
+      "opacity": 1,
+      "originMm": [
+        164.75,
+        137.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "OXPHOS ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_nad_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "d_nad_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "NAD⁺ Salvage (NMN)",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        116.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47
+    },
+    "d_nad_ic": {
+      "creditIds": [
+        "fs_ed_met_nad_salvage_nampt_cycle"
+      ],
+      "iconId": "fs_ed_met_nad_salvage_nampt_cycle",
+      "id": "d_nad_ic",
+      "locked": false,
+      "name": "NAMPT NAD+ salvage cycle",
+      "opacity": 1,
+      "originMm": [
+        99.2,
+        118.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.8
+    },
+    "d_nad_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_nad_t1",
+      "locked": false,
+      "name": "Label: NAD⁺ Salvage (NMN)",
+      "opacity": 1,
+      "originMm": [
+        112,
+        122.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "NAD⁺ Salvage (NMN)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_nad_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_nad_t2",
+      "locked": false,
+      "name": "Label: NAMPT · SIRT1/3 ↑",
+      "opacity": 1,
+      "originMm": [
+        112,
+        126.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "NAMPT · SIRT1/3 ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_rap_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 14.5,
+      "id": "d_rap_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Rapalogs (Sirolimus)",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        134.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot4",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47
+    },
+    "d_rap_ic": {
+      "creditIds": [
+        "fs_ed_sig_rapamycin_fkbp12_block"
+      ],
+      "iconId": "fs_ed_sig_rapamycin_fkbp12_block",
+      "id": "d_rap_ic",
+      "locked": false,
+      "name": "Allosteric mTORC1 macrolide inhibition",
+      "opacity": 1,
+      "originMm": [
+        99.2,
+        136.3
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.8
+    },
+    "d_rap_t1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "d_rap_t1",
+      "locked": false,
+      "name": "Label: Rapalogs (Sirolimus)",
+      "opacity": 1,
+      "originMm": [
+        112,
+        140.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Rapalogs (Sirolimus)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_rap_t2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_rap_t2",
+      "locked": false,
+      "name": "Label: mTORC1 ⊣ · ULK1 ↑",
+      "opacity": 1,
+      "originMm": [
+        112,
+        144.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "mTORC1 ⊣ · ULK1 ↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Geroprotective Healthspa",
+      "opacity": 1,
+      "originMm": [
+        102,
+        94.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Geroprotective Healthspan Axis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_subtitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "fig_subtitle",
+      "locked": false,
+      "name": "Label: Lysosomal mTORC1–AMPK–SI",
+      "opacity": 1,
+      "originMm": [
+        4,
+        12.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Lysosomal mTORC1–AMPK–SIRT1 switch, ULK1/Beclin-1 macroautophagy, PINK1/Parkin mitophagy & geroprotective axis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "fig_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 9.5,
+      "id": "fig_title",
+      "locked": false,
+      "name": "Label: Nutrient sensing, autoph",
+      "opacity": 1,
+      "originMm": [
+        4,
+        8.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Nutrient sensing, autophagic flux & mitophagy in cellular aging"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_lumen_lbl",
+        "a_vatpase",
+        "a_mem",
+        "a_rag",
+        "a_rag_l1",
+        "a_rag_l2",
+        "a_mtor",
+        "a_mtor_l1",
+        "a_mtor_l2",
+        "a_ampk",
+        "a_ampk_l1",
+        "a_ampk_l2",
+        "a_sirt",
+        "a_sirt_l1",
+        "a_sirt_l2",
+        "a_c0",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_foot_box",
+        "a_foot_txt"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Lysosomal mTORC1 vs AMPK",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 85,
+          "x": 4,
+          "y": 16
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_sub",
+        "b_ulk1",
+        "b_ulk1_l1",
+        "b_ulk1_l2",
+        "b_beclin",
+        "b_beclin_l1",
+        "b_beclin_l2",
+        "b_auto",
+        "b_auto_l1",
+        "b_auto_l2",
+        "b_autolyso",
+        "b_autolyso_l1",
+        "b_autolyso_l2",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_foot_box",
+        "b_foot_txt"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Autophagic Flux",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 68,
+          "w": 85,
+          "x": 94,
+          "y": 16
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_sub",
+        "c_dmg",
+        "c_dmg_l1",
+        "c_dmg_l2",
+        "c_pink",
+        "c_pink_l1",
+        "c_pink_l2",
+        "c_ub",
+        "c_ub_l1",
+        "c_ub_l2",
+        "c_engulf",
+        "c_engulf_l1",
+        "c_engulf_l2",
+        "c_c1",
+        "c_c2",
+        "c_c3",
+        "c_foot_box",
+        "c_foot_txt"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: PINK1/Parkin Mitophagy",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 66,
+          "w": 85,
+          "x": 4,
+          "y": 88
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_dr_card",
+        "d_dr_ic",
+        "d_dr_t1",
+        "d_dr_t2",
+        "d_nad_card",
+        "d_nad_ic",
+        "d_nad_t1",
+        "d_nad_t2",
+        "d_rap_card",
+        "d_rap_ic",
+        "d_rap_t1",
+        "d_rap_t2",
+        "d_hs_card",
+        "d_hs_ic",
+        "d_hs_t1",
+        "d_hs_t2",
+        "d_conn_0",
+        "d_conn_1",
+        "d_conn_2"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Geroprotective Axis",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 66,
+          "w": 85,
+          "x": 94,
+          "y": 88
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          2.6,
+          6.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "nature-pastel",
+    "slots": [
+      "#6BA3BE",
+      "#E58E73",
+      "#88B992",
+      "#9A8CC4",
+      "#E6C27A",
+      "#D48CA4"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "mTORC1–AMPK Nutrient Sensing, Autophagic Flux & PINK1/Parkin Mitophagy"
+}

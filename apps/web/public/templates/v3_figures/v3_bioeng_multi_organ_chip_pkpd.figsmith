@@ -1,0 +1,2686 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 156,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_clin_unit_dose_oral_capsule": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_clin_unit_dose_oral_capsule",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Unit dose (oral capsule) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a956a0fbb386e9f8d2d8abb014703cd66e488002dbab2114dcc3e939b8568576",
+      "sha256_raw": "0eb37c68225df50f20e7c594a95a543658850e9e9a763851b3fba619da3af7f8",
+      "sha256_verbatim": "a956a0fbb386e9f8d2d8abb014703cd66e488002dbab2114dcc3e939b8568576",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Clinical Drug Delivery and Formulations",
+        "Unit dose",
+        "oral capsule"
+      ],
+      "title": "Unit dose (oral capsule)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_cv_cardiac_ap_ventricular": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cv_cardiac_ap_ventricular",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Ventricular action potential by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cea2c8bd56b4fee3e0f62b9b395268ebdcc49db83d13ff5702199dc6350d25b2",
+      "sha256_raw": "0859fd5354e44e70ad3bcb6a2d1cc6e6663d88526516e61a7a86e62fb9e78d44",
+      "sha256_verbatim": "cea2c8bd56b4fee3e0f62b9b395268ebdcc49db83d13ff5702199dc6350d25b2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "action-potential",
+        "electrophysiology",
+        "phase-0",
+        "plateau"
+      ],
+      "title": "Ventricular action potential",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_endothelial_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_endothelial_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Endothelial cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2021d258bc6563715d643de5afdcb8241e8e5e2b6ca0968abe936b66eb990be0",
+      "sha256_raw": "e7a2494b33a1e26fbabad867633bef7bd34d668f17cb166b5b53ef00781856f0",
+      "sha256_verbatim": "2021d258bc6563715d643de5afdcb8241e8e5e2b6ca0968abe936b66eb990be0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "endothelium",
+        "junction",
+        "lumen",
+        "vascular",
+        "vessel"
+      ],
+      "title": "Endothelial cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_gut_on_chip_peristaltic": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_gut_on_chip_peristaltic",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Peristaltic villus-mimetic gut-on-chip by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "cc965d8b5ea146f55df35003f29831c3202171d7449f9e2f945f2ad049558b53",
+      "sha256_raw": "e1836ddb0a1dde0f2663eedd1a215de9a129f7b4da8882f9399209f71d762332",
+      "sha256_verbatim": "cc965d8b5ea146f55df35003f29831c3202171d7449f9e2f945f2ad049558b53",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D023822",
+        "MeSH:D044085",
+        "gut_on_chip",
+        "microphysiological",
+        "mps",
+        "organ_on_chip"
+      ],
+      "title": "Peristaltic villus-mimetic gut-on-chip",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_heart_on_chip_contractile": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_heart_on_chip_contractile",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Cyclic-stretch contractile heart-on-chip by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "81b5c2b1b540f094972a44306730a36e614ffda3246244f7b9a6b563bfaf5dd7",
+      "sha256_raw": "88c05edb2492ddbb3af851f808451076eed1cbf6f30420579d06c1e1a9b52d1d",
+      "sha256_verbatim": "81b5c2b1b540f094972a44306730a36e614ffda3246244f7b9a6b563bfaf5dd7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D023822",
+        "MeSH:D044085",
+        "heart_on_chip",
+        "microphysiological",
+        "mps",
+        "organ_on_chip"
+      ],
+      "title": "Cyclic-stretch contractile heart-on-chip",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_cil_apical_basal_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_cil_apical_basal_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apical-basal polarized epithelial cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "974410c72c59197973b0d0ec6702c859083b1331b50ed86d80ae0adc5881170b",
+      "sha256_raw": "00bd51d517314f2b42ed681042965ecb0e048ee29e181f55164c4b3ba8271ef8",
+      "sha256_verbatim": "974410c72c59197973b0d0ec6702c859083b1331b50ed86d80ae0adc5881170b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "apical-basal",
+        "epithelium",
+        "polarity"
+      ],
+      "title": "Apical-basal polarized epithelial cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_cyp3a4_drug_metabolizer": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_cyp3a4_drug_metabolizer",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CYP3A4 drug-metabolizing enzyme by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "109b69582226397d6025a1692b1c67f6b206f6d37166d7fb0cfb7512bea4ee03",
+      "sha256_raw": "10eadeb4d127de008fb23c41dc42432e1547e01218f5074c7a89ffdf3ab3a32f",
+      "sha256_verbatim": "109b69582226397d6025a1692b1c67f6b206f6d37166d7fb0cfb7512bea4ee03",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CYP3A4",
+        "heme",
+        "metabolism"
+      ],
+      "title": "CYP3A4 drug-metabolizing enzyme",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_cyp450_phase1_oxidation": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_cyp450_phase1_oxidation",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CYP450 Phase I oxidative metabolism by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "adcbcc552e387164b0e6c720b4960efa587c03465bdbd0a22eaab8a0bbc6d038",
+      "sha256_raw": "4468026db690d4b699c7b898a371cd03be98909c5bd625840f96648805010161",
+      "sha256_verbatim": "adcbcc552e387164b0e6c720b4960efa587c03465bdbd0a22eaab8a0bbc6d038",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CYP450",
+        "Phase I",
+        "oxidation"
+      ],
+      "title": "CYP450 Phase I oxidative metabolism",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_kidney_tubuloid": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_kidney_tubuloid",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Renal kidney tubuloid by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5f8af3d4ef45624eccec76976564042287f2a0b97ea1e0b67098141e9fdd766f",
+      "sha256_raw": "923a6bdb7d93fb0e681138a04b5d0911ce28cff9756577e19b262e776895a50d",
+      "sha256_verbatim": "5f8af3d4ef45624eccec76976564042287f2a0b97ea1e0b67098141e9fdd766f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "kidney-organoid",
+        "nephron",
+        "tubuloid"
+      ],
+      "title": "Renal kidney tubuloid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_liver_on_chip": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_liver_on_chip",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Perfused liver sinusoid-on-chip by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "a77aed53d8429b4752b9f86505ba1d5cd3a3bf9320bd6fbd56c4674d5ba7be45",
+      "sha256_raw": "639d3bfd03ceed3b6107521de0b6f976a11ac9c3f7ea70b62fd03a382eb9f765",
+      "sha256_verbatim": "a77aed53d8429b4752b9f86505ba1d5cd3a3bf9320bd6fbd56c4674d5ba7be45",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "DILI",
+        "hepatotoxicity",
+        "liver-on-chip"
+      ],
+      "title": "Perfused liver sinusoid-on-chip",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_peristaltic_feed_pump": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_peristaltic_feed_pump",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Peristaltic nutrient feed pump by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c62e91f212520496573ca2cffc8746810928ada1ea335dbbe2723139f6aff7eb",
+      "sha256_raw": "751642786060d00855033e4ed7d5a0f4b5f74c55c1864988e9d455fa70e3ca9c",
+      "sha256_verbatim": "c62e91f212520496573ca2cffc8746810928ada1ea335dbbe2723139f6aff7eb",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "feed",
+        "fluidics",
+        "peristaltic-pump"
+      ],
+      "title": "Peristaltic nutrient feed pump",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_syn_teer_barrier_sensor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_syn_teer_barrier_sensor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TEER transepithelial resistance assay by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4274b379c28aa94219cafeb48e76dbd194c7f9cd0b33cac7b187a813e67fc842",
+      "sha256_raw": "0fba73825b9349c8562a73a362dd551535e34b86c8cf1f2217d4d6f8f06a27eb",
+      "sha256_verbatim": "4274b379c28aa94219cafeb48e76dbd194c7f9cd0b33cac7b187a813e67fc842",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "TEER",
+        "barrier-integrity",
+        "tight-junctions"
+      ],
+      "title": "TEER transepithelial resistance assay",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_429": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_429",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 57B metadata, canonicalized to 128x256 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 25.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 249.5
+        },
+        {
+          "name": "west",
+          "x": 18.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 109.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 43.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 249.5
+        }
+      ],
+      "sha256_norm": "ac24a4e681c5cb44f02616c25144871ad5c6aa26700bbe1bf1895bbd046f0d00",
+      "sha256_raw": "9f764003e75653d6b1bc0e22a791e40d9774b44cdcf1393eff5917d3e91e4dc8",
+      "sha256_verbatim": "ac24a4e681c5cb44f02616c25144871ad5c6aa26700bbe1bf1895bbd046f0d00",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/429",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_430": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_430",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 236B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 51.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 51.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 68.5
+        },
+        {
+          "name": "east",
+          "x": 61.5,
+          "y": 68.5
+        },
+        {
+          "name": "extracellular",
+          "x": 69.5,
+          "y": 21.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 51.5,
+          "y": 68.5
+        },
+        {
+          "name": "intracellular",
+          "x": 51.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "sha256_raw": "6bdef30934c13e0b753920284f32088d1a8e716696a7e1acd885fae376b71247",
+      "sha256_verbatim": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/430",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_bioeng_multi_organ_chip_pkpd",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 52,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel a Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 175
+    },
+    "a_bus_band": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 31.5,
+      "id": "a_bus_band",
+      "kind": "rect",
+      "locked": false,
+      "name": "Fluidic Bus Enclosure",
+      "opacity": 1,
+      "originMm": [
+        8,
+        13.5
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 167
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pump",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 1,
+      "to": {
+        "nodeId": "a_gut",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_gut",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 1,
+      "to": {
+        "nodeId": "a_liver",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_liver",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 1,
+      "to": {
+        "nodeId": "a_heart",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_heart",
+        "port": "east"
+      },
+      "id": "a_c4",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 1,
+      "to": {
+        "nodeId": "a_kidney",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c5": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_kidney",
+        "port": "east"
+      },
+      "id": "a_c5",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 1,
+      "to": {
+        "nodeId": "a_teer",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_gut": {
+      "creditIds": [
+        "fs_ed_mat2_gut_on_chip_peristaltic"
+      ],
+      "iconId": "fs_ed_mat2_gut_on_chip_peristaltic",
+      "id": "a_gut",
+      "locked": false,
+      "name": "Gut-on-Chip",
+      "opacity": 1,
+      "originMm": [
+        40,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_heart": {
+      "creditIds": [
+        "fs_ed_mat2_heart_on_chip_contractile"
+      ],
+      "iconId": "fs_ed_mat2_heart_on_chip_contractile",
+      "id": "a_heart",
+      "locked": false,
+      "name": "Heart-on-Chip",
+      "opacity": 1,
+      "originMm": [
+        96,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_kidney": {
+      "creditIds": [
+        "fs_ed_syn_kidney_tubuloid"
+      ],
+      "iconId": "fs_ed_syn_kidney_tubuloid",
+      "id": "a_kidney",
+      "locked": false,
+      "name": "Kidney-on-Chip",
+      "opacity": 1,
+      "originMm": [
+        124,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_l_gut": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_gut",
+      "locked": false,
+      "name": "Label: Gut-on-Chip\nAbsorption",
+      "opacity": 1,
+      "originMm": [
+        48,
+        36.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Gut-on-Chip\nAbsorption"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_heart": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_heart",
+      "locked": false,
+      "name": "Label: Heart-on-Chip\nContractil",
+      "opacity": 1,
+      "originMm": [
+        104,
+        36.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Heart-on-Chip\nContractility"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_kidney": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_kidney",
+      "locked": false,
+      "name": "Label: Kidney-on-Chip\nClearance",
+      "opacity": 1,
+      "originMm": [
+        132,
+        36.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Kidney-on-Chip\nClearance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_liver": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_liver",
+      "locked": false,
+      "name": "Label: Liver-on-Chip\nCYP3A4",
+      "opacity": 1,
+      "originMm": [
+        76,
+        36.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Liver-on-Chip\nCYP3A4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_pump": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_pump",
+      "locked": false,
+      "name": "Label: Perfusion\n1.2 dyn/cm²",
+      "opacity": 1,
+      "originMm": [
+        20,
+        36.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Perfusion\n1.2 dyn/cm²"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_teer": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_teer",
+      "locked": false,
+      "name": "Label: TEER & O₂\nReal-time",
+      "opacity": 1,
+      "originMm": [
+        161,
+        36.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "TEER & O₂\nReal-time"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_liver": {
+      "creditIds": [
+        "fs_ed_syn_liver_on_chip"
+      ],
+      "iconId": "fs_ed_syn_liver_on_chip",
+      "id": "a_liver",
+      "locked": false,
+      "name": "Liver-on-Chip",
+      "opacity": 1,
+      "originMm": [
+        68,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_note": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_note",
+      "locked": false,
+      "name": "Label: Closed vascular recircul",
+      "opacity": 1,
+      "originMm": [
+        91.5,
+        51.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Closed vascular recirculation loop (common endothelial medium, 37 °C, 5% CO₂, inline dissolved O₂ & impedance)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_pump": {
+      "creditIds": [
+        "fs_ed_syn_peristaltic_feed_pump"
+      ],
+      "iconId": "fs_ed_syn_peristaltic_feed_pump",
+      "id": "a_pump",
+      "locked": false,
+      "name": "Peristaltic Perfusion Pump",
+      "opacity": 1,
+      "originMm": [
+        12,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_teer": {
+      "creditIds": [
+        "fs_ed_syn_teer_barrier_sensor"
+      ],
+      "iconId": "fs_ed_syn_teer_barrier_sensor",
+      "id": "a_teer",
+      "locked": false,
+      "name": "Inline TEER / O₂ Sensor",
+      "opacity": 1,
+      "originMm": [
+        153,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Vascularized multi-organ",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        9.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Vascularized multi-organ microphysiological bus & inline TEER / O₂ sensing"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_apical_ch": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 28,
+      "id": "b_apical_ch",
+      "kind": "rect",
+      "locked": false,
+      "name": "Apical Channel",
+      "opacity": 1,
+      "originMm": [
+        16,
+        70
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot1",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 61.5
+    },
+    "b_apical_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_apical_lbl",
+      "locked": false,
+      "name": "Label: Apical lumen (polarized ",
+      "opacity": 1,
+      "originMm": [
+        46.8,
+        74.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "Apical lumen (polarized epithelium)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_basal_ch": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 28,
+      "id": "b_basal_ch",
+      "kind": "rect",
+      "locked": false,
+      "name": "Vascular Channel",
+      "opacity": 1,
+      "originMm": [
+        16,
+        115
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot6",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 61.5
+    },
+    "b_basal_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_basal_lbl",
+      "locked": false,
+      "name": "Label: Vascular channel (shear-",
+      "opacity": 1,
+      "originMm": [
+        46.8,
+        139.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B45309",
+          "italic": false,
+          "text": "Vascular channel (shear-aligned endothelium)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 92,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel b Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        60
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.5
+    },
+    "b_c_trans1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_epi",
+        "port": "south"
+      },
+      "id": "b_c_trans1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_tj1",
+        "port": "extracellular"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c_trans2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_tj2",
+        "port": "intracellular"
+      },
+      "id": "b_c_trans2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_endo",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_endo": {
+      "creditIds": [
+        "fs_ed_endothelial_cell"
+      ],
+      "iconId": "fs_ed_endothelial_cell",
+      "id": "b_endo",
+      "locked": false,
+      "name": "Vascular Endothelium",
+      "opacity": 1,
+      "originMm": [
+        39.3,
+        117.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_epi": {
+      "creditIds": [
+        "fs_ed_org_cil_apical_basal_cell"
+      ],
+      "iconId": "fs_ed_org_cil_apical_basal_cell",
+      "id": "b_epi",
+      "locked": false,
+      "name": "Polarized Epithelial Monolayer",
+      "opacity": 1,
+      "originMm": [
+        39.3,
+        77.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_pdms_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 8,
+          "iconId": "b_tj1",
+          "side": "left",
+          "t": 0.28
+        },
+        {
+          "gapMm": 8,
+          "iconId": "b_tj2",
+          "side": "left",
+          "t": 0.71
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.55,
+      "id": "b_pdms_mem",
+      "locked": false,
+      "name": "Porous PDMS / ECM Membrane",
+      "opacity": 1,
+      "originMm": [
+        17.5,
+        106.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              19.305,
+              0
+            ],
+            "c2": [
+              39.195,
+              0
+            ],
+            "end": [
+              58.5,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3.6,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_strain_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_strain_lbl",
+      "locked": false,
+      "name": "Label: Cyclic vacuum stretch: 1",
+      "opacity": 1,
+      "originMm": [
+        46.8,
+        148.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Cyclic vacuum stretch: 10% strain @ 0.2 Hz · 7 µm PDMS pores"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Porous PDMS membrane & c",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        65.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Porous PDMS membrane & cyclic strain"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_tj1": {
+      "creditIds": [
+        "niaid_429"
+      ],
+      "iconId": "niaid_429",
+      "id": "b_tj1",
+      "locked": false,
+      "name": "Tight Junction Transporter",
+      "opacity": 1,
+      "originMm": [
+        30.4,
+        99.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7
+    },
+    "b_tj2": {
+      "creditIds": [
+        "niaid_430"
+      ],
+      "iconId": "niaid_430",
+      "id": "b_tj2",
+      "locked": false,
+      "name": "Efflux Carrier",
+      "opacity": 1,
+      "originMm": [
+        54.5,
+        102
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 9
+    },
+    "b_vac_l": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 65,
+      "id": "b_vac_l",
+      "kind": "rect",
+      "locked": false,
+      "name": "Left Vacuum Chamber",
+      "opacity": 1,
+      "originMm": [
+        7,
+        74
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#64748B",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "b_vac_l_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_vac_l_lbl",
+      "locked": false,
+      "name": "Label: Vac",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        107.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Vac"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_vac_r": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 65,
+      "id": "b_vac_r",
+      "kind": "rect",
+      "locked": false,
+      "name": "Right Vacuum Chamber",
+      "opacity": 1,
+      "originMm": [
+        79.5,
+        74
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#64748B",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 7
+    },
+    "b_vac_r_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_vac_r_lbl",
+      "locked": false,
+      "name": "Label: Vac",
+      "opacity": 1,
+      "originMm": [
+        83,
+        107.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Vac"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 44,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel c Frame",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        60
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.5
+    },
+    "c_cyp": {
+      "creditIds": [
+        "fs_ed_str_cyp3a4_drug_metabolizer"
+      ],
+      "iconId": "fs_ed_str_cyp3a4_drug_metabolizer",
+      "id": "c_cyp",
+      "locked": false,
+      "name": "Hepatic CYP3A4",
+      "opacity": 1,
+      "originMm": [
+        117.5,
+        73
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "c_drug": {
+      "creditIds": [
+        "fs_ed_clin_unit_dose_oral_capsule"
+      ],
+      "iconId": "fs_ed_clin_unit_dose_oral_capsule",
+      "id": "c_drug",
+      "locked": false,
+      "name": "Oral Drug Bolus",
+      "opacity": 1,
+      "originMm": [
+        96,
+        73
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "c_k1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_drug",
+        "port": "east"
+      },
+      "id": "c_k1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_cyp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_cyp",
+        "port": "east"
+      },
+      "id": "c_k2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_ox",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ox",
+        "port": "east"
+      },
+      "id": "c_k3",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_pv",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: Oral Uptake\nF = 78%",
+      "opacity": 1,
+      "originMm": [
+        103.5,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Oral Uptake\nF = 78%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: CYP3A4\nCLint",
+      "opacity": 1,
+      "originMm": [
+        125,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CYP3A4\nCLint"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Phase I\nM1-OH",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Phase I\nM1-OH"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l4",
+      "locked": false,
+      "name": "Label: Cardiotox.\nΔAPD90 +42 ms",
+      "opacity": 1,
+      "originMm": [
+        168,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B91C1C",
+          "italic": false,
+          "text": "Cardiotox.\nΔAPD90 +42 ms"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ox": {
+      "creditIds": [
+        "fs_ed_str_cyp450_phase1_oxidation"
+      ],
+      "iconId": "fs_ed_str_cyp450_phase1_oxidation",
+      "id": "c_ox",
+      "locked": false,
+      "name": "Active Metabolite",
+      "opacity": 1,
+      "originMm": [
+        139,
+        73
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "c_pv": {
+      "creditIds": [
+        "fs_ed_cv_cardiac_ap_ventricular"
+      ],
+      "iconId": "fs_ed_cv_cardiac_ap_ventricular",
+      "id": "c_pv",
+      "locked": false,
+      "name": "Ventricular Action Potential Readout",
+      "opacity": 1,
+      "originMm": [
+        160.5,
+        73
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Absorption, hepatic CYP3",
+      "opacity": 1,
+      "originMm": [
+        101,
+        65.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Absorption, hepatic CYP3A4 & cardiotoxicity"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bar_chip": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 5,
+      "id": "d_bar_chip",
+      "kind": "rect",
+      "locked": false,
+      "name": "Human Organ-Chip Bar",
+      "opacity": 1,
+      "originMm": [
+        126,
+        119
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 35.67
+    },
+    "d_bar_nhp": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 5,
+      "id": "d_bar_nhp",
+      "kind": "rect",
+      "locked": false,
+      "name": "Non-Human Primate Bar",
+      "opacity": 1,
+      "originMm": [
+        126,
+        126.2
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 26.24
+    },
+    "d_bar_rod": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 5,
+      "id": "d_bar_rod",
+      "kind": "rect",
+      "locked": false,
+      "name": "Rodent Model Bar",
+      "opacity": 1,
+      "originMm": [
+        126,
+        133.4
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 19.68
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 44,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel d Frame",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        108
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.5
+    },
+    "d_grid50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 23.5,
+      "id": "d_grid50",
+      "kind": "line",
+      "locked": false,
+      "name": "50% Grid",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        117
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_lbl_chip": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_chip",
+      "locked": false,
+      "name": "Label: Human Chip",
+      "opacity": 1,
+      "originMm": [
+        124.2,
+        122.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Human Chip"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_nhp": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_nhp",
+      "locked": false,
+      "name": "Label: NHP Model",
+      "opacity": 1,
+      "originMm": [
+        124.2,
+        129.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "NHP Model"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_rod": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_rod",
+      "locked": false,
+      "name": "Label: Rodent",
+      "opacity": 1,
+      "originMm": [
+        124.2,
+        136.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Rodent"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Human PK/PD clinical tra",
+      "opacity": 1,
+      "originMm": [
+        101,
+        113.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Human PK/PD clinical translation accuracy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_val_chip": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_val_chip",
+      "locked": false,
+      "name": "Label: 87%",
+      "opacity": 1,
+      "originMm": [
+        163.47,
+        122.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "87%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_val_nhp": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_val_nhp",
+      "locked": false,
+      "name": "Label: 64%",
+      "opacity": 1,
+      "originMm": [
+        154.04,
+        129.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0369A1",
+          "italic": false,
+          "text": "64%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_val_rod": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_val_rod",
+      "locked": false,
+      "name": "Label: 48%",
+      "opacity": 1,
+      "originMm": [
+        147.48,
+        136.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B45309",
+          "italic": false,
+          "text": "48%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X Axis",
+      "opacity": 1,
+      "originMm": [
+        126,
+        140.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 44
+    },
+    "d_xcap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xcap",
+      "locked": false,
+      "name": "Label: Clinical PK/PD & toxicit",
+      "opacity": 1,
+      "originMm": [
+        136.25,
+        149.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Clinical PK/PD & toxicity concordance (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt0",
+      "locked": false,
+      "name": "Label: 0%",
+      "opacity": 1,
+      "originMm": [
+        126,
+        144.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt100": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt100",
+      "locked": false,
+      "name": "Label: 100%",
+      "opacity": 1,
+      "originMm": [
+        167,
+        144.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "100%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xt50": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xt50",
+      "locked": false,
+      "name": "Label: 50%",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        144.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "50%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 23.5,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Axis",
+      "opacity": 1,
+      "originMm": [
+        126,
+        117
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_bus_band",
+        "a_pump",
+        "a_gut",
+        "a_liver",
+        "a_heart",
+        "a_kidney",
+        "a_teer",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_c4",
+        "a_c5",
+        "a_l_pump",
+        "a_l_gut",
+        "a_l_liver",
+        "a_l_heart",
+        "a_l_kidney",
+        "a_l_teer",
+        "a_note"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 52,
+          "w": 175,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_apical_ch",
+        "b_basal_ch",
+        "b_vac_l",
+        "b_vac_r",
+        "b_vac_l_lbl",
+        "b_vac_r_lbl",
+        "b_apical_lbl",
+        "b_epi",
+        "b_tj1",
+        "b_tj2",
+        "b_pdms_mem",
+        "b_endo",
+        "b_basal_lbl",
+        "b_c_trans1",
+        "b_c_trans2",
+        "b_strain_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 92,
+          "w": 85.5,
+          "x": 4,
+          "y": 60
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_drug",
+        "c_cyp",
+        "c_ox",
+        "c_pv",
+        "c_k1",
+        "c_k2",
+        "c_k3",
+        "c_l1",
+        "c_l2",
+        "c_l3",
+        "c_l4"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 44,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 60
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_yaxis",
+        "d_xaxis",
+        "d_grid50",
+        "d_bar_chip",
+        "d_bar_nhp",
+        "d_bar_rod",
+        "d_lbl_chip",
+        "d_lbl_nhp",
+        "d_lbl_rod",
+        "d_val_chip",
+        "d_val_nhp",
+        "d_val_rod",
+        "d_xt0",
+        "d_xt50",
+        "d_xt100",
+        "d_xcap"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 44,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 108
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.2,
+          4.4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Vascularized Multi-Organ-on-Chip Platform for Human PK/PD & Cardiotoxicity"
+}

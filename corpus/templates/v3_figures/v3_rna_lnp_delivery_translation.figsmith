@@ -1,0 +1,2494 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 174,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {
+    "fs_ed_early_endosome": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_early_endosome",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Early endosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f7d7679d03cc4ffc5e7bba33cd4c97027cf2b80bc3793fd3ef418e00cd3506f0",
+      "sha256_raw": "e62ad890ee29257c673ab261dc072bad2654c7af5f65aaf4d6dd19740f61ac9b",
+      "sha256_verbatim": "f7d7679d03cc4ffc5e7bba33cd4c97027cf2b80bc3793fd3ef418e00cd3506f0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Rab5",
+        "endosome",
+        "recycling",
+        "sorting",
+        "tubule"
+      ],
+      "title": "Early endosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_circrna_backsplice_circle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_circrna_backsplice_circle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Circular RNA (circRNA) back-splice circle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "346d65503c1b6ab08b07b11be85e26cd1f8b3dcea43aef629bb62d2676ae4737",
+      "sha256_raw": "a6b0d82090ba1bbc847afc9aca4602505163f7d446ea914a3c90877bee029a13",
+      "sha256_verbatim": "346d65503c1b6ab08b07b11be85e26cd1f8b3dcea43aef629bb62d2676ae4737",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "backsplice",
+        "circle",
+        "circrna"
+      ],
+      "title": "Circular RNA (circRNA) back-splice circle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_mrna_5prime_m7g_cap": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_mrna_5prime_m7g_cap",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mature mRNA with 5'-m7G cap and poly-A tail by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7fca6b0715e4c184262f4f1a197cf804774a0f51ab7c862bf861111aa9582d4d",
+      "sha256_raw": "50490938c5f72b1a9f22ed616b5d50f027b0f98e1e0417730e36500620e5c9a4",
+      "sha256_verbatim": "7fca6b0715e4c184262f4f1a197cf804774a0f51ab7c862bf861111aa9582d4d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "5prime",
+        "cap",
+        "m7g",
+        "mrna"
+      ],
+      "title": "Mature mRNA with 5'-m7G cap and poly-A tail",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_epi_ribosome_80s_elongating": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_epi_ribosome_80s_elongating",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "80S eukaryotic elongating ribosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "feedfb525154a7010370928f2fc7ebd177cb46564dd7c535345853a8b119b081",
+      "sha256_raw": "04c88ff66a01565aae79eb080dd347c959ad9e9611b82423fd56654597005a8e",
+      "sha256_verbatim": "feedfb525154a7010370928f2fc7ebd177cb46564dd7c535345853a8b119b081",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "80s",
+        "elongating",
+        "ribosome"
+      ],
+      "title": "80S eukaryotic elongating ribosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_golgi_apparatus": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_golgi_apparatus",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Golgi apparatus by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5f78f564841537ecfdb1a7a25c537cb182fe70c106a4a36fc357aead7a663255",
+      "sha256_raw": "54f369797b8d131a448544c15767e919c28207f6503fb0aad4d12580d2892c7a",
+      "sha256_verbatim": "5f78f564841537ecfdb1a7a25c537cb182fe70c106a4a36fc357aead7a663255",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Golgi",
+        "cis",
+        "trafficking",
+        "trans",
+        "vesicle"
+      ],
+      "title": "Golgi apparatus",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_liver_organ": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_liver_organ",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Liver by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2dd4a0adea52e3a20dc354e57090279f28dab30ad09763a1d336b0d76cdc6bdc",
+      "sha256_raw": "7284b0890bc4147af511eec52dfd365e8afc94054e5381d355476a1aab0f4c7f",
+      "sha256_verbatim": "2dd4a0adea52e3a20dc354e57090279f28dab30ad09763a1d336b0d76cdc6bdc",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "gallbladder",
+        "hepatic",
+        "liver",
+        "lobes",
+        "portal"
+      ],
+      "title": "Liver",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_lungs_airways": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_lungs_airways",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Lungs and airways by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "494a2c9236b0f35ed0060d95e258960d14164ddba0acd5fb4681301427dc3e47",
+      "sha256_raw": "dce8645bbe833fa13a5a5f7e8df1482be219357c96eff2e4aaf663a09fd78813",
+      "sha256_verbatim": "494a2c9236b0f35ed0060d95e258960d14164ddba0acd5fb4681301427dc3e47",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "airway",
+        "bronchus",
+        "lung",
+        "pulmonary",
+        "trachea"
+      ],
+      "title": "Lungs and airways",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_ionizable_lnp_fusion_escape": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_ionizable_lnp_fusion_escape",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Ionizable-lipid HII-phase membrane fusion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4437f6953321b68cf61a742ba94441d56efe59f7c54d5e3bbcf09454593f7a45",
+      "sha256_raw": "3a1562198af37dedef22543b26aedfbbd53dc195a62012d8a1cc3b10e566c773",
+      "sha256_verbatim": "4437f6953321b68cf61a742ba94441d56efe59f7c54d5e3bbcf09454593f7a45",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D011992",
+        "MeSH:D053758",
+        "endosomal_escape",
+        "intracellular_delivery",
+        "lnp",
+        "membrane_fusion"
+      ],
+      "title": "Ionizable-lipid HII-phase membrane fusion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_tlr7_tlr8_ssrna": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_tlr7_tlr8_ssrna",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Endosomal TLR7/8 ssRNA sensor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1492e3e44897d1cc793b0e2223ba489e675222f4cc2d5c419352058de825e39a",
+      "sha256_raw": "cbf1531e5ed1276c19521b2dfc0259a4c106ec1225ce4a973f501f7e29dd793f",
+      "sha256_verbatim": "1492e3e44897d1cc793b0e2223ba489e675222f4cc2d5c419352058de825e39a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "TLR7",
+        "endosome",
+        "ssRNA"
+      ],
+      "title": "Endosomal TLR7/8 ssRNA sensor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_ionizable_mrna_lnp": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_ionizable_mrna_lnp",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Ionizable lipid nanoparticle (LNP) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "69a96c7323c8e980a7450994164c7c23cbffd60f13aa59a5afb6fa0414944c16",
+      "sha256_raw": "206bd4f98209b4694fe26042e212d71b157130ddf6ce902fc8f44f6941acd66b",
+      "sha256_verbatim": "69a96c7323c8e980a7450994164c7c23cbffd60f13aa59a5afb6fa0414944c16",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "LNP",
+        "ionizable lipid",
+        "mRNA"
+      ],
+      "title": "Ionizable lipid nanoparticle (LNP)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_243": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_243",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 1368B metadata, canonicalized to 128x128 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=true"
+      ],
+      "normalization_tier": "CompositeMultiSlot",
+      "notice": "Human Spleen by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 71.5,
+          "y": 13.5
+        },
+        {
+          "name": "south",
+          "x": 71.5,
+          "y": 101.5
+        },
+        {
+          "name": "west",
+          "x": 46.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 117.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "e02ef8e257d19e8aeb9d58cd7340a9e6fd74e020964d68e0a5a863cd84377c0c",
+      "sha256_raw": "4d38142221676f87094dbee8a5b30ffe3d8de36d3c3cd3683ffd32b2fbf24e7f",
+      "sha256_verbatim": "e02ef8e257d19e8aeb9d58cd7340a9e6fd74e020964d68e0a5a863cd84377c0c",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/243",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CONSORT",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0005694",
+        "H&E",
+        "HDR",
+        "MASH",
+        "MASLD",
+        "MESH:D000715",
+        "MESH:D004247",
+        "MESH:D006801",
+        "NCBITaxon:9606",
+        "NHEJ",
+        "RT-qPCR",
+        "SO:0000352",
+        "UBERON:0000062",
+        "anatomy",
+        "clinical trial",
+        "dsDNA",
+        "histology"
+      ],
+      "title": "Human Spleen",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_rna_lnp_delivery_translation",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Science LNP Delivery Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ic_lnp",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_ic_mrna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ic_mrna",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_ic_circ",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 27,
+      "id": "a_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A card",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        11.2
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 112
+    },
+    "a_comp_box": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 22,
+      "id": "a_comp_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Lipid molar ratio box",
+      "opacity": 1,
+      "originMm": [
+        91.5,
+        13.5
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#005A8D",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 23
+    },
+    "a_ic_circ": {
+      "creditIds": [
+        "fs_ed_epi_circrna_backsplice_circle"
+      ],
+      "iconId": "fs_ed_epi_circrna_backsplice_circle",
+      "id": "a_ic_circ",
+      "locked": false,
+      "name": "Circular RNA (circRNA)",
+      "opacity": 1,
+      "originMm": [
+        72,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_ic_lnp": {
+      "creditIds": [
+        "fs_ed_str_ionizable_mrna_lnp"
+      ],
+      "iconId": "fs_ed_str_ionizable_mrna_lnp",
+      "id": "a_ic_lnp",
+      "locked": false,
+      "name": "4-Component Ionizable LNP",
+      "opacity": 1,
+      "originMm": [
+        8,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_ic_mrna": {
+      "creditIds": [
+        "fs_ed_epi_mrna_5prime_m7g_cap"
+      ],
+      "iconId": "fs_ed_epi_mrna_5prime_m7g_cap",
+      "id": "a_ic_mrna",
+      "locked": false,
+      "name": "m1Psi-Modified mRNA",
+      "opacity": 1,
+      "originMm": [
+        42,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: Ionizable LNP",
+      "opacity": 1,
+      "originMm": [
+        15,
+        31.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Ionizable LNP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: m1Ψ mRNA",
+      "opacity": 1,
+      "originMm": [
+        49,
+        31.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#92400E",
+          "italic": false,
+          "text": "m1Ψ mRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: circRNA",
+      "opacity": 1,
+      "originMm": [
+        79,
+        31.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "circRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_r1",
+      "locked": false,
+      "name": "Label: 50% Ionizable",
+      "opacity": 1,
+      "originMm": [
+        103,
+        18.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "50% Ionizable"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_r2",
+      "locked": false,
+      "name": "Label: 10% DSPC",
+      "opacity": 1,
+      "originMm": [
+        103,
+        23.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "10% DSPC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_r3",
+      "locked": false,
+      "name": "Label: 38.5% Chol",
+      "opacity": 1,
+      "originMm": [
+        103,
+        28.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "38.5% Chol"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_r4",
+      "locked": false,
+      "name": "Label: 1.5% PEG",
+      "opacity": 1,
+      "originMm": [
+        103,
+        33.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "1.5% PEG"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Ionizable LNP formulatio",
+      "opacity": 1,
+      "originMm": [
+        11,
+        8.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Ionizable LNP formulation & modified RNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_ldlr",
+        "port": "intracellular"
+      },
+      "id": "b_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "b_ic_endo",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ic_endo",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_ic_esc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_c2_lbl",
+      "locked": false,
+      "name": "Label: pH 5.5 < pKa 6.4",
+      "opacity": 1,
+      "originMm": [
+        58.2,
+        72.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "pH 5.5 < pKa 6.4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 37.2,
+      "id": "b_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B card",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        50.2
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 112
+    },
+    "b_ic_endo": {
+      "creditIds": [
+        "fs_ed_early_endosome"
+      ],
+      "iconId": "fs_ed_early_endosome",
+      "id": "b_ic_endo",
+      "locked": false,
+      "name": "Acidifying Endosome (pH 5.5)",
+      "opacity": 1,
+      "originMm": [
+        28.5,
+        68.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "b_ic_esc": {
+      "creditIds": [
+        "fs_ed_mat2_ionizable_lnp_fusion_escape"
+      ],
+      "iconId": "fs_ed_mat2_ionizable_lnp_fusion_escape",
+      "id": "b_ic_esc",
+      "locked": false,
+      "name": "HII-Phase Endosomal Escape",
+      "opacity": 1,
+      "originMm": [
+        75.5,
+        68.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "b_ic_ldlr": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "b_ic_ldlr",
+      "locked": false,
+      "name": "Docked ApoE/LDLR Receptor",
+      "opacity": 1,
+      "originMm": [
+        26.5,
+        55.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10.5
+    },
+    "b_l_endo": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_endo",
+      "locked": false,
+      "name": "Label: Early → Late endosome",
+      "opacity": 1,
+      "originMm": [
+        34.8,
+        84.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Early → Late endosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_esc": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_esc",
+      "locked": false,
+      "name": "Label: Protonated +H⁺ → HII esc",
+      "opacity": 1,
+      "originMm": [
+        81.8,
+        84.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "Protonated +H⁺ → HII escape"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_ldlr": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_ldlr",
+      "locked": false,
+      "name": "Label: ApoE / LDLR",
+      "opacity": 1,
+      "originMm": [
+        10,
+        54.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "ApoE / LDLR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_tlr": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_tlr",
+      "locked": false,
+      "name": "Label: Plasma membrane (pH 7.4)",
+      "opacity": 1,
+      "originMm": [
+        110,
+        54.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Plasma membrane (pH 7.4)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9.5,
+          "iconId": "b_ic_ldlr",
+          "side": "left",
+          "t": 0.22
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.48,
+      "id": "b_mem",
+      "locked": false,
+      "name": "Cell Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        10,
+        60.6
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              33,
+              -0.8
+            ],
+            "c2": [
+              67,
+              -0.8
+            ],
+            "end": [
+              100,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Endocytic uptake & pH-tr",
+      "opacity": 1,
+      "originMm": [
+        11,
+        47.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Endocytic uptake & pH-triggered escape"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_c0": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_mrna",
+        "port": "west"
+      },
+      "id": "c_c0",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_tlr",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c0_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_c0_lbl",
+      "locked": false,
+      "name": "Label: evades",
+      "opacity": 1,
+      "originMm": [
+        30.2,
+        105.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "evades"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_mrna",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_ribo",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ic_ribo",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#334155",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ic_golgi",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 30,
+      "id": "c_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C card",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        98.2
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 112
+    },
+    "c_ic_golgi": {
+      "creditIds": [
+        "fs_ed_golgi_apparatus"
+      ],
+      "iconId": "fs_ed_golgi_apparatus",
+      "id": "c_ic_golgi",
+      "locked": false,
+      "name": "ER-Golgi Secretory Pathway",
+      "opacity": 1,
+      "originMm": [
+        96,
+        101.8
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_ic_mrna": {
+      "creditIds": [
+        "fs_ed_epi_mrna_5prime_m7g_cap"
+      ],
+      "iconId": "fs_ed_epi_mrna_5prime_m7g_cap",
+      "id": "c_ic_mrna",
+      "locked": false,
+      "name": "Cytosolic m1Psi-mRNA",
+      "opacity": 1,
+      "originMm": [
+        39.5,
+        101.8
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_ic_ribo": {
+      "creditIds": [
+        "fs_ed_epi_ribosome_80s_elongating"
+      ],
+      "iconId": "fs_ed_epi_ribosome_80s_elongating",
+      "id": "c_ic_ribo",
+      "locked": false,
+      "name": "80S Translating Ribosome",
+      "opacity": 1,
+      "originMm": [
+        67.5,
+        101.8
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_ic_tlr": {
+      "creditIds": [
+        "fs_ed_sig_tlr7_tlr8_ssrna"
+      ],
+      "iconId": "fs_ed_sig_tlr7_tlr8_ssrna",
+      "id": "c_ic_tlr",
+      "locked": false,
+      "name": "TLR7/8 & RIG-I Innate Sensors",
+      "opacity": 1,
+      "originMm": [
+        9,
+        101.8
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12
+    },
+    "c_l0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l0",
+      "locked": false,
+      "name": "Label: TLR7/8 · RIG-I",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        118.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A83800",
+          "italic": false,
+          "text": "TLR7/8 · RIG-I"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: m1Ψ-mRNA",
+      "opacity": 1,
+      "originMm": [
+        45.5,
+        118.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#92400E",
+          "italic": false,
+          "text": "m1Ψ-mRNA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: 80S Ribosome",
+      "opacity": 1,
+      "originMm": [
+        73.5,
+        118.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "80S Ribosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: ER–Golgi",
+      "opacity": 1,
+      "originMm": [
+        102,
+        118.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "ER–Golgi"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s0",
+      "locked": false,
+      "name": "Label: Low IFN-I",
+      "opacity": 1,
+      "originMm": [
+        15.5,
+        123.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Low IFN-I"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1",
+      "locked": false,
+      "name": "Label: Cytosol",
+      "opacity": 1,
+      "originMm": [
+        45.5,
+        123.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Cytosol"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2",
+      "locked": false,
+      "name": "Label: High yield",
+      "opacity": 1,
+      "originMm": [
+        73.5,
+        123.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "High yield"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3",
+      "locked": false,
+      "name": "Label: MHC / secret.",
+      "opacity": 1,
+      "originMm": [
+        102,
+        123.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "MHC / secret."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Translation, secretion &",
+      "opacity": 1,
+      "originMm": [
+        11,
+        95.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Translation, secretion & TLR/RIG-I evasion"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bg_liver": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 3.2,
+      "id": "d_bg_liver",
+      "kind": "rect",
+      "locked": false,
+      "name": "Liver bar track",
+      "opacity": 1,
+      "originMm": [
+        8,
+        156
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 26
+    },
+    "d_bg_lung": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 3.2,
+      "id": "d_bg_lung",
+      "kind": "rect",
+      "locked": false,
+      "name": "Lung bar track",
+      "opacity": 1,
+      "originMm": [
+        81,
+        156
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 26
+    },
+    "d_bg_spleen": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 3.2,
+      "id": "d_bg_spleen",
+      "kind": "rect",
+      "locked": false,
+      "name": "Spleen bar track",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        156
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 26
+    },
+    "d_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "d_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D SORT card",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        140.2
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 112
+    },
+    "d_fg_liver": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 3.2,
+      "id": "d_fg_liver",
+      "kind": "rect",
+      "locked": false,
+      "name": "Liver tropism bar",
+      "opacity": 1,
+      "originMm": [
+        8,
+        156
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 22.36
+    },
+    "d_fg_lung": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 3.2,
+      "id": "d_fg_lung",
+      "kind": "rect",
+      "locked": false,
+      "name": "Lung tropism bar",
+      "opacity": 1,
+      "originMm": [
+        81,
+        156
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21.32
+    },
+    "d_fg_spleen": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 3.2,
+      "id": "d_fg_spleen",
+      "kind": "rect",
+      "locked": false,
+      "name": "Spleen tropism bar",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        156
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0F172A",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 19.24
+    },
+    "d_ic_liver": {
+      "creditIds": [
+        "fs_ed_liver_organ"
+      ],
+      "iconId": "fs_ed_liver_organ",
+      "id": "d_ic_liver",
+      "locked": false,
+      "name": "Liver tropism target",
+      "opacity": 1,
+      "originMm": [
+        8,
+        142.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "d_ic_lung": {
+      "creditIds": [
+        "fs_ed_lungs_airways"
+      ],
+      "iconId": "fs_ed_lungs_airways",
+      "id": "d_ic_lung",
+      "locked": false,
+      "name": "Lung tropism target",
+      "opacity": 1,
+      "originMm": [
+        81,
+        142.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "d_ic_spleen": {
+      "creditIds": [
+        "niaid_243"
+      ],
+      "iconId": "niaid_243",
+      "id": "d_ic_spleen",
+      "locked": false,
+      "name": "Spleen tropism target",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        142.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11
+    },
+    "d_nm_liver": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_nm_liver",
+      "locked": false,
+      "name": "Label: Liver",
+      "opacity": 1,
+      "originMm": [
+        21,
+        147
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Liver"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_nm_lung": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_nm_lung",
+      "locked": false,
+      "name": "Label: Lung",
+      "opacity": 1,
+      "originMm": [
+        94,
+        147
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Lung"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_nm_spleen": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_nm_spleen",
+      "locked": false,
+      "name": "Label: Spleen",
+      "opacity": 1,
+      "originMm": [
+        57.5,
+        147
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Spleen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_pct_liver": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_pct_liver",
+      "locked": false,
+      "name": "Label: 86%",
+      "opacity": 1,
+      "originMm": [
+        21,
+        152
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "86%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_pct_lung": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_pct_lung",
+      "locked": false,
+      "name": "Label: 82%",
+      "opacity": 1,
+      "originMm": [
+        94,
+        152
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5C",
+          "italic": false,
+          "text": "82%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_pct_spleen": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_pct_spleen",
+      "locked": false,
+      "name": "Label: 74%",
+      "opacity": 1,
+      "originMm": [
+        57.5,
+        152
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#92400E",
+          "italic": false,
+          "text": "74%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tag_liver": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tag_liver",
+      "locked": false,
+      "name": "Label: ApoE / 0% SORT",
+      "opacity": 1,
+      "originMm": [
+        21,
+        165
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "ApoE / 0% SORT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tag_lung": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tag_lung",
+      "locked": false,
+      "name": "Label: Cationic DOTAP",
+      "opacity": 1,
+      "originMm": [
+        94,
+        165
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Cationic DOTAP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_tag_spleen": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_tag_spleen",
+      "locked": false,
+      "name": "Label: Anionic 18PA",
+      "opacity": 1,
+      "originMm": [
+        57.5,
+        165
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Anionic 18PA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Extrahepatic organ tropi",
+      "opacity": 1,
+      "originMm": [
+        11,
+        137.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Extrahepatic organ tropism (SORT lipids)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_card",
+        "a_ic_lnp",
+        "a_ic_mrna",
+        "a_ic_circ",
+        "a_comp_box",
+        "a_c1",
+        "a_c2",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_r1",
+        "a_r2",
+        "a_r3",
+        "a_r4"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: LNP Formulation",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 35,
+          "w": 113,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          1.5,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_card",
+        "b_l_ldlr",
+        "b_l_tlr",
+        "b_ic_ldlr",
+        "b_mem",
+        "b_ic_endo",
+        "b_ic_esc",
+        "b_c1",
+        "b_c2",
+        "b_c2_lbl",
+        "b_l_endo",
+        "b_l_esc"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Endosomal Escape",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 45,
+          "w": 113,
+          "x": 4,
+          "y": 43
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          1.5,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_card",
+        "c_ic_tlr",
+        "c_ic_mrna",
+        "c_ic_ribo",
+        "c_ic_golgi",
+        "c_c0",
+        "c_c0_lbl",
+        "c_c1",
+        "c_c2",
+        "c_l0",
+        "c_s0",
+        "c_l1",
+        "c_s1",
+        "c_l2",
+        "c_s2",
+        "c_l3",
+        "c_s3"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Translation & Immune Evasion",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 38,
+          "w": 113,
+          "x": 4,
+          "y": 91
+        },
+        "labelPt": 9,
+        "letter": "C",
+        "offsetMm": [
+          1.5,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_title",
+        "d_card",
+        "d_ic_liver",
+        "d_nm_liver",
+        "d_pct_liver",
+        "d_bg_liver",
+        "d_fg_liver",
+        "d_tag_liver",
+        "d_ic_spleen",
+        "d_nm_spleen",
+        "d_pct_spleen",
+        "d_bg_spleen",
+        "d_fg_spleen",
+        "d_tag_spleen",
+        "d_ic_lung",
+        "d_nm_lung",
+        "d_pct_lung",
+        "d_bg_lung",
+        "d_fg_lung",
+        "d_tag_lung"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: SORT Organ Tropism",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 37,
+          "w": 113,
+          "x": 4,
+          "y": 133
+        },
+        "labelPt": 9,
+        "letter": "D",
+        "offsetMm": [
+          1.5,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Ionizable LNP Formulation, Endosomal Escape, Translation, and Extrahepatic SORT Tropism"
+}

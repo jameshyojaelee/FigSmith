@@ -1,0 +1,2925 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 138,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_early_endosome": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_early_endosome",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Early endosome by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f7d7679d03cc4ffc5e7bba33cd4c97027cf2b80bc3793fd3ef418e00cd3506f0",
+      "sha256_raw": "e62ad890ee29257c673ab261dc072bad2654c7af5f65aaf4d6dd19740f61ac9b",
+      "sha256_verbatim": "f7d7679d03cc4ffc5e7bba33cd4c97027cf2b80bc3793fd3ef418e00cd3506f0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Rab5",
+        "endosome",
+        "recycling",
+        "sorting",
+        "tubule"
+      ],
+      "title": "Early endosome",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_adenylyl_cyclase_camp": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_adenylyl_cyclase_camp",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Adenylyl cyclase cAMP synthesis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "06673875ba72aef30c176ea0c8846ae260a89da0fa827a68284e8cc17f6d6d1d",
+      "sha256_raw": "e7572e8413f282452630808ea718d2965cd9159b7914f3f42a39f826d1d97cf2",
+      "sha256_verbatim": "06673875ba72aef30c176ea0c8846ae260a89da0fa827a68284e8cc17f6d6d1d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "adenylyl-cyclase",
+        "cAMP",
+        "second-messenger"
+      ],
+      "title": "Adenylyl cyclase cAMP synthesis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_allosteric_nam_mod": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_allosteric_nam_mod",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Negative allosteric modulator (NAM) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e9f4f7b3ee517e01e9219a3a40ca6fcdc046302616885fc85148262a833e7ecb",
+      "sha256_raw": "2456d0c26b405620a26175cdfe0b9c9be9f667cc47feee2c6a11629d08fac412",
+      "sha256_verbatim": "e9f4f7b3ee517e01e9219a3a40ca6fcdc046302616885fc85148262a833e7ecb",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NAM",
+        "allosteric",
+        "inhibition"
+      ],
+      "title": "Negative allosteric modulator (NAM)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_allosteric_pam_mod": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_allosteric_pam_mod",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Positive allosteric modulator (PAM) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2e0ede750c155dbb41132a1f9aee294f883a6fdf121648afd329ae48d560c879",
+      "sha256_raw": "0c8a7dbecd4e7174c75abca9ebc16d76cf761aa8765accb114862477ac7e4c2d",
+      "sha256_verbatim": "2e0ede750c155dbb41132a1f9aee294f883a6fdf121648afd329ae48d560c879",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "PAM",
+        "allosteric",
+        "modulation"
+      ],
+      "title": "Positive allosteric modulator (PAM)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_calcium_gcamp_sensor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_calcium_gcamp_sensor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Genetically encoded calcium biosensor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2d6f817b4cfff6aa702a3a0a4261f8f53d763ea1a8477e399b02660db1eaa503",
+      "sha256_raw": "d432edcb1974717136d8766037a62c163a25f258bff11043419843b0af1415f8",
+      "sha256_verbatim": "2d6f817b4cfff6aa702a3a0a4261f8f53d763ea1a8477e399b02660db1eaa503",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "biosensor",
+        "calcium",
+        "indicator"
+      ],
+      "title": "Genetically encoded calcium biosensor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_erk_nuclear_import": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_erk_nuclear_import",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Phospho-ERK nuclear translocation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "24392e40e538709676d3a1ab949ff2295328e5589e65679eb78cd8daa3712d80",
+      "sha256_raw": "bb4d0f4d5670c76b40b45e9be5b6fe34c2356ec595fcaa73164b7ee28171158f",
+      "sha256_verbatim": "24392e40e538709676d3a1ab949ff2295328e5589e65679eb78cd8daa3712d80",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ERK",
+        "nucleus",
+        "transcription"
+      ],
+      "title": "Phospho-ERK nuclear translocation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_allosteric_site": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_allosteric_site",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GPCR orthosteric and allosteric binding by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7c38cdf48a4238ef37792578499c97a42a4a4ebef7b20c45bc8834a083b91f80",
+      "sha256_raw": "74eac716b525087e1df7ab4e4c7ad8be35bcf14e819e3bfe9094ec07c46d95ac",
+      "sha256_verbatim": "7c38cdf48a4238ef37792578499c97a42a4a4ebef7b20c45bc8834a083b91f80",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GPCR",
+        "allosteric",
+        "modulator"
+      ],
+      "title": "GPCR orthosteric and allosteric binding",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_beta_arrestin": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_beta_arrestin",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GPCR beta-arrestin recruitment by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "13c9b813c369d9054f115daaac542cba25df6f60b60d09e5cd86723aef7c5d71",
+      "sha256_raw": "3d609e4e81c437bb5395bd6ece82fe02f083d82e9b9aa99726179c4badbfd7ab",
+      "sha256_verbatim": "13c9b813c369d9054f115daaac542cba25df6f60b60d09e5cd86723aef7c5d71",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GPCR",
+        "arrestin",
+        "desensitization"
+      ],
+      "title": "GPCR beta-arrestin recruitment",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_biased_agonism": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_biased_agonism",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GPCR biased G-protein vs arrestin by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "9979a599fe3f4623304b8cfdcdc88f0eb2bac8d706ccc94af2333c07394b55c2",
+      "sha256_raw": "e20c1687413344f2ab00edb72dbd0baf787b624f532151d462c51c8926e0bcfe",
+      "sha256_verbatim": "9979a599fe3f4623304b8cfdcdc88f0eb2bac8d706ccc94af2333c07394b55c2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GPCR",
+        "biased-agonism",
+        "signaling"
+      ],
+      "title": "GPCR biased G-protein vs arrestin",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_endocytic_pit": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_endocytic_pit",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GPCR clathrin-pit internalization by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ba180c7d05468e82be5a1db62752ce4bf27006fd705c857b7241de5b35698ab0",
+      "sha256_raw": "ca633996511819775d1596eeece613143d440351f2a2119c120bbad958cd7265",
+      "sha256_verbatim": "ba180c7d05468e82be5a1db62752ce4bf27006fd705c857b7241de5b35698ab0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GPCR",
+        "endocytosis",
+        "internalization"
+      ],
+      "title": "GPCR clathrin-pit internalization",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_gq_coupled": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_gq_coupled",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GPCR coupled to Gq heterotrimer by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e4a4b3118a94a2ccc1c9f1de46b94e9f1cbcb068ef37ad18bc59392930bd0b6d",
+      "sha256_raw": "6404bfc6bba09696f60fad0d3abe32207207203790c063e5cb9df95644b266f2",
+      "sha256_verbatim": "e4a4b3118a94a2ccc1c9f1de46b94e9f1cbcb068ef37ad18bc59392930bd0b6d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GPCR",
+        "Gq",
+        "PLC"
+      ],
+      "title": "GPCR coupled to Gq heterotrimer",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_grk_phosphorylation": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_grk_phosphorylation",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GRK-mediated GPCR tail phosphorylation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "479eacd3f16d26211f2bd7e8cef9c59adf8e555fa5c81fa16b2054c5b30e97b9",
+      "sha256_raw": "28a4e8dee48af677e4d3fdccfda500aba41a8232fdfe17ab2bf6e2af04959d29",
+      "sha256_verbatim": "479eacd3f16d26211f2bd7e8cef9c59adf8e555fa5c81fa16b2054c5b30e97b9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GPCR",
+        "GRK",
+        "phosphorylation"
+      ],
+      "title": "GRK-mediated GPCR tail phosphorylation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_gpcr_gs_heterotrimer": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_gpcr_gs_heterotrimer",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GPCR coupled to Gs heterotrimer by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e26c13bc9beaa86f5529173f657249dc7c259149d57b7526260c16b338092eeb",
+      "sha256_raw": "3036b55c04e19bb1123579c6481d37dc61494af8ebaf9d038073f4787c638d06",
+      "sha256_verbatim": "e26c13bc9beaa86f5529173f657249dc7c259149d57b7526260c16b338092eeb",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "G-protein",
+        "GPCR",
+        "Gs"
+      ],
+      "title": "GPCR coupled to Gs heterotrimer",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_drug_gpcr_biased_signaling",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "GPCR Biased Signaling",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pam",
+        "port": "south"
+      },
+      "id": "a_c1",
+      "kind": "stimulation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gpcr_l",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_nam",
+        "port": "south"
+      },
+      "id": "a_c2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#B84A00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_gpcr_r",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_card": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 49,
+      "id": "a_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Membrane pocket card",
+      "opacity": 1,
+      "originMm": [
+        6,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "a_cyt": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_cyt",
+      "locked": false,
+      "name": "Label: Cytosol",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        50.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Cytosol"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_ext": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ext",
+      "locked": false,
+      "name": "Label: Extracellular",
+      "opacity": 1,
+      "originMm": [
+        46.5,
+        22
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Extracellular"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_gpcr_l": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "a_gpcr_l",
+      "locked": false,
+      "name": "7TM GPCR (PAM-bound)",
+      "opacity": 1,
+      "originMm": [
+        19.1,
+        34
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_gpcr_r": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "a_gpcr_r",
+      "locked": false,
+      "name": "7TM GPCR (NAM-bound)",
+      "opacity": 1,
+      "originMm": [
+        61.4,
+        34
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_ll": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_ll",
+      "locked": false,
+      "name": "Label: Orthosteric + PAM",
+      "opacity": 1,
+      "originMm": [
+        25.35,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Orthosteric + PAM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lr",
+      "locked": false,
+      "name": "Label: Allosteric NAM",
+      "opacity": 1,
+      "originMm": [
+        67.65,
+        58
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Allosteric NAM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 11.5,
+          "iconId": "a_gpcr_l",
+          "side": "left",
+          "t": 0.21
+        },
+        {
+          "gapMm": 11.5,
+          "iconId": "a_gpcr_r",
+          "side": "left",
+          "t": 0.79
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.5,
+      "id": "a_mem",
+      "locked": false,
+      "name": "Plasma Membrane Bilayer",
+      "opacity": 1,
+      "originMm": [
+        10,
+        41
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.3,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              24.09,
+              -2
+            ],
+            "c2": [
+              48.91,
+              -2
+            ],
+            "end": [
+              73,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot5",
+      "thicknessMm": 3.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_nam": {
+      "creditIds": [
+        "fs_ed_sig_allosteric_nam_mod"
+      ],
+      "iconId": "fs_ed_sig_allosteric_nam_mod",
+      "id": "a_nam",
+      "locked": false,
+      "name": "Allosteric NAM",
+      "opacity": 1,
+      "originMm": [
+        61.9,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "a_pam": {
+      "creditIds": [
+        "fs_ed_sig_allosteric_pam_mod"
+      ],
+      "iconId": "fs_ed_sig_allosteric_pam_mod",
+      "id": "a_pam",
+      "locked": false,
+      "name": "Orthosteric + PAM",
+      "opacity": 1,
+      "originMm": [
+        19.6,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Orthosteric & allosteric",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Orthosteric & allosteric 7TM pockets"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_arr": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_beta_arrestin"
+      ],
+      "iconId": "fs_ed_sig_gpcr_beta_arrestin",
+      "id": "b_arr",
+      "locked": false,
+      "name": "Beta-arrestin recruitment",
+      "opacity": 1,
+      "originMm": [
+        156,
+        41.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "b_bot_band": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 22,
+      "id": "b_bot_band",
+      "kind": "rect",
+      "locked": false,
+      "name": "Arrestin arm",
+      "opacity": 1,
+      "originMm": [
+        123,
+        39.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "b_c1": {
+      "bendMm": -5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_gpcr",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_gs",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "bendMm": 5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_gpcr",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#B84A00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_grk",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_gs",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_gq",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c4": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_grk",
+        "port": "east"
+      },
+      "id": "b_c4",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#B84A00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_arr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_gpcr": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_allosteric_site"
+      ],
+      "iconId": "fs_ed_sig_gpcr_allosteric_site",
+      "id": "b_gpcr",
+      "locked": false,
+      "name": "Active GPCR conformation",
+      "opacity": 1,
+      "originMm": [
+        98,
+        29.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_gq": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_gq_coupled"
+      ],
+      "iconId": "fs_ed_sig_gpcr_gq_coupled",
+      "id": "b_gq",
+      "locked": false,
+      "name": "Gq heterotrimer",
+      "opacity": 1,
+      "originMm": [
+        156,
+        15.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "b_grk": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_grk_phosphorylation"
+      ],
+      "iconId": "fs_ed_sig_gpcr_grk_phosphorylation",
+      "id": "b_grk",
+      "locked": false,
+      "name": "GRK C-tail phosphorylation",
+      "opacity": 1,
+      "originMm": [
+        127,
+        41.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "b_gs": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_gs_heterotrimer"
+      ],
+      "iconId": "fs_ed_sig_gpcr_gs_heterotrimer",
+      "id": "b_gs",
+      "locked": false,
+      "name": "Gs/Gi heterotrimer",
+      "opacity": 1,
+      "originMm": [
+        127,
+        15.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: Gαβγ coupling",
+      "opacity": 1,
+      "originMm": [
+        133.75,
+        33.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Gαβγ coupling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: Gα-GTP active",
+      "opacity": 1,
+      "originMm": [
+        162.75,
+        33.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Gα-GTP active"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: GRK2/3 (P)",
+      "opacity": 1,
+      "originMm": [
+        133.75,
+        59.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "GRK2/3 (P)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l4",
+      "locked": false,
+      "name": "Label: β-Arrestin",
+      "opacity": 1,
+      "originMm": [
+        162.75,
+        59.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "β-Arrestin"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_lg": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lg",
+      "locked": false,
+      "name": "Label: Active GPCR*",
+      "opacity": 1,
+      "originMm": [
+        106,
+        51
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Active GPCR*"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: G-protein coupling vs β-",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "G-protein coupling vs β-arrestin bias"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_top_band": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 22,
+      "id": "b_top_band",
+      "kind": "rect",
+      "locked": false,
+      "name": "G-protein arm",
+      "opacity": 1,
+      "originMm": [
+        123,
+        13.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "c_ac": {
+      "creditIds": [
+        "fs_ed_sig_adenylyl_cyclase_camp"
+      ],
+      "iconId": "fs_ed_sig_adenylyl_cyclase_camp",
+      "id": "c_ac",
+      "locked": false,
+      "name": "Adenylyl cyclase cAMP",
+      "opacity": 1,
+      "originMm": [
+        10,
+        82
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_bot": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 24,
+      "id": "c_bot",
+      "kind": "rect",
+      "locked": false,
+      "name": "Arrestin endosomal band",
+      "opacity": 1,
+      "originMm": [
+        6,
+        107
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "c_ca": {
+      "creditIds": [
+        "fs_ed_sig_calcium_gcamp_sensor"
+      ],
+      "iconId": "fs_ed_sig_calcium_gcamp_sensor",
+      "id": "c_ca",
+      "locked": false,
+      "name": "Intracellular Ca2+ flux",
+      "opacity": 1,
+      "originMm": [
+        38,
+        82
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_cb1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_pit",
+        "port": "east"
+      },
+      "id": "c_cb1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#B84A00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_endo",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_cb2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_endo",
+        "port": "east"
+      },
+      "id": "c_cb2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#B84A00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_erk",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_ct1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ac",
+        "port": "east"
+      },
+      "id": "c_ct1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ca",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_ct2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ca",
+        "port": "east"
+      },
+      "id": "c_ct2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_out1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_endo": {
+      "creditIds": [
+        "fs_ed_early_endosome"
+      ],
+      "iconId": "fs_ed_early_endosome",
+      "id": "c_endo",
+      "locked": false,
+      "name": "Early signaling endosome",
+      "opacity": 1,
+      "originMm": [
+        38,
+        109
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_erk": {
+      "creditIds": [
+        "fs_ed_sig_erk_nuclear_import"
+      ],
+      "iconId": "fs_ed_sig_erk_nuclear_import",
+      "id": "c_erk",
+      "locked": false,
+      "name": "ERK1/2 nuclear import",
+      "opacity": 1,
+      "originMm": [
+        66,
+        109
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_lb1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lb1",
+      "locked": false,
+      "name": "Label: Internalize",
+      "opacity": 1,
+      "originMm": [
+        16.75,
+        128.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Internalize"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lb2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lb2",
+      "locked": false,
+      "name": "Label: Endosome",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        128.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Endosome"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lb3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lb3",
+      "locked": false,
+      "name": "Label: pERK1/2",
+      "opacity": 1,
+      "originMm": [
+        72.75,
+        128.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "pERK1/2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lo1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lo1",
+      "locked": false,
+      "name": "Label: Therapeutic",
+      "opacity": 1,
+      "originMm": [
+        74.25,
+        90
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Therapeutic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lt1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lt1",
+      "locked": false,
+      "name": "Label: cAMP / IP₃",
+      "opacity": 1,
+      "originMm": [
+        16.75,
+        101.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "cAMP / IP₃"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lt2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lt2",
+      "locked": false,
+      "name": "Label: PKA / Ca²⁺",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        101.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "PKA / Ca²⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_out1": {
+      "creditIds": [],
+      "fill": "#AED2E9",
+      "heightMm": 11.5,
+      "id": "c_out1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Therapeutic outcome pill",
+      "opacity": 1,
+      "originMm": [
+        64,
+        83
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 20.5
+    },
+    "c_pit": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_endocytic_pit"
+      ],
+      "iconId": "fs_ed_sig_gpcr_endocytic_pit",
+      "id": "c_pit",
+      "locked": false,
+      "name": "Clathrin endocytic pit",
+      "opacity": 1,
+      "originMm": [
+        10,
+        109
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: cAMP/Ca²⁺ vs ERK/endosom",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        76
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "cAMP/Ca²⁺ vs ERK/endosomal cascades"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_top": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 24,
+      "id": "c_top",
+      "kind": "rect",
+      "locked": false,
+      "name": "G-protein signaling band",
+      "opacity": 1,
+      "originMm": [
+        6,
+        80
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 81
+    },
+    "d_arr_m3": {
+      "creditIds": [],
+      "fill": "#B84A00",
+      "heightMm": 1.7,
+      "id": "d_arr_m3",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "d_arr point 3",
+      "opacity": 1,
+      "originMm": [
+        155.87,
+        111.55
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.7
+    },
+    "d_arr_m5": {
+      "creditIds": [],
+      "fill": "#B84A00",
+      "heightMm": 1.7,
+      "id": "d_arr_m5",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "d_arr point 5",
+      "opacity": 1,
+      "originMm": [
+        173.15,
+        107.95
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.7
+    },
+    "d_arr_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_arr_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "d_arr segment 0",
+      "opacity": 1,
+      "originMm": [
+        120,
+        115.7
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -1.061,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokeDash": "dashed",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 16.203
+    },
+    "d_arr_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_arr_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "d_arr segment 1",
+      "opacity": 1,
+      "originMm": [
+        136.2,
+        115.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -4.764,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokeDash": "dashed",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10.837
+    },
+    "d_arr_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_arr_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "d_arr segment 2",
+      "opacity": 1,
+      "originMm": [
+        147,
+        114.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -12.191,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokeDash": "dashed",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 9.944
+    },
+    "d_arr_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_arr_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "d_arr segment 3",
+      "opacity": 1,
+      "originMm": [
+        156.72,
+        112.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -15.524,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokeDash": "dashed",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.967
+    },
+    "d_arr_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_arr_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "d_arr segment 4",
+      "opacity": 1,
+      "originMm": [
+        165.36,
+        110
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -7.907,
+      "scale": 1,
+      "stroke": "#B84A00",
+      "strokeDash": "dashed",
+      "strokePt": 1.15,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8.723
+    },
+    "d_bias_ic": {
+      "creditIds": [
+        "fs_ed_sig_gpcr_biased_agonism"
+      ],
+      "iconId": "fs_ed_sig_gpcr_biased_agonism",
+      "id": "d_bias_ic",
+      "locked": false,
+      "name": "Biased agonism schema",
+      "opacity": 1,
+      "originMm": [
+        97,
+        86
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "d_bias_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bias_lbl",
+      "locked": false,
+      "name": "Label: ΔΔlog(τ/Kₐ)",
+      "opacity": 1,
+      "originMm": [
+        103.5,
+        105
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ΔΔlog(τ/Kₐ)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bias_val": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_bias_val",
+      "locked": false,
+      "name": "Label: +1.8 (63×)",
+      "opacity": 1,
+      "originMm": [
+        103.5,
+        112.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "+1.8 (63×)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_g_m2": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.8,
+      "id": "d_g_m2",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "d_g point 2",
+      "opacity": 1,
+      "originMm": [
+        136.38,
+        100.1
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_g_m4": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.8,
+      "id": "d_g_m4",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "d_g point 4",
+      "opacity": 1,
+      "originMm": [
+        153.66,
+        86.9
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_g_m6": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1.8,
+      "id": "d_g_m6",
+      "kind": "ellipse",
+      "locked": false,
+      "name": "d_g point 6",
+      "opacity": 1,
+      "originMm": [
+        173.1,
+        86.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1.8
+    },
+    "d_g_s0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g_s0",
+      "kind": "line",
+      "locked": false,
+      "name": "d_g segment 0",
+      "opacity": 1,
+      "originMm": [
+        120,
+        115.4
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -25.278,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 11.944
+    },
+    "d_g_s1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g_s1",
+      "kind": "line",
+      "locked": false,
+      "name": "d_g segment 1",
+      "opacity": 1,
+      "originMm": [
+        130.8,
+        110.3
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -55.132,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 11.335
+    },
+    "d_g_s2": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g_s2",
+      "kind": "line",
+      "locked": false,
+      "name": "d_g segment 2",
+      "opacity": 1,
+      "originMm": [
+        137.28,
+        101
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -53.455,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 12.696
+    },
+    "d_g_s3": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g_s3",
+      "kind": "line",
+      "locked": false,
+      "name": "d_g segment 3",
+      "opacity": 1,
+      "originMm": [
+        144.84,
+        90.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -17.152,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 10.172
+    },
+    "d_g_s4": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g_s4",
+      "kind": "line",
+      "locked": false,
+      "name": "d_g segment 4",
+      "opacity": 1,
+      "originMm": [
+        154.56,
+        87.8
+      ],
+      "radiusMm": 0,
+      "rotationDeg": -1.224,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 14.043
+    },
+    "d_g_s5": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_g_s5",
+      "kind": "line",
+      "locked": false,
+      "name": "d_g segment 5",
+      "opacity": 1,
+      "originMm": [
+        168.6,
+        87.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1.25,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.4
+    },
+    "d_leg_a": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_a",
+      "locked": false,
+      "name": "Label: β-Arrestin (Eₘₐₓ 24%)",
+      "opacity": 1,
+      "originMm": [
+        175,
+        82.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B84A00",
+          "italic": false,
+          "text": "β-Arrestin (Eₘₐₓ 24%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg_g": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_g",
+      "locked": false,
+      "name": "Label: G-protein (EC₅₀ 4 nM)",
+      "opacity": 1,
+      "originMm": [
+        119.5,
+        82.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "G-protein (EC₅₀ 4 nM)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Biased efficacy & therap",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        76
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Biased efficacy & therapeutic window"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_win": {
+      "creditIds": [],
+      "fill": "#AED2E9",
+      "heightMm": 30,
+      "id": "d_win",
+      "kind": "rect",
+      "locked": false,
+      "name": "Therapeutic window",
+      "opacity": 1,
+      "originMm": [
+        137.28,
+        86
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 19.44
+    },
+    "d_win_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_win_lbl",
+      "locked": false,
+      "name": "Label: Window",
+      "opacity": 1,
+      "originMm": [
+        147,
+        103.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F2942",
+          "italic": false,
+          "text": "Window"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X axis",
+      "opacity": 1,
+      "originMm": [
+        120,
+        116
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "d_xl0": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl0",
+      "locked": false,
+      "name": "Label: 0.1",
+      "opacity": 1,
+      "originMm": [
+        120,
+        122
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "0.1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl1",
+      "locked": false,
+      "name": "Label: 10",
+      "opacity": 1,
+      "originMm": [
+        141.6,
+        122
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl2",
+      "locked": false,
+      "name": "Label: 10³",
+      "opacity": 1,
+      "originMm": [
+        163.2,
+        122
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "10³"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xname": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xname",
+      "locked": false,
+      "name": "Label: [Biased Agonist] (nM)",
+      "opacity": 1,
+      "originMm": [
+        147,
+        129.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "[Biased Agonist] (nM)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y axis",
+      "opacity": 1,
+      "originMm": [
+        120,
+        86
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 90,
+      "scale": 1,
+      "stroke": "#233044",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 30
+    },
+    "d_yl0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yl0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        118.2,
+        117
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yl100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yl100",
+      "locked": false,
+      "name": "Label: 100",
+      "opacity": 1,
+      "originMm": [
+        118.2,
+        88
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yl50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yl50",
+      "locked": false,
+      "name": "Label: 50",
+      "opacity": 1,
+      "originMm": [
+        118.2,
+        102
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_title",
+        "a_card",
+        "a_pam",
+        "a_nam",
+        "a_gpcr_l",
+        "a_gpcr_r",
+        "a_mem",
+        "a_c1",
+        "a_c2",
+        "a_ext",
+        "a_cyt",
+        "a_ll",
+        "a_lr"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Orthosteric vs allosteric 7TM GPCR",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 85,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_title",
+        "b_top_band",
+        "b_bot_band",
+        "b_gpcr",
+        "b_gs",
+        "b_gq",
+        "b_grk",
+        "b_arr",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_c4",
+        "b_lg",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_l4"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Effector coupling bifurcation",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 85,
+          "x": 94,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_title",
+        "c_top",
+        "c_bot",
+        "c_ac",
+        "c_ca",
+        "c_out1",
+        "c_ct1",
+        "c_ct2",
+        "c_lt1",
+        "c_lt2",
+        "c_lo1",
+        "c_pit",
+        "c_endo",
+        "c_erk",
+        "c_cb1",
+        "c_cb2",
+        "c_lb1",
+        "c_lb2",
+        "c_lb3"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Divergent downstream cascades",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 63,
+          "w": 85,
+          "x": 4,
+          "y": 71
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_title",
+        "d_bias_ic",
+        "d_bias_lbl",
+        "d_bias_val",
+        "d_leg_g",
+        "d_leg_a",
+        "d_win",
+        "d_yaxis",
+        "d_xaxis",
+        "d_g_s0",
+        "d_g_s1",
+        "d_g_s2",
+        "d_g_s3",
+        "d_g_s4",
+        "d_g_s5",
+        "d_g_m2",
+        "d_g_m4",
+        "d_g_m6",
+        "d_arr_s0",
+        "d_arr_s1",
+        "d_arr_s2",
+        "d_arr_s3",
+        "d_arr_s4",
+        "d_arr_m3",
+        "d_arr_m5",
+        "d_yl100",
+        "d_yl50",
+        "d_yl0",
+        "d_xl0",
+        "d_xl1",
+        "d_xl2",
+        "d_xname",
+        "d_win_lbl"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Biased efficacy profile",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 63,
+          "w": 85,
+          "x": 94,
+          "y": 71
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.5,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "nature-pastel",
+    "slots": [
+      "#6BA3BE",
+      "#E58E73",
+      "#88B992",
+      "#9A8CC4",
+      "#E6C27A",
+      "#D48CA4"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "GPCR allosteric modulation, biased effector coupling and therapeutic selectivity"
+}

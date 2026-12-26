@@ -1,0 +1,2650 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 196,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {
+    "fs_ed_bioprinted_construct": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_bioprinted_construct",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bioprinted construct by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1dc57de6f828ff358d8c1aa22074f9acc0ac47485810e0e960ba1adf874d841d",
+      "sha256_raw": "2aa42c75efe6122004b463707f5a7a536fd2809fbb332204d02960cbd6a9ab2c",
+      "sha256_verbatim": "1dc57de6f828ff358d8c1aa22074f9acc0ac47485810e0e960ba1adf874d841d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bioink",
+        "bioprinting",
+        "extrusion",
+        "scaffold",
+        "tissue"
+      ],
+      "title": "Bioprinted construct",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_lab2_pump_syringe_microfluidics": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_lab2_pump_syringe_microfluidics",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Pulseless Microfluidic Syringe Pump by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "aee638e5dd52060a023bbf894c7aa134fdd39701c7c35b8734d17e654b514fa2",
+      "sha256_raw": "ede891b6a5220b2d0d4a3a0f06fb685738d148864354e5a240681d5b8e6f63b5",
+      "sha256_verbatim": "aee638e5dd52060a023bbf894c7aa134fdd39701c7c35b8734d17e654b514fa2",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "analytical-chemistry",
+        "figsmith:lab2:pumps_meters_balance",
+        "microfluidics",
+        "pump",
+        "pumps_meters_balance",
+        "spectroscopy",
+        "syringe-pump"
+      ],
+      "title": "Pulseless Microfluidic Syringe Pump",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_angiogenic_vegf_microgels": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_angiogenic_vegf_microgels",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "VEGF-loaded angiogenic microgel assembly by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0888f049dfbf6457ed4e916845e608a106ea702a5dbd7fe960b99f0ac9ce6230",
+      "sha256_raw": "ac61c506e2e11d2b3628b1dd6e2a71481fa44d3fac9b150a545ef8f6059f6a41",
+      "sha256_verbatim": "0888f049dfbf6457ed4e916845e608a106ea702a5dbd7fe960b99f0ac9ce6230",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D020100",
+        "MeSH:D023822",
+        "angiogenesis",
+        "granular_hydrogel",
+        "hydrogel_microgel_jammed",
+        "map_scaffold",
+        "microgel",
+        "vegf"
+      ],
+      "title": "VEGF-loaded angiogenic microgel assembly",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_coaxial_vascular_bioprint": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_coaxial_vascular_bioprint",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Coaxial extrusion vascular-tube bioprinting by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "aa68f12872ed3bc2c7762788764ab8102be6071e753fb782da81f99675ef4e18",
+      "sha256_raw": "53ec760c505afdf1bb9ac1c74c9e686866f073edfaea230f11f70daa20370190",
+      "sha256_verbatim": "aa68f12872ed3bc2c7762788764ab8102be6071e753fb782da81f99675ef4e18",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D000072798",
+        "NCIT:C126060",
+        "additive_manufacturing",
+        "biofabrication",
+        "bioprinting",
+        "bioprinting_head",
+        "coaxial_bioprint"
+      ],
+      "title": "Coaxial extrusion vascular-tube bioprinting",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_gelma_uv_365nm_curing": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_gelma_uv_365nm_curing",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "GelMA 365 nm UV photocrosslinking by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7713cc40e7077db12ebc55799418305fc206ebdf490408f6d2c8209a0b1ad3e7",
+      "sha256_raw": "a948ac630e116adb1336dbd1c108bf51bf4d5dc273a8a5f7c3bd226f5d6a8f95",
+      "sha256_verbatim": "7713cc40e7077db12ebc55799418305fc206ebdf490408f6d2c8209a0b1ad3e7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D020100",
+        "NCIT:C62230",
+        "gelma",
+        "hydrogel_photocrosslink",
+        "photocrosslinking",
+        "uv",
+        "uv_curing"
+      ],
+      "title": "GelMA 365 nm UV photocrosslinking",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_spaac_azide_dbco_gel": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_spaac_azide_dbco_gel",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "SPAAC strain-promoted click hydrogel by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ccd456e5e36c7fbbd67f034b36c7b160961bbb25524cbcd83462a8a2b8f2db48",
+      "sha256_raw": "bc3e74802b847281d72b6f92e446cce9a6205c491eafbda0b260b19a5e11a645",
+      "sha256_verbatim": "ccd456e5e36c7fbbd67f034b36c7b160961bbb25524cbcd83462a8a2b8f2db48",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D020100",
+        "NCIT:C62230",
+        "biorthogonal",
+        "covalent",
+        "hydrogel",
+        "hydrogel_covalent",
+        "polymer_network",
+        "spaac"
+      ],
+      "title": "SPAAC strain-promoted click hydrogel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mesenchymal_stem_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mesenchymal_stem_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mesenchymal stromal cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "db8b402adf89f24841f44a4afab0d2377656be16a2ba3f3213b52703127a2e91",
+      "sha256_raw": "dd47cb73fb492cd13e3c16bf9ff5067423dfdaf169da8643de8073d0a79e38f8",
+      "sha256_verbatim": "db8b402adf89f24841f44a4afab0d2377656be16a2ba3f3213b52703127a2e91",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MSC",
+        "mesenchymal",
+        "progenitor",
+        "stem",
+        "stromal"
+      ],
+      "title": "Mesenchymal stromal cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_hippo_off_yap_tead": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_hippo_off_yap_tead",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Hippo OFF nuclear YAP/TAZ-TEAD by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4a8a2648c7468bd0b992dfb0b97464763e8b5837eb650c29ccc1e03074c56f07",
+      "sha256_raw": "facdade2b153b5c1a5cf339e3ae0dfa86379f2dcc806e4c88f8b7eb418223927",
+      "sha256_verbatim": "4a8a2648c7468bd0b992dfb0b97464763e8b5837eb650c29ccc1e03074c56f07",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "TAZ",
+        "TEAD",
+        "YAP"
+      ],
+      "title": "Hippo OFF nuclear YAP/TAZ-TEAD",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_mechano_yap_nuclear": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_mechano_yap_nuclear",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ECM stiffness YAP nuclear entry by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c022d44a857bdd33e9f9ec75b74c2b9b2f09f6994fb95dd75b2e3e576e03800e",
+      "sha256_raw": "d49236821e5d5cd48dac2ba2d104f1c73d452582de05a942950486fdfeb06700",
+      "sha256_verbatim": "c022d44a857bdd33e9f9ec75b74c2b9b2f09f6994fb95dd75b2e3e576e03800e",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ECM",
+        "YAP",
+        "mechanotransduction"
+      ],
+      "title": "ECM stiffness YAP nuclear entry",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sig_paracrine_growth_factor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_paracrine_growth_factor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Paracrine trophic growth factor cue by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6702470ed609eb804b020f29d73aa5efbb9e69af5491a45545d038bc378c8c4d",
+      "sha256_raw": "2af2123c7f054bddac7704de1c8e74db4e23b3b71d57d8812309822d1efa80ce",
+      "sha256_verbatim": "6702470ed609eb804b020f29d73aa5efbb9e69af5491a45545d038bc378c8c4d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "growth-factor",
+        "niche",
+        "paracrine"
+      ],
+      "title": "Paracrine trophic growth factor cue",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_vascular_network": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_vascular_network",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Vascular network by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "43293b993fc4e8bd001d5ad3554da1548d22c66bd435c1e4d818d5d07fb5f499",
+      "sha256_raw": "1da5ecbbb0c7b1348554a5f2c23ad1178f55c0c3ec9a66d58c7b0d6732253e71",
+      "sha256_verbatim": "43293b993fc4e8bd001d5ad3554da1548d22c66bd435c1e4d818d5d07fb5f499",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "angiogenesis",
+        "capillary",
+        "perfusion",
+        "vascular",
+        "vessel"
+      ],
+      "title": "Vascular network",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_760": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_760",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 172B metadata, canonicalized to 128x256 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 25.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 164.5
+        },
+        {
+          "name": "west",
+          "x": 29.5,
+          "y": 127.5
+        },
+        {
+          "name": "east",
+          "x": 115.5,
+          "y": 127.5
+        },
+        {
+          "name": "extracellular",
+          "x": 46.5,
+          "y": 8.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 127.5
+        },
+        {
+          "name": "intracellular",
+          "x": 99.5,
+          "y": 247.5
+        }
+      ],
+      "sha256_norm": "d7a7caa2bb3184c65d9387a221b0ef3c7531383a437e6d216ddcd459c0bebe75",
+      "sha256_raw": "e17b77db45be26ec0accdedceadb740f4f31a8aa91af2d392681c6a7fd1d20d4",
+      "sha256_verbatim": "d7a7caa2bb3184c65d9387a221b0ef3c7531383a437e6d216ddcd459c0bebe75",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/760",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        256
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_bioeng_hydrogel_3d_bioprinting",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 42,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_msc",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_gel",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_gel",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_gf",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_gf",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_uv",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_gel": {
+      "creditIds": [
+        "fs_ed_mat2_spaac_azide_dbco_gel"
+      ],
+      "iconId": "fs_ed_mat2_spaac_azide_dbco_gel",
+      "id": "a_gel",
+      "locked": false,
+      "name": "Dynamic-Covalent Hydrogel",
+      "opacity": 1,
+      "originMm": [
+        36.5,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_gf": {
+      "creditIds": [
+        "fs_ed_sig_paracrine_growth_factor"
+      ],
+      "iconId": "fs_ed_sig_paracrine_growth_factor",
+      "id": "a_gf",
+      "locked": false,
+      "name": "VEGF / bFGF Cues",
+      "opacity": 1,
+      "originMm": [
+        63.5,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: hMSC / iPSC\n10⁷ cells/mL",
+      "opacity": 1,
+      "originMm": [
+        17.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "hMSC / iPSC\n10⁷ cells/mL"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: Dynamic Click\nHydrazone",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Dynamic Click\nHydrazone"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: Heparin-Bound\nVEGF / bFG",
+      "opacity": 1,
+      "originMm": [
+        71.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Heparin-Bound\nVEGF / bFGF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l4",
+      "locked": false,
+      "name": "Label: G' 0.5–25 kPa\nτ½ 60 s",
+      "opacity": 1,
+      "originMm": [
+        99.5,
+        33.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "G' 0.5–25 kPa\nτ½ 60 s"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_msc": {
+      "creditIds": [
+        "fs_ed_mesenchymal_stem_cell"
+      ],
+      "iconId": "fs_ed_mesenchymal_stem_cell",
+      "id": "a_msc",
+      "locked": false,
+      "name": "Stem / Progenitor Cells",
+      "opacity": 1,
+      "originMm": [
+        9.5,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Tunable viscoelastic & p",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        9.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Tunable viscoelastic & photocrosslinkable bioink"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_uv": {
+      "creditIds": [
+        "fs_ed_mat2_gelma_uv_365nm_curing"
+      ],
+      "iconId": "fs_ed_mat2_gelma_uv_365nm_curing",
+      "id": "a_uv",
+      "locked": false,
+      "name": "365 nm GelMA Crosslink",
+      "opacity": 1,
+      "originMm": [
+        91.5,
+        13.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 48,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        50
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_syr",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_coax",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_coax",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_const",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_const",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot5",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_plate",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_coax": {
+      "creditIds": [
+        "fs_ed_mat2_coaxial_vascular_bioprint"
+      ],
+      "iconId": "fs_ed_mat2_coaxial_vascular_bioprint",
+      "id": "b_coax",
+      "locked": false,
+      "name": "Coaxial Extrusion Head",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        62.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "b_const": {
+      "creditIds": [
+        "fs_ed_bioprinted_construct"
+      ],
+      "iconId": "fs_ed_bioprinted_construct",
+      "id": "b_const",
+      "locked": false,
+      "name": "Perfusable 3D Construct",
+      "opacity": 1,
+      "originMm": [
+        54.5,
+        62.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: Bioink\nCartridge",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        86.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Bioink\nCartridge"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: Coaxial\nCore-Shell",
+      "opacity": 1,
+      "originMm": [
+        39,
+        86.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Coaxial\nCore-Shell"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: Perfusable\nLumen 250 µm",
+      "opacity": 1,
+      "originMm": [
+        63,
+        86.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Perfusable\nLumen 250 µm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l4",
+      "locked": false,
+      "name": "Label: 24-Well Viability\n(>92% ",
+      "opacity": 1,
+      "originMm": [
+        96,
+        86.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "24-Well Viability\n(>92% Live)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_plate": {
+      "colorEncoding": "categorical",
+      "creditIds": [],
+      "format": 24,
+      "id": "b_plate",
+      "locked": false,
+      "name": "24-Well Viability Array",
+      "opacity": 1,
+      "originMm": [
+        79.5,
+        60
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": null,
+      "type": "microplate",
+      "visible": true,
+      "wells": [
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.133
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.2451
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.4073
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5927
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.7549
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.867
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.133
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.2451
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.4073
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5927
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.7549
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.867
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.133
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.2451
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.4073
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5927
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.7549
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.867
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.133
+        },
+        {
+          "fill": "slot5",
+          "status": "ok",
+          "value": 0.2451
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.4073
+        },
+        {
+          "fill": "slot2",
+          "status": "ok",
+          "value": 0.5927
+        },
+        {
+          "fill": "slot1",
+          "status": "ok",
+          "value": 0.7549
+        },
+        {
+          "fill": null,
+          "status": "missing",
+          "value": null
+        }
+      ],
+      "widthMm": 33
+    },
+    "b_syr": {
+      "creditIds": [
+        "fs_ed_lab2_pump_syringe_microfluidics"
+      ],
+      "iconId": "fs_ed_lab2_pump_syringe_microfluidics",
+      "id": "b_syr",
+      "locked": false,
+      "name": "Cell-Laden Bioink Syringe Pump",
+      "opacity": 1,
+      "originMm": [
+        8.5,
+        63
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Coaxial vascular bioprin",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        55.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Coaxial vascular bioprinting & array QC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 46,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        102
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "c_ecm_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_ecm_lbl",
+      "locked": false,
+      "name": "Label: ECM: 1 → 25 kPa",
+      "opacity": 1,
+      "originMm": [
+        61,
+        115
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ECM: 1 → 25 kPa"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ecm_mid": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 4.5,
+      "id": "c_ecm_mid",
+      "kind": "rect",
+      "locked": false,
+      "name": "Mid ECM Band",
+      "opacity": 1,
+      "originMm": [
+        25,
+        111.5
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.5
+    },
+    "c_ecm_soft": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 4.5,
+      "id": "c_ecm_soft",
+      "kind": "rect",
+      "locked": false,
+      "name": "Soft ECM Band",
+      "opacity": 1,
+      "originMm": [
+        8,
+        111.5
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.5
+    },
+    "c_ecm_stiff": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 4.5,
+      "id": "c_ecm_stiff",
+      "kind": "rect",
+      "locked": false,
+      "name": "Stiff ECM Band",
+      "opacity": 1,
+      "originMm": [
+        42,
+        111.5
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 15.5
+    },
+    "c_int1": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "c_int1",
+      "locked": false,
+      "name": "Soft-ECM Integrin",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        120
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 9
+    },
+    "c_int2": {
+      "creditIds": [
+        "niaid_760"
+      ],
+      "iconId": "niaid_760",
+      "id": "c_int2",
+      "locked": false,
+      "name": "Stiff-ECM αvβ3 Integrin",
+      "opacity": 1,
+      "originMm": [
+        42.5,
+        117.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 7
+    },
+    "c_k1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_int2",
+        "port": "intracellular"
+      },
+      "id": "c_k1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_yap",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_yap",
+        "port": "east"
+      },
+      "id": "c_k2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_tead",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: Soft:\np-YAP",
+      "opacity": 1,
+      "originMm": [
+        21,
+        142.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0369A1",
+          "italic": false,
+          "text": "Soft:\np-YAP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: Stiff:\nRhoA/ROCK",
+      "opacity": 1,
+      "originMm": [
+        46,
+        142.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B45309",
+          "italic": false,
+          "text": "Stiff:\nRhoA/ROCK"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: YAP/TAZ\nNuclear",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        142.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "YAP/TAZ\nNuclear"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l4",
+      "locked": false,
+      "name": "Label: TEAD\nLineage",
+      "opacity": 1,
+      "originMm": [
+        103,
+        142.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "TEAD\nLineage"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_pm": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 7.5,
+          "iconId": "c_int1",
+          "side": "left",
+          "t": 0.26
+        },
+        {
+          "gapMm": 7.5,
+          "iconId": "c_int2",
+          "side": "left",
+          "t": 0.76
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.5,
+      "id": "c_pm",
+      "locked": false,
+      "name": "Cell Plasma Membrane",
+      "opacity": 1,
+      "originMm": [
+        8,
+        124.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.3,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              16.5,
+              0
+            ],
+            "c2": [
+              33.5,
+              0
+            ],
+            "end": [
+              50,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 3.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "c_tead": {
+      "creditIds": [
+        "fs_ed_sig_hippo_off_yap_tead"
+      ],
+      "iconId": "fs_ed_sig_hippo_off_yap_tead",
+      "id": "c_tead",
+      "locked": false,
+      "name": "Nuclear YAP/TAZ-TEAD",
+      "opacity": 1,
+      "originMm": [
+        96,
+        124.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Integrin–ECM stiffness &",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        107.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Integrin–ECM stiffness & YAP/TAZ nuclear entry"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_yap": {
+      "creditIds": [
+        "fs_ed_sig_mechano_yap_nuclear"
+      ],
+      "iconId": "fs_ed_sig_mechano_yap_nuclear",
+      "id": "c_yap",
+      "locked": false,
+      "name": "YAP/TAZ Nuclear Translocation",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        124.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "d_angio": {
+      "creditIds": [
+        "fs_ed_mat2_angiogenic_vegf_microgels"
+      ],
+      "iconId": "fs_ed_mat2_angiogenic_vegf_microgels",
+      "id": "d_angio",
+      "locked": false,
+      "name": "VEGF Sprouting Microgels",
+      "opacity": 1,
+      "originMm": [
+        8.5,
+        162.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_b1": {
+      "creditIds": [],
+      "fill": "slot5",
+      "heightMm": 2.8,
+      "id": "d_b1",
+      "kind": "rect",
+      "locked": false,
+      "name": "Day 1 Bar",
+      "opacity": 1,
+      "originMm": [
+        64,
+        178.7
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8
+    },
+    "d_b14": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 14.4,
+      "id": "d_b14",
+      "kind": "rect",
+      "locked": false,
+      "name": "Day 14 Bar",
+      "opacity": 1,
+      "originMm": [
+        88,
+        167.1
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8
+    },
+    "d_b28": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 18.8,
+      "id": "d_b28",
+      "kind": "rect",
+      "locked": false,
+      "name": "Day 28 Bar",
+      "opacity": 1,
+      "originMm": [
+        100,
+        162.7
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8
+    },
+    "d_b7": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 8.2,
+      "id": "d_b7",
+      "kind": "rect",
+      "locked": false,
+      "name": "Day 7 Bar",
+      "opacity": 1,
+      "originMm": [
+        76,
+        173.3
+      ],
+      "radiusMm": 0.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 8
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": "#FAFCFE",
+      "heightMm": 40,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Frame",
+      "opacity": 1,
+      "originMm": [
+        4,
+        152
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 113
+    },
+    "d_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_angio",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "d_vasc",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_cap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_cap",
+      "locked": false,
+      "name": "Label: Perfused functional tiss",
+      "opacity": 1,
+      "originMm": [
+        86,
+        190.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Perfused functional tissue (%)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l_v1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l_v1",
+      "locked": false,
+      "name": "Label: VEGF\nMicrogels",
+      "opacity": 1,
+      "originMm": [
+        16,
+        182.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "VEGF\nMicrogels"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_l_v2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_l_v2",
+      "locked": false,
+      "name": "Label: Perfused\nAnastomosis",
+      "opacity": 1,
+      "originMm": [
+        42,
+        182.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Perfused\nAnastomosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: 28-day vascular anastomo",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        157.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "28-day vascular anastomosis & functional maturation"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v1",
+      "locked": false,
+      "name": "Label: 14%",
+      "opacity": 1,
+      "originMm": [
+        68,
+        177.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "14%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v14": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v14",
+      "locked": false,
+      "name": "Label: 72%",
+      "opacity": 1,
+      "originMm": [
+        92,
+        165.9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "72%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v28": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v28",
+      "locked": false,
+      "name": "Label: 94%",
+      "opacity": 1,
+      "originMm": [
+        104,
+        161.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "94%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v7": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v7",
+      "locked": false,
+      "name": "Label: 41%",
+      "opacity": 1,
+      "originMm": [
+        80,
+        172.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "41%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_vasc": {
+      "creditIds": [
+        "fs_ed_vascular_network"
+      ],
+      "iconId": "fs_ed_vascular_network",
+      "id": "d_vasc",
+      "locked": false,
+      "name": "Perfused Vascular Anastomosis",
+      "opacity": 1,
+      "originMm": [
+        34.5,
+        162.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_x1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x1",
+      "locked": false,
+      "name": "Label: D1",
+      "opacity": 1,
+      "originMm": [
+        68,
+        185.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "D1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x14": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x14",
+      "locked": false,
+      "name": "Label: D14",
+      "opacity": 1,
+      "originMm": [
+        92,
+        185.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "D14"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x28": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x28",
+      "locked": false,
+      "name": "Label: D28",
+      "opacity": 1,
+      "originMm": [
+        104,
+        185.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "D28"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_x7": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_x7",
+      "locked": false,
+      "name": "Label: D7",
+      "opacity": 1,
+      "originMm": [
+        80,
+        185.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "D7"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "X Axis",
+      "opacity": 1,
+      "originMm": [
+        60,
+        181.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 52
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 20,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Y Axis",
+      "opacity": 1,
+      "originMm": [
+        60,
+        161.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#334155",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_title",
+        "a_msc",
+        "a_gel",
+        "a_gf",
+        "a_uv",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_l1",
+        "a_l2",
+        "a_l3",
+        "a_l4"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 42,
+          "w": 113,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          1.4,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_title",
+        "b_syr",
+        "b_coax",
+        "b_const",
+        "b_plate",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_l4"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 48,
+          "w": 113,
+          "x": 4,
+          "y": 50
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          1.4,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_title",
+        "c_ecm_soft",
+        "c_ecm_mid",
+        "c_ecm_stiff",
+        "c_ecm_lbl",
+        "c_int1",
+        "c_int2",
+        "c_pm",
+        "c_yap",
+        "c_tead",
+        "c_k1",
+        "c_k2",
+        "c_l1",
+        "c_l2",
+        "c_l3",
+        "c_l4"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 113,
+          "x": 4,
+          "y": 102
+        },
+        "labelPt": 9,
+        "letter": "C",
+        "offsetMm": [
+          1.4,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_title",
+        "d_angio",
+        "d_vasc",
+        "d_c1",
+        "d_l_v1",
+        "d_l_v2",
+        "d_yaxis",
+        "d_xaxis",
+        "d_b1",
+        "d_b7",
+        "d_b14",
+        "d_b28",
+        "d_v1",
+        "d_v7",
+        "d_v14",
+        "d_v28",
+        "d_x1",
+        "d_x7",
+        "d_x14",
+        "d_x28",
+        "d_cap"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 40,
+          "w": 113,
+          "x": 4,
+          "y": 152
+        },
+        "labelPt": 9,
+        "letter": "D",
+        "offsetMm": [
+          1.4,
+          4.8
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Tunable Viscoelastic Hydrogel Bioinks & 3D Vascularized Tissue Bioprinting"
+}

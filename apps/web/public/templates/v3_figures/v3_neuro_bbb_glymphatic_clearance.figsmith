@@ -1,0 +1,2564 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 176,
+    "unit": "mm",
+    "widthMm": 121
+  },
+  "attribution": {
+    "fs_ed_astrocyte": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_astrocyte",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Astrocyte by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3464c1d5afd62962f52ef4f962c8159516d159c7a0df5d899078d6e4ebae2326",
+      "sha256_raw": "1f80dbb074e2cdf5905af54f7a71dd7198a472e24a8c0e956c16f7909b58ace3",
+      "sha256_verbatim": "3464c1d5afd62962f52ef4f962c8159516d159c7a0df5d899078d6e4ebae2326",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CNS",
+        "astrocyte",
+        "capillary",
+        "endfeet",
+        "glia"
+      ],
+      "title": "Astrocyte",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_endothelial_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_endothelial_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Endothelial cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2021d258bc6563715d643de5afdcb8241e8e5e2b6ca0968abe936b66eb990be0",
+      "sha256_raw": "e7a2494b33a1e26fbabad867633bef7bd34d668f17cb166b5b53ef00781856f0",
+      "sha256_verbatim": "2021d258bc6563715d643de5afdcb8241e8e5e2b6ca0968abe936b66eb990be0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "endothelium",
+        "junction",
+        "lumen",
+        "vascular",
+        "vessel"
+      ],
+      "title": "Endothelial cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_hem2_caveolar_receptor_transcytosis_shuttle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_hem2_caveolar_receptor_transcytosis_shuttle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Caveolin-1 Receptor-Mediated Transcytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e85b1ffbca0751b5d2d3987a18062bf321f3ce1deced9ef7a20cc1b5b7b736be",
+      "sha256_raw": "7d922bea3fa91af9df5f3dfd506f77570191eeb60207b2f54a824c1e9d28b28b",
+      "sha256_verbatim": "e85b1ffbca0751b5d2d3987a18062bf321f3ce1deced9ef7a20cc1b5b7b736be",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000115",
+        "GO:0061028",
+        "barrier",
+        "caveolar",
+        "endothelium",
+        "glycocalyx",
+        "junctions",
+        "receptor",
+        "shuttle",
+        "transcytosis"
+      ],
+      "title": "Caveolin-1 Receptor-Mediated Transcytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_mat2_transferrin_bbb_targeted_np": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_mat2_transferrin_bbb_targeted_np",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Transferrin-receptor BBB-crossing NP by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "81e920083b478e36d054312515f52ba3e976f4acf02353a29851ac07423837a4",
+      "sha256_raw": "ed674a709717f23b8af416676a5f12857a06cc705a4776c13a5834b04a20dd0b",
+      "sha256_verbatim": "81e920083b478e36d054312515f52ba3e976f4acf02353a29851ac07423837a4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "MeSH:D000906",
+        "MeSH:D053758",
+        "active_targeting",
+        "antibody_conjugate",
+        "antibody_targeted_np",
+        "bbb",
+        "targeted_np",
+        "transferrin"
+      ],
+      "title": "Transferrin-receptor BBB-crossing NP",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_bbb_pericyte_capillary_wrap": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_bbb_pericyte_capillary_wrap",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Brain capillary pericyte wrap by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6a1f2b9b84ebe33b7af73fedc9dd84375568d6cda905aa25f204f50dffc1bc41",
+      "sha256_raw": "050c849744d6f419b142d5be4f5110d77f071ccc2d6f2e2952dace1ecb7c6387",
+      "sha256_verbatim": "6a1f2b9b84ebe33b7af73fedc9dd84375568d6cda905aa25f204f50dffc1bc41",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "NVU",
+        "PDGFRb",
+        "capillary",
+        "pericyte"
+      ],
+      "title": "Brain capillary pericyte wrap",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_blood_brain_barrier_tight_junction": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_blood_brain_barrier_tight_junction",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Blood-brain barrier tight junction by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0fb5de330a71f35b1be8808223f4577986faf541b9c799dae1d2ab5050ac81f8",
+      "sha256_raw": "5452259f84f75a0876f1685c4c0aed0cd4e98d4273c83ba6a9b0339659fae2a6",
+      "sha256_verbatim": "0fb5de330a71f35b1be8808223f4577986faf541b9c799dae1d2ab5050ac81f8",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "BBB",
+        "claudin-5",
+        "occludin",
+        "tight junction"
+      ],
+      "title": "Blood-brain barrier tight junction",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_glymphatic_aqp4_endfoot_channel": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_glymphatic_aqp4_endfoot_channel",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Astrocytic AQP4 perivascular polarization by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "24cb6ee49c317b1b6996a97685ffaf019eaebc0676bd9028c24894b12f8ee8ad",
+      "sha256_raw": "ab469c498e3a486b38910bb3675acbba4b275c9d800e0991cc7ec4750942a5c7",
+      "sha256_verbatim": "24cb6ee49c317b1b6996a97685ffaf019eaebc0676bd9028c24894b12f8ee8ad",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "AQP4",
+        "aquaporin",
+        "endfoot",
+        "glymphatic"
+      ],
+      "title": "Astrocytic AQP4 perivascular polarization",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_glymphatic_perivascular_flow": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_glymphatic_perivascular_flow",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Glymphatic perivascular CSF influx by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e809b28e0c14f34350721246fd1be9f121b326694c2fa7bdb7627f20ea0dbde4",
+      "sha256_raw": "71f684744f269c40afcce141b70b27c74910694f996c116747e4217669edbf05",
+      "sha256_verbatim": "e809b28e0c14f34350721246fd1be9f121b326694c2fa7bdb7627f20ea0dbde4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CSF",
+        "clearance",
+        "glymphatic",
+        "perivascular"
+      ],
+      "title": "Glymphatic perivascular CSF influx",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_glymphatic_sleep_clearance": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_glymphatic_sleep_clearance",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Sleep-driven glymphatic waste clearance by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e879d7bd2b0b9591ccd008aa62f3e3498d04ff554677f7c24734224b7a5b228a",
+      "sha256_raw": "e2a26ce0eb884d4e79b5391309175a104c251ff011c440517ef1ea5525390f9c",
+      "sha256_verbatim": "e879d7bd2b0b9591ccd008aa62f3e3498d04ff554677f7c24734224b7a5b228a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ISF",
+        "amyloid clearance",
+        "glymphatic",
+        "sleep"
+      ],
+      "title": "Sleep-driven glymphatic waste clearance",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_meningeal_lymphatic_vessel": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_meningeal_lymphatic_vessel",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Dural meningeal lymphatic vessel by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "711b56ce95a21478c1b98cd0efd0523cf57a84505953f98de7431436d2d7b694",
+      "sha256_raw": "ced4cfb9abc05cab29ad16f15315290627c58a5245b3853461f17d742db9b6e3",
+      "sha256_verbatim": "711b56ce95a21478c1b98cd0efd0523cf57a84505953f98de7431436d2d7b694",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CSF drainage",
+        "dura",
+        "immune",
+        "meningeal lymphatics"
+      ],
+      "title": "Dural meningeal lymphatic vessel",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_igg1_monoclonal_antibody": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_igg1_monoclonal_antibody",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "IgG1 monoclonal antibody by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5fde59274369a59c21f0319bc4dd53ac95652f9e2e1bca8276d07b435c5f789f",
+      "sha256_raw": "0d5cf0642797e5c8abf796b9ba088769bf4af844b46a2b6ab006131dae0f940f",
+      "sha256_verbatim": "5fde59274369a59c21f0319bc4dd53ac95652f9e2e1bca8276d07b435c5f789f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "IgG1",
+        "antibody",
+        "mAb"
+      ],
+      "title": "IgG1 monoclonal antibody",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_neuro_bbb_glymphatic_clearance",
+  "journalPreset": "science-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_aqp4": {
+      "creditIds": [
+        "fs_ed_neu_glymphatic_aqp4_endfoot_channel"
+      ],
+      "iconId": "fs_ed_neu_glymphatic_aqp4_endfoot_channel",
+      "id": "a_aqp4",
+      "locked": false,
+      "name": "AQP4 astrocyte endfoot",
+      "opacity": 1,
+      "originMm": [
+        99,
+        35
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_bbb_mem": {
+      "creditIds": [],
+      "docks": [],
+      "head": "slot1",
+      "headRadiusMm": 0.35,
+      "id": "a_bbb_mem",
+      "locked": false,
+      "name": "Endothelial BBB membrane",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        25.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 0.9,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              34.98,
+              0
+            ],
+            "c2": [
+              71.02,
+              0
+            ],
+            "end": [
+              106,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot2",
+      "thicknessMm": 2.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_bg_bm": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 5.5,
+      "id": "a_bg_bm",
+      "kind": "rect",
+      "locked": false,
+      "name": "Basement membrane",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        27.5
+      ],
+      "radiusMm": 0.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dotted",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "a_bg_lumen": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 12.5,
+      "id": "a_bg_lumen",
+      "kind": "rect",
+      "locked": false,
+      "name": "Capillary lumen",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        11.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "a_bg_par": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 20.5,
+      "id": "a_bg_par",
+      "kind": "rect",
+      "locked": false,
+      "name": "Brain parenchyma",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        34
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_endo",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "Endothelial junction seal",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_tj",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "bendMm": 3,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_peri",
+        "port": "west"
+      },
+      "id": "a_c2",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pericyte barrier support",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot6",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "a_tj",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "badge": "H2O",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_aqp4",
+        "port": "west"
+      },
+      "id": "a_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Perivascular H2O flux",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_peri",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_e_h2o": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_e_h2o",
+      "locked": false,
+      "name": "Label: H2O",
+      "opacity": 1,
+      "originMm": [
+        93.75,
+        38.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "H"
+        },
+        {
+          "baseline": "sub",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "2"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "O"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_e_sup": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_e_sup",
+      "locked": false,
+      "name": "Label: Barrier support",
+      "opacity": 1,
+      "originMm": [
+        54,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#A84400",
+          "italic": true,
+          "text": "Barrier support"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_endo": {
+      "creditIds": [
+        "fs_ed_endothelial_cell"
+      ],
+      "iconId": "fs_ed_endothelial_cell",
+      "id": "a_endo",
+      "locked": false,
+      "name": "Endothelial cell",
+      "opacity": 1,
+      "originMm": [
+        28.5,
+        12
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "a_l_aqp4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_aqp4",
+      "locked": false,
+      "name": "Label: AQP4 endfoot",
+      "opacity": 1,
+      "originMm": [
+        105.25,
+        52.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "AQP4 endfoot"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_endo": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_endo",
+      "locked": false,
+      "name": "Label: Endothelium",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        22
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Endothelium"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_peri": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_peri",
+      "locked": false,
+      "name": "Label: Pericyte",
+      "opacity": 1,
+      "originMm": [
+        82.25,
+        52.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Pericyte"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l_tj": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l_tj",
+      "locked": false,
+      "name": "Label: Tight jct.",
+      "opacity": 1,
+      "originMm": [
+        67,
+        18.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Tight jct."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_peri": {
+      "creditIds": [
+        "fs_ed_neu_bbb_pericyte_capillary_wrap"
+      ],
+      "iconId": "fs_ed_neu_bbb_pericyte_capillary_wrap",
+      "id": "a_peri",
+      "locked": false,
+      "name": "Vascular pericyte",
+      "opacity": 1,
+      "originMm": [
+        76,
+        35
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 12.5
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Blood–brain barrier & ne",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        8.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Blood–brain barrier & neurovascular unit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_tj": {
+      "creditIds": [
+        "fs_ed_neu_blood_brain_barrier_tight_junction"
+      ],
+      "iconId": "fs_ed_neu_blood_brain_barrier_tight_junction",
+      "id": "a_tj",
+      "locked": false,
+      "name": "Tight junction (CLDN5/ZO-1)",
+      "opacity": 1,
+      "originMm": [
+        53,
+        12.2
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.2
+    },
+    "a_z_bm": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z_bm",
+      "locked": false,
+      "name": "Label: Basement memb.",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        31.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Basement memb."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z_lum": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z_lum",
+      "locked": false,
+      "name": "Label: Lumen",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        16
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Lumen"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_z_par": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_z_par",
+      "locked": false,
+      "name": "Label: Parenchyma",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Parenchyma"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 36,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "RMT brain shuttle box",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        68
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 110
+    },
+    "b_c1": {
+      "badge": "TfR/CD98",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_mab",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "binding",
+      "locked": false,
+      "name": "TfR/CD98hc receptor engagement",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_tfr",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "badge": "Sorting",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_tfr",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Endosomal vesicular sorting",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_ves",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "badge": "Release",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_ves",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Abluminal release into CNS",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_cns",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_cns": {
+      "creditIds": [
+        "fs_ed_astrocyte"
+      ],
+      "iconId": "fs_ed_astrocyte",
+      "id": "b_cns",
+      "locked": false,
+      "name": "CNS parenchymal delivery",
+      "opacity": 1,
+      "originMm": [
+        95.5,
+        73.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "b_e1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e1",
+      "locked": false,
+      "name": "Label: Bind",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        78.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005282",
+          "italic": true,
+          "text": "Bind"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e2",
+      "locked": false,
+      "name": "Label: Sort",
+      "opacity": 1,
+      "originMm": [
+        59.25,
+        78.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005282",
+          "italic": true,
+          "text": "Sort"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e3",
+      "locked": false,
+      "name": "Label: Release",
+      "opacity": 1,
+      "originMm": [
+        88.25,
+        78.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#00664B",
+          "italic": true,
+          "text": "Release"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_foot",
+      "locked": false,
+      "name": "Label: Monovalent low-affinity ",
+      "opacity": 1,
+      "originMm": [
+        60.5,
+        101
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Monovalent low-affinity TfR binding avoids lysosomal trapping"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l1",
+      "locked": false,
+      "name": "Label: Bispecific mAb",
+      "opacity": 1,
+      "originMm": [
+        16.25,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Bispecific mAb"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l2",
+      "locked": false,
+      "name": "Label: TfR / CD98hc",
+      "opacity": 1,
+      "originMm": [
+        44.75,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "TfR / CD98hc"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l3",
+      "locked": false,
+      "name": "Label: Transcytosis",
+      "opacity": 1,
+      "originMm": [
+        73.75,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Transcytosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l4",
+      "locked": false,
+      "name": "Label: Brain target",
+      "opacity": 1,
+      "originMm": [
+        102.75,
+        93.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#00664B",
+          "italic": false,
+          "text": "Brain target"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_mab": {
+      "creditIds": [
+        "fs_ed_str_igg1_monoclonal_antibody"
+      ],
+      "iconId": "fs_ed_str_igg1_monoclonal_antibody",
+      "id": "b_mab",
+      "locked": false,
+      "name": "Brain-shuttle biologic",
+      "opacity": 1,
+      "originMm": [
+        9,
+        73.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "b_tfr": {
+      "creditIds": [
+        "fs_ed_mat2_transferrin_bbb_targeted_np"
+      ],
+      "iconId": "fs_ed_mat2_transferrin_bbb_targeted_np",
+      "id": "b_tfr",
+      "locked": false,
+      "name": "TfR / CD98hc engagement",
+      "opacity": 1,
+      "originMm": [
+        37.5,
+        73.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: TfR / CD98hc receptor-me",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        64.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "TfR / CD98hc receptor-mediated transcytosis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_ves": {
+      "creditIds": [
+        "fs_ed_hem2_caveolar_receptor_transcytosis_shuttle"
+      ],
+      "iconId": "fs_ed_hem2_caveolar_receptor_transcytosis_shuttle",
+      "id": "b_ves",
+      "locked": false,
+      "name": "Endosomal transcytosis",
+      "opacity": 1,
+      "originMm": [
+        66.5,
+        73.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "c_art": {
+      "creditIds": [
+        "fs_ed_neu_glymphatic_perivascular_flow"
+      ],
+      "iconId": "fs_ed_neu_glymphatic_perivascular_flow",
+      "id": "c_art",
+      "locked": false,
+      "name": "Periarterial CSF influx",
+      "opacity": 1,
+      "originMm": [
+        8,
+        121
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 52,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Glymphatic flow box",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        118
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 51.5
+    },
+    "c_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_art",
+        "port": "south"
+      },
+      "id": "c_c1",
+      "kind": "transport",
+      "locked": false,
+      "name": "Periarterial influx",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_isf",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_isf",
+        "port": "south"
+      },
+      "id": "c_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Perivenous efflux",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_ven",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_isf": {
+      "creditIds": [
+        "fs_ed_neu_glymphatic_sleep_clearance"
+      ],
+      "iconId": "fs_ed_neu_glymphatic_sleep_clearance",
+      "id": "c_isf",
+      "locked": false,
+      "name": "Convective CSF-ISF exchange",
+      "opacity": 1,
+      "originMm": [
+        8,
+        138
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "c_l1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: Periarterial CSF",
+      "opacity": 1,
+      "originMm": [
+        24,
+        126.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Periarterial CSF"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: AQP4 ISF wash",
+      "opacity": 1,
+      "originMm": [
+        24,
+        143.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "AQP4 ISF wash"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Perivenous exit",
+      "opacity": 1,
+      "originMm": [
+        24,
+        160.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#00664B",
+          "italic": false,
+          "text": "Perivenous exit"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1",
+      "locked": false,
+      "name": "Label: Pulsatile influx",
+      "opacity": 1,
+      "originMm": [
+        24,
+        131.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Pulsatile influx"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2",
+      "locked": false,
+      "name": "Label: NREM slow waves",
+      "opacity": 1,
+      "originMm": [
+        24,
+        148.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "NREM slow waves"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3",
+      "locked": false,
+      "name": "Label: Cervical lymph",
+      "opacity": 1,
+      "originMm": [
+        24,
+        165.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Cervical lymph"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Glymphatic CSF–ISF flow",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        114.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Glymphatic CSF–ISF flow"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_ven": {
+      "creditIds": [
+        "fs_ed_neu_meningeal_lymphatic_vessel"
+      ],
+      "iconId": "fs_ed_neu_meningeal_lymphatic_vessel",
+      "id": "c_ven",
+      "locked": false,
+      "name": "Perivenous & lymphatic efflux",
+      "opacity": 1,
+      "originMm": [
+        8,
+        155
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13.5
+    },
+    "d_bar_ab_s": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 25.2,
+      "id": "d_bar_ab_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "ab NREM",
+      "opacity": 1,
+      "originMm": [
+        104.7,
+        131.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.2
+    },
+    "d_bar_ab_w": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 12,
+      "id": "d_bar_ab_w",
+      "kind": "rect",
+      "locked": false,
+      "name": "ab wake",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        145
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.2
+    },
+    "d_bar_isf_s": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 19.2,
+      "id": "d_bar_isf_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "isf NREM",
+      "opacity": 1,
+      "originMm": [
+        85.2,
+        137.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.2
+    },
+    "d_bar_isf_w": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 12,
+      "id": "d_bar_isf_w",
+      "kind": "rect",
+      "locked": false,
+      "name": "isf wake",
+      "opacity": 1,
+      "originMm": [
+        78,
+        145
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 6.2
+    },
+    "d_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_foot",
+      "locked": false,
+      "name": "Label: Fold vs wake (relative)",
+      "opacity": 1,
+      "originMm": [
+        94.2,
+        169
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Fold vs wake (relative)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_grid_1": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_grid_1",
+      "kind": "line",
+      "locked": false,
+      "name": "1.0x reference",
+      "opacity": 1,
+      "originMm": [
+        74.5,
+        145
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 39.5
+    },
+    "d_leg_s": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2,
+      "id": "d_leg_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "NREM swatch",
+      "opacity": 1,
+      "originMm": [
+        88,
+        119.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.6
+    },
+    "d_leg_st": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_st",
+      "locked": false,
+      "name": "Label: NREM sleep",
+      "opacity": 1,
+      "originMm": [
+        92.8,
+        121.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "NREM sleep"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg_w": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 2,
+      "id": "d_leg_w",
+      "kind": "rect",
+      "locked": false,
+      "name": "Wake swatch",
+      "opacity": 1,
+      "originMm": [
+        66,
+        119.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.6
+    },
+    "d_leg_wt": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_wt",
+      "locked": false,
+      "name": "Label: Wake",
+      "opacity": 1,
+      "originMm": [
+        70.8,
+        121.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Wake"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_plot_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 30,
+      "id": "d_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Clearance chart area",
+      "opacity": 1,
+      "originMm": [
+        74.5,
+        127
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 39.5
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Wake vs NREM clearance",
+      "opacity": 1,
+      "originMm": [
+        70,
+        114.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Wake vs NREM clearance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v_ab": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v_ab",
+      "locked": false,
+      "name": "Label: 2.1x",
+      "opacity": 1,
+      "originMm": [
+        107.8,
+        130.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "2.1x"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_v_isf": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_v_isf",
+      "locked": false,
+      "name": "Label: 1.6x",
+      "opacity": 1,
+      "originMm": [
+        88.3,
+        136.3
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "1.6x"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "State x-axis",
+      "opacity": 1,
+      "originMm": [
+        74.5,
+        157
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 39.5
+    },
+    "d_xl_ab": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_ab",
+      "locked": false,
+      "name": "Label: Aβ efflux",
+      "opacity": 1,
+      "originMm": [
+        104.2,
+        162.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "Aβ efflux"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl_isf": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_isf",
+      "locked": false,
+      "name": "Label: ISF vol.",
+      "opacity": 1,
+      "originMm": [
+        84.7,
+        162.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#1E293B",
+          "italic": false,
+          "text": "ISF vol."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 30,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Clearance y-axis",
+      "opacity": 1,
+      "originMm": [
+        74.5,
+        127
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_yt_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        73,
+        157.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_1": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_1",
+      "locked": false,
+      "name": "Label: 1.0",
+      "opacity": 1,
+      "originMm": [
+        73,
+        146
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "1.0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_2": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_2",
+      "locked": false,
+      "name": "Label: 2.0",
+      "opacity": 1,
+      "originMm": [
+        73,
+        134
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "2.0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg_lumen",
+        "a_bg_bm",
+        "a_bg_par",
+        "a_bbb_mem",
+        "a_endo",
+        "a_tj",
+        "a_peri",
+        "a_aqp4",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_title",
+        "a_z_lum",
+        "a_l_endo",
+        "a_z_bm",
+        "a_z_par",
+        "a_l_tj",
+        "a_e_sup",
+        "a_e_h2o",
+        "a_l_peri",
+        "a_l_aqp4"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Blood-brain barrier",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 52,
+          "w": 113,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 9,
+        "letter": "A",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_mab",
+        "b_tfr",
+        "b_ves",
+        "b_cns",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_title",
+        "b_e1",
+        "b_e2",
+        "b_e3",
+        "b_l1",
+        "b_l2",
+        "b_l3",
+        "b_l4",
+        "b_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Receptor-mediated transcytosis",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 113,
+          "x": 4,
+          "y": 60
+        },
+        "labelPt": 9,
+        "letter": "B",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_art",
+        "c_isf",
+        "c_ven",
+        "c_c1",
+        "c_c2",
+        "c_title",
+        "c_l1",
+        "c_s1",
+        "c_l2",
+        "c_s2",
+        "c_l3",
+        "c_s3"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Glymphatic exchange",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 54.5,
+          "x": 4,
+          "y": 110
+        },
+        "labelPt": 9,
+        "letter": "C",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_plot_bg",
+        "d_grid_1",
+        "d_xaxis",
+        "d_yaxis",
+        "d_bar_isf_w",
+        "d_bar_isf_s",
+        "d_bar_ab_w",
+        "d_bar_ab_s",
+        "d_leg_w",
+        "d_leg_s",
+        "d_title",
+        "d_leg_wt",
+        "d_leg_st",
+        "d_yt_2",
+        "d_yt_1",
+        "d_yt_0",
+        "d_v_isf",
+        "d_v_ab",
+        "d_xl_isf",
+        "d_xl_ab",
+        "d_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Wake vs NREM clearance",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 62,
+          "w": 54.5,
+          "x": 62.5,
+          "y": 110
+        },
+        "labelPt": 9,
+        "letter": "D",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Neurovascular Unit Architecture, TfR/CD98hc Brain-Shuttle Transcytosis & Glymphatic Clearance"
+}

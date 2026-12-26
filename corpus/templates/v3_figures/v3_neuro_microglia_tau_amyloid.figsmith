@@ -1,0 +1,2501 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 150,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_neu_amyloid_beta_neuritic_plaque": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_amyloid_beta_neuritic_plaque",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Amyloid-beta neuritic plaque by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "32a1d889ceb1ccb1145897aae2dc44f6c71667497def3c9d09d514227ca741bd",
+      "sha256_raw": "cef08c53ca49b341341626ecb02a11e453836193709aed09376e3d0031d76df2",
+      "sha256_verbatim": "32a1d889ceb1ccb1145897aae2dc44f6c71667497def3c9d09d514227ca741bd",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Alzheimer",
+        "amyloid-beta",
+        "fibrils",
+        "plaque"
+      ],
+      "title": "Amyloid-beta neuritic plaque",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_disease_associated_microglia_dam": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_disease_associated_microglia_dam",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Disease-associated microglia by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "d47ab8a6c7aeb910c88c42c932234924cd756d2f63b8089105f1f5ad22199e92",
+      "sha256_raw": "faa7c1feb9a8e25966f6be4a4dada550906ac4aaabb828723eb0a145bd9242cf",
+      "sha256_verbatim": "d47ab8a6c7aeb910c88c42c932234924cd756d2f63b8089105f1f5ad22199e92",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "DAM",
+        "TREM2",
+        "microglia",
+        "neurodegeneration"
+      ],
+      "title": "Disease-associated microglia",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_hypertrophic_primed_microglia": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_hypertrophic_primed_microglia",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Hypertrophic primed microglia by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "835ea2ab654d3adbfd0fc307554bf8443a79090a110b1cb2032f93004337b3be",
+      "sha256_raw": "06fbd33aacb90b0757cf0a6f402132b6ca1e422244f35f53318c968dae020d27",
+      "sha256_verbatim": "835ea2ab654d3adbfd0fc307554bf8443a79090a110b1cb2032f93004337b3be",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "bushy",
+        "microglia",
+        "neuroinflammation",
+        "primed"
+      ],
+      "title": "Hypertrophic primed microglia",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_microglia_complement_c1q_tagging": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_microglia_complement_c1q_tagging",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Complement C1q synaptic tagging by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4a92bb91688f64d8d74e1608a49eab6e028c54e149de6c0622f1acbb873eb6a7",
+      "sha256_raw": "f338f3969f796e4c3592b35306c2d9d9a3da16a8737c7cd5f0ebb8a72c1e4ed3",
+      "sha256_verbatim": "4a92bb91688f64d8d74e1608a49eab6e028c54e149de6c0622f1acbb873eb6a7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "C1q",
+        "complement",
+        "microglia",
+        "pruning"
+      ],
+      "title": "Complement C1q synaptic tagging",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_microglial_synaptic_pruning": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_microglial_synaptic_pruning",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Microglial phagocytic synaptic pruning by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ce7c7b95160768c73690348bf1d128300b203950becedd0699771a4de02298c9",
+      "sha256_raw": "0662619b219d2aa21350f37ea07c180e6473e796f485478bc216278f876e2c48",
+      "sha256_verbatim": "ce7c7b95160768c73690348bf1d128300b203950becedd0699771a4de02298c9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "complement",
+        "microglia",
+        "spine loss",
+        "synaptic pruning"
+      ],
+      "title": "Microglial phagocytic synaptic pruning",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_neurofibrillary_tau_tangle": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_neurofibrillary_tau_tangle",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Intracellular neurofibrillary tau tangle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "857040ddb50b565823a620a34fa2b941262eb4e4d75aa37cbe9c09c913e2fc73",
+      "sha256_raw": "7184252b0819aec13d1d59ea30c6b5023250e4850c5e00d400547501c5e96262",
+      "sha256_verbatim": "857040ddb50b565823a620a34fa2b941262eb4e4d75aa37cbe9c09c913e2fc73",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Alzheimer",
+        "NFT",
+        "paired helical filament",
+        "tau"
+      ],
+      "title": "Intracellular neurofibrillary tau tangle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_ramified_homeostatic_microglia": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_ramified_homeostatic_microglia",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Homeostatic ramified microglia by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3098ed546ab754edb95e14015e1aff7b851095f50fefefcfc47fecfabe220f30",
+      "sha256_raw": "85cec783e1f61fd01060ab9d7f543f59ffdafe0ed89003a33aa06252527344d6",
+      "sha256_verbatim": "3098ed546ab754edb95e14015e1aff7b851095f50fefefcfc47fecfabe220f30",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CNS immune",
+        "microglia",
+        "ramified",
+        "surveillance"
+      ],
+      "title": "Homeostatic ramified microglia",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_neu_tau_prion_like_transsynaptic_spread": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_neu_tau_prion_like_transsynaptic_spread",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Trans-synaptic tau seeding propagation by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "e508f73f47eb0ae68f38f3b271dc901a4701f68eb557b029377a52ba6541edb4",
+      "sha256_raw": "15cfb4a2790ba693bd65feb81c43024c8b653dac6bfefefb4ad23292da9444c1",
+      "sha256_verbatim": "e508f73f47eb0ae68f38f3b271dc901a4701f68eb557b029377a52ba6541edb4",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "Braak",
+        "seeding",
+        "tau spread",
+        "tauopathy"
+      ],
+      "title": "Trans-synaptic tau seeding propagation",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_org_cyto_tau_mt_stabilizer": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_cyto_tau_mt_stabilizer",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Tau-bound axonal microtubule by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "985dea6a7a8fe8fc95f3bcedba696b39e7e3d0f065bb9e077102ee9b95564c65",
+      "sha256_raw": "16a4f7ee73a061d122122b329ab3f9bea02153b3e380b763032dfb661ceea5c9",
+      "sha256_verbatim": "985dea6a7a8fe8fc95f3bcedba696b39e7e3d0f065bb9e077102ee9b95564c65",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "axon",
+        "map",
+        "tau"
+      ],
+      "title": "Tau-bound axonal microtubule",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_str_igg1_monoclonal_antibody": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_str_igg1_monoclonal_antibody",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "IgG1 monoclonal antibody by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "5fde59274369a59c21f0319bc4dd53ac95652f9e2e1bca8276d07b435c5f789f",
+      "sha256_raw": "0d5cf0642797e5c8abf796b9ba088769bf4af844b46a2b6ab006131dae0f940f",
+      "sha256_verbatim": "5fde59274369a59c21f0319bc4dd53ac95652f9e2e1bca8276d07b435c5f789f",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "IgG1",
+        "antibody",
+        "mAb"
+      ],
+      "title": "IgG1 monoclonal antibody",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_neuro_microglia_tau_amyloid",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Manuscript Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 58.5,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Microglial activation stage box",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        12
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78
+    },
+    "a_c1": {
+      "badge": "APOE",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_homeo",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "APOE induction",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_stage1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "badge": "TREM2",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_stage1",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "necessary_stimulation",
+      "locked": false,
+      "name": "TREM2 signaling",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_stage2",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_e_apoe": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_e_apoe",
+      "locked": false,
+      "name": "Label: APOE",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        29.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4E00",
+          "italic": false,
+          "text": "APOE"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_e_trem": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_e_trem",
+      "locked": false,
+      "name": "Label: TREM2",
+      "opacity": 1,
+      "originMm": [
+        58.5,
+        29.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "TREM2"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_foot",
+      "locked": false,
+      "name": "Label: TREM2–DAP12 drives DAM p",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        65.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "TREM2–DAP12 drives DAM phagocytic state"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_homeo": {
+      "creditIds": [
+        "fs_ed_neu_ramified_homeostatic_microglia"
+      ],
+      "iconId": "fs_ed_neu_ramified_homeostatic_microglia",
+      "id": "a_homeo",
+      "locked": false,
+      "name": "Homeostatic microglia",
+      "opacity": 1,
+      "originMm": [
+        8,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "a_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l1",
+      "locked": false,
+      "name": "Label: Homeostatic",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Homeostatic"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l2",
+      "locked": false,
+      "name": "Label: Stage 1 DAM",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4E00",
+          "italic": false,
+          "text": "Stage 1 DAM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_l3",
+      "locked": false,
+      "name": "Label: Stage 2 DAM",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Stage 2 DAM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s1",
+      "locked": false,
+      "name": "Label: P2RY12+",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "P2RY12+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s2",
+      "locked": false,
+      "name": "Label: TREM2-indep.",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "TREM2-indep."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_s3",
+      "locked": false,
+      "name": "Label: LPL / CST7+",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        52.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "LPL / CST7+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_stage1": {
+      "creditIds": [
+        "fs_ed_neu_hypertrophic_primed_microglia"
+      ],
+      "iconId": "fs_ed_neu_hypertrophic_primed_microglia",
+      "id": "a_stage1",
+      "locked": false,
+      "name": "Stage 1 DAM",
+      "opacity": 1,
+      "originMm": [
+        36,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "a_stage2": {
+      "creditIds": [
+        "fs_ed_neu_disease_associated_microglia_dam"
+      ],
+      "iconId": "fs_ed_neu_disease_associated_microglia_dam",
+      "id": "a_stage2",
+      "locked": false,
+      "name": "Stage 2 DAM",
+      "opacity": 1,
+      "originMm": [
+        64,
+        24
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: TREM2/APOE DAM state tra",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        8.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "TREM2/APOE DAM state transition"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bar": {
+      "creditIds": [
+        "fs_ed_neu_disease_associated_microglia_dam"
+      ],
+      "iconId": "fs_ed_neu_disease_associated_microglia_dam",
+      "id": "b_bar",
+      "locked": false,
+      "name": "Microglial plaque barrier",
+      "opacity": 1,
+      "originMm": [
+        147,
+        15
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_bg_bot": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 29,
+      "id": "b_bg_bot",
+      "kind": "rect",
+      "locked": false,
+      "name": "Complement synaptic pruning arm",
+      "opacity": 1,
+      "originMm": [
+        90.5,
+        41.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78
+    },
+    "b_bg_top": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 27,
+      "id": "b_bg_top",
+      "kind": "rect",
+      "locked": false,
+      "name": "Protective compaction arm",
+      "opacity": 1,
+      "originMm": [
+        90.5,
+        12
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokeDash": "dashed",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78
+    },
+    "b_c1": {
+      "badge": "Barrier",
+      "bendMm": -4,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_plaque",
+        "port": "north"
+      },
+      "id": "b_c1",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Plaque compaction barrier",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot1",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_bar",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c1q": {
+      "creditIds": [
+        "fs_ed_neu_microglia_complement_c1q_tagging"
+      ],
+      "iconId": "fs_ed_neu_microglia_complement_c1q_tagging",
+      "id": "b_c1q",
+      "locked": false,
+      "name": "Complement C1q/C3 tagging",
+      "opacity": 1,
+      "originMm": [
+        121,
+        45
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_c2": {
+      "badge": "C1q/C3",
+      "bendMm": 3.5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_plaque",
+        "port": "east"
+      },
+      "id": "b_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Oligomers trigger C1q",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_c1q",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "badge": "CR3",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_c1q",
+        "port": "east"
+      },
+      "id": "b_c3",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Microglial engulfment",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "b_prune",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_e_bar": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_bar",
+      "locked": false,
+      "name": "Label: Plaque barrier",
+      "opacity": 1,
+      "originMm": [
+        124,
+        17.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#005282",
+          "italic": true,
+          "text": "Plaque barrier"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_e_cr3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_e_cr3",
+      "locked": false,
+      "name": "Label: CR3",
+      "opacity": 1,
+      "originMm": [
+        142.5,
+        50
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "CR3"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_bar": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_bar",
+      "locked": false,
+      "name": "Label: Compaction",
+      "opacity": 1,
+      "originMm": [
+        154.5,
+        35.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Compaction"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_c1q": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_c1q",
+      "locked": false,
+      "name": "Label: C1q/C3 tag",
+      "opacity": 1,
+      "originMm": [
+        128.5,
+        65.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "C1q/C3 tag"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_plq": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_plq",
+      "locked": false,
+      "name": "Label: Aβ plaque",
+      "opacity": 1,
+      "originMm": [
+        102,
+        53.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Aβ plaque"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_l_prn": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_l_prn",
+      "locked": false,
+      "name": "Label: Synapse loss",
+      "opacity": 1,
+      "originMm": [
+        156.5,
+        65.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Synapse loss"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_plaque": {
+      "creditIds": [
+        "fs_ed_neu_amyloid_beta_neuritic_plaque"
+      ],
+      "iconId": "fs_ed_neu_amyloid_beta_neuritic_plaque",
+      "id": "b_plaque",
+      "locked": false,
+      "name": "Amyloid-beta neuritic plaque",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        30
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "b_prune": {
+      "creditIds": [
+        "fs_ed_neu_microglial_synaptic_pruning"
+      ],
+      "iconId": "fs_ed_neu_microglial_synaptic_pruning",
+      "id": "b_prune",
+      "locked": false,
+      "name": "CR3-mediated synaptic pruning",
+      "opacity": 1,
+      "originMm": [
+        149,
+        45
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Aβ compaction vs C1q/C3 ",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        8.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Aβ compaction vs C1q/C3 pruning"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 58.5,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Axonal tau cascade",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        85
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78
+    },
+    "c_c1": {
+      "badge": "p-Tau",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_mt",
+        "port": "east"
+      },
+      "id": "c_c1",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Tau hyperphosphorylation & MT collapse",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_nft",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_c2": {
+      "badge": "Seed",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_nft",
+        "port": "east"
+      },
+      "id": "c_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Prion-like trans-synaptic seeding",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "c_spread",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_e_seed": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_e_seed",
+      "locked": false,
+      "name": "Label: Seed",
+      "opacity": 1,
+      "originMm": [
+        58.5,
+        102
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Seed"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_e_tau": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_e_tau",
+      "locked": false,
+      "name": "Label: p-Tau",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        102
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#8A2E62",
+          "italic": false,
+          "text": "p-Tau"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_foot",
+      "locked": false,
+      "name": "Label: Axonal collapse drives B",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        139
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Axonal collapse drives Braak trans-synaptic spread"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l1",
+      "locked": false,
+      "name": "Label: Healthy MT",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        119.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Healthy MT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l2",
+      "locked": false,
+      "name": "Label: PHF / NFT",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        119.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#8A2E62",
+          "italic": false,
+          "text": "PHF / NFT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_l3",
+      "locked": false,
+      "name": "Label: Braak spread",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        119.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A84400",
+          "italic": false,
+          "text": "Braak spread"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_mt": {
+      "creditIds": [
+        "fs_ed_org_cyto_tau_mt_stabilizer"
+      ],
+      "iconId": "fs_ed_org_cyto_tau_mt_stabilizer",
+      "id": "c_mt",
+      "locked": false,
+      "name": "Tau-stabilized microtubule",
+      "opacity": 1,
+      "originMm": [
+        8,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "c_nft": {
+      "creditIds": [
+        "fs_ed_neu_neurofibrillary_tau_tangle"
+      ],
+      "iconId": "fs_ed_neu_neurofibrillary_tau_tangle",
+      "id": "c_nft",
+      "locked": false,
+      "name": "Hyperphosphorylated tau fibril",
+      "opacity": 1,
+      "originMm": [
+        36,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "c_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1",
+      "locked": false,
+      "name": "Label: Tau-bound",
+      "opacity": 1,
+      "originMm": [
+        16.5,
+        125
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Tau-bound"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2",
+      "locked": false,
+      "name": "Label: MT collapse",
+      "opacity": 1,
+      "originMm": [
+        44.5,
+        125
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "MT collapse"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3",
+      "locked": false,
+      "name": "Label: Synaptic hop",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        125
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Synaptic hop"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_spread": {
+      "creditIds": [
+        "fs_ed_neu_tau_prion_like_transsynaptic_spread"
+      ],
+      "iconId": "fs_ed_neu_tau_prion_like_transsynaptic_spread",
+      "id": "c_spread",
+      "locked": false,
+      "name": "Trans-synaptic tau spread",
+      "opacity": 1,
+      "originMm": [
+        64,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Trans-synaptic tau sprea",
+      "opacity": 1,
+      "originMm": [
+        12.5,
+        81.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Trans-synaptic tau spread & MT collapse"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_bar_ab_c": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 27.3,
+      "id": "d_bar_ab_c",
+      "kind": "rect",
+      "locked": false,
+      "name": "ab placebo",
+      "opacity": 1,
+      "originMm": [
+        113.5,
+        101.7
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.8
+    },
+    "d_bar_ab_m": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 7.35,
+      "id": "d_bar_ab_m",
+      "kind": "rect",
+      "locked": false,
+      "name": "ab mAb",
+      "opacity": 1,
+      "originMm": [
+        120.1,
+        121.65
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.8
+    },
+    "d_bar_sv2a_c": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 21.7,
+      "id": "d_bar_sv2a_c",
+      "kind": "rect",
+      "locked": false,
+      "name": "sv2a placebo",
+      "opacity": 1,
+      "originMm": [
+        151.5,
+        107.3
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.8
+    },
+    "d_bar_sv2a_m": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 29.4,
+      "id": "d_bar_sv2a_m",
+      "kind": "rect",
+      "locked": false,
+      "name": "sv2a mAb",
+      "opacity": 1,
+      "originMm": [
+        158.1,
+        99.6
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.8
+    },
+    "d_bar_tau_c": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 32.2,
+      "id": "d_bar_tau_c",
+      "kind": "rect",
+      "locked": false,
+      "name": "tau placebo",
+      "opacity": 1,
+      "originMm": [
+        132.5,
+        96.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.8
+    },
+    "d_bar_tau_m": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 18.9,
+      "id": "d_bar_tau_m",
+      "kind": "rect",
+      "locked": false,
+      "name": "tau mAb",
+      "opacity": 1,
+      "originMm": [
+        139.1,
+        110.1
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 5.8
+    },
+    "d_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_foot",
+      "locked": false,
+      "name": "Label: Biomarker index (% max; ",
+      "opacity": 1,
+      "originMm": [
+        137.5,
+        141.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Biomarker index (% max; 18-mo readout)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_grid_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_grid_50",
+      "kind": "line",
+      "locked": false,
+      "name": "50% gridline",
+      "opacity": 1,
+      "originMm": [
+        109,
+        111.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokeDash": "dashed",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 57
+    },
+    "d_leg_c": {
+      "creditIds": [],
+      "fill": "#94A3B8",
+      "heightMm": 2,
+      "id": "d_leg_c",
+      "kind": "rect",
+      "locked": false,
+      "name": "Placebo swatch",
+      "opacity": 1,
+      "originMm": [
+        110,
+        86.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#475569",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_leg_ct": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_ct",
+      "locked": false,
+      "name": "Label: Placebo",
+      "opacity": 1,
+      "originMm": [
+        115.2,
+        88.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "Placebo"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_leg_m": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 2,
+      "id": "d_leg_m",
+      "kind": "rect",
+      "locked": false,
+      "name": "Anti-Abeta mAb swatch",
+      "opacity": 1,
+      "originMm": [
+        136,
+        86.2
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 3.8
+    },
+    "d_leg_mt": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_leg_mt",
+      "locked": false,
+      "name": "Label: Anti-Aβ mAb",
+      "opacity": 1,
+      "originMm": [
+        141.2,
+        88.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Anti-Aβ mAb"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mab": {
+      "creditIds": [
+        "fs_ed_str_igg1_monoclonal_antibody"
+      ],
+      "iconId": "fs_ed_str_igg1_monoclonal_antibody",
+      "id": "d_mab",
+      "locked": false,
+      "name": "Anti-Abeta IgG1 mAb",
+      "opacity": 1,
+      "originMm": [
+        91.5,
+        88.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 11.5
+    },
+    "d_mab_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_mab_lbl",
+      "locked": false,
+      "name": "Label: Anti-Aβ",
+      "opacity": 1,
+      "originMm": [
+        97.25,
+        105
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005282",
+          "italic": false,
+          "text": "Anti-Aβ"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_mab_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_mab_sub",
+      "locked": false,
+      "name": "Label: IgG1",
+      "opacity": 1,
+      "originMm": [
+        97.25,
+        110
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "IgG1"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_plot_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 35,
+      "id": "d_plot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Biomarker plot frame",
+      "opacity": 1,
+      "originMm": [
+        109,
+        94
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 57
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Anti-Aβ mAb biomarker re",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        81.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Anti-Aβ mAb biomarker response"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "d_xaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Biomarker x-axis",
+      "opacity": 1,
+      "originMm": [
+        109,
+        129
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 57
+    },
+    "d_xl_ab": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_ab",
+      "locked": false,
+      "name": "Label: Aβ PET",
+      "opacity": 1,
+      "originMm": [
+        119.7,
+        134.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Aβ PET"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl_sv2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_sv2",
+      "locked": false,
+      "name": "Label: SV2A",
+      "opacity": 1,
+      "originMm": [
+        157.7,
+        134.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "SV2A"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_xl_tau": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_xl_tau",
+      "locked": false,
+      "name": "Label: p-Tau217",
+      "opacity": 1,
+      "originMm": [
+        138.7,
+        134.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#111827",
+          "italic": false,
+          "text": "p-Tau217"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yaxis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 35,
+      "id": "d_yaxis",
+      "kind": "line",
+      "locked": false,
+      "name": "Biomarker y-axis",
+      "opacity": 1,
+      "originMm": [
+        109,
+        94
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.8,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "d_yt_0": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_0",
+      "locked": false,
+      "name": "Label: 0",
+      "opacity": 1,
+      "originMm": [
+        107.8,
+        129.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_100": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_100",
+      "locked": false,
+      "name": "Label: 100",
+      "opacity": 1,
+      "originMm": [
+        107.8,
+        95.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_yt_50": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_yt_50",
+      "locked": false,
+      "name": "Label: 50",
+      "opacity": 1,
+      "originMm": [
+        107.8,
+        112.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_homeo",
+        "a_stage1",
+        "a_stage2",
+        "a_c1",
+        "a_c2",
+        "a_title",
+        "a_e_apoe",
+        "a_e_trem",
+        "a_l1",
+        "a_s1",
+        "a_l2",
+        "a_s2",
+        "a_l3",
+        "a_s3",
+        "a_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Microglial DAM transition",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 81,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg_top",
+        "b_bg_bot",
+        "b_plaque",
+        "b_bar",
+        "b_c1q",
+        "b_prune",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_title",
+        "b_e_bar",
+        "b_e_cr3",
+        "b_l_plq",
+        "b_l_bar",
+        "b_l_c1q",
+        "b_l_prn"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Plaque compaction vs pruning",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 81,
+          "x": 89,
+          "y": 4
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_mt",
+        "c_nft",
+        "c_spread",
+        "c_c1",
+        "c_c2",
+        "c_title",
+        "c_e_tau",
+        "c_e_seed",
+        "c_l1",
+        "c_s1",
+        "c_l2",
+        "c_s2",
+        "c_l3",
+        "c_s3",
+        "c_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Tau spreading and MT collapse",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 81,
+          "x": 4,
+          "y": 77
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_mab",
+        "d_plot_bg",
+        "d_grid_50",
+        "d_xaxis",
+        "d_yaxis",
+        "d_bar_ab_c",
+        "d_bar_ab_m",
+        "d_bar_tau_c",
+        "d_bar_tau_m",
+        "d_bar_sv2a_c",
+        "d_bar_sv2a_m",
+        "d_leg_c",
+        "d_leg_m",
+        "d_title",
+        "d_mab_lbl",
+        "d_mab_sub",
+        "d_leg_ct",
+        "d_leg_mt",
+        "d_yt_100",
+        "d_yt_50",
+        "d_yt_0",
+        "d_xl_ab",
+        "d_xl_tau",
+        "d_xl_sv2",
+        "d_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Therapeutic antibody biomarkers",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 69,
+          "w": 81,
+          "x": 89,
+          "y": 77
+        },
+        "labelPt": 12,
+        "letter": "D",
+        "offsetMm": [
+          0,
+          4
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Microglial TREM2/APOE Transition, Amyloid-Beta Pruning, Tau Spreading & Therapeutic Clearance"
+}

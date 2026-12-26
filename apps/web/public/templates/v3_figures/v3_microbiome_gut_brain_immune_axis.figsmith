@@ -1,0 +1,3323 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 154,
+    "unit": "mm",
+    "widthMm": 174
+  },
+  "attribution": {
+    "fs_ed_cv_org_gut_microbiome_mucus": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cv_org_gut_microbiome_mucus",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Colonic bilayer mucus & microbiota by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "81bb45f77bcf8b7585310d84291680f6dfd72afeb9494e35009457c1265f5c0b",
+      "sha256_raw": "5188e20b0736d6c9599bff34c2b539640477980110207dbe2122f3756e904911",
+      "sha256_verbatim": "81bb45f77bcf8b7585310d84291680f6dfd72afeb9494e35009457c1265f5c0b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "colon",
+        "commensals",
+        "microbiome",
+        "mucus"
+      ],
+      "title": "Colonic bilayer mucus & microbiota",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_colon_fermentation_bioreactor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_colon_fermentation_bioreactor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Proximal Colon Microbial Fermentation Zone by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3ae564adcb9fa85e6470d228ad0dabd3cea0b8b0e9a5d7dd0ca31c5f3ae5be1b",
+      "sha256_raw": "839f9bb9ea0aef9fb5a016b37c88bb34419afc3572e82abdc819912105d61fa5",
+      "sha256_verbatim": "3ae564adcb9fa85e6470d228ad0dabd3cea0b8b0e9a5d7dd0ca31c5f3ae5be1b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "UBERON:0001156",
+        "cecum",
+        "fermentation",
+        "gastroenterology",
+        "gi_tract"
+      ],
+      "title": "Proximal Colon Microbial Fermentation Zone",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_eec_neuropod_vagal_synapse": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_eec_neuropod_vagal_synapse",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Neuropod Cell Glutamatergic Vagal Synapse by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "4a9b5be6ea09eb0a80b2445cf89165d350cbb5e6d02b09fc15b7bfe8a536c4da",
+      "sha256_raw": "fd8bbe2ca181b6b36d1f006d691c4affd4d61d40cff2ed77ed5ffacc2f1603ba",
+      "sha256_verbatim": "4a9b5be6ea09eb0a80b2445cf89165d350cbb5e6d02b09fc15b7bfe8a536c4da",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000164",
+        "gastroenterology",
+        "gi_tract",
+        "glutamate",
+        "neuropod",
+        "vagus"
+      ],
+      "title": "Neuropod Cell Glutamatergic Vagal Synapse",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_enterocyte_tight_junction_seal": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_enterocyte_tight_junction_seal",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apical Claudin-Occludin-ZO1 Tight Junction by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "61be25ebdd9e4a403b3372afe5066e7c164e463afcc132bdacd87e9cf0e745ec",
+      "sha256_raw": "81dbfb37626304e18d746cf3bc9969000afe7682d157b0bcb3cfd56e916b040d",
+      "sha256_verbatim": "61be25ebdd9e4a403b3372afe5066e7c164e463afcc132bdacd87e9cf0e745ec",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0070160",
+        "claudin",
+        "gastroenterology",
+        "gi_tract",
+        "tight_junction",
+        "zo1"
+      ],
+      "title": "Apical Claudin-Occludin-ZO1 Tight Junction",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_goblet_cell_compound_exocytosis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_goblet_cell_compound_exocytosis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Goblet Cell Compound Mucin Exocytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "728c2a8c5b040df6961d1b493e1f83d6dd46a16ea14991097829de3d3a834bb0",
+      "sha256_raw": "49b85c416b882c5bf3bf5c3a16efb3bb8bc058171525e982bfd9320515e4483b",
+      "sha256_verbatim": "728c2a8c5b040df6961d1b493e1f83d6dd46a16ea14991097829de3d3a834bb0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0070254",
+        "exocytosis",
+        "gastroenterology",
+        "gi_tract",
+        "mucin"
+      ],
+      "title": "Goblet Cell Compound Mucin Exocytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_gut_brain_bidirectional_vagus": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_gut_brain_bidirectional_vagus",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Bidirectional Gut-Brain Vagal Axis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "2c5c44bfb13b25f12e76ef374962edb2b800872e74a901bbd8d4edc68539fdfe",
+      "sha256_raw": "cdd6975e4696da43ee436a5c06e18924891d3c3ce9c0dfde5f92545b9f0d7c29",
+      "sha256_verbatim": "2c5c44bfb13b25f12e76ef374962edb2b800872e74a901bbd8d4edc68539fdfe",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "UBERON:0001759",
+        "gastroenterology",
+        "gi_tract",
+        "gut_brain_axis",
+        "vagus"
+      ],
+      "title": "Bidirectional Gut-Brain Vagal Axis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_gut_brain_microglia_scfa": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_gut_brain_microglia_scfa",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Microbial SCFA Maturation of CNS Microglia by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f3762bebdefdaea0c1c465984447b3fb5ece0a25a40c8a4f07ca598bb507141d",
+      "sha256_raw": "bd9f6c515566e940b36465d4dcb64cfd7020436cfd3ed7fb445b68bf9c78ba4a",
+      "sha256_verbatim": "f3762bebdefdaea0c1c465984447b3fb5ece0a25a40c8a4f07ca598bb507141d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000129",
+        "gastroenterology",
+        "gi_tract",
+        "microglia",
+        "scfa"
+      ],
+      "title": "Microbial SCFA Maturation of CNS Microglia",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_mucosal_il22_stat3_reg3": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_mucosal_il22_stat3_reg3",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "IL-22R Epithelial STAT3 Antimicrobial Program by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "d72c4cd7c1665564c28c4363ac81b80b5c73d9f7cedae735b60865a777c1a928",
+      "sha256_raw": "5f521d303941be884a331f14bacad31306886e5c572ae9a5d4851e7a28ffaa88",
+      "sha256_verbatim": "d72c4cd7c1665564c28c4363ac81b80b5c73d9f7cedae735b60865a777c1a928",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0007259",
+        "gastroenterology",
+        "gi_tract",
+        "il22r",
+        "stat3"
+      ],
+      "title": "IL-22R Epithelial STAT3 Antimicrobial Program",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_mucosal_ilc3_il22_barrier": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_mucosal_ilc3_il22_barrier",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "RORgt+ ILC3 IL-22 Epithelial Barrier Repair by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "ddc8241b6892241ec06d486e27167a6f4ae4d6f1e972b5207c79b834d340bdc3",
+      "sha256_raw": "2c3efa30443f24b9f6e7a050bf0afa22b71f59a7e0e0d74eaa8764b57d18ec89",
+      "sha256_verbatim": "ddc8241b6892241ec06d486e27167a6f4ae4d6f1e972b5207c79b834d340bdc3",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0001071",
+        "gastroenterology",
+        "gi_tract",
+        "il22",
+        "ilc3",
+        "rorgt"
+      ],
+      "title": "RORgt+ ILC3 IL-22 Epithelial Barrier Repair",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_mucosal_th17_treg_balance": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_mucosal_th17_treg_balance",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Lamina Propria Th17 vs. Treg Homeostasis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "45ac25d93a69c957a05a9921eafef5ae73be6e2fff6cc81a7433c4ef08f0c9aa",
+      "sha256_raw": "95fdebaaa91f5bb6c4e25d8c784c5badc112920b91a1216b5c680308226964a5",
+      "sha256_verbatim": "45ac25d93a69c957a05a9921eafef5ae73be6e2fff6cc81a7433c4ef08f0c9aa",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002682",
+        "balance",
+        "gastroenterology",
+        "gi_tract",
+        "th17_treg"
+      ],
+      "title": "Lamina Propria Th17 vs. Treg Homeostasis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_mucosal_treg_rorgt_microbiota": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_mucosal_treg_rorgt_microbiota",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Microbiota-Induced RORgt+ Foxp3+ Colonic Treg by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "294d149f1fe03b3ad854c88b602862f604e6696b8478a43208cdb50c877c6403",
+      "sha256_raw": "8e1dafd9f504ef64eccc74c1de8624c3622333ad6803386558964137cbe2a452",
+      "sha256_verbatim": "294d149f1fe03b3ad854c88b602862f604e6696b8478a43208cdb50c877c6403",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000815",
+        "foxp3",
+        "gastroenterology",
+        "gi_tract",
+        "ptreg",
+        "rorgt"
+      ],
+      "title": "Microbiota-Induced RORgt+ Foxp3+ Colonic Treg",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_paneth_alpha_defensin_release": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_paneth_alpha_defensin_release",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Paneth Cell Alpha-Defensin Granule Secretion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "048b2b115a58e9280e42122da52d50488c8701ec509fe61149d1f61f75175c92",
+      "sha256_raw": "80a691db075dd05c24ec2d5cf2f0c9ce867bb284cf633cf1af864acbe835a910",
+      "sha256_verbatim": "048b2b115a58e9280e42122da52d50488c8701ec509fe61149d1f61f75175c92",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000510",
+        "alpha_defensin",
+        "gastroenterology",
+        "gi_tract",
+        "hd5",
+        "hd6"
+      ],
+      "title": "Paneth Cell Alpha-Defensin Granule Secretion",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_scfa_butyrate_c4_axis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_scfa_butyrate_c4_axis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Fiber to Butyrate C4 Colonocyte Axis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f8c8b4a33a1758cf9ad2b2999827eff7da25a0f4bd2c12dd41ccc11233880d77",
+      "sha256_raw": "cf91febbace54e46d57b2619ce9332c72349700655b4e8f13f1de46a4eb422a6",
+      "sha256_verbatim": "f8c8b4a33a1758cf9ad2b2999827eff7da25a0f4bd2c12dd41ccc11233880d77",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:17968",
+        "butyrate",
+        "fiber",
+        "gastroenterology",
+        "gi_tract",
+        "scfa"
+      ],
+      "title": "Fiber to Butyrate C4 Colonocyte Axis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_scfa_portal_liver_propionate": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_scfa_portal_liver_propionate",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Portal Vein Propionate Delivery to Hepatocytes by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7ee10639f5ee82e9ff7dcffb744a6f9010f01275baf6fbddb7e2d40581298243",
+      "sha256_raw": "7e8d1270a45dd9da740e081e44e2b152554297735c497f081264de0f829fcd19",
+      "sha256_verbatim": "7ee10639f5ee82e9ff7dcffb744a6f9010f01275baf6fbddb7e2d40581298243",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:17272",
+        "gastroenterology",
+        "gi_tract",
+        "portal_vein",
+        "propionate"
+      ],
+      "title": "Portal Vein Propionate Delivery to Hepatocytes",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_siga_plasma_pigr_transcytosis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_siga_plasma_pigr_transcytosis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Lamina Propria Plasma Cell and sIgA pIgR Transcytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7aa30f9e521bcbe416a08112d09dff4bb590986c20d537150e2c0a1b4ee00260",
+      "sha256_raw": "d575fd0451783fcd32cad6ee7645c387d3f468419167f89d062fd24b5ab24d04",
+      "sha256_verbatim": "7aa30f9e521bcbe416a08112d09dff4bb590986c20d537150e2c0a1b4ee00260",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0001981",
+        "gastroenterology",
+        "gi_tract",
+        "pigr",
+        "plasma_cell",
+        "siga"
+      ],
+      "title": "Lamina Propria Plasma Cell and sIgA pIgR Transcytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_gas2_trp_ahr_indole_axis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_gas2_trp_ahr_indole_axis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Microbial Tryptophan-Indole-AhR Epithelial Axis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bbacd084f36dab48aab09213db3f79e41bd7137320b2979438c42a2df9f8f2ea",
+      "sha256_raw": "15c25a2cc059cb1935ea5dfa54b11e015d30333c58dfd12b7317e074d3e00d13",
+      "sha256_verbatim": "bbacd084f36dab48aab09213db3f79e41bd7137320b2979438c42a2df9f8f2ea",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CHEBI:16828",
+        "ahr",
+        "gastroenterology",
+        "gi_tract",
+        "indole",
+        "tryptophan"
+      ],
+      "title": "Microbial Tryptophan-Indole-AhR Epithelial Axis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_651": {
+      "author": "Alexander Stewart",
+      "id": "niaid_651",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 29.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 105.5
+        },
+        {
+          "name": "west",
+          "x": 7.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 121.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 7.5,
+          "y": 13.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 120.5,
+          "y": 114.5
+        }
+      ],
+      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
+      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_757": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_757",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 156B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 23.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 78.5
+        },
+        {
+          "name": "west",
+          "x": 56.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 93.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 48.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 80.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "f1f527186eca9a7f3f270b096b3f74a918d07a60b353b4e7056b504b16f8eb7f",
+      "sha256_raw": "1da5e369cab2f278979d19387466d4c7470f8dbf5c81c64fe76ec4a28cfeeb2e",
+      "sha256_verbatim": "f1f527186eca9a7f3f270b096b3f74a918d07a60b353b4e7056b504b16f8eb7f",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/757",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "documentId": "v3_microbiome_gut_brain_immune_axis",
+  "journalPreset": "cell-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Cell Host & Microbe Plate",
+      "roots": [
+        "hdr_bg",
+        "hdr_title",
+        "hdr_sub",
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 65,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Frame",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        16
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80.5
+    },
+    "a_c1": {
+      "badge": "Fiber",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_mucus",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_ferm",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "badge": "C2-C4",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ferm",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_scfa",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "badge": "Trp",
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_ferm",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_trp",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_ferm": {
+      "creditIds": [
+        "fs_ed_gas2_colon_fermentation_bioreactor"
+      ],
+      "iconId": "fs_ed_gas2_colon_fermentation_bioreactor",
+      "id": "a_ferm",
+      "locked": false,
+      "name": "Fiber Fermentation Consortium",
+      "opacity": 1,
+      "originMm": [
+        36.5,
+        27.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot3",
+      "heightMm": 0.55,
+      "id": "a_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel A Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        6,
+        23.2
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77.5
+    },
+    "a_lbl_c1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_c1",
+      "locked": false,
+      "name": "Label: Fiber",
+      "opacity": 1,
+      "originMm": [
+        29.8,
+        32
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Fiber"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_c2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_c2",
+      "locked": false,
+      "name": "Label: C2–C4",
+      "opacity": 1,
+      "originMm": [
+        57.8,
+        32
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "C2–C4"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lbl_c3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_lbl_c3",
+      "locked": false,
+      "name": "Label: Trp",
+      "opacity": 1,
+      "originMm": [
+        59.5,
+        49.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Trp"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_m1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_m1",
+      "locked": false,
+      "name": "Label: Microbial Metabolites",
+      "opacity": 1,
+      "originMm": [
+        29.5,
+        61.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Microbial Metabolites"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_m2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_m2",
+      "locked": false,
+      "name": "Label: Butyrate fuels colonocyt",
+      "opacity": 1,
+      "originMm": [
+        29.5,
+        66.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Butyrate fuels colonocytes;"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_m3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_m3",
+      "locked": false,
+      "name": "Label: Indoles activate mucosal",
+      "opacity": 1,
+      "originMm": [
+        29.5,
+        72.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Indoles activate mucosal AhR."
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_met_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 21,
+      "id": "a_met_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Metabolite Output Box",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        56
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot3",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 44
+    },
+    "a_mucus": {
+      "creditIds": [
+        "fs_ed_cv_org_gut_microbiome_mucus"
+      ],
+      "iconId": "fs_ed_cv_org_gut_microbiome_mucus",
+      "id": "a_mucus",
+      "locked": false,
+      "name": "Colonic Mucus Bilayer",
+      "opacity": 1,
+      "originMm": [
+        9,
+        27.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_scfa": {
+      "creditIds": [
+        "fs_ed_gas2_scfa_butyrate_c4_axis"
+      ],
+      "iconId": "fs_ed_gas2_scfa_butyrate_c4_axis",
+      "id": "a_scfa",
+      "locked": false,
+      "name": "SCFAs (Butyrate/Propionate/Acetate)",
+      "opacity": 1,
+      "originMm": [
+        65,
+        27.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t1",
+      "locked": false,
+      "name": "Label: Mucus Bilayer",
+      "opacity": 1,
+      "originMm": [
+        16,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Mucus Bilayer"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t2",
+      "locked": false,
+      "name": "Label: Commensals",
+      "opacity": 1,
+      "originMm": [
+        43.5,
+        47
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Commensals"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t3",
+      "locked": false,
+      "name": "Label: SCFAs (C2–C4)",
+      "opacity": 1,
+      "originMm": [
+        72,
+        46.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "SCFAs (C2–C4)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "a_t4",
+      "locked": false,
+      "name": "Label: Indole-AhR",
+      "opacity": 1,
+      "originMm": [
+        72,
+        73
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Indole-AhR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Mucus Bilayer, SCFAs & I",
+      "opacity": 1,
+      "originMm": [
+        13,
+        21.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Mucus Bilayer, SCFAs & Indoles"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_trp": {
+      "creditIds": [
+        "fs_ed_gas2_trp_ahr_indole_axis"
+      ],
+      "iconId": "fs_ed_gas2_trp_ahr_indole_axis",
+      "id": "a_trp",
+      "locked": false,
+      "name": "Tryptophan Indoles (AhR Ligands)",
+      "opacity": 1,
+      "originMm": [
+        65,
+        54
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 65,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Frame",
+      "opacity": 1,
+      "originMm": [
+        89,
+        16
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80.5
+    },
+    "b_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_goblet",
+        "port": "east"
+      },
+      "id": "b_c1",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "b_tj",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_paneth",
+        "port": "west"
+      },
+      "id": "b_c2",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "b_tj",
+        "port": "east"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_c3": {
+      "badge": "pIgR",
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_rec_pigr",
+        "port": "north"
+      },
+      "id": "b_c3",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_siga",
+        "port": "south"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_epi_mem": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 9,
+          "iconId": "b_rec_ffar",
+          "side": "left",
+          "t": 0.29
+        },
+        {
+          "gapMm": 9,
+          "iconId": "b_rec_pigr",
+          "side": "left",
+          "t": 0.91
+        }
+      ],
+      "head": "slot1",
+      "headRadiusMm": 0.5,
+      "id": "b_epi_mem",
+      "locked": false,
+      "name": "Colonic Epithelial Bilayer",
+      "opacity": 1,
+      "originMm": [
+        93,
+        55.5
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.3,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              23.76,
+              0
+            ],
+            "c2": [
+              48.24,
+              0
+            ],
+            "end": [
+              72,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "slot4",
+      "thicknessMm": 3.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "b_goblet": {
+      "creditIds": [
+        "fs_ed_gas2_goblet_cell_compound_exocytosis"
+      ],
+      "iconId": "fs_ed_gas2_goblet_cell_compound_exocytosis",
+      "id": "b_goblet",
+      "locked": false,
+      "name": "Goblet Cell (MUC2)",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        26.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot1",
+      "heightMm": 0.55,
+      "id": "b_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel B Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        90.5,
+        23.2
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77.5
+    },
+    "b_paneth": {
+      "creditIds": [
+        "fs_ed_gas2_paneth_alpha_defensin_release"
+      ],
+      "iconId": "fs_ed_gas2_paneth_alpha_defensin_release",
+      "id": "b_paneth",
+      "locked": false,
+      "name": "Paneth Cell (Defensins)",
+      "opacity": 1,
+      "originMm": [
+        134.5,
+        26.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_rec_ffar": {
+      "creditIds": [
+        "niaid_757"
+      ],
+      "iconId": "niaid_757",
+      "id": "b_rec_ffar",
+      "locked": false,
+      "name": "FFAR2/3 SCFA Receptor",
+      "opacity": 1,
+      "originMm": [
+        109,
+        50.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_rec_pigr": {
+      "creditIds": [
+        "niaid_651"
+      ],
+      "iconId": "niaid_651",
+      "id": "b_rec_pigr",
+      "locked": false,
+      "name": "pIgR Polymeric Ig Receptor",
+      "opacity": 1,
+      "originMm": [
+        154,
+        50.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 10
+    },
+    "b_siga": {
+      "creditIds": [
+        "fs_ed_gas2_siga_plasma_pigr_transcytosis"
+      ],
+      "iconId": "fs_ed_gas2_siga_plasma_pigr_transcytosis",
+      "id": "b_siga",
+      "locked": false,
+      "name": "sIgA Transcytosis",
+      "opacity": 1,
+      "originMm": [
+        152.5,
+        26.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "b_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_sub",
+      "locked": false,
+      "name": "Label: Apical barrier seals lum",
+      "opacity": 1,
+      "originMm": [
+        129.2,
+        75.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Apical barrier seals lumen while transcytosing dimeric sIgA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t_ffar": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t_ffar",
+      "locked": false,
+      "name": "Label: FFAR2/3 + EEC signaling",
+      "opacity": 1,
+      "originMm": [
+        114,
+        66
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "FFAR2/3 + EEC signaling"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t_gob": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t_gob",
+      "locked": false,
+      "name": "Label: Goblet",
+      "opacity": 1,
+      "originMm": [
+        100,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Goblet"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t_pan": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t_pan",
+      "locked": false,
+      "name": "Label: Paneth",
+      "opacity": 1,
+      "originMm": [
+        141,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Paneth"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t_pigr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t_pigr",
+      "locked": false,
+      "name": "Label: pIgR",
+      "opacity": 1,
+      "originMm": [
+        159,
+        66
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "pIgR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t_siga": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t_siga",
+      "locked": false,
+      "name": "Label: sIgA",
+      "opacity": 1,
+      "originMm": [
+        156.8,
+        45.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "sIgA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_t_tj": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_t_tj",
+      "locked": false,
+      "name": "Label: Tight Jxn",
+      "opacity": 1,
+      "originMm": [
+        120.5,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Tight Jxn"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Epithelium, Tight Juncti",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        21.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Epithelium, Tight Junctions & sIgA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_tj": {
+      "creditIds": [
+        "fs_ed_gas2_enterocyte_tight_junction_seal"
+      ],
+      "iconId": "fs_ed_gas2_enterocyte_tight_junction_seal",
+      "id": "b_tj",
+      "locked": false,
+      "name": "Claudin-Occludin Tight Junction",
+      "opacity": 1,
+      "originMm": [
+        114,
+        26.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "c_bal": {
+      "creditIds": [
+        "fs_ed_gas2_mucosal_th17_treg_balance"
+      ],
+      "iconId": "fs_ed_gas2_mucosal_th17_treg_balance",
+      "id": "c_bal",
+      "locked": false,
+      "name": "Treg / Th17 Balance",
+      "opacity": 1,
+      "originMm": [
+        38,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 65,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Frame",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        85
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80.5
+    },
+    "c_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot2",
+      "heightMm": 0.55,
+      "id": "c_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel C Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        6,
+        92.2
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77.5
+    },
+    "c_ilc3": {
+      "creditIds": [
+        "fs_ed_gas2_mucosal_ilc3_il22_barrier"
+      ],
+      "iconId": "fs_ed_gas2_mucosal_ilc3_il22_barrier",
+      "id": "c_ilc3",
+      "locked": false,
+      "name": "RORgt+ ILC3",
+      "opacity": 1,
+      "originMm": [
+        9,
+        123.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "c_k1": {
+      "badge": "IL-10",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_treg",
+        "port": "east"
+      },
+      "id": "c_k1",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_bal",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_k2": {
+      "badge": "IL-22",
+      "creditIds": [],
+      "from": {
+        "nodeId": "c_ilc3",
+        "port": "east"
+      },
+      "id": "c_k2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot3",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "c_stat3",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "c_lbl_k1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_k1",
+      "locked": false,
+      "name": "Label: IL-10",
+      "opacity": 1,
+      "originMm": [
+        30.8,
+        101.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "IL-10"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_lbl_k2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_lbl_k2",
+      "locked": false,
+      "name": "Label: IL-22",
+      "opacity": 1,
+      "originMm": [
+        30.8,
+        128.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "IL-22"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s1",
+      "locked": false,
+      "name": "Label: Tolerance",
+      "opacity": 1,
+      "originMm": [
+        70.2,
+        105
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Tolerance"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s2",
+      "locked": false,
+      "name": "Label: Butyrate",
+      "opacity": 1,
+      "originMm": [
+        70.2,
+        111.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Butyrate"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s3",
+      "locked": false,
+      "name": "Label: HDACi → Treg",
+      "opacity": 1,
+      "originMm": [
+        70.2,
+        117
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "HDACi → Treg"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s4",
+      "locked": false,
+      "name": "Label: Barrier",
+      "opacity": 1,
+      "originMm": [
+        70.2,
+        126.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Barrier"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s5": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s5",
+      "locked": false,
+      "name": "Label: IL-22 → AMP",
+      "opacity": 1,
+      "originMm": [
+        70.2,
+        132.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "IL-22 → AMP"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_s6": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_s6",
+      "locked": false,
+      "name": "Label: & MUC2 repair",
+      "opacity": 1,
+      "originMm": [
+        70.2,
+        138
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "& MUC2 repair"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_stat3": {
+      "creditIds": [
+        "fs_ed_gas2_mucosal_il22_stat3_reg3"
+      ],
+      "iconId": "fs_ed_gas2_mucosal_il22_stat3_reg3",
+      "id": "c_stat3",
+      "locked": false,
+      "name": "IL-22R STAT3 Barrier Repair",
+      "opacity": 1,
+      "originMm": [
+        38,
+        123.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "c_sum_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 45.5,
+      "id": "c_sum_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Mucosal Homeostasis Summary",
+      "opacity": 1,
+      "originMm": [
+        58,
+        96.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "slot2",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 24.5
+    },
+    "c_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t1",
+      "locked": false,
+      "name": "Label: Foxp3+ Treg",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        116
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Foxp3"
+        },
+        {
+          "baseline": "super",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "+"
+        },
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": " Treg"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t2",
+      "locked": false,
+      "name": "Label: Treg / Th17",
+      "opacity": 1,
+      "originMm": [
+        45.2,
+        116
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Treg / Th17"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t3",
+      "locked": false,
+      "name": "Label: ILC3 (AhR)",
+      "opacity": 1,
+      "originMm": [
+        16.2,
+        143
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "ILC3 (AhR)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_t4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "c_t4",
+      "locked": false,
+      "name": "Label: STAT3 / RegIIIγ",
+      "opacity": 1,
+      "originMm": [
+        45.2,
+        143
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "STAT3 / RegIIIγ"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Lamina Propria Treg / Th",
+      "opacity": 1,
+      "originMm": [
+        13,
+        90.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Lamina Propria Treg / Th17 & ILC3"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_treg": {
+      "creditIds": [
+        "fs_ed_gas2_mucosal_treg_rorgt_microbiota"
+      ],
+      "iconId": "fs_ed_gas2_mucosal_treg_rorgt_microbiota",
+      "id": "c_treg",
+      "locked": false,
+      "name": "RORgt+ Foxp3+ Treg",
+      "opacity": 1,
+      "originMm": [
+        9,
+        96.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "d_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 65,
+      "id": "d_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Frame",
+      "opacity": 1,
+      "originMm": [
+        89,
+        85
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 80.5
+    },
+    "d_brain": {
+      "creditIds": [
+        "fs_ed_gas2_gut_brain_microglia_scfa"
+      ],
+      "iconId": "fs_ed_gas2_gut_brain_microglia_scfa",
+      "id": "d_brain",
+      "locked": false,
+      "name": "CNS Microglia & BBB Axis",
+      "opacity": 1,
+      "originMm": [
+        151,
+        107
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 15
+    },
+    "d_c1": {
+      "badge": "Vagal",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_eec",
+        "port": "east"
+      },
+      "id": "d_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_vagus",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c2": {
+      "badge": "Portal",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_eec",
+        "port": "east"
+      },
+      "id": "d_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot4",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_liver",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c3": {
+      "badge": "CNS",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_vagus",
+        "port": "east"
+      },
+      "id": "d_c3",
+      "kind": "bidirectional",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot6",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_brain",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_c4": {
+      "badge": "SCFAs",
+      "creditIds": [],
+      "from": {
+        "nodeId": "d_liver",
+        "port": "east"
+      },
+      "id": "d_c4",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "slot1",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "d_brain",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "d_eec": {
+      "creditIds": [
+        "fs_ed_gas2_eec_neuropod_vagal_synapse"
+      ],
+      "iconId": "fs_ed_gas2_eec_neuropod_vagal_synapse",
+      "id": "d_eec",
+      "locked": false,
+      "name": "EEC Neuropod Synapse",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        107
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "d_hdr_rule": {
+      "creditIds": [],
+      "fill": "slot4",
+      "heightMm": 0.55,
+      "id": "d_hdr_rule",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel D Header Rule",
+      "opacity": 0.85,
+      "originMm": [
+        90.5,
+        92.2
+      ],
+      "radiusMm": 0.25,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77.5
+    },
+    "d_lbl_c1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c1",
+      "locked": false,
+      "name": "Label: Vagal",
+      "opacity": 1,
+      "originMm": [
+        111,
+        102.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Vagal"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_c2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c2",
+      "locked": false,
+      "name": "Label: Portal",
+      "opacity": 1,
+      "originMm": [
+        110.5,
+        130
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Portal"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_c3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c3",
+      "locked": false,
+      "name": "Label: CNS",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        102.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "CNS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_lbl_c4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_lbl_c4",
+      "locked": false,
+      "name": "Label: SCFAs",
+      "opacity": 1,
+      "originMm": [
+        146.5,
+        131
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "SCFAs"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_liver": {
+      "creditIds": [
+        "fs_ed_gas2_scfa_portal_liver_propionate"
+      ],
+      "iconId": "fs_ed_gas2_scfa_portal_liver_propionate",
+      "id": "d_liver",
+      "locked": false,
+      "name": "Portal Vein & Liver Axis",
+      "opacity": 1,
+      "originMm": [
+        121,
+        123
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "d_t_brn": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_brn",
+      "locked": false,
+      "name": "Label: CNS Microglia",
+      "opacity": 1,
+      "originMm": [
+        158.5,
+        127.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "CNS Microglia"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t_eec": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_eec",
+      "locked": false,
+      "name": "Label: Neuropod",
+      "opacity": 1,
+      "originMm": [
+        100.7,
+        127
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Neuropod"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t_liv": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_liv",
+      "locked": false,
+      "name": "Label: Portal Liver",
+      "opacity": 1,
+      "originMm": [
+        128.2,
+        143
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Portal Liver"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_t_vag": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "d_t_vag",
+      "locked": false,
+      "name": "Label: Vagus Nerve",
+      "opacity": 1,
+      "originMm": [
+        128.2,
+        115
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Vagus Nerve"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "d_title",
+      "locked": false,
+      "name": "Label: Vagal, Portal Hepatic & ",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        90.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Vagal, Portal Hepatic & Neuroimmune Axis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "d_vagus": {
+      "creditIds": [
+        "fs_ed_gas2_gut_brain_bidirectional_vagus"
+      ],
+      "iconId": "fs_ed_gas2_gut_brain_bidirectional_vagus",
+      "id": "d_vagus",
+      "locked": false,
+      "name": "Bidirectional Vagus Nerve",
+      "opacity": 1,
+      "originMm": [
+        121,
+        95.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14.5
+    },
+    "hdr_bg": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 9.5,
+      "id": "hdr_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Header Band",
+      "opacity": 1,
+      "originMm": [
+        4.5,
+        4.5
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 165
+    },
+    "hdr_sub": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "hdr_sub",
+      "locked": false,
+      "name": "Label: Cell Host & Microbe 2-co",
+      "opacity": 1,
+      "originMm": [
+        7,
+        12.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": true,
+          "text": "Cell Host & Microbe 2-col: mucus fermentation, epithelial sIgA, Treg/Th17-ILC3 & vagal-portal axis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "hdr_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.5,
+      "id": "hdr_title",
+      "locked": false,
+      "name": "Label: Gut Microbiome–Host Barr",
+      "opacity": 1,
+      "originMm": [
+        7,
+        9
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Gut Microbiome–Host Barrier, Mucosal Immunity & Systemic Gut–Brain Axis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr_rule",
+        "a_title",
+        "a_mucus",
+        "a_ferm",
+        "a_scfa",
+        "a_trp",
+        "a_c1",
+        "a_c2",
+        "a_c3",
+        "a_lbl_c1",
+        "a_lbl_c2",
+        "a_lbl_c3",
+        "a_t1",
+        "a_t2",
+        "a_t3",
+        "a_t4",
+        "a_met_box",
+        "a_m1",
+        "a_m2",
+        "a_m3"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel A: Mucus Bilayer & Fermentation",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 65,
+          "w": 80.5,
+          "x": 4.5,
+          "y": 16
+        },
+        "labelPt": 12,
+        "letter": "A",
+        "offsetMm": [
+          1.8,
+          5.6
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr_rule",
+        "b_title",
+        "b_goblet",
+        "b_tj",
+        "b_paneth",
+        "b_siga",
+        "b_rec_ffar",
+        "b_rec_pigr",
+        "b_epi_mem",
+        "b_c1",
+        "b_c2",
+        "b_c3",
+        "b_t_gob",
+        "b_t_tj",
+        "b_t_pan",
+        "b_t_siga",
+        "b_t_ffar",
+        "b_t_pigr",
+        "b_sub"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel B: Epithelial Barrier & sIgA",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 65,
+          "w": 80.5,
+          "x": 89,
+          "y": 16
+        },
+        "labelPt": 12,
+        "letter": "B",
+        "offsetMm": [
+          1.8,
+          5.6
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr_rule",
+        "c_title",
+        "c_treg",
+        "c_bal",
+        "c_ilc3",
+        "c_stat3",
+        "c_k1",
+        "c_k2",
+        "c_lbl_k1",
+        "c_lbl_k2",
+        "c_t1",
+        "c_t2",
+        "c_t3",
+        "c_t4",
+        "c_sum_box",
+        "c_s1",
+        "c_s2",
+        "c_s3",
+        "c_s4",
+        "c_s5",
+        "c_s6"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel C: Lamina Propria Immunity",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 65,
+          "w": 80.5,
+          "x": 4.5,
+          "y": 85
+        },
+        "labelPt": 12,
+        "letter": "C",
+        "offsetMm": [
+          1.8,
+          5.6
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "d_bg",
+        "d_hdr_rule",
+        "d_title",
+        "d_eec",
+        "d_vagus",
+        "d_liver",
+        "d_brain",
+        "d_c1",
+        "d_c2",
+        "d_c3",
+        "d_c4",
+        "d_lbl_c1",
+        "d_lbl_c2",
+        "d_lbl_c3",
+        "d_lbl_c4",
+        "d_t_eec",
+        "d_t_vag",
+        "d_t_liv",
+        "d_t_brn"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel D: Systemic Gut-Liver-Brain Axis",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 65,
+          "w": 80.5,
+          "x": 89,
+          "y": 85
+        },
+        "labelPt": 12,
+        "letter": "D",
+        "offsetMm": [
+          1.8,
+          5.6
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Gut Microbiome–Mucosal Barrier, Lamina Propria Immunity & Gut–Brain–Liver Axis"
+}

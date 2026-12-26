@@ -1,0 +1,3203 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 156,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_apoptotic_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_apoptotic_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apoptotic cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "sha256_raw": "99b0711fe074f7d117c239905782c2181f3c76f4ab1c2ea8aca9ce2dc1171534",
+      "sha256_verbatim": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "apoptosis",
+        "blebs",
+        "caspase",
+        "death",
+        "fragmentation"
+      ],
+      "title": "Apoptotic cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_cd8_t_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cd8_t_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CD8 T cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "sha256_raw": "eaa53b73c806c7c1dd6445735c6a760470c1a62ac79b217c28d04d8f094244f6",
+      "sha256_verbatim": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CD8",
+        "CTL",
+        "cytotoxic",
+        "granules",
+        "lymphocyte"
+      ],
+      "title": "CD8 T cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_car_if_then_synthetic_notch": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_car_if_then_synthetic_notch",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "IF-THEN Synthetic Notch Transcriptional CAR by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "af636adc824f165bb08a4c3e57e12c5c33a832778fcc9798512e6a4a320d257b",
+      "sha256_raw": "4928bbffbcc0ea23309ffff530a8f7f45634631fc994bca7f0e81087e1cf1977",
+      "sha256_verbatim": "af636adc824f165bb08a4c3e57e12c5c33a832778fcc9798512e6a4a320d257b",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002418",
+        "NCIT:C137999",
+        "car",
+        "car-t",
+        "logic-gated-car",
+        "notch",
+        "synthetic",
+        "synthetic-immunology",
+        "then"
+      ],
+      "title": "IF-THEN Synthetic Notch Transcriptional CAR",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_car_not_gate_icar_pd1": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_car_not_gate_icar_pd1",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "NOT-Gate Inhibitory CAR (PD-1 ITIM) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "236dc8049289a9adf8ea576051d7f50e139cfb7241a055aa66344028e00dbaf5",
+      "sha256_raw": "fa1b3fe5c06304e083a7e7f3248b7703364346197474fa2b310641d87522ecf4",
+      "sha256_verbatim": "236dc8049289a9adf8ea576051d7f50e139cfb7241a055aa66344028e00dbaf5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002418",
+        "NCIT:C137999",
+        "car",
+        "car-t",
+        "gate",
+        "icar",
+        "logic-gated-car",
+        "not",
+        "synthetic-immunology"
+      ],
+      "title": "NOT-Gate Inhibitory CAR (PD-1 ITIM)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_car_t_fourth_gen_il18_armored": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_car_t_fourth_gen_il18_armored",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Fourth-Generation IL-18 Armored CAR-T by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "484dc0b73faaf681c78a7417b1bdb2319dd044a5798440e32f7418389f658bc9",
+      "sha256_raw": "f9dc5c2b3acdbe2837537e5271abab8acdd7067b4dae80cc3834d0ad05c84324",
+      "sha256_verbatim": "484dc0b73faaf681c78a7417b1bdb2319dd044a5798440e32f7418389f658bc9",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002418",
+        "NCIT:C137999",
+        "car",
+        "car-t",
+        "chimeric-antigen-receptor",
+        "fourth",
+        "gen",
+        "il18",
+        "immunotherapy"
+      ],
+      "title": "Fourth-Generation IL-18 Armored CAR-T",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_car_t_second_gen_41bb": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_car_t_second_gen_41bb",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Second-Generation 4-1BB-CD3z CAR-T Receptor by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "c93fdcfeaa120dcda7d745ee2d0f015e7661cafe356bce8041b073bdfeb5d5e7",
+      "sha256_raw": "86910957274ebe7747b634d37a4ed87e113d4417847e34ad162fd3ef0a340f67",
+      "sha256_verbatim": "c93fdcfeaa120dcda7d745ee2d0f015e7661cafe356bce8041b073bdfeb5d5e7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "41bb",
+        "GO:0002418",
+        "NCIT:C137999",
+        "car",
+        "car-t",
+        "chimeric-antigen-receptor",
+        "gen",
+        "immunotherapy",
+        "second"
+      ],
+      "title": "Second-Generation 4-1BB-CD3z CAR-T Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_nk_perforin_granzyme_b_pore": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_nk_perforin_granzyme_b_pore",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Perforin Oligomeric Pore Delivering Granzyme B by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "0aacea14316f3ed61bd0ac4d1fc70256939e067f16092906af0fd1c532038202",
+      "sha256_raw": "4fe0fe0697a83bc820c0837983194cc0e7db2511b6a1307896e5e2d235c089c4",
+      "sha256_verbatim": "0aacea14316f3ed61bd0ac4d1fc70256939e067f16092906af0fd1c532038202",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000623",
+        "GO:0001788",
+        "adcc",
+        "granzyme",
+        "innate-lymphoid",
+        "nk-cell",
+        "perforin",
+        "pore"
+      ],
+      "title": "Perforin Oligomeric Pore Delivering Granzyme B",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_smac_ctl_perforin_exocytosis": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_smac_ctl_perforin_exocytosis",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CTL Synaptic Perforin/Granzyme Exocytosis by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "7d6ca372569414b450663915f649dcc1ca030ee54d2680431db5a9e48a5f9558",
+      "sha256_raw": "5949e2f38520edaf44a53577b3d970ad77737f0eaf1ce9fd7f3100bd298cad38",
+      "sha256_verbatim": "7d6ca372569414b450663915f649dcc1ca030ee54d2680431db5a9e48a5f9558",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0001772",
+        "GO:0001913",
+        "csmac",
+        "ctl",
+        "dsmac",
+        "exocytosis",
+        "immunological-synapse",
+        "perforin",
+        "psmac",
+        "smac"
+      ],
+      "title": "CTL Synaptic Perforin/Granzyme Exocytosis",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_tex_mito_depolarization_ros": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_tex_mito_depolarization_ros",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Exhausted T-Cell Mitochondrial Depolarization by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "b81d3511d60a6766e9aab9aef5bbe584552413e1963dd074626a19399bbb2a54",
+      "sha256_raw": "2c0ad77d29be3531bbf98a88636aac932ad9caef1744ae8b502d579cd5f2a177",
+      "sha256_verbatim": "b81d3511d60a6766e9aab9aef5bbe584552413e1963dd074626a19399bbb2a54",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000625",
+        "GO:0030217",
+        "depolarization",
+        "memory-t-cell",
+        "mito",
+        "ros",
+        "t-cell-exhaustion",
+        "tex",
+        "tpex",
+        "trm"
+      ],
+      "title": "Exhausted T-Cell Mitochondrial Depolarization",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_tex_terminal_tox_pd1_tim3": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_tex_terminal_tox_pd1_tim3",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TOX+ PD-1hi TIM-3+ Terminal Exhausted Tex by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "506eb9ff7142f2d79d06c4621fdc8f63ee867737e11a5edb1996db543b68594d",
+      "sha256_raw": "7431abb79db1dc418c9b0b1ee16a30670e958a350ddfd09ab012acf08331fec9",
+      "sha256_verbatim": "506eb9ff7142f2d79d06c4621fdc8f63ee867737e11a5edb1996db543b68594d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000625",
+        "GO:0030217",
+        "memory-t-cell",
+        "pd1",
+        "t-cell-exhaustion",
+        "terminal",
+        "tex",
+        "tox",
+        "tpex",
+        "trm"
+      ],
+      "title": "TOX+ PD-1hi TIM-3+ Terminal Exhausted Tex",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_tex_tpex_tcf1_progenitor": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_tex_tpex_tcf1_progenitor",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TCF1+/SLAMF6+ Progenitor Exhausted T Cell (Tpex) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "6cca2f73ccd91d6692cc5c456ff4a388e1dd746cca4adfac48ff55558bd8c8f0",
+      "sha256_raw": "bbb4213a101e7d42245d1816b0dbbc089bc8003e4409d438c19cbff0315fa95e",
+      "sha256_verbatim": "6cca2f73ccd91d6692cc5c456ff4a388e1dd746cca4adfac48ff55558bd8c8f0",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000625",
+        "GO:0030217",
+        "memory-t-cell",
+        "progenitor",
+        "t-cell-exhaustion",
+        "tcf1",
+        "tex",
+        "tpex",
+        "trm"
+      ],
+      "title": "TCF1+/SLAMF6+ Progenitor Exhausted T Cell (Tpex)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_sta2_dose_efftox_phase1_2": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sta2_dose_efftox_phase1_2",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Phase I/II Efficacy-Toxicity Tradeoff Curve by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "3691ecb20ecddc92d32e285ec185689be231917297fd5926ae25278ce16fa1e6",
+      "sha256_raw": "af21c9d5bc4c693b8bb6323a1c57a6434bb7fc961382ce138f0261631cacdde9",
+      "sha256_verbatim": "3691ecb20ecddc92d32e285ec185689be231917297fd5926ae25278ce16fa1e6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "EDAM:topic_2269",
+        "STATO:0000440",
+        "efftox",
+        "phase-1-2"
+      ],
+      "title": "Phase I/II Efficacy-Toxicity Tradeoff Curve",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "documentId": "v3_immuno_logic_gated_cart",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "layer_main",
+      "locked": false,
+      "name": "Nature Medicine Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c",
+        "panel_d"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "pa_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 50,
+      "id": "pa_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 175
+    },
+    "pa_c12": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pa_g1_pill",
+        "port": "east"
+      },
+      "id": "pa_c12",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "pa_g2_pill",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pa_c23": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pa_g2_pill",
+        "port": "east"
+      },
+      "id": "pa_c23",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "pa_g3_pill",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pa_c34": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pa_g3_pill",
+        "port": "east"
+      },
+      "id": "pa_c34",
+      "kind": "modulation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.8,
+      "to": {
+        "nodeId": "pa_g4_pill",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pa_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pa_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        11.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 172
+    },
+    "pa_ext": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_ext",
+      "locked": false,
+      "name": "Label: Extra-\ncellular",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        24.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Extra-\ncellular"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g1_card": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 38.5,
+      "id": "pa_g1_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "2nd-Gen CAR Card",
+      "opacity": 1,
+      "originMm": [
+        19,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 35
+    },
+    "pa_g1_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g1_foot",
+      "locked": false,
+      "name": "Label: Single TAA lysis",
+      "opacity": 1,
+      "originMm": [
+        36.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Single TAA lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g1_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "pa_g1_hdr",
+      "locked": false,
+      "name": "Label: 2nd-Gen CAR",
+      "opacity": 1,
+      "originMm": [
+        36.5,
+        17.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "2nd-Gen CAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g1_ic": {
+      "creditIds": [
+        "fs_ed_imm2_car_t_second_gen_41bb"
+      ],
+      "iconId": "fs_ed_imm2_car_t_second_gen_41bb",
+      "id": "pa_g1_ic",
+      "locked": false,
+      "name": "2nd-Gen CAR",
+      "opacity": 1,
+      "originMm": [
+        28,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "pa_g1_pill": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 5.4,
+      "id": "pa_g1_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "2nd-Gen CAR Header",
+      "opacity": 1,
+      "originMm": [
+        20.5,
+        13.8
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "pa_g1_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g1_sub",
+      "locked": false,
+      "name": "Label: 4-1BB · CD3ζ",
+      "opacity": 1,
+      "originMm": [
+        36.5,
+        43.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "4-1BB · CD3ζ"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g2_card": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 38.5,
+      "id": "pa_g2_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Armored TRUCK Card",
+      "opacity": 1,
+      "originMm": [
+        59,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#009E73",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 35
+    },
+    "pa_g2_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g2_foot",
+      "locked": false,
+      "name": "Label: Reprograms TME",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Reprograms TME"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g2_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "pa_g2_hdr",
+      "locked": false,
+      "name": "Label: Armored TRUCK",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        17.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "Armored TRUCK"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g2_ic": {
+      "creditIds": [
+        "fs_ed_imm2_car_t_fourth_gen_il18_armored"
+      ],
+      "iconId": "fs_ed_imm2_car_t_fourth_gen_il18_armored",
+      "id": "pa_g2_ic",
+      "locked": false,
+      "name": "Armored TRUCK",
+      "opacity": 1,
+      "originMm": [
+        68,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "pa_g2_pill": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 5.4,
+      "id": "pa_g2_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "Armored TRUCK Header",
+      "opacity": 1,
+      "originMm": [
+        60.5,
+        13.8
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#009E73",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "pa_g2_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g2_sub",
+      "locked": false,
+      "name": "Label: NFAT → IL-18/12",
+      "opacity": 1,
+      "originMm": [
+        76.5,
+        43.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "NFAT → IL-18/12"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g3_card": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 38.5,
+      "id": "pa_g3_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "synNotch AND Card",
+      "opacity": 1,
+      "originMm": [
+        99,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 35
+    },
+    "pa_g3_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g3_foot",
+      "locked": false,
+      "name": "Label: Dual-Ag logic gate",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Dual-Ag logic gate"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g3_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "pa_g3_hdr",
+      "locked": false,
+      "name": "Label: synNotch AND",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        17.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4A00",
+          "italic": false,
+          "text": "synNotch AND"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g3_ic": {
+      "creditIds": [
+        "fs_ed_imm2_car_if_then_synthetic_notch"
+      ],
+      "iconId": "fs_ed_imm2_car_if_then_synthetic_notch",
+      "id": "pa_g3_ic",
+      "locked": false,
+      "name": "synNotch AND",
+      "opacity": 1,
+      "originMm": [
+        108,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "pa_g3_pill": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 5.4,
+      "id": "pa_g3_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "synNotch AND Header",
+      "opacity": 1,
+      "originMm": [
+        100.5,
+        13.8
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#E69F00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "pa_g3_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g3_sub",
+      "locked": false,
+      "name": "Label: Ag-A primes CAR-B",
+      "opacity": 1,
+      "originMm": [
+        116.5,
+        43.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4A00",
+          "italic": false,
+          "text": "Ag-A primes CAR-B"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g4_card": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 38.5,
+      "id": "pa_g4_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "iCAR NOT-Gate Card",
+      "opacity": 1,
+      "originMm": [
+        139,
+        13
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 35
+    },
+    "pa_g4_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g4_foot",
+      "locked": false,
+      "name": "Label: Spares healthy cells",
+      "opacity": 1,
+      "originMm": [
+        156.5,
+        48
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Spares healthy cells"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g4_hdr": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.2,
+      "id": "pa_g4_hdr",
+      "locked": false,
+      "name": "Label: iCAR NOT-Gate",
+      "opacity": 1,
+      "originMm": [
+        156.5,
+        17.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "iCAR NOT-Gate"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_g4_ic": {
+      "creditIds": [
+        "fs_ed_imm2_car_not_gate_icar_pd1"
+      ],
+      "iconId": "fs_ed_imm2_car_not_gate_icar_pd1",
+      "id": "pa_g4_ic",
+      "locked": false,
+      "name": "iCAR NOT-Gate",
+      "opacity": 1,
+      "originMm": [
+        148,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 17
+    },
+    "pa_g4_pill": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 5.4,
+      "id": "pa_g4_pill",
+      "kind": "rect",
+      "locked": false,
+      "name": "iCAR NOT-Gate Header",
+      "opacity": 1,
+      "originMm": [
+        140.5,
+        13.8
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 32
+    },
+    "pa_g4_sub": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_g4_sub",
+      "locked": false,
+      "name": "Label: Healthy → PD-1 ITIM",
+      "opacity": 1,
+      "originMm": [
+        156.5,
+        43.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "Healthy → PD-1 ITIM"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_hdr": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 1,
+      "id": "pa_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        4.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 172.6
+    },
+    "pa_int": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pa_int",
+      "locked": false,
+      "name": "Label: Intra-\ncellular",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        35.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#475569",
+          "italic": true,
+          "text": "Intra-\ncellular"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pa_mid": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pa_mid",
+      "kind": "line",
+      "locked": false,
+      "name": "Bilayer Midline",
+      "opacity": 1,
+      "originMm": [
+        6.2,
+        30.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#94A3B8",
+      "strokeDash": "dashed",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 11.2
+    },
+    "pa_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.2,
+      "id": "pa_title",
+      "locked": false,
+      "name": "Label: Solid-Tumor CAR-T Archit",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        9.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Solid-Tumor CAR-T Architectural Generations Across the T-Cell Membrane"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "pa_bg",
+        "pa_hdr",
+        "pa_div",
+        "pa_title",
+        "pa_ext",
+        "pa_mid",
+        "pa_int",
+        "pa_g1_card",
+        "pa_g1_pill",
+        "pa_g1_hdr",
+        "pa_g1_ic",
+        "pa_g1_sub",
+        "pa_g1_foot",
+        "pa_g2_card",
+        "pa_g2_pill",
+        "pa_g2_hdr",
+        "pa_g2_ic",
+        "pa_g2_sub",
+        "pa_g2_foot",
+        "pa_g3_card",
+        "pa_g3_pill",
+        "pa_g3_hdr",
+        "pa_g3_ic",
+        "pa_g3_sub",
+        "pa_g3_foot",
+        "pa_g4_card",
+        "pa_g4_pill",
+        "pa_g4_hdr",
+        "pa_g4_ic",
+        "pa_g4_sub",
+        "pa_g4_foot",
+        "pa_c12",
+        "pa_c23",
+        "pa_c34"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: CAR-T Generations",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 50,
+          "w": 175,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          1.8,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "pb_bg",
+        "pb_hdr",
+        "pb_div",
+        "pb_title",
+        "pb_cart",
+        "pb_syn",
+        "pb_pore",
+        "pb_lysis",
+        "pb_l1",
+        "pb_l2",
+        "pb_l3",
+        "pb_l4",
+        "pb_c1",
+        "pb_c1_lbl",
+        "pb_c2",
+        "pb_c3",
+        "pb_foot_bg",
+        "pb_foot"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Cytolytic Synapse",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 85.5,
+          "x": 4,
+          "y": 58
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          1.8,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "pc_bg",
+        "pc_hdr",
+        "pc_div",
+        "pc_title",
+        "pc_tpex",
+        "pc_mito",
+        "pc_tex",
+        "pc_l1",
+        "pc_l2",
+        "pc_l3",
+        "pc_c1",
+        "pc_c2",
+        "pc_rescue_bg",
+        "pc_rescue"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: T-Cell Exhaustion",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 58
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          1.8,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_d": {
+      "children": [
+        "pd_bg",
+        "pd_hdr",
+        "pd_div",
+        "pd_title",
+        "pd_leg1_s",
+        "pd_leg1_t",
+        "pd_leg2_s",
+        "pd_leg2_t",
+        "pd_axis",
+        "pd_r1_lbl",
+        "pd_r1_eb",
+        "pd_r1_sb",
+        "pd_r1_val",
+        "pd_r2_lbl",
+        "pd_r2_eb",
+        "pd_r2_sb",
+        "pd_r2_val",
+        "pd_r3_lbl",
+        "pd_r3_eb",
+        "pd_r3_sb",
+        "pd_r3_val",
+        "pd_r4_lbl",
+        "pd_r4_eb",
+        "pd_r4_sb",
+        "pd_r4_val",
+        "pd_sum_card",
+        "pd_efftox",
+        "pd_stitle",
+        "pd_sb1",
+        "pd_sb2",
+        "pd_sb3"
+      ],
+      "creditIds": [],
+      "id": "panel_d",
+      "locked": false,
+      "name": "Panel d: Therapeutic Window",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 44,
+          "w": 175,
+          "x": 4,
+          "y": 108
+        },
+        "labelPt": 8,
+        "letter": "d",
+        "offsetMm": [
+          1.8,
+          5.2
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "pb_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 46,
+      "id": "pb_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        58
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.5
+    },
+    "pb_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pb_cart",
+        "port": "east"
+      },
+      "id": "pb_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pb_syn",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pb_c1_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_c1_lbl",
+      "locked": false,
+      "name": "Label: TAA",
+      "opacity": 1,
+      "originMm": [
+        27.25,
+        76.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "TAA"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pb_syn",
+        "port": "east"
+      },
+      "id": "pb_c2",
+      "kind": "transport",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pb_pore",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pb_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pb_pore",
+        "port": "east"
+      },
+      "id": "pb_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "pb_lysis",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pb_cart": {
+      "creditIds": [
+        "fs_ed_cd8_t_cell"
+      ],
+      "iconId": "fs_ed_cd8_t_cell",
+      "id": "pb_cart",
+      "locked": false,
+      "name": "CAR-T Effector",
+      "opacity": 1,
+      "originMm": [
+        8,
+        71
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "pb_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pb_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        65.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "pb_foot": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_foot",
+      "locked": false,
+      "name": "Label: Ca²⁺ degranulation → Bid",
+      "opacity": 1,
+      "originMm": [
+        46.75,
+        99.1
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Ca²⁺ degranulation → Bid/Casp3 apoptosis & IFN-γ"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_foot_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 7,
+      "id": "pb_foot_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Synapse Summary Strip",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        94.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 78.5
+    },
+    "pb_hdr": {
+      "creditIds": [],
+      "fill": "#D55E00",
+      "heightMm": 1,
+      "id": "pb_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        58.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 83.1
+    },
+    "pb_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_l1",
+      "locked": false,
+      "name": "Label: CAR-T",
+      "opacity": 1,
+      "originMm": [
+        16,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CAR-T"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_l2",
+      "locked": false,
+      "name": "Label: cSMAC",
+      "opacity": 1,
+      "originMm": [
+        38.5,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "cSMAC"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_l3",
+      "locked": false,
+      "name": "Label: Prf / GzmB",
+      "opacity": 1,
+      "originMm": [
+        60,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "Prf / GzmB"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_l4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pb_l4",
+      "locked": false,
+      "name": "Label: Cytolysis",
+      "opacity": 1,
+      "originMm": [
+        79.5,
+        91.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "Cytolysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pb_lysis": {
+      "creditIds": [
+        "fs_ed_apoptotic_cell"
+      ],
+      "iconId": "fs_ed_apoptotic_cell",
+      "id": "pb_lysis",
+      "locked": false,
+      "name": "Tumor Cell Apoptosis",
+      "opacity": 1,
+      "originMm": [
+        72.5,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "pb_pore": {
+      "creditIds": [
+        "fs_ed_imm2_nk_perforin_granzyme_b_pore"
+      ],
+      "iconId": "fs_ed_imm2_nk_perforin_granzyme_b_pore",
+      "id": "pb_pore",
+      "locked": false,
+      "name": "Perforin/Granzyme B Pore",
+      "opacity": 1,
+      "originMm": [
+        53,
+        72
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "pb_syn": {
+      "creditIds": [
+        "fs_ed_imm2_smac_ctl_perforin_exocytosis"
+      ],
+      "iconId": "fs_ed_imm2_smac_ctl_perforin_exocytosis",
+      "id": "pb_syn",
+      "locked": false,
+      "name": "Lytic Synapse cSMAC",
+      "opacity": 1,
+      "originMm": [
+        30.5,
+        71
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "pb_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "pb_title",
+      "locked": false,
+      "name": "Label: Immunological Synapse & ",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        63.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Immunological Synapse & Tumor Cytolysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 46,
+      "id": "pc_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        93.5,
+        58
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 85.5
+    },
+    "pc_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pc_tpex",
+        "port": "east"
+      },
+      "id": "pc_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pc_mito",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pc_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "pc_mito",
+        "port": "east"
+      },
+      "id": "pc_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#D55E00",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "pc_tex",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "pc_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pc_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        95,
+        65.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 82.5
+    },
+    "pc_hdr": {
+      "creditIds": [],
+      "fill": "#E69F00",
+      "heightMm": 1,
+      "id": "pc_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        94.7,
+        58.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 83.1
+    },
+    "pc_l1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_l1",
+      "locked": false,
+      "name": "Label: TCF1⁺ Tpex\nOXPHOS↑",
+      "opacity": 1,
+      "originMm": [
+        107,
+        89.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "TCF1⁺ Tpex\nOXPHOS↑"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_l2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_l2",
+      "locked": false,
+      "name": "Label: Chronic Ag\nROS↑ · NFAT",
+      "opacity": 1,
+      "originMm": [
+        136.5,
+        89.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#9A4A00",
+          "italic": false,
+          "text": "Chronic Ag\nROS↑ · NFAT"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_l3": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_l3",
+      "locked": false,
+      "name": "Label: TOX⁺ Tex\nPD-1ʰⁱ TIM-3⁺",
+      "opacity": 1,
+      "originMm": [
+        166,
+        89.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#B42318",
+          "italic": false,
+          "text": "TOX⁺ Tex\nPD-1ʰⁱ TIM-3⁺"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_mito": {
+      "creditIds": [
+        "fs_ed_imm2_tex_mito_depolarization_ros"
+      ],
+      "iconId": "fs_ed_imm2_tex_mito_depolarization_ros",
+      "id": "pc_mito",
+      "locked": false,
+      "name": "Mitochondrial ROS Stress",
+      "opacity": 1,
+      "originMm": [
+        128.5,
+        69.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "pc_rescue": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pc_rescue",
+      "locked": false,
+      "name": "Label: Armored IL-18 / c-Jun / ",
+      "opacity": 1,
+      "originMm": [
+        136.25,
+        99.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "Armored IL-18 / c-Jun / DNMT3A-KO preserves Tpex"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_rescue_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 6.4,
+      "id": "pc_rescue_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Stemness Rescue Strip",
+      "opacity": 1,
+      "originMm": [
+        97.5,
+        95.5
+      ],
+      "radiusMm": 1.2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#009E73",
+      "strokePt": 0.7,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 77.5
+    },
+    "pc_tex": {
+      "creditIds": [
+        "fs_ed_imm2_tex_terminal_tox_pd1_tim3"
+      ],
+      "iconId": "fs_ed_imm2_tex_terminal_tox_pd1_tim3",
+      "id": "pc_tex",
+      "locked": false,
+      "name": "TOX+ Terminal Tex",
+      "opacity": 1,
+      "originMm": [
+        158,
+        69.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "pc_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "pc_title",
+      "locked": false,
+      "name": "Label: Metabolic & Epigenetic T",
+      "opacity": 1,
+      "originMm": [
+        101,
+        63.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Metabolic & Epigenetic T-Cell Exhaustion"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pc_tpex": {
+      "creditIds": [
+        "fs_ed_imm2_tex_tpex_tcf1_progenitor"
+      ],
+      "iconId": "fs_ed_imm2_tex_tpex_tcf1_progenitor",
+      "id": "pc_tpex",
+      "locked": false,
+      "name": "TCF1+ Progenitor Tpex",
+      "opacity": 1,
+      "originMm": [
+        99,
+        69.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 16
+    },
+    "pd_axis": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 26.5,
+      "id": "pd_axis",
+      "kind": "line",
+      "locked": false,
+      "name": "Bar Axis",
+      "opacity": 1,
+      "originMm": [
+        42,
+        122
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "stroke",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 0
+    },
+    "pd_bg": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 44,
+      "id": "pd_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Background",
+      "opacity": 1,
+      "originMm": [
+        4,
+        108
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.65,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 175
+    },
+    "pd_div": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "pd_div",
+      "kind": "line",
+      "locked": false,
+      "name": "Panel Header Divider",
+      "opacity": 1,
+      "originMm": [
+        5.5,
+        115.6
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 172
+    },
+    "pd_efftox": {
+      "creditIds": [
+        "fs_ed_sta2_dose_efftox_phase1_2"
+      ],
+      "iconId": "fs_ed_sta2_dose_efftox_phase1_2",
+      "id": "pd_efftox",
+      "locked": false,
+      "name": "Efficacy-Toxicity Curve",
+      "opacity": 1,
+      "originMm": [
+        121,
+        126
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "pd_hdr": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 1,
+      "id": "pd_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "Panel Accent Bar",
+      "opacity": 1,
+      "originMm": [
+        5.2,
+        108.5
+      ],
+      "radiusMm": 0.45,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 172.6
+    },
+    "pd_leg1_s": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2.6,
+      "id": "pd_leg1_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "Efficacy Swatch",
+      "opacity": 1,
+      "originMm": [
+        42,
+        117.5
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "pd_leg1_t": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_leg1_t",
+      "locked": false,
+      "name": "Label: Relative Efficacy",
+      "opacity": 1,
+      "originMm": [
+        47.5,
+        119.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Relative Efficacy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_leg2_s": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 2.6,
+      "id": "pd_leg2_s",
+      "kind": "rect",
+      "locked": false,
+      "name": "Safety Swatch",
+      "opacity": 1,
+      "originMm": [
+        78,
+        117.5
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "pd_leg2_t": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_leg2_t",
+      "locked": false,
+      "name": "Label: On-Target Safety (Index)",
+      "opacity": 1,
+      "originMm": [
+        83.5,
+        119.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F6B5B",
+          "italic": false,
+          "text": "On-Target Safety (Index)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r1_eb": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2.2,
+      "id": "pd_r1_eb",
+      "kind": "rect",
+      "locked": false,
+      "name": "2nd-Gen CAR Efficacy",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        123
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 28.08
+    },
+    "pd_r1_lbl": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r1_lbl",
+      "locked": false,
+      "name": "Label: 2nd-Gen CAR",
+      "opacity": 1,
+      "originMm": [
+        40,
+        126.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "2nd-Gen CAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r1_sb": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 2.2,
+      "id": "pd_r1_sb",
+      "kind": "rect",
+      "locked": false,
+      "name": "2nd-Gen CAR Safety",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        125.6
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 21.84
+    },
+    "pd_r1_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r1_val",
+      "locked": false,
+      "name": "Label: 54% / 42%",
+      "opacity": 1,
+      "originMm": [
+        72.48,
+        126.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "54% / 42%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r2_eb": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2.2,
+      "id": "pd_r2_eb",
+      "kind": "rect",
+      "locked": false,
+      "name": "Armored IL-18 Efficacy",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        129.8
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 45.76
+    },
+    "pd_r2_lbl": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r2_lbl",
+      "locked": false,
+      "name": "Label: Armored IL-18",
+      "opacity": 1,
+      "originMm": [
+        40,
+        133.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Armored IL-18"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r2_sb": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 2.2,
+      "id": "pd_r2_sb",
+      "kind": "rect",
+      "locked": false,
+      "name": "Armored IL-18 Safety",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        132.4
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 30.16
+    },
+    "pd_r2_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r2_val",
+      "locked": false,
+      "name": "Label: 88% / 58%",
+      "opacity": 1,
+      "originMm": [
+        90.16,
+        133.4
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "88% / 58%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r3_eb": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2.2,
+      "id": "pd_r3_eb",
+      "kind": "rect",
+      "locked": false,
+      "name": "synNotch AND Efficacy",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        136.6
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 42.64
+    },
+    "pd_r3_lbl": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r3_lbl",
+      "locked": false,
+      "name": "Label: synNotch AND",
+      "opacity": 1,
+      "originMm": [
+        40,
+        140.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "synNotch AND"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r3_sb": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 2.2,
+      "id": "pd_r3_sb",
+      "kind": "rect",
+      "locked": false,
+      "name": "synNotch AND Safety",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        139.2
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47.32
+    },
+    "pd_r3_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r3_val",
+      "locked": false,
+      "name": "Label: 82% / 91%",
+      "opacity": 1,
+      "originMm": [
+        91.72,
+        140.2
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "82% / 91%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r4_eb": {
+      "creditIds": [],
+      "fill": "#0072B2",
+      "heightMm": 2.2,
+      "id": "pd_r4_eb",
+      "kind": "rect",
+      "locked": false,
+      "name": "Armored + iCAR Efficacy",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        143.4
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 47.84
+    },
+    "pd_r4_lbl": {
+      "align": "right",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r4_lbl",
+      "locked": false,
+      "name": "Label: Armored + iCAR",
+      "opacity": 1,
+      "originMm": [
+        40,
+        147
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Armored + iCAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_r4_sb": {
+      "creditIds": [],
+      "fill": "#009E73",
+      "heightMm": 2.2,
+      "id": "pd_r4_sb",
+      "kind": "rect",
+      "locked": false,
+      "name": "Armored + iCAR Safety",
+      "opacity": 1,
+      "originMm": [
+        42.4,
+        146
+      ],
+      "radiusMm": 0.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 49.4
+    },
+    "pd_r4_val": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_r4_val",
+      "locked": false,
+      "name": "Label: 92% / 95%",
+      "opacity": 1,
+      "originMm": [
+        93.8,
+        147
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "92% / 95%"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_sb1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_sb1",
+      "locked": false,
+      "name": "Label: • AND/NOT widens TI >4×",
+      "opacity": 1,
+      "originMm": [
+        137,
+        130.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "• AND/NOT widens TI >4×"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_sb2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_sb2",
+      "locked": false,
+      "name": "Label: • IL-18 sustains Tpex po",
+      "opacity": 1,
+      "originMm": [
+        137,
+        137.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "• IL-18 sustains Tpex pool"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_sb3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "pd_sb3",
+      "locked": false,
+      "name": "Label: • iCasp9 switch halts CR",
+      "opacity": 1,
+      "originMm": [
+        137,
+        144.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "stroke",
+          "italic": false,
+          "text": "• iCasp9 switch halts CRS"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_stitle": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.4,
+      "id": "pd_stitle",
+      "locked": false,
+      "name": "Label: Therapeutic Index",
+      "opacity": 1,
+      "originMm": [
+        137,
+        123.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#005A8D",
+          "italic": false,
+          "text": "Therapeutic Index"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "pd_sum_card": {
+      "creditIds": [],
+      "fill": "#FFFFFF",
+      "heightMm": 31.5,
+      "id": "pd_sum_card",
+      "kind": "rect",
+      "locked": false,
+      "name": "Clinical Window Card",
+      "opacity": 1,
+      "originMm": [
+        119,
+        117.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 0.75,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 56.5
+    },
+    "pd_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.2,
+      "id": "pd_title",
+      "locked": false,
+      "name": "Label: Armored & Logic-Gated CA",
+      "opacity": 1,
+      "originMm": [
+        11.5,
+        113.6
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Armored & Logic-Gated CAR-T: Efficacy vs On-Target / Off-Tumor Safety Window"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "editorial",
+    "slots": [
+      "#47A3B8",
+      "#5B8CD6",
+      "#E06A65",
+      "#E89C52",
+      "#5EB386",
+      "#8B7ACC"
+    ],
+    "stroke": "#233044"
+  },
+  "title": "Logic-Gated & Armored CAR-T Engineering for Solid Tumors"
+}

@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
+import os, { homedir } from "node:os";
 import { join } from "node:path";
+
+const localWorkers = Math.min(6, Math.max(2, Math.floor((os.availableParallelism?.() ?? os.cpus().length) / 2)));
 
 // Reuse an already-cached Chromium when the pinned revision is not installed
 // (avoids a download; set PW_CHROMIUM to override).
@@ -19,6 +21,8 @@ function cachedChromium(): string | undefined {
 
 export default defineConfig({
   testDir: "e2e",
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : localWorkers,
   timeout: 60_000,
   reporter: [["list"]],
   use: {

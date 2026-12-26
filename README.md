@@ -67,6 +67,14 @@ The MCP server gives your existing assistant 34 tools for building, checking and
 
 To run the Rust tests from a clone, use `CARGO_BUILD_JOBS=4 cargo test --workspace`.
 
+## Citation
+
+If you use FigSmith in your research, please cite it:
+
+> Lee, J. H., & FigSmith Contributors. *FigSmith* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25662923
+
+This DOI covers all versions. To cite the exact version you used, take its DOI from the [Zenodo page](https://doi.org/10.5281/zenodo.25662923).
+
 ## License
 
 [MIT](LICENSE). Some illustrations need attribution; see [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -10,6 +10,7 @@ authors:
   - name: "FigSmith Contributors"
 repository-code: "https://github.com/jameshyojaelee/FigSmith"
 license: MIT
+doi: "10.5281/zenodo.25662923"
 keywords:
   - "scientific illustration"
   - "biological figures"

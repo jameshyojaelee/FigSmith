@@ -373,7 +373,7 @@ checksum = "6a7107516a8be9a4ffe92495f3dbfe04348be0ad18f17c67a1d846511f99e599"
 
 [[package]]
 name = "figsmith-bio"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "kurbo",
  "serde",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -416,7 +416,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "crc32fast",
  "figsmith-bio",
@@ -433,7 +433,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-export"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "figsmith-pdf",
  "flate2",
@@ -453,7 +453,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-ingest"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "figsmith-svg",
  "resvg",
@@ -469,7 +469,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-pdf"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "flate2",
  "fontdb",
@@ -484,7 +484,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-svg"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64 0.22.1",
  "crc32fast",
@@ -504,7 +504,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-wasm"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "figsmith-core",
  "figsmith-export",

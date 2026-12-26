@@ -1,7 +1,7 @@
 {
   "name": "@figsmith/web",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "FigSmith Web Studio & Tauri v2 desktop frontend — Hybrid Tri-Layer Canvas (React 19 + Tailwind CSS v4 + Pure-Rust WASM Worker).",
   "license": "MIT",
   "type": "module",

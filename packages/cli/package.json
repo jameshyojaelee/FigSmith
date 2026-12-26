@@ -1,6 +1,6 @@
 {
   "name": "@figsmith/cli",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Zero-logic npm launcher (<15 KB) delegating to the native pure-Rust figsmith CLI and MCP server binary (Ruling R-07).",
   "license": "MIT",
   "type": "module",
@@ -19,12 +19,12 @@
     "test": "node --test test/*.test.mjs"
   },
   "optionalDependencies": {
-    "@figsmith/cli-darwin-arm64": "0.3.1",
-    "@figsmith/cli-darwin-x64": "0.3.1",
-    "@figsmith/cli-linux-x64": "0.3.1",
-    "@figsmith/cli-linux-arm64": "0.3.1",
-    "@figsmith/cli-win32-x64": "0.3.1",
-    "@figsmith/cli-win32-arm64": "0.3.1"
+    "@figsmith/cli-darwin-arm64": "0.3.2",
+    "@figsmith/cli-darwin-x64": "0.3.2",
+    "@figsmith/cli-linux-x64": "0.3.2",
+    "@figsmith/cli-linux-arm64": "0.3.2",
+    "@figsmith/cli-win32-x64": "0.3.2",
+    "@figsmith/cli-win32-arm64": "0.3.2"
   },
   "engines": {
     "node": ">=20.0.0"

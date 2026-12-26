@@ -776,7 +776,7 @@ export async function runUpdateCheck(opts: { silent?: boolean; openDialog?: bool
       updateChecking: false,
       appUpdate: {
         status: "error",
-        currentVersion: state.appUpdate?.currentVersion ?? "0.3.1",
+        currentVersion: state.appUpdate?.currentVersion ?? "0.3.2",
         latestVersion: null,
         releaseNotes: null,
         pubDate: null,
